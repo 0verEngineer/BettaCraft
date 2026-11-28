@@ -188,7 +188,9 @@ final class DevClientSmokeTest {
     private static DevClientSmokeM63 m63;
     /** M66: -Psmoketestm66 [-Pm66tag=before|after] [-Pm66parts=tank,devices,aquarist,pipes] (every menu of the UI overhaul). */
     private static final boolean M69_ONLY = Boolean.getBoolean("bettacraft.smoketest.m69only");
+    private static final boolean OVERLAYS_ONLY = Boolean.getBoolean("bettacraft.smoketest.overlaysonly"); // M69.5
     private static DevClientSmokeM69 m69;
+    private static DevClientSmokeOverlays overlays; // M69.5
     private static final boolean M66_ONLY = Boolean.getBoolean("bettacraft.smoketest.m66only");
     private static DevClientSmokeM66 m66;
     /** M68: -Psmoketestm68 (the one pipe system: the showcase stations, the menus and their warnings). */
@@ -538,6 +540,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M67 only)");
                     LOGGER.info(m67.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M67");
                     m67 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (OVERLAYS_ONLY) {
+                if (ticks == 60) overlays = new DevClientSmokeOverlays();
+                if (overlays != null && overlays.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (overlays only)");
+                    LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
+                    overlays = null;
                     mc.stop();
                 }
                 return;
