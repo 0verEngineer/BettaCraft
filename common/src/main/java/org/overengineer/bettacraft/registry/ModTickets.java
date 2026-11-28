@@ -21,6 +21,13 @@ public final class ModTickets {
     public static final Supplier<TicketType> OCCUPIED_TANK = TICKETS.register("occupied_tank",
             () -> new TicketType(60L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
 
+    /**
+     * M70: an interior chunk the miniature of its region is encoded from in the background (no snapshot on disk); loading
+     * only (the chunk is read and the ticket taken back at once), 100 ticks like the region ticket of 1.21.1.
+     */
+    public static final Supplier<TicketType> MINIATURE = TICKETS.register("miniature",
+            () -> new TicketType(100L, TicketType.FLAG_LOADING));
+
     private ModTickets() {}
 
     public static void register() {
