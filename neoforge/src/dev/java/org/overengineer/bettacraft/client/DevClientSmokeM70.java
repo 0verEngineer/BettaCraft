@@ -61,7 +61,7 @@ final class DevClientSmokeM70 {
 
     DevClientSmokeM70() {
         then(1, () -> server(this::build));
-        then(1, () -> mc.options.hideGui = true);
+        then(1, () -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
         // with -Pshaders: Complementary Reimagined (or -Dbettacraft.smoketest.m70pack), restored at the end
         then(1, () -> iris(System.getProperty("bettacraft.smoketest.m70pack", "ComplementaryReimagined_r5.10.zip"), true));
         then(1, () -> {
@@ -162,7 +162,7 @@ final class DevClientSmokeM70 {
         then(1, () -> server(p -> {
             InteriorRegion r = regions[0];
             BlockPos at = r.toWorld(r.sizeX() / 2, 16, 2);
-            p.teleportTo(InteriorManager.interiorLevel(p.server), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0F, 20F);
+            p.teleportTo(InteriorManager.interiorLevel(p.level().getServer()), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0F, 20F, false);
         }));
         then(200, () -> {
             log("inside");
@@ -180,10 +180,10 @@ final class DevClientSmokeM70 {
         then(1, () -> back(20));
         then(40, () -> server(this::room));
         // the sections compile first, then the camera moves in (vanilla builds its occlusion graph anew when the camera changes section)
-        then(100, () -> server(p -> p.teleportTo(p.server.overworld(), room.getX() + 8.5, room.getY() + 6, room.getZ() + 8.5, 0F, 35F)));
+        then(100, () -> server(p -> p.teleportTo(p.level().getServer().overworld(), room.getX() + 8.5, room.getY() + 6, room.getZ() + 8.5, java.util.Set.of(), 0F, 35F, false)));
         then(160, () -> {
             log("occlusion");
-            LOGGER.info("[smoketest] M70 occlusion: the world renderer draws {} sections", mc.levelRenderer.countRenderedSections());
+            LOGGER.info("[smoketest] M70 occlusion: the world renderer draws {} sections", mc.levelRenderer.visibleSections().size());
             if (MiniatureStats.occlusionSource.equals("none")) LOGGER.warn("[smoketest] M70 occlusion test not available here");
             else check(MiniatureStats.tanksOccluded >= 1, "occlusion: the tanks behind the stone are left out");
         });
@@ -297,9 +297,9 @@ final class DevClientSmokeM70 {
     }
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
-        level.setDayTime(6000);
+        ServerLevel level = p.level();
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         BlockPos base = p.blockPosition().offset(-8, 2, 60);
         for (int t = 0; t < 3; t++) {
             tanks[t] = base.offset(t * (SX + GAP), 0, 0);
@@ -351,7 +351,7 @@ final class DevClientSmokeM70 {
 
     /** A sealed stone room above and in front of the tanks: the six sections around the camera's section are solid. */
     private void room(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         int sx = (tanks[1].getX() >> 4), sy = (tanks[1].getY() >> 4) + 2, sz = (tanks[1].getZ() >> 4) - 2;
         room = new BlockPos(sx << 4, sy << 4, sz << 4);
         BlockState stone = Blocks.STONE.defaultBlockState();
@@ -369,8 +369,8 @@ final class DevClientSmokeM70 {
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
-            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
-            else p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
+            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
+            else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -383,7 +383,7 @@ final class DevClientSmokeM70 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -407,8 +407,8 @@ final class DevClientSmokeM70 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
+        mc.gui.toastManager().clear();
         Screenshot.grab(mc.gameDirectory, "bettacraft_m70_" + name + (IrisCompat.shaderPackInUse() && !name.contains("shaders") ? "_shaders" : "") + ".png",
-                mc.getMainRenderTarget(), c -> LOGGER.info("[smoketest] {}", c.getString()));
+                mc.gameRenderer.mainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }
