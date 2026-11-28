@@ -67,7 +67,7 @@ final class LangM24 {
         a.accept("gui.bettacraft.mb_filter.problem.none", "Complete");
         a.accept("gui.bettacraft.mb_filter.size", "%s chambers · %s inlets · %s outlets");
         a.accept("gui.bettacraft.mb_filter.no_tank", "No tank: inlet and outlet must lead to the same tank (pipes)");
-        a.accept("gui.bettacraft.mb_filter.tank", "Cleans the tank at %s %s %s");
+        a.accept("gui.bettacraft.mb_filter.tank", "Cleans the tank %s");
         a.accept("gui.bettacraft.mb_filter.medium.none", "empty");
         a.accept("gui.bettacraft.mb_filter.medium.sponge", "Sponge");
         a.accept("gui.bettacraft.mb_filter.medium.ceramic", "Ceramic");
