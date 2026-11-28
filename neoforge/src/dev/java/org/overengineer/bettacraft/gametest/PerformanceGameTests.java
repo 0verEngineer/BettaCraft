@@ -91,6 +91,14 @@ public final class PerformanceGameTests {
             int fromMini = org.overengineer.bettacraft.tank.interior.InteriorGround.topFromMiniature(server, r, col[0], col[1]);
             h.assertTrue(fromChunk == fromMini, "top of column " + col[0] + "/" + col[1] + ": chunk " + fromChunk + ", miniature " + fromMini);
         }
+        // the fish's obstacle grid reads the miniature too (fish near a player kept their tank's interior chunks loaded)
+        for (int[] b : new int[][]{{5, 3, 5}, {6, 3, 6}, {5, 0, 5}, {20, 2, 9}}) {
+            boolean fromChunk = org.overengineer.bettacraft.tank.interior.InteriorObstacles.solidForTest(server, r, b[0], b[1], b[2], false);
+            boolean fromMini = org.overengineer.bettacraft.tank.interior.InteriorObstacles.solidForTest(server, r, b[0], b[1], b[2], true);
+            h.assertTrue(fromChunk == fromMini, "obstacle " + b[0] + "/" + b[1] + "/" + b[2] + ": chunk " + fromChunk + ", miniature " + fromMini);
+        }
+        h.assertTrue(org.overengineer.bettacraft.tank.interior.InteriorObstacles.solidForTest(server, r, 5, 3, 5, true)
+                && !org.overengineer.bettacraft.tank.interior.InteriorObstacles.solidForTest(server, r, 6, 3, 6, true), "the stone is an obstacle, the water above the sand is not");
         // a change: the delta goes on from the snapshot's version; the file is stale and goes at the next save
         in.setBlockAndUpdate(r.toWorld(6, 3, 6), Blocks.STONE.defaultBlockState());
         InteriorSync.flush(server);
