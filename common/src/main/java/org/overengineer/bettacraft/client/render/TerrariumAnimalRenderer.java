@@ -37,6 +37,7 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
     public void extractRenderState(TerrariumAnimalEntity e, MobState<TerrariumAnimalEntity> state, float partialTick) {
         super.extractRenderState(e, state, partialTick);
         state.entity = e;
+        state.far = AnimationLod.far(e); // M70 F1
         state.partialTick = partialTick;
         state.skin = texture(e);
     }
