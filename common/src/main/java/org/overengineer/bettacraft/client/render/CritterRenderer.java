@@ -248,25 +248,43 @@ public final class CritterRenderer {
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
         for (Critter k : t.critters()) {
             double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
             at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
-            int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, at);
+            int lod = AnimationLod.critterLevel(cam.distanceToSqr(x, y, z));
+            int light;
+            if (lod == 0) light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, at);
+            else light = tankLight(be, t, level, time);
             pose.pushPose();
             pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
             orient(pose, k.face, k.renderYaw(time, TankPlants.SYNC_TICKS));
-            drawCritter(pose, buffers, k, time, light);
+            drawCritter(pose, buffers, k, time, light, lod);
             pose.popPose();
         }
         for (CritterObject o : t.critterObjects()) {
             at.set(Mth.floor(o.x), Mth.floor(o.y), Mth.floor(o.z));
-            int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, at);
+            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z)) == 0 ? net.minecraft.util.LightCoordsUtil.getLightCoords(level, at) : tankLight(be, t, level, time);
             pose.pushPose();
             pose.translate(o.x - origin.getX(), o.y - origin.getY(), o.z - origin.getZ());
             orient(pose, o.face, o.yaw);
             drawObject(pose, buffers, o, light);
             pose.popPose();
         }
+    }
+
+    private static final java.util.Map<TankBlockEntity, long[]> LIGHTS = new java.util.WeakHashMap<>();
+
+    /** M70 D2: the light in the middle of the tank, looked up once per tick for all its distant animals. */
+    private static int tankLight(TankBlockEntity be, TankData t, Level level, double time) {
+        long tick = (long) Math.floor(time);
+        long[] c = LIGHTS.computeIfAbsent(be, b -> new long[]{Long.MIN_VALUE, 0});
+        if (c[0] != tick) {
+            BlockPos mn = t.min(), mx = t.max();
+            c[1] = net.minecraft.util.LightCoordsUtil.getLightCoords(level, new BlockPos((mn.getX() + mx.getX()) / 2, (mn.getY() + mx.getY()) / 2, (mn.getZ() + mx.getZ()) / 2));
+            c[0] = tick;
+        }
+        return (int) c[1];
     }
 
     /** Turns the pose so that the model stands on the floor (heading {@code yaw}) or lies with its belly on the glass. */
@@ -300,7 +318,7 @@ public final class CritterRenderer {
     /** M22.3: one animal at the origin of the pose (a wild one in the world), standing on the floor. */
     public static void drawOne(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, boolean hurt) {
         if (MODELS.isEmpty()) bake();
-        drawCritter(pose, buffers, k, time, light);
+        drawCritter(pose, buffers, k, time, light, 0);
     }
 
     /** M22.3: the texture of a body plan. */
@@ -308,7 +326,7 @@ public final class CritterRenderer {
         return BettaCraft.id("textures/entity/critters/" + name(m) + ".png");
     }
 
-    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light) {
+    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod) {
         CritterSpecies.Model m = k.species.model();
         ModelPart root = MODELS.get(m);
         if (root == null) return;
@@ -330,14 +348,14 @@ public final class CritterRenderer {
         // animation of the groups
         ModelPart legs = group(m, "legs"), ant = group(m, "antennae"), tent = group(m, "tentacles"), eggs = group(m, "eggs"), horns = group(m, "horns");
         ModelPart foot = group(m, "foot");
-        if (legs != null) animateLegs(m, phase, walking, alive);
+        if (legs != null && lod < 2) animateLegs(m, phase, walking && lod == 0, alive && lod == 0); // M70 D2: further away the legs stay at rest
         if (ant != null) {
-            ant.yRot = Mth.sin(phase * 0.35F) * 0.18F;
-            ant.xRot = Mth.cos(phase * 0.27F) * 0.1F;
+            ant.yRot = lod == 0 ? Mth.sin(phase * 0.35F) * 0.18F : 0F;
+            ant.xRot = lod == 0 ? Mth.cos(phase * 0.27F) * 0.1F : 0F;
         }
         if (tent != null) {
             tent.visible = alive && !retract && !k.buried;
-            tent.yRot = Mth.sin(phase * 0.2F) * 0.12F;
+            tent.yRot = lod == 0 ? Mth.sin(phase * 0.2F) * 0.12F : 0F;
             tent.xScale = tent.yScale = tent.zScale = 1F;
         }
         if (foot != null) foot.visible = alive && !k.buried;
@@ -354,6 +372,10 @@ public final class CritterRenderer {
         for (Map.Entry<String, ModelPart> e : GROUPS.get(m).entrySet()) {
             ModelPart p = e.getValue();
             if (!p.visible) continue;
+            if (lod >= 2) { // M70 D2: beyond 24 blocks no legs, feelers, eyes or eggs
+                String gn = e.getKey();
+                if (gn.equals("legs") || gn.equals("antennae") || gn.equals("eyes") || gn.equals("eggs")) continue;
+            }
             int tint = switch (e.getKey()) {
                 case "shell" -> k.species == CritterSpecies.HERMIT_CRAB ? (alive ? 0x8A6E52 : dead(0x8A6E52)) : body; // M20: the borrowed shell
                 case "body", "claws" -> body;
