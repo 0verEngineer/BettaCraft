@@ -120,7 +120,12 @@ public class TankmateModel extends EntityModel<MobState<TankmateEntity>> {
     public void setupAnim(MobState<TankmateEntity> state) {
         TankmateEntity fish = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
+        boolean far = state.far; // M70 F1: beyond the animation distance the fins keep their rest pose
         root.getAllParts().forEach(ModelPart::resetPose);
+        if (far) { // rest pose: the static parts only (the eels, seahorses and rays have none)
+            if (curls.isEmpty() && waveR.isEmpty()) finish(fish);
+            return;
+        }
         if (!curls.isEmpty()) {
             seahorse(fish, ageInTicks);
             return;
@@ -166,6 +171,10 @@ public class TankmateModel extends EntityModel<MobState<TankmateEntity>> {
         if (filaments != null) filaments.xRot = 0.15F * Mth.sin(ageInTicks * 0.12F + fish.getId());
         // M30 part c: a moray breathes by opening and closing its mouth (wider while it lies in its lair)
         if (jaw != null) jaw.xRot = (rest ? 0.2F : 0.1F) + (rest ? 0.16F : 0.08F) * Mth.sin(ageInTicks * 0.13F + fish.getId() * 2.3F);
+        finish(fish);
+    }
+
+    private void finish(TankmateEntity fish) {
         // M48 part a: the longfin panda cory: long, flowing tail and dorsal fin (a bred fin form on the colour locus)
         float fin = org.overengineer.bettacraft.entity.tankmate.TankmateExtents.finScale(fish);
         if (tail != null) {

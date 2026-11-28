@@ -41,6 +41,7 @@ public class BettaModel extends EntityModel<MobState<BettaEntity>> {
     public void setupAnim(MobState<BettaEntity> state) {
         BettaEntity fish = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, age = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
+        boolean far = state.far; // M70 F1: beyond the animation distance the fins keep their rest pose
         root.getAllParts().forEach(ModelPart::resetPose);
         boolean dumbo = fish.genome().isDumbo();
         pecL.visible = pecR.visible = !dumbo;
@@ -52,19 +53,21 @@ public class BettaModel extends EntityModel<MobState<BettaEntity>> {
         float amp = water ? (sick ? 0.4F : 1.0F) : 1.6F;
         float t = age * speed;
 
-        float beat = Mth.sin(t * 0.35F);
-        peduncle.yRot = Mth.sin(t * 0.35F - 0.6F) * 0.18F * amp;
-        caudal.yRot = beat * 0.42F * amp;
-        dorsal.yRot = Mth.sin(t * 0.3F + 1.0F) * 0.07F * amp;
-        anal.yRot = Mth.sin(t * 0.3F + 2.0F) * 0.07F * amp;
-        dorsal.xRot = Mth.sin(t * 0.2F) * 0.04F * amp;
-        float flap = Mth.sin(t * 0.9F) * 0.28F * amp;
-        pecL.yRot += flap;
-        pecR.yRot -= flap;
-        dumboL.yRot += flap * 0.8F;
-        dumboR.yRot -= flap * 0.8F;
-        ventL.xRot += Mth.sin(t * 0.4F) * 0.08F * amp;
-        ventR.xRot += Mth.sin(t * 0.4F + 0.5F) * 0.08F * amp;
+        if (!far) {
+            float beat = Mth.sin(t * 0.35F);
+            peduncle.yRot = Mth.sin(t * 0.35F - 0.6F) * 0.18F * amp;
+            caudal.yRot = beat * 0.42F * amp;
+            dorsal.yRot = Mth.sin(t * 0.3F + 1.0F) * 0.07F * amp;
+            anal.yRot = Mth.sin(t * 0.3F + 2.0F) * 0.07F * amp;
+            dorsal.xRot = Mth.sin(t * 0.2F) * 0.04F * amp;
+            float flap = Mth.sin(t * 0.9F) * 0.28F * amp;
+            pecL.yRot += flap;
+            pecR.yRot -= flap;
+            dumboL.yRot += flap * 0.8F;
+            dumboR.yRot -= flap * 0.8F;
+            ventL.xRot += Mth.sin(t * 0.4F) * 0.08F * amp;
+            ventR.xRot += Mth.sin(t * 0.4F + 0.5F) * 0.08F * amp;
+        }
 
         float finScale = fish.isFemale() ? BettaModelDefinitions.FEMALE_FIN_SCALE : 1.0F;
         float tailScale = fish.isFemale() ? BettaModelDefinitions.FEMALE_TAIL_SCALE : 1.0F;
