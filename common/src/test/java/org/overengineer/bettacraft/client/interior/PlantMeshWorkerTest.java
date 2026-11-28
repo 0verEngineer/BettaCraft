@@ -147,11 +147,6 @@ class PlantMeshWorkerTest {
         }
 
         @Override
-        public VertexConsumer setUv3(float u, float v) {
-            return this;
-        }
-
-        @Override
         public VertexConsumer setLineWidth(float width) {
             return this;
         }
@@ -163,7 +158,7 @@ class PlantMeshWorkerTest {
             PlantMeshRenderer.Mesh m = PlantMeshRenderer.geometry(collected(sp, 5), OUT);
             Capture c = new Capture();
             int n = PlantMeshRenderer.emitStatic(m, c, 100, 50, 200, true);
-            // 26.3: both sides of every quad (the cut-out pipelines cull back faces)
+            // 26.x: both sides of every quad (the cut-out pipelines cull back faces)
             assertEquals(2 * m.vertices(), n, sp.toString());
             assertEquals(2 * m.vertices(), c.vertices, sp.toString());
             assertTrue(c.finite, sp + " finite");

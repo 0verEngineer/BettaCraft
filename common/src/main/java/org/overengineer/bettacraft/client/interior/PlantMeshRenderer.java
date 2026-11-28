@@ -446,7 +446,7 @@ public final class PlantMeshRenderer {
      * M70 (P1): the static stage of the miniature: the leaves at rest, baked into the GPU buffers of the miniature cells
      * ({@link MiniatureRenderer}) in the block format and drawn with the voxel cells' cut-out layer (the terrain cut-out
      * pipeline, with a shader pack the cut-out block pipeline, like the voxels; Iris maps both to its programs, in the shadow
-     * pass to its shadow program). 26.3: those pipelines cull back faces (1.21.1 drew the static leaves with a no-cull
+     * pass to its shadow program). 26.x: those pipelines cull back faces (1.21.1 drew the static leaves with a no-cull
      * render type), so every leaf quad is written twice, the second time with the opposite winding (emitStatic); a pipeline
      * of our own would not be known to the shader packs. All through blaze3d (GpuBuffer, RenderPass), no raw GL.
      */
@@ -477,7 +477,7 @@ public final class PlantMeshRenderer {
 
     /**
      * Writes the mesh at rest (no sway, corals still) into a buffer in the block format, its root corner at (ox, oy, oz).
-     * Worker thread (the cell build). Returns the vertices written (26.3: both sides, twice the mesh's vertices).
+     * Worker thread (the cell build). Returns the vertices written (26.x: both sides, twice the mesh's vertices).
      */
     static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade) {
         int n = 0;
@@ -489,7 +489,7 @@ public final class PlantMeshRenderer {
             for (int q = 0; q < quads; q++) {
                 int li = l.light.getInt(q);
                 int light = m.lights.length > li ? m.lights[li] : net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
-                // 26.3: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
+                // 26.x: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
                 // quad of 1.21.1 looked from behind)
                 for (int side = 0; side < 2; side++) {
                     for (int j = 0; j < 4; j++) {

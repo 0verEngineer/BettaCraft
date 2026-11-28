@@ -71,8 +71,8 @@ public final class MiniaturePlants {
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
      * in the block format; {@code shade} bakes the entity shader's light directions into the colours (no shader pack).
-     * 26.3: {@code bb} is the cell job's builder of the static leaves, made on the render thread in the vertex format of
-     * the cut-out layer's pipeline (see MiniatureRenderer.Builders); its memory belongs to the job.
+     * 26.x: {@code bb} is the cell job's builder of the static leaves, made on the render thread with the other builders of
+     * the job (block format, the cut-out layer's pipeline) (see MiniatureRenderer.Builders); its memory belongs to the job.
      */
     static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, BufferBuilder bb) {
         PlantMeshRenderer.BlockSource src = getter::state;
