@@ -318,6 +318,10 @@ final class DevClientWorldTour {
                         then(1, () -> perf(pn, t, fps, ft, noMini[0]));
                         continue;
                     }
+                    if (view.equals("plants") || view.equals("approach")) { // M70: the plant comparison (fixed distances) and the walk towards a tank
+                        plantViews(pn, t, list, view.equals("approach"));
+                        continue;
+                    }
                     if (view.equals("pop")) { // M66 v4: the camera walks away from the tank on the side away from its controller, a picture every 2 blocks of controller distance 36..60
                         popViews(pn, t);
                         continue;
@@ -385,7 +389,7 @@ final class DevClientWorldTour {
             double[][] spots = {{x0 - 10, gy + 4, z0 - 10}, {x1 + 10, gy + 4, z0 - 10}, {x0 - 10, gy + 4, z1 + 10}, {x1 + 10, gy + 4, z1 + 10},
                     {(x0 + x1) / 2.0, gy + 40, (z0 + z1) / 2.0}};
             // M63d: a run of only the break view leaves out the sweeps
-            for (int s = 0; s < (VIEWS.trim().equals("break") || VIEWS.trim().equals("perf") || VIEWS.trim().equals("stroll") || VIEWS.trim().equals("pop") || VIEWS.trim().startsWith("jitter") || VIEWS.trim().startsWith("walk") || VIEWS.trim().startsWith("edge") ? 0 : spots.length); s++) {
+            for (int s = 0; s < (VIEWS.trim().equals("break") || VIEWS.trim().equals("perf") || VIEWS.trim().equals("stroll") || VIEWS.trim().equals("pop") || VIEWS.trim().equals("plants") || VIEWS.trim().equals("approach") || VIEWS.trim().equals("plants,approach") || VIEWS.trim().startsWith("jitter") || VIEWS.trim().startsWith("walk") || VIEWS.trim().startsWith("edge") ? 0 : spots.length); s++) {
                 double[] sp = spots[s];
                 for (int yaw = 0; yaw < 360; yaw += 45) {
                     for (float pitch : new float[]{-20F, 25F}) {
@@ -1188,6 +1192,7 @@ final class DevClientWorldTour {
         double[] p0 = path.getFirst();
         then(1, () -> look(p0[0], eye, p0[1], (float) p0[2], 15F));
         thenAt(SETTLE + 40, () -> {});
+        then(0, () -> strollColumns());
         then(0, () -> strollHeader());
         for (int i = 0; i < path.size(); i++) {
             double[] p = path.get(i);
@@ -1206,6 +1211,84 @@ final class DevClientWorldTour {
     }
 
     private long strollLastClientTick = System.nanoTime();
+
+    /**
+     * M70 (X1): the counters of the miniature renderer read by reflection (an old release lacks most of them: "-"), the
+     * {@code bettacraft.tour.counters} list of {@code Class.field} (classes in {@code org.overengineer.bettacraft.client.interior}
+     * unless qualified), and the loaded chunks of the interior dimension. Appended to every stroll.tsv line; the names are in
+     * the "#" header line the stroll writes first.
+     */
+    static final String COUNTERS = System.getProperty("bettacraft.tour.counters", "MiniatureRenderer.lastFrameNanos,MiniaturePlants.lastNanos");
+
+    private static String counters(net.minecraft.server.MinecraftServer server) {
+        StringBuilder b = new StringBuilder();
+        for (String spec : COUNTERS.split(",")) {
+            spec = spec.trim();
+            if (spec.isEmpty()) continue;
+            int dot = spec.lastIndexOf('.');
+            String cls = spec.substring(0, dot), field = spec.substring(dot + 1);
+            if (cls.indexOf('.') < 0) cls = "org.overengineer.bettacraft.client.interior." + cls;
+            String v;
+            try {
+                Object o = Class.forName(cls).getField(field).get(null);
+                v = o instanceof java.util.concurrent.atomic.AtomicLong al ? Long.toString(al.get())
+                        : o instanceof java.util.concurrent.atomic.AtomicInteger ai ? Integer.toString(ai.get()) : String.valueOf(o);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                v = "-";
+            }
+            b.append('\t').append(v);
+        }
+        int interior = -1;
+        if (server != null) {
+            for (ServerLevel l : server.getAllLevels()) if (l.dimension().identifier().getPath().contains("interior")) interior = l.getChunkSource().getLoadedChunksCount();
+        }
+        return b.append('\t').append(interior).toString();
+    }
+
+    private void strollColumns() {
+        try {
+            out.mkdirs();
+            Files.writeString(new File(out, "stroll.tsv").toPath(), "#pack\trow\tx\tz\tfps\tframe mean/p99/max ms\tmspt\tclient tick ms\t"
+                    + COUNTERS.replace(",", "\t") + "\tinterior chunks\n", StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            LOGGER.warn("[smoketest] stroll.tsv: {}", e.toString());
+        }
+    }
+
+    /**
+     * M70: {@code plants}: the tank from the front at 6, 12, 20 and 30 blocks (distance to the front glass; from 20 on the camera
+     * rises at 30 degrees to look over the rows in between), the sway switched off by reflection ({@code swayOffForTest}: rest pose
+     * on both sides of a comparison). {@code approach}: the camera walks from 20 to 4 blocks in steps of half a block with the
+     * sway on (the change from the static to the swaying plants must not jump).
+     */
+    private void plantViews(String pn, Tank t, List<Tank> list, boolean approach) {
+        Direction f = t.front() == null || t.front().getAxis() == Direction.Axis.Y ? Direction.NORTH : t.front();
+        int depth = f.getAxis() == Direction.Axis.Z ? t.sz() : t.sx();
+        double cx = t.cx(), cz = t.cz(), cy = t.min().getY() + t.sy() / 2.0;
+        double fx = cx + f.getStepX() * (depth / 2.0), fz = cz + f.getStepZ() * (depth / 2.0);
+        boolean off = !approach;
+        then(1, () -> {
+            setStatic("org.overengineer.bettacraft.client.interior.PlantMeshRenderer", "swayOffForTest", off);
+            setStatic("org.overengineer.bettacraft.client.interior.MiniatureSway", "swayOffForTest", off);
+        });
+        double[] ds = approach ? new double[33] : new double[]{6, 12, 20, 30};
+        if (approach) for (int i = 0; i < ds.length; i++) ds[i] = 20 - i * 0.5;
+        for (int i = 0; i < ds.length; i++) {
+            double d = ds[i];
+            double rise = d >= 20 && !approach ? Math.toRadians(30) : 0;
+            double h = d * Math.cos(rise), up = d * Math.sin(rise);
+            double[] cam = clear(new double[]{fx + f.getStepX() * h, cy + 0.4 + up, fz + f.getStepZ() * h, cx, cy, cz}, list, t);
+            if (cam == null) continue;
+            String name = t.id() + (approach ? String.format(Locale.ROOT, "_approach%02d", i) : "_plants" + (int) d);
+            then(1, () -> lookAt(cam[0], cam[1], cam[2], new Vec3(cam[3], cam[4], cam[5])));
+            thenAt(approach ? 3 : SETTLE + 8, () -> shot(pn, name));
+        }
+        then(1, () -> {
+            setStatic("org.overengineer.bettacraft.client.interior.PlantMeshRenderer", "swayOffForTest", false);
+            setStatic("org.overengineer.bettacraft.client.interior.MiniatureSway", "swayOffForTest", false);
+        });
+    }
 
     private void strollHeader() {
         strollLastClientTick = System.nanoTime();
@@ -1256,7 +1339,7 @@ final class DevClientWorldTour {
         long now = System.nanoTime();
         double wall = (now - strollLastClientTick) / 1e6 / 20.0; // ms per client tick over the last 20 ticks (50 = on time)
         strollLastClientTick = now;
-        String line = String.format(Locale.ROOT, "%s\t%d\t%.1f\t%.1f\t%d\t%s\t%.2f\t%.1f", pn, row, x, z, fps, frameStats(last), mspt, wall);
+        String line = String.format(Locale.ROOT, "%s\t%d\t%.1f\t%.1f\t%d\t%s\t%.2f\t%.1f", pn, row, x, z, fps, frameStats(last), mspt, wall) + counters(server);
         try {
             out.mkdirs();
             Files.writeString(new File(out, "stroll.tsv").toPath(), line + "\n", StandardCharsets.UTF_8,
