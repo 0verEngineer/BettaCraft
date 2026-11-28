@@ -672,6 +672,15 @@ final class LangEn {
         a.accept("bettacraft.configuration.miniaturePlantMeshDistance", "Real plant leaves in miniatures up to");
         a.accept("bettacraft.configuration.miniaturePlantMeshDistance.tooltip",
                 "Distance (blocks) up to which the miniature of a tank shows the plants and corals with real leaves like inside (needs the new plant look). Further away they are drawn as pixels again. 0 = always as pixels");
+        a.accept("bettacraft.configuration.miniaturePlantSwayDistance", "Swaying plant leaves in miniatures up to");
+        a.accept("bettacraft.configuration.miniaturePlantSwayDistance.tooltip",
+                "Distance (blocks) to a tank up to which the real leaves of its miniature sway and the corals move. Further away (up to the distance of the real leaves) they stand still, which costs almost no frame time. 0 = never sway");
+        a.accept("bettacraft.configuration.miniaturePlantVertexBudget", "Swaying plant vertices per frame");
+        a.accept("bettacraft.configuration.miniaturePlantVertexBudget.tooltip",
+                "At most this many plant vertices sway per frame, in the miniatures and inside a tank (the nearest first); the other plants stand still. Higher looks livelier in big planted rooms but costs frame time (with a shader pack about twice as much)");
+        a.accept("bettacraft.configuration.miniaturePlantSwayingShadows", "Swaying shadows of miniature plants");
+        a.accept("bettacraft.configuration.miniaturePlantSwayingShadows.tooltip",
+                "With a shader pack, the shadows of the swaying miniature plants sway too. Costs about as much frame time as the swaying itself; off, the shadows come from the plants at rest");
         a.accept("bettacraft.configuration.logMiniatureStats", "Log miniature statistics");
         a.accept("bettacraft.configuration.logMiniatureStats.tooltip", "Write mesh build and sync statistics of tank miniatures to the log (for debugging)");
         a.accept("bettacraft.configuration.sound", "Sounds");
