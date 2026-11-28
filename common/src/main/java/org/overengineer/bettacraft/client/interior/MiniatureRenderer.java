@@ -852,8 +852,8 @@ public final class MiniatureRenderer {
     /**
      * M70 (P4): the Iris shadow pass ({@code view} its model-view matrix, camera-relative like the main pass): the leaves at
      * rest ({@code leaves}) and the swaying foreign water plants at rest ({@code sway}) of a tank from their static buffers,
-     * without a frustum (a tank out of view may cast a shadow into it). Returns the plants drawn. 26.3: the same draw as the
-     * cells ({@link #drawBuffers}, blaze3d only); outside the main pass it gets a pass of its own like the CPU shadow batches.
+     * without a frustum (a tank out of view may cast a shadow into it). Returns the plants drawn. 26.2: the same draw as the
+     * cells ({@link #drawBuffers}: a render pass of its own, blaze3d only), as the voxels of the shadow pass.
      */
     static int drawShadowStatic(ClientRegion region, TankData t, Vec3 cam, Matrix4f view, boolean leaves, boolean skipSwaying, boolean sway) {
         BlockPos min = t.min();
