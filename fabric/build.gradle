@@ -416,6 +416,14 @@ dependencies {
             rootProject.file("run-fabric/${dir}").listFiles()?.findAll { it.name.endsWith('.jar') && !exclude.any { e -> it.name.startsWith(e) } }?.each { groupJars.putIfAbsent(it.name, it) }
         }
     }
+    // M69.5: -Pjade / -Pwthit / -Ptop: one overlay mod of the overlay group alone (with its library), to check each one by itself
+    // (with all three our lines go to one of them only: compat.overlayProvider AUTO picks Jade, then WTHIT, then The One Probe)
+    def single = [jade: ['Jade-'], wthit: ['wthit-', 'badpackets-'], top: ['theoneprobe-']].findAll { flag, names -> project.hasProperty(flag) }
+    if (!single.isEmpty() && !project.hasProperty('overlays')) {
+        def prefixes = single.values().flatten()
+        rootProject.file('run-fabric/overlay-mods').listFiles()?.findAll { f -> f.name.endsWith('.jar') && prefixes.any { f.name.startsWith(it) } }
+                ?.each { groupJars.putIfAbsent(it.name, it) }
+    }
     if (!groupJars.isEmpty()) {
         modLocalRuntime files(groupJars.values())
         // their jar-in-jar libraries (the dev runtime does not load nested jars), extracted read only; not the ones we or

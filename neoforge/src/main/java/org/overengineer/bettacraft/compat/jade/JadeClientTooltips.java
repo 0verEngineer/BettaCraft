@@ -64,6 +64,7 @@ final class JadeClientTooltips {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
+            org.overengineer.bettacraft.compat.info.OverlayProvider.used(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE); // M69.5
             net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompound(InfoData.KEY);
             // M64: the tank's name instead of the block name "Tank"
             net.minecraft.network.chat.Component title = InfoLines.tankTitle(d);
