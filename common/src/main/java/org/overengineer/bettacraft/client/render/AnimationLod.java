@@ -24,6 +24,11 @@ public final class AnimationLod {
         return distSq <= CRITTER_BODY_ONLY * CRITTER_BODY_ONLY ? 1 : 2;
     }
 
+    /** Switches the animation of a render state off (rest pose) or on, by the distance of {@code e} to the camera. */
+    public static void apply(MobState<?> state, Entity e) {
+        state.far = far(e);
+    }
+
     /** True when {@code e} is further from the camera than the configured animation distance. */
     public static boolean far(Entity e) {
         Minecraft mc = Minecraft.getInstance();

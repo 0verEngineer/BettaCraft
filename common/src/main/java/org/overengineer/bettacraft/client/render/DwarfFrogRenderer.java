@@ -26,6 +26,7 @@ public class DwarfFrogRenderer extends MobRenderer<DwarfFrogEntity, MobState<Dwa
     public void extractRenderState(DwarfFrogEntity frog, MobState<DwarfFrogEntity> state, float partialTick) {
         super.extractRenderState(frog, state, partialTick);
         state.entity = frog;
+        AnimationLod.apply(state, frog); // M70 F1
         state.partialTick = partialTick;
     }
 

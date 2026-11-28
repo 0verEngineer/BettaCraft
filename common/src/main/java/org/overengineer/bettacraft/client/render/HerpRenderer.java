@@ -68,6 +68,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
     public void extractRenderState(TerrariumAnimalEntity e, MobState<TerrariumAnimalEntity> state, float partialTick) {
         super.extractRenderState(e, state, partialTick);
         state.entity = e;
+        AnimationLod.apply(state, e); // M70 F1
         state.partialTick = partialTick;
         boolean young = tadpole != null && tadpole(e);
         state.model = young ? tadpole : main;
