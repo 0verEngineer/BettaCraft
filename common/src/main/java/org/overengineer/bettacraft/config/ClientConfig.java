@@ -13,6 +13,12 @@ public final class ClientConfig {
     public static final ModConfigSpec.IntValue TANK_DETAIL_DISTANCE;
     /** M21.1: up to this distance the miniature shows the plant meshes (Rotala, Vallisneria, Anubias), further away voxels. */
     public static final ModConfigSpec.IntValue MINIATURE_PLANT_MESH_DISTANCE;
+    /** M70: up to this distance the miniature's plants sway (CPU), beyond it they stand still in static GPU buffers. */
+    public static final ModConfigSpec.IntValue MINIATURE_PLANT_SWAY_DISTANCE;
+    /** M70: at most this many plant vertices sway on the CPU per frame (nearest tanks first), the rest stand still. */
+    public static final ModConfigSpec.IntValue MINIATURE_PLANT_VERTEX_BUDGET;
+    /** M70: the shadows of the swaying plants sway too (the CPU path again in the shader pack's shadow pass). */
+    public static final ModConfigSpec.BooleanValue MINIATURE_PLANT_SWAYING_SHADOWS;
     public static final ModConfigSpec.BooleanValue LOG_MINIATURE_STATS;
     /** M22.1: this player sees the plants and corals with real shapes (with features.visuals.plantMeshes on), else the old blocks. */
     public static final ModConfigSpec.BooleanValue PLANT_MESHES;
@@ -51,7 +57,16 @@ public final class ClientConfig {
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
         MINIATURE_RENDER_DISTANCE = b.comment("Distance (blocks) up to which tank interiors are rendered as miniature").defineInRange("miniatureRenderDistance", 64, 8, 512);
         MINIATURE_PLANT_MESH_DISTANCE = b.comment("Distance (blocks) up to which the miniature of a tank shows the plants with real leaves (like inside, features.visuals.plantMeshes); further away they are drawn as pixels again. 0 = always as pixels")
-                .defineInRange("miniaturePlantMeshDistance", 12, 0, 256); // M67.5: 12 (was 24), the leaves cost frame time
+                .defineInRange("miniaturePlantMeshDistance", 32, 0, 256); // M70: 32 (M67.5: 12), beyond the sway distance the leaves are static GPU buffers
+        MINIATURE_PLANT_SWAY_DISTANCE = b.comment("Distance (blocks) to a tank up to which the real leaves of its miniature sway and the corals move; further away "
+                        + "(up to miniaturePlantMeshDistance) they stand still, which costs almost no frame time. 0 = never sway")
+                .defineInRange("miniaturePlantSwayDistance", 12, 0, 64);
+        MINIATURE_PLANT_VERTEX_BUDGET = b.comment("At most this many plant vertices sway per frame in the miniatures and inside a tank (the nearest first); "
+                        + "the other plants stand still. Higher looks livelier in big planted rooms but costs frame time (shader packs: about twice)")
+                .defineInRange("miniaturePlantVertexBudget", 60000, 0, 1000000);
+        MINIATURE_PLANT_SWAYING_SHADOWS = b.comment("With a shader pack, the shadows of the swaying miniature plants sway too (costs about as much frame time as the "
+                        + "swaying itself; off: the shadows come from the plants at rest)")
+                .define("miniaturePlantSwayingShadows", false);
         PLANT_MESHES = b.comment("Aquarium plants and corals with real leaves, polyps and tentacles that move in the water, inside the tank and in the "
                 + "miniature (off: the old block look, only for you; the pack switch features.visuals.plantMeshes turns it off for everyone)").define("plantMeshes", true);
         SWAYING_PLANTS = b.comment("Kelp, seagrass, corals and the water plants of other mods sway in the miniature outside the tank, the roots of the floating plants in the water (off: they stand still, only "
@@ -107,6 +122,23 @@ public final class ClientConfig {
 
     public static boolean swayingPlants() {
         return CommonConfig.getOr(SWAYING_PLANTS, true);
+    }
+
+    /** M70: the plant distances and the budget (defaults while the client config is not loaded). */
+    public static int plantMeshDistance() {
+        return CommonConfig.getOr(MINIATURE_PLANT_MESH_DISTANCE, 32);
+    }
+
+    public static int plantSwayDistance() {
+        return CommonConfig.getOr(MINIATURE_PLANT_SWAY_DISTANCE, 12);
+    }
+
+    public static int plantVertexBudget() {
+        return CommonConfig.getOr(MINIATURE_PLANT_VERTEX_BUDGET, 60000);
+    }
+
+    public static boolean plantSwayingShadows() {
+        return CommonConfig.getOr(MINIATURE_PLANT_SWAYING_SHADOWS, false);
     }
 
     private static String boostText;
