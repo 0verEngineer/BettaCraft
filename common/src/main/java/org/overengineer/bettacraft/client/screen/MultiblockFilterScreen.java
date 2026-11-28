@@ -80,7 +80,7 @@ public class MultiblockFilterScreen extends Screen {
             y += 12;
         } else if (tanks.isEmpty()) {
             Component tank = h.servedTank() == null ? Component.translatable("gui.bettacraft.mb_filter.no_tank").withStyle(ChatFormatting.GOLD)
-                    : Component.translatable("gui.bettacraft.mb_filter.tank", h.servedTank().getX(), h.servedTank().getY(), h.servedTank().getZ()).withStyle(ChatFormatting.GREEN);
+                    : Component.translatable("gui.bettacraft.mb_filter.tank", org.overengineer.bettacraft.util.Places.of(h.servedTank())).withStyle(ChatFormatting.GREEN);
             for (var line : font.split(tank, W - 20)) {
                 g.text(font, line, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 y += 10;

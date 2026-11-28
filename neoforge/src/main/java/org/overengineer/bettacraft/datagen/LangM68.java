@@ -10,7 +10,9 @@ final class LangM68 {
     private LangM68() {}
 
     static void addAll(BiConsumer<String, String> a) {
-        a.accept("message.bettacraft.mb_filter.short_circuit", "The multiblock filter at %s %s %s stopped: one of its lines also touches a port of another role (a short circuit, red rings). Keep the lines apart with the pipe pliers.");
+        a.accept("message.bettacraft.mb_filter.short_circuit", "The multiblock filter at %s stopped: one of its lines also touches a port of another role (a short circuit, red rings). Keep the lines apart with the pipe pliers.");
+        // M69.5: the same, naming the tanks of the filter when one of them has a name
+        a.accept("message.bettacraft.mb_filter.short_circuit.tanks", "The multiblock filter of %s stopped: one of its lines also touches a port of another role (a short circuit, red rings). Keep the lines apart with the pipe pliers.");
         a.accept("block.bettacraft.interior_steel_pipe", "Interior Pipe (Stainless Steel)");
         a.accept("block.bettacraft.interior_pipe_bundle", "Interior Pipe Bundle (Glass)"); // part C
         a.accept("block.bettacraft.interior_steel_pipe_bundle", "Interior Pipe Bundle (Stainless Steel)");

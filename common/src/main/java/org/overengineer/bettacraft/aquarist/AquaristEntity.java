@@ -134,6 +134,16 @@ public class AquaristEntity extends PathfinderMob {
     private final Map<UUID, Set<String>> reported = new HashMap<>();
     /** Complaints said (key, game time), at most one of a kind per in-game day. */
     private final Map<String, Long> complained = new HashMap<>();
+    /** M69.5: when a warning ("tank|warning") was first seen while not yet said (the clock of a problem the team solves). */
+    private final Map<String, Long> warnSeen = new HashMap<>();
+    /** M69.5: when a warning ("tank|warning") was last said (said again at most once a day). */
+    private final Map<String, Long> warnSaid = new HashMap<>();
+    /** M69.5: the warnings said since he was created, "tank|warning" (GameTests). */
+    public final List<String> warningsSaid = new ArrayList<>();
+    /** M69.5: what he said last and how often he spoke since he was created (GameTests). */
+    @Nullable
+    public Component lastSaid;
+    public int said;
     // transient
     private final ArrayDeque<AquaristWork.Job> jobs = new ArrayDeque<>();
     @Nullable
@@ -624,16 +634,39 @@ public class AquaristEntity extends PathfinderMob {
         warnLooks.put(tank, time);
     }
 
-    /** Tells the employer the new warnings of a tank (chat and, with JourneyMap, a waypoint) and clears the ones that went away. */
+    /** M69.5: a problem the team solves itself is reported once it stays unsolved this long (one in-game day). */
+    public static final long UNSOLVED_REPORT_TICKS = 24000L;
+    /** M69.5: the same warning of the same tank is said at most once in this time (it may clear and come back). */
+    public static final long WARNING_REPEAT_TICKS = 24000L;
+
+    /**
+     * Tells the employer the new warnings of a tank (chat and, with JourneyMap, a waypoint) and clears the ones that went away.
+     * M69.5: a warning the team solves itself ({@link AquaristWork#teamSolves}: hunger with food at hand, bad water with water at
+     * hand, the task on and the tank reachable) is not said, unless it stays unsolved for {@link #UNSOLVED_REPORT_TICKS}; the
+     * same warning of a tank is said at most once in {@link #WARNING_REPEAT_TICKS}.
+     */
     void reportWarnings(ServerLevel level, TankBlockEntity c, Set<String> now) {
         TankData t = c.getTank();
+        long time = level.getGameTime();
         Set<String> had = reported.computeIfAbsent(t.id(), k -> new HashSet<>());
         String tankName = t.name().isEmpty() ? "" : t.name();
+        Set<String> open = new HashSet<>();
         for (String w : now) {
-            if (had.contains(w)) continue;
-            Component where = t.name().isEmpty() ? Component.translatable("message.bettacraft.aquarist.tank_at", c.getBlockPos().getX(), c.getBlockPos().getY(), c.getBlockPos().getZ())
-                    : Component.literal("\"" + t.name() + "\"");
-            say(level, Component.translatable("message.bettacraft.aquarist.warning", where, Component.translatable("aquarist.bettacraft.warning." + w)), ChatFormatting.GOLD);
+            String key = t.id() + "|" + w;
+            if (had.contains(w)) {
+                open.add(w);
+                continue;
+            }
+            long first = warnSeen.computeIfAbsent(key, k -> time);
+            if (time - first < UNSOLVED_REPORT_TICKS && AquaristWork.teamSolves(level, this, c, w)) continue; // he is on it
+            open.add(w);
+            Long lastSaidAt = warnSaid.get(key);
+            if (lastSaidAt == null || time - lastSaidAt >= WARNING_REPEAT_TICKS || time < lastSaidAt) {
+                warnSaid.put(key, time);
+                warningsSaid.add(key);
+                say(level, Component.translatable("message.bettacraft.aquarist.warning", org.overengineer.bettacraft.util.Places.tank(c),
+                        Component.translatable("aquarist.bettacraft.warning." + w)), ChatFormatting.GOLD);
+            }
             org.overengineer.bettacraft.monitor.MonitorAlarms.external(level, t.id(), "aquarist:" + getUUID() + ":" + w, c.getBlockPos(), tankName,
                     "aquarist:warning." + w, true, employer);
         }
@@ -642,8 +675,10 @@ public class AquaristEntity extends PathfinderMob {
             org.overengineer.bettacraft.monitor.MonitorAlarms.external(level, t.id(), "aquarist:" + getUUID() + ":" + w, c.getBlockPos(), tankName,
                     "aquarist:warning." + w, false, employer);
         }
+        String prefix = t.id() + "|";
+        warnSeen.keySet().removeIf(k -> k.startsWith(prefix) && !now.contains(k.substring(prefix.length()))); // solved: the clock starts again
         had.clear();
-        had.addAll(now);
+        had.addAll(open);
         if (had.isEmpty()) reported.remove(t.id());
     }
 
@@ -654,6 +689,8 @@ public class AquaristEntity extends PathfinderMob {
 
     /** Says something to his employer (chat, if online): "<Lena> ...". */
     public void say(ServerLevel level, Component what, ChatFormatting style) {
+        lastSaid = what;
+        said++;
         if (employer == null) return;
         ServerPlayer p = level.getServer().getPlayerList().getPlayer(employer);
         if (p == null) return;
@@ -662,12 +699,39 @@ public class AquaristEntity extends PathfinderMob {
 
     /** A complaint (no food, no water, chest full ...), at most once per kind and in-game day. */
     void complain(ServerLevel level, String key, @Nullable TankBlockEntity c) {
+        complain(level, key, key, Component.translatable("message.bettacraft.aquarist.complaint." + key), c);
+    }
+
+    /** A complaint said at most once per {@code throttle} (a kind, or a kind and a tank) and in-game day. */
+    void complain(ServerLevel level, String key, String throttle, Component what, @Nullable TankBlockEntity c) {
         long now = level.getGameTime();
-        Long last = complained.get(key);
+        Long last = complained.get(throttle);
         if (last != null && now - last < 24000L && now >= last) return;
-        complained.put(key, now);
-        say(level, Component.translatable("message.bettacraft.aquarist.complaint." + key), ChatFormatting.YELLOW);
+        complained.put(throttle, now);
+        say(level, what, ChatFormatting.YELLOW);
         if (c != null) org.overengineer.bettacraft.tank.TankCare.log(level, c, "log.bettacraft.aquarist.complaint." + key, logName());
+    }
+
+    /** M69.5: he does not get to this tank: says which one (name and coordinates), once a day per tank. */
+    public void complainUnreachable(ServerLevel level, @Nullable TankBlockEntity c) {
+        if (c == null) {
+            complain(level, "unreachable", null);
+            return;
+        }
+        complain(level, "unreachable_tank", "unreachable_tank:" + c.getTank().id(),
+                Component.translatable("message.bettacraft.aquarist.complaint.unreachable_tank", org.overengineer.bettacraft.util.Places.tank(c)), c);
+    }
+
+    /** GameTests: as if the warnings he saw and said were seen and said {@code ticks} earlier. */
+    public void ageWarnings(long ticks) {
+        warnSeen.replaceAll((k, v) -> v - ticks);
+        warnSaid.replaceAll((k, v) -> v - ticks);
+    }
+
+    /** M69.5: whether he said in the last day that he does not get to this tank. */
+    boolean cannotReach(ServerLevel level, UUID tank) {
+        Long last = complained.get("unreachable_tank:" + tank);
+        return last != null && level.getGameTime() - last < 24000L && level.getGameTime() >= last;
     }
 
     /** Complaints said (GameTests). */
@@ -970,7 +1034,8 @@ public class AquaristEntity extends PathfinderMob {
                 if (p != null) getNavigation().moveTo(p, 0.6 * speed);
             }
             if (travelTicks > 900 / speed) { // he does not get there
-                complain(level, "unreachable", current.atWorkplace() ? null : AquaristWork.tank(level, this, current.tank()));
+                if (current.atWorkplace()) complain(level, "unreachable_workplace", null);
+                else complainUnreachable(level, AquaristWork.tank(level, this, current.tank()));
                 if (current.kind() == AquaristWork.Kind.RELEASE_YOUNG || current.kind() == AquaristWork.Kind.RETURN_YOUNG) storeCarriedAnimals(level);
                 if (current.kind() == AquaristWork.Kind.CHANGE_WATER) pourBackWater(level);
                 current = null;
@@ -1351,6 +1416,11 @@ public class AquaristEntity extends PathfinderMob {
         CompoundTag com = new CompoundTag();
         for (var e : complained.entrySet()) com.put(e.getKey(), LongTag.valueOf(e.getValue()));
         a.put("complained", com);
+        CompoundTag seen = new CompoundTag(), said = new CompoundTag(); // M69.5
+        for (var e : warnSeen.entrySet()) seen.put(e.getKey(), LongTag.valueOf(e.getValue()));
+        for (var e : warnSaid.entrySet()) said.put(e.getKey(), LongTag.valueOf(e.getValue()));
+        a.put("warn_seen", seen);
+        a.put("warn_said", said);
         tag.put("bettacraft_aquarist", a);
         NbtCompat.write(output, tag);
     }
@@ -1419,5 +1489,10 @@ public class AquaristEntity extends PathfinderMob {
         complained.clear();
         CompoundTag com = a.getCompoundOrEmpty("complained");
         for (String k : com.keySet()) complained.put(k, com.getLongOr(k, 0L));
+        warnSeen.clear();
+        warnSaid.clear();
+        CompoundTag seen = a.getCompoundOrEmpty("warn_seen"), said = a.getCompoundOrEmpty("warn_said");
+        for (String k : seen.keySet()) warnSeen.put(k, seen.getLongOr(k, 0L));
+        for (String k : said.keySet()) warnSaid.put(k, said.getLongOr(k, 0L));
     }
 }
