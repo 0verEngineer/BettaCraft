@@ -305,6 +305,10 @@ public final class ServerConfig {
 
     // guide (M6)
     public static final ModConfigSpec.EnumValue<GiveBook> GUIDE_GIVE_BOOK;
+    /** M70 (S1): the miniatures of the interiors are kept on disk and sent from there (no interior chunk loads for them). */
+    public static final ModConfigSpec.BooleanValue PERFORMANCE_INTERIOR_SNAPSHOTS;
+    /** M70 (F3): fish far from every player decide and look for paths only every 4 ticks (they keep swimming every tick). */
+    public static final ModConfigSpec.BooleanValue PERFORMANCE_THROTTLE_FAR_FISH_AI;
 
     // M22.3 wild animals, wild colours, mutations, the magnifier
     public static final ModConfigSpec.DoubleValue WILD_BEAUTIFUL_CHANCE;
@@ -1269,6 +1273,15 @@ public final class ServerConfig {
         GUIDE_GIVE_BOOK = b.comment("When each player gets the handbook, once: ON_JOIN = on the first join, ON_FIRST_CATCH_OR_CRAFT = with the",
                         "first caught betta or the first crafted Bettacraft item, NEVER = not at all (craft it from a book and betta pellets)")
                 .defineEnum("giveBook", GiveBook.ON_FIRST_CATCH_OR_CRAFT);
+        b.pop();
+        b.comment("Server performance (M70): optimisations that change nothing in the game; switch one off only to rule it out").push("performance");
+        PERFORMANCE_INTERIOR_SNAPSHOTS = b.comment("Keep a snapshot of every tank interior's miniature on disk (saved with the world) and answer the",
+                        "players' miniature requests from it instead of loading the interior chunks (off: every miniature is encoded from",
+                        "the interior chunks again after each start, as before)")
+                .define("interiorSnapshots", true);
+        PERFORMANCE_THROTTLE_FAR_FISH_AI = b.comment("Fish in tanks with no player within 64 blocks choose their next move and look for their way around the",
+                        "decoration only every 4 ticks (they keep swimming every tick)")
+                .define("throttleFarFishAi", true);
         b.pop();
 
         SIMULATE_UNLOADED_TIME = b.comment("If true, time passes for tanks in unloaded chunks (catch-up on load). Default: time stands still.")
