@@ -88,6 +88,7 @@ public class BettaRenderer extends MobRenderer<BettaEntity, MobState<BettaEntity
         state.entity = fish;
         state.partialTick = partialTick;
         state.model = models.get(shapeOf(fish.genome()));
+        state.far = AnimationLod.far(fish);
         BettaTints.beginFish(fish);
         Identifier skin = skin(fish);
         BettaTints.endFish();
