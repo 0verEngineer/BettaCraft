@@ -683,6 +683,8 @@ public final class InteriorSync {
     public static void forgetForTest(int regionId) {
         STATES.remove(regionId);
         JOBS.remove(regionId);
+        // a restart also forgets the versions of removed regions (a region id used by an earlier test would never read its file)
+        LAST_VERSION.remove(regionId);
     }
 
     // ------------------------------------------------------------------ M70: the interior from the miniature
