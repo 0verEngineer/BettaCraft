@@ -118,10 +118,18 @@ class TankOverlayLinesTest {
         assertEquals(List.of("jade.bettacraft.store_short"), keys(InfoLines.spring(store, false)));
         assertEquals(List.of("jade.bettacraft.store"), keys(InfoLines.spring(store, true)));
 
+        // M69.5: a device's own stores (the reservoir's water, a pump's energy): only while sneaking
         CompoundTag reservoir = new CompoundTag();
-        reservoir.putLong("fluid", 6000);
-        reservoir.putLong("fluid_cap", 16000);
-        assertTrue(keys(InfoLines.spring(reservoir, false)).isEmpty());
-        assertEquals(List.of("jade.bettacraft.tank.volume"), keys(InfoLines.spring(reservoir, true)));
+        net.minecraft.nbt.ListTag fl = new net.minecraft.nbt.ListTag();
+        CompoundTag water = new CompoundTag();
+        water.putString("fluid", "block.minecraft.water");
+        water.putLong("n", 6000);
+        water.putLong("cap", 16000);
+        fl.add(water);
+        reservoir.put("dev_fluids", fl);
+        reservoir.putLong("dev_fe", 10);
+        reservoir.putLong("dev_fe_cap", 100);
+        assertTrue(keys(InfoLines.device(reservoir, false)).isEmpty());
+        assertEquals(List.of("jade.bettacraft.energy", "jade.bettacraft.fluid"), keys(InfoLines.device(reservoir, true)));
     }
 }

@@ -3,7 +3,6 @@ package org.overengineer.bettacraft.compat.top;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -16,9 +15,8 @@ import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
 import org.overengineer.bettacraft.compat.info.InfoTarget;
+import org.overengineer.bettacraft.compat.info.OverlayProvider;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
-import org.overengineer.bettacraft.equipment.CabinetBlock;
-import org.overengineer.bettacraft.equipment.ExternalFilterBlock;
 import org.overengineer.bettacraft.tank.TankBlock;
 import mcjty.theoneprobe.api.IProbeHitData;
 import mcjty.theoneprobe.api.IProbeHitEntityData;
@@ -31,7 +29,8 @@ import mcjty.theoneprobe.api.ProbeMode;
 /**
  * The One Probe integration (optional, PLAN 10, M8): the same information as the Jade plugin, built by
  * {@link InfoData}/{@link InfoLines}. TOP asks on the server, so the lines are built there and sent as components.
- * Only touched after {@code ModList.isLoaded("theoneprobe")} ({@link #register}).
+ * Only touched after {@code ModList.isLoaded("theoneprobe")} ({@link #register}). M69.5: every other block of ours and every
+ * other animal through one call each ({@link InfoData#block} / {@link InfoData#animal}), the same as in Jade and WTHIT.
  */
 public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
     public static final String MOD_ID = "theoneprobe";
@@ -39,7 +38,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
     @Override
     public Void apply(ITheOneProbe probe) {
         probe.registerProvider(new Blocks());
-        probe.registerEntityProvider(new Bettas());
+        probe.registerEntityProvider(new Animals());
         // M52 (1.21.11): The One Probe 1.21.11_neo-13.0.0 crashes the client when it draws its own fluid bar (it asks for the
         // block atlas by its pre-1.21.9 id): no fluid bar of TOP on our blocks, our own lines show the water anyway (M66 on
         // 1.21.1 switches it off for the tank and the pipes only; here it stays off for every block of the mod)
@@ -52,19 +51,28 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             public void getProbeConfig(mcjty.theoneprobe.api.IProbeConfig config, Player player, Level world, BlockState state, IProbeHitData data) {
                 // also when another overlay carries our lines, and for the pipes (their connection is a pass-through, not stored water)
                 // M69.5: on every block of ours neither TOP's tank gauge nor its energy bar: water and energy are our own lines, while sneaking
-                if (BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())) {
+                if (InfoData.ours(state)) {
                     config.showTankSetting(mcjty.theoneprobe.api.IProbeConfig.ConfigMode.NOT);
                     config.setTankMode(0);
                     config.setRFMode(0);
                 }
             }
         });
-        // looking through the glass at a fish shows the fish, not the tank block
+        // looking through the glass at an animal shows the animal, not the tank block
         probe.registerBlockDisplayOverride((mode, info, player, level, state, data) -> {
+            // M69.5: a bundle of pipes is called so (TOP's header named it after the item it drops: "Glass Pipe")
+            if (state.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBundleBlock && OverlayProvider.shows(OverlayProvider.Overlay.TOP)) {
+                IProbeInfo head = info.horizontal();
+                head.item(state.getBlock().getCloneItemStack(level, data.getPos(), state));
+                IProbeInfo names = head.vertical();
+                names.mcText(state.getBlock().getName().copy().withStyle(ChatFormatting.WHITE));
+                names.mcText(Component.literal("Bettacraft").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+                return true;
+            }
             if (!(state.getBlock() instanceof TankBlock)) return false;
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP)) return false;
-            EntityHitResult hit = InfoTarget.bettaBehindGlass(level, player);
-            if (hit == null || !(hit.getEntity() instanceof BettaEntity b)) {
+            if (!OverlayProvider.shows(OverlayProvider.Overlay.TOP)) return false;
+            EntityHitResult hit = InfoTarget.inhabitantBehindGlass(level, player);
+            if (hit == null) {
                 // M64: the tank's name instead of the block name "Tank" (the icon and the mod name as in TOP's own header)
                 if (!(level instanceof ServerLevel server)) return false;
                 Component title = InfoLines.tankTitle(InfoData.tank(server, data.getPos()));
@@ -76,23 +84,33 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
                 names.mcText(Component.literal("Bettacraft").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
                 return true;
             }
+            Entity e = hit.getEntity();
             IProbeInfo head = info.horizontal();
-            head.entity(b);
+            head.entity(e);
             IProbeInfo names = head.vertical();
-            names.mcText(b.getDisplayName().copy().withStyle(ChatFormatting.WHITE));
-            names.mcText(Component.literal("Bettacraft").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-            betta(info, mode, player, b);
+            names.mcText(e.getDisplayName().copy().withStyle(ChatFormatting.WHITE));
+            names.mcText(Component.literal(modName(e)).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+            entity(info, mode, player, e);
             return true;
         });
         return null;
+    }
+
+    /** The name of the mod of {@code e} (TOP's own header shows it). */
+    private static String modName(Entity e) {
+        String ns = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace();
+        return ns.equals(BettaCraft.MOD_ID) ? "Bettacraft" : ns.equals("minecraft") ? "Minecraft" : ns;
     }
 
     private static void add(IProbeInfo info, List<Component> lines) {
         for (Component c : lines) info.mcText(c);
     }
 
-    private static void betta(IProbeInfo info, ProbeMode mode, Player player, BettaEntity b) {
-        add(info, InfoLines.betta(b, InfoData.betta(b), details(mode, player)));
+    /** Our lines of an entity: the betta, the aquarist or another animal (ours or in a tank). */
+    private static void entity(IProbeInfo info, ProbeMode mode, Player player, Entity e) {
+        if (e instanceof BettaEntity b) add(info, InfoLines.betta(b, InfoData.betta(b), details(mode, player)));
+        else if (e instanceof org.overengineer.bettacraft.aquarist.AquaristEntity a) add(info, InfoLines.aquarist(a));
+        else add(info, InfoLines.animal(InfoData.animal(e), details(mode, player)));
     }
 
     /**
@@ -104,7 +122,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
         return mode != ProbeMode.NORMAL || player != null && player.isShiftKeyDown();
     }
 
-    /** Tank, external filter and cabinet. */
+    /** The tank and every other block of ours. */
     static final class Blocks implements IProbeInfoProvider {
         @Override
         public Identifier getID() {
@@ -113,34 +131,19 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
 
         @Override
         public void addProbeInfo(ProbeMode mode, IProbeInfo info, Player player, Level level, BlockState state, IProbeHitData data) {
-            if (!(level instanceof ServerLevel server)) return;
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP)) return;
+            if (!(level instanceof ServerLevel server) || !InfoData.ours(state)) return;
+            if (!OverlayProvider.shows(OverlayProvider.Overlay.TOP)) return;
             if (state.getBlock() instanceof TankBlock) {
-                if (InfoTarget.bettaBehindGlass(level, player) != null) return; // the display override shows the fish
-                org.overengineer.bettacraft.compat.info.OverlayProvider.used(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP); // M69.5
+                if (InfoTarget.inhabitantBehindGlass(level, player) != null) return; // the display override shows the animal
+                OverlayProvider.used(OverlayProvider.Overlay.TOP); // M69.5
                 add(info, InfoLines.tank(InfoData.tank(server, data.getPos()), details(mode, player)));
-            } else if (state.getBlock() instanceof ExternalFilterBlock || state.getBlock() instanceof CabinetBlock) {
-                CompoundTag d = InfoData.filter(server, level.getBlockEntity(data.getPos()));
-                add(info, InfoLines.filter(d, details(mode, player)));
-            } else if (state.getBlock() instanceof org.overengineer.bettacraft.food.CultureTubBlock) {
-                add(info, InfoLines.culture(InfoData.culture(server, level.getBlockEntity(data.getPos()))));
-            } else if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) { // M66: the flow a second; M68: role and flow now
-                add(info, InfoLines.pipe(level, data.getPos(), state, InfoData.pipe(server, data.getPos())));
-            } else if (state.getBlock() instanceof org.overengineer.bettacraft.plumbing.DrainBlock) { // M68 part B
-                add(info, InfoLines.drain(state));
-            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity s) { // M68 part B: the sensor
-                add(info, InfoLines.spring(InfoData.spring(server, s), details(mode, player)));
-            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.plumbing.ReservoirBlockEntity r) { // M69.5: its water
-                add(info, InfoLines.spring(InfoData.spring(server, r), details(mode, player)));
-            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.filter.FilterChamberBlockEntity ch) { // M69.5: the head's lines
-                add(info, InfoLines.spring(InfoData.spring(server, ch), details(mode, player)));
-            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.winding.Windable w) { // M37: the spring
-                add(info, InfoLines.spring(InfoData.spring(server, (net.minecraft.world.level.block.entity.BlockEntity) w), details(mode, player)));
+                return;
             }
+            add(info, InfoLines.block(level, data.getPos(), state, InfoData.block(server, data.getPos()), details(mode, player)));
         }
     }
 
-    static final class Bettas implements IProbeInfoEntityProvider {
+    static final class Animals implements IProbeInfoEntityProvider {
         @Override
         public String getID() {
             return BettaCraft.id("betta").toString();
@@ -148,11 +151,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
 
         @Override
         public void addProbeEntityInfo(ProbeMode mode, IProbeInfo info, Player player, Level level, Entity entity, IProbeHitEntityData data) {
-            if (entity instanceof BettaEntity b && org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP)) betta(info, mode, player, b);
-            if (entity instanceof org.overengineer.bettacraft.aquarist.AquaristEntity a // M51
-                    && org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP)) {
-                for (var line : InfoLines.aquarist(a)) info.text(line);
-            }
+            if (OverlayProvider.shows(OverlayProvider.Overlay.TOP)) entity(info, mode, player, entity);
         }
     }
 }

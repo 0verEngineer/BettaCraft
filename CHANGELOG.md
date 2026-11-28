@@ -36,6 +36,23 @@ device; the tank's water amount is back in the overlay.
 - Overlays on Fabric: Jade, WTHIT and The One Probe each show our lines there as on NeoForge (checked one by one). With several
   overlay mods installed our lines go to one of them only (config `compat.overlayProvider`: AUTO = Jade, then WTHIT, then The One
   Probe; `all` for every one), so a pack with all three shows them in Jade.
+- Overlays: WTHIT drew the first tank's water bar ("Water 12K/12K mB") on every block of ours looked at after it, also
+  without sneaking; WTHIT's fluid and energy bars are now dropped on our blocks before anything is drawn.
+- Overlays: every block of ours goes through one provider in all three mods, so Jade, WTHIT and The One Probe show the same
+  lines everywhere (before, each mod had its own list of blocks).
+- Overlays: devices with their own energy or fluid store (pumps, the reverse osmosis unit, the CO2 filling station, the mister,
+  the crucible, the monitor, the food and fertilizer makers, the live food pump, the daphnia barrel and tubifex dish ...)
+  showed nothing about it once the other mods' bars were hidden: sneaking now shows "Energy: X / Y FE" and "<Fluid>: X / Y mB".
+- Overlays: the larva tub and artemia hatchery showed their water without sneaking; it is now in the sneak view like every
+  amount of water.
+- Overlays: the sneak hint is there wherever sneaking shows more (devices with a store, bettas with their genes), not only at
+  the tank.
+- Overlays: tankmates, big fish, frogs, terrarium animals and mobs in glass had no lines and could not be looked at through
+  the glass (only bettas): every animal in a tank now shows its sex and stage, a guppy's strain, its health and, while sneaking,
+  the tank it lives in, in all three mods. The One Probe named a pipe bundle "Glass Pipe"; it is the "Pipe Bundle" there too.
+- Overlay smoke `runClient -Psmoketestoverlays -Poverlay=jade|wthit|top` (Fabric `runFabricClient`): every block with lines and
+  every kind of animal, unsneaked and sneaked, read out of each mod's tooltip and checked against our lines and the rules;
+  `py tools/overlays/compare.py` checks that every mod and both loaders say the same.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
