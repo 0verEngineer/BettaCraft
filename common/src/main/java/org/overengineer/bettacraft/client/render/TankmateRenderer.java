@@ -90,6 +90,7 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
         state.partialTick = partialTick;
         var lb = fish.livebearerPhenotype();
         state.model = lb != null ? guppyModel : models.get(fish.species().model());
+        state.far = AnimationLod.far(fish);
         Identifier skin = lb != null ? BettaSkins.get(GuppyLook.layers(lb, adultLook(fish), fish.isGravid())) : null;
         state.skin = skin != null ? skin : texture(fish.species(), fish.variety(), fish.isFemale());
     }

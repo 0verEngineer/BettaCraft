@@ -19,4 +19,6 @@ public class MobState<E extends LivingEntity> extends LivingEntityRenderState {
     public @Nullable Identifier skin;
     public int alpha = 255;
     public int tint = -1;
+    /** M70 F1: beyond {@code render.animationDistance} from the camera: the model keeps its rest pose (set at extraction). */
+    public boolean far;
 }
