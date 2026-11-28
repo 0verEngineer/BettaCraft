@@ -431,6 +431,14 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m67only', 'true'
             }
+            if (project.hasProperty('smoketestoverlays')) {
+                // M69.5: gradlew runClient -Psmoketestoverlays -Poverlay=jade|wthit|top: the overlay smoke with that overlay mod alone
+                // (every block of ours with lines, every kind of animal, unsneaked and sneaked; run/overlays/<loader>-<mod>.tsv + -summary.txt,
+                // run/screenshots/overlays/<loader>-<mod>/; py tools/overlays/compare.py checks that every mod and loader says the same)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
+                systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
+            }
             if (project.hasProperty('smoketestm69')) {
                 // gradlew runClient -Psmoketestm69: the M69 scene (a team of aquarists: the tabs Friend and Team, who looks after a tank,
                 // the recommendation in the chat, the friend waiting for a home, en and de; run/screenshots/bettacraft_m69_<lang>_<shot>.png)
@@ -825,7 +833,9 @@ dependencies {
     // GameTests (Jade pings the mock players of the GameTest framework, which cannot receive payloads).
     compileOnly "maven.modrinth:jade:${jade_version}"
     boolean gameTests = gradle.startParameter.taskNames.any { it.toLowerCase().contains('gametest') || it.toLowerCase().endsWith('integrationtests') || it.toLowerCase().endsWith('zootests') }
-    if (!project.hasProperty('noJade') && !gameTests) localRuntime "maven.modrinth:jade:${jade_version}"
+    // M69.5: -Poverlay=jade|wthit|top (the overlay smoke): that overlay mod alone
+    def overlayOnly = (project.findProperty('overlay') ?: '').toString()
+    if (!project.hasProperty('noJade') && !gameTests && (overlayOnly.isEmpty() || overlayOnly == 'jade')) localRuntime "maven.modrinth:jade:${jade_version}"
     // GuideME (optional, PLAN 9): the handbook. On the run classpath in dev (also for GameTests: the book tests need the
     // guide item) unless -PnoGuideme is given.
     compileOnly "maven.modrinth:guideme:${guideme_version}"
@@ -838,7 +848,7 @@ dependencies {
     // default (two overlay mods showed every tank twice); -Ptop / -Pwthit add them (-PnoTop / -PnoWthit still accepted, they
     // win). Never for GameTests (they ping the mock players like Jade). Config compat.overlayProvider picks the overlay.
     compileOnly "maven.modrinth:the-one-probe:${top_version}"
-    if (project.hasProperty('top') && !project.hasProperty('noTop') && !gameTests) localRuntime "maven.modrinth:the-one-probe:${top_version}"
+    if ((project.hasProperty('top') || overlayOnly == 'top') && !project.hasProperty('noTop') && !gameTests) localRuntime "maven.modrinth:the-one-probe:${top_version}"
     // Create (M32 part c): only compileOnly for the one class that extends its abstract DisplaySource (Display Links),
     // loaded only when Create is there; everything else of the Create compat is reflection. Never in the jar; in dev
     // Create comes from run/create-mods (-Pcreate).
@@ -849,7 +859,7 @@ dependencies {
     compileOnly files({ fileTree(layout.buildDirectory.dir('create-libraries')).include('*.jar').files }) { builtBy 'extractCreateLibraries' }
     compileOnly "maven.modrinth:wthit:${wthit_version}"
     compileOnly "maven.modrinth:badpackets:${badpackets_version}"
-    if (project.hasProperty('wthit') && !project.hasProperty('noWthit') && !gameTests) {
+    if ((project.hasProperty('wthit') || overlayOnly == 'wthit') && !project.hasProperty('noWthit') && !gameTests) {
         localRuntime "maven.modrinth:wthit:${wthit_version}"
         localRuntime "maven.modrinth:badpackets:${badpackets_version}"
     }

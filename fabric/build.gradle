@@ -73,7 +73,7 @@ ext.fabricDevSkip = [
     // need Create (no Create for Fabric 1.21.1)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
 ] as Set
-ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69'] as Set
+ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeOverlays', 'OverlayReader'] as Set
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
 ext.devExcluded = { File f ->
     if (!f.canonicalPath.startsWith(neoDev) || !f.name.endsWith('.java')) return false
@@ -168,6 +168,13 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m67only', 'true'
+            }
+            // M69.5: -Psmoketestoverlays -Poverlay=jade|wthit|top: the overlay smoke with that overlay mod alone (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestoverlays')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.overlaysonly', 'true'
+                property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
             // M69: -Psmoketestm69: the menus of a team of aquarists (tabs Friend and Team), en and de
             if (project.hasProperty('smoketestm69')) {
@@ -418,7 +425,8 @@ dependencies {
     }
     // M69.5: -Pjade / -Pwthit / -Ptop: one overlay mod of the overlay group alone (with its library), to check each one by itself
     // (with all three our lines go to one of them only: compat.overlayProvider AUTO picks Jade, then WTHIT, then The One Probe)
-    def single = [jade: ['Jade-'], wthit: ['wthit-', 'badpackets-'], top: ['theoneprobe-']].findAll { flag, names -> project.hasProperty(flag) }
+    // M69.5: -Poverlay=<mod> (the overlay smoke) is the same as -P<mod>
+    def single = [jade: ['Jade-'], wthit: ['wthit-', 'badpackets-'], top: ['theoneprobe-']].findAll { flag, names -> project.hasProperty(flag) || project.findProperty('overlay') == flag }
     if (!single.isEmpty() && !project.hasProperty('overlays')) {
         def prefixes = single.values().flatten()
         rootProject.file('run-fabric/overlay-mods').listFiles()?.findAll { f -> f.name.endsWith('.jar') && prefixes.any { f.name.startsWith(it) } }

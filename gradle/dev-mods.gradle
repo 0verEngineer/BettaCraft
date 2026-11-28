@@ -56,6 +56,8 @@ if (wantNeo) {
     if (devZoo) neoZoo.each { devWanted << "neoforge/${it}".toString() }
 }
 if (wantFabric) fabricFlags.each { flag, dir -> if (devHas(flag)) devWanted << "fabric/${dir}".toString() }
+// M69.5: -Poverlay=jade|wthit|top (the overlay smoke) takes its mod from the overlay group
+if (wantFabric && devHas('overlay')) devWanted << "fabric/overlay-mods"
 def devShaderpacks = devHas('shaders')
 
 if (!devWanted.isEmpty() || devShaderpacks) {

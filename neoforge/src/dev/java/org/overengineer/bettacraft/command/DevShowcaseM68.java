@@ -162,7 +162,7 @@ public final class DevShowcaseM68 {
      * round the north (z -1) and in from the north; the return line of steel above (y 1) docks beside them. Both intake lines dock at
      * the same face of the same tank block, each with its own dock inside.
      */
-    private static void sameRoleBundle(ServerLevel level, BlockPos t, Map<String, BlockPos> p, RandomSource r) {
+    static void sameRoleBundle(ServerLevel level, BlockPos t, Map<String, BlockPos> p, RandomSource r) {
         TankBlockEntity c = DevShowcase.tank(level, t, 3, 2, 2, 0F, true);
         DevShowcase.region(level, c, Blocks.SAND.defaultBlockState());
         BlockPos chamber = t.offset(6, 0, 1);
