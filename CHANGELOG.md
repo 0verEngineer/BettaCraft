@@ -33,6 +33,9 @@ device; the tank's water amount is back in the overlay.
 - Overlays: every block of a row of joined cabinets shows the same lines, those of the whole cabinet (its filter and heaters,
   the storage of all blocks, the tank it pumps into); before, the half without the filter said "No filter". Every chamber of a
   multiblock filter shows its pump head's lines.
+- Overlays on Fabric: Jade, WTHIT and The One Probe each show our lines there as on NeoForge (checked one by one). With several
+  overlay mods installed our lines go to one of them only (config `compat.overlayProvider`: AUTO = Jade, then WTHIT, then The One
+  Probe; `all` for every one), so a pack with all three shows them in Jade.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).

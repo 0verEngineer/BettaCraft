@@ -116,6 +116,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP)) return;
             if (state.getBlock() instanceof TankBlock) {
                 if (InfoTarget.bettaBehindGlass(level, player) != null) return; // the display override shows the fish
+                org.overengineer.bettacraft.compat.info.OverlayProvider.used(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.TOP); // M69.5
                 add(info, InfoLines.tank(InfoData.tank(server, data.getPos()), details(mode, player)));
             } else if (state.getBlock() instanceof ExternalFilterBlock || state.getBlock() instanceof CabinetBlock) {
                 CompoundTag d = InfoData.filter(server, level.getBlockEntity(data.getPos()));

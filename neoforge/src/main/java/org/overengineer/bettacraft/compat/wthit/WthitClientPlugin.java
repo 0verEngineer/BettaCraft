@@ -65,6 +65,7 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
+            org.overengineer.bettacraft.compat.info.OverlayProvider.used(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT); // M69.5
             InfoLines.tank(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
         }
     }
