@@ -30,6 +30,9 @@ device; the tank's water amount is back in the overlay.
   overlay: WTHIT showed the tank's energy store without sneaking (its own energy bar read our store). The other mods' energy and
   fluid bars are hidden on all our blocks; sneaking shows "Energy: X / Y FE" and "Water: X / Y mB" at the tank, the tank store
   of a cabinet or external filter with its FE (without sneaking only its share) and a reservoir's water.
+- Overlays: every block of a row of joined cabinets shows the same lines, those of the whole cabinet (its filter and heaters,
+  the storage of all blocks, the tank it pumps into); before, the half without the filter said "No filter". Every chamber of a
+  multiblock filter shows its pump head's lines.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).

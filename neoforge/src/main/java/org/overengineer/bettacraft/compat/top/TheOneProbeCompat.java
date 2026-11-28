@@ -131,6 +131,8 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
                 add(info, InfoLines.spring(InfoData.spring(server, s), details(mode, player)));
             } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.plumbing.ReservoirBlockEntity r) { // M69.5: its water
                 add(info, InfoLines.spring(InfoData.spring(server, r), details(mode, player)));
+            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.filter.FilterChamberBlockEntity ch) { // M69.5: the head's lines
+                add(info, InfoLines.spring(InfoData.spring(server, ch), details(mode, player)));
             } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.winding.Windable w) { // M37: the spring
                 add(info, InfoLines.spring(InfoData.spring(server, (net.minecraft.world.level.block.entity.BlockEntity) w), details(mode, player)));
             }
