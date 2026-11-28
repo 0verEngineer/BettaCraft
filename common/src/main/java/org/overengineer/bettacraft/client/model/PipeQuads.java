@@ -8,33 +8,26 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.client.tank.BoxFaces;
 import org.overengineer.bettacraft.platform.client.QuadBaker;
 import org.overengineer.bettacraft.plumbing.PipeBundleBlock;
-import org.overengineer.bettacraft.plumbing.PipeConnectable;
-import org.overengineer.bettacraft.plumbing.PipePort;
 import org.overengineer.bettacraft.plumbing.PipeRing;
-import org.overengineer.bettacraft.plumbing.Pipes;
-import org.overengineer.bettacraft.tank.TankBlock;
 
 /**
  * M68: the quads of the pipes made in code, like the M65 pipe models of the datagen ({@code PipeModels}): every face textured
  * with the pipe texture's columns across the pipe and its rows along it ({@code <texture>} where the face's V runs along the
  * pipe, its transposed copy {@code <texture>_r} where U does), the default UVs from the position, so the ring of the texture
  * sits at the block borders. Used for the arms of a bundle's pipes (each in the texture of its material and ring, off the
- * middle with the pipe's shaded columns forced across it) and the caps of the sides closed with the pipe wrench. Cached.
+ * middle with the pipe's shaded columns forced across it) and the stubs of the sides closed with the pipe wrench. Cached.
  */
 public final class PipeQuads {
     private PipeQuads() {}
 
     static final float A = 6.5F, B = 9.5F;
-    /** The cap on a closed side: 4.5 px wide, 1 px out of the pipe's core (a single pipe) or the bundle's manifold. */
-    static final float CAP = 4.5F, CAP_DEPTH = 1.0F;
+    /** M69.5: the stub on a closed side: 1.6 px wide (the pipe is 3), 1.6 px out of the pipe's core (a single pipe) or the bundle's manifold. */
+    static final float STUB = 1.6F, STUB_LEN = 1.6F;
     private static final Map<Long, List<BakedQuad>> CACHE = new ConcurrentHashMap<>();
 
     public static void clearCache() {
@@ -127,44 +120,38 @@ public final class PipeQuads {
         });
     }
 
-    /** The cap of a closed side of a single pipe (on its core, towards {@code d}). */
+    /** The box (pixels: minX, minY, minZ, maxX, maxY, maxZ) of the stub of a closed side of a single pipe (on its core, towards {@code d}). */
+    static float[] stubBox(Direction d) {
+        float lo = 8 - STUB / 2, hi = 8 + STUB / 2;
+        float[] box = {lo, lo, lo, hi, hi, hi};
+        int a = d.getAxis().ordinal();
+        if (d.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+            box[a] = B;
+            box[a + 3] = B + STUB_LEN;
+        } else {
+            box[a] = A - STUB_LEN;
+            box[a + 3] = A;
+        }
+        return box;
+    }
+
+    /** The stub of a closed side of a single pipe (on its core, towards {@code d}). */
     public static List<BakedQuad> pipeCap(Direction d) {
         return CACHE.computeIfAbsent(2L << 40 | d.ordinal(), k -> {
             List<BakedQuad> out = new ArrayList<>();
-            float lo = 8 - CAP / 2, hi = 8 + CAP / 2;
-            float[] from = {lo, lo, lo}, to = {hi, hi, hi};
-            int a = d.getAxis().ordinal();
-            if (d.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
-                from[a] = B;
-                to[a] = B + CAP_DEPTH;
-            } else {
-                from[a] = A - CAP_DEPTH;
-                to[a] = A;
-            }
-            box(out, from, to, sprite("block/pipe_tee"));
-            return List.copyOf(out);
-        });
-    }
-
-    /** The cap of a closed side of a bundle's pipe (on the manifold at the slot's spot towards {@code d}). */
-    public static List<BakedQuad> bundleCap(int slot, Direction d) {
-        return CACHE.computeIfAbsent(3L << 40 | (long) slot << 8 | d.ordinal(), k -> {
-            List<BakedQuad> out = new ArrayList<>();
-            float[] b = PipeBundleBlock.arm(slot, d, PipeBundleBlock.COLLAR, CAP_DEPTH, false);
+            float[] b = stubBox(d);
             box(out, new float[]{b[0], b[1], b[2]}, new float[]{b[3], b[4], b[5]}, sprite("block/pipe_tee"));
             return List.copyOf(out);
         });
     }
 
-    /**
-     * Whether a closed side shows its cap: something is there the pipe would join (a pipe, a tank, a port or device of ours, a
-     * block with a block entity such as a reservoir or another mod's tank). Read from the level while the chunk is meshed.
-     */
-    public static boolean capWanted(BlockAndTintGetter level, BlockPos pos, Direction d) {
-        BlockPos n = pos.relative(d);
-        BlockState s = level.getBlockState(n);
-        if (s.isAir()) return false;
-        if (Pipes.isPipe(s) || s.getBlock() instanceof TankBlock || s.getBlock() instanceof PipePort || s.getBlock() instanceof PipeConnectable) return true;
-        return s.hasBlockEntity();
+    /** The stub of a closed side of a bundle's pipe (on the manifold at the slot's spot towards {@code d}). */
+    public static List<BakedQuad> bundleCap(int slot, Direction d) {
+        return CACHE.computeIfAbsent(3L << 40 | (long) slot << 8 | d.ordinal(), k -> {
+            List<BakedQuad> out = new ArrayList<>();
+            float[] b = PipeBundleBlock.arm(slot, d, STUB / 2, STUB_LEN, false);
+            box(out, new float[]{b[0], b[1], b[2]}, new float[]{b[3], b[4], b[5]}, sprite("block/pipe_tee"));
+            return List.copyOf(out);
+        });
     }
 }

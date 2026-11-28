@@ -126,6 +126,36 @@ public final class PolishGameTests {
     }
 
     /**
+     * M69.5: every spot on the glass a pleco or an otocinclus picks leaves its whole upright model under the water surface (the
+     * L134 stuck out of the top of the tank).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void glassCleanersStayUnderTheSurface(GameTestHelper h) {
+        TankmateSpecies[] kinds = {TankmateSpecies.OTOCINCLUS, TankmateSpecies.LEOPARD_FROG_PLECO};
+        TankmateEntity[] fish = new TankmateEntity[2];
+        TankWaterVolume[] water = new TankWaterVolume[2];
+        for (int i = 0; i < 2; i++) {
+            TankBlockEntity c = tank(h, 2 + i * 8, 1, 2, 3, 2, 3);
+            water[i] = new TankWaterVolume(c.getTank());
+            TankWaterVolume w = water[i];
+            fish[i] = spawn(h, c, kinds[i], new Vec3((w.box().minX + w.box().maxX) / 2, w.box().minY + 0.8, (w.box().minZ + w.box().maxZ) / 2));
+        }
+        int[] found = new int[2];
+        h.onEachTick(() -> {
+            for (int i = 0; i < 2; i++) {
+                TankmateEntity f = fish[i];
+                if (!f.swimToGlassForTest()) continue; // a new spot on the glass every tick
+                found[i]++;
+                Vec3 t = f.behaviourTarget();
+                double reach = t.y + org.overengineer.bettacraft.entity.tankmate.TankmateExtents.glassExtent(f);
+                if (reach > water[i].surface()) throw new GameTestAssertException(f.species().id() + " picks a spot on the glass at y " + t.y
+                        + ": its model reaches " + reach + ", above the surface " + water[i].surface());
+            }
+        });
+        h.succeedWhen(() -> h.assertTrue(found[0] >= 30 && found[1] >= 30, "spots were found (" + found[0] + ", " + found[1] + ")"));
+    }
+
+    /**
      * M52: an otocinclus pressed to the surface with its spot on the glass 0.2 blocks below it goes down and stands up there. The
      * lift that undoes the vanilla sinking was also added when a slow fish had no sinking left (vanilla zeroes a vertical motion
      * below 0.003): it rose by up to 0.005 a tick, stayed at the surface 0.19 blocks above its spot and never stood up.

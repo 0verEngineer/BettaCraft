@@ -90,7 +90,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   crested gecko whole walls); Minecraft pets, land animals of other mods and harmless mobs in glass.
 - **Technology:** filters (the external one also up to two blocks below its tank), cabinets under the whole tank,
   feeders, air pumps and lights; one pipe system (glass and steel pipes whose lines take their role from the port they
-  reach, a pipe wrench, bundles inside and outside the tank), a multiblock filter for many tanks and a water change
+  reach, pipe pliers, bundles inside and outside the tank), a multiblock filter for many tanks and a water change
   controller with four ports that also tops off; water chemistry (TDS, pH, hardness, CO2, RO water); live food cultures and a food maker; optional power
   (`power.costs` OFF / EASY / HARD; one energy store per tank, charged by FE, the crank or Create), tanks that travel on Create contraptions; **monitors** with dashboards and alarms, alarm
   waypoints in JourneyMap, Xaero's Minimap and FTB Chunks.
@@ -240,7 +240,7 @@ The chapter **Bettacraft** has 118 quests (1.58.0; 33 before 1.36.0) in branches
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
-change controller, drain, top-off, multiblock filter with filter lines, pipe wrench) and three optional Create quests. Tasks are Bettacraft
+change controller, drain, top-off, multiblock filter with filter lines, pipe pliers) and three optional Create quests. Tasks are Bettacraft
 advancements or items, rewards some experience and small items (plant cuttings, food, test kits, filter media, salt).
 
 - **Updating a pack:** copy the new `bettacraft.snbt` (26.1.2: `bettacraft.json5`) over the old one and run `/ftbquests reload` (or restart). The 33

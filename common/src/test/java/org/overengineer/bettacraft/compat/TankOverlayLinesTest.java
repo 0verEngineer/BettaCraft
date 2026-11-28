@@ -81,4 +81,12 @@ class TankOverlayLinesTest {
         assertTrue(a.contains("jade.bettacraft.tank.water") && a.contains("jade.bettacraft.tank.evaporation") && a.contains("jade.bettacraft.tank.animals"), a.toString());
         assertFalse(a.contains("jade.bettacraft.sneak"), a.toString());
     }
+
+    /** M69.5: the amount of water is our own line, only while sneaking (the other mods' fluid bars are hidden). */
+    @Test
+    void waterAmountOnlyWhileSneaking() {
+        assertTrue(keys(InfoLines.tank(tank("aquarium", "A", 8000), true)).contains("jade.bettacraft.tank.volume"));
+        assertFalse(keys(InfoLines.tank(tank("aquarium", "A", 8000), false)).contains("jade.bettacraft.tank.volume"));
+        assertFalse(keys(InfoLines.tank(tank("terrarium", "A", 0), true)).contains("jade.bettacraft.tank.volume"));
+    }
 }

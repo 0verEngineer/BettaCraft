@@ -171,7 +171,7 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   doors; cabinets join to the back too, so even a 10 x 5 tank stands on one under-cabinet, and every cabinet makes the tank's energy store bigger), automatic and clip-on feeders, air pumps with air stones, light bars and LED
   panels in 16 colours with dimmer and daylight timer.
 - **One pipe system and the multiblock filter:** two pipes for everything, glass and stainless steel, carry water with
-  all its values; a line takes its role from the port it reaches (coloured rings, a red short circuit), a pipe wrench keeps
+  all its values; a line takes its role from the port it reaches (coloured rings, a red short circuit), pipe pliers keep
   lines apart, and up to four lines run in one bundle, with a dock and a guard per line inside the tank. A multiblock filter
   of any size with media that clog serves several aquariums, and a pipe cover hides the pipes behind any block. A water
   change controller with four ports changes the water and tops it off by the level sensor; the old water goes to a drain.

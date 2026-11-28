@@ -82,7 +82,7 @@ final class DevClientSmokeM675 {
     private int wait;
     private int problems;
     private volatile BlockPos base;
-    private volatile BlockPos animals, algaeTank, cabAir, cabFilter, big, bearingPos;
+    private volatile BlockPos animals, algaeTank, cabAir, cabFilter, cabBoth, cabEmpty, big, bearingPos;
     private BlockEntity bearing;
     private float angle = Float.NaN, speed;
     private String lang;
@@ -265,8 +265,10 @@ final class DevClientSmokeM675 {
             ServerLevel level = p.level();
             cabAir = base.offset(0, 0, 16);
             cabFilter = cabAir.offset(5, 0, 0);
-            clear(level, cabAir.offset(-2, -1, -5), cabAir.offset(9, 5, 4));
-            for (BlockPos at : List.of(cabAir, cabFilter)) {
+            cabBoth = cabAir.offset(10, 0, 0); // M69.5: every device draws exactly its own lines: only the pump, only the filter, both, none
+            cabEmpty = cabAir.offset(15, 0, 0);
+            clear(level, cabAir.offset(-2, -1, -5), cabAir.offset(19, 5, 4));
+            for (BlockPos at : List.of(cabAir, cabFilter, cabBoth, cabEmpty)) {
                 for (int x = 0; x < 2; x++) {
                     level.setBlockAndUpdate(at.offset(x, 0, 0), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
                 }
@@ -277,6 +279,11 @@ final class DevClientSmokeM675 {
                 cb.items().setStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT, new ItemStack(ModItems.AIR_PUMP.get()));
                 cb.setChanged();
             }
+            if (level.getBlockEntity(cabBoth) instanceof CabinetBlockEntity cb) {
+                cb.items().setStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT, new ItemStack(ModItems.AIR_PUMP.get()));
+                cb.items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, new ItemStack(ModItems.EXTERNAL_FILTER.get()));
+                cb.setChanged();
+            }
             if (level.getBlockEntity(cabFilter) instanceof CabinetBlockEntity cb) {
                 ItemStack f = new ItemStack(ModItems.EXTERNAL_FILTER.get());
                 FilterHeaters.write(f, List.of(new ItemStack(ModItems.HEATER_MEDIUM.get()), ItemStack.EMPTY));
@@ -285,9 +292,9 @@ final class DevClientSmokeM675 {
             }
         }));
         then(1, () -> mc.options.hideGui = true);
-        then(1, () -> look(cabAir.getX() + 3.5, cabAir.getY() + 2.2, cabAir.getZ() - 4.5, -20F, 18F));
+        then(1, () -> look(cabAir.getX() + 8.5, cabAir.getY() + 2.2, cabAir.getZ() - 8.5, -20F, 18F));
         then(40, () -> shot("cabinet_front"));
-        then(1, () -> look(cabAir.getX() + 3.5, cabAir.getY() + 2.2, cabAir.getZ() + 4.5, 160F, 18F));
+        then(1, () -> look(cabAir.getX() + 8.5, cabAir.getY() + 2.2, cabAir.getZ() + 8.5, 160F, 18F));
         then(20, () -> shot("cabinet_back"));
         then(1, () -> mc.options.hideGui = false);
     }
