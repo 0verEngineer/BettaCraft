@@ -40,6 +40,11 @@ public final class ClientInteriorCache {
         return REGIONS.get(id);
     }
 
+    /** M70: every region copy (render thread). */
+    static Iterable<ClientRegion> all() {
+        return REGIONS.values();
+    }
+
     public static void accept(InteriorDataPayload p) {
         if (p.parts() < 1 || p.parts() > 1024) return; // M17: malformed data
         int[] meta = PENDING_META.get(p.regionId());

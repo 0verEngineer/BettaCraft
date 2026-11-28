@@ -249,7 +249,7 @@ public final class CritterRenderer {
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         for (Critter k : t.critters()) {
             double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
             at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));

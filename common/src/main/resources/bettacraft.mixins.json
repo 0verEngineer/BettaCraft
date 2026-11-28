@@ -47,10 +47,12 @@
     "client.FogCaptureMixin",
     "client.CreativeModeTabsAccessor",
     "client.IrisBlockIdsMixin",
+    "client.LevelRendererAccessor",
     "client.LevelRendererFrustumMixin",
     "client.LivingEntityRendererGlassMixin",
     "client.LivingEntityRenderStateMixin",
-    "client.SpriteSourceListMixin"
+    "client.SpriteSourceListMixin",
+    "client.ViewAreaInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

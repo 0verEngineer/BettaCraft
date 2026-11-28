@@ -1,18 +1,24 @@
 package org.overengineer.bettacraft.client.interior;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.overengineer.bettacraft.config.ClientConfig;
 import org.overengineer.bettacraft.plants.AquaticPlantBlock;
 import org.overengineer.bettacraft.plants.PlantPart;
@@ -21,45 +27,36 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
 import org.overengineer.bettacraft.tank.interior.InteriorSnapshot;
 
 /**
- * M21.1: the plant meshes of Rotala, Vallisneria and Anubias also in the miniature outside the tank. The miniature
- * builder puts the blocks of these plants into buffers of their own ({@link MiniatureMesh#plantBuffers}); while a tank is
- * closer than {@code render.miniaturePlantMeshDistance} (and {@code features.visuals.plantMeshes} is on) those voxels are left
- * out and the tank draws the same meshes as inside ({@link PlantMeshRenderer}, built from the client copy of the
- * interior), scaled down with the miniature and swaying the same way. Further away the voxels come back (LOD).
+ * M21.1: the plant meshes of Rotala, Vallisneria, Anubias and the other mesh plants also in the miniature outside the
+ * tank. The miniature builder puts the blocks of these plants into buffers of their own ({@link MiniatureMesh#plantBuffers}),
+ * drawn as voxels far away.
  * <p>
- * Built only on changes: the first time a region is shown (all its roots), and then only the plants a delta of the
- * interior touches (their box one block larger, {@link PlantMeshIndex}); the light is read again when the tank's light
- * changes. The voxels only give way once every plant of the tank has its mesh. With an Iris shader pack the meshes shown
- * cast shadows ({@link PlantMeshRenderer} draws them in the shadow pass through {@link #renderShadow}).
+ * M70: three stages ({@link PlantStages}). The cell build on the worker threads ({@link MiniatureRenderer}) also builds the
+ * meshes of the plants rooted in the cell ({@link #buildCell}, style {@link PlantMeshRenderer.Style#OUTSIDE}, lit with the
+ * light of the tank blocks the cell was built with) and bakes them at rest into a static GPU buffer of the cell
+ * ({@link MiniatureMesh#staticPlants}): drawn like the voxel cells, no CPU work per frame (the static stage). Near the
+ * tank the cell keeps the meshes too ({@link MiniatureMesh#cpu}) and the tank draws them every frame with their sway and
+ * the coral motions (this class, the sway stage), within the vertex budget. The voxels give way only once every plant cell
+ * of the tank has its leaves. A light change rebuilds the cells (as for the voxels); so does a change of a block of a plant
+ * in another cell than its root ({@link #sectionsChanged}).
+ * <p>
+ * Shadows with an Iris shader pack ({@link #renderShadow}): from the static buffers of the tanks near enough, whether
+ * they are in view or not; with {@code render.miniaturePlantSwayingShadows} the swaying tanks cast swaying shadows with the
+ * CPU path instead.
  */
 public final class MiniaturePlants {
-    private static final int BUILDS_PER_FRAME = 4;
-    /** Plants drawn outside in the last frame, tanks showing meshes, meshes built in total (smoke tests, bench). */
+    /** Plants drawn outside in the last frame (both stages), tanks showing meshes, meshes built in total (smoke tests, bench). */
     public static int lastDrawn, lastTanks, builds;
-    /** Render-thread time of the last frame for the meshes outside (building and drawing), for the bench. */
+    /** Render-thread time of the last frame for the meshes outside (drawing), for the bench. */
     public static long lastNanos;
-    private static long frame;
-    private static int budget;
-    private static final List<Shown> SHOWN = new ArrayList<>();
+    private static final List<Shadow> SHADOW = new ArrayList<>();
 
-    /** A miniature showing its meshes in the last main frame: where it is drawn (for the shadow pass). */
-    private record Shown(State state, double x, double y, double z, float fx, float fy, float fz) {}
-
-    /** Meshes of the plants of one client region (lives as long as the region copy). */
-    static final class State {
-        final Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> meshes = new Long2ObjectOpenHashMap<>();
-        final LongOpenHashSet roots = new LongOpenHashSet();
-        final PlantMeshIndex index = new PlantMeshIndex();
-        boolean scanned;
-        int lightKey = Integer.MIN_VALUE;
-        /** M22.1: a mesh with polyps that react to the fish; when the fish were last looked for. */
-        boolean reactive;
-        long lastSense = -1000;
-    }
+    /** A miniature near enough for the shadow pass: where it is drawn and how. */
+    private record Shadow(ClientRegion region, TankData tank, double x, double y, double z, float fx, float fy, float fz, boolean cpu) {}
 
     private MiniaturePlants() {}
 
-    private static boolean meshedRoot(BlockState s) {
+    static boolean meshedRoot(BlockState s) {
         return s.getBlock() instanceof AquaticPlantBlock pb && pb.species().meshed() && s.getValue(AquaticPlantBlock.PART) == PlantPart.ROOT;
     }
 
@@ -68,121 +65,151 @@ public final class MiniaturePlants {
         return s.getBlock() instanceof AquaticPlantBlock pb && pb.species().meshed() && s.getValue(AquaticPlantBlock.PART) != PlantPart.CUTTING;
     }
 
-    private static void scan(State st, InteriorSnapshot.Section s) {
-        if (s.sy() == InteriorSnapshot.FLOOR_SY) return;
-        boolean any = false;
-        for (BlockState b : s.palette()) any |= meshedRoot(b);
-        if (!any) return;
-        short[] idx = s.indices();
-        for (int i = 0; i < InteriorSnapshot.SECTION_VOLUME; i++) {
-            if (!meshedRoot(s.palette()[idx[i]])) continue;
-            int lx = (s.sx() << 4) + (i & 15), ly = (s.sy() << 4) + ((i >> 8) & 15) - InteriorRegion.BASE_Y, lz = (s.sz() << 4) + ((i >> 4) & 15);
-            st.roots.add(BlockPos.asLong(lx, ly, lz));
+    // ------------------------------------------------------------------ building (worker thread)
+
+    /** The plants of one cell: the static buffer (or null), per root its data, the CPU meshes (level 2). */
+    record CellPlants(MeshData data, ByteBufferBuilder memory, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
+                      Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu, int cpuVertices) {}
+
+    /**
+     * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
+     * in the block format; {@code shade} bakes the entity shader's light directions into the colours (no shader pack).
+     * 1.21.11: {@code bb} is made on the render thread with the cell's other builders (M53b: Iris gives it its extended
+     * vertex format only there) and its memory belongs to the cell job; every quad is written front and back (the cut-out
+     * terrain pipeline culls back faces).
+     */
+    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, BufferBuilder bb) {
+        PlantMeshRenderer.BlockSource src = getter::state;
+        int verts = 0;
+        float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+        LongArrayList keys = new LongArrayList();
+        it.unimi.dsi.fastutil.ints.IntArrayList blocks = new it.unimi.dsi.fastutil.ints.IntArrayList(), boxes = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu = level >= 2 ? new Long2ObjectOpenHashMap<>() : null;
+        int cpuVerts = 0;
+        for (long key : roots) {
+            int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
+            BlockState s = getter.state(x, y, z);
+            if (!meshedRoot(s)) continue;
+            PlantMeshRenderer.Mesh m;
+            try {
+                m = PlantMeshRenderer.build(src, new BlockPos(x, y, z), ((AquaticPlantBlock) s.getBlock()).species(), PlantMeshRenderer.Style.OUTSIDE);
+            } catch (RuntimeException e) {
+                org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("plant_mesh_cell", "Plant mesh of the miniature failed at {} {} {}", x, y, z, e);
+                continue;
+            }
+            int[] l = new int[m.lightPos.size()];
+            for (int i = 0; i < l.length; i++) {
+                long k = m.lightPos.getLong(i);
+                l[i] = getter.packedLight(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
+            }
+            m.lights = l;
+            verts += PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, true);
+            AABB b = m.box;
+            bounds[0] = Math.min(bounds[0], (float) b.minX);
+            bounds[1] = Math.min(bounds[1], (float) b.minY);
+            bounds[2] = Math.min(bounds[2], (float) b.minZ);
+            bounds[3] = Math.max(bounds[3], (float) b.maxX);
+            bounds[4] = Math.max(bounds[4], (float) b.maxY);
+            bounds[5] = Math.max(bounds[5], (float) b.maxZ);
+            keys.add(key);
+            blocks.add(m.blocks);
+            boxes.add(m.minX);
+            boxes.add(m.minY);
+            boxes.add(m.minZ);
+            boxes.add(m.maxX);
+            boxes.add(m.maxY);
+            boxes.add(m.maxZ);
+            if (cpu != null) {
+                cpu.put(key, m);
+                cpuVerts += m.vertices();
+            }
+        }
+        MeshData d = verts > 0 ? bb.build() : null;
+        return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), cpu, cpuVerts);
+    }
+
+    /**
+     * {@link ClientRegion#apply}: these sections were replaced. A plant reaching into them (one block around) is built
+     * again with its cell, also when its root lies in another cell than the change.
+     */
+    static void sectionsChanged(ClientRegion region, List<InteriorSnapshot.Section> changed) {
+        for (var e : region.meshes.long2ObjectEntrySet()) {
+            MiniatureMesh m = e.getValue();
+            int[] b = m.rootBoxes;
+            if (b.length == 0) continue;
+            for (InteriorSnapshot.Section s : changed) {
+                if (s.sy() == InteriorSnapshot.FLOOR_SY) continue;
+                int x0 = (s.sx() << 4) - 1, y0 = (s.sy() << 4) - InteriorRegion.BASE_Y - 1, z0 = (s.sz() << 4) - 1;
+                int x1 = x0 + 17, y1 = y0 + 17, z1 = z0 + 17;
+                boolean hit = false;
+                for (int i = 0; i + 5 < b.length && !hit; i += 6) {
+                    hit = b[i + 3] >= x0 && b[i] <= x1 && b[i + 4] >= y0 && b[i + 1] <= y1 && b[i + 5] >= z0 && b[i + 2] <= z1;
+                }
+                if (hit) {
+                    region.dirtyCells.add(e.getLongKey());
+                    break;
+                }
+            }
         }
     }
 
-    /** {@link ClientRegion#apply}: these sections were replaced; plants touching them are built again in the next frame. */
-    static void sectionsChanged(ClientRegion region, List<InteriorSnapshot.Section> changed) {
-        State st = region.plants;
-        if (st == null || !st.scanned) return;
-        for (InteriorSnapshot.Section s : changed) {
-            if (s.sy() == InteriorSnapshot.FLOOR_SY) continue;
-            scan(st, s);
-            int x0 = s.sx() << 4, y0 = (s.sy() << 4) - InteriorRegion.BASE_Y, z0 = s.sz() << 4;
-            st.index.areaChanged(x0 - 1, y0 - 1, z0 - 1, x0 + 16, y0 + 16, z0 + 16, frame);
-        }
+    // ------------------------------------------------------------------ the region's state
+
+    /** The plant level every plant cell of the region was built with (2 when it has no plant cells). */
+    static int builtLevel(ClientRegion region) {
+        int lvl = 2;
+        for (MiniatureMesh m : region.meshes.values()) if (m.plantRoots > 0) lvl = Math.min(lvl, m.plantLevel);
+        return lvl;
+    }
+
+    /** Mesh plants of the region (rooted in its built cells). */
+    static int plantCount(ClientRegion region) {
+        int n = 0;
+        for (MiniatureMesh m : region.meshes.values()) n += m.plantRoots;
+        return n;
+    }
+
+    /** Vertices the sway stage of the region writes per frame. */
+    static int cpuVertices(ClientRegion region) {
+        int n = 0;
+        for (MiniatureMesh m : region.meshes.values()) n += m.cpuVertices;
+        return n;
+    }
+
+    /** Bytes of the region's static leaves on the GPU. */
+    static long staticBytes(ClientRegion region) {
+        long n = 0;
+        for (MiniatureMesh m : region.meshes.values()) n += m.staticBytes;
+        return n;
     }
 
     /** Start of a main frame (before the tanks are drawn). */
     static void beginFrame() {
-        frame++;
-        budget = BUILDS_PER_FRAME;
         lastDrawn = 0;
         lastTanks = 0;
         lastNanos = 0;
-        SHOWN.clear();
+        SHADOW.clear();
     }
 
-    /** True when the tank is close enough for the meshes (LOD) and the feature is on. */
-    static boolean wanted(double distSq) {
-        int lod = ClientConfig.MINIATURE_PLANT_MESH_DISTANCE.get();
-        return lod > 0 && PlantMeshRenderer.active() && distSq <= (double) lod * lod;
-    }
-
-    /**
-     * Gets the meshes of the tank ready (builds what is missing or changed, within the frame's budget) and says whether
-     * they are shown instead of the plant voxels: only when every plant of the tank has its mesh.
-     */
-    static boolean prepare(ClientLevel level, ClientRegion region, TankData t, double distSq) {
-        if (!wanted(distSq)) return false;
-        long t0 = System.nanoTime();
-        State st = region.plants;
-        if (st == null) st = region.plants = new State();
-        if (!st.scanned) {
-            for (InteriorSnapshot.Section s : region.sectionsSnapshot().values()) scan(st, s);
-            st.scanned = true;
-        }
-        boolean relight = st.lightKey != region.lightKey;
-        st.lightKey = region.lightKey;
-        boolean ready = true;
-        var it = st.roots.iterator();
-        while (it.hasNext()) {
-            long key = it.nextLong();
-            int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
-            BlockState s = region.get(x, y, z);
-            if (!meshedRoot(s)) {
-                it.remove();
-                st.meshes.remove(key);
-                st.index.remove(key);
-                continue;
-            }
-            PlantMeshRenderer.Mesh m = st.meshes.get(key);
-            if ((m == null || st.index.needsRebuild(key)) && budget > 0) {
-                budget--;
-                m = PlantMeshRenderer.build(region::get, new BlockPos(x, y, z), ((AquaticPlantBlock) s.getBlock()).species(), PlantMeshRenderer.Style.OUTSIDE);
-                st.index.put(key, m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ);
-                st.meshes.put(key, m);
-                st.reactive |= m.reactive;
-                light(level, region, t, m);
-                builds++;
-            } else if (m != null && relight) {
-                light(level, region, t, m);
-            }
-            if (m == null) ready = false;
-        }
-        lastNanos += System.nanoTime() - t0;
-        return ready;
-    }
-
-    /** Light of every block of the mesh: the light of the tank block it lies in (the miniature inherits the tank's light). */
-    private static void light(ClientLevel level, ClientRegion region, TankData t, PlantMeshRenderer.Mesh m) {
-        int[] l = new int[m.lightPos.size()];
+    /** A tank near enough to cast shadows of its plants (static, or with {@code cpu} its swaying CPU path). */
+    static void shadowCandidate(ClientRegion region, TankData t, boolean cpu) {
         BlockPos min = t.min();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int i = 0; i < l.length; i++) {
-            long k = m.lightPos.getLong(i);
-            int x = Math.clamp(Math.floorDiv(BlockPos.getX(k), region.scale), 0, t.sizeX() - 1);
-            int y = Math.clamp(Math.floorDiv(Math.max(0, BlockPos.getY(k)), region.scale), 0, t.sizeY() - 1);
-            int z = Math.clamp(Math.floorDiv(BlockPos.getZ(k), region.scale), 0, t.sizeZ() - 1);
-            p.set(min.getX() + x, min.getY() + y, min.getZ() + z);
-            l[i] = LightTexture.pack(level.getBrightness(LightLayer.BLOCK, p), level.getBrightness(LightLayer.SKY, p));
-        }
-        m.lights = l;
+        float mg = MiniatureRenderer.MARGIN;
+        SHADOW.add(new Shadow(region, t, min.getX() + mg, min.getY() + mg, min.getZ() + mg, (t.sizeX() - 2 * mg) / region.sizeX,
+                (t.sizeY() - 2 * mg) / region.sizeY, (t.sizeZ() - 2 * mg) / region.sizeZ, cpu));
     }
 
-    /** Draws the meshes of a tank (main pass); {@code ps} is the event's pose stack. */
-    static void draw(PoseStack ps, Vec3 cam, ClientRegion region, TankData t, MultiBufferSource buffers, float time) {
-        State st = region.plants;
-        if (st == null || st.meshes.isEmpty()) return;
+    /** Draws the swaying meshes of a tank (main pass, the sway stage); {@code ps} is the event's pose stack. */
+    static void draw(PoseStack ps, Vec3 cam, ClientRegion region, TankData t, MultiBufferSource buffers, float time, Frustum frustum) {
         long t0 = System.nanoTime();
         BlockPos min = t.min();
-        float m = MiniatureRenderer.MARGIN;
-        float fx = (t.sizeX() - 2 * m) / region.sizeX, fy = (t.sizeY() - 2 * m) / region.sizeY, fz = (t.sizeZ() - 2 * m) / region.sizeZ;
-        Shown sh = new Shown(st, min.getX() + m, min.getY() + m, min.getZ() + m, fx, fy, fz);
-        SHOWN.add(sh);
-        if (st.reactive) sense(t, sh, time);
-        lastTanks++;
-        lastDrawn += drawAll(ps, cam, sh, buffers, time);
+        float mg = MiniatureRenderer.MARGIN;
+        float fx = (t.sizeX() - 2 * mg) / region.sizeX, fy = (t.sizeY() - 2 * mg) / region.sizeY, fz = (t.sizeZ() - 2 * mg) / region.sizeZ;
+        double x = min.getX() + mg, y = min.getY() + mg, z = min.getZ() + mg;
+        if (region.coralFade > 0) sense(region, t, x, y, z, fx, fy, fz, time);
+        int[] plants = new int[1];
+        MiniatureStats.cpuPlantVerticesMain += drawAll(ps, cam, region, x, y, z, fx, fy, fz, buffers, time, frustum, plants);
+        MiniatureStats.plantsSway += plants[0];
         lastNanos += System.nanoTime() - t0;
     }
 
@@ -190,24 +217,32 @@ public final class MiniaturePlants {
      * M22.1: the fish of the tank (real entities in the tank) close the polyps they swim by: their position in the
      * interior's coordinates, every 4 ticks.
      */
-    private static void sense(TankData t, Shown sh, float time) {
+    private static void sense(ClientRegion region, TankData t, double sx, double sy, double sz, float fx, float fy, float fz, float time) {
         long now = (long) time;
-        if (now - sh.state.lastSense < 4) return;
-        sh.state.lastSense = now;
+        if (now - region.lastSense < 4) return;
+        region.lastSense = now;
+        boolean reactive = false;
+        for (MiniatureMesh mm : region.meshes.values()) {
+            if (mm.cpu == null) continue;
+            for (PlantMeshRenderer.Mesh mesh : mm.cpu.values()) reactive |= mesh.reactive;
+        }
+        if (!reactive) return;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         BlockPos min = t.min();
-        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(min.getX(), min.getY(), min.getZ(), min.getX() + t.sizeX(),
-                min.getY() + t.sizeY(), min.getZ() + t.sizeZ());
+        AABB box = new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + t.sizeX(), min.getY() + t.sizeY(), min.getZ() + t.sizeZ());
         for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box)) {
             if (e instanceof net.minecraft.world.entity.player.Player) continue;
             Vec3 p = e.position();
-            float lx = (float) ((p.x - sh.x) / sh.fx), ly = (float) ((p.y + e.getBbHeight() * 0.5 - sh.y) / sh.fy), lz = (float) ((p.z - sh.z) / sh.fz);
-            for (var me : sh.state.meshes.long2ObjectEntrySet()) {
-                PlantMeshRenderer.Mesh mesh = me.getValue();
-                if (!mesh.reactive) continue;
-                long k = me.getLongKey();
-                mesh.disturb(lx - BlockPos.getX(k), ly - BlockPos.getY(k), lz - BlockPos.getZ(k), time);
+            float lx = (float) ((p.x - sx) / fx), ly = (float) ((p.y + e.getBbHeight() * 0.5 - sy) / fy), lz = (float) ((p.z - sz) / fz);
+            for (MiniatureMesh mm : region.meshes.values()) {
+                if (mm.cpu == null) continue;
+                for (var me : mm.cpu.long2ObjectEntrySet()) {
+                    PlantMeshRenderer.Mesh mesh = me.getValue();
+                    if (!mesh.reactive) continue;
+                    long k = me.getLongKey();
+                    mesh.disturb(lx - BlockPos.getX(k), ly - BlockPos.getY(k), lz - BlockPos.getZ(k), time);
+                }
             }
         }
     }
@@ -215,62 +250,111 @@ public final class MiniaturePlants {
     /** Polyps of a region's miniature closed right now (smoke tests). */
     public static int closedMeshes(int regionId, float time) {
         ClientRegion r = ClientInteriorCache.get(regionId);
-        if (r == null || r.plants == null) return 0;
+        if (r == null) return 0;
         int n = 0;
-        for (PlantMeshRenderer.Mesh m : r.plants.meshes.values()) if (m.anyClosed(time)) n++;
+        for (MiniatureMesh mm : r.meshes.values()) {
+            if (mm.cpu == null) continue;
+            for (PlantMeshRenderer.Mesh m : mm.cpu.values()) if (m.anyClosed(time)) n++;
+        }
         return n;
     }
 
-    private static int drawAll(PoseStack ps, Vec3 cam, Shown sh, MultiBufferSource buffers, float time) {
+    /**
+     * The CPU meshes of a tank with its sway and coral factors; {@code frustum} (main pass) skips plants out of view (P5).
+     * Returns the vertices written; {@code plants[0]} counts the plants drawn.
+     */
+    private static int drawAll(PoseStack ps, Vec3 cam, ClientRegion region, double x, double y, double z, float fx, float fy, float fz,
+                               MultiBufferSource buffers, float time, @javax.annotation.Nullable Frustum frustum, int[] plants) {
         ps.pushPose();
-        ps.translate(sh.x - cam.x, sh.y - cam.y, sh.z - cam.z);
-        ps.scale(sh.fx, sh.fy, sh.fz);
+        ps.translate(x - cam.x, y - cam.y, z - cam.z);
+        ps.scale(fx, fy, fz);
         int n = 0;
-        for (var e : sh.state.meshes.long2ObjectEntrySet()) {
-            long k = e.getLongKey();
-            ps.pushPose();
-            ps.translate(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
-            PlantMeshRenderer.drawAt(e.getValue(), ps, buffers, time, PlantMeshRenderer.Mini.TYPE);
-            ps.popPose();
-            n++;
+        for (MiniatureMesh mm : region.meshes.values()) {
+            if (mm.cpu == null || !mm.swayNow) continue;
+            for (var e : mm.cpu.long2ObjectEntrySet()) {
+                PlantMeshRenderer.Mesh mesh = e.getValue();
+                if (frustum != null) {
+                    AABB b = mesh.box;
+                    if (!frustum.isVisible(new AABB(x + b.minX * fx, y + b.minY * fy, z + b.minZ * fz, x + b.maxX * fx, y + b.maxY * fy, z + b.maxZ * fz))) continue;
+                }
+                long k = e.getLongKey();
+                ps.pushPose();
+                ps.translate(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
+                n += PlantMeshRenderer.drawAt(mesh, ps, buffers, time, PlantMeshRenderer.Mini.TYPE, region.swayFade, region.coralFade);
+                ps.popPose();
+                plants[0]++;
+            }
         }
         ps.popPose();
         return n;
     }
 
-    /** The Iris shadow pass: the meshes of the miniatures shown in the last main frame. Returns the plants drawn. */
-    static int renderShadow(PoseStack ps, Vec3 cam, MultiBufferSource buffers, float time, double maxDist) {
+    /**
+     * The Iris shadow pass ({@code ps} carries the shadow model-view, {@code view} is that matrix): the plants of the
+     * miniatures near enough. The static leaves (and the static foreign water plants) from their GPU buffers; with
+     * {@code render.miniaturePlantSwayingShadows} a swaying tank draws its CPU path here instead (never both). Returns
+     * the plants drawn.
+     */
+    static int renderShadow(PoseStack ps, Matrix4f view, Vec3 cam, MultiBufferSource buffers, float time, double maxDist) {
         int n = 0;
-        for (Shown sh : SHOWN) {
-            double dx = sh.x - cam.x, dy = sh.y - cam.y, dz = sh.z - cam.z;
-            if (dx * dx + dy * dy + dz * dz > maxDist * maxDist) continue;
-            n += drawAll(ps, cam, sh, buffers, time);
+        boolean swayingShadows = ClientConfig.plantSwayingShadows();
+        for (Shadow sh : SHADOW) {
+            ClientRegion r = sh.region;
+            if (r.meshes.isEmpty()) continue;
+            if (r.edgeDist > maxDist) continue;
+            boolean cpu = swayingShadows && sh.cpu;
+            boolean swayCpu = swayingShadows && r.swaying;
+            if (cpu) {
+                int[] plants = new int[1];
+                MiniatureStats.cpuPlantVerticesShadow += drawAll(ps, cam, r, sh.x, sh.y, sh.z, sh.fx, sh.fy, sh.fz, buffers, time, null, plants);
+                n += plants[0];
+            }
+            if (swayCpu) MiniatureStats.cpuSwayVerticesShadow += MiniatureSway.drawCpu(ps, cam, r, sh.x, sh.y, sh.z, sh.fx, sh.fy, sh.fz, buffers, time, null, r.swayFade);
+            boolean leaves = r.plantStage != PlantStages.VOXEL;
+            if (leaves || !swayCpu) n += MiniatureRenderer.drawShadowStatic(r, sh.tank, cam, view, leaves, cpu, !swayCpu);
         }
         return n;
     }
 
     /** Flushes the meshes drawn this frame (one render type for all of them). */
     static void endFrame(MultiBufferSource.BufferSource buffers) {
-        if (lastDrawn > 0) buffers.endBatch(PlantMeshRenderer.Mini.TYPE);
+        if (MiniatureStats.cpuPlantVerticesMain > 0) buffers.endBatch(PlantMeshRenderer.Mini.TYPE);
     }
 
-    /** Meshes known for a region (smoke tests): plants with a mesh, or -1 without any state. */
+    /** Meshes known for a region (smoke tests): plants with built leaves, or -1 without any. */
     public static int meshes(int regionId) {
         ClientRegion r = ClientInteriorCache.get(regionId);
-        return r == null || r.plants == null ? -1 : r.plants.meshes.size();
+        if (r == null) return -1;
+        int n = 0;
+        boolean any = false;
+        for (MiniatureMesh m : r.meshes.values()) {
+            if (m.plantLevel < 1) continue;
+            any = true;
+            n += m.rootKeys.length;
+        }
+        return any ? n : -1;
     }
 
     /** Blocks in the mesh of the plant whose root is at the interior-local position, or -1 (smoke tests). */
     public static int meshBlocks(int regionId, int lx, int ly, int lz) {
         ClientRegion r = ClientInteriorCache.get(regionId);
-        if (r == null || r.plants == null) return -1;
-        PlantMeshRenderer.Mesh m = r.plants.meshes.get(BlockPos.asLong(lx, ly, lz));
-        return m == null ? -1 : m.blocks;
+        if (r == null) return -1;
+        long key = BlockPos.asLong(lx, ly, lz);
+        for (MiniatureMesh m : r.meshes.values()) {
+            for (int i = 0; i < m.rootKeys.length; i++) if (m.rootKeys[i] == key) return m.rootBlocks[i];
+        }
+        return -1;
     }
 
-    /** Roots of mesh plants known for a region, or -1 without any state (smoke tests). */
+    /** Roots of mesh plants known for a region, or -1 without a miniature (smoke tests). */
     public static int roots(int regionId) {
         ClientRegion r = ClientInteriorCache.get(regionId);
-        return r == null || r.plants == null ? -1 : r.plants.roots.size();
+        return r == null ? -1 : plantCount(r);
+    }
+
+    /** The stage a region's plants are drawn in right now ({@link PlantStages}), or -1 (smoke tests, tour). */
+    public static int stage(int regionId) {
+        ClientRegion r = ClientInteriorCache.get(regionId);
+        return r == null ? -1 : r.plantStage;
     }
 }

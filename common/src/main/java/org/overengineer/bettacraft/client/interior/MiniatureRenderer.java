@@ -22,8 +22,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
@@ -57,6 +59,10 @@ import org.slf4j.LoggerFactory;
  *     <li>The floor substrate is drawn as a flattened layer just below the interior's floor.</li>
  *     <li>Internal filters get a water jet at their outlet ({@link MiniatureJets}, M4), drawn with the opaque pass
  *     (before the tank water, so it shows through the water) and skipped in the Iris shadow pass.</li>
+ *     <li>M70: the leaves of the mesh plants are part of the cells too (static GPU buffers at rest, {@link MiniaturePlants});
+ *     the stage of every tank's plants (sway, static, voxel; {@link PlantStages}), the vertex budget of the sway stage and
+ *     the VRAM budget of the static leaves are decided once per frame, nearest tanks first ({@link #prepare}). A tank whose
+ *     sections the world renderer did not draw is left out ({@link MiniatureOcclusion}).</li>
  * </ul>
  */
 public final class MiniatureRenderer {
@@ -83,8 +89,9 @@ public final class MiniatureRenderer {
     public static volatile boolean hiddenForTest;
 
     private record Result(int regionId, long cell, int generation, Map<ChunkSectionLayer, MeshData> data, Map<ChunkSectionLayer, MeshData> plantData,
-                          Map<ChunkSectionLayer, MeshData> swayData, MiniatureSway.Data sway,
-                          List<ByteBufferBuilder> memory, int quads, int blocks, long workerNanos, int minX, int minY, int minZ) {
+                          Map<ChunkSectionLayer, MeshData> swayData, MiniatureSway.Data sway, int plantLevel, int plantRoots,
+                          MiniaturePlants.CellPlants plants, List<ByteBufferBuilder> memory, int quads, int blocks, long workerNanos,
+                          int minX, int minY, int minZ) {
         void free() {
             for (ByteBufferBuilder m : memory) m.close();
         }
@@ -95,7 +102,17 @@ public final class MiniatureRenderer {
 
     private static final List<Travelling> TRAVELLING = new java.util.ArrayList<>();
 
+    /** M70: a tank of this frame's main pass, nearest first. */
+    private record Frame(ClientRegion region, TankData tank, double edge, boolean visible) {}
+
+    private static final List<Frame> FRAMES = new ArrayList<>();
+
     private MiniatureRenderer() {}
+
+    /** M70 (P6): other plant mesh jobs (the meshes inside the tank) run on the same worker threads. */
+    static void submit(Runnable job) {
+        POOL.execute(job);
+    }
 
     /**
      * M32 part b: the miniature of a tank on a Create contraption or an airship, at the pose its block entity was drawn with
@@ -114,63 +131,52 @@ public final class MiniatureRenderer {
         }
     }
 
+    private static AABB box(TankData t) {
+        BlockPos min = t.min();
+        return new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + t.sizeX(), min.getY() + t.sizeY(), min.getZ() + t.sizeZ());
+    }
+
     public static void onRenderStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
         boolean opaque = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
         if (!opaque && stage != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
-        if (!opaque && IrisCompat.renderingShadowPass()) return;
+        boolean shadow = IrisCompat.renderingShadowPass();
+        if (!opaque && shadow) return;
+        if (shadow) MiniatureStats.opaqueStagesInShadow++;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || hiddenForTest) return;
         long t0 = System.nanoTime();
         Vec3 cam = event.getCamera().position();
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
-        if (opaque) {
-            MiniaturePlants.beginFrame();
-            MiniatureSway.beginFrame();
-            uploadResults();
-            boolean pack = IrisCompat.shaderPackInUse();
-            for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
-                TankData t = be.getTank();
-                if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
-                if (org.overengineer.bettacraft.client.render.TravellingTankRenderer.travelling(be)) continue; // M32 part b: drawn at the ship's pose
-                ClientRegion region = ClientInteriorCache.get(t.regionId());
-                if (region == null) continue;
-                BlockPos min = t.min();
-                AABB box = new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + t.sizeX(), min.getY() + t.sizeY(), min.getZ() + t.sizeZ());
-                if (box.getCenter().distanceToSqr(cam) > maxDist * maxDist) continue;
-                int lightKey = lightKey(mc, t, region);
-                if (region.lightKey != lightKey || region.shaderPack != pack) {
-                    region.lightKey = lightKey;
-                    region.shaderPack = pack;
-                    region.markAllDirty();
-                }
-                schedule(mc.level, region, t);
-            }
-        }
+        boolean main = opaque && !shadow;
+        float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (main) prepare(mc, event, cam, maxDist);
         for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
             TankData t = be.getTank();
             if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
-            if (org.overengineer.bettacraft.client.render.TravellingTankRenderer.travelling(be)) continue;
+            if (org.overengineer.bettacraft.client.render.TravellingTankRenderer.travelling(be)) continue; // M32 part b: drawn at the ship's pose
             ClientRegion region = ClientInteriorCache.get(t.regionId());
             if (region == null || region.meshes.isEmpty()) continue;
-            BlockPos min = t.min();
-            AABB box = new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + t.sizeX(), min.getY() + t.sizeY(), min.getZ() + t.sizeZ());
-            double distSq = box.getCenter().distanceToSqr(cam);
-            if (distSq > maxDist * maxDist || !event.getFrustum().isVisible(box)) {
-                if (opaque) region.plantMeshesShown = false;
-                continue;
+            AABB box = box(t);
+            if (box.getCenter().distanceToSqr(cam) > maxDist * maxDist || !event.getFrustum().isVisible(box)) continue;
+            // M70 (M2): hidden behind the world (decided in the main pass, the translucent pass follows it; never in the shadow pass)
+            if (!shadow && region.occluded) continue;
+            if (main) {
+                draw(event, region, t, cam, OPAQUE, region.plantStage != PlantStages.VOXEL, region.swaying, region.plantStage != PlantStages.VOXEL);
+                MultiBufferSource buffers = mc.renderBuffers().bufferSource();
+                if (region.plantStage == PlantStages.SWAY) MiniaturePlants.draw(event.getPoseStack(), cam, region, t, buffers, time, event.getFrustum());
+                // M22.1: close enough, kelp, seagrass, corals and the water plants of other mods sway
+                if (region.swaying) MiniatureSway.draw(event.getPoseStack(), cam, region, t, buffers, time, event.getFrustum());
+                // jets: before the translucent terrain, so the tank water is blended over the part below the surface
+                // (drawn after it, the water's depth would hide it); never in the Iris shadow pass
+                MiniatureJets.render(event, be, region, cam);
+            } else if (opaque) {
+                // the Iris shadow pass, if it runs this stage: the voxels; the leaves and the swaying plants of the tanks near
+                // enough cast their shadows from MiniaturePlants.renderShadow
+                draw(event, region, t, cam, OPAQUE, region.plantStage != PlantStages.VOXEL, region.shadowCandidate, false);
+            } else {
+                draw(event, region, t, cam, List.of(ChunkSectionLayer.TRANSLUCENT), region.plantStage != PlantStages.VOXEL, region.swaying, false);
             }
-            // M21.1: close enough, the plants with real leaves instead of their voxels (once every plant has its mesh)
-            if (opaque) region.plantMeshesShown = MiniaturePlants.prepare(mc.level, region, t, distSq);
-            // M22.1: close enough, kelp, seagrass, corals and the water plants of other mods sway
-            if (opaque) region.swaying = MiniatureSway.wanted(distSq);
-            draw(event, region, t, cam, opaque ? OPAQUE : List.of(ChunkSectionLayer.TRANSLUCENT), region.plantMeshesShown, region.swaying);
-            float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
-            if (opaque && region.plantMeshesShown) MiniaturePlants.draw(event.getPoseStack(), cam, region, t, mc.renderBuffers().bufferSource(), time);
-            if (opaque && region.swaying) MiniatureSway.draw(event.getPoseStack(), cam, region, t, mc.renderBuffers().bufferSource(), time);
-            // jets: before the translucent terrain, so the tank water is blended over the part below the surface
-            // (drawn after it, the water's depth would hide it); never in the Iris shadow pass
-            if (opaque && !IrisCompat.renderingShadowPass()) MiniatureJets.render(event, be, region, cam);
         }
         // M32 part b: travelling tanks (no plant meshes, no sway, no jets: their voxels; lit like open daylight)
         for (Travelling tr : TRAVELLING) {
@@ -182,10 +188,172 @@ public final class MiniatureRenderer {
             }
         }
         if (!opaque) TRAVELLING.clear();
-        if (opaque) MiniaturePlants.endFrame(mc.renderBuffers().bufferSource());
-        if (opaque && MiniatureSway.lastQuads > 0) mc.renderBuffers().bufferSource().endBatch(PlantMeshRenderer.Mini.TYPE);
+        if (main) {
+            MiniaturePlants.endFrame(mc.renderBuffers().bufferSource());
+            if (MiniatureStats.cpuSwayVerticesMain > 0) mc.renderBuffers().bufferSource().endBatch(PlantMeshRenderer.Mini.TYPE);
+        }
         long dt = System.nanoTime() - t0;
-        lastFrameNanos = opaque ? dt : lastFrameNanos + dt;
+        lastFrameNanos = main ? dt : lastFrameNanos + dt;
+    }
+
+    /**
+     * M70: the main pass decides for every tank in range, nearest first: its light (rebuild on a change), the plant resources
+     * it keeps (hysteresis, {@link PlantStages#resourceLevel}) within the VRAM budget, what is (re)built, whether it is in
+     * view (frustum, occlusion), and the stage of its plants with the vertex budget of the sway stage.
+     */
+    private static void prepare(Minecraft mc, RenderLevelStageEvent event, Vec3 cam, double maxDist) {
+        MiniaturePlants.beginFrame();
+        MiniatureSway.beginFrame();
+        MiniatureOcclusion.beginFrame();
+        MiniatureStats.cpuPlantVerticesMain = 0;
+        MiniatureStats.cpuSwayVerticesMain = 0;
+        MiniatureStats.staticPlantDraws = 0;
+        MiniatureStats.tanksSway = 0;
+        MiniatureStats.tanksStatic = 0;
+        MiniatureStats.tanksVoxel = 0;
+        MiniatureStats.plantsSway = 0;
+        MiniatureStats.plantsStatic = 0;
+        MiniatureStats.tanksOverVertexBudget = 0;
+        MiniatureStats.tanksOverVramBudget = 0;
+        MiniatureStats.tanksOccluded = 0;
+        uploadResults();
+        boolean pack = IrisCompat.shaderPackInUse();
+        int meshRaw = ClientConfig.plantMeshDistance();
+        double mesh = PlantMeshRenderer.active() ? meshRaw : 0;
+        double sway = PlantStages.swayDistance(ClientConfig.plantSwayDistance(), mesh);
+        double swayForeign = MiniatureSway.enabled() ? PlantStages.swayDistance(ClientConfig.plantSwayDistance(), meshRaw) : 0;
+        Frustum frustum = event.getFrustum();
+        FRAMES.clear();
+        for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+            TankData t = be.getTank();
+            if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
+            if (org.overengineer.bettacraft.client.render.TravellingTankRenderer.travelling(be)) continue;
+            ClientRegion region = ClientInteriorCache.get(t.regionId());
+            if (region == null) continue;
+            AABB box = box(t);
+            if (box.getCenter().distanceToSqr(cam) > maxDist * maxDist) continue;
+            int lightKey = lightKey(mc, t, region);
+            if (region.lightKey != lightKey || region.shaderPack != pack) {
+                region.lightKey = lightKey;
+                region.shaderPack = pack;
+                region.markAllDirty();
+            }
+            double edge = PlantStages.distanceToBox(cam.x, cam.y, cam.z, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+            region.edgeDist = edge;
+            boolean visible = frustum.isVisible(box);
+            region.occluded = visible && MiniatureOcclusion.hidden(box, cam);
+            if (region.occluded) MiniatureStats.tanksOccluded++;
+            FRAMES.add(new Frame(region, t, edge, visible && !region.occluded));
+        }
+        FRAMES.sort(java.util.Comparator.comparingDouble(Frame::edge));
+        // out of range (or no tank any more): the plant resources go back
+        java.util.Set<ClientRegion> inRange = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        for (Frame f : FRAMES) inRange.add(f.region());
+        for (ClientRegion r : ClientInteriorCache.all()) {
+            if (r.plantLevel > 0 && !inRange.contains(r)) applyPlantLevel(r, 0);
+        }
+        int n = FRAMES.size();
+        // P9: the static leaves of the nearest tanks within the VRAM budget
+        int[] want = new int[n];
+        long[] bytes = new long[n];
+        for (int i = 0; i < n; i++) {
+            Frame f = FRAMES.get(i);
+            want[i] = PlantStages.resourceLevel(f.region().plantLevel, f.edge(), sway, mesh);
+            bytes[i] = want[i] >= 1 ? Math.max(f.region().plantBytes, MiniaturePlants.staticBytes(f.region())) : 0;
+        }
+        boolean[] keep = PlantStages.vram(bytes, PlantStages.vramBudget);
+        for (int i = 0; i < n; i++) {
+            Frame f = FRAMES.get(i);
+            if (!keep[i] && want[i] >= 1) {
+                want[i] = 0;
+                if (MiniaturePlants.plantCount(f.region()) > 0) MiniatureStats.tanksOverVramBudget++;
+            }
+            applyPlantLevel(f.region(), want[i]);
+            schedule(mc.level, f.region(), f.tank());
+        }
+        // P2, P3: the stages; the sway stage within the vertex budget, by cells (2x2x2 tank blocks) nearest first: a big tank
+        // sways where the camera is, the rest of it stays static (only tanks in view count)
+        List<long[]> entries = new ArrayList<>(); // frame index, cell key (or -1: the tank's foreign swaying plants), vertices, distance bits
+        for (int i = 0; i < n; i++) {
+            Frame f = FRAMES.get(i);
+            ClientRegion r = f.region();
+            for (MiniatureMesh m : r.meshes.values()) m.swayNow = false;
+            int built = MiniaturePlants.builtLevel(r);
+            int st = PlantStages.stage(f.edge(), sway, mesh);
+            if (st == PlantStages.SWAY && (built < 2 || r.plantLevel < 2)) st = PlantStages.STATIC;
+            if (st == PlantStages.STATIC && (built < 1 || r.plantLevel < 1)) st = PlantStages.VOXEL;
+            r.plantStage = st;
+            double limit = Math.max(sway, swayForeign);
+            r.swayFade = PlantStages.fade(f.edge(), limit);
+            r.coralFade = PlantStages.coralFade(f.edge(), sway);
+            int foreign = MiniatureSway.vertices(r);
+            r.swaying = swayForeign > 0 && f.edge() <= swayForeign && foreign > 0;
+            if (!f.visible()) continue;
+            if (r.swaying) entries.add(new long[] {i, -1, foreign, Double.doubleToLongBits(f.edge())});
+            if (st != PlantStages.SWAY) continue;
+            TankData t = f.tank();
+            BlockPos min = t.min();
+            float fx = (t.sizeX() - 2 * MARGIN) / r.sizeX, fy = (t.sizeY() - 2 * MARGIN) / r.sizeY, fz = (t.sizeZ() - 2 * MARGIN) / r.sizeZ;
+            for (var e : r.meshes.long2ObjectEntrySet()) {
+                MiniatureMesh m = e.getValue();
+                if (m.cpuVertices <= 0) continue;
+                double x0 = min.getX() + MARGIN + m.plantMinX * fx, y0 = min.getY() + MARGIN + m.plantMinY * fy, z0 = min.getZ() + MARGIN + m.plantMinZ * fz;
+                double d = PlantStages.distanceToBox(cam.x, cam.y, cam.z, x0, y0, z0, min.getX() + MARGIN + m.plantMaxX * fx,
+                        min.getY() + MARGIN + m.plantMaxY * fy, min.getZ() + MARGIN + m.plantMaxZ * fz);
+                entries.add(new long[] {i, e.getLongKey(), m.cpuVertices, Double.doubleToLongBits(Math.max(d, f.edge()))});
+            }
+        }
+        entries.sort(java.util.Comparator.comparingDouble(a -> Double.longBitsToDouble(a[3])));
+        int[] cost = new int[entries.size()];
+        for (int k = 0; k < cost.length; k++) cost[k] = (int) entries.get(k)[2];
+        boolean[] fit = PlantStages.vertexBudget(cost, ClientConfig.plantVertexBudget());
+        boolean[] anySway = new boolean[n], foreignFits = new boolean[n];
+        for (int k = 0; k < cost.length; k++) {
+            long[] e = entries.get(k);
+            if (!fit[k]) continue;
+            int i = (int) e[0];
+            if (e[1] == -1) {
+                foreignFits[i] = true;
+            } else {
+                FRAMES.get(i).region().meshes.get(e[1]).swayNow = true;
+                anySway[i] = true;
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            Frame f = FRAMES.get(i);
+            ClientRegion r = f.region();
+            if (!foreignFits[i]) r.swaying = false;
+            if (r.plantStage == PlantStages.SWAY && !anySway[i]) {
+                r.plantStage = PlantStages.STATIC;
+                if (f.visible()) MiniatureStats.tanksOverVertexBudget++;
+            }
+            int plants = MiniaturePlants.plantCount(r);
+            r.shadowCandidate = f.edge() <= PlantMeshRenderer.SHADOW_DISTANCE && (r.plantStage != PlantStages.VOXEL && plants > 0 || MiniatureSway.vertices(r) > 0);
+            if (r.shadowCandidate) MiniaturePlants.shadowCandidate(r, f.tank(), r.plantStage == PlantStages.SWAY);
+            if (plants == 0 || !f.visible()) continue;
+            switch (r.plantStage) {
+                case PlantStages.SWAY -> MiniatureStats.tanksSway++;
+                case PlantStages.STATIC -> {
+                    MiniatureStats.tanksStatic++;
+                    MiniatureStats.plantsStatic += plants;
+                }
+                default -> MiniatureStats.tanksVoxel++;
+            }
+            if (r.plantStage != PlantStages.VOXEL) {
+                MiniaturePlants.lastTanks++;
+                MiniaturePlants.lastDrawn += plants;
+            }
+        }
+    }
+
+    /** M70: the plant resources of a region go to {@code level}: more than that is released, missing cells are rebuilt. */
+    private static void applyPlantLevel(ClientRegion region, int level) {
+        region.plantLevel = level;
+        for (var e : region.meshes.long2ObjectEntrySet()) {
+            MiniatureMesh m = e.getValue();
+            if (m.plantLevel > level) m.releasePlants(level);
+            if (m.plantRoots > 0 && m.plantLevel < level && region.jobLevel.getOrDefault(e.getLongKey(), -1) < level) region.dirtyCells.add(e.getLongKey());
+        }
     }
 
     /**
@@ -282,16 +450,19 @@ public final class MiniatureRenderer {
             }
             inFlight++;
             region.pendingJobs++;
+            int plantLevel = daylight ? 0 : region.plantLevel;
+            boolean shade = !region.shaderPack;
+            region.jobLevel.put(cell, plantLevel);
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
                     t.sizeX(), t.sizeY(), t.sizeZ(), light);
             int id = region.id;
-            Builders out = new Builders();
+            Builders out = new Builders(plantLevel >= 1);
             POOL.execute(() -> {
                 try {
-                    DONE.add(build(id, cell, gen, map, getter, out));
+                    DONE.add(build(id, cell, gen, map, getter, out, plantLevel, shade));
                 } catch (Throwable e) {
                     org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("mesh_job", "Miniature mesh job failed for region {} cell {}", id, cell, e); // M57
-                    DONE.add(new Result(id, cell, gen, Map.of(), Map.of(), Map.of(), null, out.memory(), 0, 0, 0, 0, 0, 0));
+                    DONE.add(new Result(id, cell, gen, Map.of(), Map.of(), Map.of(), null, 0, 0, null, out.memory(), 0, 0, 0, 0, 0, 0));
                 }
             });
         }
@@ -311,13 +482,18 @@ public final class MiniatureRenderer {
         final Map<ChunkSectionLayer, BufferBuilder> plantBuilders = new java.util.EnumMap<>(ChunkSectionLayer.class);
         final Map<ChunkSectionLayer, ByteBufferBuilder> swayMemory = new java.util.EnumMap<>(ChunkSectionLayer.class);
         final Map<ChunkSectionLayer, BufferBuilder> swayBuilders = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        /** M70: the leaves at rest of the mesh plants rooted in the cell (plant level 1 and up), or null. */
+        final ByteBufferBuilder staticMemory;
+        final BufferBuilder staticBuilder;
 
-        Builders() {
+        Builders(boolean staticPlants) {
             for (ChunkSectionLayer layer : LAYERS) {
                 add(memory, builders, layer, 1 << 16);
                 add(plantMemory, plantBuilders, layer, 1 << 12);
                 add(swayMemory, swayBuilders, layer, 1 << 12);
             }
+            staticMemory = staticPlants ? new ByteBufferBuilder(1 << 12) : null;
+            staticBuilder = staticPlants ? new BufferBuilder(staticMemory, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK) : null;
         }
 
         private static void add(Map<ChunkSectionLayer, ByteBufferBuilder> mems, Map<ChunkSectionLayer, BufferBuilder> bbs, ChunkSectionLayer layer, int size) {
@@ -330,13 +506,18 @@ public final class MiniatureRenderer {
             List<ByteBufferBuilder> all = new ArrayList<>(memory.values());
             all.addAll(plantMemory.values());
             all.addAll(swayMemory.values());
+            if (staticMemory != null) all.add(staticMemory);
             return all;
         }
     }
 
-    /** Worker thread: meshes all blocks of one cell into the builders made for it on the render thread. */
+    /**
+     * Worker thread: meshes all blocks of one cell into the builders made for it on the render thread. M70: with
+     * {@code plantLevel} 1 also the leaves of the mesh plants rooted in the cell (static, {@link MiniaturePlants#buildCell};
+     * {@code shade} bakes the entity light directions in), with 2 their meshes for the sway stage too.
+     */
     private static Result build(int regionId, long cell, int gen, Long2ObjectOpenHashMap<InteriorSnapshot.Section> map, RegionBlockGetter getter,
-                                Builders out) {
+                                Builders out, int plantLevel, boolean shade) {
         long t0 = System.nanoTime();
         BlockRenderDispatcher brd = Minecraft.getInstance().getBlockRenderer();
         RandomSource rand = RandomSource.create();
@@ -351,6 +532,7 @@ public final class MiniatureRenderer {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int cx = SectionPos.x(cell), cy = SectionPos.y(cell), cz = SectionPos.z(cell);
         int blocks = 0;
+        LongArrayList roots = new LongArrayList();
         List<InteriorSnapshot.Section> list = new ArrayList<>();
         for (int sx = cx * 2; sx < cx * 2 + 2; sx++)
             for (int sz = cz * 2; sz < cz * 2 + 2; sz++) {
@@ -378,6 +560,7 @@ public final class MiniatureRenderer {
                     BlockStateModel model = brd.getBlockModel(state);
                     Object md = org.overengineer.bettacraft.platform.client.ClientPlatform.get().modelData(model, getter, pos, state);
                     boolean plant = !floor && MiniaturePlants.meshBlock(state);
+                    if (plant && MiniaturePlants.meshedRoot(state)) roots.add(BlockPos.asLong(lx, ly, lz));
                     boolean sway = !floor && !plant && MiniatureSway.candidate(state);
                     if (sway) {
                         if (capture == null) capture = new MiniatureSway.Capture(swayData = new MiniatureSway.Data());
@@ -429,8 +612,10 @@ public final class MiniatureRenderer {
             }
         }
         List<ByteBufferBuilder> mem = out.memory();
-        return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, mem, quads,
-                blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
+        MiniaturePlants.CellPlants plants = null;
+        if (plantLevel >= 1 && !roots.isEmpty() && out.staticBuilder != null) plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.staticBuilder);
+        return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
+                roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
     }
 
     /** Render thread: uploads finished meshes within the frame budget. */
@@ -446,9 +631,10 @@ public final class MiniatureRenderer {
                 region.pendingJobs = Math.max(0, region.pendingJobs - 1);
                 region.waveWorkerNanos += r.workerNanos;
                 if (region.cellGeneration.get(r.cell) != r.generation) continue; // superseded by a newer job
+                region.jobLevel.remove(r.cell);
                 MiniatureMesh old = region.meshes.remove(r.cell);
                 if (old != null) old.close();
-                if (!r.data.isEmpty() || !r.plantData.isEmpty() || !r.swayData.isEmpty()) {
+                if (!r.data.isEmpty() || !r.plantData.isEmpty() || !r.swayData.isEmpty() || r.plants != null) {
                     MiniatureMesh mesh = new MiniatureMesh();
                     mesh.minX = r.minX;
                     mesh.minY = r.minY;
@@ -465,7 +651,9 @@ public final class MiniatureRenderer {
                             (pass == 0 ? mesh.buffers : pass == 1 ? mesh.plantBuffers : mesh.swayBuffers).put(layer, vb);
                         }
                     }
+                    uploadPlants(mesh, r);
                     region.meshes.put(r.cell, mesh);
+                    if (r.plantLevel >= 1 && MiniaturePlants.builtLevel(region) >= 1) region.plantBytes = MiniaturePlants.staticBytes(region);
                 }
                 region.waveCells++;
             } finally {
@@ -476,6 +664,35 @@ public final class MiniatureRenderer {
                 }
             }
         }
+    }
+
+    /** M70: the plants of a finished cell: its level, its roots, the static leaves on the GPU, the CPU meshes. */
+    private static void uploadPlants(MiniatureMesh mesh, Result r) {
+        mesh.plantLevel = r.plantLevel;
+        mesh.plantRoots = r.plantRoots;
+        MiniaturePlants.CellPlants p = r.plants;
+        if (p == null) return;
+        mesh.rootKeys = p.keys();
+        mesh.rootBlocks = p.blocks();
+        mesh.rootBoxes = p.boxes();
+        mesh.cpu = p.cpu();
+        mesh.cpuVertices = p.cpuVertices();
+        MiniaturePlants.builds += p.keys().length;
+        float[] b = p.bounds();
+        mesh.plantMinX = b[0];
+        mesh.plantMinY = b[1];
+        mesh.plantMinZ = b[2];
+        mesh.plantMaxX = b[3];
+        mesh.plantMaxY = b[4];
+        mesh.plantMaxZ = b[5];
+        if (p.data() == null) return;
+        long bytes = p.data().vertexBuffer().remaining();
+        mesh.staticPlants = MiniatureMesh.Buffer.upload(p.data(), "Bettacraft miniature plants " + r.regionId); // closes the mesh data
+        mesh.staticBytes = bytes;
+        mesh.staticVertices = p.vertices();
+        mesh.vertexBytes += bytes;
+        MiniatureStats.staticPlantBytes += bytes;
+        MiniatureStats.staticPlantVertices += p.vertices();
     }
 
     private static void logWave(ClientRegion region) {
@@ -507,7 +724,7 @@ public final class MiniatureRenderer {
     // ------------------------------------------------------------------ drawing
 
     private static void draw(RenderLevelStageEvent event, ClientRegion region, TankData t, Vec3 cam, List<ChunkSectionLayer> layers, boolean noPlants,
-                             boolean noSway) {
+                             boolean noSway, boolean staticLeaves) {
         BlockPos min = t.min();
         float fx = (t.sizeX() - 2 * MARGIN) / region.sizeX;
         float fy = (t.sizeY() - 2 * MARGIN) / region.sizeY;
@@ -537,10 +754,27 @@ public final class MiniatureRenderer {
                 if (pb != null) l.add(pb);
                 if (sb != null) l.add(sb);
             }
+            // M70 (P1): the leaves at rest of the cells in view (their own bounds: they may reach out of the cell), with the cut-out layer
+            if (staticLeaves && rt == ChunkSectionLayer.CUTOUT) addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, format, l);
             if (!l.isEmpty()) byLayer.put(rt, l);
         }
         if (byLayer.isEmpty()) return;
         drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+    }
+
+    /** M70 (P1): the static leaf buffers of the cells in view that do not sway on the CPU this frame, one draw per cell. */
+    private static void addStaticLeaves(Frustum frustum, ClientRegion region, TankData t, float fx, float fy, float fz,
+                                        com.mojang.blaze3d.vertex.VertexFormat format, List<MiniatureMesh.Buffer> out) {
+        BlockPos min = t.min();
+        double x0 = min.getX() + MARGIN, y0 = min.getY() + MARGIN, z0 = min.getZ() + MARGIN;
+        for (MiniatureMesh m : region.meshes.values()) {
+            if (m.staticPlants == null || m.swayNow) continue; // swaying on the CPU this frame
+            if (!m.staticPlants.format().equals(format)) continue; // the cell is rebuilt (formatMatches)
+            if (!frustum.isVisible(new AABB(x0 + m.plantMinX * fx, y0 + m.plantMinY * fy, z0 + m.plantMinZ * fz,
+                    x0 + m.plantMaxX * fx, y0 + m.plantMaxY * fy, z0 + m.plantMaxZ * fz))) continue;
+            out.add(m.staticPlants);
+            MiniatureStats.staticPlantDraws++;
+        }
     }
 
     /**
@@ -608,6 +842,40 @@ public final class MiniatureRenderer {
                 }
             }
         }
+    }
+
+    /**
+     * M70 (P4): the Iris shadow pass ({@code view} its model-view matrix, camera-relative like the main pass): the leaves at
+     * rest ({@code leaves}) and the swaying foreign water plants at rest ({@code sway}) of a tank from their static buffers,
+     * without a frustum (a tank out of view may cast a shadow into it). Returns the plants drawn. 1.21.11: drawn like the
+     * voxel cells ({@link #drawBuffers}), the leaves with the cut-out terrain pipeline.
+     */
+    static int drawShadowStatic(ClientRegion region, TankData t, Vec3 cam, Matrix4f view, boolean leaves, boolean skipSwaying, boolean sway) {
+        BlockPos min = t.min();
+        float fx = (t.sizeX() - 2 * MARGIN) / region.sizeX;
+        float fy = (t.sizeY() - 2 * MARGIN) / region.sizeY;
+        float fz = (t.sizeZ() - 2 * MARGIN) / region.sizeZ;
+        java.util.EnumMap<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        int plants = 0;
+        for (ChunkSectionLayer rt : OPAQUE) {
+            com.mojang.blaze3d.vertex.VertexFormat format = rt.pipeline().getVertexFormat();
+            List<MiniatureMesh.Buffer> l = new ArrayList<>();
+            for (MiniatureMesh m : region.meshes.values()) {
+                if (!m.formatMatches(rt, format)) continue; // rebuilt by the main pass
+                if (sway) {
+                    MiniatureMesh.Buffer sb = m.swayBuffers.get(rt);
+                    if (sb != null) l.add(sb);
+                }
+                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !(skipSwaying && m.swayNow)) {
+                    l.add(m.staticPlants);
+                    plants += m.rootKeys.length;
+                    MiniatureStats.staticPlantDrawsShadow++;
+                }
+            }
+            if (!l.isEmpty()) byLayer.put(rt, l);
+        }
+        if (!byLayer.isEmpty()) drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+        return plants;
     }
 
     /**
