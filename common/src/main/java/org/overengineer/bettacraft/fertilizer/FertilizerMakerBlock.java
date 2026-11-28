@@ -135,4 +135,13 @@ public class FertilizerMakerBlock extends BaseEntityBlock {
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.FERTILIZER_MAKER.get(), FertilizerMakerBlockEntity::serverTick);
     }
+
+    /**
+     * M69.5: no mob walks through it on land (vanilla counts every block that is not a full cube as passable unless it says
+     * otherwise: the hired aquarist walked into the breeding basin and stood wedged on its foot).
+     */
+    @Override
+    protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return type != net.minecraft.world.level.pathfinder.PathComputationType.LAND && super.isPathfindable(state, type);
+    }
 }

@@ -152,6 +152,34 @@ public class AquaristEntity extends PathfinderMob {
         if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
     }
 
+    /**
+     * M69.5: his paths never lead through a tank. A tank block's collision is only its glass (the animals inside walk and swim in
+     * it), so vanilla counts it as passable; he would walk into the glass and not get to the tank behind.
+     */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level) {
+            @Override
+            protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
+                nodeEvaluator = new TankAvoidingNodes();
+                nodeEvaluator.setCanPassDoors(true);
+                return new net.minecraft.world.level.pathfinder.PathFinder(nodeEvaluator, maxVisitedNodes);
+            }
+        };
+    }
+
+    /** M69.5: the ground nodes of vanilla, but a tank block is a wall. */
+    public static final class TankAvoidingNodes extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
+        private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+
+        @Override
+        public net.minecraft.world.level.pathfinder.PathType getPathType(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
+            if (context.getBlockState(at.set(x, y, z)).getBlock() instanceof org.overengineer.bettacraft.tank.TankBlock)
+                return net.minecraft.world.level.pathfinder.PathType.BLOCKED;
+            return super.getPathType(context, x, y, z);
+        }
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.5).add(Attributes.FOLLOW_RANGE, 48.0);
     }
