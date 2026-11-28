@@ -13,17 +13,17 @@ import snownee.jade.api.WailaPlugin;
 /**
  * Jade integration (optional, PLAN 10): only loaded by Jade itself, so the mod runs without it. Server providers
  * collect the data (tank: temperature, water, animals, nest; betta: health, stage, genotype), client providers draw it.
+ * M69.5: every other block of ours and every other animal go through one provider each ({@code InfoData.block} / {@code animal}),
+ * the same as in WTHIT and The One Probe.
  */
 @WailaPlugin(BettaCraft.MOD_ID)
 public class BettaCraftJadePlugin implements IWailaPlugin {
     public static final Identifier TANK = BettaCraft.id("tank");
     public static final Identifier BETTA = BettaCraft.id("betta");
-    public static final Identifier FILTER = BettaCraft.id("filter");
-    public static final Identifier CULTURE = BettaCraft.id("culture");
-    /** M37: the spring of the devices the crank winds. */
-    public static final Identifier SPRING = BettaCraft.id("spring");
-    /** M66: the water pipes (no stored water, the flow a second). */
-    public static final Identifier PIPE = BettaCraft.id("pipe");
+    /** M69.5: every block of ours but the tank (filters, cabinets, devices, pipes ...); the old uid of the filter lines. */
+    public static final Identifier BLOCK = BettaCraft.id("filter");
+    /** M69.5: every animal but the betta and the aquarist. */
+    public static final Identifier ANIMAL = BettaCraft.id("animal");
     /** M51: the hired aquarist. */
     public static final Identifier AQUARIST = BettaCraft.id("hired_aquarist");
 
@@ -31,19 +31,8 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(JadeServerData.Tank.INSTANCE, TankBlockEntity.class);
         registration.registerEntityDataProvider(JadeServerData.Betta.INSTANCE, BettaEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Filter.INSTANCE, org.overengineer.bettacraft.equipment.ExternalFilterBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Filter.INSTANCE, org.overengineer.bettacraft.equipment.CabinetBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Culture.INSTANCE, org.overengineer.bettacraft.food.CultureTubBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.food.FoodMakerBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.fertilizer.FertilizerMakerBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.osmosis.RoUnitBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.WaterChangerBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity.class); // M68 part B: the sensor's lines
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.WaterPumpBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.ReservoirBlockEntity.class); // M69.5: its water
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.class);
-        registration.registerBlockDataProvider(JadeServerData.Spring.INSTANCE, org.overengineer.bettacraft.filter.FilterChamberBlockEntity.class); // M69.5: the head's lines on every chamber
-        registration.registerBlockDataProvider(JadeServerData.Pipe.INSTANCE, org.overengineer.bettacraft.plumbing.PipeBlockEntity.class); // M68: the flow now
+        registration.registerBlockDataProvider(JadeServerData.Block.INSTANCE, net.minecraft.world.level.block.Block.class); // M69.5
+        registration.registerEntityDataProvider(JadeServerData.Animal.INSTANCE, net.minecraft.world.entity.Entity.class); // M69.5
     }
 
     @Override
@@ -51,30 +40,19 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(JadeClientTooltips.Tank.INSTANCE, TankBlock.class);
         registration.registerEntityComponent(JadeClientTooltips.Betta.INSTANCE, BettaEntity.class);
         registration.registerEntityComponent(JadeClientTooltips.Aquarist.INSTANCE, org.overengineer.bettacraft.aquarist.AquaristEntity.class); // M51
-        registration.registerBlockComponent(JadeClientTooltips.Pipe.INSTANCE, org.overengineer.bettacraft.plumbing.PipeBlock.class); // M66
-        registration.registerBlockComponent(JadeClientTooltips.Pipe.INSTANCE, org.overengineer.bettacraft.plumbing.PipeBundleBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Filter.INSTANCE, org.overengineer.bettacraft.equipment.ExternalFilterBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Filter.INSTANCE, org.overengineer.bettacraft.equipment.CabinetBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Culture.INSTANCE, org.overengineer.bettacraft.food.CultureTubBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.food.FoodMakerBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.fertilizer.FertilizerMakerBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.osmosis.RoUnitBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.WaterDeviceBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.DrainBlock.class); // M68 part B
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.plumbing.WaterPumpBlock.class);
-        registration.registerBlockComponent(JadeClientTooltips.Spring.INSTANCE, org.overengineer.bettacraft.filter.FilterPartBlock.class);
+        registration.registerBlockComponent(JadeClientTooltips.Block.INSTANCE, net.minecraft.world.level.block.Block.class); // M69.5
+        registration.registerEntityComponent(JadeClientTooltips.Animal.INSTANCE, net.minecraft.world.entity.Entity.class); // M69.5
         // M66: Jade's own fluid view (the tank's and the pipes' fluid connections as 'Water 12 mB' / 'Empty 500 mB') comes after
         // every provider whatever their priority, so it is taken out once the whole tooltip is collected; also when another overlay
         // carries our lines (overlay.provider): the line is wrong in every overlay (a pass-through connection, not stored water)
         registration.addTooltipCollectedCallback((box, accessor) -> {
             // M69.5: on every block of ours, and Jade's energy bar too: water and energy are our own lines, only while sneaking
-            if (accessor instanceof snownee.jade.api.BlockAccessor b
-                    && BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b.getBlock()).getNamespace())) {
+            if (accessor instanceof snownee.jade.api.BlockAccessor b && org.overengineer.bettacraft.compat.info.InfoData.ours(b.getBlockState())) {
                 box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
                 box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_ENERGY_STORAGE);
             }
         });
-        // looking through the glass at a fish shows the fish, not the tank block
+        // looking through the glass at an animal shows the animal, not the tank block
         registration.addRayTraceCallback((hit, accessor, original) -> JadeClientTooltips.retarget(registration, accessor));
     }
 }
