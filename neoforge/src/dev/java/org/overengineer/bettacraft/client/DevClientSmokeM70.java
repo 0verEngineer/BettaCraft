@@ -62,6 +62,8 @@ final class DevClientSmokeM70 {
     DevClientSmokeM70() {
         then(1, () -> server(this::build));
         then(1, () -> mc.options.hideGui = true);
+        // with -Pshaders: Complementary Reimagined (or -Dbettacraft.smoketest.m70pack), restored at the end
+        then(1, () -> iris(System.getProperty("bettacraft.smoketest.m70pack", "ComplementaryReimagined_r5.10.zip"), true));
         then(1, () -> {
             ClientConfig.MINIATURE_PLANT_SWAY_DISTANCE.set(12);
             ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(60000);
@@ -191,7 +193,38 @@ final class DevClientSmokeM70 {
             ClientConfig.MINIATURE_PLANT_MESH_DISTANCE.set(savedMesh);
             ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(savedShadows);
         });
+        then(1, () -> {
+            if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
+        });
         then(5, () -> LOGGER.info("[smoketest] M70 done: {} problem(s)", problems));
+    }
+
+    private String oldPack;
+    private boolean oldEnabled;
+
+    /** Switches Iris (when installed) to a pack; the first call remembers the old settings. */
+    private void iris(String pack, boolean enabled) {
+        Class<?> c;
+        try {
+            c = Class.forName("net.irisshaders.iris.Iris");
+        } catch (Throwable t) {
+            return;
+        }
+        try {
+            Object cfg = c.getMethod("getIrisConfig").invoke(null);
+            if (oldPack == null) {
+                Object name = cfg.getClass().getMethod("getShaderPackName").invoke(cfg);
+                oldPack = name instanceof java.util.Optional<?> o ? o.map(String::valueOf).orElse("") : String.valueOf(name);
+                oldEnabled = (boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+            }
+            if (pack != null) cfg.getClass().getMethod("setShaderPackName", String.class).invoke(cfg, pack);
+            cfg.getClass().getMethod("setShadersEnabled", boolean.class).invoke(cfg, enabled);
+            cfg.getClass().getMethod("save").invoke(cfg);
+            c.getMethod("reload").invoke(null);
+            LOGGER.info("[smoketest] M70 Iris pack {} ({})", pack, enabled);
+        } catch (Throwable t) {
+            LOGGER.warn("[smoketest] M70 could not switch Iris to {}", pack, t);
+        }
     }
 
     int problems() {
