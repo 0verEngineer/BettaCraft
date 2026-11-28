@@ -749,6 +749,12 @@ neoForge {
             // gradlew runServer -Psmoketestmp : the multiplayer test stage, waits for the clients Dev1 and Dev2 (normally
             // started together with the clients by gradlew runMultiplayerTest)
             if (project.hasProperty('smoketestmp')) systemProperty 'bettacraft.smoketest.mp', 'true'
+            // M70: gradlew runServer -Pm70bench=<world folder in run/> : encodes every interior miniature as joining players would,
+            // logs "[m70] ..." lines (loaded interior chunks, background encoding, care time) and stops after a minute
+            if (project.hasProperty('m70bench')) {
+                systemProperty 'bettacraft.m70bench', 'true'
+                programArguments.addAll '--world', project.property('m70bench').toString()
+            }
             // M25.1: -Pbiomes : a world of its own (run/world_biomes); the biome mods write their biome source into the
             // level.dat (Lithostitched), the normal dev world would no longer load without them
             if (withGroup('biomes')) {

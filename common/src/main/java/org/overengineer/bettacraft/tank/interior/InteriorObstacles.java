@@ -48,6 +48,9 @@ public final class InteriorObstacles {
         return Math.max(1, r.scale() / 8);
     }
 
+    /** M70: interior chunks asked for by the obstacle grid (the bench log). */
+    public static volatile int tickets;
+
     private InteriorObstacles() {}
 
     static void invalidate(int regionId, int lx, int ly, int lz) {
@@ -123,6 +126,7 @@ public final class InteriorObstacles {
                     if (now - g.ticketTime.getOrDefault(key, -1000L) > 200) {
                         g.ticketTime.put(key, now);
                         interior.getChunkSource().addRegionTicket(InteriorPreparation.TICKET, new ChunkPos(key), 0, new ChunkPos(key));
+                        tickets++; // M70: the bench log
                     }
                     return UNKNOWN;
                 }

@@ -97,6 +97,8 @@ navigation:
 | `seahorses.maxFlow`, `needHitchingPosts`, `feedingsPerDay`, `foodShareWithFastFish`, `harassedByFastFish`, `pouchDays` | 0,6, an, 2, 0,35, an, 4 | [Seepferdchen](saltwater/seahorses.md): höchste Strömung, Stress ohne Haltepunkt, Fütterungen pro Tag, Futteranteil neben schnellen Fischen, Doktorfische und Riffbarsche bedrängen sie, Tage in der Bruttasche |
 | `foreign.foreignBreedingSpeed`, `foreignHealthSpeed` | 1, 1 | [Tiere anderer Mods](settings/foreign_profiles.md) mit Profil: ihre Zuchtgeschwindigkeit (0 = nie), wie schnell Hunger und Krankheit laufen |
 | `guide.giveBook` | ON_FIRST_CATCH_OR_CRAFT | wann Spieler dieses Handbuch bekommen |
+| `performance.interiorSnapshots` | true | die Miniatur jedes Innenraums liegt auf der Platte (mit der Welt gespeichert) und wird von dort geschickt, so lädt das Betreten einer Welt mit vielen Becken dafür keine Innenraum-Chunks; nur zum Eingrenzen eines Fehlers abschalten |
+| `performance.throttleFarFishAi` | true | Fische ohne Spieler im Umkreis von 64 Blöcken wählen ihren nächsten Zug und ihren Weg um die Deko nur alle 4 Ticks (sie schwimmen weiter jeden Tick) |
 | `simulateUnloadedTime` | false | Zeit läuft in nicht geladenen Chunks weiter |
 
 Die **Common-Config** legt Spawn-Gewicht und Gruppengröße der wilden Bettas fest, das Rezept der Fischtüte

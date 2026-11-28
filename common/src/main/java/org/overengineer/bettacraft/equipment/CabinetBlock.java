@@ -168,6 +168,8 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide && (!oldState.is(this) || oldState.getValue(FACING) != state.getValue(FACING))) refreshAround(level, pos);
+        // M70 (S3): its row refresh changes the state at once, so vanilla tells no neighbour: the tank above scans for it itself
+        if (!level.isClientSide && !oldState.is(this)) org.overengineer.bettacraft.terrarium.TankClimate.equipmentChanged(level, pos.above());
     }
 
     @Override
@@ -242,6 +244,7 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
             level.updateNeighbourForOutputSignal(pos, this);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!level.isClientSide && !newState.is(this)) org.overengineer.bettacraft.terrarium.TankClimate.equipmentChanged(level, pos.above()); // M70 (S3)
         // M44: the rows on both sides get their fronts again
         if (!level.isClientSide && (!newState.is(this) || newState.getValue(FACING) != state.getValue(FACING))) {
             for (Direction d : Direction.Plane.HORIZONTAL) refreshRow(level, pos.relative(d));

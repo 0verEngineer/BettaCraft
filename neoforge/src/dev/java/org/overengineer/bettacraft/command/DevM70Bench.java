@@ -1,0 +1,64 @@
+package org.overengineer.bettacraft.command;
+
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.overengineer.bettacraft.BettaCraft;
+import org.overengineer.bettacraft.tank.TankCare;
+import org.overengineer.bettacraft.tank.interior.InteriorRegions;
+import org.overengineer.bettacraft.tank.interior.InteriorSnapshots;
+import org.overengineer.bettacraft.tank.interior.InteriorSync;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * M70 bench (dev only, {@code gradlew runServer -Pm70bench=<world>}): two seconds after the start every interior region is
+ * asked for as a joining player's client would ask for the miniatures of its tanks; every 5 s a line
+ * {@code [m70] t=... interior chunks loaded=...} with the background encoding and the care time, then the server stops (its
+ * save writes the snapshots, so a second run shows the start from them).
+ */
+@EventBusSubscriber(modid = BettaCraft.MOD_ID)
+public final class DevM70Bench {
+    private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/m70bench");
+    private static final boolean ENABLED = Boolean.getBoolean("bettacraft.m70bench");
+    private static int ticks, doneAt = -1, peak;
+    private static long care0;
+    private static int runs0;
+
+    private DevM70Bench() {}
+
+    @SubscribeEvent
+    public static void onTick(ServerTickEvent.Post event) {
+        if (!ENABLED) return;
+        MinecraftServer server = event.getServer();
+        ticks++;
+        int loaded = InteriorSync.loadedInteriorChunks(server);
+        peak = Math.max(peak, loaded);
+        if (ticks == 40) {
+            int regions = InteriorRegions.get(server).count();
+            long t0 = System.nanoTime();
+            int asked = InteriorSync.requestAll(server);
+            care0 = TankCare.careNanos;
+            runs0 = TankCare.careRuns;
+            LOGGER.info("[m70] start: regions={} asked={} from snapshot={} interior chunks loaded={} (ground {} obstacles {} plants {}) request ms={}", regions, asked,
+                    InteriorSnapshots.loaded, loaded, org.overengineer.bettacraft.tank.interior.InteriorGround.tickets,
+                    org.overengineer.bettacraft.tank.interior.InteriorObstacles.tickets, org.overengineer.bettacraft.plants.InteriorPlants.chunkLoads, String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - t0) / 1e6));
+        }
+        if (ticks > 40 && ticks % 100 == 0) {
+            int runs = TankCare.careRuns - runs0;
+            LOGGER.info("[m70] t={}s interior chunks loaded={} peak={} jobs pending={} done={} tickets={} (ground {} obstacles {} plants {}) encode ms={} care runs={} care ms/run={} mspt={}",
+                    ticks / 20, loaded, peak, InteriorSync.pendingJobs(), InteriorSync.jobsDone, InteriorSync.jobTickets,
+                    org.overengineer.bettacraft.tank.interior.InteriorGround.tickets, org.overengineer.bettacraft.tank.interior.InteriorObstacles.tickets,
+                    org.overengineer.bettacraft.plants.InteriorPlants.chunkLoads,
+                    String.format(java.util.Locale.ROOT, "%.1f", InteriorSync.jobNanos / 1e6), runs,
+                    String.format(java.util.Locale.ROOT, "%.3f", runs == 0 ? 0 : (TankCare.careNanos - care0) / 1e6 / runs),
+                    String.format(java.util.Locale.ROOT, "%.2f", server.getAverageTickTimeNanos() / 1e6));
+        }
+        if (ticks > 40 && doneAt < 0 && InteriorSync.pendingJobs() == 0) doneAt = ticks;
+        if (doneAt > 0 && ticks == doneAt + 1200) {
+            LOGGER.info("[m70] end: interior chunks loaded={} peak={} snapshots loaded={} rejected={}", loaded, peak, InteriorSnapshots.loaded, InteriorSnapshots.rejected);
+            server.halt(false);
+        }
+    }
+}

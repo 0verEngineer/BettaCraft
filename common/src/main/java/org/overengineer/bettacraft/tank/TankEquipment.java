@@ -17,18 +17,27 @@ import org.overengineer.bettacraft.equipment.FilterHost;
 /**
  * Equipment around a tank (M4): external filter blocks next to the walls (facing a block of the tank) and cabinets
  * directly below the tank (PLAN 6.2 / 6.5); since M10 along every outer face of a free shape. The positions are cached in the controller and rescanned at most
- * once per second; every use re-checks the block entity.
+ * once per second; every use re-checks the block entity. M70 (S3): rescanned only after a neighbour of a tank block changed
+ * (or {@link #invalidate}), else every {@link #SAFETY_RESCAN_TICKS}.
  */
 public final class TankEquipment {
     private static final long RESCAN_TICKS = 20;
+    /**
+     * M70 (S3): without a change next to the tank (a neighbour update of a tank block, {@link #invalidate}) the positions are
+     * scanned again only this often (for what changes without telling: chunks of neighbours loading, feature switches).
+     */
+    static final long SAFETY_RESCAN_TICKS = 400;
 
     private TankEquipment() {}
 
     private static void scanIfNeeded(Level level, TankBlockEntity c) {
         long now = level.getGameTime();
         long last = c.equipmentScanTime;
-        if (last != Long.MIN_VALUE && now >= last && now - last < RESCAN_TICKS) return;
+        if (last != Long.MIN_VALUE && now >= last && c.equipmentFacesOf == c.getTank()
+                && (now - last < RESCAN_TICKS || !c.equipmentDirty && now - last < SAFETY_RESCAN_TICKS)) return;
         c.equipmentScanTime = now;
+        c.equipmentDirty = false;
+        c.equipmentScans++;
         TankData t = c.getTank();
         List<BlockPos> filters = new ArrayList<>(), cabinets = new ArrayList<>(), skimmers = new ArrayList<>(), pumps = new ArrayList<>(), co2 = new ArrayList<>();
         List<BlockPos> mats = new ArrayList<>(), misters = new ArrayList<>(); // M31
