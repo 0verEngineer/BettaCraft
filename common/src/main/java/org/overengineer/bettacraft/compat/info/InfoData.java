@@ -143,6 +143,12 @@ public final class InfoData {
             out.putString("quality_state", TankWater.state(t).name().toLowerCase(java.util.Locale.ROOT));
         }
         out.putDouble("evaporation", TankWater.evaporationPerDay(level, t));
+        // M69.5: the tank's energy store (shown while sneaking, also when no device needs power; the other mods' bars are hidden)
+        long storeCap = TankPower.capacity(c);
+        if (storeCap > 0) {
+            out.putLong("store_fe", t.powerBuffer());
+            out.putLong("store_cap", storeCap);
+        }
         if (TankPower.anyRequired()) {
             out.putLong("power", t.powerBuffer());
             out.putLong("power_cap", TankPower.capacity(c));
@@ -267,6 +273,9 @@ public final class InfoData {
             out.putInt("wc_filter", w.filterTanks());
             out.putInt("wc_sensors", w.sensors());
             out.putInt("wc_flags", w.flags());
+        } else if (be instanceof org.overengineer.bettacraft.plumbing.ReservoirBlockEntity r) { // M69.5: its water, shown while sneaking
+            out.putLong("fluid", r.water().amount());
+            out.putLong("fluid_cap", org.overengineer.bettacraft.plumbing.ReservoirBlockEntity.CAPACITY);
         } else if (be instanceof org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity s) {
             out.putString("ls_status", s.status().name());
             out.putInt("ls_target", s.target());

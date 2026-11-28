@@ -81,6 +81,13 @@ final class DevClientSmokeM8 {
         then(50, () -> shot("filter"));
         then(1, () -> look(tankMin.getX() + 1.5, tankMin.getY() - 0.5, tankMin.getZ() - 1.8, 0F, 0F));
         then(50, () -> shot("cabinet"));
+        // M69.5: sneaking: the store with its FE; another block of the same row of cabinets shows the same lines
+        then(1, () -> sneak(true));
+        then(8, () -> look(tankMin.getX() + 1.5, tankMin.getY() - 0.5, tankMin.getZ() - 1.8, 0F, 0F));
+        then(40, () -> shot("cabinet_details"));
+        then(1, () -> sneak(false));
+        then(1, () -> look(tankMin.getX() + 0.5, tankMin.getY() - 0.5, tankMin.getZ() - 1.8, 0F, 0F));
+        then(50, () -> shot("cabinet_row_other"));
         then(1, () -> server(p -> {
             p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             p.setNoGravity(false);

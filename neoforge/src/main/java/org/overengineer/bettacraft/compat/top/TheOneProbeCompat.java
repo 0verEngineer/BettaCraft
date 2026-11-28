@@ -50,8 +50,12 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
 
             @Override
             public void getProbeConfig(mcjty.theoneprobe.api.IProbeConfig config, Player player, Level world, BlockState state, IProbeHitData data) {
+                // also when another overlay carries our lines, and for the pipes (their connection is a pass-through, not stored water)
+                // M69.5: on every block of ours neither TOP's tank gauge nor its energy bar: water and energy are our own lines, while sneaking
                 if (BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())) {
                     config.showTankSetting(mcjty.theoneprobe.api.IProbeConfig.ConfigMode.NOT);
+                    config.setTankMode(0);
+                    config.setRFMode(0);
                 }
             }
         });
@@ -116,7 +120,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
                 add(info, InfoLines.tank(InfoData.tank(server, data.getPos()), details(mode, player)));
             } else if (state.getBlock() instanceof ExternalFilterBlock || state.getBlock() instanceof CabinetBlock) {
                 CompoundTag d = InfoData.filter(server, level.getBlockEntity(data.getPos()));
-                add(info, InfoLines.filter(d));
+                add(info, InfoLines.filter(d, details(mode, player)));
             } else if (state.getBlock() instanceof org.overengineer.bettacraft.food.CultureTubBlock) {
                 add(info, InfoLines.culture(InfoData.culture(server, level.getBlockEntity(data.getPos()))));
             } else if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) { // M66: the flow a second; M68: role and flow now
@@ -124,9 +128,11 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             } else if (state.getBlock() instanceof org.overengineer.bettacraft.plumbing.DrainBlock) { // M68 part B
                 add(info, InfoLines.drain(state));
             } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity s) { // M68 part B: the sensor
-                add(info, InfoLines.spring(InfoData.spring(server, s)));
+                add(info, InfoLines.spring(InfoData.spring(server, s), details(mode, player)));
+            } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.plumbing.ReservoirBlockEntity r) { // M69.5: its water
+                add(info, InfoLines.spring(InfoData.spring(server, r), details(mode, player)));
             } else if (level.getBlockEntity(data.getPos()) instanceof org.overengineer.bettacraft.winding.Windable w) { // M37: the spring
-                add(info, InfoLines.spring(InfoData.spring(server, (net.minecraft.world.level.block.entity.BlockEntity) w)));
+                add(info, InfoLines.spring(InfoData.spring(server, (net.minecraft.world.level.block.entity.BlockEntity) w), details(mode, player)));
             }
         }
     }
