@@ -73,7 +73,7 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            InfoLines.filter(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::addLine);
+            InfoLines.filter(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
         }
     }
 
@@ -82,7 +82,7 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            InfoLines.spring(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::addLine);
+            InfoLines.spring(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
             InfoLines.drain(accessor.getBlockState()).forEach(tooltip::addLine); // M68 part B
         }
     }

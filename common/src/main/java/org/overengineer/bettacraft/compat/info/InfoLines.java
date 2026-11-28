@@ -170,6 +170,9 @@ public final class InfoLines {
             MutableComponent p = Component.translatable("jade.bettacraft.tank.power", d.getLongOr("power", 0L), d.getLongOr("power_cap", 0L), d.getIntOr("demand", 0));
             if (d.getBooleanOr("unpowered", false)) p.append(" ").append(Component.translatable("jade.bettacraft.no_power").withStyle(ChatFormatting.RED));
             out.add(p);
+        } else if (d.getLongOr("store_cap", 0L) > 0) { // M69.5: the energy store, only while sneaking
+            out.add(Component.translatable("jade.bettacraft.energy", String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_fe", 0L)),
+                    String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_cap", 0L))));
         }
         if (d.contains("drive_inputs")) { // M41
             out.add(d.getBooleanOr("drive_overstressed", false) && d.getIntOr("drive_fe", 0) <= 0
@@ -214,8 +217,8 @@ public final class InfoLines {
         return out;
     }
 
-    /** External filter block and cabinet (M4). */
-    public static List<Component> filter(CompoundTag d) {
+    /** External filter block and cabinet (M4). M69.5: the energy store's amount only with {@code details} (sneaking). */
+    public static List<Component> filter(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
         if (d == null || d.isEmpty()) return out;
         if (d.contains("storage")) {
@@ -232,7 +235,7 @@ public final class InfoLines {
             out.add(Component.translatable("jade.bettacraft.filter.heaters", d.getIntOr("heaters", 0), d.getIntOr("heat", 0)));
         }
         if (d.getIntOr("coolers", 0) > 0) out.add(Component.translatable("jade.bettacraft.filter.coolers", d.getIntOr("coolers", 0), d.getIntOr("cool", 0)));
-        out.addAll(spring(d)); // M37
+        out.addAll(spring(d, details)); // M37
         if (d.contains("drive")) { // M41: the Create shaft of a cabinet
             Component side = Component.translatable("gui.bettacraft.cabinet.drive." + d.getStringOr("drive", ""));
             int fe = d.getIntOr("drive_fe", 0);
@@ -254,16 +257,22 @@ public final class InfoLines {
         return out;
     }
 
-    /** M37: "Spring: 40 % (9.6 h)" of a device with a spring (nothing while it may not be wound). */
-    public static List<Component> spring(CompoundTag d) {
+    /**
+     * M37: "Spring: 40 % (9.6 h)" of a device with a spring (nothing while it may not be wound). M69.5: amounts of energy and water
+     * only with {@code details} (sneaking): the store as a share without, the reservoir's water only with.
+     */
+    public static List<Component> spring(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
         if (d == null) return out;
         waterDevice(out, d); // M68 part B
+        if (details && d.getLongOr("fluid_cap", 0L) > 0) out.add(Component.translatable("jade.bettacraft.tank.volume", String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("fluid", 0L)),
+                String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("fluid_cap", 0L))).withStyle(ChatFormatting.AQUA));
         if (!d.contains("spring")) return out;
         int pct = d.getIntOr("spring", 0);
         if (d.getBooleanOr("spring_store", false)) { // M67: the tank's one store (cabinet, external filter)
-            out.add(Component.translatable("jade.bettacraft.store", pct, String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_fe", 0L)),
-                    String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_cap", 0L))).withStyle(ChatFormatting.GOLD));
+            out.add((details ? Component.translatable("jade.bettacraft.store", pct, String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_fe", 0L)),
+                    String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("store_cap", 0L))) : Component.translatable("jade.bettacraft.store_short", pct))
+                    .withStyle(ChatFormatting.GOLD));
             return out;
         }
         out.add(Component.translatable("jade.bettacraft.spring", pct, d.getStringOr("spring_hours", ""))
