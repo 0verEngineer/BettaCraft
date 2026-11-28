@@ -26,6 +26,10 @@ device; the tank's water amount is back in the overlay.
   when one has a name), the external filter's link message and the filter menus.
 - A water change controller standing against a tank showed its interior dock (with the intake guard) alone at the glass: the face
   it drains through now gets the same glass bulkhead (flange and stub) as a docked pipe; pipe connections are unchanged.
+- Overlays (Jade, WTHIT, The One Probe): the amounts of energy and water are our own lines and only while sneaking, on every
+  overlay: WTHIT showed the tank's energy store without sneaking (its own energy bar read our store). The other mods' energy and
+  fluid bars are hidden on all our blocks; sneaking shows "Energy: X / Y FE" and "Water: X / Y mB" at the tank, the tank store
+  of a cabinet or external filter with its FE (without sneaking only its share) and a reservoir's water.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
