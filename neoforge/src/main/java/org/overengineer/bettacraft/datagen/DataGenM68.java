@@ -19,7 +19,7 @@ import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.registry.ModTags;
 
 /**
- * M68 data: the pipe wrench (item model, recipe). The pipes' models with the rings of their roles are in {@link PipeModels}
+ * M68 data: the pipe pliers (item model, recipe). The pipes' models with the rings of their roles are in {@link PipeModels}
  * (called by {@link DataGenM24}); the filter pipes, their T-piece, the interior pipe item and the filter's water ports are gone.
  */
 final class DataGenM68 {

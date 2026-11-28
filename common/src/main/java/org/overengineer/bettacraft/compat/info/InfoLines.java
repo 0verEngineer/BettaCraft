@@ -104,6 +104,9 @@ public final class InfoLines {
         }
         if (d.contains("glass")) out.add(glassLine(d.getStringOr("glass", ""), d.getStringOr("style", "")));
         if (!terrarium) out.add(Component.translatable("jade.bettacraft.tank.water", f1(d.getFloatOr("temp", 0f))));
+        // M69.5: the other mods' fluid bars are hidden (M66); the amount of water is our own line, only while sneaking
+        if (!terrarium && d.getLongOr("cap", 0L) > 0) out.add(Component.translatable("jade.bettacraft.tank.volume", String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("water", 0L)),
+                String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("cap", 0L))));
         if (d.contains("terra_mode")) {
             Component mode = Component.translatable(d.getStringOr("terra_mode", ""));
             if (d.getBooleanOr("terra_fixed", false)) mode = Component.translatable("jade.bettacraft.tank.mode_fixed", mode); // M33.1

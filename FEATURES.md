@@ -270,7 +270,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   automatic and clip-on feeders, air pumps with air stones (bubble columns), light bar (also lying directly on a lid), LED panel and high-power LED in 16
   colours with dimmer and daylight timer.
 - **One pipe system:** two pipes for everything, glass (50 mB/t) and stainless steel (250 mB/t), carry water with all its
-  values. A pipe joins every neighbour that fits, on every side, so lines branch by themselves; the **pipe wrench** closes
+  values. A pipe joins every neighbour that fits, on every side, so lines branch by themselves; the **pipe pliers** closes
   single sides, so lines side by side stay apart. A line takes its **role from the port it reaches** (filter inlet: intake
   line, blue rings; outlet: return line, orange; the controller's fresh water ports green, its waste water ports brown; no
   port: a plain water line), and a line at ports of two roles is a **short circuit** (red) that stops the filter or the

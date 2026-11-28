@@ -91,6 +91,14 @@ public final class TankmateExtents {
         return Math.max(model, fish.getBbHeight());
     }
 
+    /**
+     * M69.5: how far a fish standing upright on the glass (a pleco, an otocinclus: nose up, belly to the wall, see {@code TankmateRenderer})
+     * reaches above its position: its whole rendered length (the model is drawn from the position upwards) and the gap to the surface.
+     */
+    public static double glassExtent(TankmateEntity fish) {
+        return MODEL_BLOCKS * renderScale(fish) + MARGIN;
+    }
+
     /** The distance the position keeps below the surface so that the whole fish stays in the water. */
     public static double surfaceMargin(TankmateEntity fish) {
         return top(fish) + MARGIN;
