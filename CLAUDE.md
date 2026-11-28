@@ -129,6 +129,11 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
   `-PtourSweeps=false`, `-PtourMiniCheck=<views>|none`); for the last release the same
   tour in a worktree of its tag with `-PtourBaseline`, then `py tools/tour/compare.py <old run> <new run> <out>` (pairs, diff list,
   contact sheets of every picture).
+- **Overlay smoke** (M69.5): `runClient -Psmoketestoverlays -Poverlay=jade|wthit|top` (Fabric `runFabricClient`, each overlay mod
+  alone): every block with overlay lines and every kind of animal, unsneaked and sneaked, read out of the mod's tooltip model
+  (`OverlayReader`) and checked against `InfoData`/`InfoLines` and the expected list of `DevOverlayScene`; results
+  `run[-fabric]/overlays/<loader>-<mod>.tsv` + `-summary.txt`, then `py tools/overlays/compare.py <out> --sheets` (all mods and
+  loaders must say the same; contact sheets of the pictures).
 - Client smoke scenes: one `DevClientSmokeMxx` per milestone, flag `-PsmoketestmXX` in `build.gradle`, screenshots in
   `run/screenshots/bettacraft_mXX_*.png`; freeze animals with `SmokeFreeze.freeze`. Look at the screenshots.
 - **Foreign test mods come from `gradle/dev-mods.json`** (M59): a group flag makes Gradle download the group's jars from their
