@@ -166,6 +166,7 @@ public final class InteriorEventsHandlers {
     public static void onServerTick(ServerTickEvent.Post event) {
         InteriorPreparation.tick(event.getServer());
         InteriorBench.tick(event.getServer());
+        InteriorSync.tick(event.getServer()); // M70: background encodings of the miniatures
         if (event.getServer().getTickCount() % 5 == 0) {
             InteriorSync.flush(event.getServer());
         }
@@ -178,6 +179,7 @@ public final class InteriorEventsHandlers {
     public static void onServerStarting(org.overengineer.bettacraft.platform.event.ServerAboutToStartEvent event) {
         InteriorCleanup.clearAll();
         InteriorCleanup.onServerStarting(event.getServer());
+        InteriorSnapshots.open(event.getServer()); // M70: the miniature snapshots of this world (a crash before drops them)
     }
 
     @SubscribeEvent
@@ -190,6 +192,7 @@ public final class InteriorEventsHandlers {
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
+        InteriorSnapshots.close(event.getServer()); // M70: after the last save: the session ended cleanly
         InteriorSync.clearAll();
         InteriorCleanup.clearAll();
         InteriorPreparation.clearAll();

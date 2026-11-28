@@ -21,6 +21,12 @@ public final class ModTickets {
     public static final Supplier<TicketType> OCCUPIED_TANK = TICKETS.register("occupied_tank",
             () -> new TicketType(60L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
 
+    /**
+     * M70: the short ticket of a column a miniature is encoded from in the background when its region has no snapshot
+     * (100 ticks, released when the column is read; loading only, nothing in it ticks).
+     */
+    public static final Supplier<TicketType> MINIATURE = TICKETS.register("miniature", () -> new TicketType(100L, TicketType.FLAG_LOADING));
+
     private ModTickets() {}
 
     public static void register() {

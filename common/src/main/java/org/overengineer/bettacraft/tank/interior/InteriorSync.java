@@ -1,15 +1,21 @@
 package org.overengineer.bettacraft.tank.interior;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -34,6 +40,12 @@ import org.slf4j.LoggerFactory;
  *     resync.</li>
  *     <li>The render limit ({@code interior.maxRenderedBlocks}) is enforced on the full sync (truncation); a delta that
  *     would exceed it falls back to a full sync.</li>
+ *     <li>M70 (S1): the full encoding of every region is kept on disk ({@link InteriorSnapshots}) and read when the region is
+ *     first needed after a start, so a joining player's requests load no interior chunk. Without a snapshot (old worlds, the
+ *     first start, a region that changed and was not encoded again) the region is encoded in the background: its chunk
+ *     columns are loaded with own short tickets (a window of {@link #WINDOW} at a time), encoded within a time budget per
+ *     tick and let go at once ({@link #tickJobs}); the players who asked get it when it is done. A region that changed is
+ *     encoded again in the background a while later ({@link #REFRESH_TICKS}), so the next save can write its snapshot.</li>
  * </ul>
  */
 public final class InteriorSync {
@@ -43,7 +55,17 @@ public final class InteriorSync {
     /** M17: ticks between two full sends a client may ask for (per player and region). */
     public static final int REQUEST_COOLDOWN = 40;
 
-    private record Encoded(int version, List<byte[]> parts, InteriorSnapshot.Stats stats, boolean truncated) {}
+    private record Encoded(int version, List<byte[]> parts, InteriorSnapshot.Stats stats, boolean truncated, Long2IntOpenHashMap crcs) {}
+
+    // M70: own tickets of the background encoding: ModTickets.MINIATURE (released right after a column is encoded; the lifespan only in case)
+    /** M70: chunk columns holding a ticket of the background encoding at once (all regions together). */
+    static final int WINDOW = 48;
+    /** M70: main-thread time per tick for the background encoding. */
+    static final long BUDGET_NANOS = 3_000_000L;
+    /** M70: a region that changed is encoded again (for its snapshot) this many ticks after its last change. */
+    static final int REFRESH_TICKS = 1200;
+    /** M70: at most this many regions encoded again for their snapshots at once. */
+    static final int REFRESH_JOBS = 4;
 
     /** Per-region sync state. */
     private static final class State {
@@ -56,7 +78,13 @@ public final class InteriorSync {
         boolean truncated;
         Encoded cache;
         /** M17: game time of the last full send per player that asked for it (requests are rate-limited). */
-        final it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<java.util.UUID> lastRequested = new it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<>();
+        final it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<UUID> lastRequested = new it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap<>();
+        /** M70: the version of this region's snapshot on disk (-1: none or not current). */
+        int diskVersion = -1;
+        /** M70: the state came from the snapshot on disk and nothing changed since (loaded chunks are checked against it). */
+        boolean fromDisk;
+        /** M70: server tick when the region is encoded again in the background for its snapshot (-1: not due). */
+        long refreshAt = -1;
 
         int total() {
             int t = 0;
@@ -65,11 +93,50 @@ public final class InteriorSync {
         }
     }
 
+    /** M70: a background encoding of one region (S1-C). */
+    private static final class Job {
+        final int regionId;
+        int version;
+        final LongArrayList columns = new LongArrayList();
+        final LongOpenHashSet ticketed = new LongOpenHashSet();
+        final LinkedHashSet<UUID> players = new LinkedHashSet<>();
+        InteriorSnapshot snap = new InteriorSnapshot();
+        Long2IntOpenHashMap counts = new Long2IntOpenHashMap();
+        int next;
+        boolean truncated;
+        long mainNanos;
+        final long startNanos = System.nanoTime();
+
+        Job(InteriorRegion r, int version) {
+            this.regionId = r.id();
+            this.version = version;
+            int x0 = r.originX(), z0 = r.originZ(), x1 = x0 + r.sizeX() - 1, z1 = z0 + r.sizeZ() - 1;
+            // the order of the synchronous encoding (the parts come out the same)
+            for (int cx = x0 >> 4; cx <= x1 >> 4; cx++)
+                for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) columns.add(ChunkPos.asLong(cx, cz));
+        }
+
+        void restart(int version) {
+            this.version = version;
+            snap = new InteriorSnapshot();
+            counts = new Long2IntOpenHashMap();
+            next = 0;
+            truncated = false;
+        }
+    }
+
     private static final Int2ObjectOpenHashMap<State> STATES = new Int2ObjectOpenHashMap<>();
+    private static final Int2ObjectLinkedOpenHashMap<Job> JOBS = new Int2ObjectLinkedOpenHashMap<>();
     /** Bytes of the last delta / full sync sent (bench, menu). */
     public static volatile int lastDeltaBytes, lastFullBytes;
     /** Full sends to single players so far (M17 tests of the request limit). */
     public static volatile int fullSends;
+    /** M70: regions encoded in the background, their columns, the columns that needed a ticket (tests, the bench log). */
+    public static volatile int jobsDone, jobColumns, jobTickets;
+    /** M70: main-thread nanoseconds of the background encoding so far. */
+    public static volatile long jobNanos;
+    /** M70: chunks checked against a snapshot, and how many did not match (tests). */
+    public static volatile int crossChecks, crossMismatches;
 
     private InteriorSync() {}
 
@@ -77,17 +144,44 @@ public final class InteriorSync {
     private static final it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap LAST_VERSION = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
 
     private static State state(int regionId) {
-        return STATES.computeIfAbsent(regionId, k -> {
-            State st = new State();
-            st.version = LAST_VERSION.getOrDefault(regionId, 0) + 1;
-            return st;
-        });
+        return STATES.computeIfAbsent(regionId, k -> fresh(regionId));
+    }
+
+    private static State fresh(int regionId) {
+        State st = new State();
+        st.version = LAST_VERSION.getOrDefault(regionId, 0) + 1;
+        return st;
+    }
+
+    /** M70: the region's state; a new one starts from the region's snapshot on disk if there is a current one. */
+    private static State state(MinecraftServer server, InteriorRegion r) {
+        State st = STATES.get(r.id());
+        if (st != null) return st;
+        st = fresh(r.id());
+        InteriorSnapshots.Data d = LAST_VERSION.containsKey(r.id()) ? null : InteriorSnapshots.load(server, r);
+        if (d != null) {
+            st.version = d.version();
+            st.counts.putAll(d.counts());
+            st.countsValid = true;
+            st.truncated = d.truncated();
+            int bytes = 0, nonAir = 0;
+            for (byte[] p : d.parts()) bytes += p.length;
+            for (int v : d.counts().values()) nonAir += v;
+            st.cache = new Encoded(d.version(), d.parts(), new InteriorSnapshot.Stats(d.crcs().size(), nonAir, bytes, 0), d.truncated(), d.crcs());
+            st.diskVersion = d.version();
+            st.fromDisk = true;
+        }
+        STATES.put(r.id(), st);
+        return st;
     }
 
     /** Whole region changed (merge, split, bulk writes, commands). */
     public static void markAllDirty(int regionId) {
         if (regionId >= 0) {
-            state(regionId).all = true;
+            State st = state(regionId);
+            touch(regionId);
+            st.all = true;
+            st.fromDisk = false;
             InteriorObstacles.forget(regionId);
             InteriorGround.forget(regionId);
         }
@@ -101,17 +195,23 @@ public final class InteriorSync {
     public static void forget(int regionId) {
         State old = STATES.remove(regionId);
         if (old != null) LAST_VERSION.put(regionId, Math.max(old.version, LAST_VERSION.getOrDefault(regionId, 0)));
+        Job job = JOBS.remove(regionId);
+        if (job != null) job.ticketed.clear(); // their lifespan runs out
+        InteriorSnapshots.drop(regionId);
         InteriorObstacles.forget(regionId);
         InteriorGround.forget(regionId);
     }
 
     public static void clearAll() {
+        CHANGES.clear();
+        VIEWS.clear();
         STATES.clear();
         LAST_VERSION.clear();
+        JOBS.clear(); // the tickets went with the level
     }
 
     /** M17: a player logged out: forget their request times. */
-    public static void forgetPlayer(java.util.UUID player) {
+    public static void forgetPlayer(UUID player) {
         for (State st : STATES.values()) st.lastRequested.removeLong(player);
     }
 
@@ -131,6 +231,36 @@ public final class InteriorSync {
         return s != null && s.truncated;
     }
 
+    /** M70: whether the region's current encoding came from its snapshot on disk (tests). */
+    public static boolean fromDisk(int regionId) {
+        State s = STATES.get(regionId);
+        return s != null && s.fromDisk && s.cache != null && s.cache.version == s.version;
+    }
+
+    /** M70: whether the region has a current encoding in memory (tests). */
+    public static boolean encoded(int regionId) {
+        State s = STATES.get(regionId);
+        return s != null && s.cache != null && s.cache.version == s.version && !s.all && s.dirty.isEmpty();
+    }
+
+    /** M70: the version of the region's snapshot on disk, -1 if none is current (tests). */
+    public static int diskVersion(int regionId) {
+        State s = STATES.get(regionId);
+        return s == null ? -1 : s.diskVersion;
+    }
+
+    /** M70 (S3): a counter per region id that goes up with every change of its interior blocks (scan caches compare it). */
+    private static final it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap CHANGES = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
+
+    private static void touch(int regionId) {
+        CHANGES.addTo(regionId, 1);
+    }
+
+    /** M70 (S3): the change counter of the region's interior blocks (equal: nothing in it changed since). */
+    public static int changes(int regionId) {
+        return CHANGES.get(regionId);
+    }
+
     static long sectionKey(int sx, int sy, int sz) {
         return SectionPos.asLong(sx, sy, sz);
     }
@@ -144,7 +274,10 @@ public final class InteriorSync {
         int sx = (pos.getX() >> 4) - (r.originX() >> 4), sz = (pos.getZ() >> 4) - (r.originZ() >> 4);
         if (r.containsInterior(pos)) {
             if (oldState == newState) return;
-            state(id).dirty.add(sectionKey(sx, pos.getY() >> 4, sz));
+            State st = state(level.getServer(), r);
+            st.dirty.add(sectionKey(sx, pos.getY() >> 4, sz));
+            st.fromDisk = false;
+            touch(id);
             r.equipment().onChange(r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()), oldState, newState);
             InteriorObstacles.invalidate(id, r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()));
             InteriorGround.invalidate(id, r.localX(pos.getX()), r.localZ(pos.getZ())); // M14: where the small animals walk
@@ -157,7 +290,10 @@ public final class InteriorSync {
             InteriorRegions.get(level.getServer()).setDirty();
         } else if (pos.getY() == InteriorRegion.FLOOR_Y && r.localX(pos.getX()) >= 0 && r.localX(pos.getX()) < r.sizeX()
                 && r.localZ(pos.getZ()) >= 0 && r.localZ(pos.getZ()) < r.sizeZ()) {
-            state(id).dirty.add(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz));
+            State st = state(level.getServer(), r);
+            st.dirty.add(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz));
+            st.fromDisk = false;
+            touch(id);
             if (Substrate.isFloor(oldState) && Substrate.isFloor(newState)) {
                 boolean was = oldState.getValue(InteriorFloorBlock.SUBSTRATE), is = newState.getValue(InteriorFloorBlock.SUBSTRATE);
                 if (was != is) {
@@ -176,16 +312,22 @@ public final class InteriorSync {
         if (r == null || !r.built()) return;
         int lx = r.localX(pos.getX()), lz = r.localZ(pos.getZ());
         if (lx < 0 || lz < 0 || lx >= r.sizeX() || lz >= r.sizeZ()) return;
-        state(id).dirty.add(sectionKey((pos.getX() >> 4) - (r.originX() >> 4), InteriorSnapshot.FLOOR_SY, (pos.getZ() >> 4) - (r.originZ() >> 4)));
+        State st = state(level.getServer(), r);
+        st.dirty.add(sectionKey((pos.getX() >> 4) - (r.originX() >> 4), InteriorSnapshot.FLOOR_SY, (pos.getZ() >> 4) - (r.originZ() >> 4)));
+        st.fromDisk = false;
+        touch(id);
     }
 
-    /** Encodes the full region now (as a first client request would); used by tests and the bench. */
+    /** Encodes the full region now (as a first client request would, but on the spot); used by tests and the bench. */
     public static int prepareFull(MinecraftServer server, int regionId) {
         InteriorRegion r = InteriorRegions.get(server).get(regionId);
         if (r == null) return -1;
-        State st = state(regionId);
+        State st = state(server, r);
+        Job job = JOBS.remove(regionId);
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        if (job != null && in != null) releaseAll(job, in);
         if (st.all || !st.dirty.isEmpty()) full(st);
-        send(server, r, null);
+        if (st.cache == null || st.cache.version != st.version) encodeNow(server, r, st);
         return st.cache == null ? -1 : st.cache.stats().bytes();
     }
 
@@ -203,6 +345,17 @@ public final class InteriorSync {
                 continue;
             }
             List<ServerPlayer> viewers = viewers(server, r);
+            st.fromDisk = false;
+            st.refreshAt = server.getTickCount() + REFRESH_TICKS;
+            Job job = JOBS.get(e.getIntKey());
+            if (job != null) {
+                // M70: the region is being encoded: a rebuilt region starts over, other changes wait for it (then a delta)
+                if (st.all) {
+                    full(st);
+                    for (ServerPlayer p : viewers) job.players.add(p.getUUID());
+                }
+                continue;
+            }
             if (st.all || !st.countsValid || st.dirty.size() > MAX_DELTA_SECTIONS) {
                 full(st);
             } else if (!delta(interior, r, st, viewers)) {
@@ -279,7 +432,7 @@ public final class InteriorSync {
             TankBlockEntity c = TankMultiblock.getController(player.level(), req.controller());
             if (c == null || c.getTank().regionId() != r.id()) return;
         }
-        State st = state(r.id());
+        State st = state(server, r);
         if (req.knownVersion() == st.version && !st.all && st.dirty.isEmpty()) return;
         // M17: one full send per player and region per REQUEST_COOLDOWN ticks; a client asking again and again (or with a
         // made-up version) cannot make the server send megabytes every tick. Changes still arrive through flush().
@@ -293,31 +446,366 @@ public final class InteriorSync {
     }
 
     private static void send(MinecraftServer server, InteriorRegion r, @javax.annotation.Nullable ServerPlayer player) {
-        State st = state(r.id());
+        State st = state(server, r);
         Encoded e = st.cache;
         if (e == null || e.version != st.version) {
-            ServerLevel interior = InteriorManager.interiorLevel(server);
-            if (interior == null) return;
-            int limit = ServerConfig.getOr(ServerConfig.INTERIOR_MAX_RENDERED_BLOCKS, 262144);
-            InteriorSnapshot snap = new InteriorSnapshot();
-            st.counts.clear();
-            boolean truncated = encodeRegion(interior, r, snap, limit, st.counts);
-            st.countsValid = true;
-            st.truncated = truncated;
-            e = new Encoded(st.version, snap.toParts(InteriorDataPayload.MAX_PART_BYTES), snap.stats(), truncated);
-            st.cache = e;
-            lastFullBytes = e.stats.bytes();
-            if (org.overengineer.bettacraft.debug.LogArea.NETWORK.debug) org.overengineer.bettacraft.debug.LogArea.NETWORK.debug("Encoded interior region {} ({}x{}x{}) v{}: {} non-air blocks in {} sections -> {} bytes in {} part(s), {} ms{}",
-                    r.id(), r.sizeX(), r.sizeY(), r.sizeZ(), st.version, e.stats.nonAir(), e.stats.sections(), e.stats.bytes(), e.parts.size(),
-                    e.stats.encodeNanos() / 1_000_000.0, truncated ? " (TRUNCATED by maxRenderedBlocks)" : "");
+            if (InteriorSnapshots.enabled() && !loadedSmall(server, r)) {
+                // M70 (S1-C): in the background, the player gets it when it is done
+                Job job = enqueue(r, st);
+                if (player != null) job.players.add(player.getUUID());
+                return;
+            }
+            e = encodeNow(server, r, st);
+            if (e == null) return;
         }
-        if (player == null) return;
+        if (player != null) sendParts(r, e, player);
+    }
+
+    /** M70: columns of a region that is encoded on the spot when all its chunks are loaded anyway (no chunk is loaded for it). */
+    static final int SMALL_COLUMNS = 64;
+    /** M70 tests: every encoding without a snapshot goes through the background, also of small loaded regions. */
+    private static boolean background;
+
+    public static void backgroundForTests(boolean on) {
+        background = on;
+    }
+
+    /** M70: whether the region is small and every chunk of it is loaded (then it is encoded at once, without loading anything). */
+    private static boolean loadedSmall(MinecraftServer server, InteriorRegion r) {
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        if (in == null || background) return false;
+        int x0 = r.originX() >> 4, z0 = r.originZ() >> 4, x1 = (r.originX() + r.sizeX() - 1) >> 4, z1 = (r.originZ() + r.sizeZ() - 1) >> 4;
+        if ((x1 - x0 + 1) * (z1 - z0 + 1) > SMALL_COLUMNS) return false;
+        for (int cx = x0; cx <= x1; cx++)
+            for (int cz = z0; cz <= z1; cz++) if (in.getChunkSource().getChunkNow(cx, cz) == null) return false;
+        return true;
+    }
+
+    private static void sendParts(InteriorRegion r, Encoded e, ServerPlayer player) {
         fullSends++;
         for (int i = 0; i < e.parts.size(); i++) {
             PacketDistributor.sendToPlayer(player, new InteriorDataPayload(r.id(), e.version, i, e.parts.size(),
                     r.sizeX(), r.sizeY(), r.sizeZ(), r.scale(), e.truncated, e.parts.get(i)));
         }
     }
+
+    /** Encodes the whole region now on the main thread (loads its chunks; tests, the bench, the switch off). */
+    @javax.annotation.Nullable
+    private static Encoded encodeNow(MinecraftServer server, InteriorRegion r, State st) {
+        ServerLevel interior = InteriorManager.interiorLevel(server);
+        if (interior == null) return null;
+        int limit = ServerConfig.getOr(ServerConfig.INTERIOR_MAX_RENDERED_BLOCKS, 262144);
+        InteriorSnapshot snap = new InteriorSnapshot();
+        st.counts.clear();
+        boolean truncated = encodeRegion(interior, r, snap, limit, st.counts);
+        return cache(r, st, snap, truncated);
+    }
+
+    private static Encoded cache(InteriorRegion r, State st, InteriorSnapshot snap, boolean truncated) {
+        st.countsValid = true;
+        st.truncated = truncated;
+        Encoded e = new Encoded(st.version, snap.toParts(InteriorDataPayload.MAX_PART_BYTES), snap.stats(), truncated, snap.sectionCrcs());
+        st.cache = e;
+        st.refreshAt = -1;
+        lastFullBytes = e.stats.bytes();
+        if (org.overengineer.bettacraft.debug.LogArea.NETWORK.debug) org.overengineer.bettacraft.debug.LogArea.NETWORK.debug("Encoded interior region {} ({}x{}x{}) v{}: {} non-air blocks in {} sections -> {} bytes in {} part(s), {} ms{}",
+                r.id(), r.sizeX(), r.sizeY(), r.sizeZ(), st.version, e.stats.nonAir(), e.stats.sections(), e.stats.bytes(), e.parts.size(),
+                e.stats.encodeNanos() / 1_000_000.0, truncated ? " (TRUNCATED by maxRenderedBlocks)" : "");
+        return e;
+    }
+
+    // ------------------------------------------------------------------ M70: background encoding (S1-C)
+
+    private static Job enqueue(InteriorRegion r, State st) {
+        Job job = JOBS.get(r.id());
+        if (job == null) {
+            job = new Job(r, st.version);
+            JOBS.put(r.id(), job);
+        }
+        return job;
+    }
+
+    /** M70: whether the region is being encoded in the background (tests). */
+    public static boolean encoding(int regionId) {
+        return JOBS.containsKey(regionId);
+    }
+
+    /** M70: regions waiting for their background encoding (tests, the bench log). */
+    public static int pendingJobs() {
+        return JOBS.size();
+    }
+
+    /** M70: every tick: the background encodings (S1-C) and the re-encodings of changed regions for their snapshots. */
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 == 0 && InteriorSnapshots.enabled() && JOBS.size() < REFRESH_JOBS) refresh(server);
+        if (!JOBS.isEmpty()) tickJobs(server);
+    }
+
+    private static void refresh(MinecraftServer server) {
+        long now = server.getTickCount();
+        InteriorRegions regions = InteriorRegions.get(server);
+        for (var e : STATES.int2ObjectEntrySet()) {
+            State st = e.getValue();
+            if (st.refreshAt < 0 || now < st.refreshAt || st.all || !st.dirty.isEmpty() || JOBS.containsKey(e.getIntKey())) continue;
+            st.refreshAt = -1;
+            if (st.cache != null && st.cache.version == st.version) continue;
+            InteriorRegion r = regions.get(e.getIntKey());
+            if (r == null || !r.built()) continue;
+            enqueue(r, st);
+            if (JOBS.size() >= REFRESH_JOBS) return;
+        }
+    }
+
+    private static void tickJobs(MinecraftServer server) {
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        if (in == null) {
+            JOBS.clear();
+            return;
+        }
+        long t0 = System.nanoTime(), deadline = t0 + BUDGET_NANOS;
+        InteriorRegions regions = InteriorRegions.get(server);
+        int limit = ServerConfig.getOr(ServerConfig.INTERIOR_MAX_RENDERED_BLOCKS, 262144);
+        int inFlight = 0;
+        for (Job j : JOBS.values()) inFlight += j.ticketed.size();
+        BlockState[] buf = new BlockState[InteriorSnapshot.SECTION_VOLUME];
+        var it = JOBS.values().iterator();
+        while (it.hasNext()) {
+            Job job = it.next();
+            InteriorRegion r = regions.get(job.regionId);
+            State st = STATES.get(job.regionId);
+            if (r == null || st == null || !r.built()) {
+                inFlight -= job.ticketed.size();
+                releaseAll(job, in);
+                it.remove();
+                continue;
+            }
+            if (st.all) full(st);
+            if (job.version != st.version) job.restart(st.version);
+            long j0 = System.nanoTime();
+            // tickets for the next columns that are not loaded (the window of all regions together)
+            for (int k = job.next; k < job.columns.size() && inFlight < WINDOW; k++) {
+                long c = job.columns.getLong(k);
+                if (job.ticketed.contains(c) || in.getChunkSource().getChunkNow(ChunkPos.getX(c), ChunkPos.getZ(c)) != null) continue;
+                ChunkPos cp = new ChunkPos(c);
+                in.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.MINIATURE.get(), cp, 0);
+                job.ticketed.add(c);
+                inFlight++;
+                jobTickets++;
+            }
+            // the loaded columns in order, as long as there is time; a column on its way stops this region for this tick
+            while (job.next < job.columns.size() && System.nanoTime() < deadline) {
+                long c = job.columns.getLong(job.next);
+                LevelChunk chunk = in.getChunkSource().getChunkNow(ChunkPos.getX(c), ChunkPos.getZ(c));
+                if (chunk == null) break;
+                job.truncated = encodeColumn(chunk, r, job.snap, buf, limit, job.counts);
+                if (job.ticketed.remove(c)) {
+                    release(in, c);
+                    inFlight--;
+                }
+                job.next++;
+                jobColumns++;
+                if (job.truncated) {
+                    while (job.next < job.columns.size()) {
+                        long rest = job.columns.getLong(job.next++);
+                        if (job.ticketed.remove(rest)) {
+                            release(in, rest);
+                            inFlight--;
+                        }
+                    }
+                }
+            }
+            job.mainNanos += System.nanoTime() - j0;
+            if (job.next >= job.columns.size()) {
+                it.remove();
+                finish(server, r, st, job);
+            }
+            if (System.nanoTime() >= deadline) break;
+        }
+        jobNanos += System.nanoTime() - t0;
+        if (JOBS.isEmpty()) {
+            LOGGER.info("[m70] interior encode queue drained: jobs={} columns={} tickets={} main thread ms={} interior chunks loaded={}",
+                    jobsDone, jobColumns, jobTickets, String.format(java.util.Locale.ROOT, "%.1f", jobNanos / 1e6), loadedInteriorChunks(server));
+        }
+    }
+
+    private static void finish(MinecraftServer server, InteriorRegion r, State st, Job job) {
+        st.counts.clear();
+        st.counts.putAll(job.counts);
+        Encoded e = cache(r, st, job.snap, job.truncated);
+        jobsDone++;
+        if (org.overengineer.bettacraft.debug.LogArea.NETWORK.debug) org.overengineer.bettacraft.debug.LogArea.NETWORK.debug("Encoded interior region {} in the background: {} columns, {} ms main thread, {} ms in all, {} players waiting",
+                r.id(), job.columns.size(), job.mainNanos / 1e6, (System.nanoTime() - job.startNanos) / 1e6, job.players.size());
+        for (UUID id : job.players) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null && p.level().dimension() == r.tankDimension()) sendParts(r, e, p);
+        }
+    }
+
+    private static void release(ServerLevel in, long c) {
+        ChunkPos cp = new ChunkPos(c);
+        in.getChunkSource().removeTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.MINIATURE.get(), cp, 0);
+    }
+
+    private static void releaseAll(Job job, ServerLevel in) {
+        for (long c : job.ticketed) release(in, c);
+        job.ticketed.clear();
+    }
+
+    /** M70: chunks the interior dimension holds right now (the bench log: {@code [m70] ... interior chunks loaded=}). */
+    public static int loadedInteriorChunks(MinecraftServer server) {
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        return in == null ? 0 : in.getChunkSource().getLoadedChunksCount();
+    }
+
+    /** M70 bench and tests: every built region without a current encoding is encoded as if a player had asked for it (nothing is sent). */
+    public static int requestAll(MinecraftServer server) {
+        int n = 0;
+        for (InteriorRegion r : InteriorRegions.get(server).all()) {
+            if (!r.built()) continue;
+            State st = state(server, r);
+            if (st.cache != null && st.cache.version == st.version) continue;
+            if (InteriorSnapshots.enabled() && !loadedSmall(server, r)) enqueue(r, st);
+            else encodeNow(server, r, st);
+            n++;
+        }
+        return n;
+    }
+
+    /** M70 tests: as a client request of this region (nothing is sent; with snapshots on it waits for the background). */
+    public static void request(MinecraftServer server, int regionId) {
+        InteriorRegion r = InteriorRegions.get(server).get(regionId);
+        if (r != null && r.built()) send(server, r, null);
+    }
+
+    /** M70 tests: the region's state is dropped as at a restart (the next use reads its snapshot on disk). */
+    public static void forgetForTest(int regionId) {
+        STATES.remove(regionId);
+        JOBS.remove(regionId);
+    }
+
+    // ------------------------------------------------------------------ M70: the interior from the miniature
+
+    /**
+     * M70: the blocks of a region read from its current miniature encoding (from the snapshot on disk after a start), for
+     * scans of interior columns whose chunks are not loaded (the land of a terrarium, the walkable tops): they need not load
+     * them. Shell blocks are not in it, so only for cuboid tanks; null without a current, complete encoding.
+     */
+    public static final class View {
+        private final int version;
+        private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<InteriorSnapshot.Section> sections = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        private final InteriorRegion region;
+
+        View(InteriorRegion r, Encoded e) {
+            this.region = r;
+            this.version = e.version;
+            for (byte[] part : e.parts) for (InteriorSnapshot.Section s : InteriorSnapshot.decode(part)) sections.put(sectionKey(s.sx(), s.sy(), s.sz()), s);
+        }
+
+        /** The block at interior-local coordinates (air where nothing is). */
+        public BlockState get(int lx, int ly, int lz) {
+            int wx = region.originX() + lx, wy = InteriorRegion.BASE_Y + ly, wz = region.originZ() + lz;
+            InteriorSnapshot.Section s = sections.get(sectionKey((wx >> 4) - (region.originX() >> 4), wy >> 4, (wz >> 4) - (region.originZ() >> 4)));
+            if (s == null) return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            return s.palette()[s.indices()[InteriorSnapshot.index(wx & 15, wy & 15, wz & 15)]];
+        }
+    }
+
+    /** The last views (a few regions; a scan goes through one region at a time). */
+    private static final Int2ObjectLinkedOpenHashMap<View> VIEWS = new Int2ObjectLinkedOpenHashMap<>();
+    /** M70: scans answered from the miniature instead of loading a chunk (tests, the bench log). */
+    public static volatile int viewReads;
+
+    /** M70: the region's blocks from its miniature, or null (not cuboid, no current or a truncated encoding, the switch off). */
+    @javax.annotation.Nullable
+    public static View view(MinecraftServer server, InteriorRegion r) {
+        if (!InteriorSnapshots.enabled() || !r.built() || !r.fullBox()) return null;
+        State st = state(server, r);
+        Encoded e = st.cache;
+        if (e == null || e.version != st.version || e.truncated || st.all) return null;
+        View v = VIEWS.getAndMoveToLast(r.id());
+        if (v != null && v.version == e.version && v.region == r) return v;
+        v = new View(r, e);
+        VIEWS.put(r.id(), v);
+        while (VIEWS.size() > 8) VIEWS.removeFirst();
+        return v;
+    }
+
+    /** M70: whether the region's column (local x/z) has changes the encoding does not have yet (then the view is not used for it). */
+    public static boolean pendingAt(InteriorRegion r, int lx, int lz) {
+        State st = STATES.get(r.id());
+        if (st == null || st.dirty.isEmpty()) return false;
+        int sx = ((r.originX() + lx) >> 4) - (r.originX() >> 4), sz = ((r.originZ() + lz) >> 4) - (r.originZ() >> 4);
+        for (long k : st.dirty) if (SectionPos.x(k) == sx && SectionPos.z(k) == sz) return true;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ M70: snapshots on disk
+
+    /**
+     * At a save ({@link InteriorSnapshots#worldSaved}): every region whose encoding is current is written (unless its file is
+     * current already), the others are added to {@code gone} (their old file goes).
+     */
+    static void saveSnapshots(InteriorRegions regions, boolean write, IntSet gone) throws java.io.IOException {
+        int limit = ServerConfig.getOr(ServerConfig.INTERIOR_MAX_RENDERED_BLOCKS, 262144);
+        for (var en : STATES.int2ObjectEntrySet()) {
+            int id = en.getIntKey();
+            State st = en.getValue();
+            InteriorRegion r = regions.get(id);
+            if (r == null) {
+                gone.add(id);
+                continue;
+            }
+            boolean clean = !st.all && st.dirty.isEmpty() && !JOBS.containsKey(id);
+            if (clean && st.diskVersion == st.version && !gone.contains(id)) continue;
+            Encoded e = st.cache;
+            if (write && clean && r.built() && st.countsValid && e != null && e.version == st.version && e.crcs != null) {
+                InteriorSnapshots.store(new InteriorSnapshots.Data(id, r.serial(), r.sizeX(), r.sizeY(), r.sizeZ(), r.scale(), InteriorSnapshots.shapeCrc(r),
+                        st.version, e.truncated, limit, new Long2IntOpenHashMap(st.counts), e.crcs, e.parts));
+                st.diskVersion = st.version;
+                gone.remove(id);
+            } else {
+                st.diskVersion = -1;
+                gone.add(id);
+            }
+        }
+    }
+
+    /**
+     * M70: an interior chunk was loaded (mixin on {@code LevelChunk#runPostLoad}): if its region's miniature came from the
+     * snapshot on disk and nothing changed since, its sections must match the snapshot's; if not (the world was changed in
+     * another way, e.g. a region file put back from a backup), the region is encoded again.
+     */
+    public static void crossCheck(ServerLevel level, LevelChunk chunk) {
+        if (STATES.isEmpty() || !InteriorManager.isInterior(level)) return;
+        int cx = chunk.getPos().x, cz = chunk.getPos().z;
+        int id = InteriorRegion.idAt((cx << 4) + 8, (cz << 4) + 8);
+        State st = STATES.get(id);
+        if (st == null || !st.fromDisk || st.cache == null || st.cache.crcs == null || st.cache.version != st.version) return;
+        InteriorRegion r = InteriorRegions.get(level.getServer()).get(id);
+        if (r == null) return;
+        int x0 = r.originX(), z0 = r.originZ(), x1 = x0 + r.sizeX() - 1, z1 = z0 + r.sizeZ() - 1;
+        if (cx < x0 >> 4 || cx > x1 >> 4 || cz < z0 >> 4 || cz > z1 >> 4) return;
+        InteriorSnapshot snap = new InteriorSnapshot();
+        encodeColumn(chunk, r, snap, new BlockState[InteriorSnapshot.SECTION_VOLUME], Integer.MAX_VALUE, new Long2IntOpenHashMap());
+        int sx = cx - (x0 >> 4), sz = cz - (z0 >> 4);
+        Long2IntOpenHashMap now = snap.sectionCrcs();
+        boolean same = true;
+        for (var e : st.cache.crcs.long2IntEntrySet()) {
+            long k = e.getLongKey();
+            if (SectionPos.x(k) != sx || SectionPos.z(k) != sz) continue;
+            if (!now.containsKey(k) || now.get(k) != e.getIntValue()) same = false;
+        }
+        for (long k : now.keySet()) if (!st.cache.crcs.containsKey(k)) same = false;
+        crossChecks++;
+        if (same) return;
+        crossMismatches++;
+        LOGGER.info("[m70] interior region {}: chunk {} differs from its snapshot, encoding it again", id, chunk.getPos());
+        st.fromDisk = false;
+        st.all = true;
+        InteriorSnapshots.drop(id);
+    }
+
+    // ------------------------------------------------------------------ encoding
 
     /** Encodes all interior blocks (shell excluded) and the floor substrate. Returns true if the block limit cut it off. */
     public static boolean encodeRegion(ServerLevel level, InteriorRegion r, InteriorSnapshot snap, int limit) {
@@ -326,32 +814,45 @@ public final class InteriorSync {
 
     static boolean encodeRegion(ServerLevel level, InteriorRegion r, InteriorSnapshot snap, int limit, Long2IntOpenHashMap counts) {
         int x0 = r.originX(), z0 = r.originZ();
-        int x1 = x0 + r.sizeX() - 1, y1 = InteriorRegion.BASE_Y + r.sizeY() - 1, z1 = z0 + r.sizeZ() - 1;
+        int x1 = x0 + r.sizeX() - 1, z1 = z0 + r.sizeZ() - 1;
         BlockState[] buf = new BlockState[InteriorSnapshot.SECTION_VOLUME];
         for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
             for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
-                int sx = cx - (x0 >> 4), sz = cz - (z0 >> 4);
-                int before = snap.nonAir();
-                encodeSection(level, r, sx, InteriorSnapshot.FLOOR_SY, sz, buf, snap, false);
-                if (snap.nonAir() > before) counts.put(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz), snap.nonAir() - before);
-                for (int sy = InteriorRegion.BASE_Y >> 4; sy <= y1 >> 4; sy++) {
-                    before = snap.nonAir();
-                    encodeSection(level, r, sx, sy, sz, buf, snap, false);
-                    if (snap.nonAir() > before) counts.put(sectionKey(sx, sy, sz), snap.nonAir() - before);
-                    if (snap.nonAir() > limit) return true;
-                }
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (encodeColumn(chunk != null ? chunk : level.getChunk(cx, cz), r, snap, buf, limit, counts)) return true;
             }
+        }
+        return false;
+    }
+
+    /** M70: the floor and every section of one loaded chunk column of the region; true if the block limit cut it off. */
+    static boolean encodeColumn(LevelChunk chunk, InteriorRegion r, InteriorSnapshot snap, BlockState[] buf, int limit, Long2IntOpenHashMap counts) {
+        int x0 = r.originX(), z0 = r.originZ();
+        int y1 = InteriorRegion.BASE_Y + r.sizeY() - 1;
+        int sx = chunk.getPos().x - (x0 >> 4), sz = chunk.getPos().z - (z0 >> 4);
+        int before = snap.nonAir();
+        encodeSection(chunk, r, sx, InteriorSnapshot.FLOOR_SY, sz, buf, snap, false);
+        if (snap.nonAir() > before) counts.put(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz), snap.nonAir() - before);
+        for (int sy = InteriorRegion.BASE_Y >> 4; sy <= y1 >> 4; sy++) {
+            before = snap.nonAir();
+            encodeSection(chunk, r, sx, sy, sz, buf, snap, false);
+            if (snap.nonAir() > before) counts.put(sectionKey(sx, sy, sz), snap.nonAir() - before);
+            if (snap.nonAir() > limit) return true;
         }
         return false;
     }
 
     /** Encodes one section (region-relative chunk sx/sz, world section sy or {@link InteriorSnapshot#FLOOR_SY}). */
     static void encodeSection(ServerLevel level, InteriorRegion r, int sx, int sy, int sz, BlockState[] buf, InteriorSnapshot snap, boolean keepEmpty) {
+        encodeSection(level.getChunk((r.originX() >> 4) + sx, (r.originZ() >> 4) + sz), r, sx, sy, sz, buf, snap, keepEmpty);
+    }
+
+    /** As above, from the region's chunk of the column sx/sz. */
+    static void encodeSection(LevelChunk chunk, InteriorRegion r, int sx, int sy, int sz, BlockState[] buf, InteriorSnapshot snap, boolean keepEmpty) {
         int x0 = r.originX(), z0 = r.originZ();
         int x1 = x0 + r.sizeX() - 1, y0 = InteriorRegion.BASE_Y, y1 = y0 + r.sizeY() - 1, z1 = z0 + r.sizeZ() - 1;
         int cx = (x0 >> 4) + sx, cz = (z0 >> 4) + sz;
         java.util.Arrays.fill(buf, null);
-        LevelChunk chunk = level.getChunk(cx, cz);
         if (sy == InteriorSnapshot.FLOOR_SY) {
             for (BlockEntity be : chunk.getBlockEntities().values()) {
                 BlockPos p = be.getBlockPos();
@@ -364,7 +865,7 @@ public final class InteriorSync {
             snap.addSection(sx, sy, sz, buf, keepEmpty);
             return;
         }
-        if (sy < level.getMinSectionY() || sy >= level.getMaxSectionY() + 1) return;
+        if (sy < chunk.getMinSectionY() || sy >= chunk.getMaxSectionY() + 1) return;
         LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
         if (!section.hasOnlyAir()) {
             for (int y = 0; y < 16; y++) {
