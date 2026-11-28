@@ -71,11 +71,10 @@ public final class FilterLinkScreen extends Screen {
 
     private Component label(int i) {
         FilterLinkPayload.Option o = data.options().get(i);
-        Component name = o.name().isEmpty() ? Component.translatable("gui.bettacraft.filter_link.unnamed") : Component.literal(o.name());
         Direction side = side(o);
         Component where = Component.translatable(o.below() == 0 ? "gui.bettacraft.filter_link.beside" : "gui.bettacraft.filter_link.below",
                 Component.translatable("gui.bettacraft.filter_link.dir." + side.getSerializedName()), o.below());
-        Component line = Component.translatable("gui.bettacraft.filter_link.option", name, o.tank().getX(), o.tank().getY(), o.tank().getZ(), where);
+        Component line = Component.translatable("gui.bettacraft.filter_link.option", org.overengineer.bettacraft.util.Places.of(o.name(), o.tank()), where);
         return i == data.chosen() ? Component.literal("> ").append(line) : line;
     }
 
