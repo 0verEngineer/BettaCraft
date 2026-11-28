@@ -54,6 +54,7 @@ public final class WthitCommonPlugin implements IWailaCommonPlugin {
         registrar.blockData(spring, org.overengineer.bettacraft.plumbing.WaterPumpBlockEntity.class);
         registrar.blockData(spring, org.overengineer.bettacraft.plumbing.ReservoirBlockEntity.class); // M69.5: its water
         registrar.blockData(spring, org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.class);
+        registrar.blockData(spring, org.overengineer.bettacraft.filter.FilterChamberBlockEntity.class); // M69.5: the head's lines on every chamber
         IDataProvider<BlockEntity> pipe = (data, accessor, config) -> put(data, InfoData.pipe(accessor.getLevel(), accessor.getTarget().getBlockPos())); // M68
         registrar.blockData(pipe, org.overengineer.bettacraft.plumbing.PipeBlockEntity.class);
     }
