@@ -69,6 +69,14 @@ final class DevClientSmokeM8 {
         then(8, () -> look(tankMin.getX() + 0.5, tankMin.getY() + 1.5, tankMin.getZ() - 2.2, 0F, 0F));
         then(40, () -> shot("tank_details"));
         then(1, () -> sneak(false));
+        // M69.5: every overlay that is to show our lines (compat.overlayProvider: AUTO = the first of Jade, WTHIT, TOP) drew the tank
+        then(1, () -> {
+            for (var o : org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.values()) {
+                if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(o)) continue;
+                if (org.overengineer.bettacraft.compat.info.OverlayProvider.used().contains(o)) LOGGER.info("[smoketest] M8 our tank lines in {}", o.modId);
+                else LOGGER.error("[smoketest] M8 problem: {} shows none of our tank lines", o.modId);
+            }
+        });
         // betta behind the glass (the plugins retarget from the tank block to the fish)
         then(1, () -> look(tankMin.getX() + 2.5, tankMin.getY() + 0.45, tankMin.getZ() - 1.6, 0F, 0F));
         then(60, () -> shot("betta"));
