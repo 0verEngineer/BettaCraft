@@ -103,10 +103,16 @@ public final class TankClimate {
             for (int lx = step / 2; lx < r.sizeX(); lx += step) {
                 if (!r.inShape(lx, 0, lz)) continue;
                 int wx = r.originX() + lx, wz = r.originZ() + lz;
+                org.overengineer.bettacraft.tank.interior.InteriorSync.View view = null;
                 if (interior.getChunkSource().getChunkNow(wx >> 4, wz >> 4) == null) {
-                    complete = false;
-                    InteriorGround.top16(server, r, lx, lz); // asks for the chunk
-                    continue;
+                    // M70: the land from the miniature (the snapshot on disk after a start) instead of loading the chunk
+                    view = org.overengineer.bettacraft.tank.interior.InteriorSync.pendingAt(r, lx, lz) ? null
+                            : org.overengineer.bettacraft.tank.interior.InteriorSync.view(server, r);
+                    if (view == null) {
+                        complete = false;
+                        InteriorGround.top16(server, r, lx, lz); // asks for the chunk
+                        continue;
+                    }
                 }
                 total++;
                 int top16 = InteriorGround.top16(server, r, lx, lz);
@@ -115,8 +121,8 @@ public final class TankClimate {
                 land++;
                 int ly = Math.max(0, (top16 - 1) / 16);
                 p.set(wx, InteriorRegion.BASE_Y + ly, wz);
-                double w = cover(interior.getBlockState(p));
-                if (w <= 0 && ly + 1 < r.sizeY()) w = cover(interior.getBlockState(p.move(0, 1, 0)));
+                double w = cover(view != null ? view.get(lx, ly, lz) : interior.getBlockState(p));
+                if (w <= 0 && ly + 1 < r.sizeY()) w = cover(view != null ? view.get(lx, ly + 1, lz) : interior.getBlockState(p.move(0, 1, 0)));
                 planted += w;
             }
         }
@@ -298,8 +304,23 @@ public final class TankClimate {
         TankData t = c.getTank();
         long now = level.getGameTime();
         if (force || c.climateScanTime == Long.MIN_VALUE || now - c.climateScanTime >= SCAN_TICKS || now < c.climateScanTime || c.climateScanWater != t.waterMb()) {
+            // M70 (S3): nothing in the interior changed since the last complete scan and the water stands as high: the same land
+            InteriorRegion r = InteriorRegions.get(level.getServer()).get(t.regionId());
+            int changes = org.overengineer.bettacraft.tank.interior.InteriorSync.changes(t.regionId());
+            long height = r == null ? Long.MIN_VALUE : Double.doubleToLongBits(t.waterMb() <= 0 ? -1 : TankCare.waterLocalHeight(t, r.scale()));
+            if (!force && r != null && c.climateScanComplete && c.climateScanRegion == t.regionId() && c.climateScanChanges == changes
+                    && c.climateScanHeight == height && c.climateLand >= 0) {
+                c.climateScanTime = now;
+                c.climateScanWater = t.waterMb();
+                return;
+            }
             Land land = scanLand(level.getServer(), t);
+            c.climateScans++;
             if (land.complete() || c.climateLand < 0) {
+                c.climateScanComplete = land.complete();
+                c.climateScanRegion = t.regionId();
+                c.climateScanChanges = changes;
+                c.climateScanHeight = height;
                 c.climateScanTime = now;
                 c.climateScanWater = t.waterMb();
                 c.climateLand = land.land();

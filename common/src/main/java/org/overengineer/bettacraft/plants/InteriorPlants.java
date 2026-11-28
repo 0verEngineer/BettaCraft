@@ -66,6 +66,9 @@ public final class InteriorPlants {
     /** Reach of shears aimed from outside into the miniature (world blocks). */
     public static final double OUTSIDE_REACH = 8;
 
+    /** M70: interior chunks loaded for growing plants (the bench log). */
+    public static volatile int chunkLoads;
+
     private InteriorPlants() {}
 
     // ------------------------------------------------------------------ blocks and items
@@ -713,6 +716,7 @@ public final class InteriorPlants {
                 if (interior.getChunkSource().getChunkNow(cx, cz) == null) {
                     interior.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.INTERIOR.get(), cp, 0);
                     interior.getChunk(cx, cz); // loads it now (generated with the shell already)
+                    chunkLoads++; // M70: the bench log
                 }
             }
     }
@@ -863,6 +867,7 @@ public final class InteriorPlants {
                 ChunkPos cp = new ChunkPos(cx, cz);
                 interior.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.INTERIOR.get(), cp, 0);
                 interior.getChunk(cx, cz);
+                chunkLoads++; // M70: the bench log
             }
             if (!interior.getBlockState(at).isAir()) continue;
             BlockPos below = at.below();

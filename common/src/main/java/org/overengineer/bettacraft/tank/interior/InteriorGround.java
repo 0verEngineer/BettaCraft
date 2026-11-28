@@ -40,6 +40,9 @@ public final class InteriorGround {
 
     private static final Int2ObjectOpenHashMap<Map> MAPS = new Int2ObjectOpenHashMap<>();
 
+    /** M70: interior chunks asked for by the walkable-top map (the bench log). */
+    public static volatile int tickets;
+
     private InteriorGround() {}
 
     static void invalidate(int regionId, int lx, int lz) {
@@ -126,15 +129,46 @@ public final class InteriorGround {
         return ly * 16 + (int) Math.round(Math.max(1, Math.min(16, shape.max(Direction.Axis.Y) * 16)));
     }
 
+    /** M70 tests: the walkable top of a column from the region's miniature (-1 without one). */
+    public static int topFromMiniature(MinecraftServer server, InteriorRegion r, int lx, int lz) {
+        InteriorSync.View view = InteriorSync.view(server, r);
+        return view == null ? -1 : compute(view, r, lx, lz);
+    }
+
+    /** M70: as below from the region's miniature (shapes against an empty world: the chunk is not there). */
+    static int compute(InteriorSync.View view, InteriorRegion r, int lx, int lz) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int ly = r.sizeY() - 1; ly >= 0; ly--) {
+            BlockState s = view.get(lx, ly, lz);
+            if (s.isAir()) continue;
+            if (s.getBlock() instanceof AquaticPlantBlock) {
+                PlantPart part = s.getValue(AquaticPlantBlock.PART);
+                if (part == PlantPart.CUTTING) continue;
+                return ly * 16 + (part == PlantPart.MAT ? 6 : 16);
+            }
+            VoxelShape shape = s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p.set(r.originX() + lx, InteriorRegion.BASE_Y + ly, r.originZ() + lz));
+            if (shape.isEmpty()) continue;
+            return ly * 16 + (int) Math.round(Math.max(1, Math.min(16, shape.max(Direction.Axis.Y) * 16)));
+        }
+        return 0;
+    }
+
     private static int compute(ServerLevel interior, InteriorRegion r, Map m, int lx, int lz) {
         int x = r.originX() + lx, z = r.originZ() + lz;
         LevelChunk chunk = interior.getChunkSource().getChunkNow(x >> 4, z >> 4);
         if (chunk == null) {
+            // M70: from the miniature (the snapshot on disk after a start) instead of loading the chunk
+            InteriorSync.View view = InteriorSync.pendingAt(r, lx, lz) ? null : InteriorSync.view(interior.getServer(), r);
+            if (view != null) {
+                InteriorSync.viewReads++;
+                return compute(view, r, lx, lz);
+            }
             long key = ChunkPos.pack(x >> 4, z >> 4);
             long now = interior.getGameTime();
             if (now - m.ticketTime.getOrDefault(key, -1000L) > 200) {
                 m.ticketTime.put(key, now);
                 interior.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.INTERIOR.get(), ChunkPos.unpack(key), 0);
+                tickets++; // M70: the bench log
             }
             return UNKNOWN;
         }
