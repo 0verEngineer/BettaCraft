@@ -6,12 +6,24 @@
 The smoke (runClient / runFabricClient -Psmoketestoverlays -Poverlay=jade|wthit|top) writes per run <loader>-<mod>.tsv: per target
 and mode (plain / sneak) our lines (digits masked) and what the mod showed. Every mod and both loaders must say the same: the
 script lists each target whose lines differ between runs, and every run's problems (<loader>-<mod>-summary.txt). Exit 1 on a
-difference or a problem.
+difference or a problem. A tank's list of animals is left out of the comparison (where they swim decides it).
 """
 import glob
+import re
 import os
 import sys
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+
+ANIMAL_LINE = re.compile(r'^(♀ |♂ )?[^:]+ #%( .*)?$')
+
+
+def normal(target, lines):
+    """A tank's list of animals (one line each, 'Name 98%') depends on where the animals swim when the server is asked: it is
+    compared as a set without them; everything else line by line."""
+    if not target.startswith('tank_'):
+        return lines
+    return ' ¦ '.join(l for l in lines.split(' ¦ ') if not ANIMAL_LINE.match(l))
 
 
 def load(path):
@@ -20,7 +32,7 @@ def load(path):
         for line in f:
             parts = line.rstrip('\n').split('\t')
             if len(parts) >= 3:
-                rows[(parts[0], parts[1])] = (parts[2], parts[3] if len(parts) > 3 else '')
+                rows[(parts[0], parts[1])] = (normal(parts[0], parts[2]), parts[3] if len(parts) > 3 else '')
     return rows
 
 

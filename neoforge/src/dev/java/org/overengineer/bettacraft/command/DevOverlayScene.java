@@ -157,6 +157,7 @@ public final class DevOverlayScene {
         out.add(new Target("external_filter", "", ef, null).from(Direction.NORTH).plain("^Heaters: 1 .*", "^Pumps into the tank$").plainNot(NO_AMOUNTS));
         List<Entity> bettas = new ArrayList<>();
         for (Entity e : TankInhabitants.liveInhabitants(level, u.getTank())) if (e instanceof BettaEntity) bettas.add(e);
+        bettas.sort(java.util.Comparator.comparing(e -> ((BettaEntity) e).isFemale())); // the male first (the order of the inhabitants differs)
         if (!bettas.isEmpty()) {
             bettas.getFirst().setCustomName(Component.literal("Indigo"));
             place(bettas.getFirst(), ut, 0, 0);
@@ -299,7 +300,10 @@ public final class DevOverlayScene {
         if (c == null) return null;
         Entity first = null;
         int i = 0;
-        for (Entity e : TankInhabitants.liveInhabitants(level, c.getTank())) {
+        List<Entity> all = new ArrayList<>(TankInhabitants.liveInhabitants(level, c.getTank()));
+        // a female first, the same in every run (the order of the inhabitants differs)
+        all.sort(java.util.Comparator.comparing(e -> !(e instanceof org.overengineer.bettacraft.entity.tankmate.TankmateEntity m && m.isFemale())));
+        for (Entity e : all) {
             if (e.getType() != type) continue;
             if (first == null) {
                 first = e;
