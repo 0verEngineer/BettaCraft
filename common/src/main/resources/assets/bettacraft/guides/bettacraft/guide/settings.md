@@ -109,8 +109,13 @@ device (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume
 and the whir of the flow pumps are off until `sound.airPumpSound` or `sound.flowPumpSound` is switched on. The client
 command `/bettacraft sounds` plays every device sound once, one after another, with its name in the chat. The server config `tank.protectFromExplosionsAndPistons`
 decides whether the break protection also stops explosions and pistons. The **client config** has the animation and miniature distances, the distance up to which the
-miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 12; further away pixels, 0 = always
-pixels), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
+miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
+pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
+default 12; further away they stand still at almost no cost; the sway fades out over the last two blocks), the most plant
+vertices that sway per frame (`render.miniaturePlantVertexBudget`, 0 to 1,000,000, default 60,000; the nearest tanks
+first, the rest stand still; also inside a tank), whether their shadows sway too with a shader pack
+(`render.miniaturePlantSwayingShadows`, default off: the shadows come from the plants at rest; all three in the Mod
+settings under *Rendering*), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
 both in the Mod settings, also on a server), the water surface glitter,
 the filter sound, the connected glass textures (`render.connectedGlass`) and the width of the tank edge lines
 (`render.tankEdgeWidth`, in pixels of 1/16 block, 0.1 to 1, default 0.25; 0 = none), the size of the name sign
