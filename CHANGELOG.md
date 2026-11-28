@@ -15,6 +15,15 @@ device; the tank's water amount is back in the overlay.
   model under the water surface.
 - Cabinet: the air pump's hose is drawn whenever the air pump is in the cabinet (M67.5 hid it without a filter); every device
   draws only its own lines (filter hose and jet only with a filter).
+- Hired aquarists no longer fill the chat with problems they solve themselves: "the animals are hungry" (and bad water) is said
+  only when he cannot solve it (no food or water, the task switched off for the tank, a tank he does not get to) or when it is
+  still not solved after an in-game day, and the same warning of a tank at most once a day.
+- An aquarist could not get to a tank ("I can't get to a tank"): his paths led into the breeding basin and through tank glass,
+  because blocks that are not full cubes counted as open space for mobs. Devices, pipe bundles, the basin and the other partial
+  blocks are no longer walked through by any mob on land, and an aquarist's paths never lead through a tank.
+- Messages name places the same way everywhere, `"Name" (x, y, z)` or `(x, y, z)`: the aquarist's warnings and his "I can't get
+  to the tank ..." (which now says which tank), the multiblock filter's short circuit and update messages (the names of its tanks
+  when one has a name), the external filter's link message and the filter menus.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).

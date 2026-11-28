@@ -280,8 +280,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     private void tellShort(ServerLevel level) {
         for (var p : level.players()) {
             if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)) > 32 * 32 || !toldShort.add(p.getUUID())) continue;
-            p.sendSystemMessage(Component.translatable("message.bettacraft.mb_filter.short_circuit", worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())
-                    .withStyle(net.minecraft.ChatFormatting.RED));
+            p.sendSystemMessage(placeMessage("message.bettacraft.mb_filter.short_circuit").withStyle(net.minecraft.ChatFormatting.RED));
         }
     }
 
@@ -291,9 +290,24 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     private void tellRetrofit(ServerLevel level) {
         for (var p : level.players()) {
             if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)) > 32 * 32 || !told.add(p.getUUID())) continue;
-            p.sendSystemMessage(Component.translatable("message.bettacraft.mb_filter.retrofit", worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())
-                    .withStyle(net.minecraft.ChatFormatting.RED));
+            p.sendSystemMessage(placeMessage("message.bettacraft.mb_filter.retrofit").withStyle(net.minecraft.ChatFormatting.RED));
         }
+    }
+
+    /**
+     * M69.5: a message about this filter names its tanks ({@code "Riff" (12, 64, 8)}, several in a row) when one of them has a
+     * name, else the filter's own coordinates ({@code (x, y, z)}); {@link org.overengineer.bettacraft.util.Places}.
+     */
+    public net.minecraft.network.chat.MutableComponent placeMessage(String key) {
+        List<org.overengineer.bettacraft.tank.TankBlockEntity> served = new ArrayList<>();
+        boolean named = false;
+        for (MultiblockFilter.Link l : links) {
+            if (l.tank().isRemoved() || served.contains(l.tank())) continue;
+            served.add(l.tank());
+            named |= !l.tank().getTank().name().isBlank();
+        }
+        return named ? Component.translatable(key + ".tanks", org.overengineer.bettacraft.util.Places.tanks(served))
+                : Component.translatable(key, org.overengineer.bettacraft.util.Places.of(worldPosition));
     }
 
     /** The filter as before M40 ({@code features.pipes.filterLines} off): one tank, no guards. */

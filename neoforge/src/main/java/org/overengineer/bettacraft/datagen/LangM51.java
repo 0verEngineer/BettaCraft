@@ -144,7 +144,6 @@ final class LangM51 {
         a.accept("message.bettacraft.aquarist.paid_again", "Thank you for the wage!");
         a.accept("message.bettacraft.aquarist.unpaid", "No wage today (day %s of %s). I'll work slower.");
         a.accept("message.bettacraft.aquarist.warning", "Tank %s: %s");
-        a.accept("message.bettacraft.aquarist.tank_at", "at %s %s %s");
         a.accept("message.bettacraft.aquarist.complaint.no_food", "There is no food for the tanks in the chests at my workplace.");
         a.accept("log.bettacraft.aquarist.complaint.no_food", "%s: There is no food for the tanks in the chests at my workplace.");
         a.accept("message.bettacraft.aquarist.complaint.no_water", "I find no water for the water change next to my workplace (reservoir, pipe or water source; salt water for salt tanks).");
@@ -153,6 +152,10 @@ final class LangM51 {
         a.accept("log.bettacraft.aquarist.complaint.chest_full", "%s: The chests at my workplace are full: I keep the cuttings with me.");
         a.accept("message.bettacraft.aquarist.complaint.unreachable", "I can't get to a tank.");
         a.accept("log.bettacraft.aquarist.complaint.unreachable", "%s: I can't get to a tank.");
+        // M69.5: the tank he does not get to, by name and coordinates (util/Places), and his workplace
+        a.accept("message.bettacraft.aquarist.complaint.unreachable_tank", "I can't get to the tank %s.");
+        a.accept("log.bettacraft.aquarist.complaint.unreachable_tank", "%s: I can't get to this tank.");
+        a.accept("message.bettacraft.aquarist.complaint.unreachable_workplace", "I can't get to my workplace.");
         a.accept("message.bettacraft.aquarist.complaint.young_stored", "The rearing tank did not take the young: they are in a fish bag in the chest at my workplace.");
         a.accept("log.bettacraft.aquarist.complaint.young_stored", "%s: The rearing tank did not take the young: they are in a fish bag in the chest at my workplace.");
         a.accept("message.bettacraft.aquarist.complaint.no_workplace", "I have no breeding basin to work at.");
