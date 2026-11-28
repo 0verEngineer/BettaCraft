@@ -606,6 +606,12 @@ final class LangEn {
         a.accept("bettacraft.configuration.guide.tooltip", "Handbook (needs the GuideME mod; without it there is no book)");
         a.accept("bettacraft.configuration.giveBook", "Give the handbook");
         a.accept("bettacraft.configuration.giveBook.tooltip", "When each player gets the handbook, once: ON_JOIN = on the first join, ON_FIRST_CATCH_OR_CRAFT = with the first caught betta or the first crafted Bettacraft item, NEVER = not at all (craft it from a book and betta pellets)");
+        a.accept("bettacraft.configuration.performance", "Performance");
+        a.accept("bettacraft.configuration.performance.tooltip", "Server performance: optimisations that change nothing in the game; switch one off only to rule it out");
+        a.accept("bettacraft.configuration.interiorSnapshots", "Interior snapshots on disk");
+        a.accept("bettacraft.configuration.interiorSnapshots.tooltip", "Keep a snapshot of every tank interior's miniature on disk (saved with the world) and answer the players' miniature requests from it instead of loading the interior chunks (off: every miniature is encoded from the interior chunks again after each start, as before)");
+        a.accept("bettacraft.configuration.throttleFarFishAi", "Calmer fish AI far from players");
+        a.accept("bettacraft.configuration.throttleFarFishAi.tooltip", "Fish in tanks with no player within 64 blocks choose their next move and look for their way around the decoration only every 4 ticks (they keep swimming every tick)");
         a.accept("bettacraft.configuration.simulateUnloadedTime", "Time in unloaded chunks");
         a.accept("bettacraft.configuration.simulateUnloadedTime.tooltip", "If true, time passes for tanks in unloaded chunks (catch-up on load). Default: time stands still.");
         a.accept("bettacraft.configuration.spawn", "Spawning");

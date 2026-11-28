@@ -97,6 +97,8 @@ navigation:
 | `seahorses.maxFlow`, `needHitchingPosts`, `feedingsPerDay`, `foodShareWithFastFish`, `harassedByFastFish`, `pouchDays` | 0.6, on, 2, 0.35, on, 4 | [seahorses](saltwater/seahorses.md): highest flow, stress without a post, feedings a day, food share next to fast fish, tangs and damsels harass them, days in the brood pouch |
 | `foreign.foreignBreedingSpeed`, `foreignHealthSpeed` | 1, 1 | [animals of other mods](settings/foreign_profiles.md) with a profile: their breeding speed (0 = never), how fast their hunger and sickness run |
 | `guide.giveBook` | ON_FIRST_CATCH_OR_CRAFT | when players get this handbook |
+| `performance.interiorSnapshots` | true | the miniature of every interior is kept on disk (saved with the world) and sent from there, so joining a world with many tanks loads no interior chunks for it; off only to rule it out |
+| `performance.throttleFarFishAi` | true | fish with no player within 64 blocks choose their next move and their way around the decoration only every 4 ticks (they keep swimming every tick) |
 | `simulateUnloadedTime` | false | time passes in unloaded chunks |
 
 The **common config** sets the spawn weight and group size of wild bettas and the fish bag recipe (`recipes.fishBag`:
