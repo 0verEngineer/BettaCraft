@@ -26,10 +26,11 @@ public class DwarfFrogModel extends EntityModel<MobState<DwarfFrogEntity>> {
 
     @Override
     public void setupAnim(MobState<DwarfFrogEntity> state) {
+        boolean far = state.far; // M70 F1: beyond the animation distance the rest pose
         DwarfFrogEntity frog = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
-        float kick = Mth.sin(limbSwing * 1.6F) * Math.min(1F, limbSwingAmount * 3F);
-        float idle = Mth.sin(ageInTicks * 0.08F) * 0.06F;
+        float kick = far ? 0F : Mth.sin(limbSwing * 1.6F) * Math.min(1F, limbSwingAmount * 3F); // M70 F1: far: rest pose
+        float idle = far ? 0F : Mth.sin(ageInTicks * 0.08F) * 0.06F;
         legRight.yRot = -0.5F * kick - 0.1F + idle;
         legLeft.yRot = 0.5F * kick + 0.1F - idle;
         legRight.xRot = legLeft.xRot = 0.1F * Math.abs(kick);

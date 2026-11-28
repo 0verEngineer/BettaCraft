@@ -29,9 +29,11 @@ public class GeckoModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
 
     @Override
     public void setupAnim(MobState<TerrariumAnimalEntity> state) {
+        boolean far = state.far; // M70 F1: beyond the animation distance the rest pose
         TerrariumAnimalEntity e = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) return; // M70 F1: rest pose beyond the animation distance
         float amount = Math.min(1F, limbSwingAmount * 4F);
         float phase = limbSwing * 2.4F;
         float swing = Mth.sin(phase) * 0.7F * amount;
