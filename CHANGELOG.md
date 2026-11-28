@@ -24,6 +24,8 @@ device; the tank's water amount is back in the overlay.
 - Messages name places the same way everywhere, `"Name" (x, y, z)` or `(x, y, z)`: the aquarist's warnings and his "I can't get
   to the tank ..." (which now says which tank), the multiblock filter's short circuit and update messages (the names of its tanks
   when one has a name), the external filter's link message and the filter menus.
+- A water change controller standing against a tank showed its interior dock (with the intake guard) alone at the glass: the face
+  it drains through now gets the same glass bulkhead (flange and stub) as a docked pipe; pipe connections are unchanged.
 
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
