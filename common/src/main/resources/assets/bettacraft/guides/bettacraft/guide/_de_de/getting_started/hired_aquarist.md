@@ -65,6 +65,13 @@ sechs Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus, 
 | Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken) | 2 / 4 / 8 je Gang |
 | Warnungen | sagt dir im Chat, was nicht stimmt (mit einer Karten-Mod auch als Wegpunkt am Becken, wenn dein Wegpunkt-Schalter dort an ist) | kranke Tiere und zu wenig Wasser / auch Temperatur, Wasser, Hunger, Überbesatz / auch die Zuchtwarnungen |
 
+Was er selbst behebt, verschweigt er: hungrige Tiere, solange sein Füttern für das Becken an ist und Futter in seiner Tasche
+oder Kiste ist, schlechtes Wasser, solange sein Wasserwechsel an ist und am Zuchtbecken Wasser ist. Er meldet sich nur, wenn er
+es nicht lösen kann (kein Futter, kein Wasser, die Aufgabe für das Becken aus, ein Becken, zu dem er nicht hinkommt) oder wenn
+es nach einem Tag noch nicht gelöst ist, und dieselbe Warnung eines Beckens höchstens einmal am Tag. Jede Meldung nennt das
+Becken mit Namen und Koordinaten, ohne Namen nur mit den Koordinaten: `Becken "Team 3" (120, 64, -30): die Tiere hungern`,
+`Ich komme zu Becken (120, 64, -30) nicht hin.`
+
 Er pflegt bis zu **16 Becken im Umkreis von 32 Blöcken** um sein Zuchtbecken (die nächsten zuerst), und nur Becken, die
 **geladen** sind. Jede Runde holt er am Zuchtbecken, was er braucht, geht von Becken zu Becken und bringt Stecklinge und
 übriges Futter zurück. Alles, was er trägt, legt er zurück, wenn er geht; Jungtiere kommen zurück in ihr Becken, wenn das
