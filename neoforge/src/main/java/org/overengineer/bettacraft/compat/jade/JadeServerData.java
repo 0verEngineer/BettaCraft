@@ -31,63 +31,18 @@ final class JadeServerData {
         }
     }
 
-    /** External filter block and cabinet (M4): attached tank, heaters, storage. */
-    static final class Filter implements IServerDataProvider<BlockAccessor> {
-        static final Filter INSTANCE = new Filter();
+    /** M69.5: every block of ours but the tank (filters, cabinets, devices, pipes, the parts of the multiblock filter). */
+    static final class Block implements IServerDataProvider<BlockAccessor> {
+        static final Block INSTANCE = new Block();
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (accessor.getLevel() instanceof ServerLevel level) put(data, InfoData.filter(level, accessor.getBlockEntity()));
+            if (accessor.getLevel() instanceof ServerLevel level && InfoData.ours(accessor.getBlockState())) put(data, InfoData.block(level, accessor.getPosition()));
         }
 
         @Override
         public Identifier getUid() {
-            return BettaCraftJadePlugin.FILTER;
-        }
-    }
-
-    /** M37: the spring of the devices the crank winds. */
-    static final class Spring implements IServerDataProvider<BlockAccessor> {
-        static final Spring INSTANCE = new Spring();
-
-        @Override
-        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (accessor.getLevel() instanceof ServerLevel level) put(data, InfoData.spring(level, accessor.getBlockEntity()));
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.SPRING;
-        }
-    }
-
-    /** M68: what the pipes move now. */
-    static final class Pipe implements IServerDataProvider<BlockAccessor> {
-        static final Pipe INSTANCE = new Pipe();
-
-        @Override
-        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (accessor.getLevel() instanceof ServerLevel level) put(data, InfoData.pipe(level, accessor.getPosition()));
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.PIPE;
-        }
-    }
-
-    /** Larva tub and artemia hatchery (M9). */
-    static final class Culture implements IServerDataProvider<BlockAccessor> {
-        static final Culture INSTANCE = new Culture();
-
-        @Override
-        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (accessor.getLevel() instanceof ServerLevel level) put(data, InfoData.culture(level, accessor.getBlockEntity()));
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.CULTURE;
+            return BettaCraftJadePlugin.BLOCK;
         }
     }
 
@@ -102,6 +57,21 @@ final class JadeServerData {
         @Override
         public Identifier getUid() {
             return BettaCraftJadePlugin.BETTA;
+        }
+    }
+
+    /** M69.5: every animal but the betta and the aquarist (ours, or living in a tank). */
+    static final class Animal implements IServerDataProvider<EntityAccessor> {
+        static final Animal INSTANCE = new Animal();
+
+        @Override
+        public void appendServerData(CompoundTag data, EntityAccessor accessor) {
+            put(data, InfoData.animal(accessor.getEntity()));
+        }
+
+        @Override
+        public Identifier getUid() {
+            return BettaCraftJadePlugin.ANIMAL;
         }
     }
 }

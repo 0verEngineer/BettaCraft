@@ -13,33 +13,32 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
 import org.overengineer.bettacraft.compat.info.InfoTarget;
+import org.overengineer.bettacraft.compat.info.OverlayProvider;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
-import org.overengineer.bettacraft.equipment.CabinetBlock;
-import org.overengineer.bettacraft.equipment.ExternalFilterBlock;
 import org.overengineer.bettacraft.tank.TankBlock;
 
-/** WTHIT integration, client side: the lines of {@link InfoLines}; sneaking shows the details like Jade. */
+/**
+ * WTHIT integration, client side: the lines of {@link InfoLines}; sneaking shows the details like Jade. M69.5: every other block of
+ * ours and every other animal through one provider each, the same as in Jade and The One Probe.
+ */
 public final class WthitClientPlugin implements IWailaClientPlugin {
     @Override
     public void register(IClientRegistrar registrar) {
         registrar.body(new Tank(), TankBlock.class);
         registrar.head(new Tank(), TankBlock.class, 5000); // M64: the tank's name instead of the block name (after the core name)
-        registrar.body(new Filter(), ExternalFilterBlock.class);
-        registrar.body(new Filter(), CabinetBlock.class);
-        registrar.body(new Pipe(), org.overengineer.bettacraft.plumbing.PipeBlock.class); // M66
-        registrar.body(new Pipe(), org.overengineer.bettacraft.plumbing.PipeBundleBlock.class);
-        registrar.body(new Culture(), org.overengineer.bettacraft.food.CultureTubBlock.class);
+        registrar.body(new Block(), net.minecraft.world.level.block.Block.class); // M69.5
+        // M69.5: before anything is drawn, drop WTHIT's fluid and energy data on our blocks: the server's block does not reach the
+        // client's reader, which kept the first tank's "Water 12K/12K mB" bar and drew it on every block of ours after it
+        registrar.head(new NoBars(), net.minecraft.world.level.block.Block.class, 0);
         registrar.body(new Betta(), BettaEntity.class);
         registrar.body(new Aquarist(), org.overengineer.bettacraft.aquarist.AquaristEntity.class); // M51
-        registrar.body(new Spring(), org.overengineer.bettacraft.food.FoodMakerBlock.class);
-        registrar.body(new Spring(), org.overengineer.bettacraft.fertilizer.FertilizerMakerBlock.class);
-        registrar.body(new Spring(), org.overengineer.bettacraft.osmosis.RoUnitBlock.class);
-        registrar.body(new Spring(), org.overengineer.bettacraft.plumbing.WaterDeviceBlock.class);
-        registrar.body(new Spring(), org.overengineer.bettacraft.plumbing.DrainBlock.class); // M68 part B
-        registrar.body(new Spring(), org.overengineer.bettacraft.plumbing.WaterPumpBlock.class);
-        registrar.body(new Spring(), org.overengineer.bettacraft.filter.FilterPartBlock.class);
-        // looking through the glass at a fish shows the fish, not the tank block
+        registrar.body(new Animal(), net.minecraft.world.entity.Entity.class); // M69.5
+        // looking through the glass at an animal shows the animal, not the tank block
         registrar.redirect(new Tank(), TankBlock.class);
+    }
+
+    private static boolean shows() {
+        return OverlayProvider.shows(OverlayProvider.Overlay.WTHIT);
     }
 
     private static boolean details(net.minecraft.world.entity.player.Player player) {
@@ -49,14 +48,14 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
     static final class Tank implements IBlockComponentProvider {
         @Override
         public ITargetRedirector.Result redirect(ITargetRedirector redirect, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return redirect.toSelf();
-            EntityHitResult hit = InfoTarget.bettaBehindGlass(accessor.getLevel(), accessor.getPlayer());
+            if (!shows()) return redirect.toSelf();
+            EntityHitResult hit = InfoTarget.inhabitantBehindGlass(accessor.getLevel(), accessor.getPlayer());
             return hit == null ? redirect.toSelf() : redirect.to(hit);
         }
 
         @Override
         public void appendHead(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
+            if (!shows()) return;
             net.minecraft.network.chat.Component title = InfoLines.tankTitle(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY));
             if (title != null) tooltip.setLine(mcp.mobius.waila.api.WailaConstants.OBJECT_NAME_TAG,
                     mcp.mobius.waila.api.IWailaConfig.get().getFormatter().blockName(title.getString()));
@@ -64,45 +63,30 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
 
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            org.overengineer.bettacraft.compat.info.OverlayProvider.used(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT); // M69.5
+            if (!shows()) return;
+            OverlayProvider.used(OverlayProvider.Overlay.WTHIT); // M69.5
             InfoLines.tank(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
         }
     }
 
-    static final class Filter implements IBlockComponentProvider {
+    /** M69.5: no fluid or energy bar of WTHIT on our blocks (water and energy are our own lines, while sneaking). */
+    static final class NoBars implements IBlockComponentProvider {
         @Override
-        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            InfoLines.filter(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
+        public void appendHead(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
+            if (!InfoData.ours(accessor.getBlockState())) return;
+            accessor.getData().invalidate(mcp.mobius.waila.api.data.FluidData.TYPE);
+            accessor.getData().invalidate(mcp.mobius.waila.api.data.EnergyData.TYPE);
         }
     }
 
-    /** M37: the spring of the devices the crank winds. */
-    static final class Spring implements IBlockComponentProvider {
+    /** M69.5: every block of ours but the tank (filters, cabinets, devices, pipes, the parts of the multiblock filter, the drain). */
+    static final class Block implements IBlockComponentProvider {
         @Override
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            InfoLines.spring(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
-            InfoLines.drain(accessor.getBlockState()).forEach(tooltip::addLine); // M68 part B
-        }
-    }
-
-    /** M66: a pipe carries water, it stores none: the flow a second. */
-    static final class Pipe implements IBlockComponentProvider {
-        @Override
-        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
+            if (accessor.getBlock() instanceof TankBlock || !InfoData.ours(accessor.getBlockState()) || !shows()) return;
             net.minecraft.nbt.CompoundTag d = accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY);
-            InfoLines.pipe(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d).forEach(tooltip::addLine);
-        }
-    }
-
-    static final class Culture implements IBlockComponentProvider {
-        @Override
-        public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
-            InfoLines.culture(accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::addLine);
+            InfoLines.block(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d, details(accessor.getPlayer()))
+                    .forEach(tooltip::addLine);
         }
     }
 
@@ -110,7 +94,7 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
     static final class Aquarist implements IEntityComponentProvider {
         @Override
         public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
+            if (!shows()) return;
             if (accessor.getEntity() instanceof org.overengineer.bettacraft.aquarist.AquaristEntity a) InfoLines.aquarist(a).forEach(tooltip::addLine);
         }
     }
@@ -118,9 +102,19 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
     static final class Betta implements IEntityComponentProvider {
         @Override
         public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.WTHIT)) return;
+            if (!shows()) return;
             if (!(accessor.getEntity() instanceof BettaEntity b)) return;
             InfoLines.betta(b, accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY), details(accessor.getPlayer())).forEach(tooltip::addLine);
+        }
+    }
+
+    /** M69.5: every other animal of ours or in a tank (tankmates, frogs, terrarium animals, mobs in glass). */
+    static final class Animal implements IEntityComponentProvider {
+        @Override
+        public void appendBody(ITooltip tooltip, IEntityAccessor accessor, IPluginConfig config) {
+            if (accessor.getEntity() instanceof BettaEntity || accessor.getEntity() instanceof org.overengineer.bettacraft.aquarist.AquaristEntity || !shows()) return;
+            net.minecraft.nbt.CompoundTag d = accessor.getData().raw().getCompoundOrEmpty(InfoData.KEY);
+            if (!d.isEmpty()) InfoLines.animal(d, details(accessor.getPlayer())).forEach(tooltip::addLine);
         }
     }
 }
