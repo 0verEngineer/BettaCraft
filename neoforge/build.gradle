@@ -475,6 +475,12 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m67only', 'true'
             }
+            if (project.hasProperty('smoketestm70')) {
+                // gradlew runClient -Psmoketestm70 [-Pshaders]: the M70 scene (the plant stages of the miniature: near swaying, mid static,
+                // far voxels, the vertex budget, inside, the shadow pass, the occlusion test; run/screenshots/bettacraft_m70_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m70only', 'true'
+            }
             if (project.hasProperty('smoketestm69')) {
                 // gradlew runClient -Psmoketestm69: the M69 scene (a team of aquarists: the tabs Friend and Team, who looks after a tank,
                 // the recommendation in the chat, the friend waiting for a home, en and de; run/screenshots/bettacraft_m69_<lang>_<shot>.png)
