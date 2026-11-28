@@ -49,12 +49,14 @@
     "client.CreativeModeTabsAccessor",
     "client.FluidRendererMixin",
     "client.IrisBlockIdsMixin",
+    "client.LevelRendererAccessor",
     "client.LevelRendererFrustumMixin",
     "client.LevelRendererPassMixin",
     "client.LivingEntityRendererGlassMixin",
     "client.LivingEntityRenderStateMixin",
     "client.SodiumFluidRendererMixin",
-    "client.SpriteSourceListMixin"
+    "client.SpriteSourceListMixin",
+    "client.ViewAreaInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
