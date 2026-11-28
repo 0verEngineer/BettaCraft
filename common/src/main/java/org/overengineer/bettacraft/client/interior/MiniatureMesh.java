@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import java.util.EnumMap;
 import java.util.List;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
@@ -51,7 +52,45 @@ final class MiniatureMesh implements AutoCloseable {
             Buffer b = m.get(layer);
             if (b != null && !b.format().equals(format)) return false;
         }
-        return true;
+        // M70: the static leaves are drawn with the cut-out layer
+        return layer != ChunkSectionLayer.CUTOUT || staticPlants == null || staticPlants.format().equals(format);
+    }
+
+    // M70: the mesh plants rooted in this cell (P1, P2)
+    /** What the cell was built with: 0 the plant voxels only, 1 also the static leaves, 2 also the CPU meshes for swaying. */
+    int plantLevel;
+    /** Mesh plants rooted in this cell (known at every level). */
+    int plantRoots;
+    /** The leaves at rest (block format, drawn with the cut-out layer, both sides; see PlantMeshRenderer.emitStatic), or null; its bytes and vertices. */
+    Buffer staticPlants;
+    long staticBytes;
+    int staticVertices;
+    /** Interior-local bounds of the leaves (they may reach out of the cell). */
+    float plantMinX, plantMinY, plantMinZ, plantMaxX, plantMaxY, plantMaxZ;
+    /** Per root (level 1 and up): its key, its blocks and the box of its blocks (6 ints, inclusive, interior-local). */
+    long[] rootKeys = new long[0];
+    int[] rootBlocks = new int[0], rootBoxes = new int[0];
+    /** Level 2: the meshes for the CPU stage (root -> mesh) and their vertices. */
+    Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu;
+    int cpuVertices;
+    /** This frame: the plants rooted here sway on the CPU (within the vertex budget); their static leaves are left out. */
+    boolean swayNow;
+
+    /** Gives back the plant resources above {@code level} (render thread). */
+    void releasePlants(int level) {
+        if (level < 2 && cpu != null) {
+            cpu = null;
+            cpuVertices = 0;
+        }
+        if (level < 1 && staticPlants != null) {
+            staticPlants.close();
+            staticPlants = null;
+            MiniatureStats.staticPlantBytes -= staticBytes;
+            MiniatureStats.staticPlantVertices -= staticVertices;
+            staticBytes = 0;
+            staticVertices = 0;
+        }
+        if (level < plantLevel) plantLevel = level;
     }
 
     @Override
@@ -63,5 +102,6 @@ final class MiniatureMesh implements AutoCloseable {
         for (Buffer b : swayBuffers.values()) b.close();
         swayBuffers.clear();
         sway = null;
+        releasePlants(0);
     }
 }

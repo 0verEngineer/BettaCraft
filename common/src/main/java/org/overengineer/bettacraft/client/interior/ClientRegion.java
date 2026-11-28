@@ -61,12 +61,26 @@ public final class ClientRegion {
     long waveStart, waveWorkerNanos, waveUploadNanos;
     int waveCells;
     boolean limitReached;
-    /** M21.1: the plant meshes of the miniature ({@link MiniaturePlants}), made the first time they are shown. */
-    MiniaturePlants.State plants;
-    /** The meshes stand in for the plant voxels in this frame (set by the opaque pass, read by the translucent one). */
-    boolean plantMeshesShown;
     /** M22.1: the swaying water plants of this tank sway right now (else their static buffers are drawn). */
     boolean swaying;
+    // M70: the stages of the plants (PlantStages), set by the main opaque pass
+    /** The plant resources this tank keeps (0 voxels, 1 static leaves, 2 also the CPU meshes), with hysteresis. */
+    int plantLevel;
+    /** The plant level of the job in flight per cell (cells already asked for that level are not asked again). */
+    final Long2IntOpenHashMap jobLevel = new Long2IntOpenHashMap();
+    /** Bytes of the static leaves of this tank when they were last complete (the estimate for the VRAM budget). */
+    long plantBytes;
+    /** The stage drawn this frame ({@link PlantStages#VOXEL}, {@code STATIC}, {@code SWAY}) and the sway / coral factors. */
+    int plantStage;
+    float swayFade = 1F, coralFade = 1F;
+    /** Distance from the camera to the tank (nearest point), this frame. */
+    double edgeDist;
+    /** M70: near enough for the shadow pass of its plants (MiniaturePlants.renderShadow). */
+    boolean shadowCandidate;
+    /** M2: none of its sections was drawn by the world renderer this frame. */
+    boolean occluded;
+    /** M22.1 polyps: when the fish were last looked for (game time). */
+    long lastSense = -1000;
 
     ClientRegion(int id, int version, int sizeX, int sizeY, int sizeZ, int scale, boolean truncated, List<InteriorSnapshot.Section> list) {
         this.id = id;

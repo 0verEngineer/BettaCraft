@@ -68,7 +68,8 @@ public final class PlantMeshRenderer {
     /** Floats per vertex: x, y, z, u, v, nx, ny, nz, height (sway), anchor x, y, z, weight, phase. */
     static final int STRIDE = 14;
     private static final int MAX_BLOCKS = 2000, REACH = 10, BUILDS_PER_FRAME = 6;
-    private static final double DRAW_DISTANCE = 80, SHADOW_DISTANCE = 64;
+    private static final double DRAW_DISTANCE = 80;
+    static final double SHADOW_DISTANCE = 64;
 
     private static final Set<Long> ROOTS = ConcurrentHashMap.newKeySet();
     /** Sections the chunk compiler rebuilt with plant blocks in them (worker threads): their plants get a relight. */
@@ -205,7 +206,16 @@ public final class PlantMeshRenderer {
         final IntArrayList color = new IntArrayList();
         final IntArrayList light = new IntArrayList();
         final IntArrayList mode = new IntArrayList();
+        /**
+         * M70 (P5): per vertex the sway worked out once at build time: amplitude ({@code min(swayMax, swayPerBlock * h^1.25)}),
+         * sin and cos of {@code h * 0.12} and of {@code h * 0.1}; the frame then needs only sin/cos of the time per plant
+         * (addition theorem), no {@code Math.pow} and no trigonometry per vertex.
+         */
+        float[] pre;
     }
+
+    /** Floats per vertex in {@link Layer#pre}. */
+    static final int PRE = 5;
 
     static final class Mesh {
         final Layer[] layers = new Layer[PlantTex.ALL.length];
@@ -290,6 +300,29 @@ public final class PlantMeshRenderer {
         Mesh() {
             for (int i = 0; i < layers.length; i++) layers[i] = new Layer();
         }
+
+        int vertices() {
+            return quads * 4;
+        }
+
+        /** P5: the per-vertex sway factors ({@link Layer#pre}); after the build, on the thread that built the mesh. */
+        void prepareSway() {
+            for (Layer l : layers) {
+                int verts = l.light.size() * 4;
+                float[] v = l.v.elements();
+                float[] pre = new float[verts * PRE];
+                for (int i = 0; i < verts; i++) {
+                    float h = v[i * STRIDE + 8];
+                    int p = i * PRE;
+                    pre[p] = swayMax > 0 ? (float) Math.min(swayMax, swayPerBlock * Math.pow(h, 1.25)) : 0F;
+                    pre[p + 1] = (float) Math.sin(h * 0.12);
+                    pre[p + 2] = (float) Math.cos(h * 0.12);
+                    pre[p + 3] = (float) Math.sin(h * 0.1);
+                    pre[p + 4] = (float) Math.cos(h * 0.1);
+                }
+                l.pre = pre;
+            }
+        }
     }
 
     /** Plants inside whose polyps are closed right now (smoke tests). */
@@ -305,17 +338,23 @@ public final class PlantMeshRenderer {
         BlockState get(int x, int y, int z);
     }
 
-    private static Mesh build(ClientLevel level, BlockPos root, PlantSpecies sp) {
-        Mesh m = build((x, y, z) -> level.getBlockState(new BlockPos(x, y, z)), root, sp, Style.INSIDE);
-        INDEX.put(root.asLong(), m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ);
-        return m;
-    }
+    /**
+     * The blocks of one plant, collected from its source (parts and redness keyed relative to the root) and their box
+     * (inclusive, in the source's coordinates): everything the mesh build needs, so the build itself may run on a worker.
+     */
+    record Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
+                     int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
 
     /**
      * The mesh of the plant whose root block is at {@code root} in the coordinates of {@code src}: every block of this
      * species connected to the root (26-neighbourhood), other roots stop the search.
      */
     static Mesh build(BlockSource src, BlockPos root, PlantSpecies sp, Style style) {
+        return geometry(collect(src, root, sp), style);
+    }
+
+    /** M70 (P6): the blocks of the plant (reads the source: on the render thread for the level, any thread for a snapshot). */
+    static Collected collect(BlockSource src, BlockPos root, PlantSpecies sp) {
         Long2ObjectOpenHashMap<BlockState> blocks = new Long2ObjectOpenHashMap<>();
         ArrayDeque<BlockPos> q = new ArrayDeque<>();
         q.add(root);
@@ -342,10 +381,6 @@ public final class PlantMeshRenderer {
             parts.put(e.getLongKey(), e.getValue().getValue(AquaticPlantBlock.PART));
             tints.put(e.getLongKey(), (int) e.getValue().getValue(AquaticPlantBlock.TINT));
         }
-        PlantMeshBuilder b = new PlantMeshBuilder(root, sp, parts, tints, style);
-        b.build();
-        Mesh m = b.m;
-        m.rootPos = root.immutable();
         int minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
         for (long k : blocks.keySet()) {
             minX = Math.min(minX, BlockPos.getX(k));
@@ -355,17 +390,29 @@ public final class PlantMeshRenderer {
             maxY = Math.max(maxY, BlockPos.getY(k) + 1);
             maxZ = Math.max(maxZ, BlockPos.getZ(k) + 1);
         }
-        m.box = new AABB(root.getX() + minX, root.getY() + minY, root.getZ() + minZ, root.getX() + maxX, root.getY() + maxY, root.getZ() + maxZ)
-                .inflate(m.swayMax + 1.5);
-        m.blocks = blocks.size();
-        m.minX = root.getX() + minX;
-        m.minY = root.getY() + minY;
-        m.minZ = root.getZ() + minZ;
-        m.maxX = root.getX() + maxX - 1;
-        m.maxY = root.getY() + maxY - 1;
-        m.maxZ = root.getZ() + maxZ - 1;
+        BlockPos r = root.immutable();
+        return new Collected(r, sp, parts, tints, r.getX() + minX, r.getY() + minY, r.getZ() + minZ, r.getX() + maxX - 1, r.getY() + maxY - 1,
+                r.getZ() + maxZ - 1);
+    }
+
+    /** M70 (P6): the mesh of collected blocks (pure computation, any thread; with {@link Style#OUTSIDE} it reads the atlas sprites). */
+    static Mesh geometry(Collected c, Style style) {
+        BlockPos root = c.root();
+        PlantMeshBuilder b = new PlantMeshBuilder(root, c.sp(), c.parts(), c.tints(), style);
+        b.build();
+        Mesh m = b.m;
+        m.rootPos = root;
+        m.box = new AABB(c.minX(), c.minY(), c.minZ(), c.maxX() + 1, c.maxY() + 1, c.maxZ() + 1).inflate(m.swayMax + 1.5);
+        m.blocks = c.parts().size();
+        m.minX = c.minX();
+        m.minY = c.minY();
+        m.minZ = c.minZ();
+        m.maxX = c.maxX();
+        m.maxY = c.maxY();
+        m.maxZ = c.maxZ();
         // the same phase inside and outside: interior x/z origins are chunk aligned
         m.phase = (float) ((Math.floorMod(root.getX(), 16) * 0.37 + Math.floorMod(root.getZ(), 16) * 0.61) % (Math.PI * 2));
+        m.prepareSway();
         return m;
     }
 
@@ -395,7 +442,83 @@ public final class PlantMeshRenderer {
                         .createRenderSetup());
     }
 
+    /*
+     * M70 (P1): the static stage of the miniature: the leaves at rest, baked into the GPU buffers of the miniature cells
+     * ({@link MiniatureRenderer}) in the block format and drawn with the voxel cells' cut-out layer (the terrain cut-out
+     * pipeline, with a shader pack the cut-out block pipeline, like the voxels; Iris maps both to its programs, in the shadow
+     * pass to its shadow program). 26.3: those pipelines cull back faces (1.21.1 drew the static leaves with a no-cull
+     * render type), so every leaf quad is written twice, the second time with the opposite winding (emitStatic); a pipeline
+     * of our own would not be known to the shader packs. All through blaze3d (GpuBuffer, RenderPass), no raw GL.
+     */
+
+    /** The two light directions of the entity shader in a level ({@code Lighting.setupLevel}). */
+    private static final float L0X, L0Y, L0Z, L1X, L1Y, L1Z;
+
+    static {
+        Vector3f a = new Vector3f(0.2F, 1.0F, -0.7F).normalize(), b = new Vector3f(-0.2F, 1.0F, 0.7F).normalize();
+        L0X = a.x;
+        L0Y = a.y;
+        L0Z = a.z;
+        L1X = b.x;
+        L1Y = b.y;
+        L1Z = b.z;
+    }
+
+    /**
+     * The directional shading of the entity shader ({@code minecraft_mix_light}: two lights, power 0.6, ambient 0.4) baked
+     * into the colour, for the static stage without a shader pack: the terrain shader has no lights of its own, so the
+     * leaves look the same as in the CPU stage (drawn with the entity shader). With a pack the pack lights them.
+     */
+    static int shade(int argb, float nx, float ny, float nz) {
+        float l = Math.min(1F, (Math.max(0F, L0X * nx + L0Y * ny + L0Z * nz) + Math.max(0F, L1X * nx + L1Y * ny + L1Z * nz)) * 0.6F + 0.4F);
+        int r = Math.round((argb >> 16 & 255) * l), g = Math.round((argb >> 8 & 255) * l), bl = Math.round((argb & 255) * l);
+        return argb & 0xFF000000 | r << 16 | g << 8 | bl;
+    }
+
+    /**
+     * Writes the mesh at rest (no sway, corals still) into a buffer in the block format, its root corner at (ox, oy, oz).
+     * Worker thread (the cell build). Returns the vertices written (26.3: both sides, twice the mesh's vertices).
+     */
+    static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade) {
+        int n = 0;
+        for (Layer l : m.layers) {
+            int quads = l.light.size();
+            if (quads == 0) continue;
+            float[] v = l.v.elements();
+            int[] col = l.color.elements();
+            for (int q = 0; q < quads; q++) {
+                int li = l.light.getInt(q);
+                int light = m.lights.length > li ? m.lights[li] : net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
+                // 26.3: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
+                // quad of 1.21.1 looked from behind)
+                for (int side = 0; side < 2; side++) {
+                    for (int j = 0; j < 4; j++) {
+                        int k = side == 0 ? j : 3 - j;
+                        int o = (q * 4 + k) * STRIDE;
+                        float nx = v[o + 5], ny = v[o + 6], nz = v[o + 7];
+                        int c = shade ? shade(col[q * 4 + k], nx, ny, nz) : col[q * 4 + k];
+                        vc.addVertex(ox + v[o], oy + v[o + 1], oz + v[o + 2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
+                        n++;
+                    }
+                }
+            }
+        }
+        return n;
+    }
+
     // ------------------------------------------------------------------ drawing
+
+    /** M70 (P6): plant meshes inside on the worker threads: finished builds, and the roots building right now (root -> dirty frame). */
+    private record Built(ClientLevel level, long key, Mesh mesh, long since) {}
+
+    private static final java.util.concurrent.ConcurrentLinkedQueue<Built> BUILT = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap PENDING = new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap();
+    private static final int MAX_PENDING = 12;
+    /** Inside: the plants that swayed in the last main pass (their shadows sway too, the others stand still). */
+    private static final it.unimi.dsi.fastutil.longs.LongOpenHashSet SWAYING_INSIDE = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+
+    /** A plant inside to draw this frame: its distance decides whether it sways within the vertex budget. */
+    private record Candidate(long key, BlockPos pos, Mesh mesh, double distSq) {}
 
     public static void onRenderStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
@@ -410,26 +533,45 @@ public final class PlantMeshRenderer {
         if (level != meshLevel) {
             MESHES.clear();
             INDEX.clear();
+            PENDING.clear();
+            BUILT.clear();
+            SWAYING_INSIDE.clear();
             if (meshLevel != null) ROOTS.clear();
             meshLevel = level;
         }
         frame++;
         lastDrawn = 0;
+        MiniatureStats.interiorVerticesMain = 0;
+        MiniatureStats.interiorPlantsSway = 0;
+        MiniatureStats.interiorPlantsRest = 0;
         if (!COMPILED_SECTIONS.isEmpty()) {
             for (Long k : COMPILED_SECTIONS.toArray(new Long[0])) {
                 COMPILED_SECTIONS.remove(k);
                 INDEX.sectionChanged(net.minecraft.core.SectionPos.x(k), net.minecraft.core.SectionPos.y(k), net.minecraft.core.SectionPos.z(k), false, frame);
             }
         }
+        Built b;
+        while ((b = BUILT.poll()) != null) {
+            PENDING.remove(b.key());
+            if (b.level() != level || !ROOTS.contains(b.key())) continue;
+            MESHES.put(b.key(), b.mesh());
+            builds++;
+            MiniatureStats.interiorWorkerBuilds++;
+            if (b.since() >= 0) maxRebuildDelay = Math.max(maxRebuildDelay, frame - b.since());
+        }
+        MiniatureStats.interiorPendingBuilds = PENDING.size();
+        SWAYING_INSIDE.clear();
         if (!active() || ROOTS.isEmpty()) return;
         float time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cam = event.getCamera().position();
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         int budget = BUILDS_PER_FRAME;
+        List<Candidate> shown = new ArrayList<>();
         for (Long key : ROOTS.toArray(new Long[0])) {
             BlockPos pos = BlockPos.of(key);
-            if (pos.distToCenterSqr(cam) > DRAW_DISTANCE * DRAW_DISTANCE) continue;
+            double distSq = pos.distToCenterSqr(cam);
+            if (distSq > DRAW_DISTANCE * DRAW_DISTANCE) continue;
             BlockState s = level.getBlockState(pos);
             if (!meshed(s) || s.getValue(AquaticPlantBlock.PART) != PlantPart.ROOT) {
                 if (level.isLoaded(pos)) {
@@ -441,12 +583,9 @@ public final class PlantMeshRenderer {
             }
             Mesh m = MESHES.get((long) key);
             long since = m == null ? -1 : INDEX.dirtySince(key);
-            if ((m == null || since >= 0) && budget > 0) {
+            if ((m == null || since >= 0) && budget > 0 && !PENDING.containsKey((long) key) && PENDING.size() < MAX_PENDING) {
                 budget--;
-                m = build(level, pos, ((AquaticPlantBlock) s.getBlock()).species());
-                MESHES.put((long) key, m);
-                builds++;
-                if (since >= 0) maxRebuildDelay = Math.max(maxRebuildDelay, frame - since);
+                submitInside(level, key, pos, ((AquaticPlantBlock) s.getBlock()).species(), since);
             }
             if (m == null) continue;
             if (INDEX.takeRelight(key) || m.lights.length != m.lightPos.size()) {
@@ -455,11 +594,47 @@ public final class PlantMeshRenderer {
                 m.lights = l;
             }
             if (!event.getFrustum().isVisible(m.box)) continue;
-            if (m.reactive) senseInside(level, m, pos, time);
-            draw(m, pos, cam, ps, buffers, time);
+            shown.add(new Candidate(key, pos, m, distSq));
+        }
+        // P3 (F12 A): the nearest plants sway within the vertex budget, the others are drawn at rest (inside they are the only
+        // geometry of the plant, so they cannot fall back to anything cheaper)
+        shown.sort(java.util.Comparator.comparingDouble(Candidate::distSq));
+        int vertexBudget = org.overengineer.bettacraft.config.ClientConfig.plantVertexBudget();
+        long used = 0;
+        for (Candidate c : shown) {
+            boolean sway = used + c.mesh().vertices() <= vertexBudget;
+            if (sway) {
+                used += c.mesh().vertices();
+                SWAYING_INSIDE.add(c.key());
+                MiniatureStats.interiorPlantsSway++;
+                if (c.mesh().reactive) senseInside(level, c.mesh(), c.pos(), time);
+            } else {
+                MiniatureStats.interiorPlantsRest++;
+            }
+            MiniatureStats.interiorVerticesMain += draw(c.mesh(), c.pos(), cam, ps, buffers, time, sway ? 1F : 0F);
             lastDrawn++;
         }
         for (PlantTex t : PlantTex.ALL) buffers.endBatch(RenderTypes.entityCutout(t.texture));
+    }
+
+    /** P6: the blocks of the plant are read here (render thread), its mesh is built on a worker thread. */
+    private static void submitInside(ClientLevel level, long key, BlockPos pos, PlantSpecies sp, long since) {
+        Collected c = collect((x, y, z) -> level.getBlockState(new BlockPos(x, y, z)), pos, sp);
+        // the flags are cleared now: a change while the mesh is building marks the plant again (built once more afterwards)
+        INDEX.put(key, c.minX(), c.minY(), c.minZ(), c.maxX(), c.maxY(), c.maxZ());
+        PENDING.put(key, since);
+        MiniatureRenderer.submit(() -> {
+            Mesh m;
+            try {
+                m = geometry(c, Style.INSIDE);
+            } catch (Throwable e) {
+                org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("plant_mesh_job", "Plant mesh build failed at {}", pos, e);
+                m = new Mesh();
+                m.box = new AABB(pos);
+                m.rootPos = pos;
+            }
+            BUILT.add(new Built(level, key, m, since));
+        });
     }
 
     /** M22.1: everything alive near the polyps of a mesh (inside: the player, other players) closes them for a moment. */
@@ -479,9 +654,16 @@ public final class PlantMeshRenderer {
      * The Iris shadow pass ({@code AFTER_CUTOUT_BLOCKS} while Iris renders the shadow map): the meshes built for the main
      * pass, transformed by the shadow model-view matrix of the event (the pass's own render-system model-view is the
      * identity, like for the entities Iris draws there). The main camera's frustum does not apply, only the distance.
+     * Inside, the plants that swayed in the main pass sway here too, the others stand still. M70 (P4): the miniatures cast
+     * their shadows from the static buffers ({@link MiniaturePlants#renderShadow}); the CPU path only for the swaying ones
+     * with {@code render.miniaturePlantSwayingShadows}.
      */
     private static void renderShadow(RenderLevelStageEvent event) {
         lastShadowDrawn = 0;
+        MiniatureStats.interiorVerticesShadow = 0;
+        MiniatureStats.cpuPlantVerticesShadow = 0;
+        MiniatureStats.cpuSwayVerticesShadow = 0;
+        MiniatureStats.staticPlantDrawsShadow = 0;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null || !active()) return;
@@ -494,13 +676,12 @@ public final class PlantMeshRenderer {
             BlockPos pos = BlockPos.of(e.getLongKey());
             if (pos.distToCenterSqr(cam) > SHADOW_DISTANCE * SHADOW_DISTANCE) continue;
             if (level != meshLevel) break;
-            draw(e.getValue(), pos, cam, ps, shadowBuffers, time);
+            MiniatureStats.interiorVerticesShadow += draw(e.getValue(), pos, cam, ps, shadowBuffers, time, SWAYING_INSIDE.contains(e.getLongKey()) ? 1F : 0F);
             lastShadowDrawn++;
         }
         // M21.1: the meshes of the miniatures shown right now cast shadows too
-        lastShadowDrawn += MiniaturePlants.renderShadow(ps, cam, shadowBuffers, time, SHADOW_DISTANCE);
-        // M22.1: and the swaying water plants of the miniatures
-        lastShadowDrawn += MiniatureSway.renderShadow(ps, cam, shadowBuffers, time, SHADOW_DISTANCE);
+        lastShadowDrawn += MiniaturePlants.renderShadow(ps, event.getModelViewMatrix(), cam, shadowBuffers, time, SHADOW_DISTANCE);
+        // (M22.1: the swaying water plants of the miniatures with them)
         shadowBuffers.endBatch();
         shadowPasses++;
     }
@@ -509,17 +690,26 @@ public final class PlantMeshRenderer {
     public static int shadowPasses;
     /** Off: the meshes cast no shadow, as before (the smoke test's before/after picture). */
     public static boolean shadows = true;
+    /**
+     * M70: the picture comparison with the old code: every CPU sway path (miniature outside, inside, the foreign swaying
+     * plants through {@link MiniatureSway#swayOffForTest}) with amplitude 0 and the coral motions at rest, so the sway
+     * stage and the static stage can be compared in the rest pose. Set by the dev tour by reflection.
+     */
+    public static volatile boolean swayOffForTest;
 
-    private static void draw(Mesh m, BlockPos root, Vec3 cam, PoseStack ps, MultiBufferSource buffers, float time) {
+    private static int draw(Mesh m, BlockPos root, Vec3 cam, PoseStack ps, MultiBufferSource buffers, float time, float sway) {
         ps.pushPose();
         ps.translate(root.getX() - cam.x, root.getY() - cam.y, root.getZ() - cam.z);
-        drawAt(m, ps, buffers, time, null);
+        int n = drawAt(m, ps, buffers, time, null, sway, sway);
         ps.popPose();
+        return n;
     }
 
     /**
      * Draws a mesh with its sway; {@code ps} is at the corner of the root block. {@code all}: one render type for every
-     * layer (the atlas-mapped meshes of the miniature), else each layer with its own texture.
+     * layer (the atlas-mapped meshes of the miniature), else each layer with its own texture. {@code sway} and {@code anim}
+     * scale the sway and the coral motions (M70: 1 near, fading to 0 towards the static stage; 0 = at rest). Returns the
+     * vertices written.
      * <p>
      * M22.1, besides the sway (by the height above the root, like kelp) every quad moves as its {@code ANIM_*} says,
      * around its anchor (the base of its polyp or tentacle) and by its weight (0 at the anchor, 1 at its reach):
@@ -527,18 +717,35 @@ public final class PlantMeshRenderer {
      * something swims by ({@link Mesh#closed}), {@link #ANIM_PULSE} swells and shrinks slowly and sways, {@link #ANIM_RISE}
      * lifts and lowers a mushroom disc. Everything at draw time; the mesh is built once.
      */
-    static void drawAt(Mesh m, PoseStack ps, MultiBufferSource buffers, float time, @javax.annotation.Nullable RenderType all) {
+    static int drawAt(Mesh m, PoseStack ps, MultiBufferSource buffers, float time, @javax.annotation.Nullable RenderType all, float sway, float anim) {
+        if (swayOffForTest) {
+            sway = 0;
+            anim = 0;
+        }
         PoseStack.Pose pose = ps.last();
         Matrix4f mat = pose.pose();
         double w = 0.045 * Math.PI * 2;
+        // P5: sin/cos of the time once per plant; per vertex only the precomputed factors (addition theorem)
+        boolean swaying = m.swayMax > 0 && sway > 0;
+        float sA = 0, cA = 0, sC = 0, cC = 0;
+        if (swaying) {
+            double a = time * w + m.phase, c = time * w * 0.8 + m.phase * 1.3;
+            sA = (float) Math.sin(a);
+            cA = (float) Math.cos(a);
+            sC = (float) Math.sin(c);
+            cC = (float) Math.cos(c);
+        }
+        boolean animate = anim > 0;
         // M66.5: the vertices of one polyp share its anchor: how far it is closed is worked out once per anchor, not per vertex
         float lastAx = Float.NaN, lastAy = Float.NaN, lastAz = Float.NaN, lastClosed = 0;
-        boolean polypsMove = m.anyDisturbance(time);
+        boolean polypsMove = animate && m.anyDisturbance(time);
+        int n = 0;
         for (int t = 0; t < PlantTex.ALL.length; t++) {
             Layer l = m.layers[t];
             if (l.light.isEmpty()) continue;
             VertexConsumer vc = buffers.getBuffer(all != null ? all : RenderTypes.entityCutout(PlantTex.ALL[t].texture));
             float[] v = l.v.elements();
+            float[] pre = l.pre;
             int[] col = l.color.elements();
             int quads = l.light.size();
             for (int q = 0; q < quads; q++) {
@@ -546,10 +753,9 @@ public final class PlantMeshRenderer {
                 int mode = l.mode.getInt(q);
                 for (int k = 0; k < 4; k++) {
                     int o = (q * 4 + k) * STRIDE;
-                    float h = v[o + 8];
                     float x = v[o], y = v[o + 1], z = v[o + 2];
-                    if (mode != ANIM_NONE) {
-                        float ax = v[o + 9], ay = v[o + 10], az = v[o + 11], wt = v[o + 12], ph = v[o + 13];
+                    if (mode != ANIM_NONE && animate) {
+                        float ax = v[o + 9], ay = v[o + 10], az = v[o + 11], wt = v[o + 12] * anim, ph = v[o + 13];
                         float scale = 1, amp = 0, f = 0.3F;
                         switch (mode) {
                             case ANIM_WIGGLE -> amp = 0.12F;
@@ -565,7 +771,7 @@ public final class PlantMeshRenderer {
                                     lastAz = az;
                                     lastClosed = m.closed(ax, ay, az, time);
                                 }
-                                scale = 1 - 0.8F * (polypsMove ? lastClosed : 0);
+                                scale = 1 - 0.8F * anim * (polypsMove ? lastClosed : 0);
                             }
                             case ANIM_PULSE -> {
                                 amp = 0.22F;
@@ -589,16 +795,19 @@ public final class PlantMeshRenderer {
                             y += wt * amp * 0.3F * (float) Math.sin(time * f * 1.3F + ph);
                         }
                     }
-                    if (m.swayMax > 0) {
+                    if (swaying) {
                         // like kelp: the higher, the further the plant swings in the current
-                        double amp = Math.min(m.swayMax, m.swayPerBlock * Math.pow(h, 1.25));
-                        x += (float) (amp * Math.sin(time * w + m.phase + h * 0.12));
-                        z += (float) (amp * 0.6 * Math.cos(time * w * 0.8 + m.phase * 1.3 + h * 0.1));
+                        int p = (q * 4 + k) * PRE;
+                        float amp = pre[p] * sway;
+                        x += amp * (sA * pre[p + 2] + cA * pre[p + 1]);
+                        z += amp * 0.6F * (cC * pre[p + 4] - sC * pre[p + 3]);
                     }
                     vc.addVertex(mat, x, y, z).setColor(col[q * 4 + k]).setUv(v[o + 3], v[o + 4])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, v[o + 5], v[o + 6], v[o + 7]);
+                    n++;
                 }
             }
         }
+        return n;
     }
 }
