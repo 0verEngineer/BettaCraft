@@ -47,6 +47,11 @@ final class TankmateBehaviour {
     boolean sheltered;
     /** M21.5: ticks on the way to the glass or the resting spot. */
     private int travel;
+    /** M70 (F3): whether this tick may decide and search paths (always, unless the fish is throttled and not on its slot). */
+    private boolean slot = true;
+    /** M70 (F3): the last way point found by {@link #steer} and its goal (kept between the throttled ticks). */
+    @Nullable
+    private Vec3 steered, steeredGoal;
 
     TankmateBehaviour(TankmateEntity fish) {
         this.fish = fish;
@@ -71,6 +76,7 @@ final class TankmateBehaviour {
         }
         if (!(fish.level() instanceof ServerLevel server)) return;
         long now = server.getGameTime();
+        slot = !fish.aiThrottled() || FishAiThrottle.slot(now, fish.getId());
         TankmateSpecies s = fish.species();
         // flee from an attacker
         if (fish.fleeFrom != null && fish.fleeFrom.isAlive() && now < fish.fleeUntil) {
@@ -209,6 +215,12 @@ final class TankmateBehaviour {
                     }
                 }
             }
+            apply();
+            return;
+        }
+        if (!slot) {
+            // M70 (F3): far from players the next decision waits for the fish's slot (it keeps swimming meanwhile)
+            FishAiThrottle.skipped++;
             apply();
             return;
         }
@@ -844,9 +856,16 @@ final class TankmateBehaviour {
 
     /** M21: the next point on the way to {@code goal} around the interior decoration (the goal itself without one). */
     private Vec3 steer(ServerLevel server, TankWaterVolume w, Vec3 goal) {
+        // M70 (F3): far from players the way is looked up on the fish's slot only; in between it keeps to the last way point
+        if (!slot && steered != null && goal.equals(steeredGoal)) {
+            FishAiThrottle.skipped++;
+            return steered;
+        }
         TankBlockEntity c = TankInhabitants.resolveController(server, fish);
         if (c == null) return goal;
-        return path.next(server.getServer(), c.getTank(), fish.position(), goal, w.surface(), 0.08, server.getGameTime(), fish.sideMargin(), true);
+        steeredGoal = goal;
+        steered = path.next(server.getServer(), c.getTank(), fish.position(), goal, w.surface(), 0.08, server.getGameTime(), fish.sideMargin(), true);
+        return steered;
     }
 
     /** GameTests: waypoints left on the way to the cave. */
