@@ -4,6 +4,60 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [1.59.0-beta.1] - 2026-11-28
+
+Performance in worlds with many tanks: the real leaves of the miniature plants are baked into static GPU buffers and sway
+only near the tanks, the server no longer loads the interiors to send their miniatures, and far animals, critters and
+filter hoses cost less. Nothing changes in the game. Measured (Minecraft 1.21.1, NeoForge) in a copy of a player's world with 260 tanks (walk past every row,
+960x540): with Complementary Reimagined 8.3 ms per frame on average instead of 10.2, the worst row 12.7 ms instead of 38.6 ms;
+the showcase world 7.3 ms instead of 11.3 ms.
+
+### Changed
+- **Miniature plants in stages** (client): the real leaves of the miniature (Rotala, Vallisneria, Anubias, mosses, corals,
+  land plants) are baked at rest into the miniature's cells on the worker threads and drawn like the voxel cells, at almost
+  no frame time. Only near a tank do they sway on the CPU: up to **12 blocks** (new option `render.miniaturePlantSwayDistance`,
+  0 to 64; the sway fades out over the last two blocks) and within **60,000 swaying plant vertices per frame**, the nearest
+  plants first (new option `render.miniaturePlantVertexBudget`, 0 to 1,000,000; also inside a tank, where the plant meshes
+  are now built on the worker threads too). Corals move up to 8 blocks.
+- `render.miniaturePlantMeshDistance` is **32** again (was 12 since 1.56.1): the static leaves are cheap. They stay within a
+  256 MB video memory budget; beyond it the farthest tanks show their plants as pixels.
+- **Shadows** (shader packs): the miniature plants cast their shadows from the plants at rest, the shadow pass no longer builds
+  them on the CPU. New option `render.miniaturePlantSwayingShadows` (default off) lets the shadows of the swaying plants sway
+  too, at about the cost of the swaying itself.
+- A miniature hidden behind terrain (the world renderer did not draw its sections; Sodium and vanilla) is not drawn.
+- **Fish, terrarium animals and dwarf frogs** further away than `render.animationDistance` (48) keep their rest pose (no fin
+  waves, no walking legs). **Critters** (shrimp, snails, crayfish, hermit crabs) beyond 16 blocks keep their legs and feelers
+  at rest and use the tank's light, beyond 24 blocks only the body and the shell are drawn.
+- **Filter hoses** compute their shape once per filter and path instead of every frame.
+- **Server: interior snapshots** (`performance.interiorSnapshots`, on): the miniature of every interior is kept on disk (saved
+  with the world) and sent from there, so joining a world with many tanks loads no interior chunks for the miniatures. A region
+  without a snapshot (older worlds, the first start) is encoded in the background with short tickets of its own; a loaded interior
+  chunk is checked against the snapshot.
+- **Server: care scans** read unloaded interior columns from the snapshot (the land of a terrarium, the walkable tops) and run the
+  land and the equipment scan again only after a change (with a 20 s safety rescan of the equipment).
+- **Server: fish obstacles** read unloaded interior columns from the snapshot too: swimming fish near a player kept every interior
+  chunk of their tank loaded (in a test world with 260 tanks 20,000 to 60,000 interior chunks while walking past the tanks, now
+  about 450 on average).
+- A snapshot is written with the ids of the block states; with another mod list (a mod added, removed or updated) the snapshots
+  are dropped at the start and the regions are encoded once more in the background.
+- **Server: far fish** (`performance.throttleFarFishAi`, on): tankmates with no player within 64 blocks choose their next move
+  and their way around the decoration every 4 ticks; they keep swimming every tick.
+- Handbook: the settings page and the plant care page list the new options (English and German).
+
+### Minecraft 26.3
+- The static leaves are GPU buffers of the miniature cells drawn with their cut-out layer through blaze3d's render passes (the
+  same on the OpenGL and the Vulkan backend); the cut-out pipelines cull back faces, so every leaf is stored with both sides.
+- The shadows of the miniature plants with shader packs exist on Fabric 26.3 only: NeoForge 26.3 still has no Iris (as before).
+
+### Migration
+- None: the snapshots are written at the first save; the client options get their defaults.
+
+### Development
+- Showcase row "M70 Leistung" (tanks full of grown mesh plants, corals, kelp, land plants, a hundred small animals, a fish
+  school, eight filters; `buildShowcase -PshowcaseM70=only`); world tour views `plants` and `approach`, the stroll writes the
+  miniature counters (`MiniatureStats`); client smoke `-Psmoketestm70`; `runServer -Pm70bench=<world>`; GameTests
+  `PerformanceGameTests`, unit tests `PlantStagesTest`, `PlantMeshWorkerTest`, `InteriorSnapshotsTest`, `AnimationLodTest`.
+
 ## [1.58.0-beta.1] - 2026-11-28
 
 Several aquarists per player: the hired aquarist recommends a friend once the work grows, and every aquarist's menu shows the
