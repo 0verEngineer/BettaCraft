@@ -109,8 +109,13 @@ Lautstärke je Geräteart (`sound.filterVolume`, `airPumpVolume`, `airStoneVolum
 der Luftpumpen und das Surren der Strömungspumpen sind aus, bis `sound.airPumpSound` bzw. `sound.flowPumpSound` eingeschaltet
 wird. Der Client-Befehl `/bettacraft sounds` spielt alle Gerätesounds nacheinander einmal ab, mit ihrem Namen im Chat. Die Server-Config `tank.protectFromExplosionsAndPistons` legt fest, ob der Bruchschutz
 auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu
-der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 12; weiter weg Pixel,
-0 = immer Pixel), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
+der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
+0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
+(`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12; weiter weg stehen sie still und kosten fast nichts; das Wiegen
+klingt über die letzten zwei Blöcke aus), die höchste Zahl wiegender Pflanzen-Vertices je Bild
+(`render.miniaturePlantVertexBudget`, 0 bis 1.000.000, Vorgabe 60.000; die nächsten Becken zuerst, der Rest steht still;
+auch im Becken), ob ihre Schatten mit einem Shaderpack mitwiegen (`render.miniaturePlantSwayingShadows`, Vorgabe aus: die
+Schatten kommen von den Pflanzen in Ruhelage; alle drei in den Mod-Einstellungen unter *Darstellung*), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
 `render.swayingPlants`; beide in den Mod-Einstellungen, auch auf einem Server), das
 Glitzern der Wasseroberfläche, das Filtergeräusch, die verbundenen Glastexturen (`render.connectedGlass`) und die Breite
 der Kantenlinien (`render.tankEdgeWidth`, in Pixeln zu 1/16 Block, 0,1 bis 1, Standard 0,25; 0 = keine), die Größe des
