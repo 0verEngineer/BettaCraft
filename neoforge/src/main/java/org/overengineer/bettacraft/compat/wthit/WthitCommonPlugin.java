@@ -30,6 +30,16 @@ public final class WthitCommonPlugin implements IWailaCommonPlugin {
         IDataProvider<BlockEntity> filter = (data, accessor, config) -> put(data, InfoData.filter(accessor.getLevel(), accessor.getTarget()));
         IDataProvider<BettaEntity> betta = (data, accessor, config) -> put(data, InfoData.betta(accessor.getTarget()));
         registrar.blockData(tank, TankBlockEntity.class, 0);
+        // M69.5: no WTHIT energy or fluid bar on any block of ours (it read our capabilities and showed the tank's store unsneaked);
+        // water and energy are our own lines, only while sneaking
+        IDataProvider<BlockEntity> ours = (data, accessor, config) -> {
+            if (org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getKey(accessor.getTarget().getBlockState().getBlock()).getNamespace())) {
+                data.blockAll(mcp.mobius.waila.api.data.FluidData.TYPE);
+                data.blockAll(mcp.mobius.waila.api.data.EnergyData.TYPE);
+            }
+        };
+        registrar.blockData(ours, BlockEntity.class, 0);
         registrar.blockData(filter, ExternalFilterBlockEntity.class);
         registrar.blockData(filter, CabinetBlockEntity.class);
         IDataProvider<BlockEntity> culture = (data, accessor, config) -> put(data, InfoData.culture(accessor.getLevel(), accessor.getTarget()));
@@ -42,6 +52,7 @@ public final class WthitCommonPlugin implements IWailaCommonPlugin {
         registrar.blockData(spring, org.overengineer.bettacraft.plumbing.WaterChangerBlockEntity.class);
         registrar.blockData(spring, org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity.class); // M68 part B
         registrar.blockData(spring, org.overengineer.bettacraft.plumbing.WaterPumpBlockEntity.class);
+        registrar.blockData(spring, org.overengineer.bettacraft.plumbing.ReservoirBlockEntity.class); // M69.5: its water
         registrar.blockData(spring, org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.class);
         IDataProvider<BlockEntity> pipe = (data, accessor, config) -> put(data, InfoData.pipe(accessor.getLevel(), accessor.getTarget().getBlockPos())); // M68
         registrar.blockData(pipe, org.overengineer.bettacraft.plumbing.PipeBlockEntity.class);
