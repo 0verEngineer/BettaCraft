@@ -92,7 +92,8 @@ public final class DevShowcase {
     private static int ticks;
     private static int haltAt = -1;
     private static int builtAt = -1;
-    private static int tanks, animals, plants, named;
+    private static int tanks, animals, named;
+    static int plants;
     private static BlockPos origin;
     private static int row;
     /** M21.5: the wood of the cabinets in the current row. */
@@ -187,7 +188,7 @@ public final class DevShowcase {
         level.setDefaultSpawnPos(new BlockPos(spawn.getX(), ground, spawn.getZ()), 180F);
         // keep the whole showcase loaded while it is built (the animals are entities)
         for (int cx = (origin.getX() >> 4) - 1; cx <= (origin.getX() + 150 >> 4) + 1; cx++)
-            for (int cz = (origin.getZ() >> 4) - 1; cz <= (origin.getZ() + 22 * ROW + 16 >> 4) + 1; cz++) { // M30: the big tanks of the last row
+            for (int cz = (origin.getZ() >> 4) - 1; cz <= (origin.getZ() + 23 * ROW + 16 >> 4) + 1; cz++) { // M30: the big tanks of the last row
                 level.setChunkForced(cx, cz, true);
                 forced.add(new ChunkPos(cx, cz));
             }
@@ -210,6 +211,11 @@ public final class DevShowcase {
 
     private static void build(ServerLevel level) {
         RandomSource r = RandomSource.create(21);
+        if (DevShowcaseM70.ONLY) { // M70: -PshowcaseM70=only: a world with only the performance row (quick to rebuild)
+            BlockPos only = startRow(level, "M70 Leistung");
+            LOGGER.info("[showcase] M70 row: {}", DevShowcaseM70.row(level, only));
+            return;
+        }
         // 1: bettas, one tank per named variety
         BlockPos at = startRow(level, "Bettas (Zuchtformen)");
         for (var v : BettaVarietyTable.VARIETIES) {
@@ -543,6 +549,9 @@ public final class DevShowcase {
         LOGGER.info("[showcase] M69 team row: {}", DevShowcaseM69.teamRow(level, at));
         if (DevShowcaseM69.PROBLEMS.isEmpty()) LOGGER.info("[showcase] M69 team: every tank with one aquarist");
         else LOGGER.error("[showcase] M69 team: {} problem(s): {}", DevShowcaseM69.PROBLEMS.size(), DevShowcaseM69.PROBLEMS);
+        // M70: the performance row (tanks full of grown mesh plants, like the lag rows of the user's world)
+        at = startRow(level, "M70 Leistung");
+        LOGGER.info("[showcase] M70 row: {}", DevShowcaseM70.row(level, at));
         // M30: big tanks (the last row: they are deeper than a row): the freshwater giants and the sea giants
         at = startRow(level, "Großbecken");
         bigTank(level, at, 24, 6, 12, 0F, new TankmateSpecies[]{TankmateSpecies.PANGASIUS, TankmateSpecies.REDTAIL_CATFISH, TankmateSpecies.WELS_CATFISH,
@@ -726,7 +735,7 @@ public final class DevShowcase {
             java.util.Map.entry("smooth_red_sandstone", "Glatter roter Sandstein"), java.util.Map.entry("bricks", "Ziegelsteine"), java.util.Map.entry("nether_bricks", "Netherziegel"),
             java.util.Map.entry("red_nether_bricks", "Rote Netherziegel"), java.util.Map.entry("quartz_block", "Quarzblock"), java.util.Map.entry("smooth_quartz", "Glatter Quarzblock"));
 
-    private static BlockPos startRow(ServerLevel level, String title) {
+    static BlockPos startRow(ServerLevel level, String title) {
         // M21.5: the tanks stand on cabinets: the row is one block higher, the cabinets on the ground
         BlockPos start = origin.offset(0, 1, row * ROW);
         String wood = WOODS[row % WOODS.length];
@@ -743,7 +752,7 @@ public final class DevShowcase {
     }
 
     /** M66 point 12: grown terrarium plants on a grid of the land between x0..x1, z0..z1 (interior coordinates). */
-    private static void landPlants(ServerLevel level, TankBlockEntity c, InteriorRegion r, PlantSpecies[] species, int x0, int x1, int z0, int z1, long seed) {
+    static void landPlants(ServerLevel level, TankBlockEntity c, InteriorRegion r, PlantSpecies[] species, int x0, int x1, int z0, int z1, long seed) {
         ServerLevel in = InteriorManager.interiorLevel(level.getServer());
         int cols = (int) Math.ceil(Math.sqrt(species.length)), rows = (species.length + cols - 1) / cols, ok = 0;
         for (int i = 0; i < species.length; i++) {
@@ -931,7 +940,7 @@ public final class DevShowcase {
         return r;
     }
 
-    private static void rock(ServerLevel in, InteriorRegion r, int cx, int cz, int rad, int h, BlockState s) {
+    static void rock(ServerLevel in, InteriorRegion r, int cx, int cz, int rad, int h, BlockState s) {
         for (int x = -rad; x <= rad; x++)
             for (int z = -rad; z <= rad; z++) {
                 double d = Math.sqrt(x * x + z * z) / rad;
@@ -941,13 +950,13 @@ public final class DevShowcase {
             }
     }
 
-    private static int topAt(ServerLevel in, InteriorRegion r, int x, int z) {
+    static int topAt(ServerLevel in, InteriorRegion r, int x, int z) {
         int y = 0;
         while (y < r.sizeY() && !in.getBlockState(r.toWorld(x, y, z)).isAir()) y++;
         return y;
     }
 
-    private static void coral(ServerLevel in, InteriorRegion r, PlantSpecies s, int x, int z, long seed) {
+    static void coral(ServerLevel in, InteriorRegion r, PlantSpecies s, int x, int z, long seed) {
         InteriorPlant p = InteriorPlants.plantAt(in, r, s, x, topAt(in, r, x, z), z, s.stages(), seed);
         if (p == null) {
             LOGGER.warn("[showcase] {} not placed", s.id());
@@ -959,7 +968,7 @@ public final class DevShowcase {
         plants++;
     }
 
-    private static void light(ServerLevel level, BlockPos min, int sx, int y, int z, DyeColor color) {
+    static void light(ServerLevel level, BlockPos min, int sx, int y, int z, DyeColor color) {
         for (int x = 0; x < sx; x++) {
             level.setBlockAndUpdate(min.offset(x, y, z), ModBlocks.TANK_LIGHT.get().defaultBlockState().setValue(TankLightBlock.AXIS, Direction.Axis.X)
                     .setValue(TankLightBlock.NEG, x > 0).setValue(TankLightBlock.POS, x < sx - 1).setValue(TankLightBlock.LIT, true)
@@ -967,7 +976,7 @@ public final class DevShowcase {
         }
     }
 
-    private static void reefLight(ServerLevel level, BlockPos min, int sx) {
+    static void reefLight(ServerLevel level, BlockPos min, int sx) {
         for (int x = 0; x < sx; x++) {
             level.setBlockAndUpdate(min.offset(x, 2, 0), ModBlocks.TANK_LIGHT.get().defaultBlockState().setValue(TankLightBlock.AXIS, Direction.Axis.X)
                     .setValue(TankLightBlock.NEG, x > 0).setValue(TankLightBlock.POS, x < sx - 1).setValue(TankLightBlock.LIT, true)
@@ -1307,7 +1316,7 @@ public final class DevShowcase {
     }
 
     /** M21.8: seagrass, tall seagrass and two kelp stems in an interior (hitching posts for seahorses). */
-    private static void seagrass(ServerLevel in, InteriorRegion r) {
+    static void seagrass(ServerLevel in, InteriorRegion r) {
         for (int x = 2; x < r.sizeX() - 2; x++) {
             for (int z = 2; z < Math.min(r.sizeZ() - 2, 22); z++) {
                 int k = (x * 7 + z * 13) % 11;
