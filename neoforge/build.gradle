@@ -444,7 +444,7 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.worldtour', 'true'
                 // M66 v4: -PtourJfr=<file.jfr>: a Java Flight Recording of the whole run (profile settings), for frame time hunts
                 if (project.hasProperty('tourJfr')) jvmArgument "-XX:StartFlightRecording=filename=${project.property('tourJfr')},settings=profile"
-                ['tourPacks': 'packs', 'tourViews': 'views', 'tourTag': 'tag', 'tourRadius': 'radius', 'tourLimit': 'limit', 'tourSettle': 'settle', 'tourNames': 'names', 'tourAlgae': 'algae', 'tourMinVolume': 'minvolume', 'tourFreeze': 'freeze', 'tourAlgaeWalls': 'algaewalls', 'tourAlgaeMode': 'algaemode', 'tourStrollSpeed': 'strollspeed'].each { k, v ->
+                ['tourPacks': 'packs', 'tourViews': 'views', 'tourTag': 'tag', 'tourRadius': 'radius', 'tourLimit': 'limit', 'tourSettle': 'settle', 'tourNames': 'names', 'tourAlgae': 'algae', 'tourMinVolume': 'minvolume', 'tourFreeze': 'freeze', 'tourAlgaeWalls': 'algaewalls', 'tourAlgaeMode': 'algaemode', 'tourStrollSpeed': 'strollspeed', 'tourCounters': 'counters'].each { k, v ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.tour.${v}", project.property(k).toString()
                 }
                 if (project.hasProperty('tourBaseline')) systemProperty 'bettacraft.tour.baseline', 'true'
@@ -1479,7 +1479,9 @@ tasks.register('buildShowcase') {
         checkServerPort(dir, 'buildShowcase')
         def cp = new File(logs, 'classpath.txt')
         cp.write('-cp\n' + srv.classpathProvider.files.collect { it.absolutePath.replace('\\', '/') }.join(File.pathSeparator) + '\n', 'UTF-8')
-        def command = ([java] + srv.allJvmArgs + ['-Dbettacraft.showcase=true', "@${cp.absolutePath}".toString(), srv.mainClass.get()] + srv.args
+        // M70: -PshowcaseM70=only: only the performance row (with -PshowcaseWorld=<name>, quick to rebuild)
+        def m70 = project.hasProperty('showcaseM70') ? ["-Dbettacraft.showcase.m70=${project.property('showcaseM70')}".toString()] : []
+        def command = ([java] + srv.allJvmArgs + m70 + ['-Dbettacraft.showcase=true', "@${cp.absolutePath}".toString(), srv.mainClass.get()] + srv.args
                 + ['--universe', saves.absolutePath, '--world', worldName]).collect { it.toString() }
         def log = new File(logs, 'server.log')
         def p = new ProcessBuilder(command).directory(dir).redirectErrorStream(true).redirectOutput(log).start()
