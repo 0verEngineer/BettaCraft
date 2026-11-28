@@ -56,7 +56,7 @@ the return line. **Without its guards the filter does not filter that aquarium.*
 ## Short circuit
 
 A line that reaches the inlet **and** the outlet is a **short circuit** (red rings): the filter stops and says so in its
-screen and in Jade / The One Probe / WTHIT. Keep neighbouring lines apart with the [pipe wrench](pipe_wrench.md). The same
+screen and in Jade / The One Probe / WTHIT. Keep neighbouring lines apart with the [pipe pliers](pipe_wrench.md). The same
 happens when a line of a [water change controller](water_change.md) reaches the filter's inlet or outlet: join the
 controller's lines to a **chamber or the pump head** instead (pipes join them on every face, without a role).
 
