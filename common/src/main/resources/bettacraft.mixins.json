@@ -25,6 +25,7 @@
     "interior.GameTestSeaLevelMixin",
     "interior.InteriorWaterPlantMixin",
     "interior.InteriorWaterPlantPlacementMixin",
+    "interior.LevelChunkLoadMixin",
     "interior.LevelMixin",
     "interior.MinecraftServerSaveMixin",
     "interior.ServerLevelEntitiesAccessor",

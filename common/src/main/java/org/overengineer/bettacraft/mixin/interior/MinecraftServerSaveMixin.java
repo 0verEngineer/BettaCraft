@@ -16,5 +16,7 @@ public abstract class MinecraftServerSaveMixin {
     @Inject(method = "saveAllChunks", at = @At("RETURN"))
     private void bettacraft$worldSaved(boolean suppressLog, boolean flush, boolean forced, CallbackInfoReturnable<Boolean> cir) {
         InteriorCleanup.worldSaved((MinecraftServer) (Object) this, forced);
+        // M70: the miniature snapshots of the regions that are current now
+        org.overengineer.bettacraft.tank.interior.InteriorSnapshots.worldSaved((MinecraftServer) (Object) this, forced);
     }
 }
