@@ -6,7 +6,7 @@ package org.overengineer.bettacraft.client.interior;
  *     <li>{@link #SWAY}: up to {@code render.miniaturePlantSwayDistance} (never further than the mesh distance) the plants
  *     are drawn on the CPU every frame with their sway and the coral motions ({@link PlantMeshRenderer#drawAt}); the sway
  *     amplitude fades to 0 over the last {@link #FADE} blocks, so the switch to the static stage does not jump. A frame
- *     sways at most {@code render.miniaturePlantVertexBudget} vertices: the tanks sorted by distance, the rest static.</li>
+ *     sways at most {@code render.miniaturePlantVertexBudget} vertices: the plants of all tanks sorted by distance, the rest static.</li>
  *     <li>{@link #STATIC}: up to {@code render.miniaturePlantMeshDistance} the same leaves, baked into static GPU buffers
  *     of the miniature cells on the worker threads (rest pose, no CPU work per frame).</li>
  *     <li>{@link #VOXEL}: further away the plant blocks as pixels, as before.</li>

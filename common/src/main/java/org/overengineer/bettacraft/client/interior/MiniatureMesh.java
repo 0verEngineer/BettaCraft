@@ -3,7 +3,6 @@ package org.overengineer.bettacraft.client.interior;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -17,13 +16,20 @@ final class MiniatureMesh implements AutoCloseable {
     /**
      * A vertex buffer with its quad count (the indices come from the shared sequential quad index buffer) and its vertex format
      * (M53b: with an Iris shader pack the terrain pipelines take Iris's extended format; a buffer in another format is not drawn).
+     * M70: {@code firstIndex} &gt; 0 or a shorter {@code indexCount} is a range of the buffer ({@link #range}: the static leaves
+     * without the plants swaying on the CPU); only the uploaded buffer itself is closed.
      */
-    record Buffer(GpuBuffer vertices, int indexCount, com.mojang.blaze3d.vertex.VertexFormat format) {
+    record Buffer(GpuBuffer vertices, int firstIndex, int indexCount, com.mojang.blaze3d.vertex.VertexFormat format) {
         static Buffer upload(MeshData d, String label) {
             try (d) {
                 GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_VERTEX, d.vertexBuffer());
-                return new Buffer(vb, d.drawState().indexCount(), d.drawState().format());
+                return new Buffer(vb, 0, d.drawState().indexCount(), d.drawState().format());
             }
+        }
+
+        /** M70: the quads {@code fromQuad} (inclusive) to {@code toQuad} (exclusive) of this buffer, 6 indices per quad. */
+        Buffer range(int fromQuad, int toQuad) {
+            return new Buffer(vertices, fromQuad * 6, (toQuad - fromQuad) * 6, format);
         }
 
         void close() {
@@ -73,10 +79,16 @@ final class MiniatureMesh implements AutoCloseable {
     /** Per root (level 1 and up): its key, its blocks and the box of its blocks (6 ints, inclusive, interior-local). */
     long[] rootKeys = new long[0];
     int[] rootBlocks = new int[0], rootBoxes = new int[0];
-    /** Level 2: the meshes for the CPU stage (root -> mesh) and their vertices. */
-    Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu;
+    /** Per root: its quads in {@link #staticPlants} (first quad, quad count; the plants lie one after the other). */
+    int[] rootQuadStart = new int[0], rootQuadCount = new int[0];
+    /** Level 2: the meshes for the CPU stage, one per root (same order as {@link #rootKeys}), and their vertices. */
+    PlantMeshRenderer.Mesh[] cpu;
     int cpuVertices;
-    /** This frame: the plants rooted here sway on the CPU (within the vertex budget); their static leaves are left out. */
+    /**
+     * This frame, per root: the plant sways on the CPU (within the vertex budget, nearest plants first) and its quads are
+     * left out of the static draw; {@link #swayNow} when any does.
+     */
+    boolean[] swayPlant = new boolean[0];
     boolean swayNow;
 
     /** Gives back the plant resources above {@code level} (render thread). */

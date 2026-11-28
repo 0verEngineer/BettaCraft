@@ -69,7 +69,7 @@ public final class MiniaturePlants {
 
     /** The plants of one cell: the static buffer (or null), per root its data, the CPU meshes (level 2). */
     record CellPlants(MeshData data, ByteBufferBuilder memory, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
-                      Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu, int cpuVertices) {}
+                      int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices) {}
 
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
@@ -84,7 +84,8 @@ public final class MiniaturePlants {
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         LongArrayList keys = new LongArrayList();
         it.unimi.dsi.fastutil.ints.IntArrayList blocks = new it.unimi.dsi.fastutil.ints.IntArrayList(), boxes = new it.unimi.dsi.fastutil.ints.IntArrayList();
-        Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu = level >= 2 ? new Long2ObjectOpenHashMap<>() : null;
+        List<PlantMeshRenderer.Mesh> cpu = level >= 2 ? new ArrayList<>() : null;
+        it.unimi.dsi.fastutil.ints.IntArrayList quadStart = new it.unimi.dsi.fastutil.ints.IntArrayList(), quadCount = new it.unimi.dsi.fastutil.ints.IntArrayList();
         int cpuVerts = 0;
         for (long key : roots) {
             int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
@@ -103,7 +104,10 @@ public final class MiniaturePlants {
                 l[i] = getter.packedLight(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
             }
             m.lights = l;
-            verts += PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, true);
+            int written = PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, true);
+            quadStart.add(verts / 4);
+            quadCount.add(written / 4);
+            verts += written;
             AABB b = m.box;
             bounds[0] = Math.min(bounds[0], (float) b.minX);
             bounds[1] = Math.min(bounds[1], (float) b.minY);
@@ -120,12 +124,13 @@ public final class MiniaturePlants {
             boxes.add(m.maxY);
             boxes.add(m.maxZ);
             if (cpu != null) {
-                cpu.put(key, m);
+                cpu.add(m);
                 cpuVerts += m.vertices();
             }
         }
         MeshData d = verts > 0 ? bb.build() : null;
-        return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), cpu, cpuVerts);
+        return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), quadStart.toIntArray(),
+                quadCount.toIntArray(), cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]), cpuVerts);
     }
 
     /**
@@ -224,7 +229,7 @@ public final class MiniaturePlants {
         boolean reactive = false;
         for (MiniatureMesh mm : region.meshes.values()) {
             if (mm.cpu == null) continue;
-            for (PlantMeshRenderer.Mesh mesh : mm.cpu.values()) reactive |= mesh.reactive;
+            for (PlantMeshRenderer.Mesh mesh : mm.cpu) reactive |= mesh.reactive;
         }
         if (!reactive) return;
         ClientLevel level = Minecraft.getInstance().level;
@@ -237,10 +242,10 @@ public final class MiniaturePlants {
             float lx = (float) ((p.x - sx) / fx), ly = (float) ((p.y + e.getBbHeight() * 0.5 - sy) / fy), lz = (float) ((p.z - sz) / fz);
             for (MiniatureMesh mm : region.meshes.values()) {
                 if (mm.cpu == null) continue;
-                for (var me : mm.cpu.long2ObjectEntrySet()) {
-                    PlantMeshRenderer.Mesh mesh = me.getValue();
+                for (int j = 0; j < mm.cpu.length; j++) {
+                    PlantMeshRenderer.Mesh mesh = mm.cpu[j];
                     if (!mesh.reactive) continue;
-                    long k = me.getLongKey();
+                    long k = mm.rootKeys[j];
                     mesh.disturb(lx - BlockPos.getX(k), ly - BlockPos.getY(k), lz - BlockPos.getZ(k), time);
                 }
             }
@@ -254,7 +259,7 @@ public final class MiniaturePlants {
         int n = 0;
         for (MiniatureMesh mm : r.meshes.values()) {
             if (mm.cpu == null) continue;
-            for (PlantMeshRenderer.Mesh m : mm.cpu.values()) if (m.anyClosed(time)) n++;
+            for (PlantMeshRenderer.Mesh m : mm.cpu) if (m.anyClosed(time)) n++;
         }
         return n;
     }
@@ -271,13 +276,14 @@ public final class MiniaturePlants {
         int n = 0;
         for (MiniatureMesh mm : region.meshes.values()) {
             if (mm.cpu == null || !mm.swayNow) continue;
-            for (var e : mm.cpu.long2ObjectEntrySet()) {
-                PlantMeshRenderer.Mesh mesh = e.getValue();
+            for (int j = 0; j < mm.cpu.length; j++) {
+                if (!mm.swayPlant[j]) continue;
+                PlantMeshRenderer.Mesh mesh = mm.cpu[j];
                 if (frustum != null) {
                     AABB b = mesh.box;
                     if (!frustum.isVisible(new AABB(x + b.minX * fx, y + b.minY * fy, z + b.minZ * fz, x + b.maxX * fx, y + b.maxY * fy, z + b.maxZ * fz))) continue;
                 }
-                long k = e.getLongKey();
+                long k = mm.rootKeys[j];
                 ps.pushPose();
                 ps.translate(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
                 n += PlantMeshRenderer.drawAt(mesh, ps, buffers, time, PlantMeshRenderer.Mini.TYPE, region.swayFade, region.coralFade);
