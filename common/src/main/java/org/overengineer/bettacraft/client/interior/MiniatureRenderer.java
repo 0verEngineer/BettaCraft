@@ -299,13 +299,17 @@ public final class MiniatureRenderer {
             applyPlantLevel(f.region(), want[i]);
             schedule(mc.level, f.region(), f.tank());
         }
-        // P2, P3: the stages; the sway stage within the vertex budget, by cells (2x2x2 tank blocks) nearest first: a big tank
+        // P2, P3: the stages; the sway stage within the vertex budget, by plants nearest first: a big tank
         // sways where the camera is, the rest of it stays static (only tanks in view count)
-        List<long[]> entries = new ArrayList<>(); // frame index, cell key (or -1: the tank's foreign swaying plants), vertices, distance bits
+        // entries: frame index, cell key (or -1: the tank's foreign swaying plants), plant index, vertices, distance bits
+        List<long[]> entries = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             Frame f = FRAMES.get(i);
             ClientRegion r = f.region();
-            for (MiniatureMesh m : r.meshes.values()) m.swayNow = false;
+            for (MiniatureMesh m : r.meshes.values()) {
+                m.swayNow = false;
+                java.util.Arrays.fill(m.swayPlant, false);
+            }
             int built = MiniaturePlants.builtLevel(r);
             int st = PlantStages.stage(f.edge(), sway, mesh);
             if (st == PlantStages.SWAY && (built < 2 || r.plantLevel < 2)) st = PlantStages.STATIC;
@@ -317,23 +321,26 @@ public final class MiniatureRenderer {
             int foreign = MiniatureSway.vertices(r);
             r.swaying = swayForeign > 0 && f.edge() <= swayForeign && foreign > 0;
             if (!f.visible()) continue;
-            if (r.swaying) entries.add(new long[] {i, -1, foreign, Double.doubleToLongBits(f.edge())});
+            if (r.swaying) entries.add(new long[] {i, -1, 0, foreign, Double.doubleToLongBits(f.edge())});
             if (st != PlantStages.SWAY) continue;
             TankData t = f.tank();
             BlockPos min = t.min();
             float fx = (t.sizeX() - 2 * MARGIN) / r.sizeX, fy = (t.sizeY() - 2 * MARGIN) / r.sizeY, fz = (t.sizeZ() - 2 * MARGIN) / r.sizeZ;
+            double ox = min.getX() + MARGIN, oy = min.getY() + MARGIN, oz = min.getZ() + MARGIN;
             for (var e : r.meshes.long2ObjectEntrySet()) {
                 MiniatureMesh m = e.getValue();
-                if (m.cpuVertices <= 0) continue;
-                double x0 = min.getX() + MARGIN + m.plantMinX * fx, y0 = min.getY() + MARGIN + m.plantMinY * fy, z0 = min.getZ() + MARGIN + m.plantMinZ * fz;
-                double d = PlantStages.distanceToBox(cam.x, cam.y, cam.z, x0, y0, z0, min.getX() + MARGIN + m.plantMaxX * fx,
-                        min.getY() + MARGIN + m.plantMaxY * fy, min.getZ() + MARGIN + m.plantMaxZ * fz);
-                entries.add(new long[] {i, e.getLongKey(), m.cpuVertices, Double.doubleToLongBits(Math.max(d, f.edge()))});
+                if (m.cpu == null) continue;
+                for (int j = 0; j < m.cpu.length; j++) {
+                    AABB b = m.cpu[j].box;
+                    double d = PlantStages.distanceToBox(cam.x, cam.y, cam.z, ox + b.minX * fx, oy + b.minY * fy, oz + b.minZ * fz,
+                            ox + b.maxX * fx, oy + b.maxY * fy, oz + b.maxZ * fz);
+                    entries.add(new long[] {i, e.getLongKey(), j, m.cpu[j].vertices(), Double.doubleToLongBits(d)});
+                }
             }
         }
-        entries.sort(java.util.Comparator.comparingDouble(a -> Double.longBitsToDouble(a[3])));
+        entries.sort(java.util.Comparator.comparingDouble(a -> Double.longBitsToDouble(a[4])));
         int[] cost = new int[entries.size()];
-        for (int k = 0; k < cost.length; k++) cost[k] = (int) entries.get(k)[2];
+        for (int k = 0; k < cost.length; k++) cost[k] = (int) entries.get(k)[3];
         boolean[] fit = PlantStages.vertexBudget(cost, ClientConfig.plantVertexBudget());
         boolean[] anySway = new boolean[n], foreignFits = new boolean[n];
         for (int k = 0; k < cost.length; k++) {
@@ -343,7 +350,9 @@ public final class MiniatureRenderer {
             if (e[1] == -1) {
                 foreignFits[i] = true;
             } else {
-                FRAMES.get(i).region().meshes.get(e[1]).swayNow = true;
+                MiniatureMesh m = FRAMES.get(i).region().meshes.get(e[1]);
+                m.swayPlant[(int) e[2]] = true;
+                m.swayNow = true;
                 anySway[i] = true;
             }
         }
@@ -716,6 +725,9 @@ public final class MiniatureRenderer {
         mesh.rootBlocks = p.blocks();
         mesh.rootBoxes = p.boxes();
         mesh.cpu = p.cpu();
+        mesh.rootQuadStart = p.quadStart();
+        mesh.rootQuadCount = p.quadCount();
+        mesh.swayPlant = new boolean[p.keys().length];
         mesh.cpuVertices = p.cpuVertices();
         MiniaturePlants.builds += p.keys().length;
         float[] b = p.bounds();
@@ -783,11 +795,10 @@ public final class MiniatureRenderer {
                     continue;
                 }
                 // M70 (P1): the leaves at rest with the cut-out layer (not while they sway on the CPU this frame), by their own box
-                if (staticLeaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !m.swayNow
+                if (staticLeaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null
                         && event.getFrustum().isVisible(new AABB(lx0 + m.plantMinX * fx, ly0 + m.plantMinY * fy, lz0 + m.plantMinZ * fz,
                         lx0 + m.plantMaxX * fx, ly0 + m.plantMaxY * fy, lz0 + m.plantMaxZ * fz))) {
-                    l.add(m.staticPlants);
-                    MiniatureStats.staticPlantDraws++;
+                    MiniatureStats.staticPlantDraws += staticPlants(m, true, l);
                 }
                 MiniatureMesh.Buffer vb = m.buffers.get(rt);
                 MiniatureMesh.Buffer pb = noPlants ? null : m.plantBuffers.get(rt);
@@ -870,7 +881,7 @@ public final class MiniatureRenderer {
         }
         var iris = irisTransforms;
         int maxIndices = 0;
-        for (List<MiniatureMesh.Buffer> l : byLayer.values()) for (MiniatureMesh.Buffer b : l) maxIndices = Math.max(maxIndices, b.indexCount());
+        for (List<MiniatureMesh.Buffer> l : byLayer.values()) for (MiniatureMesh.Buffer b : l) maxIndices = Math.max(maxIndices, b.firstIndex() + b.indexCount());
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
         quads.getBuffer(maxIndices); // sized now, before the pass (a later tank may grow it again: the op takes the current one)
         var sampler = RenderSystem.getSamplerCache().getSampler(com.mojang.renderpearl.api.textures.AddressMode.CLAMP_TO_EDGE,
@@ -894,7 +905,7 @@ public final class MiniatureRenderer {
                 pass.setPipeline(RenderSystem.getCompiledPipeline(iris != null ? blockPipeline(e.getKey()) : e.getKey().pipeline(false)));
                 for (MiniatureMesh.Buffer b : e.getValue()) {
                     pass.setVertexBuffer(0, b.vertices().slice());
-                    pass.drawIndexed(b.indexCount(), 1, 0, 0, 0);
+                    pass.drawIndexed(b.indexCount(), 1, b.firstIndex(), 0, 0);
                 }
             }
         });
@@ -949,10 +960,9 @@ public final class MiniatureRenderer {
             List<MiniatureMesh.Buffer> l = new ArrayList<>();
             for (MiniatureMesh m : region.meshes.values()) {
                 if (!m.formatMatches(rt, format)) continue;
-                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !(skipSwaying && m.swayNow)) {
-                    l.add(m.staticPlants);
+                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null) {
+                    MiniatureStats.staticPlantDrawsShadow += staticPlants(m, skipSwaying, l);
                     plants += m.rootKeys.length;
-                    MiniatureStats.staticPlantDrawsShadow++;
                 }
                 MiniatureMesh.Buffer sb = sway ? m.swayBuffers.get(rt) : null;
                 if (sb != null) l.add(sb);
@@ -961,6 +971,33 @@ public final class MiniatureRenderer {
         }
         if (!byLayer.isEmpty()) drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
         return plants;
+    }
+
+    /**
+     * The static leaves of a cell into a draw list: the whole buffer, or with {@code skipSwaying} and plants swaying on the
+     * CPU this frame only the quads of the others (the plants lie one after the other in the buffer, so these are a few
+     * ranges of the shared quad index buffer, drawn with a first index). Returns the draws.
+     */
+    private static int staticPlants(MiniatureMesh m, boolean skipSwaying, List<MiniatureMesh.Buffer> out) {
+        if (!skipSwaying || !m.swayNow) {
+            out.add(m.staticPlants);
+            return 1;
+        }
+        int draws = 0, from = -1, to = -1;
+        for (int j = 0; j <= m.swayPlant.length; j++) {
+            boolean stat = j < m.swayPlant.length && !m.swayPlant[j] && m.rootQuadCount[j] > 0;
+            if (stat) {
+                if (from < 0) from = m.rootQuadStart[j];
+                to = m.rootQuadStart[j] + m.rootQuadCount[j];
+            } else if (j == m.swayPlant.length || m.swayPlant[j]) {
+                if (from >= 0 && to > from) {
+                    out.add(m.staticPlants.quads(from, to));
+                    draws++;
+                }
+                from = -1;
+            }
+        }
+        return draws;
     }
 
     /**
