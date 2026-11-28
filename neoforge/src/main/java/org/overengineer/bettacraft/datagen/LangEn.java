@@ -683,6 +683,7 @@ final class LangEn {
         a.accept("config.jade.plugin_bettacraft.filter", "Bettacraft filter and cabinet");
         a.accept("config.jade.plugin_bettacraft.culture", "Bettacraft larva tub and artemia hatchery");
         a.accept("jade.bettacraft.tank.water", "Water %s °C");
+        a.accept("jade.bettacraft.tank.volume", "Water: %s / %s mB");
         a.accept("jade.bettacraft.tank.animals", "Animals: %s (%s adults)");
         a.accept("jade.bettacraft.tank.nest", "Nest: %s");
         a.accept("jade.bettacraft.nest.building", "being built");

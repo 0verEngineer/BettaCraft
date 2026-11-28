@@ -60,7 +60,7 @@ public final class ModelSwaps {
             m.put(BlockModelShaper.stateToModelLocation(s), b -> new CabinetBakedModel(b, null, null));
         }
         m.put(ModelResourceLocation.inventory(BettaCraft.id("cabinet")), b -> new CabinetBakedModel(b, null, null));
-        for (Block b : List.of(ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get())) { // M68: covers and wrench caps on every pipe
+        for (Block b : List.of(ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get())) { // M68: covers on every pipe
             for (BlockState s : b.getStateDefinition().getPossibleStates()) m.put(BlockModelShaper.stateToModelLocation(s), PipeModel::new);
         }
         for (BlockState s : ModBlocks.FILTER_PIPE_BUNDLE.get().getStateDefinition().getPossibleStates()) {
