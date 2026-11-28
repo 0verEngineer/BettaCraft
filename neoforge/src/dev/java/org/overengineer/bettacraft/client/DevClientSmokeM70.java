@@ -61,7 +61,7 @@ final class DevClientSmokeM70 {
 
     DevClientSmokeM70() {
         then(1, () -> server(this::build));
-        then(1, () -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+        then(1, () -> { mc.options.hideGui = true; });
         // with -Pshaders: Complementary Reimagined (or -Dbettacraft.smoketest.m70pack), restored at the end
         then(1, () -> iris(System.getProperty("bettacraft.smoketest.m70pack", "ComplementaryReimagined_r5.10.zip"), true));
         then(1, () -> {
@@ -183,7 +183,7 @@ final class DevClientSmokeM70 {
         then(100, () -> server(p -> p.teleportTo(p.level().getServer().overworld(), room.getX() + 8.5, room.getY() + 6, room.getZ() + 8.5, java.util.Set.of(), 0F, 35F, false)));
         then(160, () -> {
             log("occlusion");
-            LOGGER.info("[smoketest] M70 occlusion: the world renderer draws {} sections", mc.levelRenderer.visibleSections().size());
+            LOGGER.info("[smoketest] M70 occlusion: the world renderer draws {} sections", mc.levelRenderer.countRenderedSections());
             if (MiniatureStats.occlusionSource.equals("none")) LOGGER.warn("[smoketest] M70 occlusion test not available here");
             else check(MiniatureStats.tanksOccluded >= 1, "occlusion: the tanks behind the stone are left out");
         });
@@ -383,7 +383,7 @@ final class DevClientSmokeM70 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -407,8 +407,8 @@ final class DevClientSmokeM70 {
     }
 
     private void shot(String name) {
-        mc.gui.toastManager().clear();
+        mc.getToastManager().clear();
         Screenshot.grab(mc.gameDirectory, "bettacraft_m70_" + name + (IrisCompat.shaderPackInUse() && !name.contains("shaders") ? "_shaders" : "") + ".png",
-                mc.gameRenderer.mainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
+                mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

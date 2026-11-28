@@ -44,7 +44,7 @@ the showcase world 7.3 ms instead of 11.3 ms.
   and their way around the decoration every 4 ticks; they keep swimming every tick.
 - Handbook: the settings page and the plant care page list the new options (English and German).
 
-### Minecraft 26.2
+### Minecraft 26.1.2
 - The static leaves are GPU buffers of the miniature cells drawn with their cut-out layer through blaze3d's render passes; the
   cut-out pipelines cull back faces, so every leaf is stored with both sides.
 

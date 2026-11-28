@@ -249,7 +249,7 @@ public final class CritterRenderer {
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
         for (Critter k : t.critters()) {
             double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
             at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
@@ -282,7 +282,7 @@ public final class CritterRenderer {
         long[] c = LIGHTS.computeIfAbsent(be, b -> new long[]{Long.MIN_VALUE, 0});
         if (c[0] != tick) {
             BlockPos mn = t.min(), mx = t.max();
-            c[1] = net.minecraft.util.LightCoordsUtil.getLightCoords(level, new BlockPos((mn.getX() + mx.getX()) / 2, (mn.getY() + mx.getY()) / 2, (mn.getZ() + mx.getZ()) / 2));
+            c[1] = net.minecraft.client.renderer.LevelRenderer.getLightCoords(level, new BlockPos((mn.getX() + mx.getX()) / 2, (mn.getY() + mx.getY()) / 2, (mn.getZ() + mx.getZ()) / 2));
             c[0] = tick;
         }
         return (int) c[1];

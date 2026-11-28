@@ -28,6 +28,6 @@ public final class AnimationLod {
     public static boolean far(Entity e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameRenderer == null) return false;
-        return far(mc.gameRenderer.mainCamera().position().distanceToSqr(e.getX(), e.getY(), e.getZ()), ClientConfig.ANIMATION_DISTANCE.get());
+        return far(mc.gameRenderer.getMainCamera().position().distanceToSqr(e.getX(), e.getY(), e.getZ()), ClientConfig.ANIMATION_DISTANCE.get());
     }
 }

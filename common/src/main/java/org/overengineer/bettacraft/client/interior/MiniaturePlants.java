@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import org.overengineer.bettacraft.client.render.MultiBufferSource;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -319,7 +319,7 @@ public final class MiniaturePlants {
     }
 
     /** Flushes the meshes drawn this frame (one render type for all of them). */
-    static void endFrame(org.overengineer.bettacraft.client.render.ImmediateBuffers buffers) {
+    static void endFrame(MultiBufferSource.BufferSource buffers) {
         if (MiniatureStats.cpuPlantVerticesMain > 0) buffers.endBatch(PlantMeshRenderer.Mini.TYPE);
     }
 

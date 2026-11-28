@@ -161,7 +161,7 @@ public final class MiniatureRenderer {
             if (!shadow && region.occluded) continue;
             if (main) {
                 draw(event, region, t, cam, OPAQUE, region.plantStage != PlantStages.VOXEL, region.swaying, region.plantStage != PlantStages.VOXEL);
-                var buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
+                var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
                 if (region.plantStage == PlantStages.SWAY) MiniaturePlants.draw(event.getPoseStack(), cam, region, t, buffers, time, event.getFrustum());
                 // M22.1: close enough, kelp, seagrass, corals and the water plants of other mods sway
                 if (region.swaying) MiniatureSway.draw(event.getPoseStack(), cam, region, t, buffers, time, event.getFrustum());
@@ -187,8 +187,8 @@ public final class MiniatureRenderer {
         }
         if (!opaque) TRAVELLING.clear();
         if (main) {
-            MiniaturePlants.endFrame(org.overengineer.bettacraft.client.render.ImmediateBuffers.shared());
-            if (MiniatureStats.cpuSwayVerticesMain > 0) org.overengineer.bettacraft.client.render.ImmediateBuffers.shared().endBatch(PlantMeshRenderer.Mini.TYPE);
+            MiniaturePlants.endFrame(Minecraft.getInstance().renderBuffers().bufferSource());
+            if (MiniatureStats.cpuSwayVerticesMain > 0) Minecraft.getInstance().renderBuffers().bufferSource().endBatch(PlantMeshRenderer.Mini.TYPE);
         }
         long dt = System.nanoTime() - t0;
         lastFrameNanos = main ? dt : lastFrameNanos + dt;
@@ -852,7 +852,7 @@ public final class MiniatureRenderer {
     /**
      * M70 (P4): the Iris shadow pass ({@code view} its model-view matrix, camera-relative like the main pass): the leaves at
      * rest ({@code leaves}) and the swaying foreign water plants at rest ({@code sway}) of a tank from their static buffers,
-     * without a frustum (a tank out of view may cast a shadow into it). Returns the plants drawn. 26.2: the same draw as the
+     * without a frustum (a tank out of view may cast a shadow into it). Returns the plants drawn. 26.x: the same draw as the
      * cells ({@link #drawBuffers}: a render pass of its own, blaze3d only), as the voxels of the shadow pass.
      */
     static int drawShadowStatic(ClientRegion region, TankData t, Vec3 cam, Matrix4f view, boolean leaves, boolean skipSwaying, boolean sway) {
