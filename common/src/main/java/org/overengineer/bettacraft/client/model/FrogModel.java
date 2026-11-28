@@ -12,7 +12,13 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  * arc) they stretch out behind and the arms reach forward; in the water the hind legs kick. The throat pumps while it
  * breathes; a buried horned frog sits with its legs pulled in.
  */
-public class FrogModel extends HierarchicalModel<TerrariumAnimalEntity> {
+public class FrogModel extends HierarchicalModel<TerrariumAnimalEntity> implements FarPose {
+    private boolean far;
+
+    @Override
+    public void setFar(boolean far) {
+        this.far = far;
+    }
     private final ModelPart root, body, head, legFr, legFl, legBr, legBl;
 
     public FrogModel(ModelPart root) {
@@ -34,6 +40,7 @@ public class FrogModel extends HierarchicalModel<TerrariumAnimalEntity> {
     @Override
     public void setupAnim(TerrariumAnimalEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) return; // M70 F1: rest pose beyond the animation distance
         float rise = (float) (e.getY() - e.yo);
         boolean airborne = Math.abs(rise) > 0.002 && !e.isInWater() && limbSwingAmount > 0.01;
         if (airborne) {

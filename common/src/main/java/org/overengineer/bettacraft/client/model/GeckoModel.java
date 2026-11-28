@@ -10,7 +10,13 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  * tip). It walks like a lizard: the legs in a diagonal gait while the body and the tail swing from side to side; at rest the
  * tail tip curls slowly. On the glass (the renderer turns it, belly to the wall) the legs reach out wide.
  */
-public class GeckoModel extends HierarchicalModel<TerrariumAnimalEntity> {
+public class GeckoModel extends HierarchicalModel<TerrariumAnimalEntity> implements FarPose {
+    private boolean far;
+
+    @Override
+    public void setFar(boolean far) {
+        this.far = far;
+    }
     private final ModelPart root, body, head, tail, tip, legFr, legFl, legBr, legBl;
 
     public GeckoModel(ModelPart root) {
@@ -34,6 +40,7 @@ public class GeckoModel extends HierarchicalModel<TerrariumAnimalEntity> {
     @Override
     public void setupAnim(TerrariumAnimalEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) return; // M70 F1: rest pose beyond the animation distance
         float amount = Math.min(1F, limbSwingAmount * 4F);
         float phase = limbSwing * 2.4F;
         float swing = Mth.sin(phase) * 0.7F * amount;

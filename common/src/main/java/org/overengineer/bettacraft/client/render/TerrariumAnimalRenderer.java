@@ -29,6 +29,12 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
     }
 
     @Override
+    public void render(TerrariumAnimalEntity e, float yaw, float partialTick, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+        AnimationLod.apply(model, e); // M70 F1
+        super.render(e, yaw, partialTick, pose, buffers, light);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(TerrariumAnimalEntity e) {
         // M31 part b: the varieties (the slider: red-eared, yellow-bellied) have their own textures
         if (e instanceof org.overengineer.bettacraft.terrarium.HerpEntity t && t.species().varieties().size() > 1) {
