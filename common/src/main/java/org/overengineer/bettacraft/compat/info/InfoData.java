@@ -1,5 +1,6 @@
 package org.overengineer.bettacraft.compat.info;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.overengineer.bettacraft.entity.betta.BettaCare;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.entity.betta.BettaHealth;
+import org.overengineer.bettacraft.equipment.CabinetBlock;
 import org.overengineer.bettacraft.equipment.CabinetBlockEntity;
 import org.overengineer.bettacraft.equipment.FilterHost;
 import org.overengineer.bettacraft.tank.BubbleNest;
@@ -181,13 +183,30 @@ public final class InfoData {
 
     /** External filter block or cabinet: heaters, attached tank, storage; null for other block entities. */
     public static CompoundTag filter(ServerLevel level, BlockEntity be) {
-        if (!(be instanceof FilterHost f)) return null;
+        if (!(be instanceof FilterHost host)) return null;
+        // M69.5: a row of joined cabinets is one cabinet: every block of it shows the content of the whole row
+        List<CabinetBlockEntity> row = be instanceof CabinetBlockEntity first ? cabinetRow(level, first) : List.of();
+        FilterHost f = host;
+        for (CabinetBlockEntity x : row) {
+            if (x.hasFilter()) {
+                f = x; // the block whose filter pumps into the tank (the first of the row with one)
+                break;
+            }
+        }
         CompoundTag out = new CompoundTag();
         out.putBoolean("has_filter", f.hasFilter());
-        out.putInt("heaters", f.heaterCount() - f.coolerCount());
-        out.putInt("heat", f.heaterBlocks());
-        out.putInt("coolers", f.coolerCount());
-        out.putInt("cool", f.coolerBlocks());
+        int heaters = 0, heat = 0, coolers = 0, cool = 0;
+        for (FilterHost x : row.isEmpty() ? List.of(host) : List.<FilterHost>copyOf(row)) {
+            heaters += x.heaterCount() - x.coolerCount();
+            heat += x.heaterBlocks();
+            coolers += x.coolerCount();
+            cool += x.coolerBlocks();
+        }
+        out.putInt("heaters", heaters);
+        out.putInt("heat", heat);
+        out.putInt("coolers", coolers);
+        out.putInt("cool", cool);
+        if (row.size() > 1) out.putInt("row", row.size());
         TankBlockEntity c = FilterHost.tankOf(level, f.tankBlockPos());
         boolean attached = c != null && TankEquipment.filters(level, c).contains(f);
         out.putBoolean("attached", attached);
@@ -200,7 +219,14 @@ public final class InfoData {
             if (TankPower.filterRequired()) out.putBoolean("unpowered", !c.filterPowered());
         }
         if (f instanceof org.overengineer.bettacraft.winding.Windable w) putSpring(out, w); // M37
-        if (f instanceof CabinetBlockEntity cab) {
+        if (be instanceof CabinetBlockEntity) {
+            CabinetBlockEntity cab = (CabinetBlockEntity) f;
+            for (CabinetBlockEntity x : row) {
+                if (x.driveSide() != org.overengineer.bettacraft.equipment.DriveSide.NONE) {
+                    cab = x; // the block with the Create shaft
+                    break;
+                }
+            }
             // M41: the Create shaft on its drive side
             org.overengineer.bettacraft.tank.TankDrive.Bridge drive = org.overengineer.bettacraft.tank.TankDrive.BRIDGE;
             if (drive != null && cab.driveSide() != org.overengineer.bettacraft.equipment.DriveSide.NONE) {
@@ -210,8 +236,14 @@ public final class InfoData {
                 out.putBoolean("drive_overstressed", drive.cabinetOverstressed(cab));
             }
             int n = 0;
-            for (int i = 0; i < cab.storage().getSlots(); i++) n += cab.storage().getStackInSlot(i).getCount();
+            for (CabinetBlockEntity x : row) for (int i = 0; i < x.storage().getSlots(); i++) n += x.storage().getStackInSlot(i).getCount();
             out.putInt("storage", n);
+            for (CabinetBlockEntity x : row) {
+                if (x.hasSump()) {
+                    cab = x; // the block with the sump
+                    break;
+                }
+            }
             if (cab.hasSump() && org.overengineer.bettacraft.equipment.Sump.enabled()) { // M49: the sump and its chambers
                 var ch = org.overengineer.bettacraft.equipment.Sump.read(cab.sumpItem());
                 int h = 0;
@@ -222,6 +254,30 @@ public final class InfoData {
                         ch.get(org.overengineer.bettacraft.equipment.Sump.ALGAE).getCount(), ch.get(org.overengineer.bettacraft.equipment.Sump.LIGHT).isEmpty() ? 0 : 1});
             }
         }
+        return out;
+    }
+
+    /**
+     * M69.5: the row of joined cabinets {@code cab} belongs to (side by side, facing the same way: {@link CabinetBlock#LEFT} /
+     * {@link CabinetBlock#RIGHT}), from the left; at most {@link org.overengineer.bettacraft.equipment.CabinetFront#MAX_ROW} blocks.
+     */
+    public static List<CabinetBlockEntity> cabinetRow(net.minecraft.world.level.Level level, CabinetBlockEntity cab) {
+        net.minecraft.world.level.block.state.BlockState s = cab.getBlockState();
+        if (!(s.getBlock() instanceof CabinetBlock)) return List.of(cab);
+        net.minecraft.core.Direction left = CabinetBlock.left(s.getValue(CabinetBlock.FACING));
+        net.minecraft.core.BlockPos start = cab.getBlockPos();
+        int max = org.overengineer.bettacraft.equipment.CabinetFront.MAX_ROW;
+        for (int i = 0; i < max && level.getBlockState(start).getBlock() instanceof CabinetBlock && level.getBlockState(start).getValue(CabinetBlock.LEFT)
+                && level.isLoaded(start.relative(left)); i++) start = start.relative(left);
+        List<CabinetBlockEntity> out = new ArrayList<>();
+        net.minecraft.core.BlockPos p = start;
+        for (int i = 0; i < max; i++) {
+            if (!level.isLoaded(p) || !(level.getBlockEntity(p) instanceof CabinetBlockEntity x)) break;
+            out.add(x);
+            if (!level.getBlockState(p).getValue(CabinetBlock.RIGHT)) break;
+            p = p.relative(left.getOpposite());
+        }
+        if (!out.contains(cab)) return List.of(cab);
         return out;
     }
 
