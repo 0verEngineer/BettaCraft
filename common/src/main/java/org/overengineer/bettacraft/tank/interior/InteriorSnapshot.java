@@ -31,6 +31,8 @@ public final class InteriorSnapshot {
 
     private final FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(1024));
     private final IntArrayList sectionStarts = new IntArrayList();
+    /** M70: CRC32 of each written section's bytes by {@code SectionPos.asLong(sx, sy, sz)} (the snapshot on disk checks loaded chunks against them). */
+    private final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap crcs = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
     private int nonAir;
     private int sections;
     private long nanos;
@@ -61,7 +63,8 @@ public final class InteriorSnapshot {
             count++;
         }
         if (count == 0 && !keepEmpty) return;
-        sectionStarts.add(buf.writerIndex());
+        int start = buf.writerIndex();
+        sectionStarts.add(start);
         buf.writeVarInt(sx);
         buf.writeVarInt(sy);
         buf.writeVarInt(sz);
@@ -108,9 +111,17 @@ public final class InteriorSnapshot {
             }
             for (long l : packed) buf.writeLong(l);
         }
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(buf.nioBuffer(start, buf.writerIndex() - start));
+        crcs.put(net.minecraft.core.SectionPos.asLong(sx, sy, sz), (int) crc.getValue());
         nonAir += count;
         sections++;
         nanos += System.nanoTime() - t0;
+    }
+
+    /** M70: CRC32 of every section written so far (see {@link #crcs}). */
+    public it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap sectionCrcs() {
+        return crcs;
     }
 
     public Stats stats() {
