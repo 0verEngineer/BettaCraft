@@ -62,7 +62,7 @@ public class FilterRenderer<T extends BlockEntity & FilterHost> extends org.over
             net.minecraft.core.Direction out = cab.outletSide().wall(be.getBlockState().getValue(CabinetBlock.FACING));
             source = new Vec3(pos.getX() + 0.5 + out.getStepX() * 0.5, pos.getY() + 0.75, pos.getZ() + 0.5 + out.getStepZ() * 0.5);
         }
-        FlowRenderer.hose(ps, buffers.getBuffer(FlowRenderer.hoseType()), p, origin, hoseLight, source);
+        hoseMesh(be, p, origin, source).emit(ps, buffers.getBuffer(FlowRenderer.hoseType()), hoseLight);
         if (!p.wet() || IrisCompat.renderingShadowPass()) return;
         double share = ((FilterHost) be).powerShare(); // M23: the power regulator
         if (share <= 0) return;
@@ -76,6 +76,23 @@ public class FilterRenderer<T extends BlockEntity & FilterHost> extends org.over
         scale *= 0.4 + 0.6 * share;
         FlowRenderer.jet(ps, buffers.getBuffer(FlowRenderer.jetType()), shifted.jet(10, scale), p.inward(), origin, jetLight, time,
                 p.submerged() ? 0.06F : 0.05F, p.submerged() ? 0.7F : 1.0F);
+    }
+
+    /** M70 D3: the hose quads of a filter, valid for this path and source (the geometry changes when the tank or the filter does). */
+    private record HoseKey(FilterFlow.Path path, @Nullable Vec3 source) {}
+
+    private record CachedHose(HoseKey key, FlowRenderer.HoseMesh mesh) {}
+
+    private final java.util.Map<BlockEntity, CachedHose> hoses = new java.util.WeakHashMap<>();
+
+    private FlowRenderer.HoseMesh hoseMesh(T be, FilterFlow.Path p, Vec3 origin, @Nullable Vec3 source) {
+        HoseKey key = new HoseKey(p, source);
+        CachedHose c = hoses.get(be);
+        if (c == null || !c.key().equals(key)) {
+            c = new CachedHose(key, FlowRenderer.hoseMesh(p, origin, source));
+            hoses.put(be, c);
+        }
+        return c.mesh();
     }
 
     @Override
