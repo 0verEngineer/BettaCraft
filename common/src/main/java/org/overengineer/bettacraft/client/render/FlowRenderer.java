@@ -34,23 +34,73 @@ public final class FlowRenderer {
         return RenderType.entityTranslucent(JET);
     }
 
+    /** One vertex of a hose box: position, texture coordinates and normal. */
+    @FunctionalInterface
+    interface Sink {
+        void vertex(float x, float y, float z, float u, float v, float nx, float ny, float nz);
+    }
+
+    /** M70 D3: the quads of a hose (block entity relative), computed once; {@link #emit} draws them with the current pose and light. */
+    public static final class HoseMesh {
+        private final float[] data;
+
+        private HoseMesh(float[] data) {
+            this.data = data;
+        }
+
+        public int vertexCount() {
+            return data.length / 8;
+        }
+
+        public void emit(PoseStack ps, VertexConsumer vc, int light) {
+            PoseStack.Pose pose = ps.last();
+            Matrix4f m = pose.pose();
+            for (int i = 0; i < data.length; i += 8) {
+                vc.addVertex(m, data[i], data[i + 1], data[i + 2]).setColor(255, 255, 255, 255).setUv(data[i + 3], data[i + 4])
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, data[i + 5], data[i + 6], data[i + 7]);
+            }
+        }
+    }
+
+    private static final class Recorder implements Sink {
+        float[] a = new float[8 * 4 * 6 * 8];
+        int n;
+
+        @Override
+        public void vertex(float x, float y, float z, float u, float v, float nx, float ny, float nz) {
+            if (n + 8 > a.length) a = java.util.Arrays.copyOf(a, a.length * 2);
+            a[n++] = x; a[n++] = y; a[n++] = z; a[n++] = u; a[n++] = v; a[n++] = nx; a[n++] = ny; a[n++] = nz;
+        }
+    }
+
+    /** M70 D3: the mesh of {@link #hose}. */
+    public static HoseMesh hoseMesh(FilterFlow.Path p, Vec3 origin, @javax.annotation.Nullable Vec3 source) {
+        Recorder r = new Recorder();
+        hoseTo(r, p, origin, source);
+        return new HoseMesh(java.util.Arrays.copyOf(r.a, r.n));
+    }
+
     /** Hose from the filter up the wall, over the rim and down to the outlet, plus the outlet nozzle. */
     public static void hose(PoseStack ps, VertexConsumer vc, FilterFlow.Path p, Vec3 origin, int light, @javax.annotation.Nullable Vec3 source) {
+        hoseMesh(p, origin, source).emit(ps, vc, light);
+    }
+
+    private static void hoseTo(Sink sink, FilterFlow.Path p, Vec3 origin, @javax.annotation.Nullable Vec3 source) {
         if (source != null) {
             // from the cabinet's back to the hose: horizontal, then vertical
             Vec3 s = source.subtract(origin), b = p.bottom().subtract(origin);
             Vec3 corner = new Vec3(b.x, s.y, b.z);
-            segment(ps, vc, s, corner, HOSE_HALF, light);
-            segment(ps, vc, corner, b, HOSE_HALF, light);
+            segmentTo(sink, s, corner, HOSE_HALF);
+            segmentTo(sink, corner, b, HOSE_HALF);
         }
-        segment(ps, vc, p.bottom().subtract(origin), p.top().subtract(origin), HOSE_HALF, light);
-        segment(ps, vc, p.top().subtract(origin), p.inside().subtract(origin), HOSE_HALF, light);
-        segment(ps, vc, p.inside().subtract(origin), p.nozzle().subtract(origin), HOSE_HALF, light);
+        segmentTo(sink, p.bottom().subtract(origin), p.top().subtract(origin), HOSE_HALF);
+        segmentTo(sink, p.top().subtract(origin), p.inside().subtract(origin), HOSE_HALF);
+        segmentTo(sink, p.inside().subtract(origin), p.nozzle().subtract(origin), HOSE_HALF);
         // nozzle: a short wider piece pointing into the tank
         Direction in = p.inward();
         Vec3 n = p.nozzle().subtract(origin);
         Vec3 tip = n.add(in.getStepX() * 0.09, 0, in.getStepZ() * 0.09);
-        segment(ps, vc, n, tip, HOSE_HALF * 1.35F, light);
+        segmentTo(sink, n, tip, HOSE_HALF * 1.35F);
     }
 
     /** Jet ribbons along the given centre line (world coordinates minus {@code origin}). */
@@ -95,34 +145,37 @@ public final class FlowRenderer {
 
     /** Axis-aligned square tube between two points that differ along one axis. */
     public static void segment(PoseStack ps, VertexConsumer vc, Vec3 a, Vec3 b, float half, int light) {
+        PoseStack.Pose pose = ps.last();
+        Matrix4f m = pose.pose();
+        segmentTo((x, y, z, u, v, nx, ny, nz) -> vc.addVertex(m, x, y, z).setColor(255, 255, 255, 255).setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz), a, b, half);
+    }
+
+    private static void segmentTo(Sink sink, Vec3 a, Vec3 b, float half) {
         float x0 = (float) Math.min(a.x, b.x) - half, x1 = (float) Math.max(a.x, b.x) + half;
         float y0 = (float) Math.min(a.y, b.y) - half, y1 = (float) Math.max(a.y, b.y) + half;
         float z0 = (float) Math.min(a.z, b.z) - half, z1 = (float) Math.max(a.z, b.z) + half;
-        box(ps.last(), vc, x0, y0, z0, x1, y1, z1, light);
+        box(sink, x0, y0, z0, x1, y1, z1);
     }
 
-    private static void box(PoseStack.Pose pose, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1, int light) {
-        Matrix4f m = pose.pose();
+    private static void box(Sink s, float x0, float y0, float z0, float x1, float y1, float z1) {
         float lx = x1 - x0, ly = y1 - y0, lz = z1 - z0;
         // u along the long side so the ribs of the hose texture follow the hose
-        face(m, pose, vc, light, 0, -1, 0, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, lx, lz);
-        face(m, pose, vc, light, 0, 1, 0, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, lx, lz);
-        face(m, pose, vc, light, 0, 0, -1, x0, y1, z0, x1, y1, z0, x1, y0, z0, x0, y0, z0, lx, ly);
-        face(m, pose, vc, light, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, lx, ly);
-        face(m, pose, vc, light, -1, 0, 0, x0, y0, z1, x0, y1, z1, x0, y1, z0, x0, y0, z0, ly, lz);
-        face(m, pose, vc, light, 1, 0, 0, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1, ly, lz);
+        face(s, 0, -1, 0, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, lx, lz);
+        face(s, 0, 1, 0, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, lx, lz);
+        face(s, 0, 0, -1, x0, y1, z0, x1, y1, z0, x1, y0, z0, x0, y0, z0, lx, ly);
+        face(s, 0, 0, 1, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, lx, ly);
+        face(s, -1, 0, 0, x0, y0, z1, x0, y1, z1, x0, y1, z0, x0, y0, z0, ly, lz);
+        face(s, 1, 0, 0, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1, ly, lz);
     }
 
-    private static void face(Matrix4f m, PoseStack.Pose pose, VertexConsumer vc, int light, float nx, float ny, float nz,
+    private static void face(Sink s, float nx, float ny, float nz,
                              float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
                              float sideA, float sideB) {
         float ua = Math.max(sideA, sideB) * 8F; // texture repeats every 1/8 block along the hose
         boolean along = sideA >= sideB;
         float[][] uv = along ? new float[][]{{0, 0}, {ua, 0}, {ua, 1}, {0, 1}} : new float[][]{{0, 0}, {0, 1}, {ua, 1}, {ua, 0}};
         float[][] p = {{ax, ay, az}, {bx, by, bz}, {cx, cy, cz}, {dx, dy, dz}};
-        for (int i = 0; i < 4; i++) {
-            vc.addVertex(m, p[i][0], p[i][1], p[i][2]).setColor(255, 255, 255, 255).setUv(uv[i][0], uv[i][1])
-                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
-        }
+        for (int i = 0; i < 4; i++) s.vertex(p[i][0], p[i][1], p[i][2], uv[i][0], uv[i][1], nx, ny, nz);
     }
 }
