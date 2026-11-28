@@ -278,6 +278,18 @@ public class TankBlock extends BaseEntityBlock implements BlockRemoval, org.over
     // ------------------------------------------------------------------ lifecycle
 
     @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+                                   @org.jetbrains.annotations.Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean moving) {
+        super.neighborChanged(state, level, pos, block, orientation, moving);
+        // M70 (S3): equipment beside, under or on the tank may have come or gone: its controller scans for it again
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TankBlockEntity be) {
+            if (be.isController()) be.equipmentChanged();
+            else if (be.getControllerPos() != null && level.isLoaded(be.getControllerPos())
+                    && level.getBlockEntity(be.getControllerPos()) instanceof TankBlockEntity c) c.equipmentChanged();
+        }
+    }
+
+    @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide() && !oldState.is(this)) {

@@ -101,6 +101,15 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     /** Attached external filters and cabinets under the tank (transient cache, see TankEquipment). */
     java.util.List<BlockPos> filterCache = java.util.List.of(), cabinetCache = java.util.List.of(), skimmerCache = java.util.List.of();
     long equipmentScanTime = Long.MIN_VALUE;
+    /** M70 (S3): a block next to the tank changed since the last equipment scan (scanned again within a second). */
+    boolean equipmentDirty;
+    /** M70 (S3): equipment scans done (tests). */
+    public int equipmentScans;
+
+    /** M70 (S3): a neighbour of a tank block changed: the equipment is scanned again at its next use (at most once a second). */
+    public void equipmentChanged() {
+        equipmentDirty = true;
+    }
     /**
      * M9 power state of the equipment (transient, recomputed every care step by {@link TankPower}): whether heaters /
      * coolers, filters and lights have the FE they need (always true while the config does not require power).
@@ -131,6 +140,15 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     boolean misterPowered = true;
     /** M31: the land scan of the climate step (transient): when and at which water amount, land and plant share. */
     public long climateScanTime = Long.MIN_VALUE, climateScanWater = Long.MIN_VALUE;
+    /**
+     * M70 (S3): the last complete land scan: its region, the region's change counter ({@link org.overengineer.bettacraft.tank.interior.InteriorSync#changes})
+     * and the water height then; while all three are the same the land is the same and is not scanned again.
+     */
+    public int climateScanRegion = -1, climateScanChanges;
+    public long climateScanHeight = Long.MIN_VALUE;
+    public boolean climateScanComplete;
+    /** M70 (S3): land scans done (tests). */
+    public int climateScans;
     public double climateLand = -1, climatePlants;
     /** M33.1: the walkable tops of the sampled interior columns (last land scan, not saved) and the water limit worked out from them. */
     @javax.annotation.Nullable public int[] climateTops;
