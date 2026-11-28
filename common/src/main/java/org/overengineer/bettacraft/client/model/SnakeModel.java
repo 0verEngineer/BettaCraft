@@ -72,9 +72,14 @@ public class SnakeModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
 
     @Override
     public void setupAnim(MobState<TerrariumAnimalEntity> state) {
+        boolean far = state.far; // M70 F1: beyond the animation distance the rest pose
         TerrariumAnimalEntity e = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot;
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) { // M70 F1: rest pose beyond the animation distance
+            if (tongue != null) tongue.visible = false;
+            return;
+        }
         float moving = Math.min(1F, limbSwingAmount * 5F);
         // moving: the wave travels with the distance covered; resting: a slow drift of the resting curves
         float phase = limbSwing * 1.3F + ageInTicks * 0.01F;

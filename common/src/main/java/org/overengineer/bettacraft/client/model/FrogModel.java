@@ -29,9 +29,11 @@ public class FrogModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
 
     @Override
     public void setupAnim(MobState<TerrariumAnimalEntity> state) {
+        boolean far = state.far; // M70 F1: beyond the animation distance the rest pose
         TerrariumAnimalEntity e = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) return; // M70 F1: rest pose beyond the animation distance
         float rise = (float) (e.getY() - e.yo);
         boolean airborne = Math.abs(rise) > 0.002 && !e.isInWater() && limbSwingAmount > 0.01;
         if (airborne) {
