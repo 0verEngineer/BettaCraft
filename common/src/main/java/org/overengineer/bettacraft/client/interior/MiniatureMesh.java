@@ -1,7 +1,6 @@
 package org.overengineer.bettacraft.client.interior;
 
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.RenderType;
@@ -34,10 +33,16 @@ final class MiniatureMesh implements AutoCloseable {
     /** Per root (level 1 and up): its key, its blocks and the box of its blocks (6 ints, inclusive, interior-local). */
     long[] rootKeys = new long[0];
     int[] rootBlocks = new int[0], rootBoxes = new int[0];
-    /** Level 2: the meshes for the CPU stage (root -> mesh) and their vertices. */
-    Long2ObjectOpenHashMap<PlantMeshRenderer.Mesh> cpu;
+    /** Per root: its quads in {@link #staticPlants} (first quad, quad count; the plants lie one after the other). */
+    int[] rootQuadStart = new int[0], rootQuadCount = new int[0];
+    /** Level 2: the meshes for the CPU stage, one per root (same order as {@link #rootKeys}), and their vertices. */
+    PlantMeshRenderer.Mesh[] cpu;
     int cpuVertices;
-    /** This frame: the plants rooted here sway on the CPU (within the vertex budget); their static leaves are left out. */
+    /**
+     * This frame, per root: the plant sways on the CPU (within the vertex budget, nearest plants first) and its quads are
+     * left out of the static draw; {@link #swayNow} when any does.
+     */
+    boolean[] swayPlant = new boolean[0];
     boolean swayNow;
 
     /** Gives back the plant resources above {@code level} (render thread). */
