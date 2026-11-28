@@ -121,6 +121,15 @@ public final class InteriorObstacles {
             for (int z = z0; z < z0 + g.cell; z++) {
                 LevelChunk chunk = interior.getChunkSource().getChunkNow(x >> 4, z >> 4);
                 if (chunk == null) {
+                    // M70: from the miniature (the snapshot on disk after a start) instead of loading the chunk: swimming
+                    // fish near a player kept every interior chunk of their tank loaded with these tickets
+                    int lx = x - r.originX(), lz = z - r.originZ();
+                    InteriorSync.View view = InteriorSync.pendingAt(r, lx, lz) ? null : InteriorSync.view(interior.getServer(), r);
+                    if (view != null) {
+                        InteriorSync.viewReads++;
+                        if (solid(view, r, p, lx, y0 - InteriorRegion.BASE_Y, lz, g.cell)) return SOLID;
+                        continue;
+                    }
                     long key = ChunkPos.asLong(x >> 4, z >> 4);
                     long now = interior.getGameTime();
                     if (now - g.ticketTime.getOrDefault(key, -1000L) > 200) {
@@ -140,5 +149,33 @@ public final class InteriorObstacles {
                 }
             }
         return FREE;
+    }
+
+    /** M70 tests: whether the interior block {@code lx, ly, lz} counts as solid, from the loaded chunk or from the region's miniature. */
+    public static boolean solidForTest(MinecraftServer server, InteriorRegion r, int lx, int ly, int lz, boolean fromMiniature) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        if (fromMiniature) {
+            InteriorSync.View view = InteriorSync.view(server, r);
+            if (view == null) throw new IllegalStateException("no miniature of region " + r.id());
+            return solid(view, r, p, lx, ly, lz, 1);
+        }
+        ServerLevel interior = InteriorManager.interiorLevel(server);
+        BlockState s = interior.getBlockState(p.set(r.originX() + lx, InteriorRegion.BASE_Y + ly, r.originZ() + lz));
+        if (s.isAir() || InteriorManager.isShellBlock(s)) return false;
+        if (s.getBlock() instanceof org.overengineer.bettacraft.plants.AquaticPlantBlock
+                && s.getValue(org.overengineer.bettacraft.plants.AquaticPlantBlock.PART).obstacle()) return true;
+        return !s.getCollisionShape(interior, p).isEmpty();
+    }
+
+    /** M70: whether the column {@code lx, lz} of a cell holds a solid block in the region's miniature (shapes against an empty world). */
+    private static boolean solid(InteriorSync.View view, InteriorRegion r, BlockPos.MutableBlockPos p, int lx, int ly0, int lz, int cell) {
+        for (int ly = Math.max(0, ly0); ly < Math.min(r.sizeY(), ly0 + cell); ly++) {
+            BlockState s = view.get(lx, ly, lz);
+            if (s.isAir() || InteriorManager.isShellBlock(s)) continue;
+            if (s.getBlock() instanceof org.overengineer.bettacraft.plants.AquaticPlantBlock
+                    && s.getValue(org.overengineer.bettacraft.plants.AquaticPlantBlock.PART).obstacle()) return true;
+            if (!s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p.set(r.originX() + lx, InteriorRegion.BASE_Y + ly, r.originZ() + lz)).isEmpty()) return true;
+        }
+        return false;
     }
 }
