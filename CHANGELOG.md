@@ -50,6 +50,8 @@ device; the tank's water amount is back in the overlay.
 - Overlays: tankmates, big fish, frogs, terrarium animals and mobs in glass had no lines and could not be looked at through
   the glass (only bettas): every animal in a tank now shows its sex and stage, a guppy's strain, its health and, while sneaking,
   the tank it lives in, in all three mods. The One Probe named a pipe bundle "Glass Pipe"; it is the "Pipe Bundle" there too.
+- Overlays: Jade shows the details while sneaking also on Fabric, where it read only the physical Shift key (a sneak key on
+  another key, or none pressed, showed no water or energy although the hint says "sneak"); as in WTHIT and The One Probe.
 - Overlay smoke `runClient -Psmoketestoverlays -Poverlay=jade|wthit|top` (Fabric `runFabricClient`): every block with lines and
   every kind of animal, unsneaked and sneaked, read out of each mod's tooltip and checked against our lines and the rules;
   `py tools/overlays/compare.py` checks that every mod and both loaders say the same.

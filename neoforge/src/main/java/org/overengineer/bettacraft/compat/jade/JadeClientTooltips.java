@@ -21,6 +21,14 @@ import snownee.jade.api.config.IPluginConfig;
 final class JadeClientTooltips {
     private JadeClientTooltips() {}
 
+    /**
+     * M69.5: the details with Jade's "show details" key or while the player sneaks (crouches), as in WTHIT and The One Probe: on
+     * Fabric Jade reads the physical Shift key only, so a sneak key on another key showed no details although the hint says "sneak".
+     */
+    private static boolean details(Accessor<?> accessor) {
+        return accessor.showDetails() || accessor.getPlayer() != null && accessor.getPlayer().isShiftKeyDown();
+    }
+
     private static boolean shows() {
         return OverlayProvider.shows(OverlayProvider.Overlay.JADE);
     }
@@ -46,7 +54,7 @@ final class JadeClientTooltips {
             // M64: the tank's name instead of the block name "Tank"
             net.minecraft.network.chat.Component title = InfoLines.tankTitle(d);
             if (title != null) tooltip.replace(snownee.jade.api.JadeIds.CORE_OBJECT_NAME, snownee.jade.api.theme.IThemeHelper.get().title(title));
-            InfoLines.tank(d, accessor.showDetails()).forEach(tooltip::add);
+            InfoLines.tank(d, details(accessor)).forEach(tooltip::add);
         }
 
         @Override
@@ -66,7 +74,7 @@ final class JadeClientTooltips {
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             if (accessor.getBlock() instanceof TankBlock || !InfoData.ours(accessor.getBlockState()) || !shows()) return;
             net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
-            InfoLines.block(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d, accessor.showDetails())
+            InfoLines.block(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d, details(accessor))
                     .forEach(tooltip::add);
         }
 
@@ -99,7 +107,7 @@ final class JadeClientTooltips {
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             if (!shows()) return;
             if (!(accessor.getEntity() instanceof BettaEntity b)) return;
-            InfoLines.betta(b, accessor.getServerData().getCompoundOrEmpty(InfoData.KEY), accessor.showDetails()).forEach(tooltip::add);
+            InfoLines.betta(b, accessor.getServerData().getCompoundOrEmpty(InfoData.KEY), details(accessor)).forEach(tooltip::add);
         }
 
         @Override
@@ -116,7 +124,7 @@ final class JadeClientTooltips {
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             if (accessor.getEntity() instanceof BettaEntity || accessor.getEntity() instanceof org.overengineer.bettacraft.aquarist.AquaristEntity || !shows()) return;
             net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
-            if (!d.isEmpty()) InfoLines.animal(d, accessor.showDetails()).forEach(tooltip::add);
+            if (!d.isEmpty()) InfoLines.animal(d, details(accessor)).forEach(tooltip::add);
         }
 
         @Override
