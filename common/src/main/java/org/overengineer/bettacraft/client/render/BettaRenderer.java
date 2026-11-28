@@ -80,6 +80,7 @@ public class BettaRenderer extends MobRenderer<BettaEntity, BettaModel> {
     public void render(BettaEntity fish, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers, int light) {
         BettaModel m = models.get(shapeOf(fish.genome()));
         this.model = m;
+        m.far = AnimationLod.far(fish);
         this.shadowRadius = 0.15F * fish.sizeScale();
         BettaTints.beginFish(fish);
         ResourceLocation skin = skin(fish);
