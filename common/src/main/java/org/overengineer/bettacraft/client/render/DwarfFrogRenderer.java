@@ -18,6 +18,12 @@ public class DwarfFrogRenderer extends MobRenderer<DwarfFrogEntity, DwarfFrogMod
     }
 
     @Override
+    public void render(DwarfFrogEntity frog, float yaw, float partialTick, PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+        AnimationLod.apply(model, frog); // M70 F1
+        super.render(frog, yaw, partialTick, pose, buffers, light);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(DwarfFrogEntity frog) {
         return TEXTURE;
     }

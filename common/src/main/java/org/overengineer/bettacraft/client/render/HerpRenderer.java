@@ -63,6 +63,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
     @Override
     public void render(TerrariumAnimalEntity e, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         model = tadpole != null && tadpole(e) ? tadpole : main;
+        AnimationLod.apply(model, e);
         super.render(e, yaw, partialTick, pose, buffers, light);
     }
 

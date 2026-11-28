@@ -88,6 +88,7 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, TankmateModel>
         } else {
             this.model = models.get(fish.species().model());
         }
+        if (this.model instanceof TankmateModel tm) tm.far = AnimationLod.far(fish);
         this.shadowRadius = 0.1F * (float) fish.species().length() * fish.lifeStage().scale();
         super.render(fish, yaw, partialTicks, pose, buffers, light);
     }

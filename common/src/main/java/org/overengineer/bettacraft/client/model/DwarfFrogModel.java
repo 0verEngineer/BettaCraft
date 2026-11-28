@@ -9,7 +9,13 @@ import org.overengineer.bettacraft.entity.frog.DwarfFrogEntity;
  * M14: the dwarf clawed frog ({@link CritterModelDefinitions#createFrogLayer()}): the hind legs kick while it swims, the
  * front legs paddle, at the surface it points its nose up to breathe. M47: in amplexus the male clasps the female.
  */
-public class DwarfFrogModel extends HierarchicalModel<DwarfFrogEntity> {
+public class DwarfFrogModel extends HierarchicalModel<DwarfFrogEntity> implements FarPose {
+    private boolean far;
+
+    @Override
+    public void setFar(boolean far) {
+        this.far = far;
+    }
     private final ModelPart root, frog, body, head, armRight, armLeft, legRight, legLeft;
 
     public DwarfFrogModel(ModelPart root) {
@@ -30,8 +36,8 @@ public class DwarfFrogModel extends HierarchicalModel<DwarfFrogEntity> {
 
     @Override
     public void setupAnim(DwarfFrogEntity frog, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float kick = Mth.sin(limbSwing * 1.6F) * Math.min(1F, limbSwingAmount * 3F);
-        float idle = Mth.sin(ageInTicks * 0.08F) * 0.06F;
+        float kick = far ? 0F : Mth.sin(limbSwing * 1.6F) * Math.min(1F, limbSwingAmount * 3F); // M70 F1: far: rest pose
+        float idle = far ? 0F : Mth.sin(ageInTicks * 0.08F) * 0.06F;
         legRight.yRot = -0.5F * kick - 0.1F + idle;
         legLeft.yRot = 0.5F * kick + 0.1F - idle;
         legRight.xRot = legLeft.xRot = 0.1F * Math.abs(kick);

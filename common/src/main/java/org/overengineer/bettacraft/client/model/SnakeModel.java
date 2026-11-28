@@ -18,7 +18,13 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  * {@link Habits.Action#COIL} lays the chain in a flat spiral with the head on the outside, {@link Habits.Action#LOOK} turns
  * the head from side to side. A crawling snake flicks its tongue now and then by itself.
  */
-public class SnakeModel extends HierarchicalModel<TerrariumAnimalEntity> {
+public class SnakeModel extends HierarchicalModel<TerrariumAnimalEntity> implements FarPose {
+    private boolean far;
+
+    @Override
+    public void setFar(boolean far) {
+        this.far = far;
+    }
     public static final int SEGMENTS = 10;
     /** Wave length in segments and the sideways reach of the curve (px). */
     private static final float WAVE = 6.5F, REACH = 2.6F;
@@ -77,6 +83,10 @@ public class SnakeModel extends HierarchicalModel<TerrariumAnimalEntity> {
     @Override
     public void setupAnim(TerrariumAnimalEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) { // M70 F1: rest pose beyond the animation distance
+            if (tongue != null) tongue.visible = false;
+            return;
+        }
         float moving = Math.min(1F, limbSwingAmount * 5F);
         // moving: the wave travels with the distance covered; resting: a slow drift of the resting curves
         float phase = limbSwing * 1.3F + ageInTicks * 0.01F;

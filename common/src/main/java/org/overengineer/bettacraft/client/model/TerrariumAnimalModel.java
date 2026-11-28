@@ -10,7 +10,13 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  * walk in a diagonal gait on land and paddle in the water; on a basking spot the head stretches up and the hind legs lie
  * stretched out behind (as turtles do under a lamp).
  */
-public class TerrariumAnimalModel extends HierarchicalModel<TerrariumAnimalEntity> {
+public class TerrariumAnimalModel extends HierarchicalModel<TerrariumAnimalEntity> implements FarPose {
+    private boolean far;
+
+    @Override
+    public void setFar(boolean far) {
+        this.far = far;
+    }
     private final ModelPart root, animal, head, legFr, legFl, legBr, legBl, tail;
 
     public TerrariumAnimalModel(ModelPart root) {
@@ -32,6 +38,7 @@ public class TerrariumAnimalModel extends HierarchicalModel<TerrariumAnimalEntit
     @Override
     public void setupAnim(TerrariumAnimalEntity e, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (far) return; // M70 F1: rest pose beyond the animation distance
         float amount = Math.min(1F, limbSwingAmount * 4F);
         float swing = Mth.sin(limbSwing * 2.2F) * 0.6F * amount;
         // a diagonal walk: front right with back left
