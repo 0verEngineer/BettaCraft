@@ -39,7 +39,9 @@
     "client.ClientLevelMixin",
     "client.CreativeModeTabsAccessor",
     "client.IrisBlockIdsMixin",
-    "client.SpriteSourceListMixin"
+    "client.LevelRendererAccessor",
+    "client.SpriteSourceListMixin",
+    "client.ViewAreaInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
