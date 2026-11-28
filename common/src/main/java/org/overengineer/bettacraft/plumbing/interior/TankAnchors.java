@@ -440,6 +440,32 @@ public final class TankAnchors {
         relabel(level, a.region(), a.key(), a.line(), ring(level, member, face, a.line()));
     }
 
+    /**
+     * The flanges a tank face gets for what stands at {@code n} towards the tank ({@code back}); bit 0: one in the middle, bits 1..4:
+     * the lines of a bundle at their spots ({@code TankFlanges}). M69.5: a water change controller against the tank docks like a
+     * pipe ({@link #docked}) and gets the flange in the middle.
+     */
+    public static int flangeBits(BlockGetter level, BlockPos n, Direction back) {
+        BlockState s = level.getBlockState(n);
+        if (s.getBlock() instanceof org.overengineer.bettacraft.plumbing.WaterDeviceBlock w && w.kind() == org.overengineer.bettacraft.plumbing.WaterDeviceBlock.Kind.WATER_CHANGER) return 1;
+        if (s.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBlock || s.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBundleBlock) {
+            if (org.overengineer.bettacraft.plumbing.PipeCovers.coverAt(level, n) != null) return 0; // a covered pipe is a full block: no flange on it
+            if (s.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBlock) return s.getValue(org.overengineer.bettacraft.plumbing.PipeBlock.SIDES.get(back)) ? 1 : 0;
+            int[] slots = org.overengineer.bettacraft.plumbing.Pipes.slotsAt(level, n);
+            int bits = 0, count = 0;
+            for (int i = 0; i < slots.length; i++) {
+                if (PipeSlots.present(slots[i]) && PipeSlots.joined(slots[i], back)) {
+                    bits |= 1 << (1 + i);
+                    count++;
+                }
+            }
+            if (count == 0) return 0;
+            // a single pipe, or the one line of a bundle on that side: its arm is in the middle (FilterPipeBundleBlock#centredSides)
+            return count == 1 ? 1 : bits;
+        }
+        return 0;
+    }
+
     /** Whether one of our pipes (filter pipes, the pipes of a filter from before M40) or a filter connector docks on that side. */
     public static boolean docked(Level level, BlockPos member, Direction face) {
         BlockPos n = member.relative(face);
