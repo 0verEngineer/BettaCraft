@@ -257,15 +257,13 @@ public final class InfoLines {
     }
 
     /**
-     * M37: "Spring: 40 % (9.6 h)" of a device with a spring (nothing while it may not be wound). M69.5: amounts of energy and water
-     * only with {@code details} (sneaking): the store as a share without, the reservoir's water only with.
+     * M37: "Spring: 40 % (9.6 h)" of a device with a spring (nothing while it may not be wound). M69.5: amounts of energy only with
+     * {@code details} (sneaking): the store as a share without.
      */
     public static List<Component> spring(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
         if (d == null) return out;
         waterDevice(out, d); // M68 part B
-        if (details && d.getLong("fluid_cap") > 0) out.add(Component.translatable("jade.bettacraft.tank.volume", String.format(java.util.Locale.ROOT, "%,d", d.getLong("fluid")),
-                String.format(java.util.Locale.ROOT, "%,d", d.getLong("fluid_cap"))).withStyle(ChatFormatting.AQUA));
         if (!d.contains("spring")) return out;
         int pct = d.getInt("spring");
         if (d.getBoolean("spring_store")) { // M67: the tank's one store (cabinet, external filter)
@@ -363,12 +361,12 @@ public final class InfoLines {
         return out;
     }
 
-    /** Larva tub and artemia hatchery (M9). */
-    public static List<Component> culture(CompoundTag d) {
+    /** Larva tub and artemia hatchery (M9). M69.5: its water only with {@code details} (sneaking), like every amount of water. */
+    public static List<Component> culture(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
-        if (d == null || d.isEmpty()) return out;
+        if (d == null || d.isEmpty() || !d.contains("artemia")) return out;
         boolean artemia = d.getBoolean("artemia");
-        out.add(Component.translatable("jade.bettacraft.culture.water", d.getInt("water"),
+        if (details) out.add(Component.translatable("jade.bettacraft.culture.water", d.getInt("water"),
                 org.overengineer.bettacraft.food.CultureTubBlockEntity.WATER_CAPACITY));
         out.add(Component.translatable(artemia ? "jade.bettacraft.culture.cysts" : "jade.bettacraft.culture.organic", d.getInt("uses")));
         if (artemia) out.add(Component.translatable("jade.bettacraft.culture.bottles", d.getInt("bottles")));
@@ -426,6 +424,93 @@ public final class InfoLines {
                 out.add(Component.translatable("gui.bettacraft.fish.generation", d.getInt("generation")).withStyle(ChatFormatting.GRAY));
             } else if (!g.isEmpty()) {
                 out.add(g.getFirst());
+            }
+        }
+        // M69.5: sneaking shows the genes and the generation (or that they are unknown): the hint, as for the tank
+        if (!details && (d.getBoolean("genes_unknown") || d.contains("genotype", Tag.TAG_COMPOUND))) out.add(sneakHint());
+        return out;
+    }
+
+    /** M69.5: "Sneak for details" (the last line of the short view of everything whose details show more). */
+    public static Component sneakHint() {
+        return Component.translatable("jade.bettacraft.sneak").withStyle(ChatFormatting.DARK_GRAY);
+    }
+
+    /**
+     * M69.5: the lines of a block of ours that is no tank ({@link InfoData#block}), the same in Jade, WTHIT and The One Probe: the
+     * cabinet or external filter, the culture tub, the spring and water devices, the pipes, the drain and the energy and fluid
+     * stores ({@link #device}). Without {@code details} the short view and, when sneaking shows more, the sneak hint.
+     */
+    public static List<Component> block(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+                                        @javax.annotation.Nullable CompoundTag d, boolean details) {
+        return details ? blockLines(level, pos, state, d, true) : withHint(blockLines(level, pos, state, d, false), blockLines(level, pos, state, d, true));
+    }
+
+    /** M69.5: the short view {@code plain}, with the sneak hint when the sneak view {@code details} shows more (unit tested). */
+    public static List<Component> withHint(List<Component> plain, List<Component> details) {
+        List<Component> out = new ArrayList<>(plain);
+        if (!plain.equals(details)) out.add(sneakHint());
+        return out;
+    }
+
+    private static List<Component> blockLines(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+                                              @javax.annotation.Nullable CompoundTag d, boolean details) {
+        List<Component> out = new ArrayList<>();
+        CompoundTag t = d == null ? new CompoundTag() : d;
+        if (t.contains("has_filter")) out.addAll(filter(t, details)); // with the spring
+        else {
+            out.addAll(culture(t, details));
+            out.addAll(spring(t, details));
+        }
+        if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) out.addAll(pipe(level, pos, state, d));
+        out.addAll(drain(state));
+        out.addAll(device(t, details));
+        return out;
+    }
+
+    /** M69.5: the energy and fluid stores of a device ({@link InfoData}'s {@code dev_*}), only with {@code details} (sneaking). */
+    public static List<Component> device(CompoundTag d, boolean details) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || !details) return out;
+        if (d.getLong("dev_fe_cap") > 0) out.add(Component.translatable("jade.bettacraft.energy", String.format(java.util.Locale.ROOT, "%,d", d.getLong("dev_fe")),
+                String.format(java.util.Locale.ROOT, "%,d", d.getLong("dev_fe_cap"))).withStyle(ChatFormatting.GOLD));
+        ListTag fl = d.getList("dev_fluids", Tag.TAG_COMPOUND);
+        for (int i = 0; i < fl.size(); i++) {
+            CompoundTag f = fl.getCompound(i);
+            String id = f.getString("fluid");
+            Component name = Component.translatable(id.isEmpty() ? "jade.bettacraft.fluid.empty" : id);
+            out.add(Component.translatable("jade.bettacraft.fluid", name, String.format(java.util.Locale.ROOT, "%,d", f.getLong("n")),
+                    String.format(java.util.Locale.ROOT, "%,d", f.getLong("cap"))).withStyle(ChatFormatting.AQUA));
+        }
+        return out;
+    }
+
+    /**
+     * M69.5: an animal or mob that is no betta and no aquarist ({@link InfoData#animal}): sex and life stage, a guppy's strain, the
+     * health in a tank; with {@code details} (sneaking) the tank it lives in. The same in Jade, WTHIT and The One Probe.
+     */
+    public static List<Component> animal(@javax.annotation.Nullable CompoundTag d, boolean details) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || d.isEmpty()) return out;
+        boolean female = "female".equals(d.getString("sex"));
+        String stage = d.getString("stage");
+        Component st = Component.translatable(LifeStage.byId(stage.isEmpty() ? LifeStage.ADULT.id() : stage).translationKey());
+        if (d.contains("sex")) out.add(Component.translatable("gui.bettacraft.fish.sex_stage", BettaTooltip.sex(female), st));
+        else if (!stage.isEmpty() && !LifeStage.ADULT.id().equals(stage)) out.add(st.copy());
+        if (d.contains("lb", Tag.TAG_COMPOUND)) {
+            var lb = org.overengineer.bettacraft.genetics.livebearer.LivebearerGenome.load(d.getCompound("lb"), d.getBoolean("endler"));
+            out.add(org.overengineer.bettacraft.genetics.livebearer.LivebearerText.name(lb.express(female)).withStyle(ChatFormatting.GOLD));
+        }
+        if (d.getBoolean("in_tank")) {
+            MutableComponent h = Component.translatable("jade.bettacraft.animal.health", pct(d.getFloat("health")));
+            if (d.getBoolean("sick")) h.append(" ").append(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
+            out.add(h);
+            if (d.contains("kind")) {
+                if (details) {
+                    String name = d.getString("tank");
+                    Component tank = name.isEmpty() ? Component.translatable("gui.bettacraft.terrarium.mode." + d.getString("kind")) : Component.literal(name);
+                    out.add(Component.translatable("jade.bettacraft.animal.tank", tank).withStyle(ChatFormatting.GRAY));
+                } else out.add(sneakHint());
             }
         }
         return out;
