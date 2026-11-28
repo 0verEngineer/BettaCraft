@@ -63,6 +63,20 @@ final class RegionBlockGetter implements BlockAndTintGetter {
         return light[(y * tz + z) * tx + x] & 0xFF;
     }
 
+    /** M70: the block at interior-local coordinates without a position object (the plant meshes of a cell). */
+    BlockState state(int x, int y, int z) {
+        return ClientRegion.get(sections, x, y, z, sizeX, sizeY, sizeZ);
+    }
+
+    /** M70: the packed light ({@code LightTexture.pack}) of the tank block an interior-local position lies in. */
+    int packedLight(int x, int y, int z) {
+        int cx = Math.clamp(Math.floorDiv(x, scale), 0, tx - 1);
+        int cy = Math.clamp(Math.floorDiv(Math.max(0, y), scale), 0, ty - 1);
+        int cz = Math.clamp(Math.floorDiv(z, scale), 0, tz - 1);
+        int l = light[(cy * tz + cz) * tx + cx] & 0xFF;
+        return net.minecraft.util.LightCoordsUtil.pack(l >> 4, l & 15);
+    }
+
     @Override
     public BlockState getBlockState(BlockPos pos) {
         return ClientRegion.get(sections, pos.getX(), pos.getY(), pos.getZ(), sizeX, sizeY, sizeZ);
