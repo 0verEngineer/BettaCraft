@@ -1218,7 +1218,9 @@ final class DevClientWorldTour {
      * unless qualified), and the loaded chunks of the interior dimension. Appended to every stroll.tsv line; the names are in
      * the "#" header line the stroll writes first.
      */
-    static final String COUNTERS = System.getProperty("bettacraft.tour.counters", "MiniatureRenderer.lastFrameNanos,MiniaturePlants.lastNanos");
+    static final String COUNTERS = System.getProperty("bettacraft.tour.counters", "MiniatureRenderer.lastFrameNanos,MiniaturePlants.lastNanos,"
+            + "MiniatureStats.cpuPlantVerticesMain,MiniatureStats.cpuPlantVerticesShadow,MiniatureStats.cpuSwayVerticesMain,MiniatureStats.staticPlantDraws,"
+            + "MiniatureStats.staticPlantBytes,MiniatureStats.tanksSway,MiniatureStats.tanksStatic,MiniatureStats.tanksVoxel,MiniatureStats.tanksOccluded");
 
     private static String counters(net.minecraft.server.MinecraftServer server) {
         StringBuilder b = new StringBuilder();
