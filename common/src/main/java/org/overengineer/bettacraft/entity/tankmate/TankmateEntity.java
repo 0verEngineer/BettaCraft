@@ -639,9 +639,20 @@ public class TankmateEntity extends AbstractFish {
         }
     }
 
+    /** M70 (F3): no player within {@link FishAiThrottle#RANGE} blocks at the last look (every second, on the fish's own slot). */
+    private boolean farFromPlayers;
+
+    /** M70 (F3): whether this fish decides and searches paths only on its slot every {@link FishAiThrottle#PERIOD} ticks now. */
+    boolean aiThrottled() {
+        return farFromPlayers && level() instanceof ServerLevel server && FishAiThrottle.active(server);
+    }
+
     @Override
     protected void customServerAiStep(ServerLevel serverLevel) {
         super.customServerAiStep(serverLevel);
+        if (Math.floorMod(tickCount + getId(), FishAiThrottle.CHECK_TICKS) == 0 || tickCount <= 1) {
+            farFromPlayers = !level().hasNearbyAlivePlayer(getX(), getY(), getZ(), FishAiThrottle.RANGE);
+        }
         behaviour.tick();
     }
 
