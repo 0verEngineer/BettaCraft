@@ -367,8 +367,8 @@ public final class InfoLines {
         List<Component> out = new ArrayList<>();
         if (d == null || d.isEmpty() || !d.contains("artemia")) return out;
         boolean artemia = d.getBooleanOr("artemia", false);
-        if (details) out.add(Component.translatable("jade.bettacraft.culture.water", d.getIntOr("water", 0),
-                org.overengineer.bettacraft.food.CultureTubBlockEntity.WATER_CAPACITY));
+        if (details) out.add(Component.translatable("jade.bettacraft.culture.water", String.format(java.util.Locale.ROOT, "%,d", d.getIntOr("water", 0)),
+                String.format(java.util.Locale.ROOT, "%,d", org.overengineer.bettacraft.food.CultureTubBlockEntity.WATER_CAPACITY)));
         out.add(Component.translatable(artemia ? "jade.bettacraft.culture.cysts" : "jade.bettacraft.culture.organic", d.getIntOr("uses", 0)));
         if (artemia) out.add(Component.translatable("jade.bettacraft.culture.bottles", d.getIntOr("bottles", 0)));
         out.add(Component.translatable("jade.bettacraft.culture.progress", Math.round(d.getFloatOr("progress", 0f) * 100)));
