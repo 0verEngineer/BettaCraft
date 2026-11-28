@@ -42,6 +42,10 @@ public final class TankCare {
     /** A fish fed again within this many days was not hungry: its portion rots in the water (M9 overfeeding). */
     public static final double OVERFED_DAYS = 0.5;
 
+    /** M70: time spent in {@link #care} by the tanks' own ticks and how often (the bench log). */
+    public static volatile long careNanos;
+    public static volatile int careRuns;
+
     private TankCare() {}
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TankBlockEntity be) {
@@ -79,7 +83,10 @@ public final class TankCare {
         long dt = be.lastCareTick < 0 ? INTERVAL : Math.max(0, now - be.lastCareTick);
         if (!ServerConfig.getOr(ServerConfig.SIMULATE_UNLOADED_TIME, false)) dt = Math.min(dt, INTERVAL * 5L);
         be.lastCareTick = now;
+        long t0 = System.nanoTime();
         care(server, be, dt);
+        careNanos += System.nanoTime() - t0; // M70: the bench log
+        careRuns++;
         // M51: the index of owned tanks (the arrival of the hired aquarist counts them, he finds his tanks in it)
         if (Features.enabled(Feature.AQUARIST_NPC)) org.overengineer.bettacraft.aquarist.AquaristRecords.get(server.getServer()).noteTank(server, be);
         // M50: a tank whose devices run on power on an airship
