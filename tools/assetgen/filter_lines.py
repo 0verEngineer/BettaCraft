@@ -145,26 +145,48 @@ TEE = [
 TEE_P = {"b": "#5c646c", "S": "#d0d8e0", "s": "#9aa4ae", "c": "#6c757e", "C": "#b9c1ca"}  # M65: a steel collar (was brass)
 
 
-# M68: the pipe wrench, a stainless steel pipe wrench with an adjustable jaw and a dark grip
-WRENCH = [
-    "................",
-    "........bbb.....",
-    ".......bSSSb....",
-    "......bSssSb....",
-    "......bSbbbb....",
-    ".......bSSSb....",
-    "........bSsb....",
-    ".......bSsb.....",
-    "......bSsb......",
-    ".....bgGb.......",
-    "....bgGb........",
-    "...bgGb.........",
-    "..bgGb..........",
-    "..bGb...........",
-    "...b............",
-    "................",
-]
-WRENCH_P = {"b": "#3c4248", "S": "#d4dbe2", "s": "#98a2ac", "g": "#2a2f35", "G": "#5a3a2a"}
+# M68, M69.5: the pipe pliers: water-pump (tongue-and-groove) pliers, two long handles with dark grips crossing at a pivot rivet,
+# two angled steel jaws on the other side (drawn from line segments, then outlined)
+def _pliers():
+    g = [["."] * 16 for _ in range(16)]
+
+    def seg(pts, ch, w=2):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0))
+            for i in range(n + 1):
+                x = round(x0 + (x1 - x0) * i / n)
+                y = round(y0 + (y1 - y0) * i / n)
+                for dx in range(w):
+                    if 0 <= x + dx < 16 and 0 <= y < 16:
+                        g[y][x + dx] = ch
+    seg([(2, 14), (7, 9)], "S")                  # handle 1
+    seg([(2, 14), (4, 12)], "G")                 # its grip
+    seg([(8, 15), (8, 9)], "S")                  # handle 2
+    seg([(8, 15), (8, 12)], "G")                 # its grip
+    seg([(7, 8), (9, 8)], "S")                   # the body around the pivot
+    seg([(7, 7), (9, 7)], "S")
+    seg([(8, 7), (10, 4), (12, 2)], "S")         # upper jaw
+    seg([(10, 8), (12, 7), (14, 5)], "S")        # lower jaw (angled), a gap between the jaws
+    out = [row[:] for row in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == ".":
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = y + dy, x + dx
+                        if 0 <= yy < 16 and 0 <= xx < 16 and g[yy][xx] != "." and g[yy][xx] != "b":
+                            out[y][x] = "b"
+    # light edge on the upper-left of the steel, the pivot rivet
+    for y in range(16):
+        for x in range(15):
+            if out[y][x] == "S" and (x == 0 or out[y][x - 1] == "b"):
+                out[y][x] = "s"
+    out[8][8] = "r"
+    return ["".join(r) for r in out]
+
+
+WRENCH = _pliers()
+WRENCH_P = {"b": "#3c4248", "S": "#d4dbe2", "s": "#98a2ac", "g": "#2a2f35", "G": "#6a3a2a", "r": "#5a626a"}
 
 
 # M40 part c: the pipe cover, a steel trowel with a brick-faced plate on its blade (the cover it puts on)

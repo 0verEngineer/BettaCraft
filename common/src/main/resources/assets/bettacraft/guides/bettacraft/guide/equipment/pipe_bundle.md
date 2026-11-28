@@ -24,10 +24,10 @@ Up to **four pipes run in one block**, like the conduits of other mods:
 
 * **Bundle to bundle:** every pipe keeps to its own corner of the steel manifold and joins the pipe in the same corner of the
   next bundle, so a row of bundles carries its lines straight on. Sneak + right-click with the
-  [pipe wrench](pipe_wrench.md) moves a pipe to the next corner, to line it up.
+  [pipe pliers](pipe_wrench.md) moves a pipe to the next corner, to line it up.
 * **Bundle to a single pipe, a port or a device:** it meets **one** of the bundle's pipes: the one that already leads there,
   else the one with an open end. Its arm comes out of the middle of the manifold, in line with that pipe.
-* **Bundle to an aquarium:** **all** its pipes dock side by side, each with its own small flange on the glass. The wrench
+* **Bundle to an aquarium:** **all** its pipes dock side by side, each with its own small flange on the glass. The pliers
   closes a single pipe's side as on a plain pipe.
 
 ## Inside the aquarium: a dock per line

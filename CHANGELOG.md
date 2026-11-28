@@ -4,6 +4,23 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [1.58.1-beta.1] - 2026-11-28
+
+The pipe tool is now the **Pipe Pliers** with a small stub on closed sides; plecos stay under the surface; the cabinet's lines per
+device; the tank's water amount is back in the overlay.
+
+### Fixed
+- The tank overlay (Jade, WTHIT, The One Probe) shows the amount of water again, as its own line, while sneaking (none while standing).
+- A pleco or otocinclus sucking on the glass stuck out of the top of the tank: its spot on the glass now leaves the whole upright
+  model under the water surface.
+- Cabinet: the air pump's hose is drawn whenever the air pump is in the cabinet (M67.5 hid it without a filter); every device
+  draws only its own lines (filter hose and jet only with a filter).
+
+### Changed
+- The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
+- A side closed with the pliers shows a small steel stub, short and clearly thinner than the pipe (single pipes and bundles), instead of
+  the big cap plate; it is drawn on every closed side.
+
 ## [1.58.0-beta.1] - 2026-11-28
 
 Several aquarists per player: the hired aquarist recommends a friend once the work grows, and every aquarist's menu shows the
