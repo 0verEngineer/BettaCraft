@@ -20,10 +20,19 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  */
 public class SnakeModel extends HierarchicalModel<TerrariumAnimalEntity> implements FarPose {
     private boolean far;
+    /** M72: the ground line under the body (null or flat: the plain pose), set by the renderer before each animal. */
+    @Nullable
+    private org.overengineer.bettacraft.client.render.SnakeProfile profile;
+    private final float[] mapped = new float[3];
 
     @Override
     public void setFar(boolean far) {
         this.far = far;
+    }
+
+    /** M72: the ground line for the next animal drawn (null: none). */
+    public void setProfile(@Nullable org.overengineer.bettacraft.client.render.SnakeProfile profile) {
+        this.profile = profile;
     }
     public static final int SEGMENTS = 10;
     /** Wave length in segments and the sideways reach of the curve (px). */
@@ -142,6 +151,29 @@ public class SnakeModel extends HierarchicalModel<TerrariumAnimalEntity> impleme
             tongue.zScale = Math.max(0.05F, out);
             tongue.z += (1F - tongue.zScale) * 1.0F; // scaled about its middle: its root stays at the mouth (the tongue is 2 px long)
         }
+        // M72: over a step the body lies on the ground line (on top, up the face, on the floor) instead of standing off it
+        if (profile != null && profile.bent()) {
+            float w = profile.weight() * (1F - coil);
+            if (w > 0.001F) {
+                lay(head, 3.0F, 1.0F, w);
+                for (ModelPart s : seg) lay(s, 1.9F, 1.9F, w);
+            }
+        }
+    }
+
+    /**
+     * M72: one part onto the ground line: as far along it as it lies along the straight body, as high above it, sloped like the
+     * line there; its sideways bend (yaw) turns into a roll where the line rises, so the curves stay in the face.
+     */
+    private void lay(ModelPart p, float front, float back, float w) {
+        profile.map(p.z, -p.y, front, back, mapped);
+        p.z = Mth.lerp(w, p.z, mapped[0]);
+        p.y = Mth.lerp(w, p.y, mapped[1]);
+        float pitch = mapped[2] * w;
+        float yaw = p.yRot;
+        p.xRot += pitch;
+        p.yRot = yaw * Mth.cos(pitch);
+        p.zRot += yaw * Mth.sin(pitch);
     }
 
     /** A tongue flick every {@code period} ticks for {@code length} ticks: 0 in, 1 fully out (out and back in a sine). */
