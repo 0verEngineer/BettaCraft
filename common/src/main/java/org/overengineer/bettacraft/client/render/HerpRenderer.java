@@ -96,6 +96,38 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
         return profile.build(ground, x, y, z, yaw, s / 16F, AHEAD_PX, BEHIND_PX) && profile.bent();
     }
 
+    /** M72: how far the head reaches in front of the position (model pixels) by body plan. */
+    private float frontPx() {
+        return switch (species.body()) {
+            case GECKO -> 8.6F;
+            case FROG -> 7F;
+            default -> 8F;
+        };
+    }
+
+    /**
+     * M72: an animal clinging to a face whose top edge is within its front half: {how far its position is below the edge,
+     * how far its head reaches} (blocks), else null (the top far above, or no top found: the glass of a tank).
+     */
+    @Nullable
+    private double[] overEdge(TerrariumAnimalEntity e, Direction wall, float partialTick) {
+        if (!SnakeProfile.enabled() || e.level() == null || tadpole != null && tadpole(e)) return null;
+        double front = frontPx() * scale * e.getAgeScale() / 16.0;
+        double x = Mth.lerp(partialTick, e.xo, e.getX()), y = Mth.lerp(partialTick, e.yo, e.getY()), z = Mth.lerp(partialTick, e.zo, e.getZ());
+        double in = e.getBbWidth() * 0.5 + 0.1;
+        double px = x + wall.getStepX() * in, pz = z + wall.getStepZ() * in;
+        double g;
+        if (e.inTank()) {
+            org.overengineer.bettacraft.tank.TankData t = org.overengineer.bettacraft.client.interior.ClientGround.tankAt(x, y + 0.01, z);
+            if (t == null) return null;
+            g = org.overengineer.bettacraft.client.interior.ClientGround.tankFloorAt(t, px, y + front + 0.05, pz);
+        } else {
+            g = SnakeProfile.worldFloorAt(e.level(), px, y + front + 0.05, pz);
+        }
+        if (!Double.isFinite(g) || g < y - 0.02 || g > y + front) return null;
+        return new double[] {Math.max(0, g - y), front};
+    }
+
     @Override
     public void extractRenderState(TerrariumAnimalEntity e, MobState<TerrariumAnimalEntity> state, float partialTick) {
         super.extractRenderState(e, state, partialTick);
@@ -151,8 +183,19 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
                 float off = e.getBbWidth() * 0.5F - 0.02F;
                 pose.translate(wall.getStepX() * off, 0, wall.getStepZ() * off);
             }
+            // M72: near the top of the face the front would stick up into the air over the edge: the animal tips over the edge
+            // instead (turned about the edge, from upright to flat on top as it comes up the last bit)
+            float tilt = 0;
+            double[] edge = overEdge(e, wall, state.partialTick);
+            if (edge != null) {
+                double below = edge[0], front = edge[1];
+                tilt = (float) Mth.clamp(1 - below / front, 0, 1) * 90F;
+                double t = tilt * Mth.DEG_TO_RAD;
+                double back = below * Math.sin(t), up = below * (1 - Math.cos(t));
+                pose.translate(-wall.getStepX() * back, up, -wall.getStepZ() * back);
+            }
             super.setupRotations(state, pose, wall.toYRot(), scale);
-            pose.mulPose(Axis.XP.rotationDegrees(90F));
+            pose.mulPose(Axis.XP.rotationDegrees(90F - tilt));
             return;
         }
         super.setupRotations(state, pose, bodyRot, scale);
