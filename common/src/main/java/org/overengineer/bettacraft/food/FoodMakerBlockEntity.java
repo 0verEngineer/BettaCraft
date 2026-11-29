@@ -49,7 +49,8 @@ import org.overengineer.bettacraft.registry.ModSounds;
  * Hoppers, pipes of other mods, AE2 / RS buses and interfaces put ingredients into the inputs (from every side) and take
  * the food from the output ({@link #automation()}).
  */
-public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, org.overengineer.bettacraft.winding.Windable {
+public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, org.overengineer.bettacraft.winding.Windable,
+        org.overengineer.bettacraft.equipment.PowerState {
     public static final int INPUTS = FoodMakerRecipe.INPUTS, OUTPUT = 4, SLOTS = 5, DATA = 8;
     public static final int IDLE = 0, WORKING = 1, NO_RECIPE = 2, OUTPUT_FULL = 3, WIND_IT = 4, NO_POWER = 5, PAUSED = 6, OFF = 7,
             /** M37: no FE and the spring is down: connect FE or wind it. */
@@ -127,6 +128,12 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
         return org.overengineer.bettacraft.winding.Winding.Device.FOOD_MAKER;
     }
     public int status() { return status; }
+
+    /** M69.5 point 13: stands still for lack of FE (the "No power" of the overlays; the look is its block state). */
+    @Override
+    public boolean lacksPower() {
+        return status == NO_POWER || status == FE_OR_WIND;
+    }
 
     public static int batchTicks() {
         return ServerConfig.getOr(ServerConfig.FOOD_MAKER_TICKS, 200);

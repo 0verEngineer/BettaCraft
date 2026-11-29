@@ -296,7 +296,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Fabric) at any tank block, filter, cabinet or light; it grows with the tank's water blocks and the cabinets under it. A
   power regulator, own procedural sounds. No generator? The **crank** at a cabinet or the external filter charges the
   tank's store (about 20 seconds for a day of a medium tank on EASY), and it winds the springs of the water devices and
-  machines. With **Create** a drive adapter on the tank (or a shaft on its cabinet) charges the store from rotation,
+  machines. A device without power looks switched off (no jet, bubbles, glow or running sound) and the overlays say "No power". With **Create** a drive adapter on the tank (or a shaft on its cabinet) charges the store from rotation,
   with real stress.
 - **Tanks on the road** (Create, NeoForge 1.21.1): on Create contraptions, carts and trains the care goes on with the
   tank's data (hunger, temperature, water quality, the filters and heaters that travel along, powered by the tank's buffer,
