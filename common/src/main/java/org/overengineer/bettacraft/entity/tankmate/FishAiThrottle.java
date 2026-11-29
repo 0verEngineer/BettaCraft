@@ -27,6 +27,14 @@ public final class FishAiThrottle {
         forTests = on;
     }
 
+    /**
+     * GameTests with the throttle on: every fish counts as far (the mock players of other tests stay on the server until it
+     * stops and may stand within {@link #RANGE} blocks of the test's tank).
+     */
+    static boolean everyFishFar() {
+        return Boolean.TRUE.equals(forTests);
+    }
+
     /** Whether far fish are throttled on this level. */
     static boolean active(ServerLevel level) {
         if (forTests != null) return forTests;
