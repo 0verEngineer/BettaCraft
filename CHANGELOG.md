@@ -67,6 +67,13 @@ pond plants come with it.
 - WTHIT has no server data for blocks without a block entity: at a pond plant it says "In a pond" from the client's look at
   the water instead of "Grows in this pond" with the reason.
 
+### Minecraft 26.3
+- The pond plants are vegetation blocks of 26.3 (bone meal of players and of mobs alike); the wandering trader's koi and pond
+  plant offers are data-driven trades like the other offers of this branch; the nine pond fish have spawn eggs of their own
+  (26.3 has no tinted eggs).
+- FTB Quests has no 26.3 build: the pond quests are in the chapter of `modpack/` for the other versions only. NeoForge 26.3
+  still has no Iris (as before).
+
 ## [1.59.0-beta.1] - 2026-11-28
 
 Performance in worlds with many tanks: the real leaves of the miniature plants are baked into static GPU buffers and sway
