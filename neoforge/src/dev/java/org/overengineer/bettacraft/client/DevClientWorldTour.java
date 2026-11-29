@@ -1221,6 +1221,7 @@ final class DevClientWorldTour {
     }
 
     private long strollLastClientTick = System.nanoTime();
+    private int strollSamples;
 
     /**
      * M70 (X1): the counters of the miniature renderer read by reflection (an old release lacks most of them: "-"), the
@@ -1330,6 +1331,12 @@ final class DevClientWorldTour {
         double wall = (now - strollLastClientTick) / 1e6 / 20.0; // ms per client tick over the last 20 ticks (50 = on time)
         strollLastClientTick = now;
         String line = String.format(Locale.ROOT, "%s\t%d\t%.1f\t%.1f\t%d\t%s\t%.2f\t%.1f", pn, row, x, z, fps, frameStats(last), mspt, wall) + counters(server);
+        if (server != null && strollSamples++ % 15 == 0) { // M72: what holds the interior chunks, every 15 s on the server thread
+            server.execute(() -> {
+                for (ServerLevel l : server.getAllLevels()) if (l.dimension().identifier().getPath().contains("interior"))
+                    LOGGER.info("[smoketest] world tour stroll: row {} interior tickets {}", row, tickets(l));
+            });
+        }
         try {
             out.mkdirs();
             Files.writeString(new File(out, "stroll.tsv").toPath(), line + "\n", StandardCharsets.UTF_8,
