@@ -422,7 +422,7 @@ public final class NetCatching {
             return;
         }
         if (!player.getAbilities().instabuild) inv.getItem(slot).shrink(1);
-        if (!inv.add(filled)) player.drop(filled, false);
+        org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, filled); // M72: a full creative inventory deleted it
         player.level().playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.PLAYERS, 0.8F, 1.3F);
         player.sendOverlayMessage(Component.translatable("message.bettacraft.net.caught", filled.getHoverName()).withStyle(ChatFormatting.GREEN));
     }
