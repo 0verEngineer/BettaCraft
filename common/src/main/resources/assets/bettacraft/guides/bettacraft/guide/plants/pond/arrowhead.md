@@ -11,6 +11,8 @@ item_ids:
 
 # Arrowhead
 
+![Arrowhead](../../images/sp_arrowhead.png)
+
 *Sagittaria sagittifolia*: Arrow-shaped leaves above the water and white flowers with a purple eye. Not the dwarf sagittaria of the aquarium, its big relative.
 
 ## Profile

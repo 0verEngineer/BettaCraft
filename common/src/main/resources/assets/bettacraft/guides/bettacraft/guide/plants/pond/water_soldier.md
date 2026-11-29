@@ -11,6 +11,8 @@ item_ids:
 
 # Water Soldier
 
+![Water Soldier](../../images/sp_water_soldier.png)
+
 *Stratiotes aloides*: A rosette of stiff, serrated leaves under the water, with small white flowers.
 
 ## Profile

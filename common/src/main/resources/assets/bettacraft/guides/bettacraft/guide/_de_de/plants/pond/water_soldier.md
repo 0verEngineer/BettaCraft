@@ -11,6 +11,8 @@ item_ids:
 
 # Krebsschere
 
+![Krebsschere](../../images/sp_water_soldier.png)
+
 *Stratiotes aloides*: Eine Rosette steifer, gesägter Blätter unter Wasser, mit kleinen weißen Blüten.
 
 ## Steckbrief

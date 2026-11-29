@@ -11,6 +11,8 @@ item_ids:
 
 # Moderlieschen
 
+![Moderlieschen](../images/tm_sunbleak.png)
+
 Ein kleiner, silberner Schwarmfisch der Teiche, Gräben und stillen Seen mit einer glänzend blaugrünen Linie an der Seite. Ein großer Schwarm nahe der Oberfläche frisst Mückenlarven.
 
 **Herkunft:** stille Gewässer Mittel- und Osteuropas.

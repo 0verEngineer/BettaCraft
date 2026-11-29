@@ -11,6 +11,8 @@ item_ids:
 
 # Pfeilkraut
 
+![Pfeilkraut](../../images/sp_arrowhead.png)
+
 *Sagittaria sagittifolia*: Pfeilförmige Blätter über dem Wasser und weiße Blüten mit violettem Auge. Nicht das Zwergpfeilkraut des Aquariums, sein großer Verwandter.
 
 ## Steckbrief

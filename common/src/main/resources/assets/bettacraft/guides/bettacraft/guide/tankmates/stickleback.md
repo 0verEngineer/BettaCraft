@@ -11,6 +11,8 @@ item_ids:
 
 # Three-spined Stickleback
 
+![Three-spined Stickleback](../images/tm_stickleback.png)
+
 A small fish of cool waters with three free spines on its back. In spring the male turns red at the throat and belly, his eyes blue, and he becomes a fierce little guardian.
 
 **Origin:** the cool fresh, brackish and coastal waters of the northern hemisphere.

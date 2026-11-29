@@ -10,6 +10,8 @@ item_ids:
 
 # Koi
 
+![Koi](../images/tm_koi.png)
+
 Der Nishikigoi, der „Brokatkarpfen“ Japans: die farbige Zuchtform des Amurkarpfens. Ein großer, ruhiger, langlebiger Teichfisch mit Karpfenkörper, zwei Paar kurzen Barteln und langer Rückenflosse. Die Farbschläge sind für den Blick von oben gezüchtet.
 
 **Herkunft:** Zuchtform des Amurkarpfens, in Japan seit dem 19. Jahrhundert gezüchtet.

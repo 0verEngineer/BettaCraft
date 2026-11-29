@@ -11,6 +11,8 @@ item_ids:
 
 # Schilfrohr
 
+![Schilfrohr](../../images/sp_common_reed.png)
+
 *Phragmites australis*: Hohe Halme mit schmalen Blättern und federigen, bräunlichen Rispen. Verträgt Brackwasser, als einzige Teichpflanze.
 
 ## Steckbrief

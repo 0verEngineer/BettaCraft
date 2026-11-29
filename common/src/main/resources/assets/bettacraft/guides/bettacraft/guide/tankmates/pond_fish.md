@@ -9,6 +9,8 @@ feature: ponds.pondFish
 
 # Pond fish
 
+![Pond fish](../images/pond_under_water.png)
+
 The fish of garden ponds and cool water: the **koi** and the **goldfish** with their colour varieties, the **shubunkin**, the
 native **sunbleak**, **bitterling**, **three-spined stickleback** and **golden orfe**, the **pumpkinseed** sunfish and, for cool
 salt water, the **garibaldi**. They are hardy cold-water fish: no heater, but too cool for a betta tank. They live in big tanks

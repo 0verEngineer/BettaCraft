@@ -14,6 +14,8 @@ item_ids:
 
 # Water Lilies
 
+![Water Lilies](../../images/sp_water_lily.png)
+
 *Nymphaea*: Round floating leaves with a notch and big cup flowers in four colours: white (the native *Nymphaea alba*), pink, red and yellow. Put the plant onto still water like a lily pad; in a pond it flowers and covers the surface bit by bit.
 
 <ItemImage id="bettacraft:water_lily_white" /> <ItemImage id="bettacraft:water_lily_pink" /> <ItemImage id="bettacraft:water_lily_red" /> <ItemImage id="bettacraft:water_lily_yellow" />
