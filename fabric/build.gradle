@@ -74,7 +74,7 @@ ext.fabricDevSkip = [
     // need Create (no Create for Fabric 1.21.1 or 1.21.11)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests', 'CreateDeviceGameTests',
 ] as Set
-ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
 ext.devExcluded = { File f ->
     if (!f.canonicalPath.startsWith(neoDev) || !f.name.endsWith('.java')) return false
@@ -177,6 +177,14 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.overlaysonly', 'true'
                 property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
+            }
+            // M72: -Psmoketestm72 [-Pm72parts=snake,herps,tank,jump,bigfish] [-Pm72tag=before|after]: the movement fixes as frame sequences
+            if (project.hasProperty('smoketestm72')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m72only', 'true'
+                if (project.hasProperty('m72parts')) property 'bettacraft.smoketest.m72parts', project.property('m72parts').toString()
+                if (project.hasProperty('m72tag')) property 'bettacraft.smoketest.m72tag', project.property('m72tag').toString()
             }
             // M71: -Psmoketestm71: the ponds (the showcase row, plants and fish close, the pond menu, the overlay at the pump)
             if (project.hasProperty('smoketestm71')) {
@@ -731,6 +739,11 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm71')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m71only=true']
+        }
+        if (project.hasProperty('smoketestm72')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m72only=true']
+            if (project.hasProperty('m72parts')) l << "-Dbettacraft.smoketest.m72parts=${project.property('m72parts')}".toString()
+            if (project.hasProperty('m72tag')) l << "-Dbettacraft.smoketest.m72tag=${project.property('m72tag')}".toString()
         }
         if (project.hasProperty('smoketestm69')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m69only=true']
