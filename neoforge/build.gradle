@@ -484,6 +484,15 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            if (project.hasProperty('smoketestm72')) {
+                // gradlew runClient -Psmoketestm72 [-Pm72parts=snake,herps,tank,jump,bigfish] [-Pm72tag=before|after]: the M72 scene (the
+                // corn snake over a step in the world and a rock in a terrarium, geckos, frogs and a slider up the step, a goldfish
+                // leaping out of a pond and lying on the bank, koi and a bamboo shark swimming; run/screenshots/bettacraft_m72_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m72only', 'true'
+                if (project.hasProperty('m72parts')) systemProperty 'bettacraft.smoketest.m72parts', project.property('m72parts').toString()
+                if (project.hasProperty('m72tag')) systemProperty 'bettacraft.smoketest.m72tag', project.property('m72tag').toString()
+            }
             if (project.hasProperty('smoketestm71')) {
                 // gradlew runClient -Psmoketestm71: the M71 scene (the showcase row of ponds: every pond from above and under water, the pond
                 // plants and fish close, the winter ponds, every tab of the pond menu en and de, the overlay at the pump;
