@@ -80,6 +80,7 @@ final class LangEn {
         LangM67.addAll(a); // M67
         LangM68.addAll(a); // M68
         LangM68b.addAll(a); // M68 part B
+        LangM71.addAll(a); // M71 part A: ponds
         LangM69.addAll(a); // M69
         LangM71Fish.addAll(a); // M71 part b: the pond fish
         LangM71Plants.addAll(a); // M71 part C: pond plants

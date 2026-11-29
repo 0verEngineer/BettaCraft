@@ -134,6 +134,9 @@ public class FeederBlockEntity extends BlockEntity implements MenuProvider {
         be.setChanged();
         TankBlockEntity tank = be.tankBelow();
         if (tank != null) be.feedNow(server, tank);
+        else if (org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.PONDS)) {
+            org.overengineer.bettacraft.pond.PondFeeding.feedFromFeeder(server, be); // M71: a feeder over a pond's open water
+        }
     }
 
     /**

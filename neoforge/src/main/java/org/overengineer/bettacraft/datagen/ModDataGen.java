@@ -340,6 +340,7 @@ public final class ModDataGen {
             DataGenM24.blockStates(this); // M24
             DataGenM40.blockStates(this); // M40 part a
             DataGenM68.blockStates(this); // M68 part C: the interior bundles
+            DataGenM71.blockStates(this); // M71: the pond pump
             DataGenM40b.blockStates(this); // M40 part b
             DataGenM25b.blockStates(this); // M25 part b
             DataGenM25c.blockStates(this); // M25 part c
@@ -723,6 +724,7 @@ public final class ModDataGen {
             DataGenM40c.itemModels(this); // M40 part c
             DataGenM68.itemModels(this); // M68
             DataGenM71Plants.itemModels(this); // M71 part C
+            DataGenM71.itemModels(this); // M71
             DataGenM25.itemModels(this); // M25
             DataGenM25b.itemModels(this);
             DataGenM25c.itemModels(this);
@@ -1206,6 +1208,7 @@ public final class ModDataGen {
             DataGenM40.recipes(output, hasIt(ModItems.FILTER_PUMP_HEAD.get())); // M40 part a
             DataGenM40c.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M40 part c
             DataGenM68.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M68: the pipe pliers
+            DataGenM71.recipes(output, hasIt(ModItems.WATER_PUMP.get())); // M71: the pond pump
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1389,6 +1392,7 @@ public final class ModDataGen {
             dropSelf(ModBlocks.LIVE_ROCK.get());
             for (Block b : m24Blocks()) dropSelf(b); // M24
             dropSelf(ModBlocks.DRAIN.get()); // M68 part B
+            dropSelf(ModBlocks.POND_PUMP.get()); // M71
             // M25: the cylinder keeps its gas and its solenoid valve
             dropSelf(ModBlocks.BIO_CO2.get());
             dropSelf(ModBlocks.CO2_STATION.get());
@@ -1456,6 +1460,7 @@ public final class ModDataGen {
                         for (var b : ModBlocks.WILD_CORALS.values()) l.add(b.get());
                         l.addAll(m24Blocks());
                         l.add(ModBlocks.DRAIN.get()); // M68 part B
+                        l.add(ModBlocks.POND_PUMP.get()); // M71
                         l.addAll(DataGenM25b.blocks()); // M25
                         l.addAll(DataGenM25c.blocks());
                         l.addAll(DataGenM31.blocks()); // M31 part a
@@ -1607,6 +1612,7 @@ public final class ModDataGen {
             for (var b : ModBlocks.AQUATIC_PLANTS.values()) plantBlocks.add(b.get());
             DataGenM56.blockTags(this::tag); // M56: the soil and the plants in the world
             DataGenM71Plants.blockTags(this::tag); // M71 part C: the pond plants, their soil, the plants a pond counts
+            DataGenM71.blockTags(this::tag); // M71: the pond pump
             // M25: water chemistry
             tag(ModTags.ACID_SUBSTRATE).addTag(BlockTags.DIRT).add(net.minecraft.world.level.block.Blocks.SOUL_SOIL);
             tag(ModTags.LIMESTONE).add(net.minecraft.world.level.block.Blocks.CALCITE, net.minecraft.world.level.block.Blocks.DRIPSTONE_BLOCK,
@@ -1767,6 +1773,7 @@ public final class ModDataGen {
             tag(ModTags.SALT_WATER_BIOMES).addTag(Tags.Biomes.IS_OCEAN).addTag(Tags.Biomes.IS_BEACH); // M20: beaches too
             // M31 part b: Hermann's tortoise: savannas and the dry shrublands of biome mods (its home is Mediterranean scrub)
             DataGenM56.biomeTags(this::tag); // M56: the land of the wild terrarium plants
+            DataGenM71.biomeTags(this::tag); // M71: open water (no pond)
             var tortoise = tag(ModTags.TORTOISE_LANDS).addTag(Tags.Biomes.IS_SAVANNA);
             Compat.TORTOISE_BIOMES.forEach(id -> tortoise.add(net.minecraft.tags.TagEntry.optionalElement(id)));
             // M31 part c: the leopard gecko (rocky semi-desert) and the corn snake (fields and woods of temperate lands)

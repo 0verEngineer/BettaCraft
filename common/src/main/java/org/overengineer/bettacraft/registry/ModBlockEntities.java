@@ -124,6 +124,10 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.monitor.MonitorBlockEntity>> MONITOR = BLOCK_ENTITIES.register("monitor",
             () -> new BlockEntityType<>(org.overengineer.bettacraft.monitor.MonitorBlockEntity::new, java.util.Set.of(ModBlocks.MONITOR.get()))); // M27
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<org.overengineer.bettacraft.pond.PondPumpBlockEntity>> POND_PUMP = BLOCK_ENTITIES.register("pond_pump",
+            () -> BlockEntityType.Builder.of(org.overengineer.bettacraft.pond.PondPumpBlockEntity::new, ModBlocks.POND_PUMP.get()).build(null)); // M71
+
     public static void register() {
         BLOCK_ENTITIES.addAlias("filter_port", "filter_pipe"); // M68: the filter's water ports are steel pipes now
         BLOCK_ENTITIES.register();
