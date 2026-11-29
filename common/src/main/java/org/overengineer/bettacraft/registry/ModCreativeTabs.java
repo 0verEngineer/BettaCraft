@@ -136,6 +136,7 @@ public final class ModCreativeTabs {
                 // floating plants (M12)
                 for (var p : ModItems.FLOATING_PLANTS.values()) out.accept(p.get());
                 for (var p : ModItems.AQUATIC_PLANTS.values()) out.accept(p.get());
+                for (var p : ModItems.POND_PLANTS.values()) out.accept(p.get()); // M71 part C: the pond plants
                 // food chain (in crafting order)
                 out.accept(ModItems.SWAMP_WATER_BOTTLE.get());
                 out.accept(ModItems.MOSQUITO_LARVAE.get());

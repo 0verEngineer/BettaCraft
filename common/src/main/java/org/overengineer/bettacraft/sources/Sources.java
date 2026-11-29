@@ -180,6 +180,7 @@ public final class Sources {
         wildlife(out);
         wildPlants(out);
         wildLandPlants(out); // M56
+        wildPondPlants(out); // M71 part C
     }
 
     /**
@@ -199,6 +200,16 @@ public final class Sources {
                 String target = t.plantItem() ? Target.plant(PlantSpecies.byId(t.id())) : Target.floating(t);
                 out.add(new Source(Source.Kind.BLOCK_DROP, target, w.where(), 1.0, 1.0, 1, 1, 0, false,
                         (t.plantItem() ? Feature.AQUATIC_WILD : Feature.FLOATING_WILD).key(), WILD_FLOATING_BLOCK));
+            }
+        }
+    }
+
+    /** M71 part C: the wild pond plants in the shallows and on the banks (broken: always the plant). */
+    private static void wildPondPlants(List<Source> out) {
+        for (WildTables.PlantWater w : WildTables.PlantWater.values()) {
+            for (var e : WildTables.wildPond(w).entries()) {
+                String id = e.value().id();
+                out.add(new Source(Source.Kind.BLOCK_DROP, Target.item(id), w.where(), 1.0, 1.0, 1, 1, 0, false, Feature.POND_PLANTS.key(), "bettacraft:" + id));
             }
         }
     }

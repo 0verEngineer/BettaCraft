@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "age=0": [
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_young"
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_young",
+        "y": 90
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_young",
+        "y": 180
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_young",
+        "y": 270
+      }
+    ],
+    "age=1": [
+      {
+        "model": "bettacraft:block/pond_water_lily_pink"
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink",
+        "y": 90
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink",
+        "y": 180
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink",
+        "y": 270
+      }
+    ],
+    "age=2": [
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_flowering"
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_flowering",
+        "y": 90
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_flowering",
+        "y": 180
+      },
+      {
+        "model": "bettacraft:block/pond_water_lily_pink_flowering",
+        "y": 270
+      }
+    ]
+  }
+}

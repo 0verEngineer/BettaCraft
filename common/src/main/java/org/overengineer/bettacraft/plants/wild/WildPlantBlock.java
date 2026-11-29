@@ -58,6 +58,11 @@ import org.overengineer.bettacraft.plants.PlantSpecies;
 public abstract class WildPlantBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty TRIMMED = BooleanProperty.create("trimmed");
+    /**
+     * M71 part C: planted by a player into a pond ({@code PondAquaticPlants}): it grows there by the pond (a small cutting
+     * to its full look, spreading species put out young plants) and gives its plant back when broken.
+     */
+    public static final BooleanProperty PLANTED = BooleanProperty.create("planted");
     /** Chance per random tick that a trimmed plant grows back (random tick about every 68 s: ~1/20 = ~23 minutes). */
     public static final int REGROW_ONE_IN = 20;
 
@@ -78,7 +83,7 @@ public abstract class WildPlantBlock extends Block implements SimpleWaterloggedB
             first = s;
             break;
         }
-        registerDefaultState(stateDefinition.any().setValue(WATERLOGGED, true).setValue(TRIMMED, false).setValue(speciesProperty(), first));
+        registerDefaultState(stateDefinition.any().setValue(WATERLOGGED, true).setValue(TRIMMED, false).setValue(PLANTED, false).setValue(speciesProperty(), first));
     }
 
     public WildPlantKind kind() {
@@ -99,7 +104,7 @@ public abstract class WildPlantBlock extends Block implements SimpleWaterloggedB
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(WATERLOGGED, TRIMMED, speciesProperty());
+        b.add(WATERLOGGED, TRIMMED, PLANTED, speciesProperty());
     }
 
     /** Height of the outline in pixels. */
@@ -165,11 +170,15 @@ public abstract class WildPlantBlock extends Block implements SimpleWaterloggedB
 
     @Override
     protected boolean isRandomlyTicking(BlockState s) {
-        return s.getValue(TRIMMED);
+        return s.getValue(TRIMMED) || s.getValue(PLANTED);
     }
 
     @Override
     protected void randomTick(BlockState s, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (s.getValue(PLANTED)) { // M71 part C: a planted one lives by its pond
+            org.overengineer.bettacraft.pond.plants.PondAquaticPlants.randomTick(level, pos, s, random);
+            return;
+        }
         if (s.getValue(TRIMMED) && random.nextInt(REGROW_ONE_IN) == 0) level.setBlock(pos, s.setValue(TRIMMED, false), 2);
     }
 
@@ -207,9 +216,11 @@ public abstract class WildPlantBlock extends Block implements SimpleWaterloggedB
      */
     @Override
     protected List<ItemStack> getDrops(BlockState s, LootParams.Builder params) {
+        PlantSpecies sp = species(s);
+        // M71 part C: planted into a pond: the plant back (a cutting while it is small)
+        if (s.getValue(PLANTED)) return List.of(InteriorPlants.item(sp, s.getValue(TRIMMED) ? 0 : Math.max(1, sp.stages() / 2)));
         ItemStack tool = params.getOptionalParameter(LootContextParams.TOOL);
         if (tool == null || tool.isEmpty()) return List.of();
-        PlantSpecies sp = species(s);
         var silk = params.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
         if (EnchantmentHelper.getItemEnchantmentLevel(silk, tool) > 0) return List.of(InteriorPlants.item(sp, Math.max(1, sp.stages() / 2)));
         if (tool.is(Tags.Items.TOOLS_SHEAR) && !s.getValue(TRIMMED)) return List.of(cutting(sp));
