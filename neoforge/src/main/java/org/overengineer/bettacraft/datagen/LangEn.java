@@ -82,6 +82,7 @@ final class LangEn {
         LangM68b.addAll(a); // M68 part B
         LangM69.addAll(a); // M69
         LangM71Fish.addAll(a); // M71 part b: the pond fish
+        LangM71Plants.addAll(a); // M71 part C: pond plants
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
@@ -1058,7 +1059,7 @@ final class LangEn {
         a.accept("item.bettacraft.aquatic_plant.form.ribbon", "Ribbon leaves: on substrate, spreads by runners");
         a.accept("item.bettacraft.aquatic_plant.form.carpet", "Carpet: on substrate, spreads by runners");
         a.accept("item.bettacraft.aquatic_plant.form.bulb", "Tuber: on substrate, floating leaves at the surface");
-        a.accept("message.bettacraft.aquatic.only_interior", "Aquarium plants grow only inside a tank interior (sneak + right-click a tank)");
+        a.accept("message.bettacraft.aquatic.only_interior", "Aquarium plants grow only inside a tank interior (sneak + right-click a tank) or in the water of a pond");
         a.accept("message.bettacraft.aquatic.occupied", "There is no room here");
         a.accept("message.bettacraft.aquatic.needs_hardscape", "Needs stone or wood to grow on (rocks, roots, decoration)");
         a.accept("message.bettacraft.aquatic.needs_solid", "Needs a solid block to grow on");
