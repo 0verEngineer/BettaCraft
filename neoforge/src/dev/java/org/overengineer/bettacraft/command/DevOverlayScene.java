@@ -300,7 +300,9 @@ public final class DevOverlayScene {
         DevPonds.Pond p = DevPonds.pond(level, g, 7, 5, 2, (dx, dz) -> dx % 2 == 0 ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(),
                 Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
         for (int dz = 0; dz < 5; dz++) DevPonds.shelf(level, p, 0, dz, Blocks.DIRT.defaultBlockState());
-        DevPonds.devices(level, p, 1, true);
+        BlockPos ext = DevPonds.devices(level, p, 1, true); // M72: an external filter on the lines does nothing for the pond
+        var mbHead = DevPonds.multiblockFilter(level, p, 2, org.overengineer.bettacraft.registry.ModItems.CERAMIC_RINGS.get(),
+                org.overengineer.bettacraft.registry.ModItems.POND_HEATER.get()); // M72: the pond's filter with a pond heater
         // the plants of a working pond grow and spread on random ticks: their stages must stay as set while the overlays are read
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(0, level.getServer());
         BlockPos lily = p.top(4, 1).above(), cattail = p.top(0, 1), marigold = p.top(0, 3), soldier = p.bottom(5, 3), sword = p.bottom(3, 3);
@@ -315,9 +317,18 @@ public final class DevOverlayScene {
         if (koi != null) DevPonds.freeze(koi, 180F);
         if (gold != null) DevPonds.freeze(gold, 180F);
         String grows = "^Grows in this pond$|^Rests.*|^In a pond$"; // WTHIT: the client's guess
-        out.add(new Target("pond_pump", "", p.pumpPos(), null).from(Direction.UP)
+        out.add(new Target("pond_pump", "", p.pumpPos(), null).from(Direction.EAST) /* M72: the filter stands on it: from the water */
                 .plain("^Pond: \\d+ water blocks, [\\d.]+ °C, \\d+ animals$", "^Water quality \\d+%, oxygen .*", "^Sneak for details$")
+                .plain("^External filters do nothing here \\(1\\): use a multiblock filter$")
                 .sneak("^Depth \\d+, surface \\d+, plants \\d+$", "^Air .* °C, nitrate .*", "^Filters 1, heaters 1, air pumps 1, lines \\d+$", "^Keeps \\d+ water blocks clean$"));
+        // M72: the pond's multiblock filter (pump head, a chamber, the inlet on the pump) and the external filter that does nothing
+        out.add(new Target("pond_filter_head", "pond_mb_filter", mbHead.getBlockPos(), null).from(Direction.UP)
+                .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$", "^Heaters 1 \\(256 blocks\\), coolers 0 \\(0 blocks\\)$", "^Runs for 1 pond\\(s\\)$")
+                .sneak("^Pond at .*: 100 %, cleans \\d+, (heats|cools) \\d+ blocks$", "^Tanks: 0$"));
+        out.add(new Target("pond_filter_chamber", "pond_mb_filter", mbHead.getBlockPos().below(), null).from(Direction.NORTH)
+                .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$"));
+        out.add(new Target("pond_filter_inlet", "pond_mb_filter", p.pumpPos().above(), null).from(Direction.NORTH));
+        out.add(new Target("pond_external_filter", "", ext, null).from(Direction.NORTH).plain("^No effect on the pond: ponds need a multiblock filter$"));
         out.add(new Target("pond_plant_floating", "", lily, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Nymphaea alba$", "^Floating leaves.*"));
         out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
         out.add(new Target("pond_plant_tall_upper", "pond_cattail", cattail.above(), null).from(Direction.NORTH).plain("^Flowering$", grows));
