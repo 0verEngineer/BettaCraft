@@ -104,6 +104,21 @@ public class FilterPartBlock extends BaseEntityBlock implements BlockRemoval, Pi
         // the connectors of a filter under it, pipes at an inlet, more chambers), like against any other block
         if (stack.getItem() instanceof net.minecraft.world.item.BlockItem && !(stack.getItem() instanceof FilterMediaItem))
             return InteractionResult.PASS;
+        // M72: a heater or cooler into a free slot of the filter's pump head
+        if (org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack)) {
+            BlockPos head = MultiblockFilter.headNear(level, pos);
+            if (head == null || !(level.getBlockEntity(head) instanceof FilterPumpHeadBlockEntity h)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            if (!level.isClientSide()) {
+                if (h.insertHeater(stack)) {
+                    if (!player.getAbilities().instabuild) stack.shrink(1);
+                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+                    player.sendOverlayMessage(Component.translatable("message.bettacraft.mb_filter.heater_in", h.heatBlocks(), h.coolBlocks()).withStyle(ChatFormatting.AQUA));
+                } else {
+                    player.sendOverlayMessage(Component.translatable("message.bettacraft.mb_filter.heaters_full").withStyle(ChatFormatting.GOLD));
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (part != Part.CHAMBER || !(stack.getItem() instanceof FilterMediaItem)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!(level.getBlockEntity(pos) instanceof FilterChamberBlockEntity ch)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!ch.medium().isEmpty()) {
@@ -139,6 +154,7 @@ public class FilterPartBlock extends BaseEntityBlock implements BlockRemoval, Pi
         if (!newState.is(this) && level.getBlockEntity(pos) instanceof FilterChamberBlockEntity ch && !ch.medium().isEmpty()) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), ch.medium().copy());
         }
+        if (!newState.is(this) && level.getBlockEntity(pos) instanceof FilterPumpHeadBlockEntity h) h.dropHeaters(level, pos); // M72
         PipeNetwork.invalidate(level, pos); // M68: the lines at it look again (their role)
         org.overengineer.bettacraft.plumbing.PipeUpdates.schedule(level, pos, false);
     }

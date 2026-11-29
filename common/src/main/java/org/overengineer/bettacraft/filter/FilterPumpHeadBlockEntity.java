@@ -55,7 +55,46 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     }
 
     private int power = 10;
-    private final DeviceEnergy energy = new DeviceEnergy(20000, this::setChanged);
+    /** M72: the store holds ten batches of the pond heaters of a full-size pond at HARD costs (it was 20000 FE). */
+    private final DeviceEnergy energy = new DeviceEnergy(200000, this::setChanged);
+
+    /**
+     * M72: the six shared heater slots (any heater or cooler, the pond heater and cooler too). Their capacity works for every
+     * pond and tank the filter runs for, shared by their water volumes like the cleaning ({@link MultiblockFilter#serve}).
+     */
+    private final org.overengineer.bettacraft.platform.item.ItemStackHandler heaters =
+            new org.overengineer.bettacraft.platform.item.ItemStackHandler(org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS) {
+                @Override
+                public boolean isItemValid(int slot, net.minecraft.world.item.ItemStack stack) {
+                    return org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack);
+                }
+
+                @Override
+                public int getSlotLimit(int slot) {
+                    return 1;
+                }
+
+                @Override
+                protected void onContentsChanged(int slot) {
+                    setChanged();
+                    if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                }
+            };
+
+    /** M72: a pond whose pump found this filter on its lines (refreshed by every care step of the pond, see {@link #claimPond}). */
+    public record PondClaim(BlockPos pump, long waterMb, int blocks, @Nullable Boolean heating, double load, long time) {}
+
+    private final java.util.Map<BlockPos, PondClaim> ponds = new java.util.LinkedHashMap<>();
+    /** M72 synced: the ponds the filter ran for in its last batch (pump, share in percent, cleaning, heat, cool). */
+    private List<PondLink> pondLinks = List.of();
+    /** M72 synced: the pond heaters lacked FE in the last batch (power.costs on). */
+    private boolean heatNoPower;
+
+    /** M72: one pond of the filter as the screen and the overlays show it. */
+    public record PondLink(BlockPos pump, int percent, double clean, double heat, double cool) {}
+
+    /** A claim counts this long after the pond's last care step (a care step every second, the devices found every 5 s). */
+    public static final long POND_CLAIM_TICKS = 60;
     // synced state
     private MultiblockFilter.Problem problem = MultiblockFilter.Problem.NONE;
     private int chambers, inlets, outlets, flow;
@@ -88,6 +127,74 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     }
 
     public DeviceEnergy energy() { return energy; }
+
+    /** M72: the six heater slots (menu, automation). */
+    public org.overengineer.bettacraft.platform.item.ItemStackHandler heaters() { return heaters; }
+
+    /** M72: heating capacity in the slots (water blocks). */
+    public int heatBlocks() {
+        int n = 0;
+        for (int i = 0; i < heaters.getSlots(); i++) n += org.overengineer.bettacraft.equipment.FilterHeaters.slotCapacity(heaters.getStackInSlot(i), false);
+        return n;
+    }
+
+    /** M72: cooling capacity in the slots (water blocks). */
+    public int coolBlocks() {
+        int n = 0;
+        for (int i = 0; i < heaters.getSlots(); i++) n += org.overengineer.bettacraft.equipment.FilterHeaters.slotCapacity(heaters.getStackInSlot(i), true);
+        return n;
+    }
+
+    /** M72: heaters (not coolers) in the slots. */
+    public int heaterCount() {
+        int n = 0;
+        for (int i = 0; i < heaters.getSlots(); i++) if (heaters.getStackInSlot(i).getItem() instanceof org.overengineer.bettacraft.equipment.HeaterItem h && !h.cooling()) n++;
+        return n;
+    }
+
+    /** M72: coolers in the slots. */
+    public int coolerCount() {
+        int n = 0;
+        for (int i = 0; i < heaters.getSlots(); i++) if (org.overengineer.bettacraft.equipment.FilterHeaters.isCooler(heaters.getStackInSlot(i))) n++;
+        return n;
+    }
+
+    /** M72: puts a heater or cooler into a free slot (right-click with it); false: no free slot or not one. */
+    public boolean insertHeater(net.minecraft.world.item.ItemStack stack) {
+        if (!org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack)) return false;
+        for (int i = 0; i < heaters.getSlots(); i++) {
+            if (heaters.getStackInSlot(i).isEmpty()) {
+                heaters.setStackInSlot(i, stack.copyWithCount(1));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** M72: the ponds of the last batch (synced). */
+    public List<PondLink> pondLinks() { return pondLinks; }
+
+    /** M72: the pond heaters stood still for lack of FE in the last batch. */
+    public boolean heatNoPower() { return heatNoPower; }
+
+    /**
+     * M72: the pond pump at {@code pump} found this filter on its lines (its care step, every second): the filter runs for that
+     * pond from its next batch on, with {@code waterMb} of water ({@code blocks} water blocks) for the share, the heaters when
+     * {@code heating} is true (the coolers when false, none when null) and the pond's stocking {@code load} for the clogging.
+     */
+    public void claimPond(ServerLevel level, BlockPos pump, long waterMb, int blocks, @Nullable Boolean heating, double load) {
+        ponds.put(pump.immutable(), new PondClaim(pump.immutable(), waterMb, blocks, heating, load, level.getGameTime()));
+    }
+
+    /** M72: the claims of ponds whose care ran lately (older ones are forgotten). */
+    private List<PondClaim> freshPonds(long now) {
+        if (!Features.enabled(Feature.PONDS) || !Features.enabled(Feature.POND_DEVICES)) {
+            ponds.clear();
+            return List.of();
+        }
+        ponds.values().removeIf(c -> now - c.time() > POND_CLAIM_TICKS || now < c.time());
+        return List.copyOf(ponds.values());
+    }
 
     /** M37: the spring the crank winds ({@code features.power.winding}): the pump runs on it (six charges) while its FE is short. */
     private final org.overengineer.bettacraft.winding.WindSpring spring =
@@ -176,17 +283,23 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
             st.add(x);
             if (x == MultiblockFilter.LinkStatus.OK && !shortCircuit) working.add(l);
         }
-        long[] water = new long[working.size()];
-        for (int i = 0; i < water.length; i++) water[i] = working.get(i).water();
+        // M72: the ponds whose pumps found the filter on their lines (a pond needs no guards)
+        List<PondClaim> pondsNow = s.formed() && !shortCircuit ? freshPonds(now) : List.of();
+        int nt = working.size(), np = pondsNow.size();
+        long[] water = new long[nt + np];
+        for (int i = 0; i < nt; i++) water[i] = working.get(i).water();
+        for (int j = 0; j < np; j++) water[nt + j] = pondsNow.get(j).waterMb();
         double[] part = MultiblockFilter.shares(water);
-        int[] flows = new int[working.size()];
-        double[] cleans = new double[working.size()];
+        int[] flows = new int[water.length];
+        double[] cleans = new double[water.length], heats = new double[water.length], cools = new double[water.length];
         int moved = 0;
         double clean = 0;
         BlockPos served = null;
+        boolean any = false;
         double share = Regulator.share(power);
         noPower = false;
-        if (s.formed() && Features.enabled(Feature.MULTIBLOCK_FILTER) && share > 0 && !working.isEmpty() && !level.hasNeighborSignal(worldPosition)) {
+        boolean heatPowerShort = false;
+        if (s.formed() && Features.enabled(Feature.MULTIBLOCK_FILTER) && share > 0 && water.length > 0 && !level.hasNeighborSignal(worldPosition)) {
             int fe = (int) Math.ceil(DeviceEnergy.pumpFe() * PipeNetwork.WINDOW * share);
             if (DeviceEnergy.required()) energy.drive(level, worldPosition, fe); // M32 part c: Create's rotation
             noPower = DeviceEnergy.required() && !org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe());
@@ -210,26 +323,53 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
                     }
                     clean *= share;
                     peat *= share;
-                    // A1: and so is the cleaning
-                    for (int i = 0; i < flows.length; i++) {
+                    int heat = heatBlocks(), cool = coolBlocks();
+                    // A1: and so is the cleaning (M72: and the heaters and coolers of the slots)
+                    for (int i = 0; i < nt; i++) {
                         MultiblockFilter.Link l = working.get(i);
                         cleans[i] = clean * part[i];
+                        heats[i] = heat * part[i];
+                        cools[i] = cool * part[i];
                         if (flows[i] <= 0) continue;
                         if (served == null) served = l.tank().getBlockPos();
-                        MultiblockFilter.serve(level, l.tank().getBlockPos(), worldPosition, cleans[i], peat * part[i]);
+                        any = true;
+                        MultiblockFilter.serve(level, l.tank().getBlockPos(), worldPosition, cleans[i], peat * part[i], heats[i], cools[i]);
                         for (var d : l.intakes()) org.overengineer.bettacraft.plumbing.interior.TankAnchors.markFlow(level, l.tank(), d.member(), d.face(), d.slot(), true, now);
                         for (var d : l.returns()) org.overengineer.bettacraft.plumbing.interior.TankAnchors.markFlow(level, l.tank(), d.member(), d.face(), d.slot(), false, now);
                     }
-                    clog(level, working, part, ch, PipeNetwork.WINDOW / 24000.0);
+                    // M72: a pond: the cleaning counts ponds.multiblockFilterFactor times (thin stocking, shallow water); its heaters
+                    // and coolers take their FE from this filter's store (a tank's from the tank's store)
+                    double factor = ServerConfig.getOr(ServerConfig.POND_MULTIBLOCK_FILTER_FACTOR, 3.0);
+                    for (int j = 0; j < np; j++) {
+                        int i = nt + j;
+                        PondClaim c = pondsNow.get(j);
+                        cleans[i] = clean * part[i] * factor;
+                        double h = Boolean.TRUE.equals(c.heating()) ? heat * part[i] : 0, k = Boolean.FALSE.equals(c.heating()) ? cool * part[i] : 0;
+                        if (h + k > 0 && flows[i] > 0 && org.overengineer.bettacraft.tank.TankPower.heaterRequired()) {
+                            double perBlock = h > 0 ? ServerConfig.getOr(ServerConfig.POWER_HEATER_FE_PER_BLOCK, 8.0) : ServerConfig.getOr(ServerConfig.POWER_COOLER_FE_PER_BLOCK, 8.0);
+                            int heatFe = org.overengineer.bettacraft.tank.TankPower.feInt(Math.min(h + k, Math.max(1, c.blocks())) * perBlock) * PipeNetwork.WINDOW;
+                            if (!energy.use(heatFe)) {
+                                h = 0;
+                                k = 0;
+                                heatPowerShort = true;
+                            }
+                        }
+                        heats[i] = h;
+                        cools[i] = k;
+                        if (flows[i] <= 0) continue;
+                        any = true;
+                        MultiblockFilter.serve(level, c.pump(), worldPosition, cleans[i], 0, h, k);
+                    }
+                    clog(level, working, pondsNow, part, ch, PipeNetwork.WINDOW / 24000.0);
                     int servedTanks = 0; // M45: one filter for two or more tanks
-                    for (int f : flows) if (f > 0) servedTanks++;
-                    if (servedTanks >= 2) for (int i = 0; i < flows.length; i++) {
+                    for (int i = 0; i < nt; i++) if (flows[i] > 0) servedTanks++;
+                    if (servedTanks >= 2) for (int i = 0; i < nt; i++) {
                         if (flows[i] > 0) org.overengineer.bettacraft.progression.Progress.awardNear(level, working.get(i).tank(), org.overengineer.bettacraft.progression.Progress.SHARED_FILTER, servedTanks);
                     }
                 }
             }
         }
-        if (served == null) MultiblockFilter.stop(level, worldPosition);
+        if (!any) MultiblockFilter.stop(level, worldPosition);
         // M68: the overlays show what each line carries now (shared by the lines' throughput)
         if (lineFlow != null) {
             reportFlow(level, lineFlow.intakes(), moved / PipeNetwork.WINDOW);
@@ -252,6 +392,15 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
             out.add(new TankLink(l.tank().getBlockPos(), x, w < 0 ? 0 : flows[w] / PipeNetwork.WINDOW, w < 0 ? 0 : cleans[w],
                     w < 0 ? 0 : (int) Math.round(part[w] * 100), (int) Math.round(l.tank().getTank().waterBlocks())));
         }
+        List<PondLink> pl = new ArrayList<>();
+        for (int j = 0; j < np; j++) {
+            int i = nt + j;
+            pl.add(new PondLink(pondsNow.get(j).pump(), (int) Math.round(part[i] * 100), Math.round(cleans[i] * 10) / 10.0, Math.round(heats[i] * 10) / 10.0,
+                    Math.round(cools[i] * 10) / 10.0));
+        }
+        if (!pl.equals(pondLinks) || heatPowerShort != heatNoPower) changedLinks = true;
+        pondLinks = List.copyOf(pl);
+        heatNoPower = heatPowerShort;
         if (shortCircuit) tellShort(level); // M68: an old filter whose two lines touched, or a new mistake
         if (retrofit && allOk) {
             retrofit = false; // D2: retrofitted
@@ -357,10 +506,11 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         return moved;
     }
 
-    /** M40: the media clog with the stocking of all its tanks, weighted by their shares. */
-    private void clog(ServerLevel level, List<MultiblockFilter.Link> working, double[] part, List<FilterChamberBlockEntity> ch, double days) {
+    /** M40: the media clog with the stocking of all its tanks (M72: and ponds), weighted by their shares. */
+    private void clog(ServerLevel level, List<MultiblockFilter.Link> working, List<PondClaim> ponds, double[] part, List<FilterChamberBlockEntity> ch, double days) {
         double load = 0;
         for (int i = 0; i < working.size(); i++) load += part[i] * Math.max(0.25, Math.min(4.0, TankNitrate.load(level, working.get(i).tank().getTank())));
+        for (int j = 0; j < ponds.size(); j++) load += part[working.size() + j] * Math.max(0.25, Math.min(4.0, ponds.get(j).load()));
         double rate = ServerConfig.getOr(ServerConfig.MEDIA_DIRT_PER_DAY, 0.04) * Math.max(0.25, load) * days;
         for (FilterChamberBlockEntity c : ch) c.dirty(rate * c.kind().dirtRate());
     }
@@ -382,7 +532,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
             for (int i = 0; i < water.length; i++) water[i] = w.get(i).water();
             List<FilterChamberBlockEntity> ch = new ArrayList<>();
             for (BlockPos p : structure.chambers()) if (level.getBlockEntity(p) instanceof FilterChamberBlockEntity c) ch.add(c);
-            if (!w.isEmpty()) clog(level, w, MultiblockFilter.shares(water), ch, days);
+            if (!w.isEmpty()) clog(level, w, List.of(), MultiblockFilter.shares(water), ch, days);
             return;
         }
         TankBlockEntity t = tankOf(level, structure);
@@ -508,6 +658,18 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         }
         t.put("tanks", l);
         t.putInt("line_limit", lineLimit); // M68
+        net.minecraft.nbt.ListTag pl = new net.minecraft.nbt.ListTag(); // M72
+        for (PondLink k : pondLinks) {
+            CompoundTag e = new CompoundTag();
+            e.put("pos", NbtUtils.writeBlockPos(k.pump()));
+            e.putInt("percent", k.percent());
+            e.putDouble("clean", k.clean());
+            e.putDouble("heat", k.heat());
+            e.putDouble("cool", k.cool());
+            pl.add(e);
+        }
+        t.put("ponds", pl);
+        t.putBoolean("heat_no_power", heatNoPower);
     }
 
     private void read(CompoundTag t) {
@@ -540,6 +702,36 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         }
         tanks = l;
         lineLimit = t.getIntOr("line_limit", -1);
+        List<PondLink> pl = new ArrayList<>(); // M72
+        var plist = t.getListOrEmpty("ponds");
+        for (int i = 0; i < plist.size(); i++) {
+            CompoundTag e = plist.getCompoundOrEmpty(i);
+            BlockPos p = NbtCompat.readBlockPos(e, "pos").orElse(null);
+            if (p != null) pl.add(new PondLink(p, e.getIntOr("percent", 0), e.getDoubleOr("clean", 0.0), e.getDoubleOr("heat", 0.0), e.getDoubleOr("cool", 0.0)));
+        }
+        pondLinks = List.copyOf(pl);
+        heatNoPower = t.getBooleanOr("heat_no_power", false);
+    }
+
+    /** M72: the heater slots (saved and synced: the screen and the overlays show them). */
+    private void readHeaters(CompoundTag t, HolderLookup.Provider registries) {
+        if (t.contains("heaters")) {
+            heaters.deserializeNBT(registries, t.getCompoundOrEmpty("heaters"));
+            if (heaters.getSlots() != org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS)
+                heaters.setSize(org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS);
+        } else {
+            for (int i = 0; i < heaters.getSlots(); i++) heaters.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+    }
+
+    /** M72: the heaters fall out when the pump head is broken. */
+    public void dropHeaters(Level level, BlockPos pos) {
+        for (int i = 0; i < heaters.getSlots(); i++) {
+            net.minecraft.world.item.ItemStack s = heaters.getStackInSlot(i);
+            if (s.isEmpty()) continue;
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s.copy());
+            heaters.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
     }
 
     @Override
@@ -549,6 +741,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         super.saveAdditional(output);
         org.overengineer.bettacraft.data.schema.Schemas.FILTER_PUMP_HEAD.stamp(tag);
         write(tag);
+        tag.put("heaters", heaters.serializeNBT(registries)); // M72
         energy.save(tag);
         spring.save(tag, "spring");
         NbtCompat.write(output, tag);
@@ -562,6 +755,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         // M40: the schema stamp is only on the saved block entity, not on the sync tag (which carries "retrofit" itself)
         CompoundTag tag = level != null && level.isClientSide() ? raw : org.overengineer.bettacraft.data.schema.Schemas.FILTER_PUMP_HEAD.migrate(raw);
         read(tag);
+        readHeaters(tag, registries); // M72
         energy.load(tag);
         spring.load(tag, "spring");
     }
@@ -570,6 +764,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag t = new CompoundTag();
         write(t);
+        t.put("heaters", heaters.serializeNBT(registries)); // M72
         return t;
     }
 

@@ -54,6 +54,9 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     float airTemp = Float.NaN;
     boolean crowded;
     double stocking, filterBlocks, oxygenExchange;
+    /** M72: what the multiblock filters on the lines did for the pond in their last batch (count, cleaning, heating, cooling). */
+    int mbFilters;
+    double mbClean, heatBlocks, coolBlocks;
     int iceBlocks, plants;
     boolean rainingNow;
     final List<UUID> inhabitants = new ArrayList<>();
@@ -112,6 +115,26 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     /** Water blocks the filters, the pump, the surface and the plants keep clean (last care step). */
     public double filterBlocks() {
         return filterBlocks;
+    }
+
+    /** M72: the multiblock filters that ran for the pond in their last batch. */
+    public int multiblockFilters() {
+        return mbFilters;
+    }
+
+    /** M72: water blocks the multiblock filters keep clean in the pond (their share, x ponds.multiblockFilterFactor). */
+    public double multiblockClean() {
+        return mbClean;
+    }
+
+    /** M72: heating capacity (water blocks) that works for the pond now (its share of the filters' heater slots, powered). */
+    public double heatBlocks() {
+        return heatBlocks;
+    }
+
+    /** M72: cooling capacity (water blocks) that works for the pond now. */
+    public double coolBlocks() {
+        return coolBlocks;
     }
 
     /** The stocking of the pond in adult fish (last care step). */

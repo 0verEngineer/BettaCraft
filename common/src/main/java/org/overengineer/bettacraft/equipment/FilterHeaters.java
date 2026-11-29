@@ -13,12 +13,34 @@ import net.minecraft.world.item.component.ItemContainerContents;
  */
 public final class FilterHeaters {
     public static final int SLOTS = 2;
+    /** M72: the shared heater slots of a multiblock filter (any heater or cooler, also the pond ones). */
+    public static final int MULTIBLOCK_SLOTS = 6;
 
     private FilterHeaters() {}
 
-    /** Fits into a filter slot: a heater or a cooler. */
+    /** Fits into a filter slot (external filter, cabinet, sump): a heater or a cooler (M72: no pond heater or cooler). */
     public static boolean isHeater(ItemStack stack) {
+        return stack.getItem() instanceof HeaterItem h && !h.pond();
+    }
+
+    /** M72: fits into a heater slot of a multiblock filter: every heater and cooler, the pond ones too. */
+    public static boolean fitsMultiblock(ItemStack stack) {
         return stack.getItem() instanceof HeaterItem;
+    }
+
+    /** M72: a pond heater or cooler (256 water blocks). */
+    public static boolean isPond(ItemStack stack) {
+        return stack.getItem() instanceof HeaterItem h && h.pond();
+    }
+
+    /**
+     * M72: what a heater ({@code cooling} false) or cooler gives in a multiblock filter slot: its capacity in water blocks; a
+     * pond one nothing while {@code features.ponds.pondHeaters} is off.
+     */
+    public static int slotCapacity(ItemStack stack, boolean cooling) {
+        if (!(stack.getItem() instanceof HeaterItem h) || h.cooling() != cooling) return 0;
+        if (h.pond() && !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.POND_HEATERS)) return 0;
+        return h.capacityBlocks();
     }
 
     public static boolean isCooler(ItemStack stack) {
