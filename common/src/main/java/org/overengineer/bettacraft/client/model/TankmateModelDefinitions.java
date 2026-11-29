@@ -54,6 +54,9 @@ public final class TankmateModelDefinitions {
             case "eagle_ray" -> createEagle_rayLayer();
             case "cownose_ray" -> createCownose_rayLayer();
             case "moray" -> createMorayLayer();
+            case "koi" -> createKoiLayer();
+            case "goldfish" -> createGoldfishLayer();
+            case "stickleback" -> createSticklebackLayer();
             default -> throw new IllegalArgumentException(model);
         };
     }
@@ -1235,6 +1238,103 @@ public final class TankmateModelDefinitions {
         g_seg6.addOrReplaceChild("anal6", CubeListBuilder.create().texOffs(74, 10).addBox(0F, -0.5F, -1.5F, 0F, 1F, 3F), PartPose.offsetAndRotation(0F, 1.5F, 1.5F, 0F, 0F, 0F));
         PartDefinition g_tail = g_seg6.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0F, -0.5F, 3F));
         g_tail.addOrReplaceChild("caudal", CubeListBuilder.create().texOffs(64, 10).addBox(0F, -1.5F, -1F, 0F, 3F, 2F), PartPose.offsetAndRotation(0F, 0.3F, 1F, 0F, 0F, 0F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    public static LayerDefinition createKoiLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition fish = root.addOrReplaceChild("fish", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition g_body = fish.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        g_body.addOrReplaceChild("body0", CubeListBuilder.create().texOffs(0, 20).addBox(-2.5F, -3F, -1F, 5F, 6F, 2F), PartPose.offsetAndRotation(0F, -6F, -14F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body1", CubeListBuilder.create().texOffs(94, 0).addBox(-3F, -4F, -1F, 6F, 8F, 2F), PartPose.offsetAndRotation(0F, -6F, -12F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body2", CubeListBuilder.create().texOffs(110, 0).addBox(-3F, -4F, -1F, 6F, 8F, 2F), PartPose.offsetAndRotation(0F, -6F, -10F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body3", CubeListBuilder.create().texOffs(36, 0).addBox(-3F, -4.5F, -2F, 6F, 9F, 4F), PartPose.offsetAndRotation(0F, -6F, -7F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body4", CubeListBuilder.create().texOffs(56, 0).addBox(-3F, -4F, -2F, 6F, 8F, 4F), PartPose.offsetAndRotation(0F, -6F, -3F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body5", CubeListBuilder.create().texOffs(76, 0).addBox(-2.5F, -3.5F, -2F, 5F, 7F, 4F), PartPose.offsetAndRotation(0F, -6F, 1F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body6", CubeListBuilder.create().texOffs(34, 20).addBox(-2.5F, -2.5F, -1F, 5F, 5F, 2F), PartPose.offsetAndRotation(0F, -6F, 4F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body7", CubeListBuilder.create().texOffs(56, 20).addBox(-2.5F, -2F, -1F, 5F, 4F, 2F), PartPose.offsetAndRotation(0F, -6F, 6F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body8", CubeListBuilder.create().texOffs(82, 20).addBox(-2F, -1.5F, -1F, 4F, 3F, 2F), PartPose.offsetAndRotation(0F, -6F, 8F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(94, 20).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(2.7F, -6.1566F, -12.6F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(102, 20).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(-2.7F, -6.1566F, -12.6F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("barbel_r", CubeListBuilder.create().texOffs(110, 20).addBox(-0.5F, -0.5F, -1.5F, 1F, 1F, 3F), PartPose.offsetAndRotation(1.8495F, -3.4275F, -13.675F, -0.5236F, 0.5236F, 0F));
+        g_body.addOrReplaceChild("barbel_l", CubeListBuilder.create().texOffs(118, 20).addBox(-0.5F, -0.5F, -1.5F, 1F, 1F, 3F), PartPose.offsetAndRotation(-1.8495F, -3.4275F, -13.675F, -0.5236F, -0.5236F, 0F));
+        g_body.addOrReplaceChild("barbel2_r", CubeListBuilder.create().texOffs(0, 28).addBox(-0.5F, -0.5F, -1F, 1F, 1F, 2F), PartPose.offsetAndRotation(2.671F, -2.9547F, -13.1302F, -0.6109F, 0.9599F, 0F));
+        g_body.addOrReplaceChild("barbel2_l", CubeListBuilder.create().texOffs(6, 28).addBox(-0.5F, -0.5F, -1F, 1F, 1F, 2F), PartPose.offsetAndRotation(-2.671F, -2.9547F, -13.1302F, -0.6109F, -0.9599F, 0F));
+        g_body.addOrReplaceChild("anal", CubeListBuilder.create().texOffs(48, 20).addBox(0F, -1.5F, -2F, 0F, 3F, 4F), PartPose.offsetAndRotation(0F, -2.6259F, 4.28F, 0.1396F, 0F, 0F));
+        g_body.addOrReplaceChild("pelvic_r", CubeListBuilder.create().texOffs(70, 20).addBox(0F, -1.5F, -1.5F, 0F, 3F, 3F), PartPose.offsetAndRotation(1.6F, -0.9987F, -4.2F, 0.2443F, 0.3491F, 0F));
+        g_body.addOrReplaceChild("pelvic_l", CubeListBuilder.create().texOffs(76, 20).addBox(0F, -1.5F, -1.5F, 0F, 3F, 3F), PartPose.offsetAndRotation(-1.6F, -0.9987F, -4.2F, 0.2443F, -0.3491F, 0F));
+        PartDefinition g_tail = fish.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0F, -6F, 8F));
+        g_tail.addOrReplaceChild("caudal", CubeListBuilder.create().texOffs(0, 0).addBox(0F, -6F, -4F, 0F, 12F, 8F), PartPose.offsetAndRotation(0F, 0F, 4F, 0F, 0F, 0F));
+        PartDefinition g_dorsal = fish.addOrReplaceChild("dorsal", CubeListBuilder.create(), PartPose.offset(0F, -9.8841F, -6.36F));
+        g_dorsal.addOrReplaceChild("dorsal", CubeListBuilder.create().texOffs(16, 0).addBox(0F, -2F, -5F, 0F, 4F, 10F), PartPose.offsetAndRotation(0F, -1.5F, 5F, -0.0698F, 0F, 0F));
+        PartDefinition g_pec_r = fish.addOrReplaceChild("pec_r", CubeListBuilder.create(), PartPose.offset(2.8883F, -4.3489F, -10.2F));
+        g_pec_r.addOrReplaceChild("pec_r", CubeListBuilder.create().texOffs(14, 20).addBox(0F, -1.5F, -2.5F, 0F, 3F, 5F), PartPose.offsetAndRotation(0.6F, 0F, 2.5F, 0F, 0.6981F, 0.4363F));
+        PartDefinition g_pec_l = fish.addOrReplaceChild("pec_l", CubeListBuilder.create(), PartPose.offset(-2.8883F, -4.3489F, -10.2F));
+        g_pec_l.addOrReplaceChild("pec_l", CubeListBuilder.create().texOffs(24, 20).addBox(0F, -1.5F, -2.5F, 0F, 3F, 5F), PartPose.offsetAndRotation(-0.6F, 0F, 2.5F, 0F, -0.6981F, -0.4363F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    public static LayerDefinition createGoldfishLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition fish = root.addOrReplaceChild("fish", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition g_body = fish.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        g_body.addOrReplaceChild("body0", CubeListBuilder.create().texOffs(112, 0).addBox(-2F, -3.5F, -1F, 4F, 7F, 2F), PartPose.offsetAndRotation(0F, -7F, -14F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body1", CubeListBuilder.create().texOffs(98, 0).addBox(-2.5F, -4.5F, -1F, 5F, 9F, 2F), PartPose.offsetAndRotation(0F, -7F, -12F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body2", CubeListBuilder.create().texOffs(84, 0).addBox(-2.5F, -5F, -1F, 5F, 10F, 2F), PartPose.offsetAndRotation(0F, -7F, -10F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body3", CubeListBuilder.create().texOffs(20, 0).addBox(-2.5F, -5.5F, -1.5F, 5F, 11F, 3F), PartPose.offsetAndRotation(0F, -7F, -7.5F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body4", CubeListBuilder.create().texOffs(36, 0).addBox(-2.5F, -5.5F, -1.5F, 5F, 11F, 3F), PartPose.offsetAndRotation(0F, -7F, -4.5F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body5", CubeListBuilder.create().texOffs(68, 0).addBox(-2.5F, -4.5F, -1.5F, 5F, 9F, 3F), PartPose.offsetAndRotation(0F, -7F, -1.5F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body6", CubeListBuilder.create().texOffs(0, 24).addBox(-2F, -3F, -1F, 4F, 6F, 2F), PartPose.offsetAndRotation(0F, -7F, 1F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body7", CubeListBuilder.create().texOffs(20, 24).addBox(-2F, -2.5F, -1F, 4F, 5F, 2F), PartPose.offsetAndRotation(0F, -7F, 3F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body8", CubeListBuilder.create().texOffs(48, 24).addBox(-2F, -2F, -1F, 4F, 4F, 2F), PartPose.offsetAndRotation(0F, -7F, 5F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(72, 24).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(2.7F, -7.5738F, -12.27F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(80, 24).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(-2.7F, -7.5738F, -12.27F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("anal", CubeListBuilder.create().texOffs(12, 24).addBox(0F, -2F, -2F, 0F, 4F, 4F), PartPose.offsetAndRotation(0F, -2.7596F, 2.12F, 0.1396F, 0F, 0F));
+        g_body.addOrReplaceChild("pelvic_r", CubeListBuilder.create().texOffs(60, 24).addBox(0F, -1.5F, -1.5F, 0F, 3F, 3F), PartPose.offsetAndRotation(1.2F, -0.8494F, -5.34F, 0.2443F, 0.3491F, 0F));
+        g_body.addOrReplaceChild("pelvic_l", CubeListBuilder.create().texOffs(66, 24).addBox(0F, -1.5F, -1.5F, 0F, 3F, 3F), PartPose.offsetAndRotation(-1.2F, -0.8494F, -5.34F, 0.2443F, -0.3491F, 0F));
+        PartDefinition g_tail = fish.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0F, -7F, 5F));
+        g_tail.addOrReplaceChild("caudal", CubeListBuilder.create().texOffs(0, 0).addBox(0F, -7F, -5F, 0F, 14F, 10F), PartPose.offsetAndRotation(0F, 0F, 5F, 0F, 0F, 0F));
+        PartDefinition g_dorsal = fish.addOrReplaceChild("dorsal", CubeListBuilder.create(), PartPose.offset(0F, -12.1551F, -7.86F));
+        g_dorsal.addOrReplaceChild("dorsal", CubeListBuilder.create().texOffs(52, 0).addBox(0F, -2.5F, -4F, 0F, 5F, 8F), PartPose.offsetAndRotation(0F, -2F, 4F, -0.0698F, 0F, 0F));
+        PartDefinition g_pec_r = fish.addOrReplaceChild("pec_r", CubeListBuilder.create(), PartPose.offset(2.3886F, -5.0178F, -10.38F));
+        g_pec_r.addOrReplaceChild("pec_r", CubeListBuilder.create().texOffs(32, 24).addBox(0F, -1.5F, -2F, 0F, 3F, 4F), PartPose.offsetAndRotation(0.6F, 0F, 2F, 0F, 0.6109F, 0.3491F));
+        PartDefinition g_pec_l = fish.addOrReplaceChild("pec_l", CubeListBuilder.create(), PartPose.offset(-2.3886F, -5.0178F, -10.38F));
+        g_pec_l.addOrReplaceChild("pec_l", CubeListBuilder.create().texOffs(40, 24).addBox(0F, -1.5F, -2F, 0F, 3F, 4F), PartPose.offsetAndRotation(-0.6F, 0F, 2F, 0F, -0.6109F, -0.3491F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    public static LayerDefinition createSticklebackLayer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition fish = root.addOrReplaceChild("fish", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition g_body = fish.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
+        g_body.addOrReplaceChild("body0", CubeListBuilder.create().texOffs(104, 0).addBox(-1.5F, -2.5F, -1F, 3F, 5F, 2F), PartPose.offsetAndRotation(0F, -5F, -14F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body1", CubeListBuilder.create().texOffs(70, 0).addBox(-2F, -3F, -1F, 4F, 6F, 2F), PartPose.offsetAndRotation(0F, -5F, -12F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body2", CubeListBuilder.create().texOffs(82, 0).addBox(-2F, -3F, -1F, 4F, 6F, 2F), PartPose.offsetAndRotation(0F, -5F, -10F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body3", CubeListBuilder.create().texOffs(12, 0).addBox(-2F, -3.5F, -2F, 4F, 7F, 4F), PartPose.offsetAndRotation(0F, -5F, -7F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body4", CubeListBuilder.create().texOffs(28, 0).addBox(-2F, -3.5F, -2F, 4F, 7F, 4F), PartPose.offsetAndRotation(0F, -5F, -3F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body5", CubeListBuilder.create().texOffs(44, 0).addBox(-1.5F, -2.5F, -2F, 3F, 5F, 4F), PartPose.offsetAndRotation(0F, -5F, 1F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body6", CubeListBuilder.create().texOffs(8, 13).addBox(-1.5F, -1.5F, -1F, 3F, 3F, 2F), PartPose.offsetAndRotation(0F, -5F, 4F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body7", CubeListBuilder.create().texOffs(26, 13).addBox(-1.5F, -1F, -1F, 3F, 2F, 2F), PartPose.offsetAndRotation(0F, -5F, 6F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("body8", CubeListBuilder.create().texOffs(36, 13).addBox(-1.5F, -1F, -1F, 3F, 2F, 2F), PartPose.offsetAndRotation(0F, -5F, 8F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(46, 13).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(2.2F, -5.1049F, -12.12F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(54, 13).addBox(-1F, -1F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(-2.2F, -5.1049F, -12.12F, 0F, 0F, 0F));
+        g_body.addOrReplaceChild("spine1", CubeListBuilder.create().texOffs(62, 13).addBox(0F, -1.5F, -0.5F, 0F, 3F, 1F), PartPose.offsetAndRotation(0F, -9.6033F, -7.8F, -0.2443F, 0F, 0F));
+        g_body.addOrReplaceChild("spine2", CubeListBuilder.create().texOffs(64, 13).addBox(0F, -1.5F, -0.5F, 0F, 3F, 1F), PartPose.offsetAndRotation(0F, -9.7F, -5.4F, -0.2443F, 0F, 0F));
+        g_body.addOrReplaceChild("spine3", CubeListBuilder.create().texOffs(66, 13).addBox(0F, -1F, -0.5F, 0F, 2F, 1F), PartPose.offsetAndRotation(0F, -8.9978F, -3F, -0.2443F, 0F, 0F));
+        g_body.addOrReplaceChild("anal", CubeListBuilder.create().texOffs(94, 0).addBox(0F, -1.5F, -2.5F, 0F, 3F, 5F), PartPose.offsetAndRotation(0F, -2.2963F, 3.34F, 0.1396F, 0F, 0F));
+        g_body.addOrReplaceChild("pelvic_r", CubeListBuilder.create().texOffs(18, 13).addBox(0F, -1.5F, -1F, 0F, 3F, 2F), PartPose.offsetAndRotation(1F, -0.7089F, -4.92F, 0.4189F, 0.3142F, 0F));
+        g_body.addOrReplaceChild("pelvic_l", CubeListBuilder.create().texOffs(22, 13).addBox(0F, -1.5F, -1F, 0F, 3F, 2F), PartPose.offsetAndRotation(-1F, -0.7089F, -4.92F, 0.4189F, -0.3142F, 0F));
+        PartDefinition g_tail = fish.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0F, -5F, 8F));
+        g_tail.addOrReplaceChild("caudal", CubeListBuilder.create().texOffs(0, 0).addBox(0F, -3.5F, -3F, 0F, 7F, 6F), PartPose.offsetAndRotation(0F, 0F, 3F, 0F, 0F, 0F));
+        PartDefinition g_dorsal = fish.addOrReplaceChild("dorsal", CubeListBuilder.create(), PartPose.offset(0F, -6.9648F, -0.6F));
+        g_dorsal.addOrReplaceChild("dorsal", CubeListBuilder.create().texOffs(58, 0).addBox(0F, -1.5F, -3F, 0F, 3F, 6F), PartPose.offsetAndRotation(0F, -1F, 3F, -0.0698F, 0F, 0F));
+        PartDefinition g_pec_r = fish.addOrReplaceChild("pec_r", CubeListBuilder.create(), PartPose.offset(1.9019F, -3.7525F, -10.2F));
+        g_pec_r.addOrReplaceChild("pec_r", CubeListBuilder.create().texOffs(114, 0).addBox(0F, -1.5F, -2F, 0F, 3F, 4F), PartPose.offsetAndRotation(0.6F, 0F, 2F, 0F, 0.6109F, 0.3491F));
+        PartDefinition g_pec_l = fish.addOrReplaceChild("pec_l", CubeListBuilder.create(), PartPose.offset(-1.9019F, -3.7525F, -10.2F));
+        g_pec_l.addOrReplaceChild("pec_l", CubeListBuilder.create().texOffs(0, 13).addBox(0F, -1.5F, -2F, 0F, 3F, 4F), PartPose.offsetAndRotation(-0.6F, 0F, 2F, 0F, -0.6109F, -0.3491F));
         return LayerDefinition.create(mesh, 128, 64);
     }
 

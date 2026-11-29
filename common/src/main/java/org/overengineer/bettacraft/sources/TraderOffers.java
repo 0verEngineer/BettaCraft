@@ -203,6 +203,9 @@ public final class TraderOffers {
         out.add(new Offer("tankmates_1", Slot.USUAL, 3, () -> fishPool(TankmateSpecies.Trade.COMMON, false), TankmateTrades.listing(TankmateSpecies.Trade.COMMON)));
         out.add(new Offer("tankmates_2", Slot.USUAL, 3, () -> fishPool(TankmateSpecies.Trade.COMMON, false), TankmateTrades.listing(TankmateSpecies.Trade.COMMON)));
         out.add(new Offer("tankmates_rare", Slot.RARE, 3, () -> fishPool(TankmateSpecies.Trade.RARE, false), TankmateTrades.listing(TankmateSpecies.Trade.RARE)));
+        // M71 part b: a koi of a bred colour variety in a transport tub (features.ponds.pondFish)
+        out.add(new Offer("koi", Slot.RARE, 2, () -> List.of(new Product(Target.tankmate(TankmateSpecies.KOI), 1, TankmateTrades.KOI_PRICE, 1.0, false,
+                Feature.POND_FISH.key())), TankmateTrades::koi));
         // ---------------------------------------------------------------- M13 aquarium plants
         out.add(plant(Slot.USUAL, PlantSpecies.AMAZON_SWORD, 1, 1, 6));
         out.add(plant(Slot.USUAL, PlantSpecies.VALLISNERIA, 2, 1, 8));

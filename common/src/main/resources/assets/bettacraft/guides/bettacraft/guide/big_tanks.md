@@ -96,3 +96,4 @@ food. They live wild in warm (the cownose ray also in lukewarm) oceans.
 | <ItemImage id="bettacraft:spotted_eagle_ray_spawn_egg" /> [Spotted Eagle Ray](big_tanks/spotted_eagle_ray.md) | 24–29 | – | no (too big) | Does not breed in a tank |
 | <ItemImage id="bettacraft:cownose_ray_spawn_egg" /> [Cownose Ray](big_tanks/cownose_ray.md) | 18–28 | 3 | no (too big) | Bears live young |
 | <ItemImage id="bettacraft:honeycomb_moray_spawn_egg" /> [Honeycomb Moray](big_tanks/honeycomb_moray.md) | 24–28 | – | no (eats them) | Does not breed in a tank |
+| <ItemImage id="bettacraft:koi_spawn_egg" /> [Koi](tankmates/koi.md) | 2–30 | 3 | no (too big) | Scatters its eggs (fine plants, spawning mop) |

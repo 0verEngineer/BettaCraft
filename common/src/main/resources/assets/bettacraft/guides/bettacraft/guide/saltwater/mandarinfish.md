@@ -56,6 +56,6 @@ The mandarin takes **no fed food at all**: no pellets, no flakes, no frozen or l
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 0.51–0.6 % per swing (about 1 in 166–198 swings).
 * **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (config `features.saltwater.moreReefAnimals`).
-* **Wandering trader** (rare offers): 2 for 6 emeralds; one of 5 in this offer.
+* **Wandering trader** (rare offers): 2 for 6 emeralds; one of 6 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

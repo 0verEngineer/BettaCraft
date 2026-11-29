@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bettacraft:item/betta_bucket",
+    "layer1": "bettacraft:item/animal/pumpkinseed",
+    "layer2": "bettacraft:item/betta_bucket_glass"
+  }
+}

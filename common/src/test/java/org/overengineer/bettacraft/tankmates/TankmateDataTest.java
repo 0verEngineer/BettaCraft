@@ -45,10 +45,11 @@ class TankmateDataTest {
                 assertTrue(s.stock() > 0 && s.stock() <= 3, s.id() + " stocking");
             }
             assertTrue(s.minQuality() > 0 && s.minQuality() < 1, s.id() + " water");
-            assertFalse(s.waters().isEmpty(), s.id() + " can be caught somewhere");
+            // M71 part b: the domestic pond fish (koi, goldfish, shubunkin) are bred, not wild: the trader has them
+            assertTrue(!s.waters().isEmpty() || s.pondFish() && s.domesticOnly(), s.id() + " can be caught somewhere");
             assertEquals("wild", s.variety(0), s.id() + " wild type first");
         }
-        assertEquals(61, java.util.Arrays.stream(TankmateSpecies.values()).filter(t -> !t.isLarge()).count()); // M30: the big animals apart // M20: + 5 reef fish, M21.5: + green neon, M21.8: + 2 seahorses, M29: + 6 cichlids, + 9 puffers, barbs, loaches, + 12 (part c), M48: + bronze cory, panda garra, mandarin, Banggai, anthias, M49: + archerfish
+        assertEquals(69, java.util.Arrays.stream(TankmateSpecies.values()).filter(t -> !t.isLarge()).count()); // M30: the big animals apart // M20: + 5 reef fish, M21.5: + green neon, M21.8: + 2 seahorses, M29: + 6 cichlids, + 9 puffers, barbs, loaches, + 12 (part c), M48: + bronze cory, panda garra, mandarin, Banggai, anthias, M49: + archerfish, M71: + 8 pond fish (the koi is big)
         // the user's wishes
         assertNotNull(TankmateSpecies.byId("leopard_frog_pleco"));
         assertNotNull(TankmateSpecies.byId("mosquito_rasbora"));
@@ -213,6 +214,41 @@ class TankmateDataTest {
         assertNotNull(d);
         assertEquals(Clutch.Kind.OPEN, d.kind);
         assertEquals(c.partner, d.partner);
+    }
+
+    @Test
+    void pondFish() {
+        // M71 part b: the pond fish have their own switch (the koi too, although it is a big animal), are cold-hardy, live in fresh
+        // water (the garibaldi in cool sea water), and the domestic ones are not wild
+        for (TankmateSpecies s : TankmateSpecies.values()) {
+            if (!s.pondFish()) continue;
+            assertEquals("features.ponds.pondFish", s.featureKey(), s.id());
+            assertEquals(TankmateSpecies.Group.POND, s.group());
+        }
+        assertTrue(TankmateSpecies.KOI.isLarge() && TankmateSpecies.KOI.large().lengthM() >= 0.7 && TankmateSpecies.KOI.large().lengthM() <= 0.9);
+        for (TankmateSpecies s : java.util.List.of(TankmateSpecies.KOI, TankmateSpecies.GOLDFISH, TankmateSpecies.SHUBUNKIN)) {
+            assertTrue(s.tolerates(4) && s.tolerates(28), s.id() + " 2-30 C");
+            assertTrue(s.waters().isEmpty() && s.domesticOnly(), s.id() + " is bred, not wild");
+        }
+        assertTrue(TankmateSpecies.GOLDFISH.trade() == TankmateSpecies.Trade.COMMON && TankmateSpecies.GOLDFISH.domestic());
+        assertTrue(TankmateSpecies.GARIBALDI.marine() && TankmateSpecies.GARIBALDI.tolerates(14) && !TankmateSpecies.GARIBALDI.tolerates(27));
+        assertTrue(TankmateSpecies.STICKLEBACK.salinity().contains(0) && TankmateSpecies.STICKLEBACK.salinity().contains(15), "fresh and brackish");
+        assertTrue(TankmateSpecies.PUMPKINSEED.eatsSnails());
+        for (TankmateSpecies s : java.util.List.of(TankmateSpecies.SUNBLEAK, TankmateSpecies.BITTERLING, TankmateSpecies.STICKLEBACK,
+                TankmateSpecies.GOLDEN_ORFE, TankmateSpecies.PUMPKINSEED)) {
+            assertTrue(s.nativeWeight(TankmateSpecies.Water.RIVER) > 0 && s.trade() != TankmateSpecies.Trade.NONE, s.id() + " wild in rivers and at the trader");
+            assertFalse(s.tolerates(30.5), s.id() + " a cool-water fish");
+        }
+        // the koi and the goldfish colours: the wild colour dominant, two different bred colours: the one listed first shows
+        assertEquals("wild", new TankmateGenes("kohaku", "wild").phenotype(TankmateSpecies.KOI));
+        assertEquals("showa", new TankmateGenes("kohaku", "showa").phenotype(TankmateSpecies.KOI));
+        assertEquals("red", new TankmateGenes("red", "calico").phenotype(TankmateSpecies.GOLDFISH));
+        Random r = new Random(71);
+        TankmateGenes f1 = TankmateGenes.cross(TankmateGenes.pure(TankmateSpecies.GOLDFISH, "red"), TankmateGenes.pure(TankmateSpecies.GOLDFISH, "calico"), r::nextLong);
+        assertEquals("red", f1.phenotype(TankmateSpecies.GOLDFISH));
+        int calico = 0, n = 4000;
+        for (int i = 0; i < n; i++) if (TankmateGenes.cross(f1, f1, r::nextLong).phenotype(TankmateSpecies.GOLDFISH).equals("calico")) calico++;
+        assertEquals(0.25, calico / (double) n, 0.03, "F2: a quarter calico");
     }
 
     @Test

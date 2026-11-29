@@ -39,7 +39,7 @@ Die Gelbe Wächtergrundel (*Cryptocentrus cinctus*) aus den Lagunen des westlich
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 1,3–1,6 % pro Schwung (etwa 1 von 62–74 Schwüngen).
-* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 2,1–2,5 % pro Schwung (etwa 1 von 39–47 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 1,9–2,3 % pro Schwung (etwa 1 von 44–53 Schwüngen).
 * **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 4) (Config `features.saltwater.reefFish`).
 * **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 3) (Config `features.saltwater.reefFish`).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 5 in diesem Angebot.

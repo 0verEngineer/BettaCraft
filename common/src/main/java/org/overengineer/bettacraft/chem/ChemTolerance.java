@@ -141,6 +141,11 @@ public final class ChemTolerance {
             case ARAPAIMA -> Range.fresh(5.5, 7.8, 0, 450);
             case MOTORO_STINGRAY -> Range.fresh(5.5, 7.5, 0, 300);
             case WELS_CATFISH -> Range.fresh(6.5, 8.5, 50, 800);
+            // M71 part b: the pond fish of hard and soft garden ponds are hardy (neutral to alkaline water preferred); the
+            // stickleback also takes brackish water like the livebearers
+            case KOI, GOLDFISH, SHUBUNKIN -> Range.fresh(6.0, 8.6, 0, 900);
+            case SUNBLEAK, BITTERLING, GOLDEN_ORFE -> Range.fresh(6.5, 8.5, 0, 700);
+            case STICKLEBACK, PUMPKINSEED -> Range.fresh(6.5, 8.6, 0, 800);
             default -> Range.TOLERANT;
         };
     }
