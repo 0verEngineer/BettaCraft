@@ -303,6 +303,13 @@ public final class InfoData {
         CompoundTag p = pipe(level, pos);
         if (p != null) out.merge(p);
         device(out, level, pos, s, be);
+        // M69.5 point 14: the drive adapter (Create): what Create's goggles show (no tank, idle, charging, overstressed)
+        org.overengineer.bettacraft.tank.TankDrive.Bridge drive = org.overengineer.bettacraft.tank.TankDrive.BRIDGE;
+        int[] adapter = drive == null ? null : drive.adapterState(level, pos);
+        if (adapter != null) {
+            out.putInt("adapter_state", adapter[0]);
+            out.putInt("adapter_fe", adapter[1]);
+        }
         // M69.5 point 13: a device that stands still for lack of power says so (an attached filter's own line is "unpowered")
         if (!out.getBoolean("unpowered") && org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, be)) out.putBoolean("no_power", true);
         return out.isEmpty() ? null : out;

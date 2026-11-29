@@ -918,7 +918,9 @@ def m40(out_en: Path) -> None:
 # shaft on the cabinet under it; the adapter close up with Create's goggles, the cabinet's flange
 M41_WORLD = {"drive_adapter": ("bettacraft_m41_drive", (0, 120, 1280, 840)),
              "drive_adapter_goggles": ("bettacraft_m41_goggles", (0, 0, 1280, 960)),
-             "cabinet_drive": ("bettacraft_m41_cabinet", (160, 120, 1120, 840))}
+             "cabinet_drive": ("bettacraft_m41_cabinet", (160, 120, 1120, 840)),
+             # M69.5 point 14: adapters on the cabinet and on the joined cabinet beside the tank
+             "drive_adapter_cabinet": ("bettacraft_m41_adapter_cabinet", (0, 120, 1280, 840))}
 
 
 def m41(out_en: Path) -> None:
