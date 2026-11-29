@@ -44,11 +44,11 @@ At 24–27 °C a pair scatters 20–50 eggs into fine-leaved plants, java moss o
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.24–0.29 % per swing (about 1 in 347–411 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.21–0.25 % per swing (about 1 in 399–473 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.26–0.31 % per swing (about 1 in 323–383 swings), 1–4 at a time.
 * **Wild** in rivers, in groups of 3–6 (spawn weight 2) (config `features.tankmates.barbsAndLoaches`).
 * **Wild** in jungle water, in groups of 3–6 (spawn weight 3) (config `features.tankmates.barbsAndLoaches`).
-* **Wandering trader** (usual offers): 6 for 4 emeralds; one of 37 in this offer.
+* **Wandering trader** (usual offers): 6 for 4 emeralds; one of 43 in this offer.
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

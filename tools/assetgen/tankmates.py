@@ -844,6 +844,52 @@ def moray():
     return p, groups
 
 
+
+# M71 part b: the pond fish
+
+def koi():
+    """M71 koi: a carp body (a moderately deep, broad back, a blunt head with a small mouth and two pairs of short barbels),
+    one long dorsal fin from the highest point of the back nearly to the tail, broad rounded pectorals, a forked tail."""
+    p = fusiform_plan("koi", depth=9.0, width=6.0, mid=6.0, peak=0.38, head=0.62, ped_frac=0.38)
+    body = Group("body", (0, 0, 0))
+    body.boxes += p.segments()
+    body.boxes += eyes(p, 0.1, up=0.34)
+    body.boxes += barbel_pair("barbel", (1.2, p.bottom(0.02) - 1.2, -14.8), 3, 30, 30)
+    body.boxes += barbel_pair("barbel2", (2.0, p.bottom(0.05) - 0.8, -13.6), 2, 55, 35)
+    body.boxes.append(anal_fin(p, 0.72, 4, 3, "anal"))
+    body.boxes += pair("pelvic", "pelvic", (1.6, p.bottom(0.45) + 0.6, p.snout + 0.45 * 24), (0, 3, 3), (14, 20, 0), "oval")
+    return p, [body, caudal(p, 8, 12, "fork"), dorsal_fin(p, 0.36, 10, 4, "long", lean=-4)] + pectorals(p, 0.2, 5, 3, spread=40, droop=25)
+
+
+def goldfish():
+    """M71 goldfish and shubunkin: a short, deep, round body, a long dorsal fin, a big caudal fin box whose outline the
+    texture cuts: the common goldfish a short forked tail, the comet and the shubunkin the long, deeply forked one."""
+    p = fusiform_plan("goldfish", depth=11.0, width=5.0, mid=7.0, peak=0.42, head=0.55, ped_frac=0.34, snout=-15, ped=6)
+    L = p.ped - p.snout
+    body = Group("body", (0, 0, 0))
+    body.boxes += p.segments()
+    body.boxes += eyes(p, 0.13, up=0.32)
+    body.boxes.append(anal_fin(p, 0.72, 4, 4, "anal"))
+    body.boxes += pair("pelvic", "pelvic", (1.2, p.bottom(0.46) + 0.7, p.snout + 0.46 * L), (0, 3, 3), (14, 20, 0), "oval")
+    return p, [body, caudal(p, 10, 14, "long_fork"), dorsal_fin(p, 0.34, 8, 5, "long", lean=-4)] + pectorals(p, 0.22, 4, 3)
+
+
+def stickleback():
+    """M71 three-spined stickleback: a slim, spindle-shaped body with a very thin tail stalk, three free spines on the back
+    before a soft second dorsal fin, a spine before the anal fin, spiny pelvics and a square tail."""
+    p = fusiform_plan("stickleback", depth=7.0, width=4.0, mid=5.0, peak=0.4, head=0.55, ped_frac=0.22)
+    L = p.ped - p.snout
+    body = Group("body", (0, 0, 0))
+    body.boxes += p.segments()
+    body.boxes += eyes(p, 0.12, up=0.3)
+    for i, (t0, hgt) in enumerate(((0.3, 3), (0.4, 3), (0.5, 2))):
+        z = p.snout + t0 * L
+        body.boxes.append(box(f"spine{i + 1}", "dorsal", (0, p.top(t0) - hgt / 2 + 0.3, z), (0, hgt, 1), (-14, 0, 0), fin="tri"))
+    body.boxes.append(anal_fin(p, 0.66, 5, 3, "anal"))
+    body.boxes += pair("pelvic", "pelvic", (1.0, p.bottom(0.42) + 0.8, p.snout + 0.42 * L), (0, 3, 2), (24, 18, 0), "tri")
+    return p, [body, caudal(p, 6, 7, "round"), dorsal_fin(p, 0.6, 6, 3, "long", lean=-4)] + pectorals(p, 0.2, 4, 3)
+
+
 PLANS = {
     "tetra": tetra, "rasbora": rasbora, "cory": cory, "pleco": pleco, "oto": oto, "kuhli": kuhli, "loach": loach,
     "livebearer": livebearer, "platy": platy, "gourami": gourami,
@@ -855,6 +901,7 @@ PLANS = {
     "pangasius": pangasius,
     "redtail": redtail, "wels": wels, "arapaima": arapaima, "stingray": stingray,
     "bamboo_shark": bamboo_shark, "reef_shark": reef_shark, "eagle_ray": eagle_ray, "cownose_ray": cownose_ray, "moray": moray,
+    "koi": koi, "goldfish": goldfish, "stickleback": stickleback,
 }
 
 
@@ -867,6 +914,9 @@ def fin_alpha(shape, a, b):
     s = b
     if shape == "fork":
         return abs(s) <= 0.3 + 0.7 * a ** 0.7 and a <= 0.55 + 0.45 * abs(s) ** 0.9
+    if shape == "long_fork":
+        # M71: the long, deeply forked tail of the comet and the shubunkin (the common goldfish cuts it short in its texture)
+        return abs(s) <= 0.3 + 0.7 * a ** 0.6 and a <= 0.45 + 0.55 * abs(s) ** 1.1
     if shape == "lyre":
         return abs(s) <= 0.35 + 0.65 * a ** 0.6 and a <= 0.7 + 0.3 * abs(s) ** 1.5
     if shape == "round":
@@ -1261,6 +1311,12 @@ def looks(species, variety, female):
         return panda_garra_look()
     if sp == "archerfish":
         return archer_look()
+    if sp == "koi":
+        return koi_look(var)
+    if sp in ("goldfish", "shubunkin"):
+        return goldfish_look(sp, var)
+    if sp in ("sunbleak", "bitterling", "stickleback", "golden_orfe", "pumpkinseed", "garibaldi"):
+        return pondfish_look(sp, var, female)
     if sp in ("zebra_danio", "celestial_pearl_danio"):
         return danio_look(sp, var, female)
     if sp in ("forktail_rainbow", "neon_dwarf_rainbow"):
@@ -1953,6 +2009,234 @@ def archer_look():
     return Look(body, fins, eye="#141414")
 
 
+
+# M71 part b: the pond fish
+
+_NOISE = {}
+
+
+def _patches(seed, z, y, x, scale=1.0):
+    """A smooth noise value (0..1) at a body point, for the patches of the koi and the calico goldfish (both sides differ a
+    little, like in real fish)."""
+    n = _NOISE.get(seed)
+    if n is None:
+        n = _NOISE[seed] = _smooth_noise(seed, passes=4)
+    return n[int((z + 20) * 1.6 * scale) % 64, int((y + 20) * 1.9 * scale + (8 if x < 0 else 0)) % 64]
+
+
+def _scales(z, y, size=1.6):
+    """0..1: the edge of a scale (a net of round scales over the side, for the reticulated koi)."""
+    zz, yy = z / size, y / size + (0.5 if int(math.floor(z / size)) % 2 else 0)
+    dz, dy = zz - math.floor(zz) - 0.5, yy - math.floor(yy) - 0.5
+    return min(1.0, math.hypot(dz, dy) * 2)
+
+
+def koi_look(var):
+    """Koi (nishikigoi) of the colour varieties: the wild type (magoi, bronze-black), Kohaku (red patches on snow white), Taisho
+    Sanke (Kohaku with small black spots on the back), Showa (black with red and white, the black reaching down to the belly and
+    the pectoral roots), Tancho (white with one round red spot on the head), Ogon (metallic gold), Asagi (blue-grey back with a
+    net of light scale edges, red sides and cheeks), Chagoi (tea brown, reticulated) and Shusui (the scaleless Asagi: a light blue
+    back with a line of big dark scales along it, red sides)."""
+    red, white, black = C("#e0401e"), C("#f6f4ee"), C("#141416")
+    hi = lambda z, y, x: _patches(7101, z, y, x)
+    sumi = lambda z, y, x: _patches(7103, z, y, x, 2.2)
+
+    def body(t, v, x, z, y):
+        sc = _scales(z, y)
+        if var == "wild":
+            base = mix(C("#2a2a22"), C("#8a7a48"), min(1.0, v * 1.3))
+            base = mix(base, C("#e8dcb8"), smooth(0.75, 0.95, v))
+            return base * (0.82 if sc > 0.85 else 1.0)
+        if var == "kohaku":
+            if v < 0.62 and hi(z, y, x) > 0.5 and t < 0.92:
+                return red
+            if t < 0.12 and v < 0.4 and abs(z + 13) < 2:
+                return red
+            return white
+        if var == "taisho_sanke":
+            if v < 0.5 and sumi(z, y, x) > 0.8 and t > 0.15:
+                return black
+            if v < 0.62 and hi(z, y, x) > 0.5 and t < 0.92:
+                return red
+            return white
+        if var == "showa":
+            s = sumi(z, y, x)
+            if s > 0.55 or (t < 0.14 and v > 0.25 and s > 0.4):
+                return black
+            if v < 0.65 and hi(z, y, x) > 0.48:
+                return red
+            return white
+        if var == "tancho":
+            if t < 0.16 and v < 0.45 and math.hypot(z + 12.5, (abs(x) - 0.0) * 0.8) < 2.6:
+                return red
+            return white
+        if var == "ogon":
+            base = mix(C("#c88a18"), C("#ffd860"), 0.5 + 0.5 * math.sin(z * 0.9 + y * 0.6))
+            return mix(base, C("#fff4c0"), 0.5) if sc > 0.85 else base
+        if var == "asagi":
+            if v > 0.62 or (t < 0.14 and v > 0.35):
+                return C("#e04a20") if v < 0.9 else C("#f0a080")
+            base = mix(C("#3a5a7a"), C("#8aa8c0"), v / 0.62)
+            return mix(base, C("#e8f0f4"), 0.7) if sc > 0.8 else base
+        if var == "chagoi":
+            base = mix(C("#6a4a24"), C("#b08850"), min(1.0, v * 1.2))
+            return mix(base, C("#e0c890"), 0.45) if sc > 0.82 else base
+        if var == "shusui":
+            if v > 0.6 or (t < 0.14 and v > 0.35):
+                return C("#e04a20") if v < 0.9 else C("#f0a080")
+            # doitsu: no scales, a line of big dark blue scales on each side of the dorsal line
+            if v < 0.16 and 0.12 < t < 0.95 and int((z + 30) / 2.4) % 2 == 0:
+                return C("#1e3460")
+            return mix(C("#7090b8"), C("#c8d8e8"), v / 0.6)
+        return white
+
+    def fins(part, a, b, t, v, z, y):
+        if var == "wild":
+            return C("#4a4434")
+        if var == "ogon":
+            return C("#f0c040")
+        if var == "chagoi":
+            return C("#8a6a3a")
+        if var in ("asagi", "shusui"):
+            return C("#e05a2a") if part == "pectoral" and a < 0.4 else C("#d8dce0")
+        if var == "showa":
+            return black if part == "pectoral" and a < 0.35 else (C("#d8d8d8") if part != "dorsal" else black)
+        if part == "barbel":
+            return C("#f0d8c8")
+        return C("#f2f0ea")
+    return Look(body, fins, eye="#141414")
+
+
+def goldfish_look(sp, var):
+    """Goldfish: the wild type bronze-olive, the bred colours red, red and white, yellow, black and calico (the nacreous
+    goldfish: blue-grey with black speckles and orange patches), the comet (red with a long, deeply forked tail); the common
+    goldfish's tail is cut short. The shubunkin: calico with more blue and the long tail."""
+    speck = _spangles(7111 + len(var))
+    long_tail = sp == "shubunkin" or var == "comet"
+
+    def calico(z, y, x, blue):
+        k = speck[int(abs(z) * 3.1 + abs(x) * 1.3) % 64, int((y + 30) * 2.7) % 64]
+        if k > 0.86:
+            return C("#141418")
+        p = _patches(7113, z, y, x)
+        if p > 0.62:
+            return C("#e8641e")
+        if p < 0.3:
+            return C("#f0ece4")
+        return mix(C("#5a7ab0") if blue else C("#8a9ab8"), C("#c8d4e8"), p)
+
+    def body(t, v, x, z, y):
+        if sp == "shubunkin" or var == "calico":
+            return calico(z, y, x, sp == "shubunkin")
+        if var == "wild":
+            return mix(mix(C("#4a4a2a"), C("#a08a48"), min(1.0, v * 1.4)), C("#e8dcb0"), smooth(0.75, 0.95, v))
+        if var == "red_white":
+            return C("#f4f2ec") if _patches(7115, z, y, x) > 0.55 else mix(C("#e04a18"), C("#f07a30"), v)
+        if var == "yellow":
+            return mix(C("#e8c020"), C("#fff080"), v)
+        if var == "black":
+            return mix(C("#141416"), C("#3a3a40"), v * 0.8)
+        return mix(C("#e0481a"), C("#f8902c"), v)  # red and the comet
+
+    def fins(part, a, b, t, v, z, y):
+        if part == "tail" and not long_tail and a > 0.6:
+            return None  # the common goldfish: a short tail
+        if sp == "shubunkin" or var == "calico":
+            return calico(z * 1.3, y * 1.3, 1.0, sp == "shubunkin") * 0.95 + C("#ffffff") * 0.05
+        if var == "wild":
+            return C("#6a6040")
+        if var == "red_white":
+            return C("#f4f0ea") if a > 0.45 else C("#f06a2a")
+        if var == "yellow":
+            return C("#f0d850")
+        if var == "black":
+            return C("#1e1e22")
+        if var == "comet" and a > 0.7:
+            return C("#f8c0a0")
+        return C("#f0702a")
+    return Look(body, fins, eye="#141414")
+
+
+def pondfish_look(sp, var, female):
+    """The native pond fish: the sunbleak (silver with a green back and a shining blue-green line), the bitterling (the male
+    in breeding colours violet-blue with a green stripe to the tail, a red throat and red fins; the female silver-brown with a
+    grey stripe), the stickleback (the male with the red throat and belly, a blue-green back and blue eyes; the female olive
+    with dark bars), the golden orfe (silver in the wild, golden orange or blue-silver as bred forms), the pumpkinseed (olive
+    with orange spots, blue wavy lines on the cheeks and the black ear flap with a red tip) and the garibaldi (bright orange)."""
+    rnd = _spangles(7121 + len(sp) + len(var) + (5 if female else 0))
+
+    def body(t, v, x, z, y):
+        k = rnd[int(abs(z) * 2.9 + abs(x)) % 64, int((y + 30) * 2.4) % 64]
+        if sp == "sunbleak":
+            if abs(v - 0.42) < 0.05 and 0.1 < t < 0.95:
+                return C("#5ac8c0")
+            base = mix(C("#5a6a50"), C("#e8ecee"), smooth(0.1, 0.5, v))
+            return mix(base, C("#ffffff"), 0.35) if k > 0.85 else base
+        if sp == "bitterling":
+            if female:
+                if abs(v - 0.45) < 0.05 and t > 0.45:
+                    return C("#5a6460")
+                return mix(C("#8a8060"), C("#e8e4d8"), smooth(0.15, 0.6, v))
+            if abs(v - 0.45) < 0.06 and t > 0.45:
+                return C("#2ac0a0")
+            if v > 0.7 and t < 0.5:
+                return C("#e04050")
+            return mix(C("#5a4a8a"), C("#c0a8e0"), smooth(0.1, 0.7, v)) * (1.15 if k > 0.86 else 1.0)
+        if sp == "stickleback":
+            plate = int((z + 30) * 1.4) % 3 == 0 and 0.3 < v < 0.7 and 0.15 < t < 0.85
+            if female:
+                bar = int((z + 30) / 3.2) % 2 == 0 and v < 0.5
+                base = mix(C("#5a6040"), C("#d8d8c8"), smooth(0.2, 0.75, v))
+                return base * (0.7 if bar else 1.0) * (0.9 if plate else 1.0)
+            if v > 0.5 and t < 0.6:
+                return C("#e02a1e")
+            base = mix(C("#2a6a6a"), C("#c8d8c8"), smooth(0.2, 0.7, v))
+            return base * (0.9 if plate else 1.0)
+        if sp == "golden_orfe":
+            if var == "golden":
+                base = mix(C("#e86a18"), C("#f8c050"), smooth(0.1, 0.8, v))
+                return C("#2a1a10") if k > 0.95 and t < 0.4 and v < 0.4 else base
+            if var == "blue":
+                return mix(C("#4a6a90"), C("#dce6ee"), smooth(0.1, 0.7, v))
+            return mix(C("#5a6458"), C("#e8eaea"), smooth(0.1, 0.6, v))
+        if sp == "pumpkinseed":
+            if 0.18 < t < 0.26 and 0.28 < v < 0.46:
+                return C("#e02a1e") if t > 0.235 else C("#141414")  # the ear flap with its red tip
+            if t < 0.2 and int((y + 30) * 1.6 + z * 0.4) % 3 == 0 and v > 0.3:
+                return C("#3ab0d0")  # blue wavy lines on the cheek
+            if v > 0.75:
+                return C("#f08a20")
+            base = mix(C("#5a7a3a"), C("#b8b860"), v)
+            return C("#e87a28") if k > 0.78 else base
+        if sp == "garibaldi":
+            return mix(C("#e85a08"), C("#ff8a20"), v * 0.8) * (1.08 if k > 0.9 else 1.0)
+        return C("#a0a0a0")
+
+    def fins(part, a, b, t, v, z, y):
+        h = (b + 1) / 2
+        if sp == "sunbleak":
+            return C("#e0e4e0")
+        if sp == "bitterling":
+            if female:
+                return C("#d8d4c8")
+            return C("#e04050") if part in ("dorsal", "anal") and h > 0.5 else C("#d8c8d0")
+        if sp == "stickleback":
+            if part == "dorsal" and a < 0.2:
+                return C("#5a5a48")
+            return C("#c8ccc0") if female else C("#a8c8c0")
+        if sp == "golden_orfe":
+            if var == "golden":
+                return C("#f06a28")
+            return C("#c8ccc8") if var == "wild" else C("#b8c8dc")
+        if sp == "pumpkinseed":
+            return C("#8a9a5a") if part != "pelvic" else C("#e08a30")
+        if sp == "garibaldi":
+            return C("#f06a10")
+        return C("#d8d8d0")
+    eye = "#1e3ab0" if sp == "stickleback" and not female else "#141414"
+    return Look(body, fins, eye=eye)
+
+
 def loach29_look(sp):
     """The dwarf chain loach pale with a chain of dark links along the side and back, the reticulated loach grey-cream
     with a dark net of Y-shaped bands, the garra grey-brown with a darker stripe and a dark spot at the tail base."""
@@ -2596,6 +2880,8 @@ def paint(plan: Plan, groups, look: Look, seed: int) -> np.ndarray:
                             if not fin_alpha(b.fin, max(0.0, min(1.0, a)), max(-1.0, min(1.0, s))):
                                 continue
                             col = look.fin_fn(b.part, a, s, t, vv_, z, y)
+                            if col is None:
+                                continue  # M71: the look cuts the fin shorter (the common goldfish's tail)
                             # fin rays: faint darker lines
                             if b.part in ("tail", "dorsal", "anal") and int((s + 1) * 6) % 2 == 0:
                                 col = col * 0.92
@@ -2771,6 +3057,16 @@ SPECIES = [
     ("lyretail_anthias", "damsel", ["wild"], True),
     # M49 part b
     ("archerfish", "barb", ["wild"], False),
+    # M71 part b: the pond fish
+    ("koi", "koi", ["wild", "ogon", "shusui", "asagi", "chagoi", "showa", "taisho_sanke", "kohaku", "tancho"], False),
+    ("goldfish", "goldfish", ["wild", "red", "red_white", "yellow", "black", "calico", "comet"], False),
+    ("shubunkin", "goldfish", ["wild"], False),
+    ("sunbleak", "rasbora", ["wild"], False),
+    ("bitterling", "barb", ["wild"], True),
+    ("stickleback", "stickleback", ["wild"], True),
+    ("golden_orfe", "rasbora", ["wild", "golden", "blue"], False),
+    ("pumpkinseed", "cichlid", ["wild"], False),
+    ("garibaldi", "damsel", ["wild"], False),
 ]
 
 

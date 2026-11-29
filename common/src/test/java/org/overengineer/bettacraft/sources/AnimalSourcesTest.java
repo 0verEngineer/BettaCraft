@@ -23,7 +23,11 @@ class AnimalSourcesTest {
             Source.Kind.STEEL_LEADER); // M30: the large net and the steel leader catch big animals
 
     /** Animals without a wild source on purpose (target key, reason). Keep it short. */
-    static final Map<String, String> EXCEPTIONS = Map.of();
+    static final Map<String, String> EXCEPTIONS = Map.of(
+            // M71 part b: domestic forms that live nowhere wild (the trader and breeding have them)
+            Target.tankmate(org.overengineer.bettacraft.tankmates.TankmateSpecies.KOI), "the koi is a bred form of the Amur carp",
+            Target.tankmate(org.overengineer.bettacraft.tankmates.TankmateSpecies.GOLDFISH), "the goldfish is a bred form of the Prussian carp",
+            Target.tankmate(org.overengineer.bettacraft.tankmates.TankmateSpecies.SHUBUNKIN), "the shubunkin is a bred goldfish");
 
     /** Every animal target of the mod. */
     static Map<String, String> animals() {

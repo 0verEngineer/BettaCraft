@@ -99,3 +99,4 @@ herauskommt. Wild leben sie in warmen (der Kuhnasenrochen auch in lauwarmen) Oze
 | <ItemImage id="bettacraft:spotted_eagle_ray_spawn_egg" /> [Gefleckter Adlerrochen](big_tanks/spotted_eagle_ray.md) | 24–29 | – | nein (zu groß) | vermehrt sich nicht im Aquarium |
 | <ItemImage id="bettacraft:cownose_ray_spawn_egg" /> [Kuhnasenrochen](big_tanks/cownose_ray.md) | 18–28 | 3 | nein (zu groß) | lebendgebärend |
 | <ItemImage id="bettacraft:honeycomb_moray_spawn_egg" /> [Große Netzmuräne](big_tanks/honeycomb_moray.md) | 24–28 | – | nein (frisst sie) | vermehrt sich nicht im Aquarium |
+| <ItemImage id="bettacraft:koi_spawn_egg" /> [Koi](tankmates/koi.md) | 2–30 | 3 | nein (zu groß) | Freilaicher (feinblättrige Pflanzen, Laichmop) |

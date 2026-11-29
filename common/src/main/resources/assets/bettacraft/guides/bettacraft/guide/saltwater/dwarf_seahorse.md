@@ -41,7 +41,7 @@ The dwarf seahorse (*Hippocampus zosterae*) from the seagrass meadows of Florida
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 0.67–0.8 % per swing (about 1 in 124–148 swings) (config `features.saltwater.seahorses`).
 * **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (config `features.saltwater.seahorses`).
-* **Wandering trader** (rare offers): 2 for 5 emeralds; one of 5 in this offer (config `features.saltwater.seahorses`).
+* **Wandering trader** (rare offers): 2 for 5 emeralds; one of 6 in this offer (config `features.saltwater.seahorses`).
 * **[Breeding](seahorses.md)**: Brood pouch: the male carries the eggs.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).
