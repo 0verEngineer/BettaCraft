@@ -264,7 +264,13 @@ public final class DevOverlayScene {
             level.addFreshEntity(aq);
             out.add(new Target("aquarist", "", pool.offset(5, 1, 1), aq.getUUID()).from(Direction.NORTH).plain(".*"));
         }
+        // M71 part D: a water lily on the pool, which is no pond: decoration
+        DevPonds.plant(level, pool.offset(3, 1, 2), org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
+        out.add(new Target("pond_plant_no_pond", "", pool.offset(3, 1, 2), null).from(Direction.UP).plain("^No pond: decoration, it does not grow$"));
         x += 9;
+        // 11 (M71 part D): a pond (7 x 5, 2 deep, a shallow shelf in the west) with its pump, a pond plant of each form, an aquarium
+        // plant planted in it, a koi and a goldfish; a small salt pond with a garibaldi beside it
+        x += pondStation(level, out, at.offset(x, -2, 0));
         // 10 (M69.5 point 13): devices without power, the last targets (the smoke sets power.costs EASY for them; the stores are empty):
         // a tank with an external filter (west), a light on it and a water pump in front of it
         var easy = org.overengineer.bettacraft.config.ServerConfig.PowerCosts.EASY;
@@ -286,6 +292,53 @@ public final class DevOverlayScene {
         org.overengineer.bettacraft.plumbing.PipeUpdates.flush(level);
         LOGGER.info("[smoketest] overlays: scene at {} with {} targets", at, out.size());
         return out;
+    }
+
+    /** M71 part D: the pond station (from the ground block {@code g} at its north-west corner); returns its width. */
+    private static int pondStation(ServerLevel level, List<Target> out, BlockPos g) {
+        floor(level, g.offset(-4, 0, -3), g.offset(14, 0, 8));
+        DevPonds.Pond p = DevPonds.pond(level, g, 7, 5, 2, (dx, dz) -> dx % 2 == 0 ? Blocks.SAND.defaultBlockState() : Blocks.GRAVEL.defaultBlockState(),
+                Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
+        for (int dz = 0; dz < 5; dz++) DevPonds.shelf(level, p, 0, dz, Blocks.DIRT.defaultBlockState());
+        DevPonds.devices(level, p, 1, true);
+        BlockPos lily = p.top(4, 1).above(), cattail = p.top(0, 1), marigold = p.top(0, 3), soldier = p.bottom(5, 3), sword = p.bottom(3, 3);
+        DevPonds.plant(level, lily, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
+        DevPonds.plant(level, cattail, org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL, 2);
+        DevPonds.plant(level, marigold, org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, 2);
+        DevPonds.plant(level, soldier, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_SOLDIER, 1);
+        DevPonds.aquatic(level, sword, org.overengineer.bettacraft.plants.PlantSpecies.AMAZON_SWORD, false);
+        Entity koi = DevPonds.fish(level, p.bottom(2, 1), TankmateSpecies.KOI, "kohaku", true, 180F);
+        Entity gold = DevPonds.fish(level, p.bottom(5, 1), TankmateSpecies.GOLDFISH, "red", false, 180F);
+        DevPonds.settle(level, p, 3);
+        if (koi != null) DevPonds.freeze(koi, 180F);
+        if (gold != null) DevPonds.freeze(gold, 180F);
+        String grows = "^Grows in this pond$|^Rests.*";
+        out.add(new Target("pond_pump", "", p.pumpPos(), null).from(Direction.UP)
+                .plain("^Pond: \\d+ water blocks, [\\d.]+ °C, \\d+ animals$", "^Water quality \\d+%, oxygen .*", "^Sneak for details$")
+                .sneak("^Depth \\d+, surface \\d+, plants \\d+$", "^Air .* °C, nitrate .*", "^Filters 1, heaters 1, air pumps 1, lines \\d+$", "^Keeps \\d+ water blocks clean$"));
+        out.add(new Target("pond_plant_floating", "", lily, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Nymphaea alba$", "^Floating leaves.*"));
+        out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
+        out.add(new Target("pond_plant_tall_upper", "pond_cattail", cattail.above(), null).from(Direction.NORTH).plain("^Flowering$", grows));
+        out.add(new Target("pond_plant_low", "", marigold, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Caltha palustris$"));
+        out.add(new Target("pond_plant_submerged", "", soldier, null).from(Direction.UP).plain("^Grown$", grows).sneak("^Stratiotes aloides$"));
+        out.add(new Target("pond_aquarium_plant", "", sword, null).from(Direction.UP).plain("^Amazon Sword$", "^Grown$", grows));
+        if (koi != null) out.add(new Target("pond_koi", "", p.bottom(2, 1), koi.getUUID()).from(Direction.UP).plain("^. Female, .*", "^Health \\d+%.*", "^Sneak for details$")
+                .sneak("^Lives in a pond \\(water [\\d.]+ °C\\)$"));
+        if (gold != null) out.add(new Target("pond_goldfish", "", p.bottom(5, 1), gold.getUUID()).from(Direction.UP).plain("^. Male, .*", "^Health \\d+%.*")
+                .sneak("^Lives in a pond \\(water [\\d.]+ °C\\)$"));
+        // the salt pond
+        DevPonds.Pond salt = DevPonds.pond(level, g.offset(10, 0, 0), 3, 3, 2, (dx, dz) -> Blocks.SAND.defaultBlockState(),
+                Blocks.STONE.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+        salt.pump().data().setSalinity(35F);
+        Entity gari = DevPonds.fish(level, salt.bottom(1, 1), TankmateSpecies.GARIBALDI, null, false, 180F);
+        DevPonds.settle(level, salt, 2);
+        if (gari != null) {
+            DevPonds.freeze(gari, 180F);
+            out.add(new Target("pond_garibaldi", "", salt.bottom(1, 1), gari.getUUID()).from(Direction.UP).plain("^. Male, .*", "^Health \\d+%.*")
+                    .sneak("^Lives in a pond \\(water [\\d.]+ °C\\)$"));
+        }
+        out.add(new Target("pond_pump_salt", "", salt.pumpPos(), null).from(Direction.UP).plain("^Pond: 18 water blocks, .*").sneak("^Air .*salt 35.0 ppt.*"));
+        return 16;
     }
 
     /** The other blocks of ours: every one with a block entity but the stations' and the interior's, and the lights. */
