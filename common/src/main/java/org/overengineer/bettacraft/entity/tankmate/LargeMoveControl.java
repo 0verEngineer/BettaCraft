@@ -64,7 +64,8 @@ final class LargeMoveControl extends TankmateMoveControl {
         // keeps most of its speed in a curve, never turns on the spot
         speed *= (float) Mth.clamp(0.7 + 0.3 * Mth.cos(off), 0.55, 1.0);
         fish.setSpeed(Mth.lerp(0.04F, fish.getSpeed(), speed));
-        double vy = Mth.clamp(dy, -1, 1) * Math.max(0.02, speed) * 0.05;
+        // M72: towards a wanted vertical speed (no spring that overshoots, see TankmateMoveControl)
+        double vy = verticalStep(fish.getDeltaMovement().y, dy, speed, 0.06, 0.035, 0.2);
         fish.setDeltaMovement(fish.getDeltaMovement().add(0, vy, 0));
     }
 
