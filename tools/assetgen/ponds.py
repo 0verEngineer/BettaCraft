@@ -4,6 +4,10 @@ A squat garden pond pump: a moss green housing with a darker frame, brushed stee
 (dark slots, a steel ring; the active front shows water blue behind the grille), the top a steel cap with a pipe socket in the
 middle, the sides vertical cooling ribs, the bottom plain steel. Deterministic and procedural, no vanilla pixels.
 
+M72: the pond heater and the pond cooler (items for the heater slots of the multiblock filter, drawn as a squat device): a
+brushed steel housing with a moss green foot band, a tall window on every side with the thick orange heating coil (the cooler:
+ice-blue fins round a dark core), and a dark cap with the lamp (orange or blue) between two rows of vents.
+
 Run from the repo root:  py tools/assetgen/ponds.py
 """
 from __future__ import annotations
@@ -76,8 +80,46 @@ def top():
     return _img(px)
 
 
+def pond_device(part, cooling):
+    """M72: the pond heater (``cooling`` False) or cooler: ``part`` middle (the window), anchor (the foot) or top (the cap)."""
+    housing = steel(7201 if not cooling else 7202, "#8f99a3")
+    lamp = _rgb("#4fb3ff") if cooling else _rgb("#ff7a1f")
+
+    def px(x, y):
+        if part == "top":
+            d = math.hypot(x - 7.5, y - 4.5)
+            if d < 1.8:
+                return lamp
+            if 8 <= y <= 12 and 3 <= x <= 12 and x % 2 == 1:
+                return _rgb("#0c0e10")
+            if x in (0, 15) or y in (0, 15):
+                return _rgb("#2a2f34")
+            return _rgb("#1b1f23") * (1.0 + 0.06 * ((x * 5 + y * 3) % 3))
+        edge = x in (0, 15)
+        if edge:
+            return _rgb("#5c656e")
+        if part == "anchor" and y >= 11:
+            return _rgb(GREEN) * (0.9 + 0.05 * ((x + y) % 2)) if y < 15 else _rgb(GREEN_DARK)
+        if 3 <= x <= 12 and 2 <= y <= (13 if part == "middle" else 9):
+            if x in (3, 12) or y == 2 or y == (13 if part == "middle" else 9):
+                return _rgb("#3a4148")  # the window frame
+            if cooling:
+                if 6 <= x <= 9:
+                    return _rgb("#1f3e5c")
+                return _rgb("#9fd8f5") if y % 3 == 0 else _rgb("#cfe7ef")
+            coil = (y % 3) != 2
+            if coil and 4 <= x <= 11:
+                return _rgb("#f08a2a") * (1.0 - 0.12 * (x in (4, 11)))
+            return _rgb("#5a2a12")
+        return housing[y, x, :3].astype(np.float64)
+    return _img(px)
+
+
 def write_all():
     out = []
+    for cooling, name in ((False, "pond_heater"), (True, "pond_cooler")):  # M72
+        for part in ("middle", "anchor", "top"):
+            out.append(save_png(pond_device(part, cooling), BLOCK_TEX / f"{name}_{part}.png"))
     blocks = {
         "pond_pump_front": front(False), "pond_pump_front_active": front(True), "pond_pump_side": side(),
         "pond_pump_top": top(), "pond_pump_bottom": steel(7104, "#9aa4ae"),
