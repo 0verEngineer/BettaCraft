@@ -46,6 +46,11 @@ public class AquaticPlantItem extends Item {
             if (ctx.getPlayer() == null || !ctx.getPlayer().getAbilities().instabuild) ctx.getItemInHand().shrink(1);
             return InteractionResult.CONSUME;
         }
+        if (!org.overengineer.bettacraft.tank.interior.InteriorManager.isInterior(server)) {
+            // M71 part C: into the water of a working pond (else refused as before: only in the tank interior)
+            InteractionResult pond = org.overengineer.bettacraft.pond.plants.PondAquaticPlants.plant(server, ctx, species, stage(ctx.getItemInHand()));
+            if (pond != null) return pond;
+        }
         return InteriorPlants.plant(server, ctx, species, stage(ctx.getItemInHand())) ? InteractionResult.CONSUME : InteractionResult.FAIL;
     }
 
