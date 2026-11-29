@@ -227,7 +227,10 @@ final class DevClientSmokeOverlays {
             out.add(title == null ? s.getBlock().getName().getString() : title.getString());
             for (Component c : InfoLines.tank(d, details)) out.add(c.getString());
         } else {
-            out.add(s.getBlock().getName().getString());
+            // M71 part D: The One Probe names a planted aquarium plant by its item (the species), the others by the block
+            boolean planted = s.hasProperty(org.overengineer.bettacraft.plants.wild.WildPlantBlock.PLANTED) && s.getValue(org.overengineer.bettacraft.plants.wild.WildPlantBlock.PLANTED)
+                    || s.hasProperty(org.overengineer.bettacraft.reef.WildCoralBlock.PLANTED) && s.getValue(org.overengineer.bettacraft.reef.WildCoralBlock.PLANTED);
+            out.add(planted && "top".equals(mod) ? s.getBlock().getCloneItemStack(level, t.pos, s).getHoverName().getString() : s.getBlock().getName().getString());
             for (Component c : InfoLines.block(level, t.pos, s, d, details)) out.add(c.getString());
         }
         return out;
