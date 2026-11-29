@@ -220,6 +220,9 @@ public final class TraderOffers {
         out.add(floating(Slot.USUAL, FloatingPlantType.FROGBIT, 2, 1, 8));
         out.add(floating(Slot.USUAL, FloatingPlantType.SALVINIA, 3, 1, 8));
         out.add(floating(Slot.RARE, FloatingPlantType.RED_ROOT_FLOATER, 2, 3, 4));
+        // ---------------------------------------------------------------- M71 part C pond plants: one of a few, usual and rare
+        out.add(pondPool("pond_plants", Slot.USUAL, POND_PLANTS, 2, 2, 6));
+        out.add(pondPool("pond_plants_rare", Slot.RARE, RARE_POND_PLANTS, 1, 4, 3));
         // ---------------------------------------------------------------- M20 reef
         out.add(new Offer("sea_salt", Slot.USUAL, 8, () -> List.of(new Product(Target.item("sea_salt"), 8, 2)),
                 fixed(2, 8, () -> new ItemStack(ModItems.SEA_SALT.get(), 8))));
@@ -278,6 +281,24 @@ public final class TraderOffers {
             PlantSpecies.POTHOS, PlantSpecies.FITTONIA, PlantSpecies.ECHEVERIA, PlantSpecies.HAWORTHIA, PlantSpecies.SUNDEW, PlantSpecies.CUSHION_MOSS);
     public static final List<PlantSpecies> RARE_TERRARIUM_PLANTS = List.of(PlantSpecies.NEPENTHES, PlantSpecies.VENUS_FLYTRAP, PlantSpecies.MINI_ORCHID,
             PlantSpecies.LITHOPS, PlantSpecies.VRIESEA, PlantSpecies.BEGONIA);
+
+    /** M71 part C: the pond plants of the usual offer and of the rare one (all equally likely). */
+    public static final List<org.overengineer.bettacraft.pond.plants.PondPlant> POND_PLANTS = List.of(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_POND_LILY, org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL,
+            org.overengineer.bettacraft.pond.plants.PondPlant.COMMON_REED, org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_FLAG_IRIS, org.overengineer.bettacraft.pond.plants.PondPlant.FLOWERING_RUSH, org.overengineer.bettacraft.pond.plants.PondPlant.ARROWHEAD, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_SOLDIER);
+    public static final List<org.overengineer.bettacraft.pond.plants.PondPlant> RARE_POND_PLANTS = List.of(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_PINK, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_RED, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_YELLOW,
+            org.overengineer.bettacraft.pond.plants.PondPlant.SACRED_LOTUS, org.overengineer.bettacraft.pond.plants.PondPlant.PICKERELWEED, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_VIOLET, org.overengineer.bettacraft.pond.plants.PondPlant.MARES_TAIL);
+
+    /** M71 part C: one pond plant of a list (all equally likely), {@code count} for {@code emeralds}. */
+    private static Offer pondPool(String id, Slot slot, List<org.overengineer.bettacraft.pond.plants.PondPlant> pool, int count, int emeralds, int uses) {
+        return new Offer(id, slot, uses, () -> {
+            List<Product> p = new ArrayList<>();
+            for (org.overengineer.bettacraft.pond.plants.PondPlant pp : pool) p.add(new Product(Target.item(pp.id()), count, emeralds, 1.0 / pool.size(), false, null));
+            return p;
+        }, (trader, random) -> {
+            ItemStack plant = new ItemStack(ModItems.POND_PLANTS.get(pool.get(random.nextInt(pool.size()))).get(), count);
+            return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.empty(), plant, uses, 1, 0.05F);
+        });
+    }
 
     /** M56: one plant of a list (all equally likely), {@code count} for {@code emeralds}. */
     private static Offer plantPool(String id, Slot slot, List<PlantSpecies> pool, int count, int emeralds, int uses) {
