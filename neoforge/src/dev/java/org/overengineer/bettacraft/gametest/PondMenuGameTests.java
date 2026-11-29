@@ -38,12 +38,16 @@ public final class PondMenuGameTests {
     public static void pondMenuShowsThePond(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         PondGameTests.Basin b = PondGameTests.basin(h, 4, 4, 5, 5, 2);
-        PondGameTests.heaterFilter(h, b);
+        var head = PondGameTests.mbFilter(h, b, org.overengineer.bettacraft.registry.ModItems.HEATER_LARGE.get(), org.overengineer.bettacraft.registry.ModItems.POND_HEATER.get());
+        PondGameTests.externalFilter(h, b); // M72: it does nothing; the devices tab says so
         PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
         be.rescan(level);
         BettaEntity betta = PondGameTests.betta(h, new BlockPos(6, 2, 6), false, 3);
         PondGameTests.mate(h, new BlockPos(7, 2, 6), TankmateSpecies.GOLDFISH, true);
-        for (int i = 0; i < 5; i++) PondCare.care(level, be, 200);
+        for (int i = 0; i < 5; i++) {
+            PondCare.care(level, be, 200);
+            head.run(level, false);
+        }
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         BlockPos at = h.absolutePos(b.pump());
         sp.snapTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
@@ -55,8 +59,8 @@ public final class PondMenuGameTests {
                 "the pond: " + v.status + " " + v.waterBlocks + " " + v.depth + " " + v.sizeX + "x" + v.sizeZ);
         h.assertTrue(v.inhabitants.size() == 2, "two animals: " + v.inhabitants.size());
         h.assertTrue(v.heaterBlocks > 0, "the heaters count: " + v.heaterBlocks);
-        h.assertTrue(v.devices.stream().anyMatch(l -> l.key().endsWith("dev.filter")) && v.devices.stream().anyMatch(l -> l.key().endsWith("dev.heater")),
-                "the filter and its heaters: " + v.devices);
+        h.assertTrue(v.devices.stream().anyMatch(l -> l.key().endsWith("dev.mb_filter")) && v.devices.stream().anyMatch(l -> l.key().endsWith("dev.mb_heaters"))
+                && v.devices.stream().anyMatch(l -> l.key().endsWith("dev.external_off")), "the multiblock filter, its heaters and the external filter's warning: " + v.devices);
         h.assertTrue(v.breeding.stream().anyMatch(l -> l.key().endsWith("breed.bettas")) && v.breeding.stream().anyMatch(l -> l.key().endsWith("breed.species")),
                 "a betta line and a goldfish line: " + v.breeding);
         h.assertTrue(!v.log.isEmpty(), "the log (formed)");

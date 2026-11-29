@@ -34,7 +34,8 @@ import org.overengineer.bettacraft.tankmates.TankmateSpecies;
 /**
  * M71 part D, development only: building blocks of example ponds for the showcase ({@link DevShowcaseM71}), the overlay scene
  * ({@link DevOverlayScene}) and the M71 client smoke: a pond dug into the ground (deeper ones raised with walls), its pump at the
- * west rim, pond plants, aquarium plants planted in it, fish and bettas put in, a heater filter and an air pump on pipes.
+ * west rim, pond plants, aquarium plants planted in it, fish and bettas put in, an air pump on pipes (M72: an external filter there
+ * does nothing for the pond) and a multiblock filter with heaters on the pump.
  */
 public final class DevPonds {
     private DevPonds() {}
@@ -174,10 +175,66 @@ public final class DevPonds {
         return f;
     }
 
-    /** Scans again and runs {@code steps} care steps of a second each (the values settle, the animals are found). */
+    /**
+     * M72: a multiblock filter on the pump: the inlet right on top of the pump (facing down into it), a row of {@code chambers}
+     * (at least 2) above it reaching over the water with {@code media} in each, the outlet under the last one (facing down into the
+     * pond's water) and the pump head on the first; {@code heaters} go into its six slots. Returns the pump head.
+     */
+    public static org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity multiblockFilter(ServerLevel level, Pond p, int chambers,
+                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.item.Item... heaters) {
+        return multiblockFilter(level, p.pumpPos(), Direction.EAST, chambers, media, heaters);
+    }
+
+    /** M72: the same at a pump at {@code pump} with its water towards {@code toWater} (also used by the GameTests). */
+    public static org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity multiblockFilter(ServerLevel level, BlockPos pump, Direction toWater, int chambers,
+                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.item.Item... heaters) {
+        int n = Math.max(2, chambers);
+        set(level, pump.above(), ModBlocks.FILTER_INLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, Direction.DOWN));
+        for (int i = 0; i < n; i++) {
+            BlockPos c = pump.above(2).relative(toWater, i);
+            set(level, c, ModBlocks.FILTER_CHAMBER.get().defaultBlockState());
+            if (media != null && level.getBlockEntity(c) instanceof org.overengineer.bettacraft.filter.FilterChamberBlockEntity ch) ch.setMedium(new ItemStack(media));
+        }
+        set(level, pump.above().relative(toWater, n - 1),
+                ModBlocks.FILTER_OUTLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, Direction.DOWN));
+        BlockPos h = pump.above(3);
+        set(level, h, ModBlocks.FILTER_PUMP_HEAD.get().defaultBlockState());
+        if (!(level.getBlockEntity(h) instanceof org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity head)) throw new IllegalStateException("no pump head at " + h);
+        for (net.minecraft.world.item.Item it : heaters) head.insertHeater(new ItemStack(it));
+        org.overengineer.bettacraft.plumbing.PipeUpdates.flush(level);
+        org.overengineer.bettacraft.plumbing.PipeNetwork.invalidate(level);
+        head.run(level, true);
+        return head;
+    }
+
+    /**
+     * M72: an air pump on pipes at the pump (a glass pipe west of it, a second beyond, the air pump north of that), without the
+     * external filter of {@link #devices}.
+     */
+    public static void airPump(ServerLevel level, Pond p) {
+        BlockPos pump = p.pumpPos();
+        BlockPos pipe = pump.west(), pipe2 = pipe.west();
+        set(level, pipe.below(), Blocks.STONE_BRICKS.defaultBlockState());
+        set(level, pipe2.below(), Blocks.STONE_BRICKS.defaultBlockState());
+        set(level, pipe, ModBlocks.GLASS_PIPE.get().defaultBlockState());
+        set(level, pipe2, ModBlocks.GLASS_PIPE.get().defaultBlockState());
+        BlockPos a = pipe2.north();
+        set(level, a.below(), Blocks.POLISHED_ANDESITE.defaultBlockState());
+        set(level, a, ModBlocks.AIR_PUMP.get().defaultBlockState());
+        org.overengineer.bettacraft.plumbing.PipeUpdates.flush(level);
+        org.overengineer.bettacraft.plumbing.PipeNetwork.invalidate(level);
+    }
+
+    /**
+     * Scans again and runs {@code steps} care steps of a second each (the values settle, the animals are found); M72: the
+     * multiblock filters on the pump run after each step (they serve the pond from their next batch).
+     */
     public static void settle(ServerLevel level, Pond p, int steps) {
         p.pump().rescan(level);
-        for (int i = 0; i < steps; i++) PondCare.care(level, p.pump(), 20);
+        for (int i = 0; i < steps; i++) {
+            PondCare.care(level, p.pump(), 20);
+            for (var f : p.pump().devices().filters()) f.run(level, false);
+        }
     }
 
     /** Sets the biome of the box (fillbiome), e.g. a river for open water or snowy plains for a winter pond. */
