@@ -73,8 +73,11 @@ class TankmateMoveControl extends MoveControl {
             yawVel *= 0.7F;
         }
         fish.setSpeed(Mth.lerp(0.15F, fish.getSpeed(), speed));
-        // vertical: also when the target is straight above or below (a cory dropping to the bottom)
-        double vy = Mth.clamp(dy, -1, 1) * Math.max(0.02, speed) * 0.12;
+        // vertical: also when the target is straight above or below (a cory dropping to the bottom). M72: towards a wanted
+        // vertical speed (the height still to go, capped by the fish's speed) instead of a push that grows with the height: that
+        // was a spring the water hardly damped, the fish overshot its height by half the way, shot up through the water and
+        // out of a pond (goldfish and golden orfes 9 to 17 times a minute)
+        double vy = verticalStep(fish.getDeltaMovement().y, dy, speed, 0.12, 0.05, 0.3);
         if (precise) {
             vy = Mth.clamp(dy * 0.25, -0.03, 0.03);
             fish.setDeltaMovement(fish.getDeltaMovement().multiply(1, 0.5, 1));
@@ -91,6 +94,16 @@ class TankmateMoveControl extends MoveControl {
      */
     static void buoyancy(TankmateEntity fish) {
         if (fish.getDeltaMovement().y != 0 && fish.isEyeInFluid(FluidTags.WATER)) fish.setDeltaMovement(fish.getDeltaMovement().add(0, 0.005, 0));
+    }
+
+    /**
+     * M72: the change of the vertical motion that steers it towards {@code dy * gain} (at most {@code cap} times the speed, at
+     * least 0.012 blocks a tick) by {@code share} of the difference each tick: no overshoot.
+     */
+    static double verticalStep(double vyNow, double dy, double speed, double gain, double cap, double share) {
+        double max = Math.max(0.012, Math.max(0.02, speed) * cap);
+        double want = Mth.clamp(dy * gain, -max, max);
+        return (want - vyNow) * share;
     }
 
     void swimTo(double x, double y, double z, double speed) {
