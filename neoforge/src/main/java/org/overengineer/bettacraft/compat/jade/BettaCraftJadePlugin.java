@@ -55,6 +55,8 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
             if (accessor instanceof snownee.jade.api.BlockAccessor b && org.overengineer.bettacraft.compat.info.InfoData.ours(b.getBlockState())) {
                 box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
                 box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                // M71 part D: a pond plant says its stage itself (young, grown, flowering), not Jade's "Growth: Mature" of its age
+                if (b.getBlock() instanceof org.overengineer.bettacraft.pond.plants.PondPlantBlock) box.getTooltip().remove(snownee.jade.api.JadeIds.MC_CROP_PROGRESS);
             }
         });
         // looking through the glass at an animal shows the animal, not the tank block
