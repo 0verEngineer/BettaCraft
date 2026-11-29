@@ -4,6 +4,69 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [1.60.0-beta.1] - 2026-11-29
+
+Ponds: water you dig and fill yourself in the world becomes a pond with the care of a tank, 1:1 with real fish, real plants and
+the weather. A pond pump at its edge finds the water, a menu at the pump shows everything, and nine pond fish and thirteen
+pond plants come with it.
+
+### Added
+- **Ponds** (`features.ponds.enabled`): the **pond pump** at the edge of a water body you dug finds all the water joined to it
+  (source and flowing water, waterlogged blocks, ice on the surface; at most `ponds.maxWaterBlocks`, 1024 by default) and
+  makes it a pond: temperature, water quality, waste, nitrate, oxygen, salt and a log like a tank, for the bettas, tankmates,
+  dwarf frogs, axolotls and the fish of Minecraft and other mods swimming in it (they no longer despawn there). Water that
+  reaches a river, a beach or the sea (`#bettacraft:open_waters`) is **open water**, a pond larger than the limit is **too
+  big**: the care rests, the values stay, and walled off or made smaller it is a pond again. A second pump at the same
+  water hands over to the first.
+- **Nature** (`ponds.nature`): the water follows the air of its biome, the time of day and the seasons of Serene Seasons
+  (`ponds.temperatureTauDays`); rain tops the **level** up and dilutes, the sun lets it evaporate and concentrates
+  (`ponds.rainPerDay`, `ponds.evaporationPerDay`, below `ponds.lowLevelBelow` % the water is bad); frost **freezes the
+  surface** over (real ice, no oxygen through it) and a heated pond thaws again; tropical fish need a heater in a cold pond.
+- **Pond technology through pipes** (`ponds.devices`): external filters (with heaters, coolers and the intake sponge), air
+  pumps, water pumps and reservoirs that top the level up, the water change controller and the level sensor on the pump's
+  lines; sea salt or salt water at the pump makes a **salt water pond**, an intake sponge protects the fry. A feeder above
+  the open water feeds the pond, food thrown into the water is eaten.
+- **Breeding in ponds** (`ponds.breeding`): pairs breed with the conditions and the genetics of the tank breeding (bettas,
+  tankmates with their colour genes); the young hatch among the plants, more of them survive with plants; at most
+  `ponds.maxAnimals` animals per pond.
+- **The pond menu** at the pump (right-click; sneaking: the values in the chat; never by clicking the water, its plants or
+  its animals): tabs Overview (status with the reason, size, depth, surface, temperatures, level and its trend, frozen),
+  Water (quality, nitrate, oxygen, salt, the heaters' target temperature, rain and evaporation), Animals (health and food of
+  each one, take-out into a bucket, a fish bag or a transport tub), Breeding (the pairs, their readiness, the conditions,
+  the last young), Devices (everything on the pump's lines and what it gives) and Log. A second pump opens the menu of the
+  first.
+- **Nine pond fish** (`ponds.pondFish`): koi with nine colour varieties on one Mendelian locus (Kohaku, Taisho Sanke, Showa,
+  Ogon, Asagi, Chagoi, Shusui, Tancho, the wild Magoi), goldfish (bronze, red, red-white, yellow, black, calico, comet),
+  shubunkin, sunbleak, European bitterling, three-spined stickleback (guarding male), golden orfe, pumpkinseed and, for
+  salt ponds, the garibaldi; wild in rivers, swamps and lukewarm oceans, at the wandering trader (koi in a transport tub).
+- **Thirteen pond plants** (`ponds.pondPlants`) as world blocks: water lilies in white, pink, red and yellow, sacred lotus,
+  yellow pond lily, flowering rush, cattail, common reed, marsh marigold, pickerelweed, yellow flag iris, mare's tail, water
+  soldier, water violet and arrowhead; floating leaves, tall plants with the foot in shallow water or on the wet bank, low
+  and submerged ones, each young, grown and flowering. They grow and spread only in a working pond (warmth, daylight,
+  nitrate; not under ice or in too salty water), bone meal works anywhere. Wild at the banks of swamps, rivers, jungles,
+  mangroves and cold waters, at the wandering trader.
+- **Aquarium plants and corals in ponds** (`ponds.aquaticPlants`): planted into the water of a pond they become real blocks
+  that grow there (fresh water plants in fresh ponds, corals in salt ponds); outside a pond they stay tank-only.
+- **Info overlays** (Jade, WTHIT, The One Probe): the pond pump shows the pond's status and main values (sneaking: depth,
+  air, nitrate, salt, level and devices); pond plants and planted aquarium plants show their stage and whether they grow in
+  this pond (or why they rest, or "no pond: decoration"); the animals of a pond their health and, sneaking, the pond.
+- Advancement and quest "A Pond of Your Own", quests for the pond fish (a koi) and the pond plants (a water lily); handbook
+  chapter Ponds with the pond pump, the pond fish and the pond plants (English and German, pictures of the showcase ponds).
+- Config (server, section `ponds`): `maxWaterBlocks`, `rescanTicks`, `temperatureTauDays`, `mildTemperature`, `rainPerDay`,
+  `evaporationPerDay`, `lowLevelBelow`, `pumpFilterBlocks`, `naturalCleaning`, `plantCleaning`, `blocksPerFish`,
+  `maxAnimals`; feature switches `ponds.enabled`, `ponds.nature`, `ponds.devices`, `ponds.breeding`, `ponds.pondFish`,
+  `ponds.pondPlants`, `ponds.aquaticPlants`.
+
+### Known gaps (next milestone)
+- Small animals of ponds as real entities (pond mussel, marsh snail, noble crayfish, sea star) and new frogs, tadpoles and
+  newts: not yet; shrimp, snails and crayfish stay tank animals.
+- Our substrate and decorations are not placed 1:1 in a pond (vanilla blocks are its ground); the hired aquarist does not
+  look after ponds yet.
+- The pond plants and planted aquarium plants in the world use simple cross and carpet models; the leaf meshes and the
+  swaying of the tank interior are not drawn for world blocks yet.
+- WTHIT has no server data for blocks without a block entity: at a pond plant it says "In a pond" from the client's look at
+  the water instead of "Grows in this pond" with the reason.
+
 ## [1.59.0-beta.1] - 2026-11-28
 
 Performance in worlds with many tanks: the real leaves of the miniature plants are baked into static GPU buffers and sway

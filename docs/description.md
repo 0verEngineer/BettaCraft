@@ -130,6 +130,35 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 
 ![Two dolphins in a 32 x 8 x 16 sea water tank](images/bettacraft-giant-dolphin.jpg)
 
+## Ponds
+
+- **Ponds of your own:** dig a hole, fill it with water and place a **pond pump** at its edge. The pump finds all the water
+  joined to it (up to `ponds.maxWaterBlocks`, 1024 by default) and gives it the care of a tank: temperature, water quality,
+  nitrate, oxygen, salt and a log. Everything stays 1:1 in the world: the fish swim in the real water, the plants grow on its
+  bottom and banks. Water joined to a river, a beach or the sea is **open water**, a bigger one is **too big**: the care rests
+  until it is walled off or made smaller.
+- **Weather and seasons:** the water follows the air of the biome, the time of day and the seasons of Serene Seasons; rain
+  tops the level up and dilutes, the sun lets it evaporate, frost **freezes the surface** over (real ice, no oxygen through
+  it). Tropical fish need a heater in a cold pond.
+- **Technology on pipes:** external filters with heaters and coolers, air pumps, water pumps and reservoirs, the water change
+  controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
+  corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
+- **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
+  take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.
+- **Nine pond fish:** koi in nine colour varieties (Kohaku, Taisho Sanke, Showa, Ogon, Asagi, Chagoi, Shusui, Tancho and the
+  wild Magoi), goldfish (red, red-white, yellow, black, calico, comet), shubunkin, sunbleak, bitterling, stickleback, golden
+  orfe, pumpkinseed and, for salt ponds, the garibaldi.
+- **Thirteen pond plants** that grow at the water of a pond: water lilies in four colours, the sacred lotus, the yellow pond
+  lily, cattail, common reed, flowering rush, pickerelweed, yellow flag iris, arrowhead, marsh marigold, mare's tail, water
+  soldier and water violet; young, grown and flowering, wild at swamps and rivers. Our **aquarium plants and corals** can be
+  planted in a pond too and grow there.
+
+![A garden pond: koi, goldfish and shubunkin between water lilies, cattails, reeds and irises, a filter and an air pump on pipes](images/bettacraft-pond-garden.jpg)
+
+![Under water in the garden pond: koi and goldfish over a ground of sand, gravel and clay](images/bettacraft-pond-under-water.jpg)
+
+![Two winter ponds: the one without a heater froze over, the one with a heater filter stays open](images/bettacraft-pond-winter.jpg)
+
 ## Terraria and paludaria
 
 - A tank without water is a **terrarium**, one with water and land a **paludarium**, with air temperature, humidity and
