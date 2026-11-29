@@ -256,11 +256,11 @@ public final class ModBlocks {
                 var p = BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().randomTicks().noLootTable().pushReaction(PushReaction.DESTROY);
                 return switch (pp.form()) {
                     case FLOATING -> new org.overengineer.bettacraft.pond.plants.PondFloatingPlantBlock(pp, p.sound(SoundType.LILY_PAD).noOcclusion());
-                    case TALL -> new org.overengineer.bettacraft.pond.plants.PondTallPlantBlock(pp, p.noCollission().sound(SoundType.GRASS)
+                    case TALL -> new org.overengineer.bettacraft.pond.plants.PondTallPlantBlock(pp, p.noCollision().sound(SoundType.GRASS)
                             .offsetType(BlockBehaviour.OffsetType.XZ).ignitedByLava());
-                    case LOW -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollission().sound(SoundType.GRASS)
+                    case LOW -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollision().sound(SoundType.GRASS)
                             .offsetType(BlockBehaviour.OffsetType.XZ));
-                    case SUBMERGED -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollission().sound(SoundType.WET_GRASS)
+                    case SUBMERGED -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollision().sound(SoundType.WET_GRASS)
                             .offsetType(BlockBehaviour.OffsetType.XZ));
                 };
             }));

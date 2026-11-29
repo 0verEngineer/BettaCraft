@@ -102,6 +102,6 @@ public final class PondClimate {
     /** Whether the sun is up over the pond. */
     public static boolean day(ServerLevel level, @Nullable Overrides o) {
         if (o != null && o.day != null) return o.day;
-        return level.isDay();
+        return level.isBrightOutside();
     }
 }

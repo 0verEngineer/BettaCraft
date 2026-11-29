@@ -119,7 +119,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private void target(int dir) {
         PondMenuView v = view();
         if (v == null) return;
-        float step = hasShiftDown() ? 2.0F : 0.5F;
+        float step = net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 2.0F : 0.5F;
         float t = TankTemperature.clampTarget(v.targetTemp + dir * step);
         send(TankActions.SET_TARGET, Math.round(t * 2), null);
     }
@@ -173,7 +173,9 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
         PondMenuView v = view();
         if (v != null && tab == Tab.INHABITANTS && button == 0) {
             int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
@@ -186,7 +188,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private static int listRows() {
@@ -208,7 +210,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         super.render(g, mouseX, mouseY, partialTick);
-        if (pendingTooltip != null) g.renderComponentTooltip(font, pendingTooltip, mouseX, mouseY);
+        if (pendingTooltip != null) g.setComponentTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
         else renderTooltip(g, mouseX, mouseY);
     }
 
@@ -220,7 +222,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         PondMenuView v = view();
         int mx = mouseX - leftPos, my = mouseY - topPos;
         if (v == null) {
-            g.drawString(font, Component.translatable("gui.bettacraft.loading"), CX + 4, CY + 4, TEXT, false);
+            g.drawString(font, Component.translatable("gui.bettacraft.loading"), CX + 4, CY + 4, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
             return;
         }
         switch (tab) {
@@ -271,7 +273,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         anchorY = anchorRow >= scroll && anchorRow < scroll + visible ? y + (anchorRow - scroll) * ROW : -1;
         for (int i = 0; i < visible && i + scroll < wrapped.size(); i++) {
             int k = i + scroll;
-            g.drawString(font, wrapped.get(k), x + indents.get(k), y + i * ROW, colors.get(k), false);
+            g.drawString(font, wrapped.get(k), x + indents.get(k), y + i * ROW, org.overengineer.bettacraft.client.ClientCompat.textColor(colors.get(k)), false);
         }
         scrollbar(g, wrapped.size(), visible, scroll);
     }
@@ -451,26 +453,26 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         for (Component c : lines) {
             for (FormattedCharSequence s : font.split(c, dw)) {
                 if (dy > CY + CH - 32) break;
-                g.drawString(font, s, dx, dy, TEXT, false);
+                g.drawString(font, s, dx, dy, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
                 dy += ROW;
             }
         }
-        g.drawString(font, Component.translatable(k + "count", v.inhabitants.size()), dx, CY + CH - 30, DIM, false);
+        g.drawString(font, Component.translatable(k + "count", v.inhabitants.size()), dx, CY + CH - 30, org.overengineer.bettacraft.client.ClientCompat.textColor(DIM), false);
     }
 
     private void fitLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth) {
         int w = font.width(c);
         if (w <= maxWidth || w <= 0) {
-            g.drawString(font, c, x, y, color, false);
+            g.drawString(font, c, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
             return;
         }
         float s = Math.max(0.5F, maxWidth / (float) w);
         if (s < 0.75F) fitProblems.add("'" + c.getString() + "' " + w + " > " + maxWidth + " (" + Math.round(s * 100) + " %)");
-        g.pose().pushPose();
-        g.pose().translate(x, y + (1 - s) * 4, 0);
-        g.pose().scale(s, s, 1);
-        g.drawString(font, c, 0, 0, color, false);
-        g.pose().popPose();
+        g.pose().pushMatrix();
+        g.pose().translate(x, y + (1 - s) * 4);
+        g.pose().scale(s, s);
+        g.drawString(font, c, 0, 0, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
+        g.pose().popMatrix();
     }
 
     // ------------------------------------------------------------------ dev smoke tests

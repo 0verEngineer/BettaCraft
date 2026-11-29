@@ -11,10 +11,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import org.overengineer.bettacraft.datagen.model.BlockStateProvider;
+import org.overengineer.bettacraft.datagen.model.ConfiguredModel;
+import org.overengineer.bettacraft.datagen.model.ItemModelProvider;
+import org.overengineer.bettacraft.datagen.model.ModelFile;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.pond.PondPumpBlock;
 import org.overengineer.bettacraft.registry.ModBlocks;
@@ -48,18 +48,18 @@ final class DataGenM71 {
     }
 
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasPump) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.POND_PUMP.get())
+        ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.MISC, ModItems.POND_PUMP.get())
                 .pattern(" G ").pattern("KPK").pattern(" S ")
                 .define('G', ModItems.GLASS_PIPE.get()).define('K', Items.KELP).define('P', ModItems.WATER_PUMP.get())
                 .define('S', ModTags.STAINLESS_STEEL_INGOTS)
-                .unlockedBy("has_water_pump", hasPump).save(out, BettaCraft.id("pond_pump"));
+                .unlockedBy("has_water_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("pond_pump")));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
         tag.apply(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.POND_PUMP.get());
     }
 
-    static void biomeTags(Function<TagKey<Biome>, net.minecraft.data.tags.TagsProvider.TagAppender<Biome>> tag) {
+    static void biomeTags(Function<TagKey<Biome>, net.minecraft.data.tags.TagAppender<net.minecraft.resources.ResourceKey<Biome>, Biome>> tag) {
         tag.apply(ModTags.OPEN_WATERS).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_DEEP_OCEAN).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_BEACH);
     }
 }

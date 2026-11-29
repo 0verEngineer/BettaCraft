@@ -2,14 +2,14 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.network.TankActionPayload;
@@ -46,7 +46,7 @@ public final class PondMenuGameTests {
         for (int i = 0; i < 5; i++) PondCare.care(level, be, 200);
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         BlockPos at = h.absolutePos(b.pump());
-        sp.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
+        sp.snapTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
         PondMenu menu = new PondMenu(7, sp.getInventory(), be);
         sp.containerMenu = menu;
         h.assertTrue(menu.stillValid(sp), "valid at the pump");
@@ -69,10 +69,10 @@ public final class PondMenuGameTests {
         TankActions.handle(sp, new TankActionPayload(menu.containerId, TankActions.TAKE_OUT, 0, "", Optional.of(betta.getUUID())));
         h.assertTrue(betta.isRemoved(), "the betta left the pond");
         boolean filled = false;
-        for (ItemStack s : sp.getInventory().items) if (!s.isEmpty() && !s.is(Items.BUCKET)) filled = true;
-        h.assertTrue(filled, "a filled container: " + sp.getInventory().items);
+        for (ItemStack s : sp.getInventory().getNonEquipmentItems()) if (!s.isEmpty() && !s.is(Items.BUCKET)) filled = true;
+        h.assertTrue(filled, "a filled container: " + sp.getInventory().getNonEquipmentItems());
         // far away the menu closes
-        sp.moveTo(at.getX() + 40, at.getY(), at.getZ() + 40);
+        sp.snapTo(at.getX() + 40, at.getY(), at.getZ() + 40);
         h.assertTrue(!menu.stillValid(sp), "not valid far away");
         h.succeed();
     }

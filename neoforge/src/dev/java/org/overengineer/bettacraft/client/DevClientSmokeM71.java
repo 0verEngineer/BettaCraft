@@ -159,8 +159,8 @@ final class DevClientSmokeM71 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         DevClientWorldTour.clearWeather(level);
         level.setDayTime(6000);
         p.getAbilities().flying = true;
@@ -211,7 +211,7 @@ final class DevClientSmokeM71 {
                 return;
             }
             Entity best = null;
-            for (Entity e : p.serverLevel().getEntities((Entity) null, new AABB(at0).inflate(4),
+            for (Entity e : p.level().getEntities((Entity) null, new AABB(at0).inflate(4),
                     e -> e instanceof org.overengineer.bettacraft.entity.tankmate.TankmateEntity m && m.species().id().equals(id))) {
                 if (best == null || e.distanceToSqr(Vec3.atCenterOf(at0)) < best.distanceToSqr(Vec3.atCenterOf(at0))) best = e;
             }
@@ -228,8 +228,8 @@ final class DevClientSmokeM71 {
             Vec3 eye = c.add(0, 0.05, -far);
             for (Vec3 off : new Vec3[]{new Vec3(0, 0.05, -far), new Vec3(far, 0.05, 0), new Vec3(-far, 0.05, 0), new Vec3(0, 0.05, far)}) {
                 Vec3 q = c.add(off);
-                var st = p.serverLevel().getBlockState(BlockPos.containing(q));
-                if (st.getCollisionShape(p.serverLevel(), BlockPos.containing(q)).isEmpty() && st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                var st = p.level().getBlockState(BlockPos.containing(q));
+                if (st.getCollisionShape(p.level(), BlockPos.containing(q)).isEmpty() && st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
                     eye = q;
                     break;
                 }
@@ -240,18 +240,18 @@ final class DevClientSmokeM71 {
                 if (best instanceof Mob m) m.setYBodyRot(0F);
             }
             float yaw = (float) Math.toDegrees(Math.atan2(-(c.x - eye.x), c.z - eye.z));
-            p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, 0F);
+            p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, 0F, false);
         });
     }
 
     private void menu(String pumpKey) {
         then(1, () -> server(p -> {
             BlockPos pos = at.get(pumpKey);
-            if (pos == null || !(p.serverLevel().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
+            if (pos == null || !(p.level().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
                 problem("no pump " + pumpKey);
                 return;
             }
-            p.teleportTo(p.serverLevel(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, -90F, 30F);
+            p.teleportTo(p.level(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, java.util.Set.of(), -90F, 30F, false);
             p.setShiftKeyDown(false);
             PondCare.use(p, be);
             if (!(p.containerMenu instanceof PondMenu)) problem("the pond menu did not open at " + pumpKey);
@@ -271,7 +271,7 @@ final class DevClientSmokeM71 {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void scale(int s) {
@@ -297,7 +297,7 @@ final class DevClientSmokeM71 {
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        server(p -> p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -310,7 +310,7 @@ final class DevClientSmokeM71 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear(); // no advancement or recipe toasts over the pictures
+        mc.getToastManager().clear(); // no advancement or recipe toasts over the pictures
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -329,6 +329,6 @@ final class DevClientSmokeM71 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m71_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m71_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

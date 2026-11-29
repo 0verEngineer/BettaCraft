@@ -85,7 +85,7 @@ public final class PondFeeding {
                 int n = feedOne(level, be, live, stack);
                 if (n <= 0) break;
                 fed += n;
-                what = stack.getDescriptionId();
+                what = stack.getItem().getDescriptionId();
                 stack.shrink(1);
             }
             if (stack.isEmpty()) item.discard();

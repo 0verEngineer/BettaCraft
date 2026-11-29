@@ -97,12 +97,12 @@ public final class PondBreeding {
         int generation = Math.max(md.generation(), fd.generation()) + 1;
         int made = 0;
         for (int i = 0; i < young; i++) {
-            BettaEntity fry = ModEntities.BETTA.get().create(level);
+            BettaEntity fry = ModEntities.BETTA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
             if (fry == null) continue;
             fry.setBettaData(BettaData.offspring(BettaGenotype.cross(female.genotype(), male.genotype(), r, mutation), r.nextBoolean(), md.fishId(),
                     fd.fishId(), generation, level.getGameTime()));
             Vec3 p = spot(be, female, r);
-            fry.moveTo(p.x, p.y, p.z, r.nextFloat() * 360F, 0F);
+            fry.snapTo(p.x, p.y, p.z, r.nextFloat() * 360F, 0F);
             fry.setPersistenceRequired();
             if (level.addFreshEntity(fry)) made++;
         }
@@ -153,10 +153,10 @@ public final class PondBreeding {
 
     /** A young tankmate in the pond (also for GameTests and the other parts). */
     public static TankmateEntity spawn(ServerLevel level, PondPumpBlockEntity be, TankmateSpecies s, TankmateGenes genes, boolean female, int generation, Vec3 p) {
-        TankmateEntity e = ModEntities.TANKMATES.get(s).get().create(level);
+        TankmateEntity e = ModEntities.TANKMATES.get(s).get().create(level, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
         if (e == null) return null;
         e.setup(genes, female, LifeStage.FRY, generation);
-        e.moveTo(p.x, p.y, p.z, level.getRandom().nextFloat() * 360F, 0F);
+        e.snapTo(p.x, p.y, p.z, level.getRandom().nextFloat() * 360F, 0F);
         e.setPersistenceRequired();
         return level.addFreshEntity(e) ? e : null;
     }

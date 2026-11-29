@@ -68,7 +68,7 @@ public final class PondAquaticPlants {
         level.playSound(null, pos, SoundEvents.BIG_DRIPLEAF_PLACE, SoundSource.BLOCKS, 0.8F, 1.3F);
         if (player != null && !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         if (player != null) pond.log("log.bettacraft.pond_plant.planted", org.overengineer.bettacraft.tank.TankCare.nameArg(player),
-                "@" + InteriorPlants.item(s, 0).getDescriptionId());
+                "@" + InteriorPlants.item(s, 0).getItem().getDescriptionId());
         return InteractionResult.CONSUME;
     }
 

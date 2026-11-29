@@ -379,19 +379,22 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     // ------------------------------------------------------------------ persistence
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        super.saveAdditional(output);
         tag.put("pond", data.save());
         tag.putString("status", status.key());
-        if (primary != null) tag.put("primary", NbtUtils.writeBlockPos(primary));
+        if (primary != null) tag.put("primary", org.overengineer.bettacraft.util.NbtCompat.writeBlockPos(primary));
+        org.overengineer.bettacraft.util.NbtCompat.write(output, tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("pond")) data = PondData.load(tag.getCompound("pond"));
-        status = PondStatus.byKey(tag.getString("status"));
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        CompoundTag tag = org.overengineer.bettacraft.util.NbtCompat.read(input);
+        super.loadAdditional(input);
+        if (tag.contains("pond")) data = PondData.load(tag.getCompoundOrEmpty("pond"));
+        status = PondStatus.byKey(tag.getStringOr("status", ""));
         if (status == PondStatus.POND) status = PondStatus.UNKNOWN; // scanned again before it works
-        primary = NbtUtils.readBlockPos(tag, "primary").orElse(null);
+        primary = org.overengineer.bettacraft.util.NbtCompat.readBlockPos(tag, "primary").orElse(null);
     }
 }
