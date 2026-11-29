@@ -42,6 +42,16 @@ public abstract class ClientLevelMixin {
         PlantMeshRenderer.onBlockChanged((ClientLevel) (Object) this, pos, oldState, newState);
     }
 
+    /**
+     * M70 (D1): every tank block entity has the tank renderer, which draws off screen, so vanilla put every block of every tank
+     * into the level's list of block entities extracted every frame (Sodium: one section lookup each); only the controller draws.
+     * The others leave the list again at once ({@link org.overengineer.bettacraft.client.render.TankSignRenderer#syncGlobal}).
+     */
+    @Inject(method = "onBlockEntityAdded", at = @At("TAIL"), require = 0)
+    private void bettacraft$onlyTankControllersGlobal(net.minecraft.world.level.block.entity.BlockEntity be, CallbackInfo ci) {
+        if (be instanceof org.overengineer.bettacraft.tank.TankBlockEntity t) org.overengineer.bettacraft.client.render.TankSignRenderer.syncGlobal(t);
+    }
+
     /** Light packets and chunks whose light arrived (the light engine of the client itself: {@code ClientChunkCacheMixin}). */
     @Inject(method = "setSectionDirtyWithNeighbors", at = @At("HEAD"), require = 0)
     private void bettacraft$plantMeshLight(int sx, int sy, int sz, CallbackInfo ci) {
