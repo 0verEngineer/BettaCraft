@@ -174,8 +174,20 @@ public class BettaRenderer extends MobRenderer<BettaEntity, MobState<BettaEntity
         float f = (fish.isSick() ? 2.0F : 1.2F + 3.1F * swim) * Mth.sin(0.6F * bob);
         pose.mulPose(Axis.YP.rotationDegrees(f));
         if (FishFlop.outOfWater(fish)) {
-            pose.translate(0.1F, 0.1F, -0.1F);
-            pose.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            if (!Features.enabled(Feature.SMOOTH_SWIMMING)) {
+                pose.translate(0.1F, 0.1F, -0.1F);
+                pose.mulPose(Axis.ZP.rotationDegrees(90.0F));
+                return;
+            }
+            // M72: on its side only on land; leaping out of the water it stays upright and points along its path
+            float roll = fish.swimPose.roll(partialTick);
+            if (roll > 0.01F) {
+                float k = roll / 90F;
+                pose.translate(0.1F * k, 0.1F * k, -0.1F * k);
+                pose.mulPose(Axis.ZP.rotationDegrees(roll));
+            }
+            float pitch = fish.swimPose.pitch(partialTick) * (1F - roll / 90F);
+            if (pitch != 0) pose.mulPose(Axis.XP.rotationDegrees(pitch));
         }
     }
 }
