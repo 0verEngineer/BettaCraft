@@ -26,7 +26,6 @@ import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.entity.betta.LifeStage;
 import org.overengineer.bettacraft.entity.tankmate.TankmateEntity;
 import org.overengineer.bettacraft.equipment.AirSource;
-import org.overengineer.bettacraft.equipment.FilterHost;
 import org.overengineer.bettacraft.platform.fluid.FluidStack;
 import org.overengineer.bettacraft.platform.fluid.IFluidHandler;
 import org.overengineer.bettacraft.plumbing.PipeNetwork;
@@ -48,16 +47,17 @@ import org.overengineer.bettacraft.tank.WaterValues;
  * <li><b>Animals:</b> the living water animals in its water (ours, axolotls, the fish of Minecraft and other mods; never one that
  * belongs to a tank) are its inhabitants: they stay (no despawning), count for the stocking ({@code ponds.blocksPerFish}) and the
  * waste. Bettas and tankmates run their needs with the pump as their {@link CareHost} ({@code BettaCare}, {@code TankmateCare}).</li>
- * <li><b>Temperature:</b> towards the air ({@link PondClimate}: biome, day, Serene Seasons) and the heaters and coolers of the
- * external filters on its lines, slowly ({@code ponds.temperatureTauDays}); never below 0.5 C (the water under the ice). Without
+ * <li><b>Temperature:</b> towards the air ({@link PondClimate}: biome, day, Serene Seasons) and the heaters and coolers in the
+ * slots of the multiblock filters on its lines (M72; external filters do nothing for a pond), slowly ({@code ponds.temperatureTauDays}); never below 0.5 C (the water under the ice). Without
  * {@code features.ponds.nature} a constant {@code ponds.mildTemperature}.</li>
  * <li><b>Weather</b> ({@code features.ponds.nature}): rain on the open surface raises the virtual level and dilutes salt, waste and
  * nitrate; sun and warmth evaporate it (what is dissolved stays). Below 0 C air the open surface freezes over (vanilla ice on the
  * water blocks with water below them), a heated pond thaws again; ice stops the exchange of oxygen.</li>
- * <li><b>Water:</b> waste of the animals against the pump's own filter, the external filters, the open surface and the plants
+ * <li><b>Water:</b> waste of the animals against the pump's own filter, the multiblock filters (M72: their media x
+ * {@code ponds.multiblockFilterFactor}, shared with their tanks by water volume), the open surface and the plants
  * (WaterQuality); nitrate (TankNitrate rates: animals, plants); oxygen (surface, air pumps, filters, warm water, plants in
  * light); the water change controller on its lines changes water at its interval; the water of the lines tops the level up.</li>
- * <li>The intake of the pump and the filters without an intake sponge takes a fry now and then ({@code features.breeding.fryIntake}).</li>
+ * <li>The intake of the pump without an intake sponge takes a fry now and then ({@code features.breeding.fryIntake}).</li>
  * <li>Food thrown into the water is eaten ({@link PondFeeding}), the pairs breed ({@link PondBreeding}), the hooks of {@link Ponds} run.</li>
  * </ul>
  */
@@ -135,7 +135,9 @@ public final class PondCare {
         // temperature
         float air = nature ? PondClimate.air(level, center, be.overrides) : (float) (double) ServerConfig.getOr(ServerConfig.POND_MILD_TEMPERATURE, 18.0);
         be.airTemp = air;
-        float eq = TankTemperature.equilibrium(air, d.targetTemp, dev.heaterBlocks(), dev.coolerBlocks(), volume);
+        // M72: the multiblock filters on the lines run for this pond (their next batch); what they did in their last one counts now
+        multiblockFilters(level, be, dev, live, air, volume, wb);
+        float eq = TankTemperature.equilibrium(air, d.targetTemp, be.heatBlocks, be.coolBlocks, volume);
         eq = Math.max(0.5F, eq);
         if (Float.isNaN(d.waterTemp)) d.waterTemp = eq;
         else d.waterTemp = TankTemperature.approach(d.waterTemp, eq, days, ServerConfig.getOr(ServerConfig.POND_TEMPERATURE_TAU_DAYS, 1.0));
@@ -154,8 +156,7 @@ public final class PondCare {
 
         // waste, nitrate
         double animals = TankWater.animals(live);
-        double filter = ServerConfig.getOr(ServerConfig.POND_PUMP_FILTER_BLOCKS, 16);
-        for (FilterHost f : dev.filters()) filter += f.powerShare() * ServerConfig.getOr(ServerConfig.WATER_QUALITY_EXTERNAL_FILTER_BLOCKS, 32);
+        double filter = ServerConfig.getOr(ServerConfig.POND_PUMP_FILTER_BLOCKS, 16) + be.mbClean;
         int open = Math.max(0, r.skySurface().length - be.iceBlocks);
         filter += open * ServerConfig.getOr(ServerConfig.POND_NATURAL_CLEANING, 0.25) + be.plants * ServerConfig.getOr(ServerConfig.POND_PLANT_CLEANING, 2.0);
         be.filterBlocks = filter;
@@ -189,6 +190,33 @@ public final class PondCare {
             }
         }
         be.setChanged();
+    }
+
+    /**
+     * M72: the multiblock filters on the lines: each is told of the pond (its water, whether its heaters or coolers are wanted,
+     * the stocking for the clogging) and runs for it from its next batch; what they did in their last batch sets the pond's
+     * cleaning and its heating and cooling capacity. External filters on the lines do nothing: the log says so once.
+     */
+    private static void multiblockFilters(ServerLevel level, PondPumpBlockEntity be, PondDevices.Devices dev, List<Entity> live, float air, double volume, int wb) {
+        PondData d = be.data;
+        Boolean heating = TankTemperature.heating(air, d.targetTemp);
+        double perFish = ServerConfig.getOr(ServerConfig.POND_BLOCKS_PER_FISH, 4.0);
+        double load = be.stocking / Math.max(1.0, volume / perFish);
+        long mb = Math.round(volume * 1000);
+        for (org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity f : dev.filters()) {
+            if (!f.isRemoved()) f.claimPond(level, be.getBlockPos(), mb, wb, heating, load);
+        }
+        double[] s = org.overengineer.bettacraft.filter.MultiblockFilter.servingAt(level, be.getBlockPos());
+        be.mbFilters = (int) s[0];
+        be.mbClean = s[1];
+        be.heatBlocks = s[2];
+        be.coolBlocks = s[3];
+        if (!dev.externalFilters().isEmpty()) {
+            if (!d.externalTold) {
+                d.externalTold = true;
+                log(level, be, "log.bettacraft.pond.external_filter", String.valueOf(dev.externalFilters().size()));
+            }
+        } else d.externalTold = false;
     }
 
     private static int countIce(ServerLevel level, PondScan.Result r) {
@@ -385,8 +413,7 @@ public final class PondCare {
                 a.setAirDriven(a.airShare() > 0 ? per : 0);
             }
         }
-        double motors = 1; // the pump moves the water
-        for (FilterHost f : dev.filters()) motors += f.powerShare();
+        double motors = 1 + be.mbFilters; // the pump moves the water (M72: and the multiblock filters running for the pond)
         devices += motors * ServerConfig.getOr(ServerConfig.OXYGEN_FILTER, 6.0);
         k += devices / wb;
         be.oxygenExchange = k;
@@ -412,8 +439,7 @@ public final class PondCare {
         if (!org.overengineer.bettacraft.config.Care.canDie()) return;
         double rate = ServerConfig.getOr(ServerConfig.FILTER_FRY_INTAKE, 0.15);
         if (rate <= 0) return;
-        double motors = be.data.intakeSponge ? 0 : 1;
-        for (FilterHost f : dev.filters()) if (!f.intakeSponge()) motors += f.powerShare();
+        double motors = be.data.intakeSponge ? 0 : 1; // M72: external filters do nothing for a pond (their intake neither)
         if (motors <= 0) return;
         double p = 1 - Math.exp(-rate * motors * days);
         for (Entity e : live) {

@@ -21,16 +21,29 @@ public class HeaterItem extends Item {
     private final int capacityBlocks;
     private final SegmentBlock.Size size;
     private final boolean cooling;
+    /** M72: a pond heater or cooler (256 water blocks): only for the six heater slots of a multiblock filter. */
+    private final boolean pond;
 
     public HeaterItem(int capacityBlocks, SegmentBlock.Size size, Properties properties) {
         this(capacityBlocks, size, false, properties);
     }
 
     public HeaterItem(int capacityBlocks, SegmentBlock.Size size, boolean cooling, Properties properties) {
+        this(capacityBlocks, size, cooling, false, properties);
+    }
+
+    /** M72: {@code pond}: a pond heater or cooler (no rod in the interior, not for the two-slot filters). */
+    public HeaterItem(int capacityBlocks, SegmentBlock.Size size, boolean cooling, boolean pond, Properties properties) {
         super(properties);
         this.capacityBlocks = capacityBlocks;
         this.size = size;
         this.cooling = cooling;
+        this.pond = pond;
+    }
+
+    /** M72: a pond heater or cooler: it fits only the heater slots of a multiblock filter. */
+    public boolean pond() {
+        return pond;
     }
 
     /** Number of water blocks this heater (or cooler) can keep at the target temperature. */
@@ -49,6 +62,11 @@ public class HeaterItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
+        if (pond) { // M72: too big for a tank: it goes into a multiblock filter
+            if (context.getPlayer() != null && !context.getLevel().isClientSide())
+                context.getPlayer().sendOverlayMessage(Component.translatable("message.bettacraft.pond_heater.slots_only").withStyle(ChatFormatting.GOLD));
+            return InteractionResult.PASS;
+        }
         return EquipmentPlacement.place(context, cooling ? SegmentBlock.Kind.COOLER : SegmentBlock.Kind.HEATER, size);
     }
 
@@ -57,6 +75,6 @@ public class HeaterItem extends Item {
         List<Component> tooltip = new SinkList<>(tooltipAdder);
         String k = cooling ? "cooler" : "heater";
         tooltip.add(Component.translatable("tooltip.bettacraft." + k + ".capacity", capacityBlocks).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.bettacraft." + k + ".usage").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.bettacraft." + (pond ? "pond_" + k : k) + ".usage").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

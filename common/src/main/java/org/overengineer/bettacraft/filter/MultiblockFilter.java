@@ -138,7 +138,8 @@ public final class MultiblockFilter {
 
     // ------------------------------------------------------------------ which filters serve which tank
 
-    private record Serving(double blocks, double peat, long time) {}
+    /** M72: {@code heat} / {@code cool}: the water blocks the filter's heaters and coolers handle for this tank or pond now. */
+    private record Serving(double blocks, double peat, double heat, double cool, long time) {}
 
     private static final Map<Level, Map<BlockPos, Map<BlockPos, Serving>>> SERVING = new WeakHashMap<>();
     /** A filter counts for its tank this long after its last run. */
@@ -146,10 +147,47 @@ public final class MultiblockFilter {
 
     /** The pump head reports: it cleans {@code blocks} water blocks of the tank with this controller now. */
     static void serve(Level level, BlockPos controller, BlockPos head, double blocks, double peat) {
+        serve(level, controller, head, blocks, peat, 0, 0);
+    }
+
+    /**
+     * M72: also the heating and cooling capacity (water blocks) of the filter's heater slots for this tank or pond
+     * ({@code controller}: the tank's controller or the pond's pump).
+     */
+    static void serve(Level level, BlockPos controller, BlockPos head, double blocks, double peat, double heat, double cool) {
         synchronized (SERVING) {
             SERVING.computeIfAbsent(level, k -> new HashMap<>()).computeIfAbsent(controller.immutable(), k -> new HashMap<>())
-                    .put(head.immutable(), new Serving(blocks, peat, level.getGameTime()));
+                    .put(head.immutable(), new Serving(blocks, peat, heat, cool, level.getGameTime()));
         }
+    }
+
+    /**
+     * M72: {count, water blocks cleaned, heating, cooling} of the multiblock filters running for the tank or pond whose controller
+     * (the tank's controller, the pond's pump) is at {@code at}.
+     */
+    public static double[] servingAt(Level level, BlockPos at) {
+        double[] out = new double[4];
+        if (!Features.enabled(Feature.MULTIBLOCK_FILTER)) return out;
+        synchronized (SERVING) {
+            var m = SERVING.get(level);
+            var e = m == null ? null : m.get(at);
+            if (e == null) return out;
+            long now = level.getGameTime();
+            for (Serving s : e.values()) {
+                if (now - s.time > SERVE_TICKS || now < s.time) continue;
+                out[0]++;
+                out[1] += s.blocks;
+                out[2] += s.heat;
+                out[3] += s.cool;
+            }
+            return out;
+        }
+    }
+
+    /** M72: {heating, cooling} capacity (water blocks) of the heater slots of the multiblock filters running for this tank now. */
+    public static double[] heating(Level level, TankBlockEntity c) {
+        double[] s = servingAt(level, c.getBlockPos());
+        return new double[]{s[2], s[3]};
     }
 
     static void stop(Level level, BlockPos head) {
