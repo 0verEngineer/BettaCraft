@@ -37,9 +37,10 @@ public final class VersionGaps {
     /**
      * M61: mods of our test groups with builds for this version on NeoForge only (Modrinth and CurseForge checked on
      * 2026-11-22): Modern Dynamics (-Ppipes) has had no Fabric build since Minecraft 1.20.4, so the Fabric client smoke M61
-     * runs without its pipes.
+     * runs without its pipes. M71: The One Probe has no Fabric build for 1.21.11 (Modrinth the-one-probe and CurseForge 245211
+     * checked on 2026-11-29: Fabric 1.21.1 and 26.x only), so the overlay smoke {@code -Poverlay=top} runs on NeoForge only here.
      */
-    public static final Set<String> FABRIC_NO_BUILD = Set.of("moderndynamics");
+    public static final Set<String> FABRIC_NO_BUILD = Set.of("moderndynamics", "theoneprobe");
 
     /**
      * M59: EMI (-Pemi, Fabric) has no build after Minecraft 1.21.1 (Modrinth, CurseForge 580555 and maven.terraformersmc.com

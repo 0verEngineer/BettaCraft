@@ -67,6 +67,12 @@ pond plants come with it.
 - WTHIT has no server data for blocks without a block entity: at a pond plant it says "In a pond" from the client's look at
   the water instead of "Grows in this pond" with the reason.
 
+### Minecraft 1.21.11
+- Ponds, pond fish and pond plants as on 1.21.1 (both loaders); the pond fish have their own spawn egg icons (1.21.11 has
+  no tinted spawn egg template).
+- Known gap (as before): The One Probe has no Fabric build for Minecraft 1.21.11, so its pond lines are checked on NeoForge
+  only here (Jade and WTHIT on both loaders).
+
 ## [1.59.0-beta.1] - 2026-11-28
 
 Performance in worlds with many tanks: the real leaves of the miniature plants are baked into static GPU buffers and sway

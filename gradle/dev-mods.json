@@ -772,7 +772,8 @@
    "storage-mods": "Applied Energistics 2 and Refined Storage have no 1.21.11 build (VersionGaps)"
   },
   "fabric": {
-   "emi-mods": "EMI has no build after Minecraft 1.21.1 (Modrinth emi, CurseForge 580555, maven.terraformersmc.com checked 2026-11-22)"
+   "emi-mods": "EMI has no build after Minecraft 1.21.1 (Modrinth emi, CurseForge 580555, maven.terraformersmc.com checked 2026-11-22)",
+   "overlay-mods": "The One Probe has no Fabric build for 1.21.11 (Modrinth the-one-probe, CurseForge 245211 checked 2026-11-29; Fabric 1.21.1 and 26.x only): the Fabric overlay smoke runs Jade and WTHIT"
   }
  }
 }
