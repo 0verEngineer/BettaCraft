@@ -289,8 +289,22 @@ public final class PerformanceGameTests {
 
     // ------------------------------------------------------------------ F3: far fish
 
+    /** M72: waits (up to 400 more ticks) until a decision of a fish was put off by the throttle, then switches the throttle back. */
+    private static void putOff(GameTestHelper h, long before, int waited) {
+        if (FishAiThrottle.skipped > before) {
+            FishAiThrottle.forTests(null);
+            h.succeed();
+            return;
+        }
+        if (waited >= 400) {
+            FishAiThrottle.forTests(null);
+            throw new GameTestAssertException("decisions were put off: " + (FishAiThrottle.skipped - before) + " in " + (100 + waited) + " ticks");
+        }
+        h.runAfterDelay(10, () -> putOff(h, before, waited + 10));
+    }
+
     /** With the throttle on (no player near a GameTest), fish still swim, follow food and eat; their decisions were put off. */
-    @GameTest(template = EMPTY, batch = "bettacraft_m70_fish", timeoutTicks = 300)
+    @GameTest(template = EMPTY, batch = "bettacraft_m70_fish", timeoutTicks = 600)
     public static void farFishStillSwimAndEat(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         FishAiThrottle.forTests(true);
@@ -300,8 +314,10 @@ public final class PerformanceGameTests {
             TankWaterVolume w = new TankWaterVolume(c.getTank());
             List<TankmateEntity> fish = new ArrayList<>();
             List<Vec3> start = new ArrayList<>();
-            for (int i = 0; i < 4; i++) {
-                Vec3 p = w.clamp(new Vec3(w.box().minX + 0.5 + i * 0.3, w.box().minY + 0.6, w.box().minZ + 0.5), 0.35, 0.1, 0.2);
+            // M72: ten fish (was four): a decision is only put off when a fish needs one off its slot; four fish whose first
+            // swims (wild before the care found their tank, a rest, the glass) lasted past the check had none (CI, Fabric)
+            for (int i = 0; i < 10; i++) {
+                Vec3 p = w.clamp(new Vec3(w.box().minX + 0.5 + (i % 5) * 0.6, w.box().minY + 0.6 + (i / 5) * 0.5, w.box().minZ + 0.5 + (i / 5) * 0.6), 0.35, 0.1, 0.2);
                 TankmateEntity e = TankmateBreeding.spawn(level, c, TankmateSpecies.CARDINAL_TETRA, TankmateGenes.wild(TankmateSpecies.CARDINAL_TETRA),
                         i % 2 == 0, LifeStage.ADULT, 0, p);
                 if (e == null) throw new GameTestFailure("no tetra");
@@ -318,16 +334,16 @@ public final class PerformanceGameTests {
                     double moved = 0;
                     for (int i = 0; i < fish.size(); i++) moved = Math.max(moved, fish.get(i).position().distanceTo(start.get(i)));
                     h.assertTrue(moved > 0.5, "the far fish swim: " + moved);
-                    h.assertTrue(FishAiThrottle.skipped > skipped, "decisions were put off: " + (FishAiThrottle.skipped - skipped));
                     double after = hungry.position().distanceTo(food);
                     h.assertTrue(after < before - 0.5, "it swam to the food: " + before + " -> " + after);
                     for (TankmateEntity m : fish) org.overengineer.bettacraft.entity.tankmate.TankmateCare.advance(level, c, m, 1.5);
                     TankCare.feed(level, c, new ItemStack(ModItems.BETTA_PELLETS.get()), 4);
                     for (TankmateEntity m : fish) h.assertTrue(m.health().daysSinceFed() < 0.01, "fed: " + m.health().daysSinceFed());
-                    h.succeed();
-                } finally {
+                } catch (RuntimeException e) {
                     FishAiThrottle.forTests(null);
+                    throw e;
                 }
+                putOff(h, skipped, 0);
             });
         } catch (RuntimeException e) {
             FishAiThrottle.forTests(null);
