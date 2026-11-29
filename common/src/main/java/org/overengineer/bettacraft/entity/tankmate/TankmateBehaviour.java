@@ -667,6 +667,7 @@ final class TankmateBehaviour {
                 t = lead.position().add(offset);
             }
             if (!water(t)) t = lead.position();
+            t = underSurface(t);
             double d = fish.position().distanceTo(t);
             target = t;
             speed = d > 1.5 ? 1.3 : 0.85;
@@ -688,7 +689,7 @@ final class TankmateBehaviour {
             // M54/M62: the leader darts off now and then (its school follows)
             Vec3 p = ahead(r, 1.0 + r.nextDouble() * 1.5);
             if (water(p)) {
-                target = p;
+                target = underSurface(p);
                 speed = DART;
                 ticks = 12 + r.nextInt(14);
                 return;
@@ -698,7 +699,7 @@ final class TankmateBehaviour {
         Vec3 p = school ? ahead(r, 1.5 + r.nextDouble() * 2.5) : fish.position().add(r.nextGaussian() * 2, r.nextGaussian() * 0.5, r.nextGaussian() * 2);
         if (school && !water(p)) p = fish.position().add(r.nextGaussian() * 2, r.nextGaussian() * 0.5, r.nextGaussian() * 2);
         if (water(p)) {
-            target = p;
+            target = underSurface(p);
             speed = school ? 0.7 : 0.6;
         }
         ticks = school ? 50 + r.nextInt(70) : 80 + r.nextInt(80);
@@ -716,6 +717,17 @@ final class TankmateBehaviour {
     /** M62: the point lies in water (the block and, for a target near the surface, not above it). */
     private boolean water(Vec3 p) {
         return fish.level().getFluidState(BlockPos.containing(p)).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    /**
+     * M72: a goal in the top water block of the world kept so far under the surface (a source block's water is 8/9 high) that
+     * the whole fish stays in the water: a goal at the very top let it swim half out and leap.
+     */
+    private Vec3 underSurface(Vec3 p) {
+        BlockPos b = BlockPos.containing(p);
+        if (fish.level().getFluidState(b.above()).is(net.minecraft.tags.FluidTags.WATER)) return p;
+        double top = b.getY() + fish.level().getFluidState(b).getHeight(fish.level(), b) - TankmateExtents.surfaceMargin(fish) - 0.05;
+        return p.y > top ? new Vec3(p.x, Math.max(b.getY() + 0.05, top), p.z) : p;
     }
 
     /** M62: how far a wild school holds together (blocks). */
