@@ -70,6 +70,16 @@ public final class MovementGameTests {
         return InteriorManager.ensureRegion(h.getLevel(), c);
     }
 
+    /** Keeps the interior chunks of the region loaded (a short-lived interior ticket, renewed while a test checks). */
+    private static void keepLoaded(GameTestHelper h, InteriorRegion r) {
+        ServerLevel in = interior(h);
+        for (int cx = r.originX() >> 4; cx <= (r.originX() + r.sizeX() - 1) >> 4; cx++)
+            for (int cz = r.originZ() >> 4; cz <= (r.originZ() + r.sizeZ() - 1) >> 4; cz++) {
+                net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(cx, cz);
+                in.getChunkSource().addRegionTicket(org.overengineer.bettacraft.tank.interior.InteriorPreparation.TICKET, cp, 0, cp);
+            }
+    }
+
     /** Fills interior blocks [x0, x1] x [y0, y1] x [z0, z1] (interior coordinates, y from the floor up). */
     private static void fill(GameTestHelper h, InteriorRegion r, int x0, int x1, int y0, int y1, int z0, int z1, BlockState s) {
         ServerLevel in = interior(h);
@@ -229,6 +239,7 @@ public final class MovementGameTests {
         });
         double floor = t.min().getY();
         h.succeedWhen(() -> {
+            keepLoaded(h, r); // the ledge is read from the loaded interior (in the full suite the chunk could be gone, the miniature not yet up to date)
             check(snake.isAlive() && gecko.isAlive(), "alive");
             check(snake.walker().highestClimb() / 16.0 > 0.45, "the snake up on the rock: highest " + snake.walker().highestClimb() / 16.0);
             TankTerrain ter = gecko.walker().terrain(h.getLevel(), t);
