@@ -11,6 +11,8 @@ item_ids:
 
 # Marsh Marigold
 
+![Marsh Marigold](../../images/sp_marsh_marigold.png)
+
 *Caltha palustris*: Round, glossy leaves and golden cups. One of the first plants to flower, content with cool water.
 
 ## Profile

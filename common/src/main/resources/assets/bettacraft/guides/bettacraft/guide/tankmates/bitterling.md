@@ -11,6 +11,8 @@ item_ids:
 
 # European Bitterling
 
+![European Bitterling](../images/tm_bitterling.png)
+
 A small, deep-bodied fish of plant-rich ponds; in spring the male shines violet with a green stripe, a red throat and red fins.
 
 **Origin:** still and slow waters of Europe.

@@ -11,6 +11,8 @@ item_ids:
 
 # Sacred Lotus
 
+![Sacred Lotus](../../images/sp_sacred_lotus.png)
+
 *Nelumbo nucifera*: Round, bluish leaves and big pink flowers stand high above the water. A plant of warm water: in a cool pond it rests, a heater helps.
 
 ## Profile

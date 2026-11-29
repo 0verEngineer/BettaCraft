@@ -11,6 +11,8 @@ item_ids:
 
 # Shubunkin
 
+![Shubunkin](../images/tm_shubunkin.png)
+
 A single-tailed calico goldfish from Japan: blue-grey with black speckles and orange patches and long, flowing fins. Here it is its own kind (it does not cross with the goldfish).
 
 **Origin:** bred in Japan around 1900 from goldfish.

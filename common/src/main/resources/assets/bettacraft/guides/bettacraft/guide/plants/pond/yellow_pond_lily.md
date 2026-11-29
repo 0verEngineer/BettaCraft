@@ -11,6 +11,8 @@ item_ids:
 
 # Yellow Pond Lily
 
+![Yellow Pond Lily](../../images/sp_yellow_pond_lily.png)
+
 *Nuphar lutea*: Oval floating leaves and small yellow globes on stalks. Hardier than the water lilies: it grows in deeper and cooler water and with less light.
 
 ## Profile

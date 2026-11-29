@@ -9,6 +9,8 @@ feature: ponds.pondPlants
 
 # Teichpflanzen
 
+![Teichpflanzen](../images/pond_garden.png)
+
 Die Pflanzen von Gartenteichen und ihren Ufern. Sie sind Blöcke in der Welt: die **Schwimmblattpflanzen** liegen wie Seerosenblätter auf dem Wasser, die **hohen** stehen mit dem Fuß in einem Block tiefem Wasser (oder am nassen Ufer direkt neben dem Wasser) und werden zwei Blöcke hoch, die **niedrige** Sumpfdotterblume sitzt am Ufer, die **untergetauchten** wachsen auf dem Grund unter Wasser. Jede braucht Erde, Sand, Kies, Ton oder Schlamm zum Wurzeln und Wasser ihrer Tiefe.
 
 ## Wachstum im Teich

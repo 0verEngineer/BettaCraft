@@ -1286,6 +1286,46 @@ def m68(out_en: Path, out_de: Path) -> None:
                 print("missing", src)
 
 
+# M71 part D scene (DevClientSmokeM71, -Psmoketestm71): the showcase ponds, the pond plants and fish close, the pond menu at GUI
+# scale 4 (en and de). ``py guide_images.py m71``.
+M71_BOX = (100, 140, 1180, 860)  # 3:2 around the centre of the 1280 x 960 window
+M71_MENU = (144, 136, 1136, 824)  # the 248 x 172 pond panel at GUI scale 4
+M71_FISH = ("koi", "goldfish", "shubunkin", "sunbleak", "bitterling", "stickleback", "golden_orfe", "pumpkinseed", "garibaldi")
+M71_PLANTS = {"water_lily": "plant_water_lily_pink", "sacred_lotus": "plant_sacred_lotus", "yellow_pond_lily": "plant_yellow_pond_lily",
+              "flowering_rush": "plant_flowering_rush", "cattail": "plant_cattail_ages", "common_reed": "plant_common_reed",
+              "marsh_marigold": "plant_marsh_marigold", "pickerelweed": "plant_pickerelweed", "yellow_flag_iris": "plant_yellow_flag_iris",
+              "mares_tail": "plant_mares_tail", "water_soldier": "plant_water_soldier", "water_violet": "plant_water_violet",
+              "arrowhead": "plant_arrowhead"}
+M71_WORLD = {"pond_garden": "pond_garden_above", "pond_tropical": "pond_tropic_above", "pond_salt": "pond_salt_above",
+             "pond_winter": "winter_heater_hole", "pond_under_water": "pond_garden_under", "pond_open": "pond_open_above",
+             "pond_too_big": "pond_big_above", "pond_aquatic_plants": "aquatic_amazon_sword", "pond_corals": "coral_zoanthus"}
+M71_MENUS = {"pond_menu_overview": "menu_0", "pond_menu_water": "menu_1", "pond_menu_animals": "menu_2", "pond_menu_breeding": "menu_tropic_breeding",
+             "pond_menu_devices": "menu_4", "pond_menu_log": "menu_5", "pond_menu_open": "menu_open_pump"}
+
+
+def m71(out_en: Path, out_de: Path) -> None:
+    def world(shot: str, name: str, box=M71_BOX) -> None:
+        src = SHOTS / f"bettacraft_m71_{shot}.png"
+        if not src.exists():
+            print("missing", src)
+            return
+        save(Image.open(src).convert("RGB").crop(box).resize((720, 480), Image.LANCZOS), out_en / f"{name}.png")
+
+    for sp in M71_FISH:
+        world(f"fish_{sp}", f"tm_{sp}")
+    for sp, shot in M71_PLANTS.items():
+        world(shot, f"sp_{sp}")
+    for name, shot in M71_WORLD.items():
+        world(shot, name)
+    for name, shot in M71_MENUS.items():
+        for lang, out in (("en_us", out_en), ("de_de", out_de)):
+            src = SHOTS / f"bettacraft_m71_{lang}_{shot}.png"
+            if src.exists():
+                save(Image.open(src).convert("RGB").crop(M71_MENU), out / f"{name}.png")
+            else:
+                print("missing", src)
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1300,6 +1340,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m71"]:
+        m71(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m69"]:
         m69(out_en, out_de)
         return 0

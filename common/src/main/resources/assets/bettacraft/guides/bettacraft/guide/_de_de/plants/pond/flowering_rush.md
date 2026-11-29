@@ -11,6 +11,8 @@ item_ids:
 
 # Schwanenblume
 
+![Schwanenblume](../../images/sp_flowering_rush.png)
+
 *Butomus umbellatus*: Schmale, dreikantige Blätter und eine Dolde rosa Blüten auf einem hohen Stiel.
 
 ## Steckbrief

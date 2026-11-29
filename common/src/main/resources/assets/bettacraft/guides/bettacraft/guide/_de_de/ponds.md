@@ -23,12 +23,14 @@ Ein Teich ist Wasser, das du selbst gegraben und gefüllt hast, außerhalb jedes
 Wasser hat **Temperatur, Qualität, Nitrat, Sauerstoff und Salz**, und die Tiere darin werden versorgt wie im Aquarium.
 Alles bleibt 1:1 in der Welt: die Fische schwimmen im echten Wasser, die Pflanzen wachsen auf seinem Grund und am Ufer.
 
+![Ein Gartenteich des Schaukastens: Koi, Goldfische und Shubunkin zwischen Seerosen, Rohrkolben, Schilf und Schwertlilien](images/pond_garden.png)
+
 ## Einen Teich anlegen
 
 1. Grabe ein Loch und fülle es mit Wasser (Quell- oder Fließwasser; wassergeloggte Blöcke wie Seegras zählen mit).
 2. Stelle eine [Teichpumpe](ponds/pond_pump.md) **an seinen Rand**, sodass sie das Wasser berührt.
 3. Die Pumpe sieht sich alles Wasser an, das mit ihr zusammenhängt (alle 5 Sekunden und sofort, wenn sich ein Block neben
-   ihr ändert). Ein Rechtsklick zeigt, was sie gefunden hat.
+   ihr ändert). Ein Rechtsklick öffnet das **Teich-Menü** und zeigt, was sie gefunden hat (siehe [Teichpumpe](ponds/pond_pump.md)).
 
 Was die Pumpe finden kann:
 
@@ -39,6 +41,8 @@ Was die Pumpe finden kann:
 | **Zu groß** | mehr als `ponds.maxWaterBlocks` Wasserblöcke (Vorgabe 1024): die Pflege ruht, bis er kleiner ist |
 | **Kein Wasser** | die Pumpe berührt kein Wasser |
 | **Zweite Pumpe** | eine andere Teichpumpe am selben Wasser steuert ihn (die unterste); diese Pumpe tut nichts |
+
+![Offenes Gewässer (der Teich reicht an einen Fluss) und ein zu großer Teich: in beiden ruht die Pflege](images/pond_open.png)
 
 ## Das Wasser eines Teichs
 
@@ -59,6 +63,12 @@ Was die Pumpe finden kann:
   Salzschock, Meeresfische brauchen ihn.
 
 Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält `ponds.mildTemperature` und seinen Wasserstand.
+
+![Zwei Winterteiche: der ohne Heizer ist zugefroren, der beheizte bleibt offen](images/pond_winter.png)
+
+![Ein tropischer Teich, beheizt von einem Heizfilter an den Rohren: Bettas, Danios und Guppys zwischen Aquarienpflanzen und einem Lotos](images/pond_tropical.png)
+
+![Ein Salzwasserteich: Garibaldis und Clownfische zwischen Korallen](images/pond_salt.png)
 
 ## Tiere
 

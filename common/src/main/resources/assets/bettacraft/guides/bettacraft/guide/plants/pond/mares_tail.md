@@ -11,6 +11,8 @@ item_ids:
 
 # Mare's Tail
 
+![Mare's Tail](../../images/sp_mares_tail.png)
+
 *Hippuris vulgaris*: Upright stems with whorls of narrow leaves, like little fir trees standing in the water. It does not flower visibly.
 
 ## Profile

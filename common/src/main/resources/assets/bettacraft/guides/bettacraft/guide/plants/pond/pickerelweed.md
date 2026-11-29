@@ -11,6 +11,8 @@ item_ids:
 
 # Pickerelweed
 
+![Pickerelweed](../../images/sp_pickerelweed.png)
+
 *Pontederia cordata*: Heart-shaped leaves on long stalks and blue flower spikes. It likes it warm.
 
 ## Profile
