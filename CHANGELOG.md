@@ -67,6 +67,12 @@ device; the tank's water amount is back in the overlay.
   fertilizer makers, the monitor, the live food pump) and in the tank's short view; client smoke `-Psmoketestpowerlook`.
 
 ### Changed
+- Create's drive adapter also works with its plate **on the aquarium cabinet** under a tank (any block of a row of joined cabinets,
+  also one that sticks out beside the tank, and stone cabinets): it charges the store of the tank on the cabinet with the same
+  power, stress and limit (1024 FE/t per tank, shared with the other adapters), on a contraption or Sable ship as at home. Each
+  adapter counts for one tank only, and the cabinet's own shaft never takes an adapter, so nothing charges twice. Without a tank
+  on the cabinet it shows "no tank". The overlays (Jade, WTHIT, The One Probe) show the adapter's state like Create's goggles.
+  Not on 26.1.2: Create has no build for this version (VersionGaps); the drive adapter stays off on both loaders here.
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
 - A side closed with the pliers shows a small steel stub, short and clearly thinner than the pipe (single pipes and bundles), instead of
   the big cap plate; it is drawn on every closed side.

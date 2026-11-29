@@ -72,6 +72,15 @@ public final class TankDrive {
 
         /** Whether the network of the cabinet's shaft is overstressed. */
         boolean cabinetOverstressed(CabinetBlockEntity cab);
+
+        /**
+         * M69.5 point 14: what a drive adapter at {@code pos} shows (as in Create's goggles): {state, FE per tick} with the state
+         * 0 no tank, 1 idle, 2 charging, 3 overstressed; null when there is none.
+         */
+        @Nullable
+        default int[] adapterState(Level level, BlockPos pos) {
+            return null;
+        }
     }
 
     @Nullable
