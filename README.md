@@ -326,6 +326,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.pipes.topOff` | Top It Off |
 | `features.ponds.enabled` | A Pond of Your Own |
 | `features.ponds.pondFish` | Koi Pond |
+| `features.ponds.pondHeaters` | A Warm Pond |
 | `features.ponds.pondPlants` | Water Lilies |
 | `features.power.enabled` | Plugged In (needs a power option; optional) |
 | `features.power.regulator` | Turn It Down |
