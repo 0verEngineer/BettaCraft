@@ -11,6 +11,8 @@ item_ids:
 
 # Hechtkraut
 
+![Hechtkraut](../../images/sp_pickerelweed.png)
+
 *Pontederia cordata*: Herzförmige Blätter an langen Stielen und blaue Blütenähren. Mag es warm.
 
 ## Steckbrief

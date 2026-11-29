@@ -11,6 +11,8 @@ item_ids:
 
 # Garibaldi
 
+![Garibaldi](../images/tm_garibaldi.png)
+
 A bright orange damselfish of the kelp forests of California, the state marine fish there. It needs sea water, but cool water: a fish for an unheated salt water pond or reef tank.
 
 **Origin:** the rocky coasts and kelp forests of southern California and Baja California.

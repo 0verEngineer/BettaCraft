@@ -11,6 +11,8 @@ item_ids:
 
 # Dreistachliger Stichling
 
+![Dreistachliger Stichling](../images/tm_stickleback.png)
+
 Ein kleiner Fisch kühler Gewässer mit drei freien Stacheln auf dem Rücken. Im Frühjahr färbt sich das Männchen an Kehle und Bauch rot, seine Augen blau, und es wird zum wehrhaften kleinen Wächter.
 
 **Herkunft:** die kühlen Süß-, Brack- und Küstengewässer der Nordhalbkugel.

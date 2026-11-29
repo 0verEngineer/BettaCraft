@@ -11,6 +11,8 @@ item_ids:
 
 # Cattail
 
+![Cattail](../../images/sp_cattail.png)
+
 *Typha latifolia*: Broad blade leaves and the brown cobs. Grows fast and spreads quickly along the bank.
 
 ## Profile

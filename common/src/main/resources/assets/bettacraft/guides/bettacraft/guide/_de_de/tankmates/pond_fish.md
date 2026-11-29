@@ -9,6 +9,8 @@ feature: ponds.pondFish
 
 # Teichfische
 
+![Teichfische](../images/pond_under_water.png)
+
 Die Fische der Gartenteiche und des kühlen Wassers: **Koi** und **Goldfisch** mit ihren Farbschlägen, der **Shubunkin**, die
 heimischen **Moderlieschen**, **Bitterling**, **Dreistachliger Stichling** und **Goldorfe**, der **Gemeine Sonnenbarsch** und für
 kühles Salzwasser der **Garibaldi-Riffbarsch**. Es sind robuste Kaltwasserfische: kein Heizer, aber zu kühl für ein Betta-Becken.

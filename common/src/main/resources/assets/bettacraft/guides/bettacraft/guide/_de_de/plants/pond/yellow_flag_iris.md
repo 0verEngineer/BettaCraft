@@ -11,6 +11,8 @@ item_ids:
 
 # Sumpf-Schwertlilie
 
+![Sumpf-Schwertlilie](../../images/sp_yellow_flag_iris.png)
+
 *Iris pseudacorus*: Ein Fächer bläulicher Schwertblätter und gelbe Blüten. Robust, verträgt etwas Salz.
 
 ## Steckbrief

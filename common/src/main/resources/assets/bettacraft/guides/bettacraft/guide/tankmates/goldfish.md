@@ -11,6 +11,8 @@ item_ids:
 
 # Goldfish
 
+![Goldfish](../images/tm_goldfish.png)
+
 The oldest ornamental fish: the domestic form of the Prussian carp, bred in China for more than a thousand years. A short, deep body and a long dorsal fin; the common goldfish has a short tail, the comet a long, deeply forked one.
 
 **Origin:** domestic form of the Prussian carp (China).

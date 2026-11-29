@@ -11,6 +11,8 @@ item_ids:
 
 # Pumpkinseed
 
+![Pumpkinseed](../images/tm_pumpkinseed.png)
+
 A deep, round sunfish, olive with orange spots, blue wavy lines on the cheeks and a black ear flap with a red tip.
 
 **Origin:** North America; set free in many European waters.

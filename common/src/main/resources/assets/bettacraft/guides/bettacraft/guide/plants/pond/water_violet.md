@@ -11,6 +11,8 @@ item_ids:
 
 # Water Violet
 
+![Water Violet](../../images/sp_water_violet.png)
+
 *Hottonia palustris*: Feathery leaves under the water and a stalk of pale lilac flowers.
 
 ## Profile

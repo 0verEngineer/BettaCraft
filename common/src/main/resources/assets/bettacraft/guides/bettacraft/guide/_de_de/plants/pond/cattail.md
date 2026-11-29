@@ -11,6 +11,8 @@ item_ids:
 
 # Rohrkolben
 
+![Rohrkolben](../../images/sp_cattail.png)
+
 *Typha latifolia*: Breite Blattspreiten und die braunen Kolben. Wächst schnell und breitet sich rasch am Ufer aus.
 
 ## Steckbrief

@@ -11,6 +11,8 @@ item_ids:
 
 # Golden Orfe
 
+![Golden Orfe](../images/tm_golden_orfe.png)
+
 The golden form of the ide: a slim, lively shoal fish that cruises near the surface of bigger ponds and even jumps for insects.
 
 **Origin:** the ide lives in the rivers and lakes of northern Europe; the golden orfe is bred.

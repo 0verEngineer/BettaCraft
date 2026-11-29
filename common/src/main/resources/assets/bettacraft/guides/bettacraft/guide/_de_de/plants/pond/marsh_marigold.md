@@ -11,6 +11,8 @@ item_ids:
 
 # Sumpfdotterblume
 
+![Sumpfdotterblume](../../images/sp_marsh_marigold.png)
+
 *Caltha palustris*: Runde, glänzende Blätter und goldgelbe Schalenblüten. Eine der ersten Blüten im Jahr, zufrieden mit kühlem Wasser.
 
 ## Steckbrief
