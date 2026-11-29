@@ -73,6 +73,20 @@ public final class InteriorCleanupGameTests {
         return InteriorCleanup.storedChunks(server, id, "region").isEmpty() && InteriorCleanup.storedChunks(server, id, "entities").isEmpty();
     }
 
+    /**
+     * M72: the removed region went through the clean-up: its id is free, or it was freed and already handed out again
+     * (living with another serial). Tests of the batch run side by side and a new tank takes the lowest free id: the
+     * packed-tank test's broken region was sometimes taken by the tank {@link #aBrokenTanksInteriorLeavesTheDiskAndItsNumberIsReused}
+     * makes once its own region is free, and the test then waited for a free id until its time ran out.
+     */
+    private static boolean freedOrReused(InteriorRegions regions, int id, long serial) {
+        if (regions.free().contains(id)) return true;
+        InteriorRegion now = regions.get(id);
+        boolean reused = now != null && now.serial() != serial;
+        if (reused) LOGGER.info("M72: removed region {} was freed and handed out again by another test of the batch", id);
+        return reused;
+    }
+
     private static void breakTank(GameTestHelper h, TankData t) {
         for (long m : new ArrayList<>(t.members())) h.getLevel().setBlockAndUpdate(BlockPos.of(m), Blocks.AIR.defaultBlockState());
     }
@@ -103,15 +117,16 @@ public final class InteriorCleanupGameTests {
         boolean[] done = {false};
         h.succeedWhen(() -> {
             if (done[0]) return;
-            if (!regions.free().contains(id)) throw new GameTestFailure("not free yet: " + InteriorCleanup.describe(server, id));
-            h.assertTrue(gone(server, id), "nothing of region " + id + " is on the disk");
-            int lowest = regions.free().firstInt();
+            if (!freedOrReused(regions, id, r.serial())) throw new GameTestFailure("not free yet: " + InteriorCleanup.describe(server, id));
+            boolean reused = !regions.free().contains(id);
+            if (!reused) h.assertTrue(gone(server, id), "nothing of region " + id + " is on the disk");
+            int lowest = regions.free().isEmpty() ? regions.nextId() : regions.free().firstInt();
             TankBlockEntity n = InteriorGameTests.tank(h, 6, 1, 2, 1, 1, 1, 0);
             InteriorRegion nr = InteriorManager.ensureRegion(level, n);
             h.assertTrue(nr.id() == lowest, "the lowest free number " + lowest + " is handed out again (got " + nr.id() + ")");
             h.assertTrue(nr.serial() != r.serial(), "a new serial for the reused number");
             h.assertTrue(!contains(in, nr, Blocks.DIAMOND_BLOCK), "the new interior is empty");
-            if (nr.id() == id) h.assertTrue(!in.getBlockState(diamond).is(Blocks.DIAMOND_BLOCK), "the old diamond block is gone");
+            if (nr.id() == id || reused) h.assertTrue(!in.getBlockState(diamond).is(Blocks.DIAMOND_BLOCK), "the old diamond block is gone");
             done[0] = true;
         });
     }
@@ -244,13 +259,15 @@ public final class InteriorCleanupGameTests {
         k.getTank().setRegionId(-1);
         // and a broken tank to wait for
         TankBlockEntity x = InteriorGameTests.tank(h, 20, 1, 2, 1, 1, 1, 0);
-        int broken = InteriorManager.ensureRegion(level, x).id();
+        InteriorRegion rx = InteriorManager.ensureRegion(level, x);
+        int broken = rx.id();
+        long brokenSerial = rx.serial();
         breakTank(h, x.getTank());
         InteriorCleanup.runNow(server);
         boolean[] done = {false};
         h.succeedWhen(() -> {
             if (done[0]) return;
-            if (!regions.free().contains(broken) || !regions.kept().contains(rk.id())) {
+            if (!freedOrReused(regions, broken, brokenSerial) || !regions.kept().contains(rk.id())) {
                 throw new GameTestFailure("the clean-up is not through yet: " + InteriorCleanup.describe(server, broken) + "; shell "
                         + InteriorCleanup.describe(server, rk.id()));
             }
