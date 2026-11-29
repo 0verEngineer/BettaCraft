@@ -536,9 +536,9 @@ public final class InfoLines {
                     out.add(Component.translatable("jade.bettacraft.animal.tank", tank).withStyle(ChatFormatting.GRAY));
                 } else out.add(sneakHint());
             }
-        } else if (d.getBoolean("in_pond")) { // M71 part D
-            MutableComponent h = Component.translatable("jade.bettacraft.animal.health", pct(d.getFloat("health")));
-            if (d.getBoolean("sick")) h.append(" ").append(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
+        } else if (d.getBooleanOr("in_pond", false)) { // M71 part D
+            MutableComponent h = Component.translatable("jade.bettacraft.animal.health", pct(d.getFloatOr("health", 0f)));
+            if (d.getBooleanOr("sick", false)) h.append(" ").append(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
             out.add(h);
             if (details) out.add(pondHome(d));
             else out.add(sneakHint());
@@ -548,7 +548,7 @@ public final class InfoLines {
 
     /** M71 part D: "Lives in a pond (water 18.5 °C)". */
     static Component pondHome(CompoundTag d) {
-        return Component.translatable("jade.bettacraft.animal.pond", f1(d.getFloat("pond_temp"))).withStyle(ChatFormatting.GRAY);
+        return Component.translatable("jade.bettacraft.animal.pond", f1(d.getFloatOr("pond_temp", 0f))).withStyle(ChatFormatting.GRAY);
     }
 
     /**
@@ -558,21 +558,21 @@ public final class InfoLines {
     public static List<Component> pond(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
         if (d == null || !d.contains("pond_status")) return out;
-        String st = d.getString("pond_status");
+        String st = d.getStringOr("pond_status", "");
         String k = "jade.bettacraft.pond.";
         switch (st) {
             case "pond" -> {
-                out.add(Component.translatable(k + "pond", d.getInt("pond_water"), f1(d.getFloat("pond_temp")), d.getInt("pond_animals"))
-                        .withStyle(d.getBoolean("pond_crowded") ? ChatFormatting.GOLD : ChatFormatting.AQUA));
-                MutableComponent w = Component.translatable(k + "water", pct(d.getFloat("pond_quality")),
-                        d.contains("pond_oxygen") ? f1(d.getFloat("pond_oxygen")) : "-");
-                out.add(w.withStyle(d.getBoolean("pond_bad") ? ChatFormatting.RED : ChatFormatting.GRAY));
-                if (d.getBoolean("pond_frozen")) out.add(Component.translatable(k + "frozen").withStyle(ChatFormatting.AQUA));
-                if (d.getBoolean("pond_crowded")) out.add(Component.translatable("message.bettacraft.pond.crowded").withStyle(ChatFormatting.GOLD));
+                out.add(Component.translatable(k + "pond", d.getIntOr("pond_water", 0), f1(d.getFloatOr("pond_temp", 0f)), d.getIntOr("pond_animals", 0))
+                        .withStyle(d.getBooleanOr("pond_crowded", false) ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+                MutableComponent w = Component.translatable(k + "water", pct(d.getFloatOr("pond_quality", 0f)),
+                        d.contains("pond_oxygen") ? f1(d.getFloatOr("pond_oxygen", 0f)) : "-");
+                out.add(w.withStyle(d.getBooleanOr("pond_bad", false) ? ChatFormatting.RED : ChatFormatting.GRAY));
+                if (d.getBooleanOr("pond_frozen", false)) out.add(Component.translatable(k + "frozen").withStyle(ChatFormatting.AQUA));
+                if (d.getBooleanOr("pond_crowded", false)) out.add(Component.translatable("message.bettacraft.pond.crowded").withStyle(ChatFormatting.GOLD));
                 if (details) {
                     out.add(Component.translatable(k + "size", d.getInt("pond_depth"), d.getInt("pond_surface"), d.getInt("pond_plants")).withStyle(ChatFormatting.GRAY));
-                    out.add(Component.translatable(k + "values", d.contains("pond_air") ? f1(d.getFloat("pond_air")) : "-", f1(d.getFloat("pond_nitrate")),
-                            f1(d.getFloat("pond_salinity")), f1((float) d.getDouble("pond_level"))).withStyle(ChatFormatting.GRAY));
+                    out.add(Component.translatable(k + "values", d.contains("pond_air") ? f1(d.getFloatOr("pond_air", 0f)) : "-", f1(d.getFloatOr("pond_nitrate", 0f)),
+                            f1(d.getFloatOr("pond_salinity", 0f)), f1((float) d.getDoubleOr("pond_level", 0d))).withStyle(ChatFormatting.GRAY));
                     out.add(Component.translatable(k + "devices", d.getInt("pond_filters"), d.getInt("pond_heaters"), d.getInt("pond_air_pumps"),
                             d.getInt("pond_lines")).withStyle(ChatFormatting.GRAY));
                     out.add(Component.translatable(k + "clean", d.getLong("pond_clean")).withStyle(ChatFormatting.GRAY));
@@ -580,7 +580,7 @@ public final class InfoLines {
             }
             case "disabled" -> out.add(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY));
             case "secondary" -> {
-                net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLong("pond_primary"));
+                net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLongOr("pond_primary", 0L));
                 out.add(Component.translatable(k + "secondary", p.getX() + " " + p.getY() + " " + p.getZ()).withStyle(ChatFormatting.YELLOW));
             }
             case "too_big" -> out.add(Component.translatable(k + "too_big", d.getInt("pond_max")).withStyle(ChatFormatting.GOLD));
@@ -598,15 +598,15 @@ public final class InfoLines {
         List<Component> out = new ArrayList<>();
         if (d == null || !d.contains("pp_pond")) return out;
         String k = "jade.bettacraft.pond_plant.";
-        org.overengineer.bettacraft.pond.plants.PondPlant p = d.contains("pp") ? org.overengineer.bettacraft.pond.plants.PondPlant.byId(d.getString("pp")) : null;
+        org.overengineer.bettacraft.pond.plants.PondPlant p = d.contains("pp") ? org.overengineer.bettacraft.pond.plants.PondPlant.byId(d.getStringOr("pp", "")) : null;
         if (p != null) {
-            int age = Math.max(0, Math.min(2, d.getInt("pp_age")));
+            int age = Math.max(0, Math.min(2, d.getIntOr("pp_age", 0)));
             out.add(Component.translatable(k + "stage." + age).withStyle(age == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GREEN));
         } else if (d.contains("pa")) {
             out.add(Component.translatable("block.bettacraft." + d.getString("pa")).withStyle(ChatFormatting.GOLD));
-            out.add(Component.translatable(k + (d.getBoolean("pa_small") ? "small" : "grown")).withStyle(ChatFormatting.GREEN));
+            out.add(Component.translatable(k + (d.getBooleanOr("pa_small", false) ? "small" : "grown")).withStyle(ChatFormatting.GREEN));
         }
-        String pond = d.getString("pp_pond");
+        String pond = d.getStringOr("pp_pond", "");
         ChatFormatting c = switch (pond) {
             case "grows", "pond" -> ChatFormatting.AQUA;
             case "none" -> ChatFormatting.GRAY;
@@ -619,7 +619,7 @@ public final class InfoLines {
             out.add(Component.translatable(k + "form." + form, Math.max(1, p.minDepth()), p.maxDepth()).withStyle(ChatFormatting.GRAY));
             out.add(Component.translatable(k + "needs", f1((float) p.tempMin()), f1((float) p.tempMax()), f1((float) p.saltMax())).withStyle(ChatFormatting.GRAY));
         }
-        if (details && d.contains("pp_temp")) out.add(Component.translatable(k + "water", f1(d.getFloat("pp_temp"))).withStyle(ChatFormatting.GRAY));
+        if (details && d.contains("pp_temp")) out.add(Component.translatable(k + "water", f1(d.getFloatOr("pp_temp", 0f))).withStyle(ChatFormatting.GRAY));
         return out;
     }
 }

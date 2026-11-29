@@ -205,7 +205,7 @@ public final class TraderOffers {
         out.add(new Offer("tankmates_rare", Slot.RARE, 3, () -> fishPool(TankmateSpecies.Trade.RARE, false), TankmateTrades.listing(TankmateSpecies.Trade.RARE)));
         // M71 part b: a koi of a bred colour variety in a transport tub (features.ponds.pondFish)
         out.add(new Offer("koi", Slot.RARE, 2, () -> List.of(new Product(Target.tankmate(TankmateSpecies.KOI), 1, TankmateTrades.KOI_PRICE, 1.0, false,
-                Feature.POND_FISH.key())), TankmateTrades::koi));
+                Feature.POND_FISH.key())), (traderLevel, trader, random) -> TankmateTrades.koi(trader, random)));
         // ---------------------------------------------------------------- M13 aquarium plants
         out.add(plant(Slot.USUAL, PlantSpecies.AMAZON_SWORD, 1, 1, 6));
         out.add(plant(Slot.USUAL, PlantSpecies.VALLISNERIA, 2, 1, 8));
@@ -294,7 +294,7 @@ public final class TraderOffers {
             List<Product> p = new ArrayList<>();
             for (org.overengineer.bettacraft.pond.plants.PondPlant pp : pool) p.add(new Product(Target.item(pp.id()), count, emeralds, 1.0 / pool.size(), false, null));
             return p;
-        }, (trader, random) -> {
+        }, (traderLevel, trader, random) -> {
             ItemStack plant = new ItemStack(ModItems.POND_PLANTS.get(pool.get(random.nextInt(pool.size()))).get(), count);
             return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.empty(), plant, uses, 1, 0.05F);
         });

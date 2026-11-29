@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -59,7 +59,7 @@ public final class PondPlantGameTests {
     private PondPlantGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** A pond view with values set by hand over the water blocks of a pool. */
@@ -266,7 +266,7 @@ public final class PondPlantGameTests {
             check(level.getBlockState(soldier).getValue(PondPlantBlock.AGE) == 2, "the water soldier grew");
             // bone meal on a flowering one: a second plant (anywhere, also outside a pond)
             level.getBlockState(lily).getBlock();
-            ((net.minecraft.world.level.block.BonemealableBlock) block(PondPlant.WATER_LILY_PINK)).performBonemeal(level, RandomSource.create(1), lily, level.getBlockState(lily));
+            ((net.minecraft.world.level.block.BonemealableBlock) block(PondPlant.WATER_LILY_PINK)).performBonemeal(level, RandomSource.create(1), lily, level.getBlockState(lily), net.minecraft.world.level.block.BonemealSource.INTERACTION);
             var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(lily).inflate(2));
             check(items.size() == 1 && items.getFirst().getItem().is(ModItems.POND_PLANTS.get(PondPlant.WATER_LILY_PINK).get()), "bone meal gave a lily: " + items);
             items.forEach(net.minecraft.world.entity.Entity::discard);

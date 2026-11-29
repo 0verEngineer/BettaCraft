@@ -118,7 +118,7 @@ public final class PondData {
     public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putInt("v", VERSION);
-        t.putUUID("id", id);
+        org.overengineer.bettacraft.util.NbtCompat.putUUID(t, "id", id);
         if (!Float.isNaN(waterTemp)) t.putFloat("temp", waterTemp);
         t.putFloat("target", targetTemp);
         t.putFloat("quality", quality);
@@ -146,25 +146,25 @@ public final class PondData {
 
     public static PondData load(CompoundTag t) {
         PondData d = new PondData();
-        if (t.hasUUID("id")) d.id = t.getUUID("id");
-        d.waterTemp = t.contains("temp") ? t.getFloat("temp") : Float.NaN;
-        if (t.contains("target")) d.targetTemp = t.getFloat("target");
-        if (t.contains("quality")) d.quality = t.getFloat("quality");
-        d.nitrate = t.getFloat("nitrate");
-        d.oxygen = t.contains("oxygen") ? t.getFloat("oxygen") : Float.NaN;
-        d.salinity = t.getFloat("salinity");
-        d.levelPct = t.contains("level") ? t.getDouble("level") : 100.0;
-        d.intakeSponge = t.getBoolean("sponge");
-        d.lastChange = t.contains("last_change") ? t.getLong("last_change") : Long.MIN_VALUE;
-        d.bettaReady = t.getDouble("betta_ready");
-        d.formed = t.getBoolean("formed");
-        ListTag lg = t.getList("log", Tag.TAG_COMPOUND);
+        if (org.overengineer.bettacraft.util.NbtCompat.hasUUID(t, "id")) d.id = org.overengineer.bettacraft.util.NbtCompat.getUUID(t, "id");
+        d.waterTemp = t.contains("temp") ? t.getFloatOr("temp", 0f) : Float.NaN;
+        if (t.contains("target")) d.targetTemp = t.getFloatOr("target", 0f);
+        if (t.contains("quality")) d.quality = t.getFloatOr("quality", 0f);
+        d.nitrate = t.getFloatOr("nitrate", 0f);
+        d.oxygen = t.contains("oxygen") ? t.getFloatOr("oxygen", 0f) : Float.NaN;
+        d.salinity = t.getFloatOr("salinity", 0f);
+        d.levelPct = t.contains("level") ? t.getDoubleOr("level", 0d) : 100.0;
+        d.intakeSponge = t.getBooleanOr("sponge", false);
+        d.lastChange = t.contains("last_change") ? t.getLongOr("last_change", 0L) : Long.MIN_VALUE;
+        d.bettaReady = t.getDoubleOr("betta_ready", 0d);
+        d.formed = t.getBooleanOr("formed", false);
+        ListTag lg = t.getListOrEmpty("log");
         for (int i = Math.max(0, lg.size() - MAX_LOG); i < lg.size(); i++) {
-            CompoundTag x = lg.getCompound(i);
+            CompoundTag x = lg.getCompoundOrEmpty(i);
             List<String> args = new ArrayList<>();
-            ListTag a = x.getList("a", Tag.TAG_STRING);
-            for (int j = 0; j < a.size(); j++) args.add(a.getString(j));
-            d.log.add(new TankData.LogEntry(x.getLong("t"), x.getString("k"), List.copyOf(args)));
+            ListTag a = x.getListOrEmpty("a");
+            for (int j = 0; j < a.size(); j++) args.add(a.getStringOr(j, ""));
+            d.log.add(new TankData.LogEntry(x.getLongOr("t", 0L), x.getStringOr("k", ""), List.copyOf(args)));
         }
         return d;
     }

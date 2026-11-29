@@ -194,7 +194,7 @@ final class DevClientSmokeOverlays {
             else d = InfoData.block(level, t.pos);
             // M71 part D: WTHIT sends no server data for blocks without a block entity: a plant's pond lines are the client's guess
             if ("wthit".equals(mod) && d != null && t.entity == null && level.getBlockEntity(t.pos) == null) {
-                for (String k : List.copyOf(d.getAllKeys())) if (k.startsWith("pp") || k.startsWith("pa")) d.remove(k);
+                for (String k : List.copyOf(d.keySet())) if (k.startsWith("pp") || k.startsWith("pa")) d.remove(k);
                 if (d.isEmpty()) d = null;
             }
             serverData = d;
@@ -230,7 +230,7 @@ final class DevClientSmokeOverlays {
             // M71 part D: The One Probe names a planted aquarium plant by its item (the species), the others by the block
             boolean planted = s.hasProperty(org.overengineer.bettacraft.plants.wild.WildPlantBlock.PLANTED) && s.getValue(org.overengineer.bettacraft.plants.wild.WildPlantBlock.PLANTED)
                     || s.hasProperty(org.overengineer.bettacraft.reef.WildCoralBlock.PLANTED) && s.getValue(org.overengineer.bettacraft.reef.WildCoralBlock.PLANTED);
-            out.add(planted && "top".equals(mod) ? s.getBlock().getCloneItemStack(level, t.pos, s).getHoverName().getString() : s.getBlock().getName().getString());
+            out.add(planted && "top".equals(mod) ? s.getCloneItemStack(level, t.pos, false).getHoverName().getString() : s.getBlock().getName().getString());
             for (Component c : InfoLines.block(level, t.pos, s, d, details)) out.add(c.getString());
         }
         return out;

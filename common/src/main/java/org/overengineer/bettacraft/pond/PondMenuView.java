@@ -63,9 +63,9 @@ public final class PondMenuView {
 
         static Line load(CompoundTag t) {
             List<String> a = new ArrayList<>();
-            ListTag l = t.getList("a", Tag.TAG_STRING);
-            for (int i = 0; i < l.size(); i++) a.add(l.getString(i));
-            return new Line(t.getString("k"), List.copyOf(a), t.getInt("c"));
+            ListTag l = t.getListOrEmpty("a");
+            for (int i = 0; i < l.size(); i++) a.add(l.getStringOr(i, ""));
+            return new Line(t.getStringOr("k", ""), List.copyOf(a), t.getIntOr("c", 0));
         }
     }
 
@@ -110,7 +110,7 @@ public final class PondMenuView {
     }
 
     public static CompoundTag build(ServerPlayer player, PondPumpBlockEntity be) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         PondScan.Result r = be.scan;
         PondData d = be.data;
         CompoundTag out = new CompoundTag();
@@ -196,7 +196,7 @@ public final class PondMenuView {
 
     private static CompoundTag animal(Entity e) {
         CompoundTag t = new CompoundTag();
-        t.putUUID("id", e.getUUID());
+        org.overengineer.bettacraft.util.NbtCompat.putUUID(t, "id", e.getUUID());
         t.putString("type", e.getType().getDescriptionId());
         if (e.hasCustomName()) t.putString("name", e.getCustomName().getString());
         float hp = e instanceof LivingEntity le ? le.getHealth() / Math.max(1F, le.getMaxHealth()) : 1F;
@@ -366,73 +366,73 @@ public final class PondMenuView {
 
     public static PondMenuView read(CompoundTag t) {
         PondMenuView v = new PondMenuView();
-        v.pos = BlockPos.of(t.getLong("pos"));
-        v.status = PondStatus.byKey(t.getString("status"));
-        v.primary = t.contains("primary") ? BlockPos.of(t.getLong("primary")) : null;
-        v.maxBlocks = t.getInt("max");
-        v.nature = t.getBoolean("nature");
-        v.devicesOn = t.getBoolean("devices_on");
-        v.breedingOn = t.getBoolean("breeding_on");
-        v.salty = t.getBoolean("salty");
-        v.waterBlocks = t.getInt("water");
-        v.surface = t.getInt("surface");
-        v.sky = t.getInt("sky");
-        v.depth = t.getInt("depth");
-        int[] size = t.getIntArray("size");
+        v.pos = BlockPos.of(t.getLongOr("pos", 0L));
+        v.status = PondStatus.byKey(t.getStringOr("status", ""));
+        v.primary = t.contains("primary") ? BlockPos.of(t.getLongOr("primary", 0L)) : null;
+        v.maxBlocks = t.getIntOr("max", 0);
+        v.nature = t.getBooleanOr("nature", false);
+        v.devicesOn = t.getBooleanOr("devices_on", false);
+        v.breedingOn = t.getBooleanOr("breeding_on", false);
+        v.salty = t.getBooleanOr("salty", false);
+        v.waterBlocks = t.getIntOr("water", 0);
+        v.surface = t.getIntOr("surface", 0);
+        v.sky = t.getIntOr("sky", 0);
+        v.depth = t.getIntOr("depth", 0);
+        int[] size = t.getIntArray("size").orElse(new int[0]);
         if (size.length == 3) {
             v.sizeX = size[0];
             v.sizeY = size[1];
             v.sizeZ = size[2];
         }
-        v.plants = t.getInt("plants");
+        v.plants = t.getIntOr("plants", 0);
         List<String> sub = new ArrayList<>();
-        ListTag sl = t.getList("substrate", Tag.TAG_STRING);
-        for (int i = 0; i < sl.size(); i++) sub.add(sl.getString(i));
+        ListTag sl = t.getListOrEmpty("substrate");
+        for (int i = 0; i < sl.size(); i++) sub.add(sl.getStringOr(i, ""));
         v.substrate = List.copyOf(sub);
-        v.ice = t.getInt("ice");
-        v.waterTemp = t.getFloat("temp");
-        v.airTemp = t.contains("air") ? t.getFloat("air") : Float.NaN;
-        v.targetTemp = t.getFloat("target");
-        v.quality = t.getFloat("quality");
-        v.waterBad = t.getBoolean("bad");
-        v.nitrate = t.getFloat("nitrate");
-        v.nitrateStress = t.getFloat("no3_stress");
-        v.nitrateLethal = t.getFloat("no3_lethal");
-        v.oxygen = t.contains("oxygen") ? t.getFloat("oxygen") : Float.NaN;
-        v.salinity = t.getFloat("salinity");
-        v.level = t.getDouble("level");
-        v.lowLevel = t.getInt("low_level");
-        v.trend = t.getDouble("trend");
-        v.day = t.getBoolean("day");
-        v.frozen = t.getBoolean("frozen");
-        v.raining = t.getBoolean("raining");
-        v.crowded = t.getBoolean("crowded");
-        v.sponge = t.getBoolean("sponge");
-        v.stocking = t.getDouble("stocking");
-        v.room = t.getDouble("room");
-        v.filterBlocks = t.getDouble("filter");
-        v.oxygenExchange = t.getDouble("o2x");
-        v.heaterBlocks = t.getDouble("heater_blocks");
-        v.coolerBlocks = t.getDouble("cooler_blocks");
-        v.animals = t.getInt("animals");
+        v.ice = t.getIntOr("ice", 0);
+        v.waterTemp = t.getFloatOr("temp", 0f);
+        v.airTemp = t.contains("air") ? t.getFloatOr("air", 0f) : Float.NaN;
+        v.targetTemp = t.getFloatOr("target", 0f);
+        v.quality = t.getFloatOr("quality", 0f);
+        v.waterBad = t.getBooleanOr("bad", false);
+        v.nitrate = t.getFloatOr("nitrate", 0f);
+        v.nitrateStress = t.getFloatOr("no3_stress", 0f);
+        v.nitrateLethal = t.getFloatOr("no3_lethal", 0f);
+        v.oxygen = t.contains("oxygen") ? t.getFloatOr("oxygen", 0f) : Float.NaN;
+        v.salinity = t.getFloatOr("salinity", 0f);
+        v.level = t.getDoubleOr("level", 0d);
+        v.lowLevel = t.getIntOr("low_level", 0);
+        v.trend = t.getDoubleOr("trend", 0d);
+        v.day = t.getBooleanOr("day", false);
+        v.frozen = t.getBooleanOr("frozen", false);
+        v.raining = t.getBooleanOr("raining", false);
+        v.crowded = t.getBooleanOr("crowded", false);
+        v.sponge = t.getBooleanOr("sponge", false);
+        v.stocking = t.getDoubleOr("stocking", 0d);
+        v.room = t.getDoubleOr("room", 0d);
+        v.filterBlocks = t.getDoubleOr("filter", 0d);
+        v.oxygenExchange = t.getDoubleOr("o2x", 0d);
+        v.heaterBlocks = t.getDoubleOr("heater_blocks", 0d);
+        v.coolerBlocks = t.getDoubleOr("cooler_blocks", 0d);
+        v.animals = t.getIntOr("animals", 0);
         List<Animal> inh = new ArrayList<>();
-        ListTag il = t.getList("inhabitants", Tag.TAG_COMPOUND);
+        ListTag il = t.getListOrEmpty("inhabitants");
         for (int i = 0; i < il.size(); i++) {
-            CompoundTag a = il.getCompound(i);
-            inh.add(new Animal(a.getUUID("id"), a.getString("type"), a.getString("name"), a.getBoolean("betta"), a.getString("sex"), a.getString("stage"),
-                    a.getFloat("health"), a.getFloat("sat"), a.getFloat("hp"), a.getBoolean("sick"), a.getInt("gen"), a.getBoolean("big")));
+            CompoundTag a = il.getCompoundOrEmpty(i);
+            inh.add(new Animal(org.overengineer.bettacraft.util.NbtCompat.getUUID(a, "id"), a.getStringOr("type", ""), a.getStringOr("name", ""), a.getBooleanOr("betta", false), a.getStringOr("sex", ""), a.getStringOr("stage", ""),
+                    a.getFloatOr("health", 0f), a.getFloatOr("sat", 0f), a.getFloatOr("hp", 0f), a.getBooleanOr("sick", false), a.getIntOr("gen", 0), a.getBooleanOr("big", false)));
         }
         v.inhabitants = List.copyOf(inh);
-        v.breeding = readLines(t.getList("breeding", Tag.TAG_COMPOUND));
-        v.devices = readLines(t.getList("devices", Tag.TAG_COMPOUND));
+        v.breeding = readLines(t.getListOrEmpty("breeding"));
+        v.devices = readLines(t.getListOrEmpty("devices"));
         List<TankData.LogEntry> log = new ArrayList<>();
-        ListTag lg = t.getList("log", Tag.TAG_COMPOUND);
+        ListTag lg = t.getListOrEmpty("log");
         for (int i = 0; i < lg.size(); i++) {
-            CompoundTag c = lg.getCompound(i);
+            CompoundTag c = lg.getCompoundOrEmpty(i);
             List<String> args = new ArrayList<>();
-            ListTag a = c.getList("a", Tag.TAG_STRING);
-            for (int j = 0; j < a.size(); j++) args.add(a.getString(j));
-            log.add(new TankData.LogEntry(c.getLong("t"), c.getString("k"), List.copyOf(args)));
+            ListTag a = c.getListOrEmpty("a");
+            for (int j = 0; j < a.size(); j++) args.add(a.getStringOr(j, ""));
+            log.add(new TankData.LogEntry(c.getLongOr("t", 0L), c.getStringOr("k", ""), List.copyOf(args)));
         }
         v.log = List.copyOf(log);
         return v;
@@ -440,7 +440,7 @@ public final class PondMenuView {
 
     private static List<Line> readLines(ListTag l) {
         List<Line> out = new ArrayList<>();
-        for (int i = 0; i < l.size(); i++) out.add(Line.load(l.getCompound(i)));
+        for (int i = 0; i < l.size(); i++) out.add(Line.load(l.getCompoundOrEmpty(i)));
         return List.copyOf(out);
     }
 
@@ -448,7 +448,7 @@ public final class PondMenuView {
     public static Component substrateName(String entry) {
         int eq = entry.lastIndexOf('=');
         String id = eq < 0 ? entry : entry.substring(0, eq);
-        var rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        var rl = net.minecraft.resources.Identifier.tryParse(id);
         var block = rl == null ? null : BuiltInRegistries.BLOCK.getOptional(rl).orElse(null);
         return block == null ? Component.literal(id) : block.getName();
     }

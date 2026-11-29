@@ -120,7 +120,7 @@ public final class PondCare {
         for (Entity e : live) {
             if (!(e instanceof TankmateEntity m) || m.species() != org.overengineer.bettacraft.tankmates.TankmateSpecies.KOI) continue;
             for (var p : level.players()) {
-                if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 32 * 32) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_KOI);
+                if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) <= 32 * 32) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_KOI);
             }
             break;
         }
@@ -459,7 +459,7 @@ public final class PondCare {
                 be.data.formed = true;
                 log(level, be, "log.bettacraft.pond.formed", String.valueOf(be.waterBlocks()));
                 for (ServerPlayer p : level.players()) {
-                    if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_FORMED);
+                    if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_FORMED);
                 }
             } else if (before != PondStatus.UNKNOWN) {
                 log(level, be, "log.bettacraft.pond.working", String.valueOf(be.waterBlocks()));
@@ -502,12 +502,12 @@ public final class PondCare {
     /** Sneak right-click without an item: the pond's state in the chat. */
     public static void tellStatus(Player player, PondPumpBlockEntity be) {
         if (!Features.enabled(Feature.PONDS)) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY), false);
+            player.sendSystemMessage(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY));
             return;
         }
         if (player.level() instanceof ServerLevel s && be.status != PondStatus.POND) be.rescan(s);
         PondSnapshot snap = PondSnapshot.of(be);
-        for (Component c : snap.chatLines()) player.displayClientMessage(c, false);
+        for (Component c : snap.chatLines()) player.sendSystemMessage(c);
     }
 
     /** Items the pump takes: sea salt, salt water, the intake sponge. */
@@ -519,21 +519,21 @@ public final class PondCare {
         PondData d = be.data;
         if (stack.is(ModItems.INTAKE_SPONGE.get())) {
             if (d.intakeSponge) {
-                player.displayClientMessage(Component.translatable("message.bettacraft.pond.sponge_already"), true);
+                player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.sponge_already"));
                 return;
             }
             d.intakeSponge = true;
             if (!player.getAbilities().instabuild) stack.shrink(1);
             be.setChanged();
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.sponge_fitted").withStyle(ChatFormatting.AQUA), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.sponge_fitted").withStyle(ChatFormatting.AQUA));
             return;
         }
         if (be.status != PondStatus.POND || be.scan == null) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.not_working"), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.not_working"));
             return;
         }
         if (!Features.enabled(Feature.SALTWATER)) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.no_salt"), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.no_salt"));
             return;
         }
         long mb = Math.max(1, Math.round(capacityMb(be) * d.levelPct / 100.0));
@@ -549,12 +549,12 @@ public final class PondCare {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
                 ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                if (!player.getInventory().add(bottle)) player.drop(bottle, false);
+                if (!player.getInventory().add(bottle)) player.drop(bottle, false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
         }
         be.setChanged();
         if (player.level() instanceof ServerLevel s) log(s, be, "log.bettacraft.pond.salted", String.format(Locale.ROOT, "%.1f", d.salinity));
-        player.displayClientMessage(Component.translatable("message.bettacraft.pond.salinity", String.format(Locale.ROOT, "%.1f", d.salinity)).withStyle(ChatFormatting.AQUA), true);
+        player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.salinity", String.format(Locale.ROOT, "%.1f", d.salinity)).withStyle(ChatFormatting.AQUA));
     }
 
     /** Death by damage of a pond animal: the pond log. */

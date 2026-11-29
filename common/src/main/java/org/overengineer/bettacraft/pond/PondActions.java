@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.Bucketable;
+import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import org.overengineer.bettacraft.compat.FishContainers;
@@ -45,13 +45,13 @@ public final class PondActions {
             default -> {
             }
         }
-        if (error != null) player.displayClientMessage(error.copy().withStyle(ChatFormatting.RED), true);
+        if (error != null) player.sendOverlayMessage(error.copy().withStyle(ChatFormatting.RED));
         menu.requestSync();
     }
 
     /** Takes an animal of the pond into a container of the player; null when done, else the reason. */
     public static Component takeOut(ServerPlayer player, PondPumpBlockEntity be, UUID id, boolean bag) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         Entity e = level.getEntity(id);
         if (e == null || !PondCare.pondAnimal(e) || be.scan == null || !be.scan.blocks().contains(e.blockPosition().asLong())) {
             return Component.translatable("message.bettacraft.pond.not_inside");

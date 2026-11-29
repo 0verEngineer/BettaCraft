@@ -158,7 +158,7 @@ public final class PondScan {
         for (int yy = y + 1; yy < top; yy++) {
             BlockState s = level.getBlockState(q.set(x, yy, z));
             if (s.isAir() || s.is(Blocks.BARRIER) || s.is(Blocks.STRUCTURE_VOID) || s.is(Blocks.LIGHT)) continue;
-            if (s.blocksMotion() || !s.getFluidState().isEmpty()) return false;
+            if ((s.isSolid() && !s.is(Blocks.COBWEB) && !s.is(Blocks.BAMBOO_SAPLING)) || !s.getFluidState().isEmpty()) return false;
         }
         return true;
     }

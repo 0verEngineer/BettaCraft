@@ -3,8 +3,8 @@ package org.overengineer.bettacraft.gametest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -12,8 +12,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -68,7 +68,7 @@ public final class PondFishGameTests {
         var b = w.box();
         Vec3 p = w.clamp(new Vec3((b.minX + b.maxX) / 2, b.minY + 0.4, (b.minZ + b.maxZ) / 2), 0.4, 0.1, 0.2);
         TankmateEntity e = TankmateBreeding.spawn(h.getLevel(), c, s, g, female, LifeStage.ADULT, 0, p);
-        if (e == null) throw new GameTestAssertException("could not spawn " + s.id());
+        if (e == null) throw new GameTestFailure("could not spawn " + s.id());
         e.health().feed();
         return e;
     }
@@ -124,7 +124,7 @@ public final class PondFishGameTests {
         h.assertTrue(BigTankGameTests.says(e, "message.bettacraft.big.too_small"), "the koi refused by 9 x 3 x 5: " + (e == null ? "accepted" : e.getString()));
         h.assertTrue(mates(h, small, koi).isEmpty(), "no koi in the small tank");
         // the trader sells koi of bred colours in a transport tub
-        var trader = EntityType.WANDERING_TRADER.create(h.getLevel());
+        var trader = net.minecraft.world.entity.EntityTypes.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         var offer = TankmateTrades.koi(trader, RandomSource.create(71));
         h.assertTrue(offer != null && !offer.getResult().isEmpty(), "a koi offer");
         h.succeed();
@@ -187,7 +187,7 @@ public final class PondFishGameTests {
                     }
                 }
             }
-            var trader = EntityType.WANDERING_TRADER.create(h.getLevel());
+            var trader = net.minecraft.world.entity.EntityTypes.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             h.assertTrue(TankmateTrades.koi(trader, RandomSource.create(1)) == null, "no koi offer");
             h.assertTrue(Features.enabled(Feature.TANKMATES), "the other tankmates stay");
         } finally {

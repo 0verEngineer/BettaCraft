@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.pond.plants;
 
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -43,18 +42,11 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     private static final VoxelShape UPPER = Block.box(2, 0, 2, 14, 14, 14);
 
     private final PondPlant plant;
-    private final MapCodec<PondTallPlantBlock> codec;
 
     public PondTallPlantBlock(PondPlant plant, Properties props) {
         super(props);
         this.plant = plant;
-        this.codec = simpleCodec(p -> new PondTallPlantBlock(plant, p));
         registerDefaultState(stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(WATERLOGGED, false).setValue(AGE, 1));
-    }
-
-    @Override
-    public MapCodec<? extends DoublePlantBlock> codec() {
-        return codec;
     }
 
     @Override
@@ -89,7 +81,7 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         boolean young = s.getValue(AGE) == 0;
         VoxelShape shape = s.getValue(HALF) == DoubleBlockHalf.UPPER ? young ? Shapes.empty() : UPPER : young ? YOUNG : LOWER;
-        Vec3 off = s.getOffset(level, pos);
+        Vec3 off = s.getOffset(pos);
         return shape.move(off.x, off.y, off.z);
     }
 
@@ -117,7 +109,7 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockPos pos = ctx.getClickedPos();
         Level level = ctx.getLevel();
-        if (pos.getY() >= level.getMaxBuildHeight() - 1) return null;
+        if (pos.getY() >= level.getMaxY()) return null;
         String problem = PondPlantLife.placeProblem(level, pos, plant);
         if (problem != null) {
             PondPlantLife.tell(ctx.getPlayer(), level, problem);
@@ -127,9 +119,9 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     }
 
     @Override
-    protected BlockState updateShape(BlockState s, Direction dir, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
-        if (s.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        BlockState out = super.updateShape(s, dir, other, level, pos, otherPos);
+    protected BlockState updateShape(BlockState s, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction dir, BlockPos otherPos, BlockState other, RandomSource random) {
+        if (s.getValue(WATERLOGGED)) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        BlockState out = super.updateShape(s, level, ticks, pos, dir, otherPos, other, random);
         // the foot of a plant in the pond: its water stays when the plant goes
         return out.isAir() && s.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : out;
     }
@@ -151,17 +143,17 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, net.minecraft.world.level.block.BonemealSource source) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, net.minecraft.world.level.block.BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, net.minecraft.world.level.block.BonemealSource source) {
         BlockPos root = root(state, pos);
         PondPlantLife.bonemeal(level, root, level.getBlockState(root));
     }

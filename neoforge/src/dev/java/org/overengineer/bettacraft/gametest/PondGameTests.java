@@ -2,15 +2,15 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -77,25 +77,25 @@ public final class PondGameTests {
             be.overrides.day = true;
             return be;
         }
-        throw new net.minecraft.gametest.framework.GameTestAssertException("no pond pump at " + rel);
+        throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("no pond pump at " + rel);
     }
 
     static BettaEntity betta(GameTestHelper h, BlockPos rel, boolean female, long seed) {
         ServerLevel level = h.getLevel();
-        BettaEntity b = ModEntities.BETTA.get().create(level);
+        BettaEntity b = ModEntities.BETTA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         b.setBettaData(BettaData.create(BettaGenotype.randomDomestic(RandomSource.create(seed)), female, 0));
         BlockPos p = h.absolutePos(rel);
-        b.moveTo(p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 0F, 0F);
+        b.snapTo(p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(b);
         return b;
     }
 
     static TankmateEntity mate(GameTestHelper h, BlockPos rel, TankmateSpecies s, boolean female) {
         ServerLevel level = h.getLevel();
-        TankmateEntity m = ModEntities.TANKMATES.get(s).get().create(level);
+        TankmateEntity m = ModEntities.TANKMATES.get(s).get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         m.setup(TankmateGenes.wild(s), female, LifeStage.ADULT, 0);
         BlockPos p = h.absolutePos(rel);
-        m.moveTo(p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 0F, 0F);
+        m.snapTo(p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 0F, 0F);
         level.addFreshEntity(m);
         return m;
     }
@@ -107,7 +107,7 @@ public final class PondGameTests {
         h.setBlock(p2, ModBlocks.GLASS_PIPE.get().defaultBlockState());
         BlockPos f = p2.west();
         h.setBlock(f, ModBlocks.EXTERNAL_FILTER.get().defaultBlockState());
-        if (!(h.getLevel().getBlockEntity(h.absolutePos(f)) instanceof ExternalFilterBlockEntity filter)) throw new net.minecraft.gametest.framework.GameTestAssertException("no filter");
+        if (!(h.getLevel().getBlockEntity(h.absolutePos(f)) instanceof ExternalFilterBlockEntity filter)) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("no filter");
         filter.insertHeater(new ItemStack(ModItems.HEATER_LARGE.get()));
         filter.insertHeater(new ItemStack(ModItems.HEATER_LARGE.get()));
     }
