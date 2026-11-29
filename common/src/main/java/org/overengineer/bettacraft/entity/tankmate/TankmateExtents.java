@@ -17,6 +17,16 @@ public final class TankmateExtents {
 
     private TankmateExtents() {}
 
+    /**
+     * M72: how strongly a fish beats its tail and sways (1 up to 0.5 blocks long, 0.75 for a goldfish, 0.55 for a koi or a shark): a big
+     * body moves its tail through a smaller angle (with smooth swimming; else 1).
+     */
+    public static float calm(TankmateEntity fish) {
+        if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.SMOOTH_SWIMMING)) return 1F;
+        double len = fish.species().length() * fish.getAgeScale();
+        return len <= 0.5 ? 1F : (float) Math.max(0.55, Math.sqrt(0.5 / len));
+    }
+
     /** Highest point of the model above the feet in model pixels (adult, scale 1). */
     public static double topPixels(TankmateSpecies.Model m) {
         return switch (m) {

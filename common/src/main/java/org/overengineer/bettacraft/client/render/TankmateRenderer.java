@@ -139,19 +139,27 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
         }
         // M30 part b: a ray lies flat out of the water and swims with its disc (no body sway)
         boolean ray = fish.species().large() != null && fish.species().large().ray();
+        var sp = fish.swimPose;
         if (FishFlop.outOfWater(fish)) {
             if (ray) return;
-            pose.translate(0.05F, 0.05F, -0.05F);
-            pose.rotate(Axis.ZP.rotationDegrees(90.0F));
+            // M72: on its side only on land; leaping out of the water it stays upright and points along its path
+            float roll = sp.roll(partialTick);
+            if (roll > 0.01F) {
+                float k = roll / 90F;
+                pose.translate(0.05F * k, 0.05F * k, -0.05F * k);
+                pose.rotate(Axis.ZP.rotationDegrees(roll));
+            }
+            float pitch = sp.pitch(partialTick) * (1F - roll / 90F);
+            if (pitch != 0) pose.rotate(Axis.XP.rotationDegrees(pitch));
             return;
         }
-        var sp = fish.swimPose;
         float g = sp.glass(partialTick);
         float swim = sp.swim(partialTick);
         boolean eel = fish.species().model() == TankmateSpecies.Model.KUHLI || fish.species().model() == TankmateSpecies.Model.MORAY; // M30 part c
         boolean rest = fish.flag(TankmateEntity.FLAG_REST);
         // M21.5: the whole body sways with the beat (an eel hardly: its body wave does that), less when upright on the glass
-        float sway = (eel ? 0.4F : rest ? 0.6F : 1.0F + 2.8F * swim) * Mth.sin(sp.phase(partialTick) * (eel ? 1.0F : 1.2F)) * (1 - g);
+        float sway = (eel ? 0.4F : rest ? 0.6F : 1.0F + 2.8F * swim) * Mth.sin(sp.phase(partialTick) * (eel ? 1.0F : 1.2F)) * (1 - g)
+                * TankmateExtents.calm(fish); // M72: a big body sways less
         if (ray) sway = 0;
         pose.rotate(Axis.YP.rotationDegrees(sway));
         if (g > 0) {
