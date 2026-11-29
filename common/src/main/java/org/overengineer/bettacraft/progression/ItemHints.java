@@ -78,7 +78,9 @@ public final class ItemHints {
             // M30: catching big animals
             "large_net", "transport_tub", "steel_leader",
             // M47: the workplace of the aquarist villager
-            "breeding_basin");
+            "breeding_basin",
+            // M71: the pond pump
+            "pond_pump");
 
     private ItemHints() {}
 

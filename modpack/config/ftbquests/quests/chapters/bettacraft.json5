@@ -743,6 +743,19 @@
 			y: -8.5
 		},
 		{
+			dependencies: ["6058DB3D7A2AAD93"],
+			description: ["{\"translate\":\"quest.bettacraft.pond.desc\"}"],
+			id: "4D1E5B0E3AE333CE",
+			rewards: [{ id: "2FF2055D69775C83", type: "xp", xp: 100 }],
+			tags: ["bettacraft_feature:ponds.enabled"],
+			tasks: [
+				{ advancement: "bettacraft:pond_formed", criterion: "", id: "4417D31E20A1073C", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.pond.title\"}",
+			x: 2.8d,
+			y: -1.2d
+		},
+		{
 			dependencies: ["488926E66E35A9EC"],
 			description: ["{\"translate\":\"quest.bettacraft.multiblock_filter.desc\"}"],
 			id: "510CECC79FBBC892",

@@ -327,6 +327,9 @@ public final class ModBlocks {
     public static final DeferredBlock<org.overengineer.bettacraft.plumbing.WaterDeviceBlock> WATER_CHANGE_CONTROLLER = BLOCKS.register("water_change_controller",
             () -> new org.overengineer.bettacraft.plumbing.WaterDeviceBlock(org.overengineer.bettacraft.plumbing.WaterDeviceBlock.Kind.WATER_CHANGER,
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion()));
+    /** M71: the pond pump at the edge of a dug water body: the water becomes a pond with the care of a tank. */
+    public static final DeferredBlock<org.overengineer.bettacraft.pond.PondPumpBlock> POND_PUMP = BLOCKS.register("pond_pump",
+            () -> new org.overengineer.bettacraft.pond.PondPumpBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F, 6.0F).sound(SoundType.METAL)));
     /** M68 part B: the drain: discards the water of the pipe that ends at it. */
     public static final DeferredBlock<org.overengineer.bettacraft.plumbing.DrainBlock> DRAIN = BLOCKS.register("drain",
             () -> new org.overengineer.bettacraft.plumbing.DrainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL)));

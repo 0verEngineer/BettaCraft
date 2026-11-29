@@ -120,8 +120,16 @@ public class LevelSensorBlockEntity extends BlockEntity {
         long miss = 0;
         BlockPos at = c == null ? null : c.getBlockPos().immutable();
         if (!Features.enabled(Feature.TOP_OFF)) st = Status.OFF;
-        else if (c == null) st = Status.NO_TANK;
-        else {
+        else if (c == null) {
+            // M71: at a pond pump it measures the pond's level
+            var pump = org.overengineer.bettacraft.pond.PondDevices.pumpNextTo(level, worldPosition);
+            if (pump != null && pump.status() == org.overengineer.bettacraft.pond.PondStatus.POND) {
+                miss = org.overengineer.bettacraft.pond.PondCare.missingMb(pump, target);
+                st = miss >= HYSTERESIS_MB ? Status.LOW : Status.IDLE;
+            } else {
+                st = Status.NO_TANK;
+            }
+        } else {
             miss = missing(level, c);
             st = miss >= HYSTERESIS_MB ? Status.LOW : Status.IDLE;
         }
