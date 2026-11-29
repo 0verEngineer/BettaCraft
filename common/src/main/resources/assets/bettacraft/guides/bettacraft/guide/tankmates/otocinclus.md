@@ -46,11 +46,11 @@ Rarely, at 22–26 °C: a few eggs on the glass and leaves (6–18).
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.32–0.38 % per swing (about 1 in 260–308 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.28–0.33 % per swing (about 1 in 299–355 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.44–0.52 % per swing (about 1 in 194–230 swings), 1–4 at a time.
 * **Wild** in rivers, in groups of 3–5 (spawn weight 2) (config `features.tankmates.wildSpawns`).
 * **Wild** in jungle water, in groups of 3–5 (spawn weight 5) (config `features.tankmates.wildSpawns`).
-* **Wandering trader** (usual offers): 6 for 3 emeralds; one of 37 in this offer.
+* **Wandering trader** (usual offers): 6 for 3 emeralds; one of 43 in this offer.
 * **[Breeding](breeding.md)**: Glues its eggs to the glass (after a cool water change).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).
