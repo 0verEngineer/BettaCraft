@@ -26,6 +26,12 @@ maker) keep their own shaft as before (see [Create](../settings/create.md)).
 
 * Set it on a **tank wall** or **under a tank**: its brass plate goes on the glass, the shaft points away from the
   tank. Placed next to a tank it turns towards it by itself (the tank above first).
+* Or set it **on the cabinet** under the tank: its plate on any side of a [cabinet](cabinet.md) (also a stone cabinet) or
+  of any block of a row of joined cabinets, even a block of the row that sticks out beside the tank. It charges the
+  store of the tank on the cabinet with the same power and the same limit as at the tank, and counts once. Without a tank
+  on the cabinet the goggles say "no tank".
+
+![A drive adapter on the cabinet under a tank and one on the joined cabinet beside it](../images/drive_adapter_cabinet.png)
 * Connect a Create **shaft, cogwheel, gearbox or motor** to its shaft. The adapter is part of Create's network: the
   shaft stub turns with it, and the engineer's goggles show its stress and what it gives the tank.
 * The aquarium needs power costs on the server (`power.costs` `EASY` or `HARD`): without them no device takes FE, and

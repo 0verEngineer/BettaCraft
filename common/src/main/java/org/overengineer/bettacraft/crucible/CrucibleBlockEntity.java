@@ -42,7 +42,15 @@ import org.overengineer.bettacraft.registry.ModRecipes;
  * lava bucket (100 s of heat, the bucket stays), a blaze rod (12 s) or blaze powder (6 s). Hoppers and pipes of other
  * mods put things in from the top and the sides (fuel only into the fuel slot) and take the result from below.
  */
-public class CrucibleBlockEntity extends BlockEntity implements MenuProvider {
+public class CrucibleBlockEntity extends BlockEntity implements MenuProvider, org.overengineer.bettacraft.equipment.PowerState {
+    /** M69.5: it would melt but has neither lava, FE nor fuel while FE is offered (server). */
+    private boolean noPower;
+
+    @Override
+    public boolean lacksPower() {
+        return noPower;
+    }
+
     public static final int INPUTS = CrucibleRecipe.INPUTS, FUEL = 4, OUTPUT = 5, SLOTS = 6;
     public enum Heat { NONE, LAVA, FE, FUEL }
 
@@ -213,6 +221,7 @@ public class CrucibleBlockEntity extends BlockEntity implements MenuProvider {
             setChanged();
         }
         boolean lit = now != Heat.NONE;
+        noPower = ready && !lit && energyOffered();
         if (state.getValue(CrucibleBlock.LIT) != lit) level.setBlock(pos, state.setValue(CrucibleBlock.LIT, lit), Block.UPDATE_ALL);
     }
 

@@ -23,7 +23,7 @@ import org.overengineer.bettacraft.plumbing.PipeSlots;
 /**
  * M40 part b, M68: the model of the pipe bundle. The block state's model is the steel manifold; for every pipe of the bundle
  * ({@link PipeBlockEntity#SLOTS}) its arms on the joined sides are added ({@link PipeQuads#bundleArm}: glass or steel, with the
- * ring of its network), and a cap where a side of it is closed with the wrench and something is there. Glass arms go into the
+ * ring of its network), and a small stub where a side of it is closed with the wrench. Glass arms go into the
  * translucent layer, the rest stays solid. M65: on the sides where one pipe alone meets a single pipe its arm is the one in the
  * middle of the face ({@link PipeBundleBlock#centredSides}, read from the neighbours while meshing). With a cover the bundle is
  * drawn as that block.
@@ -46,7 +46,7 @@ public final class PipeBundleModel extends WrappedModel {
         for (int i = 0; i < slots.length; i++) {
             if (!PipeSlots.present(slots[i])) continue;
             for (Direction d : Direction.values())
-                if (PipeSlots.closed(slots[i], d) && PipeQuads.capWanted(level, pos, d)) caps |= PipeSlots.bit(d) << (i * 6);
+                if (PipeSlots.closed(slots[i], d)) caps |= PipeSlots.bit(d) << (i * 6);
         }
         if (centred == 0 && caps == 0) return data;
         return data.derive().with(CENTRED, centred).with(CAPS, caps).build();

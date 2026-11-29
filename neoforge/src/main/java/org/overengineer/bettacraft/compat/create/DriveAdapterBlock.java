@@ -22,7 +22,7 @@ import org.overengineer.bettacraft.tank.TankBlock;
 
 /**
  * M41: the drive adapter. {@code FACING} is the side of its shaft (pointing away from the tank); its back (a mounting plate)
- * sits on a tank wall or under a tank. Placed against a tank it faces away from it; next to a tank it finds the tank by
+ * sits on a tank wall, under a tank or (M69.5) on an aquarium cabinet. Placed against a tank or a cabinet it faces away from it; next to a tank it finds the tank by
  * itself (below it first). Without a tank at its back it turns idle.
  */
 public class DriveAdapterBlock extends DirectionalKineticBlock implements IBE<DriveAdapterBlockEntity> {
@@ -63,16 +63,24 @@ public class DriveAdapterBlock extends DirectionalKineticBlock implements IBE<Dr
         Direction clicked = ctx.getClickedFace();
         BlockPos pos = ctx.getClickedPos();
         LevelReader level = ctx.getLevel();
-        // placed on a tank: facing away from it
-        if (level.getBlockState(pos.relative(clicked.getOpposite())).getBlock() instanceof TankBlock) {
+        // placed on a tank or (M69.5) on its cabinet: facing away from it
+        if (mount(level.getBlockState(pos.relative(clicked.getOpposite())))) {
             return defaultBlockState().setValue(FACING, clicked);
         }
-        // beside a tank: under it first, then the side the player looks at, then any
+        // beside a tank: under it first, then the side the player looks at, then any; then a cabinet the same way
         if (level.getBlockState(pos.above()).getBlock() instanceof TankBlock) return defaultBlockState().setValue(FACING, Direction.DOWN);
         for (Direction d : ctx.getNearestLookingDirections()) {
             if (level.getBlockState(pos.relative(d)).getBlock() instanceof TankBlock) return defaultBlockState().setValue(FACING, d.getOpposite());
         }
+        for (Direction d : ctx.getNearestLookingDirections()) {
+            if (level.getBlockState(pos.relative(d)).getBlock() instanceof org.overengineer.bettacraft.equipment.CabinetBlock) return defaultBlockState().setValue(FACING, d.getOpposite());
+        }
         return defaultBlockState().setValue(FACING, clicked);
+    }
+
+    /** M69.5 point 14: what its plate can sit on: a tank or an aquarium cabinet (also a stone cabinet). */
+    private static boolean mount(BlockState s) {
+        return s.getBlock() instanceof TankBlock || s.getBlock() instanceof org.overengineer.bettacraft.equipment.CabinetBlock;
     }
 
     @Override

@@ -47,6 +47,8 @@ public final class FabricClientSmoke implements ClientModInitializer {
     /** M66: -Psmoketestm66 (the menus of the UI overhaul). */
     private static DevClientSmokeM69 m69;
     private static DevClientSmokeM70 m70;
+    private static DevClientSmokeOverlays overlays; // M69.5
+    private static DevClientSmokePowerLook powerLook; // M69.5 point 13
     private static DevClientSmokeM66 m66;
     /** M68: -Psmoketestm68 (the one pipe system). */
     private static DevClientSmokeM68 m68;
@@ -289,6 +291,34 @@ public final class FabricClientSmoke implements ClientModInitializer {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
                     LOGGER.info(m67.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M67");
+                    mc.stop();
+                }
+                return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.powerlookonly")) {
+                LOGGER.info("[smoketest] fabric client in world: the power look scene");
+                powerLook = new DevClientSmokePowerLook();
+                stage = 6913;
+            }
+            if (stage == 6913) {
+                if (powerLook.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(powerLook.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: power look");
+                    mc.stop();
+                }
+                return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.overlaysonly")) {
+                LOGGER.info("[smoketest] fabric client in world: the overlay smoke");
+                overlays = new DevClientSmokeOverlays();
+                stage = 695;
+            }
+            if (stage == 695) {
+                if (overlays.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     mc.stop();
                 }
                 return;

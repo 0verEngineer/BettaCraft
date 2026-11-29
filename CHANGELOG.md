@@ -64,6 +64,79 @@ the showcase world 7.3 ms instead of 11.3 ms.
   miniature counters (`MiniatureStats`); client smoke `-Psmoketestm70`; `runServer -Pm70bench=<world>`; GameTests
   `PerformanceGameTests`, unit tests `PlantStagesTest`, `PlantMeshWorkerTest`, `InteriorSnapshotsTest`, `AnimationLodTest`.
 
+## [1.58.1-beta.1] - 2026-11-28
+
+The pipe tool is now the **Pipe Pliers** with a small stub on closed sides; plecos stay under the surface; the cabinet's lines per
+device; the tank's water amount is back in the overlay.
+
+### Fixed
+- The tank overlay (Jade, WTHIT, The One Probe) shows the amount of water again, as its own line, while sneaking (none while standing).
+- A pleco or otocinclus sucking on the glass stuck out of the top of the tank: its spot on the glass now leaves the whole upright
+  model under the water surface.
+- Cabinet: the air pump's hose is drawn whenever the air pump is in the cabinet (M67.5 hid it without a filter); every device
+  draws only its own lines (filter hose and jet only with a filter).
+- Hired aquarists no longer fill the chat with problems they solve themselves: "the animals are hungry" (and bad water) is said
+  only when he cannot solve it (no food or water, the task switched off for the tank, a tank he does not get to) or when it is
+  still not solved after an in-game day, and the same warning of a tank at most once a day.
+- An aquarist could not get to a tank ("I can't get to a tank"): his paths led into the breeding basin and through tank glass,
+  because blocks that are not full cubes counted as open space for mobs. Devices, pipe bundles, the basin and the other partial
+  blocks are no longer walked through by any mob on land, and an aquarist's paths never lead through a tank.
+- Messages name places the same way everywhere, `"Name" (x, y, z)` or `(x, y, z)`: the aquarist's warnings and his "I can't get
+  to the tank ..." (which now says which tank), the multiblock filter's short circuit and update messages (the names of its tanks
+  when one has a name), the external filter's link message and the filter menus.
+- A water change controller standing against a tank showed its interior dock (with the intake guard) alone at the glass: the face
+  it drains through now gets the same glass bulkhead (flange and stub) as a docked pipe; pipe connections are unchanged.
+- Overlays (Jade, WTHIT, The One Probe): the amounts of energy and water are our own lines and only while sneaking, on every
+  overlay: WTHIT showed the tank's energy store without sneaking (its own energy bar read our store). The other mods' energy and
+  fluid bars are hidden on all our blocks; sneaking shows "Energy: X / Y FE" and "Water: X / Y mB" at the tank, the tank store
+  of a cabinet or external filter with its FE (without sneaking only its share) and a reservoir's water.
+- Overlays: every block of a row of joined cabinets shows the same lines, those of the whole cabinet (its filter and heaters,
+  the storage of all blocks, the tank it pumps into); before, the half without the filter said "No filter". Every chamber of a
+  multiblock filter shows its pump head's lines.
+- Overlays on Fabric: Jade, WTHIT and The One Probe each show our lines there as on NeoForge (checked one by one). With several
+  overlay mods installed our lines go to one of them only (config `compat.overlayProvider`: AUTO = Jade, then WTHIT, then The One
+  Probe; `all` for every one), so a pack with all three shows them in Jade.
+- Overlays: WTHIT drew the first tank's water bar ("Water 12K/12K mB") on every block of ours looked at after it, also
+  without sneaking; WTHIT's fluid and energy bars are now dropped on our blocks before anything is drawn.
+- Overlays: every block of ours goes through one provider in all three mods, so Jade, WTHIT and The One Probe show the same
+  lines everywhere (before, each mod had its own list of blocks).
+- Overlays: devices with their own energy or fluid store (pumps, the reverse osmosis unit, the CO2 filling station, the mister,
+  the crucible, the monitor, the food and fertilizer makers, the live food pump, the daphnia barrel and tubifex dish ...)
+  showed nothing about it once the other mods' bars were hidden: sneaking now shows "Energy: X / Y FE" and "<Fluid>: X / Y mB".
+- Overlays: the larva tub and artemia hatchery showed their water without sneaking; it is now in the sneak view like every
+  amount of water.
+- Overlays: the sneak hint is there wherever sneaking shows more (devices with a store, bettas with their genes), not only at
+  the tank.
+- Overlays: tankmates, big fish, frogs, terrarium animals and mobs in glass had no lines and could not be looked at through
+  the glass (only bettas): every animal in a tank now shows its sex and stage, a guppy's strain, its health and, while sneaking,
+  the tank it lives in, in all three mods. The One Probe named a pipe bundle "Glass Pipe"; it is the "Pipe Bundle" there too.
+- Overlays: Jade shows the details while sneaking also on Fabric, where it read only the physical Shift key (a sneak key on
+  another key, or none pressed, showed no water or energy although the hint says "sneak"); as in WTHIT and The One Probe.
+- Overlay smoke `runClient -Psmoketestoverlays -Poverlay=jade|wthit|top` (Fabric `runFabricClient`): every block with lines and
+  every kind of animal, unsneaked and sneaked, read out of each mod's tooltip and checked against our lines and the rules;
+  `py tools/overlays/compare.py` checks that every mod and both loaders say the same.
+
+- Devices without power looked as if they ran (`power.costs` EASY or HARD, empty store): the external filter and a filter in the
+  cabinet still blew their jet and bubbles and gurgled, the internal filters and flow pumps kept their jets, bubbles and sound in
+  the miniature. They now look switched off until power returns; the tank's power state (filters, air, heaters, lights, misters)
+  goes to the clients with the tank. Air pumps and stones, lights, heat mats, misters, water pumps, the multiblock filter, the
+  crucible, the CO2 filling station, the food and fertilizer makers and the monitor already followed their running state.
+  With `power.costs` OFF nothing changes.
+- Overlays (Jade, WTHIT, The One Probe): "No power" on every device that stands still for lack of power (also lights on the
+  tank, heat mats, air pumps, misters, pumps, the multiblock filter's parts, the crucible, the CO2 station, the food and
+  fertilizer makers, the monitor, the live food pump) and in the tank's short view; client smoke `-Psmoketestpowerlook`.
+
+### Changed
+- Create's drive adapter also works with its plate **on the aquarium cabinet** under a tank (any block of a row of joined cabinets,
+  also one that sticks out beside the tank, and stone cabinets): it charges the store of the tank on the cabinet with the same
+  power, stress and limit (1024 FE/t per tank, shared with the other adapters), on a contraption or Sable ship as at home. Each
+  adapter counts for one tank only, and the cabinet's own shaft never takes an adapter, so nothing charges twice. Without a tank
+  on the cabinet it shows "no tank". The overlays (Jade, WTHIT, The One Probe) show the adapter's state like Create's goggles.
+  Not on 26.3: Create has no build for this version (VersionGaps); the drive adapter stays off on both loaders here.
+- The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
+- A side closed with the pliers shows a small steel stub, short and clearly thinner than the pipe (single pipes and bundles), instead of
+  the big cap plate; it is drawn on every closed side.
+
 ## [1.58.0-beta.1] - 2026-11-28
 
 Several aquarists per player: the hired aquarist recommends a friend once the work grows, and every aquarist's menu shows the

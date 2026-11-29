@@ -28,7 +28,7 @@ navigation:
 | [Sponge filter](equipment/sponge_filter.md), [corner filter](equipment/corner_filter.md), [intake sponge](equipment/intake_sponge.md) | more internal filters; the sponge protects the fry |
 | [Power regulator](equipment/regulator.md) | 0 to 100 % for filters, pumps and air stones |
 | [Multiblock external filter](equipment/multiblock_filter.md) and [filter media](equipment/filter_media.md) | a big filter of any size; media clog and are washed |
-| [Water in the tank: how it all fits together](equipment/water_system.md) | pipes, wrench, bundles, docks and guards, water change and top-off, with example setups |
+| [Water in the tank: how it all fits together](equipment/water_system.md) | pipes, pliers, bundles, docks and guards, water change and top-off, with example setups |
 | [Pipes and water pump](equipment/pipes.md) | two pipes for everything; a line takes its role from the port it reaches |
 | [Pipe docks and interior pipes](equipment/bulkhead.md) | where lines enter the aquarium; interior pipes and bundles, outlets with their own current |
 | [Water change controller](equipment/water_change.md), [level sensor](equipment/level_sensor.md) and [drain](equipment/drain.md) | automatic water changes through four ports, top-off by the sensor, the end of the waste water |
