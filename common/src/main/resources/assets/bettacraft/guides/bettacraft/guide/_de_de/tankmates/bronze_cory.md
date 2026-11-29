@@ -59,12 +59,12 @@ nehmen und in einem Becken ohne erwachsene Tiere aufziehen.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,65–0,77 % pro Schwung (etwa 1 von 130–154 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,56–0,67 % pro Schwung (etwa 1 von 150–177 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,26–0,31 % pro Schwung (etwa 1 von 323–383 Schwüngen), 1–4 auf einmal.
 * **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Config `features.tankmates.moreBottomFish`).
 * **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.tankmates.moreBottomFish`).
-* **Fahrender Händler** (übliche Angebote): 6 für 5 Smaragde; eins von 37 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 20 in diesem Angebot (Config `features.tankmates.moreBottomFish`).
+* **Fahrender Händler** (übliche Angebote): 6 für 5 Smaragde; eins von 43 in diesem Angebot.
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 22 in diesem Angebot (Config `features.tankmates.moreBottomFish`).
 * **[Zucht](breeding.md)**: klebt Eier ans Glas (nach kühlem Wasserwechsel).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

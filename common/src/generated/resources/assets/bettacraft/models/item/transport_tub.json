@@ -66,6 +66,12 @@
       "predicate": {
         "bettacraft:animal": 0.0645
       }
+    },
+    {
+      "model": "bettacraft:item/transport_tub_koi",
+      "predicate": {
+        "bettacraft:animal": 0.0715
+      }
     }
   ],
   "textures": {

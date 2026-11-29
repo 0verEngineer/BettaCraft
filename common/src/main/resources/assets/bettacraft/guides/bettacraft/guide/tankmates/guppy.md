@@ -55,9 +55,9 @@ At 23–28 °C a female with a male gets pregnant and gives birth to 5–16 youn
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.97–1.2 % per swing (about 1 in 87–103 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.85–1 % per swing (about 1 in 100–118 swings), 1–4 at a time.
 * **Wild** in rivers, in groups of 3–3 (spawn weight 6) (config `features.tankmates.wildSpawns`).
-* **Wandering trader** (usual offers): 6 for 4+ emeralds; one of 37 in this offer.
+* **Wandering trader** (usual offers): 6 for 4+ emeralds; one of 43 in this offer.
 * **[Breeding](breeding.md)**: Bears live young.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

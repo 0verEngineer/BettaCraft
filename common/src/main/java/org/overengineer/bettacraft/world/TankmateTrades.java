@@ -49,13 +49,34 @@ public final class TankmateTrades {
                 genes = () -> TankmateGenes.wild(s, 0.08, rnd);
             }
         } else {
-            String bred = s.varieties().size() > 1 && rnd.nextInt(3) == 0 ? s.randomBred(rnd) : null; // M48: rare forms less often
+            String bred = s.varieties().size() > 1 && (s.domestic() || rnd.nextInt(3) == 0) ? s.randomBred(rnd) : null; // M48: rare forms less often; M71: domestic fish always bred
             String variety = bred != null ? bred : s.variety(0);
             // M47: wild-type fish from the trader carry a bred variety hidden now and then, like wild-caught ones
             genes = variety.equals(s.variety(0)) && s.varieties().size() > 1 ? () -> TankmateGenes.wild(s, 0.08, rnd) : () -> TankmateGenes.pure(s, variety);
         }
         var bag = TankmateItems.groupBag(s, n, genes, rnd, true);
         return new MerchantOffer(new ItemCost(Items.EMERALD, Math.min(64, price)), Optional.empty(), bag, 3, 1, 0.05F);
+    }
+
+    /** M71 part b: the price of a koi in its transport tub. */
+    public static final int KOI_PRICE = 16;
+
+    /**
+     * M71 part b: a koi of a bred colour variety (the rare ones a quarter as often) in a transport tub (it is a big animal);
+     * null while the pond fish are switched off.
+     */
+    @javax.annotation.Nullable
+    public static MerchantOffer koi(net.minecraft.world.entity.Entity trader, net.minecraft.util.RandomSource random) {
+        if (!TankmateSpecies.KOI.available()) return null;
+        RandomGenerator rnd = random::nextLong;
+        var e = org.overengineer.bettacraft.registry.ModEntities.TANKMATES.get(TankmateSpecies.KOI).get().create(trader.level());
+        if (e == null) return null;
+        String v = TankmateSpecies.KOI.randomBred(rnd);
+        e.setup(TankmateGenes.pure(TankmateSpecies.KOI, v == null ? TankmateSpecies.KOI.variety(0) : v), rnd.nextBoolean(),
+                org.overengineer.bettacraft.entity.betta.LifeStage.ADULT, 0);
+        var tub = org.overengineer.bettacraft.big.TransportTubItem.fillWith(e);
+        e.discard();
+        return new MerchantOffer(new ItemCost(Items.EMERALD, KOI_PRICE), Optional.empty(), tub, 2, 1, 0.05F);
     }
 
     /** M22.2: how many fish one offer brings: a shoal (six or the species' minimum) or a pair. */

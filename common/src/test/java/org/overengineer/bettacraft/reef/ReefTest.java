@@ -84,7 +84,9 @@ class ReefTest {
                     || s.group() == TankmateSpecies.Group.SHARK || s.group() == TankmateSpecies.Group.MORAY || s == TankmateSpecies.SPOTTED_EAGLE_RAY
                     || s == TankmateSpecies.COWNOSE_RAY
                     // M48 part b: the mandarin, the Banggai cardinalfish, the anthias
-                    || s.group() == TankmateSpecies.Group.DRAGONET || s.group() == TankmateSpecies.Group.CARDINALFISH || s.group() == TankmateSpecies.Group.ANTHIAS;
+                    || s.group() == TankmateSpecies.Group.DRAGONET || s.group() == TankmateSpecies.Group.CARDINALFISH || s.group() == TankmateSpecies.Group.ANTHIAS
+                    // M71 part b: the garibaldi of cool sea water (in the pond fish group)
+                    || s == TankmateSpecies.GARIBALDI;
             assertEquals(reef, s.marine(), s + " marine");
         }
     }

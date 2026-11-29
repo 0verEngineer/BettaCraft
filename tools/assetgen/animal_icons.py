@@ -412,7 +412,7 @@ def fish_icons():
     _build_plans()
     out = {}
     for i, (sp, model, varieties, dimorphic) in enumerate(tm.SPECIES):
-        big = model in ("pangasius", "redtail", "wels", "arapaima", "bamboo_shark", "reef_shark", "moray") or model in RAYS
+        big = model in ("pangasius", "redtail", "wels", "arapaima", "bamboo_shark", "reef_shark", "moray", "koi") or model in RAYS  # M71: the koi
         if big:
             view = "top" if model in RAYS else "side"
             s = fish_sprite(sp, model, varieties, dimorphic, i, box=TUB_BOX, view=view)

@@ -45,9 +45,9 @@ Bei 22–25 °C streut ein Paar 10–30 Eier in feinfiedrige Pflanzen, Javamoos 
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,8–0,95 % pro Schwung (etwa 1 von 106–125 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,67–0,79 % pro Schwung (etwa 1 von 126–150 Schwüngen), 1–4 auf einmal.
 * **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Config `features.tankmates.communityFish`).
-* **Fahrender Händler** (übliche Angebote): 6 für 3 Smaragde; eins von 37 in diesem Angebot.
+* **Fahrender Händler** (übliche Angebote): 6 für 3 Smaragde; eins von 43 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

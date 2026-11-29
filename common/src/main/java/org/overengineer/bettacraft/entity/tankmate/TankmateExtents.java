@@ -45,6 +45,9 @@ public final class TankmateExtents {
             case REEF_SHARK -> 14;
             case EAGLE_RAY, COWNOSE_RAY -> 3.5;
             case MORAY -> 6.25;
+            case KOI -> 14.25; // M71 part b
+            case GOLDFISH -> 17.25;
+            case STICKLEBACK -> 11.5;
         };
     }
 
