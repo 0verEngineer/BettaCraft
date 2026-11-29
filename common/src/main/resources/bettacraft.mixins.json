@@ -45,6 +45,7 @@
     "client.BackgroundWindowMixin",
     "client.ClientChunkCacheMixin",
     "client.ClientLevelMixin",
+    "client.SectionCompilerMixin",
     "client.FogCaptureMixin",
     "client.CreativeModeTabsAccessor",
     "client.IrisBlockIdsMixin",
