@@ -61,6 +61,7 @@ Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 | <ItemImage id="bettacraft:fish_flakes" /> | ↳ **Ausgewogene Kost** | Öffne das Menü eines Beckens mit einem abwechslungsreich gefütterten Fisch |
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Frischer Start** | Wasser wechseln: Frischwasser in ein Aquarium mit verbrauchtem Wasser füllen |
 | <ItemImage id="bettacraft:mob_jar" /> | ↳ **Buddelschiff** | Bring einen Mob in ein Becken, geschrumpft und harmlos |
+| <ItemImage id="bettacraft:pond_pump" /> | ↳ **Ein eigener Teich** | Eine Teichpumpe am Rand eines gegrabenen Gewässers macht es zum Teich |
 | <ItemImage id="bettacraft:neon_tetra_bucket" /> | ↳ **Gesellschaftsbecken** | Setze einen Beifisch in ein Becken |
 | <ItemImage id="bettacraft:archerfish_bucket" /> | ↳ **Meisterschütze** | Ein Schützenfisch schießt ein Insekt von den Blättern über seinem Becken |
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Für eine Fliege gehalten** | Werde von einem Schützenfisch angespritzt, während du dich über sein Becken beugst |
