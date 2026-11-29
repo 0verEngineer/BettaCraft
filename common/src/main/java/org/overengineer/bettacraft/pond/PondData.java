@@ -1,0 +1,171 @@
+package org.overengineer.bettacraft.pond;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import org.overengineer.bettacraft.tank.TankData;
+
+/**
+ * M71: the water values of a pond, saved in its pump. Like a tank's data: temperature, quality, nitrate, oxygen, salt and
+ * the log; besides them the virtual water level (percent of the dug water; rain tops it up, the sun lets it evaporate, no
+ * blocks are added or taken away) and the target of its heaters.
+ * <p>
+ * Saved as a compound with a version ({@link #VERSION}); every field is read with a default, so older or newer pumps load
+ * (a newer version keeps what it knows).
+ */
+public final class PondData {
+    /** Version of the saved compound (1: M71). */
+    public static final int VERSION = 1;
+    public static final int MAX_LOG = TankData.MAX_LOG;
+
+    UUID id = UUID.randomUUID();
+    /** Water temperature (C); NaN until the first care step sets it to the air. */
+    float waterTemp = Float.NaN;
+    float targetTemp = 26.0F;
+    float quality = 1.0F;
+    float nitrate = 0.0F;
+    /** Oxygen in mg/L; NaN until the first care step sets it to saturation. */
+    float oxygen = Float.NaN;
+    float salinity = 0.0F;
+    /** Water level in percent of the dug water (0..100). */
+    double levelPct = 100.0;
+    boolean intakeSponge;
+    /** Game time of the last water change of the controller (Long.MIN_VALUE: none yet). */
+    long lastChange = Long.MIN_VALUE;
+    /** Breeding readiness of the pond's pairs (bettas, days). */
+    double bettaReady;
+    /** Whether the pond was a working pond once (the advancement, the "formed" log line). */
+    boolean formed;
+    final List<TankData.LogEntry> log = new ArrayList<>();
+
+    public UUID id() {
+        return id;
+    }
+
+    public float waterTemp() {
+        return waterTemp;
+    }
+
+    public void setWaterTemp(float t) {
+        waterTemp = t;
+    }
+
+    public float targetTemp() {
+        return targetTemp;
+    }
+
+    public void setTargetTemp(float t) {
+        targetTemp = org.overengineer.bettacraft.tank.TankTemperature.clampTarget(t);
+    }
+
+    public float quality() {
+        return quality;
+    }
+
+    public void setQuality(float q) {
+        quality = Math.max(0, Math.min(1, q));
+    }
+
+    public float nitrate() {
+        return nitrate;
+    }
+
+    public void setNitrate(float n) {
+        nitrate = Math.max(0, Math.min(1000, n));
+    }
+
+    public float oxygen() {
+        return oxygen;
+    }
+
+    public void setOxygen(float o) {
+        oxygen = o;
+    }
+
+    public float salinity() {
+        return salinity;
+    }
+
+    public void setSalinity(float s) {
+        salinity = org.overengineer.bettacraft.tank.Salinity.clampSalinity(s);
+    }
+
+    public double levelPct() {
+        return levelPct;
+    }
+
+    public void setLevelPct(double l) {
+        levelPct = Math.max(0, Math.min(100, l));
+    }
+
+    public boolean intakeSponge() {
+        return intakeSponge;
+    }
+
+    public List<TankData.LogEntry> log() {
+        return log;
+    }
+
+    public void addLog(long time, String key, String... args) {
+        log.add(new TankData.LogEntry(time, key, List.of(args)));
+        while (log.size() > MAX_LOG) log.removeFirst();
+    }
+
+    public CompoundTag save() {
+        CompoundTag t = new CompoundTag();
+        t.putInt("v", VERSION);
+        t.putUUID("id", id);
+        if (!Float.isNaN(waterTemp)) t.putFloat("temp", waterTemp);
+        t.putFloat("target", targetTemp);
+        t.putFloat("quality", quality);
+        t.putFloat("nitrate", nitrate);
+        if (!Float.isNaN(oxygen)) t.putFloat("oxygen", oxygen);
+        t.putFloat("salinity", salinity);
+        t.putDouble("level", levelPct);
+        t.putBoolean("sponge", intakeSponge);
+        if (lastChange != Long.MIN_VALUE) t.putLong("last_change", lastChange);
+        t.putDouble("betta_ready", bettaReady);
+        t.putBoolean("formed", formed);
+        ListTag lg = new ListTag();
+        for (TankData.LogEntry e : log) {
+            CompoundTag x = new CompoundTag();
+            x.putLong("t", e.time());
+            x.putString("k", e.key());
+            ListTag a = new ListTag();
+            for (String s : e.args()) a.add(StringTag.valueOf(s));
+            x.put("a", a);
+            lg.add(x);
+        }
+        t.put("log", lg);
+        return t;
+    }
+
+    public static PondData load(CompoundTag t) {
+        PondData d = new PondData();
+        if (t.hasUUID("id")) d.id = t.getUUID("id");
+        d.waterTemp = t.contains("temp") ? t.getFloat("temp") : Float.NaN;
+        if (t.contains("target")) d.targetTemp = t.getFloat("target");
+        if (t.contains("quality")) d.quality = t.getFloat("quality");
+        d.nitrate = t.getFloat("nitrate");
+        d.oxygen = t.contains("oxygen") ? t.getFloat("oxygen") : Float.NaN;
+        d.salinity = t.getFloat("salinity");
+        d.levelPct = t.contains("level") ? t.getDouble("level") : 100.0;
+        d.intakeSponge = t.getBoolean("sponge");
+        d.lastChange = t.contains("last_change") ? t.getLong("last_change") : Long.MIN_VALUE;
+        d.bettaReady = t.getDouble("betta_ready");
+        d.formed = t.getBoolean("formed");
+        ListTag lg = t.getList("log", Tag.TAG_COMPOUND);
+        for (int i = Math.max(0, lg.size() - MAX_LOG); i < lg.size(); i++) {
+            CompoundTag x = lg.getCompound(i);
+            List<String> args = new ArrayList<>();
+            ListTag a = x.getList("a", Tag.TAG_STRING);
+            for (int j = 0; j < a.size(); j++) args.add(a.getString(j));
+            d.log.add(new TankData.LogEntry(x.getLong("t"), x.getString("k"), List.copyOf(args)));
+        }
+        return d;
+    }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "bettacraft:block/pond_pump",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "bettacraft:block/pond_pump"
+    },
+    "active=false,facing=south": {
+      "model": "bettacraft:block/pond_pump",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "bettacraft:block/pond_pump",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "bettacraft:block/pond_pump_active",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "bettacraft:block/pond_pump_active"
+    },
+    "active=true,facing=south": {
+      "model": "bettacraft:block/pond_pump_active",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "bettacraft:block/pond_pump_active",
+      "y": 270
+    }
+  }
+}
