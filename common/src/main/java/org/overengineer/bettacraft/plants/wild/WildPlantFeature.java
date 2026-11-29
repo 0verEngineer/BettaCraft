@@ -74,13 +74,75 @@ public class WildPlantFeature implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, net.minecraft.world.level.chunk.ChunkGenerator generator, RandomSource r, BlockPos origin) {
+        // M71 part C: a group of pond plants on the banks and in the shallows (its own random: the aquarium plants of a seed stay as before)
+        boolean pond = !cave && placePondGroup(level, origin);
         // M33: the aquarium plants and the floating plants have their own switches (each with its group)
         if (!Features.enabled(org.overengineer.bettacraft.config.Feature.AQUATIC_WILD)
-                && !Features.enabled(org.overengineer.bettacraft.config.Feature.FLOATING_WILD)) return false;
+                && !Features.enabled(org.overengineer.bettacraft.config.Feature.FLOATING_WILD)) return pond;
         PlantWater w = BiomeWaters.plantWater(level.getBiome(origin));
-        if (w == null || (w == PlantWater.LUSH_CAVES) != cave) return false;
-        if (r.nextDouble() >= chance(w) * CommonConfig.wildPlantFrequency()) return false;
-        return place(level, origin, r, w, cave);
+        if (w == null || (w == PlantWater.LUSH_CAVES) != cave) return pond;
+        if (r.nextDouble() >= chance(w) * CommonConfig.wildPlantFrequency()) return pond;
+        return place(level, origin, r, w, cave) || pond;
+    }
+
+    // ------------------------------------------------------------------ M71 part C: pond plants
+
+    /** Chance per chunk of a group of pond plants (before {@code spawn.wildPlantFrequency}). */
+    public static double pondChance(PlantWater w) {
+        return switch (w) {
+            case SWAMP -> 0.35;
+            case RIVER -> 0.3;
+            case JUNGLE, COLD -> 0.15;
+            case MANGROVE -> 0.1;
+            case LUSH_CAVES -> 0;
+        };
+    }
+
+    private static boolean placePondGroup(WorldGenLevel level, BlockPos origin) {
+        if (!Features.enabled(org.overengineer.bettacraft.config.Feature.POND_PLANTS)) return false;
+        PlantWater w = BiomeWaters.plantWater(level.getBiome(origin));
+        if (w == null || w == PlantWater.LUSH_CAVES) return false;
+        RandomSource r = RandomSource.create(level.getSeed() ^ origin.asLong() * 0x9E3779B97F4A7C15L ^ 0x71C0DEL);
+        if (r.nextDouble() >= pondChance(w) * CommonConfig.wildPlantFrequency()) return false;
+        var table = org.overengineer.bettacraft.sources.WildTables.wildPond(w);
+        if (table.isEmpty()) return false;
+        return placePond(level, origin, r, table.pick(new java.util.Random(r.nextLong())));
+    }
+
+    /**
+     * A group of 3-7 plants of one pond plant near {@code origin}, each where its placement rule allows it (no chance roll, no
+     * biome check: the GameTests call it): floating ones on still water, tall and low ones with the foot in shallow water or on
+     * the wet bank, submerged ones on the bottom. The place of a plant is the free block above the surface (floating, bank),
+     * the water block under it (the foot in the water) or the water on the floor (submerged).
+     */
+    public static boolean placePond(WorldGenLevel level, BlockPos origin, RandomSource r, org.overengineer.bettacraft.pond.plants.PondPlant p) {
+        if (!(org.overengineer.bettacraft.pond.plants.PondPlantLife.blockOf(p) instanceof org.overengineer.bettacraft.pond.plants.PondPlantBlock block)) return false;
+        int want = 3 + r.nextInt(5);
+        BlockPos centre = null;
+        for (int t = 0; t < 12 && centre == null; t++) {
+            int x = origin.getX() + (t == 0 ? 0 : r.nextInt(15) - 7), z = origin.getZ() + (t == 0 ? 0 : r.nextInt(15) - 7);
+            centre = pondSpot(level, x, z, origin.getY(), p);
+        }
+        if (centre == null) return false;
+        int placed = 0;
+        for (int t = 0; t < want * 5 && placed < want; t++) {
+            BlockPos at = placed == 0 ? centre : pondSpot(level, centre.getX() + r.nextInt(7) - 3, centre.getZ() + r.nextInt(7) - 3, centre.getY(), p);
+            if (at == null || Math.abs(at.getY() - centre.getY()) > 2) continue;
+            block.place(level, at, 1 + r.nextInt(2), 2);
+            placed++;
+        }
+        return placed > 0;
+    }
+
+    /** Where the plant fits in the column (x, z) within 6 blocks above or below {@code yHint} (the highest such place), or null. */
+    @Nullable
+    static BlockPos pondSpot(WorldGenLevel level, int x, int z, int yHint, org.overengineer.bettacraft.pond.plants.PondPlant p) {
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int y = yHint + 6; y >= yHint - 6; y--) {
+            m.set(x, y, z);
+            if (org.overengineer.bettacraft.pond.plants.PondPlantLife.shapeProblem(level, m, p) == null) return m.immutable();
+        }
+        return null;
     }
 
     /** One group in the water {@code w} near {@code origin} (no chance roll, no biome check: the GameTests call it). */
