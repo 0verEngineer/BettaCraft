@@ -17,6 +17,16 @@ Kelp, Seegras, Korallen und die Wasserpflanzen anderer Mods wirken im Innenraum 
 Über dem Wasser eines feuchten Paludariums wachsen sie in ihrer **emersen Form**, mit halber Geschwindigkeit; das Land selbst hat
 eigene [Terrarienpflanzen](terrarium/plants.md).
 
+## Im Teich
+
+Aquarienpflanzen und Korallen lassen sich auch ins Wasser eines **Teichs** pflanzen (ein Gewässer, das eine Teichpumpe betreut):
+die Pflanze auf den Grund des Teichs setzen, dort wächst sie als Block der Welt, ein Steckling zuerst klein, dann zu ihrer vollen
+Gestalt; die sich ausbreitenden Arten (Stängelpflanzen, Bodendecker, Vallisnerien, die Cryptocorynen, Polypen) setzen junge
+Pflanzen neben sich. Das Tempo bestimmt der Teich: sein Tageslicht, Wassertemperatur und Wasserqualität, und sein Salz:
+Süßwasserpflanzen nur in Süßwasserteichen, Korallen nur in Salzwasserteichen (25–42 ppt). Außerhalb eines Teichs wachsen sie nur
+im Innenraum; abgebaut gibt eine gepflanzte ihre Pflanze zurück. Die Pflanzen der Gartenteiche selbst sind die
+[Teichpflanzen](plants/pond_plants.md). Config: `features.ponds.aquaticPlants`.
+
 ## Wild in der Welt
 
 ![Wilde Aquarien- und Schwimmpflanzen in einem Sumpftümpel](images/wild_plants.png)
