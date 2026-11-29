@@ -73,12 +73,16 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(root, 'build', 'overlays')
     os.makedirs(out, exist_ok=True)
     runs = {}
-    for path in sorted(glob.glob(os.path.join(root, 'run', 'overlays', '*.tsv')) + glob.glob(os.path.join(root, 'run-fabric', 'overlays', '*.tsv'))):
-        runs[os.path.basename(path)[:-4]] = load(path)
+    # the run folders: run / run-fabric (1.21.1), run/<mc> / run/<mc>/fabric (the port branches)
+    bases = ['run', 'run-fabric'] + sorted(os.path.relpath(d, root) for d in glob.glob(os.path.join(root, 'run', '*', 'overlays')) + glob.glob(os.path.join(root, 'run', '*', 'fabric', 'overlays')))
+    bases = [b[:-len('overlays') - 1] if b.endswith('overlays') else b for b in bases]
+    for base in bases:
+        for path in sorted(glob.glob(os.path.join(root, base, 'overlays', '*.tsv'))):
+            runs[os.path.basename(path)[:-4]] = load(path)
     report = ['runs: ' + ', '.join(runs) if runs else 'no runs found']
     bad = False
     for name in runs:
-        for base in ('run', 'run-fabric'):
+        for base in bases:
             s = os.path.join(root, base, 'overlays', name + '-summary.txt')
             if os.path.exists(s):
                 with open(s, encoding='utf-8') as f:
