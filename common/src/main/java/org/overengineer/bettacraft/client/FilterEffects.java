@@ -38,7 +38,7 @@ final class FilterEffects {
             if (net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()).distanceToSqr(cam) > RANGE * RANGE) continue;
             FilterFlow.Path p = FilterRenderer.path(mc.level, be);
             if (p == null || !p.wet()) continue;
-            if (((FilterHost) be).powerShare() <= 0) continue; // M23: switched to 0 %
+            if (!org.overengineer.bettacraft.tank.PowerLook.filterRuns(mc.level, be)) continue; // M23: switched to 0 %; M69.5: or without power
             Vec3 hit = p.impact();
             if (p.submerged()) {
                 if (RAND.nextInt(2) == 0) {

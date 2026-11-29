@@ -64,7 +64,7 @@ public class FilterRenderer<T extends BlockEntity & FilterHost> extends org.over
         FlowRenderer.hose(ps, buffers.getBuffer(FlowRenderer.hoseType()), p, origin, hoseLight, source);
         if (!p.wet() || IrisCompat.renderingShadowPass()) return;
         double share = ((FilterHost) be).powerShare(); // M23: the power regulator
-        if (share <= 0) return;
+        if (!org.overengineer.bettacraft.tank.PowerLook.filterRuns(level, be)) return; // M69.5: at 0 % or without power: no jet
         float time = (level.getGameTime() + partialTick) / 20F;
         int jetLight = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(p.nozzle()));
         Vec3 n = p.nozzle();
