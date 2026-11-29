@@ -61,7 +61,8 @@ public final class DevShowcaseM71 {
         DevPonds.Pond garden = DevPonds.pond(level, g0.offset(x + 1, 0, 1), 17, 11, 2, DevShowcaseM71::substrate, b(Blocks.DIRT), b(Blocks.GRASS_BLOCK));
         for (int dz = 0; dz < 11; dz++) for (int dx = 0; dx < 2; dx++) DevPonds.shelf(level, garden, dx, dz, b(Blocks.MUD));
         DevPonds.airPump(level, garden);
-        DevPonds.multiblockFilter(level, garden, 3, ModItems.FILTER_FOAM.get()); // M72: ponds are filtered by a multiblock filter
+        // M72: ponds are filtered by a multiblock filter (four chambers: the outlet over the open water past the shelf's plants)
+        DevPonds.multiblockFilter(level, garden, 4, ModItems.FILTER_FOAM.get());
         PondPlant[] tall = {PondPlant.SACRED_LOTUS, PondPlant.MARES_TAIL, PondPlant.CATTAIL, PondPlant.COMMON_REED, PondPlant.FLOWERING_RUSH,
                 PondPlant.PICKERELWEED, PondPlant.YELLOW_FLAG_IRIS, PondPlant.ARROWHEAD, PondPlant.MARSH_MARIGOLD};
         for (int i = 0; i < tall.length; i++) {
@@ -105,6 +106,7 @@ public final class DevShowcaseM71 {
         }
         DevPonds.settle(level, garden, 3);
         expect(garden, PondStatus.POND, "garden pond");
+        if (garden.pump().multiblockFilters() != 1) PROBLEMS.add("garden pond: its multiblock filter does not run for it"); // M72
         out.put("garden", garden.center());
         out.put("garden_pump", garden.pumpPos());
         x += 17 + 2 + GAP;
@@ -129,7 +131,7 @@ public final class DevShowcaseM71 {
         for (int i = 0; i < 3; i++) DevPonds.fish(level, tropic.bottom(6, 1 + i), TankmateSpecies.GUPPY, null, i % 2 == 0, i * 50F);
         DevPonds.settle(level, tropic, 3);
         expect(tropic, PondStatus.POND, "tropical pond");
-        if (tropic.pump().multiblockFilters() != 1 || tropic.pump().heatBlocks() < 1) PROBLEMS.add("tropical pond: its multiblock filter does not heat it ("
+        if (tropic.pump().multiblockFilters() != 1 || tropicFilter.heatBlocks() < 256) PROBLEMS.add("tropical pond: its multiblock filter with the pond heater does not run for it ("
                 + tropic.pump().multiblockFilters() + " filters, " + tropic.pump().heatBlocks() + " blocks, problem " + tropicFilter.problem() + ")");
         out.put("tropic", tropic.center());
         out.put("tropic_pump", tropic.pumpPos());

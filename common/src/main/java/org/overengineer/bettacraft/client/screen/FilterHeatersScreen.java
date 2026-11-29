@@ -50,7 +50,7 @@ public class FilterHeatersScreen extends AbstractContainerScreen<FilterHeatersMe
         drawCentered(g, sum, y, 0x404040);
         y += 11;
         for (var l : font.split(Component.translatable("gui.bettacraft.mb_filter.heaters_hint"), imageWidth - 16)) {
-            if (y > FilterHeatersMenu.INV_Y - 14) break;
+            if (y + 9 > FilterHeatersMenu.INV_Y - 12) break;
             g.drawString(font, l, (imageWidth - font.width(l)) / 2, y, 0x606060, false);
             y += 9;
         }
