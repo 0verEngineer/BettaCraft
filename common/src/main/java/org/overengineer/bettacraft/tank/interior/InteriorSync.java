@@ -734,6 +734,28 @@ public final class InteriorSync {
         return v;
     }
 
+    /** M72: background encodings started by {@link #viewComing} (the bench log, tests). */
+    public static volatile int viewEncodes;
+
+    /**
+     * M72: for a scan that found no {@link #view} and an unloaded column: whether a view of the region is on its way, so the
+     * scan may wait for it instead of loading the chunk. A cuboid region that was never encoded (no snapshot on disk: a world
+     * saved before M70, a rejected snapshot, or no player ever looked at it since) gets a background encoding here, without
+     * a player; before, the fish and small animals of every ticking tank kept the chunks of such interiors loaded with their
+     * own tickets until a client asked for the miniature (an old showcase on 26.2: about 60 000 interior chunks with one
+     * player). False (load the chunk, as before) for regions with an encoding (stale or cut off), non-cuboid ones and the
+     * switch off.
+     */
+    public static boolean viewComing(MinecraftServer server, InteriorRegion r) {
+        if (!InteriorSnapshots.enabled() || !r.built() || !r.fullBox()) return false;
+        if (JOBS.containsKey(r.id())) return true;
+        State st = state(server, r);
+        if (st.cache != null) return false;
+        enqueue(r, st);
+        viewEncodes++;
+        return true;
+    }
+
     /** M70: whether the region's column (local x/z) has changes the encoding does not have yet (then the view is not used for it). */
     public static boolean pendingAt(InteriorRegion r, int lx, int lz) {
         State st = STATES.get(r.id());

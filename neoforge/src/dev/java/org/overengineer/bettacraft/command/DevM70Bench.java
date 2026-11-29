@@ -67,8 +67,8 @@ public final class DevM70Bench {
         }
         if (ticks > 40 && ticks % 100 == 0) {
             int runs = TankCare.careRuns - runs0;
-            LOGGER.info("[m70] t={}s interior chunks loaded={} peak={} jobs pending={} done={} tickets={} (ground {} obstacles {} plants {}) encode ms={} care runs={} care ms/run={} mspt={}",
-                    ticks / 20, loaded, peak, InteriorSync.pendingJobs(), InteriorSync.jobsDone, InteriorSync.jobTickets,
+            LOGGER.info("[m70] t={}s interior chunks loaded={} peak={} jobs pending={} done={} (for scans {}) tickets={} (ground {} obstacles {} plants {}) encode ms={} care runs={} care ms/run={} mspt={}",
+                    ticks / 20, loaded, peak, InteriorSync.pendingJobs(), InteriorSync.jobsDone, InteriorSync.viewEncodes, InteriorSync.jobTickets,
                     org.overengineer.bettacraft.tank.interior.InteriorGround.tickets, org.overengineer.bettacraft.tank.interior.InteriorObstacles.tickets,
                     org.overengineer.bettacraft.plants.InteriorPlants.chunkLoads,
                     String.format(java.util.Locale.ROOT, "%.1f", InteriorSync.jobNanos / 1e6), runs,
