@@ -118,10 +118,10 @@ public final class DevPonds {
     /** A tankmate (adult, of the variety; null: wild) in the pond's water at {@code pos}. */
     @Nullable
     public static TankmateEntity fish(ServerLevel level, BlockPos pos, TankmateSpecies s, @Nullable String variety, boolean female, float yaw) {
-        TankmateEntity m = ModEntities.TANKMATES.get(s).get().create(level);
+        TankmateEntity m = ModEntities.TANKMATES.get(s).get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (m == null) return null;
         m.setup(variety == null ? TankmateGenes.wild(s) : TankmateGenes.pure(s, variety), female, LifeStage.ADULT, 0);
-        m.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, yaw, 0F);
+        m.snapTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, yaw, 0F);
         m.setPersistenceRequired();
         return level.addFreshEntity(m) ? m : null;
     }
@@ -129,10 +129,10 @@ public final class DevPonds {
     /** A domestic betta in the pond's water at {@code pos}. */
     @Nullable
     public static BettaEntity betta(ServerLevel level, BlockPos pos, boolean female, long seed) {
-        BettaEntity b = ModEntities.BETTA.get().create(level);
+        BettaEntity b = ModEntities.BETTA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (b == null) return null;
         b.setBettaData(BettaData.create(BettaGenotype.randomDomestic(RandomSource.create(seed)), female, 0));
-        b.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 0F, 0F);
+        b.snapTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 0F, 0F);
         b.setPersistenceRequired();
         return level.addFreshEntity(b) ? b : null;
     }
@@ -184,6 +184,6 @@ public final class DevPonds {
     public static void biome(ServerLevel level, BlockPos a, BlockPos b, String biome) {
         var server = level.getServer();
         String cmd = String.format(java.util.Locale.ROOT, "fillbiome %d %d %d %d %d %d %s", a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ(), biome);
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withLevel(level).withPermission(4), cmd);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withLevel(level).withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), cmd);
     }
 }

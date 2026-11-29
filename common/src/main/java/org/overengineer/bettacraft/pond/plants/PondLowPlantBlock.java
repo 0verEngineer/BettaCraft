@@ -16,7 +16,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -34,7 +34,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * also the submerged plants (water soldier, water violet) on the bottom under water ({@code submerged}: always waterlogged, out
  * of the water it dries up).
  */
-public class PondLowPlantBlock extends BushBlock implements SimpleWaterloggedBlock, BonemealableBlock, PondPlantBlock {
+public class PondLowPlantBlock extends VegetationBlock implements SimpleWaterloggedBlock, BonemealableBlock, PondPlantBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14);
     private static final VoxelShape YOUNG = Block.box(4, 0, 4, 12, 7, 12);
@@ -54,7 +54,7 @@ public class PondLowPlantBlock extends BushBlock implements SimpleWaterloggedBlo
     }
 
     @Override
-    protected MapCodec<? extends BushBlock> codec() {
+    protected MapCodec<? extends VegetationBlock> codec() {
         return codec;
     }
 
@@ -76,7 +76,7 @@ public class PondLowPlantBlock extends BushBlock implements SimpleWaterloggedBlo
     @Override
     protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         VoxelShape shape = s.getValue(AGE) == 0 ? YOUNG : SHAPE;
-        Vec3 off = s.getOffset(level, pos);
+        Vec3 off = s.getOffset(pos);
         return shape.move(off.x, off.y, off.z);
     }
 
@@ -109,8 +109,8 @@ public class PondLowPlantBlock extends BushBlock implements SimpleWaterloggedBlo
     }
 
     @Override
-    protected BlockState updateShape(BlockState s, Direction dir, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
-        if (s.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+    protected BlockState updateShape(BlockState s, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction dir, BlockPos otherPos, BlockState other, RandomSource random) {
+        if (s.getValue(WATERLOGGED)) tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         if (!canSurvive(s, level, pos)) return s.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
         return s;
     }
@@ -121,14 +121,14 @@ public class PondLowPlantBlock extends BushBlock implements SimpleWaterloggedBlo
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable net.minecraft.world.entity.player.Player player, LevelAccessor level, BlockPos pos, BlockState s) {
+    public ItemStack pickupBlock(@Nullable net.minecraft.world.entity.LivingEntity player, LevelAccessor level, BlockPos pos, BlockState s) {
         ItemStack out = SimpleWaterloggedBlock.super.pickupBlock(player, level, pos, s);
         if (!out.isEmpty() && submerged()) level.scheduleTick(pos, this, 1);
         return out;
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState s, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState s) {
         return !s.getValue(WATERLOGGED);
     }
 

@@ -294,7 +294,7 @@ public final class TraderOffers {
             List<Product> p = new ArrayList<>();
             for (org.overengineer.bettacraft.pond.plants.PondPlant pp : pool) p.add(new Product(Target.item(pp.id()), count, emeralds, 1.0 / pool.size(), false, null));
             return p;
-        }, (trader, random) -> {
+        }, (traderLevel, trader, random) -> {
             ItemStack plant = new ItemStack(ModItems.POND_PLANTS.get(pool.get(random.nextInt(pool.size()))).get(), count);
             return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), Optional.empty(), plant, uses, 1, 0.05F);
         });

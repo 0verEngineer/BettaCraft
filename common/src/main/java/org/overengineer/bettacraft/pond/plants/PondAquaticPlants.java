@@ -61,14 +61,14 @@ public final class PondAquaticPlants {
         if (player != null && !player.mayBuild()) return InteractionResult.FAIL;
         String problem = problem(level, pos, s, pond);
         if (problem != null) {
-            if (player != null) player.displayClientMessage(Component.translatable("message.bettacraft.aquatic." + problem).withStyle(ChatFormatting.GOLD), true);
+            if (player != null) player.sendOverlayMessage(Component.translatable("message.bettacraft.aquatic." + problem).withStyle(ChatFormatting.GOLD));
             return InteractionResult.FAIL;
         }
         level.setBlock(pos, state(s, stage < Math.max(1, s.stages() / 2)), Block.UPDATE_ALL);
         level.playSound(null, pos, SoundEvents.BIG_DRIPLEAF_PLACE, SoundSource.BLOCKS, 0.8F, 1.3F);
         if (player != null && !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         if (player != null) pond.log("log.bettacraft.pond_plant.planted", org.overengineer.bettacraft.tank.TankCare.nameArg(player),
-                "@" + InteriorPlants.item(s, 0).getDescriptionId());
+                "@" + InteriorPlants.item(s, 0).getItem().getDescriptionId());
         return InteractionResult.CONSUME;
     }
 

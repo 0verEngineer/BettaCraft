@@ -14,7 +14,7 @@ public final class PondCommand {
     private PondCommand() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
-        return Commands.literal("pond").requires(s -> s.hasPermission(2)).executes(ctx -> run(ctx.getSource()));
+        return Commands.literal("pond").requires(s -> org.overengineer.bettacraft.util.Perms.has(s, 2)).executes(ctx -> run(ctx.getSource()));
     }
 
     private static int run(CommandSourceStack src) {

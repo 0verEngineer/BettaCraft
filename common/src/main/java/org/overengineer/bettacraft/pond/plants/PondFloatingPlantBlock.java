@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * flowers stand on them; it may be walked on like the lily pad and boats break it. Placed with the item on the water surface
  * (like the lily pad) where the water is not deeper than the plant's depth.
  */
-public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlock, PondPlantBlock {
+public class PondFloatingPlantBlock extends VegetationBlock implements BonemealableBlock, PondPlantBlock {
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 1.5, 15);
     private static final VoxelShape YOUNG = Block.box(4, 0, 4, 12, 1.5, 12);
 
@@ -46,7 +46,7 @@ public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlo
     }
 
     @Override
-    protected MapCodec<? extends BushBlock> codec() {
+    protected MapCodec<? extends VegetationBlock> codec() {
         return codec;
     }
 
@@ -96,8 +96,8 @@ public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlo
     }
 
     @Override
-    protected void entityInside(BlockState s, Level level, BlockPos pos, Entity entity) {
-        super.entityInside(s, level, pos, entity);
+    protected void entityInside(BlockState s, Level level, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier effectApplier, boolean pastEdges) {
+        super.entityInside(s, level, pos, entity, effectApplier, pastEdges);
         if (level instanceof ServerLevel && entity instanceof Boat) level.destroyBlock(pos, true, entity);
     }
 

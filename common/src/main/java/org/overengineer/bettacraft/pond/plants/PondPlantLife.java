@@ -136,8 +136,8 @@ public final class PondPlantLife {
 
     /** Sends the problem to the player (server side) as the action bar line. */
     public static void tell(@Nullable Player player, Level level, String problem) {
-        if (player != null && !level.isClientSide) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond_plant." + problem).withStyle(ChatFormatting.GOLD), true);
+        if (player != null && !level.isClientSide()) {
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond_plant." + problem).withStyle(ChatFormatting.GOLD));
         }
     }
 

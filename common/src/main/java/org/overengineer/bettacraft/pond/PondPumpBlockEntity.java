@@ -23,6 +23,7 @@ import org.overengineer.bettacraft.platform.fluid.IFluidHandler;
 import org.overengineer.bettacraft.registry.ModBlockEntities;
 import org.overengineer.bettacraft.tank.CareHost;
 import org.overengineer.bettacraft.tank.TankData;
+import org.overengineer.bettacraft.util.NbtCompat;
 
 /**
  * M71: the pond pump's block entity: the pond's data ({@link PondData}, saved), the last scan of its water ({@link PondScan},
@@ -379,19 +380,22 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     // ------------------------------------------------------------------ persistence
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
         tag.put("pond", data.save());
         tag.putString("status", status.key());
-        if (primary != null) tag.put("primary", NbtUtils.writeBlockPos(primary));
+        if (primary != null) tag.put("primary", NbtCompat.writeBlockPos(primary));
+        NbtCompat.write(output, tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("pond")) data = PondData.load(tag.getCompound("pond"));
-        status = PondStatus.byKey(tag.getString("status"));
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        CompoundTag tag = NbtCompat.read(input);
+        super.loadAdditional(input);
+        if (tag.contains("pond")) data = PondData.load(tag.getCompoundOrEmpty("pond"));
+        status = PondStatus.byKey(tag.getStringOr("status", ""));
         if (status == PondStatus.POND) status = PondStatus.UNKNOWN; // scanned again before it works
-        primary = NbtUtils.readBlockPos(tag, "primary").orElse(null);
+        primary = NbtCompat.readBlockPos(tag, "primary").orElse(null);
     }
 }

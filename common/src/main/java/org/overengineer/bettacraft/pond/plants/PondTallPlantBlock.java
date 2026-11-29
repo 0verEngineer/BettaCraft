@@ -89,7 +89,7 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     protected VoxelShape getShape(BlockState s, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         boolean young = s.getValue(AGE) == 0;
         VoxelShape shape = s.getValue(HALF) == DoubleBlockHalf.UPPER ? young ? Shapes.empty() : UPPER : young ? YOUNG : LOWER;
-        Vec3 off = s.getOffset(level, pos);
+        Vec3 off = s.getOffset(pos);
         return shape.move(off.x, off.y, off.z);
     }
 
@@ -117,7 +117,7 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockPos pos = ctx.getClickedPos();
         Level level = ctx.getLevel();
-        if (pos.getY() >= level.getMaxBuildHeight() - 1) return null;
+        if (pos.getY() >= level.getMaxY()) return null;
         String problem = PondPlantLife.placeProblem(level, pos, plant);
         if (problem != null) {
             PondPlantLife.tell(ctx.getPlayer(), level, problem);
@@ -127,9 +127,9 @@ public class PondTallPlantBlock extends DoublePlantBlock implements SimpleWaterl
     }
 
     @Override
-    protected BlockState updateShape(BlockState s, Direction dir, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
-        if (s.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        BlockState out = super.updateShape(s, dir, other, level, pos, otherPos);
+    protected BlockState updateShape(BlockState s, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction dir, BlockPos otherPos, BlockState other, RandomSource random) {
+        if (s.getValue(WATERLOGGED)) tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        BlockState out = super.updateShape(s, level, tickAccess, pos, dir, otherPos, other, random);
         // the foot of a plant in the pond: its water stays when the plant goes
         return out.isAir() && s.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : out;
     }

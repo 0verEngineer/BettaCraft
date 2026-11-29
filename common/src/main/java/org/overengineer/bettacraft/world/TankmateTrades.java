@@ -67,10 +67,10 @@ public final class TankmateTrades {
      * null while the pond fish are switched off.
      */
     @javax.annotation.Nullable
-    public static MerchantOffer koi(net.minecraft.world.entity.Entity trader, net.minecraft.util.RandomSource random) {
+    public static MerchantOffer koi(net.minecraft.server.level.ServerLevel traderLevel, net.minecraft.world.entity.Entity trader, net.minecraft.util.RandomSource random) {
         if (!TankmateSpecies.KOI.available()) return null;
         RandomGenerator rnd = random::nextLong;
-        var e = org.overengineer.bettacraft.registry.ModEntities.TANKMATES.get(TankmateSpecies.KOI).get().create(trader.level());
+        var e = org.overengineer.bettacraft.registry.ModEntities.TANKMATES.get(TankmateSpecies.KOI).get().create(traderLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (e == null) return null;
         String v = TankmateSpecies.KOI.randomBred(rnd);
         e.setup(TankmateGenes.pure(TankmateSpecies.KOI, v == null ? TankmateSpecies.KOI.variety(0) : v), rnd.nextBoolean(),

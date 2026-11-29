@@ -87,7 +87,7 @@ public final class PondClimate {
     public static float air(ServerLevel level, BlockPos pos, @Nullable Overrides o) {
         if (o != null && o.air != null) return o.air;
         float t = TankTemperature.ambientFromBiome(level.getBiome(pos).value().getBaseTemperature());
-        if (level.dimensionType().hasSkyLight() && !level.dimensionType().hasFixedTime()) t += TankTemperature.dayNightOffset(level.getDayTime());
+        if (level.dimensionType().hasSkyLight() && !level.dimensionType().hasFixedTime()) t += TankTemperature.dayNightOffset(level.getOverworldClockTime());
         String s = subSeason(level);
         if (s != null) t += seasonOffset(s);
         return t;
@@ -102,6 +102,6 @@ public final class PondClimate {
     /** Whether the sun is up over the pond. */
     public static boolean day(ServerLevel level, @Nullable Overrides o) {
         if (o != null && o.day != null) return o.day;
-        return level.isDay();
+        return level.isBrightOutside();
     }
 }
