@@ -302,6 +302,7 @@ public enum Feature {
         m.put("wildSpawnPass", "Own spawn pass");
         m.put("sources", "Villagers and trade"); // M47
         m.put("aquaristNpc", "Hired aquarist"); // M51
+        m.put("ponds", "Ponds"); // M71
         m.put("compat", "Other mods");
         m.put("compat.create", "Create");
         SECTIONS = Collections.unmodifiableMap(m);
