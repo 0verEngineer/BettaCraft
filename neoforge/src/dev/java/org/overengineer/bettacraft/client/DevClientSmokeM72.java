@@ -93,10 +93,11 @@ final class DevClientSmokeM72 {
             mc.options.hideGui = true;
             mc.options.fov().set(50);
         });
-        if (parts.contains("snake") || parts.contains("herps")) steps();
-        if (parts.contains("tank")) tank();
-        if (parts.contains("jump")) jump();
-        if (parts.contains("bigfish")) bigFish();
+        // (queued after the build: the places depend on where the player stands)
+        if (parts.contains("snake") || parts.contains("herps")) then(1, this::steps);
+        if (parts.contains("tank")) then(1, this::tank);
+        if (parts.contains("jump")) then(1, this::jump);
+        if (parts.contains("bigfish")) then(1, this::bigFish);
         then(1, () -> mc.options.hideGui = false);
         then(5, () -> LOGGER.info("[smoketest] M72 done ({} problems)", problems));
     }
