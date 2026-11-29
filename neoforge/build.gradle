@@ -1545,7 +1545,10 @@ tasks.register('smoketestUpgrade') {
             cp.write('-cp\n' + srv.classpathProvider.files.collect { it.absolutePath.replace('\\', '/') }.join(File.pathSeparator) + '\n', 'UTF-8')
             // vanilla noise of the dev runtime (translations of other mods' blocks) is not an error of the upgrade
             // a world of an older Minecraft version: game rules of mods that are not loaded (1.21.1 kept every rule as text) are dropped
-            def allowed = [~/Missing translations/, ~/Mismatch in destroy block pos/, ~/Ambiguity between arguments/, ~/Failed to parse saved data for 'SavedDataType.minecraft:game_rules/]
+            // a world of an older Minecraft version: the comparison loads every tank chunk within one tick and the data fixers upgrade
+            // them on the way; the dev-only stall watchdog of MINT Lib (Better Fish Tanks) reports that long tick, it is not an error
+            def allowed = [~/Missing translations/, ~/Mismatch in destroy block pos/, ~/Ambiguity between arguments/, ~/Failed to parse saved data for 'SavedDataType.minecraft:game_rules/,
+                    ~/\[mint_lib\] SERVER STALLED/]
             for (stage in [1, 2]) {
                 def command = ([java] + srv.allJvmArgs + ["-Dbettacraft.smoketest.upgrade=${stage}".toString(), "@${cp.absolutePath}".toString(), srv.mainClass.get()]
                         + srv.args + ['--universe', saves.absolutePath, '--world', 'upgrade_check']).collect { it.toString() }
