@@ -84,6 +84,7 @@ final class LangEn {
         LangM69.addAll(a); // M69
         LangM71Fish.addAll(a); // M71 part b: the pond fish
         LangM71Plants.addAll(a); // M71 part C: pond plants
+        LangM71Menu.addAll(a); // M71 part D: the pond menu, overlays
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");

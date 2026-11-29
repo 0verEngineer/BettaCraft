@@ -30,7 +30,7 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
  * M71: the pond pump. Placed at the edge of a water body you dug and filled, it finds the water ({@link PondScan}) and makes
  * it a pond with the care of a tank ({@link PondCare}). {@link #FACING}: its front (towards the player who placed it);
  * {@link #ACTIVE}: it runs a working pond. Pipes join it on every side (it takes water from them for the level, and the devices
- * on its lines work for the pond, {@link PondDevices}). Right-click: the pond's state in the chat (the menu comes later); sea salt
+ * on its lines work for the pond, {@link PondDevices}). Right-click: the pond menu (sneaking: the pond's state in the chat); sea salt
  * or salt water: salts the pond; an intake sponge: protects the fry from its intake.
  */
 public class PondPumpBlock extends BaseEntityBlock {
@@ -65,7 +65,7 @@ public class PondPumpBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PondPumpBlockEntity be) PondCare.tellStatus(player, be);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PondPumpBlockEntity be) PondCare.use(player, be);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

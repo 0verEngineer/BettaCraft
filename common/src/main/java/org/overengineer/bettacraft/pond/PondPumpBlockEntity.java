@@ -30,7 +30,7 @@ import org.overengineer.bettacraft.tank.TankData;
  * {@link PondStatus#POND} it is in the index ({@link Ponds}) as the pond's {@link Ponds.PondView}, and the animals in its water
  * live with it as their {@link CareHost}.
  */
-public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, CareHost {
+public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, CareHost, net.minecraft.world.MenuProvider {
     static final int CARE_INTERVAL = 20;
     /** M71: the bench log: time of the scans and care steps of every pump, and how often. */
     public static volatile long scanNanos, careNanos;
@@ -229,6 +229,18 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
             @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
         };
+    }
+
+    // ------------------------------------------------------------------ menu (M71 part D)
+
+    @Override
+    public net.minecraft.network.chat.Component getDisplayName() {
+        return net.minecraft.network.chat.Component.translatable("gui.bettacraft.pond.title");
+    }
+
+    @Override
+    public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inv, net.minecraft.world.entity.player.Player player) {
+        return new PondMenu(id, inv, this);
     }
 
     // ------------------------------------------------------------------ PondView
