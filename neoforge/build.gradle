@@ -1617,8 +1617,8 @@ tasks.register('smoketestUpgrade') {
             cp.write('-cp\n' + srv.classpathProvider.files.collect { it.absolutePath.replace('\\', '/') }.join(File.pathSeparator) + '\n', 'UTF-8')
             // vanilla noise of the dev runtime (translations of other mods' blocks) is not an error of the upgrade
             // a world of an older Minecraft version: game rules of mods that are not loaded (1.21.1 kept every rule as text) are dropped
-            // a world of an older Minecraft version: the comparison loads every tank chunk within one tick and the data fixers upgrade
-            // them on the way; the dev-only stall watchdog of MINT Lib (Better Fish Tanks) reports that long tick, it is not an error
+            // M72: MINT Lib's dev-only stall watchdog (15 s without a server tick) fires when the smoke's own comparison of every tank,
+            // done in one tick, takes that long (45 s once on 26.1.2); the smoke measures and checks the real save times itself
             def allowed = [~/Missing translations/, ~/Mismatch in destroy block pos/, ~/Ambiguity between arguments/, ~/Failed to parse saved data for 'SavedDataType.minecraft:game_rules/,
                     ~/\[mint_lib\] SERVER STALLED/]
             for (stage in [1, 2]) {
