@@ -1313,31 +1313,9 @@ final class DevClientWorldTour {
         });
     }
 
-    /** M66.5: the chunk tickets of a level by type (by reflection: the distance manager keeps them private). */
+    /** M66.5: the chunk tickets of a level by type (M72: through DevChunkStats, the 26.x ticket storage; before it read nothing). */
     private static String tickets(ServerLevel l) {
-        try {
-            Object dm = null;
-            for (var f : net.minecraft.server.level.ChunkMap.class.getDeclaredFields()) {
-                if (!net.minecraft.server.level.DistanceManager.class.isAssignableFrom(f.getType())) continue;
-                f.setAccessible(true);
-                dm = f.get(l.getChunkSource().chunkMap);
-            }
-            if (dm == null) return "?";
-            java.util.Map<String, Integer> byType = new java.util.TreeMap<>();
-            for (var f : net.minecraft.server.level.DistanceManager.class.getDeclaredFields()) {
-                if (!it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.class.isAssignableFrom(f.getType())) continue;
-                f.setAccessible(true);
-                Object map = f.get(dm);
-                for (Object set : ((it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<?>) map).values()) {
-                    if (!(set instanceof Iterable<?> it)) continue;
-                    for (Object t : it) if (t instanceof net.minecraft.server.level.Ticket tk) byType.merge(tk.getType().toString(), 1, Integer::sum);
-                }
-                if (!byType.isEmpty()) break;
-            }
-            return byType.toString();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return e.toString();
-        }
+        return org.overengineer.bettacraft.command.DevChunkStats.tickets(l) + ", holders " + org.overengineer.bettacraft.command.DevChunkStats.holders(l);
     }
 
     private void strollSample(String pn, int row, double x, double z) {
