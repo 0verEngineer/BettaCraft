@@ -36,6 +36,10 @@ import org.overengineer.bettacraft.tank.menu.TankActions;
 public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private static final int W = 248, H = 172, CX = 7, CY = 17, CW = 234, CH = 148, ROW = 10;
     private static final int TEXT = 0xE0E0E0, DIM = 0xA0A0A0;
+    /** Width of the list of the animals tab. */
+    private static final int LIST_W = 118;
+    /** Width of a take-out button (the tub button of a big animal takes both). */
+    private int bw;
 
     private enum Tab { OVERVIEW, WATER, INHABITANTS, BREEDING, DEVICES, LOG }
 
@@ -91,10 +95,10 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         targetUp = addRenderableWidget(Button.builder(Component.literal("+"), b -> target(1)).bounds(x + CW - 18, y + 4 + 5 * ROW - 2, 14, 12).build());
         targetDown.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.target_tooltip")));
         targetUp.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.target_tooltip")));
-        int bw = (CW - 112 - 12) / 2;
-        bucketButton = addRenderableWidget(new TankScreen.FitButton(x + 108, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bucket"),
+        bw = (CW - LIST_W - 8 - 12) / 2;
+        bucketButton = addRenderableWidget(new TankScreen.FitButton(x + LIST_W + 4, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bucket"),
                 b -> takeOut(false)));
-        bagButton = addRenderableWidget(new TankScreen.FitButton(x + 112 + bw, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bag"),
+        bagButton = addRenderableWidget(new TankScreen.FitButton(x + LIST_W + 8 + bw, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bag"),
                 b -> takeOut(true)));
         bucketButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
         bagButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
@@ -148,6 +152,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         if (a != null) {
             bucketButton.setMessage(Component.translatable(a.big() ? "gui.bettacraft.pond.take_tub" : "gui.bettacraft.pond.take_bucket"));
             bagButton.visible = !a.big();
+            bucketButton.setWidth(a.big() ? 2 * bw + 4 : bw);
         }
     }
 
@@ -162,7 +167,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         int d = sy > 0 ? -1 : sy < 0 ? 1 : 0;
-        if (tab == Tab.INHABITANTS && mx < leftPos + CX + 104) listScroll = Math.max(0, listScroll + d);
+        if (tab == Tab.INHABITANTS && mx < leftPos + CX + LIST_W + 4) listScroll = Math.max(0, listScroll + d);
         else scroll = Math.max(0, scroll + d);
         return true;
     }
@@ -172,7 +177,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         PondMenuView v = view();
         if (v != null && tab == Tab.INHABITANTS && button == 0) {
             int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
-            if (lx >= 2 && lx < 102 && ly >= 3) {
+            if (lx >= 2 && lx < LIST_W + 2 && ly >= 3) {
                 int row = (ly - 3) / ROW + listScroll;
                 if (row >= 0 && row < v.inhabitants.size() && (ly - 3) / ROW < listRows()) {
                     selected = v.inhabitants.get(row).id();
@@ -303,7 +308,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         String k = "gui.bettacraft.pond.";
         switch (v.status) {
             case POND -> {
-                out.add(new Row(Component.translatable(k + "size", v.sizeX, v.sizeY, v.sizeZ, v.waterBlocks, v.maxBlocks), TEXT));
+                out.add(new Row(Component.translatable(k + "size", v.sizeX, v.sizeZ, v.waterBlocks, v.maxBlocks), TEXT));
                 out.add(new Row(Component.translatable(k + "depth", v.depth, v.surface, v.sky), TEXT));
                 MutableComponent temp = Component.translatable(k + "temp", Component.literal(f1(v.waterTemp)).withColor(tempColor(v.waterTemp)),
                         Float.isNaN(v.airTemp) ? Component.literal("-") : Component.literal(f1(v.airTemp)));
@@ -411,26 +416,26 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         listScroll = Mth.clamp(listScroll, 0, Math.max(0, v.inhabitants.size() - rows));
         PondMenuView.Animal sel = selectedAnimal();
         int x = CX + 3, y = CY + 3;
-        g.fill(CX + 104, CY + 2, CX + 105, CY + CH - 2, 0xFF505860);
+        g.fill(CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
         for (int i = 0; i < rows && i + listScroll < v.inhabitants.size(); i++) {
             PondMenuView.Animal a = v.inhabitants.get(i + listScroll);
             int ry = y + i * ROW;
-            if (sel != null && a.id().equals(sel.id())) g.fill(x - 1, ry - 1, x + 99, ry + 9, 0xFF44505C);
+            if (sel != null && a.id().equals(sel.id())) g.fill(x - 1, ry - 1, x + LIST_W - 1, ry + 9, 0xFF44505C);
             MutableComponent name = Component.empty();
             if (!a.sex().isEmpty()) name.append(a.sex().equals("f") ? "♀ " : "♂ ");
             name.append(a.displayName());
             int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
-            fitLine(g, name, x + 1, ry, color, 97);
+            fitLine(g, name, x + 1, ry, color, LIST_W - 3);
         }
         if (v.inhabitants.size() > rows) {
-            int top = CY + 2, h = CH - 4, bx = CX + 101;
+            int top = CY + 2, h = CH - 4, bx = CX + LIST_W + 1;
             int bh = Math.max(8, h * rows / v.inhabitants.size());
             int by = top + (h - bh) * listScroll / Math.max(1, v.inhabitants.size() - rows);
             g.fill(bx, top, bx + 2, top + h, 0xFF202020);
             g.fill(bx, by, bx + 2, by + bh, 0xFF9AA4AE);
         }
         if (sel == null) return;
-        int dx = CX + 109, dw = CW - 113;
+        int dx = CX + LIST_W + 9, dw = CW - LIST_W - 13;
         int dy = CY + 4;
         String k = "gui.bettacraft.pond.animal.";
         List<Component> lines = new ArrayList<>();
