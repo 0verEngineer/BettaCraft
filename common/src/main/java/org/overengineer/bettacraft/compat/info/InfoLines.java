@@ -467,7 +467,21 @@ public final class InfoLines {
         }
         if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) out.addAll(pipe(level, pos, state, d));
         out.addAll(drain(state));
+        out.addAll(adapter(t));
         out.addAll(device(t, details));
+        return out;
+    }
+
+    /** M69.5 point 14: the drive adapter's state (Create), the same lines as in Create's goggles; nothing for other blocks. */
+    public static List<Component> adapter(CompoundTag d) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || !d.contains("adapter_state")) return out;
+        out.add(switch (d.getIntOr("adapter_state", 0)) {
+            case 2 -> Component.translatable("goggles.bettacraft.drive_adapter.charging", d.getIntOr("adapter_fe", 0)).withStyle(ChatFormatting.AQUA);
+            case 3 -> Component.translatable("goggles.bettacraft.drive_adapter.overstressed").withStyle(ChatFormatting.RED);
+            case 1 -> Component.translatable("goggles.bettacraft.drive_adapter.idle").withStyle(ChatFormatting.DARK_GRAY);
+            default -> Component.translatable("goggles.bettacraft.drive_adapter.no_tank").withStyle(ChatFormatting.GOLD);
+        });
         return out;
     }
 
