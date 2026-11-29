@@ -302,6 +302,9 @@ public final class InfoData {
         }
         CompoundTag p = pipe(level, pos);
         if (p != null) out.merge(p);
+        if (be instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity pump) out.merge(pond(level, pump)); // M71 part D
+        CompoundTag plant = pondPlant(level, pos, s, true);
+        if (plant != null) out.merge(plant);
         device(out, level, pos, s, be);
         // M69.5 point 13: a device that stands still for lack of power says so (an attached filter's own line is "unpowered")
         if (!out.getBooleanOr("unpowered", false) && org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, be)) out.putBoolean("no_power", true);
@@ -325,6 +328,107 @@ public final class InfoData {
         return out;
     }
 
+    /**
+     * M71 part D: the pond pump: its status and the main values of its pond ({@code pond_*}); a second pump names the first.
+     */
+    public static CompoundTag pond(ServerLevel level, org.overengineer.bettacraft.pond.PondPumpBlockEntity be) {
+        CompoundTag out = new CompoundTag();
+        if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.PONDS)) {
+            out.putString("pond_status", "disabled");
+            return out;
+        }
+        var snap = org.overengineer.bettacraft.pond.PondSnapshot.of(be);
+        out.putString("pond_status", snap.status().key());
+        if (snap.primary() != null) out.putLong("pond_primary", snap.primary().asLong());
+        out.putInt("pond_max", org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.POND_MAX_WATER_BLOCKS, 1024));
+        if (snap.status() != org.overengineer.bettacraft.pond.PondStatus.POND) return out;
+        out.putInt("pond_water", snap.waterBlocks());
+        out.putInt("pond_depth", snap.depth());
+        out.putInt("pond_surface", snap.surface());
+        out.putInt("pond_animals", snap.animals());
+        out.putInt("pond_plants", snap.plants());
+        out.putFloat("pond_temp", Math.round(snap.waterTemp() * 10) / 10F);
+        if (!Float.isNaN(snap.airTemp())) out.putFloat("pond_air", Math.round(snap.airTemp() * 10) / 10F);
+        out.putFloat("pond_quality", snap.quality());
+        out.putFloat("pond_nitrate", Math.round(snap.nitrate() * 10) / 10F);
+        if (!Float.isNaN(snap.oxygen())) out.putFloat("pond_oxygen", Math.round(snap.oxygen() * 10) / 10F);
+        out.putFloat("pond_salinity", Math.round(snap.salinity() * 10) / 10F);
+        out.putDouble("pond_level", Math.round(snap.levelPct() * 10) / 10.0);
+        out.putBoolean("pond_frozen", snap.frozen());
+        out.putBoolean("pond_crowded", snap.crowded());
+        out.putBoolean("pond_bad", org.overengineer.bettacraft.pond.PondCare.waterBad(be));
+        out.putInt("pond_filters", snap.filters());
+        out.putInt("pond_heaters", snap.heaters());
+        out.putInt("pond_air_pumps", snap.airPumps());
+        out.putInt("pond_lines", snap.lines());
+        out.putLong("pond_clean", Math.round(snap.filterBlocks()));
+        return out;
+    }
+
+    /**
+     * M71 part D: a pond plant block (its root carries the age) or an aquarium plant or coral planted in a pond: the species,
+     * the stage and whether it grows in a working pond ({@code pp_*}). {@code server}: with the pond and why it rests; on the
+     * client (WTHIT has no server data for blocks without a block entity) only a guess whether it stands in a pond. Null for
+     * other blocks.
+     */
+    @javax.annotation.Nullable
+    public static CompoundTag pondPlant(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s, boolean server) {
+        CompoundTag out = new CompoundTag();
+        if (s.getBlock() instanceof org.overengineer.bettacraft.pond.plants.PondPlantBlock b) {
+            var p = b.plant();
+            BlockPos root = b.root(s, pos);
+            net.minecraft.world.level.block.state.BlockState rs = level.getBlockState(root);
+            int age = rs.hasProperty(org.overengineer.bettacraft.pond.plants.PondPlantBlock.AGE) ? rs.getValue(org.overengineer.bettacraft.pond.plants.PondPlantBlock.AGE)
+                    : s.getValue(org.overengineer.bettacraft.pond.plants.PondPlantBlock.AGE);
+            out.putString("pp", p.id());
+            out.putInt("pp_age", age);
+            if (server) {
+                var pond = org.overengineer.bettacraft.pond.plants.PondPlantLife.pondOf(level, root, p);
+                out.putString("pp_pond", pond == null ? "none" : pondPlantReason(level, root, p, pond));
+                if (pond != null) out.putFloat("pp_temp", Math.round(pond.waterTemp() * 10) / 10F);
+            } else {
+                out.putString("pp_pond", PondClientGuess.inPond(level, root) ? "pond" : "none");
+            }
+            return out;
+        }
+        org.overengineer.bettacraft.plants.PlantSpecies sp = null;
+        boolean small = false;
+        if (s.getBlock() instanceof org.overengineer.bettacraft.plants.wild.WildPlantBlock w && s.getValue(org.overengineer.bettacraft.plants.wild.WildPlantBlock.PLANTED)) {
+            sp = w.species(s);
+            small = s.getValue(org.overengineer.bettacraft.plants.wild.WildPlantBlock.TRIMMED);
+        } else if (s.getBlock() instanceof org.overengineer.bettacraft.reef.WildCoralBlock c && s.getValue(org.overengineer.bettacraft.reef.WildCoralBlock.PLANTED)) {
+            sp = c.species();
+            small = s.getValue(org.overengineer.bettacraft.reef.WildCoralBlock.TRIMMED);
+        }
+        if (sp == null) return null;
+        out.putString("pa", sp.id());
+        out.putBoolean("pa_small", small);
+        out.putBoolean("pa_coral", sp.marine());
+        if (server) {
+            var pond = org.overengineer.bettacraft.pond.Ponds.at(level, pos);
+            if (pond == null) out.putString("pp_pond", "none");
+            else {
+                double rate = org.overengineer.bettacraft.pond.plants.PondAquaticPlants.rate(sp, pond, level.getMaxLocalRawBrightness(pos));
+                out.putString("pp_pond", rate > 0 ? "grows" : pond.frozen() ? "ice" : "rests");
+                out.putFloat("pp_temp", Math.round(pond.waterTemp() * 10) / 10F);
+            }
+        } else {
+            out.putString("pp_pond", PondClientGuess.inPond(level, pos) ? "pond" : "none");
+        }
+        return out;
+    }
+
+    private static String pondPlantReason(net.minecraft.world.level.Level level, BlockPos root, org.overengineer.bettacraft.pond.plants.PondPlant p,
+                                          org.overengineer.bettacraft.pond.Ponds.PondView pond) {
+        if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.POND_PLANTS)) return "off";
+        if (pond.frozen()) return "ice";
+        if (pond.salinityPpt() > p.saltMax()) return "salt";
+        if (org.overengineer.bettacraft.pond.plants.PondPlantLife.temperatureFactor(p, pond.waterTemp()) <= 0) return "temp";
+        int light = org.overengineer.bettacraft.pond.plants.PondPlantLife.light(level, root, p);
+        if (org.overengineer.bettacraft.pond.plants.PondPlantLife.rate(p, pond, light) <= 0) return "light";
+        return "grows";
+    }
+
     /** M69.5: a block of this mod. */
     public static boolean ours(net.minecraft.world.level.block.state.BlockState s) {
         return org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace());
@@ -340,6 +444,7 @@ public final class InfoData {
     private static void device(CompoundTag out, ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s, BlockEntity be) {
         if (be == null && !(s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock)) return;
         if (be instanceof FilterHost || be instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity || org.overengineer.bettacraft.plumbing.Pipes.isPipe(s)) return;
+        if (be instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity) return; // M71 part D: its fill handler is the pond's level, shown as such
         BlockPos at = pos;
         if (s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock) {
             BlockPos head = org.overengineer.bettacraft.filter.MultiblockFilter.headNear(level, pos);
@@ -378,7 +483,10 @@ public final class InfoData {
         if (e == null || e instanceof BettaEntity || e instanceof org.overengineer.bettacraft.aquarist.AquaristEntity) return null;
         boolean inTank = TankInhabitants.hasTankRef(e);
         boolean own = org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace());
-        if (!own && !inTank) return null;
+        // M71 part D: an animal of another mod or vanilla in a pond is cared for there too
+        boolean inPond = !inTank && e.level() instanceof ServerLevel pl0 && org.overengineer.bettacraft.pond.PondCare.pondAnimal(e)
+                && org.overengineer.bettacraft.pond.Ponds.at(pl0, e.blockPosition()) != null;
+        if (!own && !inTank && !inPond) return null;
         if (!(e instanceof LivingEntity le)) return null;
         CompoundTag out = new CompoundTag();
         out.putBoolean("in_tank", inTank);
@@ -399,6 +507,7 @@ public final class InfoData {
             out.putString("stage", le.isBaby() ? org.overengineer.bettacraft.entity.betta.LifeStage.JUVENILE.id() : org.overengineer.bettacraft.entity.betta.LifeStage.ADULT.id());
         }
         out.putFloat("health", health);
+        if (!inTank && e.level() instanceof ServerLevel pl) putPond(out, pl, e); // M71 part D
         if (inTank && e.level() instanceof ServerLevel level) {
             var ref = org.overengineer.bettacraft.registry.ModAttachments.TANK_REF.get(e);
             TankBlockEntity c = level.isLoaded(ref.controller()) ? TankMultiblock.getController(level, ref.controller()) : null;
@@ -513,6 +622,17 @@ public final class InfoData {
         out.putInt("generation", b.getBettaData().generation());
         out.putBoolean("flaring", b.isFlaring());
         out.putBoolean("trained", b.breeding().isTrained() && !b.isFemale());
+        if (!out.getBoolean("in_tank") && b.level() instanceof ServerLevel level) putPond(out, level, b); // M71 part D
         return out;
+    }
+
+    /** M71 part D: an animal in the water of a working pond: {@code in_pond} and the pond's water temperature and pump. */
+    private static void putPond(CompoundTag out, ServerLevel level, Entity e) {
+        if (!org.overengineer.bettacraft.pond.PondCare.pondAnimal(e)) return;
+        var pond = org.overengineer.bettacraft.pond.Ponds.at(level, e.blockPosition());
+        if (pond == null) return;
+        out.putBoolean("in_pond", true);
+        out.putFloat("pond_temp", Math.round(pond.waterTemp() * 10) / 10F);
+        out.putLong("pond_pump", pond.pumpPos().asLong());
     }
 }

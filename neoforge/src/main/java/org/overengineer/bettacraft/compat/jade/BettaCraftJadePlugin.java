@@ -53,6 +53,8 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
                 // or another callback's) cleared it and the stale layout still drew the fluid bar: lay the box out again ourselves
                 boolean gone = box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
                 gone |= box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                // M71 part D: a pond plant says its stage itself (young, grown, flowering), not Jade's "Growth: Mature" of its age
+                if (b.getBlock() instanceof org.overengineer.bettacraft.pond.plants.PondPlantBlock) gone |= box.getTooltip().remove(snownee.jade.api.JadeIds.MC_CROP_PROGRESS);
                 if (gone) box.updateSize();
             }
         });
