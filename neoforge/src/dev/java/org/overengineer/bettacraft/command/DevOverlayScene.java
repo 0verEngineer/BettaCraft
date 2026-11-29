@@ -301,11 +301,13 @@ public final class DevOverlayScene {
                 Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
         for (int dz = 0; dz < 5; dz++) DevPonds.shelf(level, p, 0, dz, Blocks.DIRT.defaultBlockState());
         DevPonds.devices(level, p, 1, true);
+        // the plants of a working pond grow and spread on random ticks: their stages must stay as set while the overlays are read
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.RANDOM_TICK_SPEED, 0, level.getServer());
         BlockPos lily = p.top(4, 1).above(), cattail = p.top(0, 1), marigold = p.top(0, 3), soldier = p.bottom(5, 3), sword = p.bottom(3, 3);
         DevPonds.plant(level, lily, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
         DevPonds.plant(level, cattail, org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL, 2);
         DevPonds.plant(level, marigold, org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, 2);
-        DevPonds.plant(level, soldier, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_SOLDIER, 2); // flowering: the last stage (a grown one may flower during the scene)
+        DevPonds.plant(level, soldier, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_SOLDIER, 1);
         DevPonds.aquatic(level, sword, org.overengineer.bettacraft.plants.PlantSpecies.AMAZON_SWORD, false);
         Entity koi = DevPonds.fish(level, p.bottom(2, 1), TankmateSpecies.KOI, "kohaku", true, 180F);
         Entity gold = DevPonds.fish(level, p.bottom(5, 1), TankmateSpecies.GOLDFISH, "red", false, 180F);
@@ -320,7 +322,7 @@ public final class DevOverlayScene {
         out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
         out.add(new Target("pond_plant_tall_upper", "pond_cattail", cattail.above(), null).from(Direction.NORTH).plain("^Flowering$", grows));
         out.add(new Target("pond_plant_low", "", marigold, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Caltha palustris$"));
-        out.add(new Target("pond_plant_submerged", "", soldier, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Stratiotes aloides$"));
+        out.add(new Target("pond_plant_submerged", "", soldier, null).from(Direction.UP).plain("^Grown$", grows).sneak("^Stratiotes aloides$"));
         out.add(new Target("pond_aquarium_plant", "", sword, null).from(Direction.UP).plain("^Amazon Sword$", "^Grown$", grows));
         if (koi != null) out.add(new Target("pond_koi", "", p.bottom(2, 1), koi.getUUID()).from(Direction.UP).plain("^. Female, .*", "^Health \\d+%.*", "^Sneak for details$")
                 .sneak("^Lives in a pond \\(water [\\d.]+ °C\\)$"));
