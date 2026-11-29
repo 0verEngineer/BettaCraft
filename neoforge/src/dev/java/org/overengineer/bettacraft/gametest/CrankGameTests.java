@@ -395,6 +395,9 @@ public final class CrankGameTests {
             // the room temperature follows the time of day the batch happens to start at (at night 23 °C chilled tank A's bettas
             // to death on Fabric 1.21.11): the test runs at noon
             level.setDayTime(6000);
+            // the sky's brightness follows the time only at the level's next tick; the 28 days run within this one (at night P's
+            // floating plants saw light 6 and the water dropped to 0.387)
+            level.updateSkyBrightness();
             TankBlockEntity a = tank(h, 2, 1, 2, 3, 2, 2), b = tank(h, 2, 1, 10, 3, 2, 2), p = tank(h, 2, 1, 18, 3, 2, 2);
             ExternalFilterBlockEntity f = filter(h, new BlockPos(5, 1, 10), Direction.WEST);
             f.insertHeater(new ItemStack(ModItems.HEATER_MEDIUM.get()));
