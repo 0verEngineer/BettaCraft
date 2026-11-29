@@ -118,7 +118,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
         if (!SnakeProfile.enabled() || e.level() == null || tadpole != null && tadpole(e)) return null;
         double front = frontPx() * scale * e.getAgeScale() / 16.0;
         double x = Mth.lerp(partialTick, e.xo, e.getX()), y = Mth.lerp(partialTick, e.yo, e.getY()), z = Mth.lerp(partialTick, e.zo, e.getZ());
-        double in = e.getBbWidth() * 0.5 + 0.1;
+        double in = Math.max(0.25, e.getBbWidth() * 0.5) + 0.1; // past the face (a small frog may hold on further off it)
         double px = x + wall.getStepX() * in, pz = z + wall.getStepZ() * in;
         double g;
         if (e.inTank()) {
