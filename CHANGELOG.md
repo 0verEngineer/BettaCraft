@@ -47,7 +47,9 @@ the showcase world 7.3 ms instead of 11.3 ms.
 ### Minecraft 26.3
 - The static leaves are GPU buffers of the miniature cells drawn with their cut-out layer through blaze3d's render passes (the
   same on the OpenGL and the Vulkan backend); the cut-out pipelines cull back faces, so every leaf is stored with both sides.
-- The shadows of the miniature plants with shader packs exist on Fabric 26.3 only: NeoForge 26.3 still has no Iris (as before).
+- Known gap (as before): a shader pack's shadow pass draws no tank miniatures on Minecraft 26.x (Iris' shadow pass reaches none of
+  our render stages), so the miniature plants cast no shadows here and `render.miniaturePlantSwayingShadows` has no effect;
+  NeoForge 26.3 still has no Iris at all.
 
 ### Migration
 - None: the snapshots are written at the first save; the client options get their defaults.
