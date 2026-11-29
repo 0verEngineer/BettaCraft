@@ -50,6 +50,11 @@ the showcase world 7.3 ms instead of 11.3 ms.
   and their way around the decoration every 4 ticks; they keep swimming every tick.
 - Handbook: the settings page and the plant care page list the new options (English and German).
 
+### Minecraft 1.21.11
+- Known gap (as before): a shader pack's shadow pass draws no tank miniatures on Minecraft 1.21.11 (Iris' shadow pass reaches
+  none of our render stages), so the miniature plants cast no shadows here and `render.miniaturePlantSwayingShadows` has no
+  effect.
+
 ### Migration
 - None: the snapshots are written at the first save; the client options get their defaults.
 
