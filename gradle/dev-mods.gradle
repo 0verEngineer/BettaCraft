@@ -40,7 +40,9 @@ def neoIntegration = ['power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods'
                       'facade-mods', 'pipe-mods', 'integration-mods']
 def neoZoo = ['aquatic-mods', 'biome-mods', 'create-mods', 'zoo-mods']
 def fabricFlags = [overlays: 'overlay-mods', rei: 'rei-mods', emi: 'emi-mods', fabricintegration: 'integration-mods', quests: 'quest-mods',
-                   maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods']
+                   maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods',
+                   // M69.5: one overlay mod of the overlay group alone (-Pjade, -Pwthit, -Ptop on Fabric)
+                   jade: 'overlay-mods', wthit: 'overlay-mods', top: 'overlay-mods']
 
 // the loaders the requested tasks belong to (runFabric*, :fabric:..., prodFabric*, fabric*Test -> Fabric; the rest NeoForge)
 def fabricTasks = devTasks.findAll { it.contains('fabric') }
@@ -54,6 +56,8 @@ if (wantNeo) {
     if (devZoo) neoZoo.each { devWanted << "neoforge/${it}".toString() }
 }
 if (wantFabric) fabricFlags.each { flag, dir -> if (devHas(flag)) devWanted << "fabric/${dir}".toString() }
+// M69.5: -Poverlay=jade|wthit|top (the overlay smoke) takes its mod from the overlay group
+if (wantFabric && devHas('overlay')) devWanted << "fabric/overlay-mods"
 def devShaderpacks = devHas('shaders')
 
 if (!devWanted.isEmpty() || devShaderpacks) {

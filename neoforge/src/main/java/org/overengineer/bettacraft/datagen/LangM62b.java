@@ -10,12 +10,11 @@ final class LangM62b {
         a.accept("tooltip.bettacraft.external_filter.link", "Also one or two blocks lower beside the tank: sneak-right-click it with an empty hand to choose the tank");
         a.accept("message.bettacraft.filter_link.none", "No tank in reach: put the filter beside a tank or one or two blocks lower beside it");
         a.accept("message.bettacraft.filter_link.none_beside", "No tank beside the filter");
-        a.accept("message.bettacraft.filter_link.linked", "The filter now pumps into %s");
+        a.accept("message.bettacraft.filter_link.linked", "The filter now pumps into the tank %s");
         a.accept("message.bettacraft.filter_link.hint", "Not connected: sneak-right-click the filter with an empty hand to choose its tank");
         a.accept("gui.bettacraft.filter_link.title", "Which tank does the filter feed?");
         a.accept("gui.bettacraft.filter_link.help", "The tank under the mouse is outlined");
-        a.accept("gui.bettacraft.filter_link.unnamed", "Tank");
-        a.accept("gui.bettacraft.filter_link.option", "%s at %s %s %s (%s)");
+        a.accept("gui.bettacraft.filter_link.option", "Tank %s: %s");
         a.accept("gui.bettacraft.filter_link.beside", "%s, beside");
         a.accept("gui.bettacraft.filter_link.below", "%s, %s below");
         a.accept("gui.bettacraft.filter_link.dir.north", "north");

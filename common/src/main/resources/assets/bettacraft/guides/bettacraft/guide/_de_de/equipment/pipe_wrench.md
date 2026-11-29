@@ -24,8 +24,7 @@ Ein [Rohr](pipes.md) verbindet sich mit jedem passenden Nachbarn. Die <ItemLink 
 nicht:
 
 * **Rechtsklick auf eine Seite** eines Rohrs (einen Arm des Rohrs, oder die Fläche seiner Mitte, wo eine Seite zu ist): diese
-  Seite ist **zu**. Das Rohr verbindet sich nicht mehr mit dem, was dort ist, und eine **Kappe** aus Stahl zeigt es. Noch ein
-  Rechtsklick **öffnet** sie.
+  Seite ist **zu**. Das Rohr verbindet sich nicht mehr mit dem, was dort ist, und ein kleiner **Stutzen** aus Stahl zeigt es. Noch ein Rechtsklick **öffnet** sie.
 * Eine geschlossene Seite an einem von zwei Rohren reicht: sie bleiben getrennt.
 * An einem [Rohrbündel](pipe_bundle.md) wirkt die Zange auf das Rohr, das du ansiehst. **Schleichen + Rechtsklick** schiebt
   dieses Rohr auf den nächsten Platz im Bündel, damit es zum nächsten Bündel passt.
@@ -39,7 +38,7 @@ Wofür sie da ist:
 * **Vorbeiführen:** eine normale Wasserleitung, die an einer Filterkammer, einem Gerät oder einem Aquarium vorbeiläuft,
   verbindet sich damit; diese Seite schließen, und die Leitung läuft vorbei.
 
-![Eine Zulauf- und eine Rücklaufleitung übereinander: die Kappen der Zange halten sie getrennt](../images/pipe_wrench_caps.png)
+![Eine Zulauf- und eine Rücklaufleitung übereinander: die Stutzen der Zange halten sie getrennt](../images/pipe_wrench_caps.png)
 
 Mit `features.pipes.pipeWrench = false` tut die Zange nichts; geschlossene Seiten bleiben zu.
 

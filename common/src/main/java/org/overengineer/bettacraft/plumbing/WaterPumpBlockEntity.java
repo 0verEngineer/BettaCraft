@@ -27,10 +27,13 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
  * M24: the water pump. Every {@link PipeNetwork#WINDOW} ticks it moves a batch from the block behind it to the block in
  * front of it: {@code pipes.pumpRate} x regulator per tick; less if the pipes carry less or the target is full.
  */
-public class WaterPumpBlockEntity extends BlockEntity implements Regulator.Device, org.overengineer.bettacraft.winding.Windable {
+public class WaterPumpBlockEntity extends BlockEntity implements Regulator.Device, org.overengineer.bettacraft.winding.Windable,
+        org.overengineer.bettacraft.equipment.PowerState {
     private int power = 10;
     /** mB moved in the last batch (0 = standing still). */
     private int moved;
+    /** M69.5: the last batch stood still for lack of FE (server; the look is {@link WaterPumpBlock#ACTIVE}). */
+    private boolean noPower;
     private final DeviceEnergy energy = new DeviceEnergy(20000, this::setChanged);
 
     public WaterPumpBlockEntity(BlockPos pos, BlockState state) {
@@ -55,6 +58,11 @@ public class WaterPumpBlockEntity extends BlockEntity implements Regulator.Devic
         return org.overengineer.bettacraft.winding.Winding.Device.WATER_PUMP;
     }
 
+    @Override
+    public boolean lacksPower() {
+        return noPower;
+    }
+
     /** mB per tick in the last batch. */
     public int flowPerTick() {
         return moved / PipeNetwork.WINDOW;
@@ -69,10 +77,12 @@ public class WaterPumpBlockEntity extends BlockEntity implements Regulator.Devic
     public int pump(Level level, BlockPos pos, BlockState state) {
         int n = 0;
         double share = Regulator.share(power);
+        noPower = false;
         if (Features.enabled(Feature.PIPES) && share > 0 && !level.hasNeighborSignal(pos)) {
             int fe = (int) Math.ceil(DeviceEnergy.pumpFe() * PipeNetwork.WINDOW * share);
             if (DeviceEnergy.required()) energy.drive(level, pos, fe); // M32 part c: Create's rotation
-            if (!DeviceEnergy.required() || org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe())) {
+            noPower = DeviceEnergy.required() && !org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe());
+            if (!noPower) {
                 Direction out = state.getValue(WaterPumpBlock.FACING);
                 IFluidHandler from = FluidMoves.neighbour(level, pos, out.getOpposite()), to = FluidMoves.neighbour(level, pos, out);
                 if (from != null && to != null) {

@@ -5,6 +5,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
 import org.overengineer.bettacraft.compat.info.InfoTarget;
+import org.overengineer.bettacraft.compat.info.OverlayProvider;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.tank.TankBlock;
 import snownee.jade.api.Accessor;
@@ -20,42 +21,26 @@ import snownee.jade.api.config.IPluginConfig;
 final class JadeClientTooltips {
     private JadeClientTooltips() {}
 
-    /** If the view ray hits a tank block but a betta inside the tank is behind the glass, show that betta instead. */
+    /**
+     * M69.5: the details with Jade's "show details" key or while the player sneaks (crouches), as in WTHIT and The One Probe: on
+     * Fabric Jade reads the physical Shift key only, so a sneak key on another key showed no details although the hint says "sneak".
+     */
+    private static boolean details(Accessor<?> accessor) {
+        return accessor.showDetails() || accessor.getPlayer() != null && accessor.getPlayer().isShiftKeyDown();
+    }
+
+    private static boolean shows() {
+        return OverlayProvider.shows(OverlayProvider.Overlay.JADE);
+    }
+
+    /** If the view ray hits a tank block but an animal inside the tank is behind the glass, show that animal instead. */
     static Accessor<?> retarget(IWailaClientRegistration reg, Accessor<?> accessor) {
         if (!(accessor instanceof BlockAccessor block) || !(block.getBlock() instanceof TankBlock)) return accessor;
-        if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return accessor;
-        EntityHitResult hit = InfoTarget.bettaBehindGlass(accessor.getLevel(), accessor.getPlayer());
+        if (!shows()) return accessor;
+        EntityHitResult hit = InfoTarget.inhabitantBehindGlass(accessor.getLevel(), accessor.getPlayer());
         if (hit == null) return accessor;
         return reg.entityAccessor().level(accessor.getLevel()).player(accessor.getPlayer()).hit(hit).entity(hit.getEntity())
                 .serverConnected(accessor.isServerConnected()).showDetails(accessor.showDetails()).requireVerification().build();
-    }
-
-    /**
-     * M66: a pipe carries water, it does not store any. Jade's own fluid view shows "Empty 500 mB" for it (the pipe offers its
-     * throughput as a tank size); this removes that line and says how much the pipe carries a second instead.
-     */
-    static final class Pipe implements IBlockComponentProvider {
-        static final Pipe INSTANCE = new Pipe();
-
-        @Override
-        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
-            tooltip.remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
-            // M68: its role (ring), throughput and what it moves now (server data)
-            net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
-            InfoLines.pipe(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d).forEach(tooltip::add);
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.PIPE;
-        }
-
-        /** After Jade's own fluid view (it is added late), so that the line can be taken out again. */
-        @Override
-        public int getDefaultPriority() {
-            return 10000;
-        }
     }
 
     static final class Tank implements IBlockComponentProvider {
@@ -63,12 +48,13 @@ final class JadeClientTooltips {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
+            if (!shows()) return;
+            OverlayProvider.used(OverlayProvider.Overlay.JADE); // M69.5
             net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
             // M64: the tank's name instead of the block name "Tank"
             net.minecraft.network.chat.Component title = InfoLines.tankTitle(d);
             if (title != null) tooltip.replace(snownee.jade.api.JadeIds.CORE_OBJECT_NAME, snownee.jade.api.theme.IThemeHelper.get().title(title));
-            InfoLines.tank(d, accessor.showDetails()).forEach(tooltip::add);
+            InfoLines.tank(d, details(accessor)).forEach(tooltip::add);
         }
 
         @Override
@@ -77,52 +63,24 @@ final class JadeClientTooltips {
         }
     }
 
-    /** External filter block and cabinet (M4). */
-    static final class Filter implements IBlockComponentProvider {
-        static final Filter INSTANCE = new Filter();
+    /**
+     * M69.5: every block of ours but the tank: filters and cabinets, the culture tub, the springs and water devices, the parts of the
+     * multiblock filter, the pipes (their role and flow instead of Jade's "Empty 500 mB"), the drain, the energy and fluid stores.
+     */
+    static final class Block implements IBlockComponentProvider {
+        static final Block INSTANCE = new Block();
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
-            InfoLines.filter(accessor.getServerData().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::add);
+            if (accessor.getBlock() instanceof TankBlock || !InfoData.ours(accessor.getBlockState()) || !shows()) return;
+            net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
+            InfoLines.block(accessor.getLevel(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d, details(accessor))
+                    .forEach(tooltip::add);
         }
 
         @Override
         public Identifier getUid() {
-            return BettaCraftJadePlugin.FILTER;
-        }
-    }
-
-    /** M37: the spring of the devices the crank winds. */
-    static final class Spring implements IBlockComponentProvider {
-        static final Spring INSTANCE = new Spring();
-
-        @Override
-        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
-            InfoLines.spring(accessor.getServerData().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::add);
-            InfoLines.drain(accessor.getBlockState()).forEach(tooltip::add); // M68 part B
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.SPRING;
-        }
-    }
-
-    /** Larva tub and artemia hatchery (M9). */
-    static final class Culture implements IBlockComponentProvider {
-        static final Culture INSTANCE = new Culture();
-
-        @Override
-        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
-            InfoLines.culture(accessor.getServerData().getCompoundOrEmpty(InfoData.KEY)).forEach(tooltip::add);
-        }
-
-        @Override
-        public Identifier getUid() {
-            return BettaCraftJadePlugin.CULTURE;
+            return BettaCraftJadePlugin.BLOCK;
         }
     }
 
@@ -132,7 +90,7 @@ final class JadeClientTooltips {
 
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
+            if (!shows()) return;
             if (accessor.getEntity() instanceof org.overengineer.bettacraft.aquarist.AquaristEntity a) InfoLines.aquarist(a).forEach(tooltip::add);
         }
 
@@ -147,14 +105,31 @@ final class JadeClientTooltips {
 
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            if (!org.overengineer.bettacraft.compat.info.OverlayProvider.shows(org.overengineer.bettacraft.compat.info.OverlayProvider.Overlay.JADE)) return;
+            if (!shows()) return;
             if (!(accessor.getEntity() instanceof BettaEntity b)) return;
-            InfoLines.betta(b, accessor.getServerData().getCompoundOrEmpty(InfoData.KEY), accessor.showDetails()).forEach(tooltip::add);
+            InfoLines.betta(b, accessor.getServerData().getCompoundOrEmpty(InfoData.KEY), details(accessor)).forEach(tooltip::add);
         }
 
         @Override
         public Identifier getUid() {
             return BettaCraftJadePlugin.BETTA;
+        }
+    }
+
+    /** M69.5: every other animal of ours or in a tank (tankmates, frogs, terrarium animals, mobs in glass). */
+    static final class Animal implements IEntityComponentProvider {
+        static final Animal INSTANCE = new Animal();
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            if (accessor.getEntity() instanceof BettaEntity || accessor.getEntity() instanceof org.overengineer.bettacraft.aquarist.AquaristEntity || !shows()) return;
+            net.minecraft.nbt.CompoundTag d = accessor.getServerData().getCompoundOrEmpty(InfoData.KEY);
+            if (!d.isEmpty()) InfoLines.animal(d, details(accessor)).forEach(tooltip::add);
+        }
+
+        @Override
+        public Identifier getUid() {
+            return BettaCraftJadePlugin.ANIMAL;
         }
     }
 }

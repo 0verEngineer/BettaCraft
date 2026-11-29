@@ -227,6 +227,12 @@ public final class CreateDrive {
             return CreateDrive.cabinetOverstressed(cab);
         }
 
+        @Nullable
+        @Override
+        public int[] adapterState(Level level, BlockPos pos) {
+            return level.getBlockEntity(pos) instanceof DriveAdapterBlockEntity a ? new int[]{a.driveState(), (int) Math.round(a.fePerTick())} : null;
+        }
+
         @Override
         public void release(Level level, CabinetBlockEntity cab) {
             CabinetInput in = CHARGED.remove(cab);

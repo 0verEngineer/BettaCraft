@@ -39,7 +39,7 @@ the [reservoir](reservoir.md), the [drain](drain.md), the chambers and the pump 
 filter and of the water change controller, devices such as the water pump, the live food pump or the dosing pump, cauldrons
 and the **tanks and pipes of other mods** (Mekanism, EnderIO, Create, AE2, RS ...: the normal fluid handler). So a line
 branches by itself; no special pieces are needed. To keep a pipe from joining something next to it, close that side with the
-[pipe wrench](pipe_wrench.md). Sneak + right-click a pipe with another pipe and both run on in one block, a
+[pipe pliers](pipe_wrench.md). Sneak + right-click a pipe with another pipe and both run on in one block, a
 [bundle](pipe_bundle.md).
 
 Where a line reaches an aquarium it docks on the glass with a steel flange; for filter lines and the controller's waste
@@ -91,7 +91,7 @@ through them into the tanks.
 
 Worlds from before 1.57 change by themselves when they load, and nothing is lost: the filter pipes of all four kinds, their
 T-pieces and the fresh and waste water ports of the filter are **stainless steel pipes** with exactly the connections they
-had (the other sides are closed, as with the wrench); bundles keep their lines. In inventories, chests and the storage of
+had (the other sides are closed, as with the pliers); bundles keep their lines. In inventories, chests and the storage of
 other mods they turn into stainless steel pipes, the old interior pipe into a glass pipe.
 
 ## Obtaining

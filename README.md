@@ -90,7 +90,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   crested gecko whole walls); Minecraft pets, land animals of other mods and harmless mobs in glass.
 - **Technology:** filters (the external one also up to two blocks below its tank), cabinets under the whole tank,
   feeders, air pumps and lights; one pipe system (glass and steel pipes whose lines take their role from the port they
-  reach, a pipe wrench, bundles inside and outside the tank), a multiblock filter for many tanks and a water change
+  reach, pipe pliers, bundles inside and outside the tank), a multiblock filter for many tanks and a water change
   controller with four ports that also tops off; water chemistry (TDS, pH, hardness, CO2, RO water); live food cultures and a food maker; optional power
   (`power.costs` OFF / EASY / HARD; one energy store per tank, charged by FE, the crank or Create), tanks that travel on Create contraptions; **monitors** with dashboards and alarms, alarm
   waypoints in JourneyMap, Xaero's Minimap and FTB Chunks.
@@ -165,7 +165,7 @@ CHANGELOG section):
 | [Aquaculture 2](https://modrinth.com/mod/aquaculture) | small fish welcome, piranha as predator, worms as live food, fillets for pellets |
 | [Naturalist](https://modrinth.com/mod/naturalist) | small animals welcome, piranha and anglerfish as predators |
 | Fintastic, Aquaculture 2, Fish of Thieves, Critters and Companions, Naturalist, Living Things (profiles) | their fish get our care (hunger, water values, sickness) and our breeding in Bettacraft aquariums, the young inherit their variants; their own breeding is suppressed there; their land and marsh animals (tortoise, alligator, lizard, snake, scorpions, crab, dragonflies, duck, capybara, otter ...) live in terraria and paludaria; also Fish of Thieves (variants inherited, trophies sterile) and Living Things, the insects, mammals and birds of these mods, and big ones by the size rule; deep-sea, giant and hostile animals are refused with a reason; modpacks add profiles for any animal (`data/<namespace>/bettacraft/foreign_animals`) |
-| [Create](https://modrinth.com/mod/create), Create Aeronautics | aquariums travel on contraptions, trains and airships with their animals, cared for on the road (live on airships), the water sloshing; rotation drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker; a drive adapter on a tank (or a shaft on its cabinet) powers every device of the tank with real stress; Display Links show tank values; Create pipes fill aquariums |
+| [Create](https://modrinth.com/mod/create), Create Aeronautics | aquariums travel on contraptions, trains and airships with their animals, cared for on the road (live on airships), the water sloshing; rotation drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker; a drive adapter on a tank or its cabinet (or a shaft in the cabinet) powers every device of the tank with real stress; Display Links show tank values; Create pipes fill aquariums |
 | Applied Energistics 2, Refined Storage | buses and interfaces move food, ingredients, products and filter media; pattern providers and autocrafters feed the food maker and the crucible |
 | [FTB Quests](https://www.curseforge.com/minecraft/mc-mods/ftb-quests-forge), [KubeJS](https://modrinth.com/mod/kubejs) | a quest chapter "Bettacraft" and events for scripts (animal born, animal died, monitor alarm), in `bettacraft-modpack-<version>.zip` of the release |
 | [JourneyMap](https://modrinth.com/mod/journeymap), [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) / [World Map](https://modrinth.com/mod/xaeros-world-map), [FTB Chunks](https://www.curseforge.com/minecraft/mc-mods/ftb-chunks-forge) | a waypoint at a tank whose monitor alarm went off, and at the tanks the hired aquarist warns about, for the owner and the listed users of the tank (switch per tank, per user and per map mod) |
@@ -240,7 +240,7 @@ The chapter **Bettacraft** has 118 quests (1.58.0; 33 before 1.36.0) in branches
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
-change controller, drain, top-off, multiblock filter with filter lines, pipe wrench) and three optional Create quests. Tasks are Bettacraft
+change controller, drain, top-off, multiblock filter with filter lines, pipe pliers) and three optional Create quests. Tasks are Bettacraft
 advancements or items, rewards some experience and small items (plant cuttings, food, test kits, filter media, salt).
 
 - **Updating a pack:** copy the new `bettacraft.snbt` (26.1.2: `bettacraft.json5`) over the old one and run `/ftbquests reload` (or restart). The 33

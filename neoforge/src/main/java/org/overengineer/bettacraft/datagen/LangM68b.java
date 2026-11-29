@@ -18,7 +18,7 @@ final class LangM68b {
         a.accept("gui.bettacraft.water_changer.status.topped", "Topped off: %s mB");
         a.accept("gui.bettacraft.water_changer.status.no_drain", "The old water has nowhere to go: lead its waste water outlet (right) to a drain, a reservoir or another tank, and the waste water inlet (top) to the tank");
         a.accept("gui.bettacraft.water_changer.status.salty", "Top-off: only salty water at the fresh water line (fresh water only)");
-        a.accept("gui.bettacraft.water_changer.status.short_circuit", "Short circuit: one of its lines touches ports of two roles (pipe wrench!)");
+        a.accept("gui.bettacraft.water_changer.status.short_circuit", "Short circuit: one of its lines touches ports of two roles (pipe pliers!)");
         a.accept("gui.bettacraft.water_changer.tanks", "Serves %s tanks (%s through a multiblock filter) · %s level sensors");
         a.accept("gui.bettacraft.water_changer.stores", "Its stores: fresh water %s mB, waste water %s mB · topped off %s mB in all");
         a.accept("gui.bettacraft.water_changer.port.fresh_in", "Fresh in");

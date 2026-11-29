@@ -79,7 +79,7 @@ final class LangM45 {
         q(a, "multiblock_filter", "Filter Room", "Build a multiblock filter: a pump head on filter chambers with an inlet and an outlet. Fill the chambers with sponge, rings, carbon or peat.");
         q(a, "filter_lines", "Filter Lines", "Pipes at the filter's inlet and outlet become its intake and return line and reach tanks further away. Every place where a line docks on a tank needs a guard against the fish.");
         q(a, "drain", "Down the Drain", "A drain at the end of a waste water line discards the old water of a water change."); // M68
-        q(a, "pipe_wrench", "The Right Tool", "The pipe wrench closes a side of a pipe: two lines side by side stay apart."); // M68
+        q(a, "pipe_wrench", "The Right Tool", "The pipe pliers close a side of a pipe: two lines side by side stay apart."); // M68
         q(a, "shared_filter", "One Filter for All", "Connect two tanks to the same multiblock filter: the flow and the cleaning are shared by their water volumes.");
         q(a, "pipe_covers", "Out of Sight", "Pipe covers hide pipes and pipe bundles in walls and floors in the look of any block.");
         q(a, "decor", "Interior Design", "Place decoration in the interior: caves, roots, stones and wrecks give the fish cover and the tank character.");

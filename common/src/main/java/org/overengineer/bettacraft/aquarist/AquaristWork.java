@@ -641,6 +641,24 @@ public final class AquaristWork {
 
     // ---- warnings
 
+    /**
+     * M69.5: whether the aquarist (the team: every tank has exactly one) solves this warning himself, so it is no news for the
+     * player: hunger while his feeding task is on for the tank, no feeder does it instead and there is food in his bag or chest;
+     * bad water while his water change task is on and there is water at his workplace. Never when he said that he does not get
+     * to the tank. Every other warning (sick animals, too little water, temperature, crowding, breeding) needs the player.
+     */
+    public static boolean teamSolves(ServerLevel level, AquaristEntity npc, TankBlockEntity c, String warning) {
+        TankData t = c.getTank();
+        if (npc.cannotReach(level, t.id()) || !AquaristRules.mayWork(t, npc.employer())) return false;
+        return switch (warning) {
+            case "hungry" -> npc.taskLevel(AquaristTask.FEED) > 0 && npc.mayDo(t.id(), AquaristTask.FEED) && TankCare.findFeeder(level, t) == null
+                    && (npc.hasFood() || chestsHaveFood(level, npc));
+            case "water_quality" -> npc.taskLevel(AquaristTask.WATER) > 0 && npc.mayDo(t.id(), AquaristTask.WATER) && t.waterMb() > 0
+                    && (npc.waterMb() > 0 || sourceWater(level, npc, t, 1, false) > 0);
+            default -> false;
+        };
+    }
+
     /** The warnings of a tank at this level (keys below {@code aquarist.bettacraft.warning.}). */
     public static Set<String> warnings(ServerLevel level, TankBlockEntity c, int lvl) {
         Set<String> out = new LinkedHashSet<>();
