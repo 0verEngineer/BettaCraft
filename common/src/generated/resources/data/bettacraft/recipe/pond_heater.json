@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "ponds.pondHeaters"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "bettacraft:heater_large"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "HIH",
+    "IRI",
+    "HIH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bettacraft:pond_heater"
+  }
+}

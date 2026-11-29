@@ -47,6 +47,25 @@ places the block instead of opening the screen, so you can build the aquarium on
 
 The old one-block [external filter](filters.md) stays the small variant.
 
+## Heaters and coolers
+
+The pump head has **six heater slots**: right-click a part of the filter with a heater or cooler (it goes into a free slot), or
+open them with the **Heaters...** button of the filter's screen. They take every [heater](heaters.md) and [cooler](coolers.md),
+and the [pond heater and pond cooler](../ponds/pond_heater.md) (256 water blocks each), which fit only here. Hoppers, pipes and
+other mods' item transport can fill them too. They work for **every tank and pond the filter runs for**, shared by their water
+volume like the cleaning, and only while its pump runs. A tank pays their FE from its store like any heater; a pond's share
+comes from the filter's own store. Breaking the pump head drops them.
+
+![The filter's heater slots](../images/pond_filter_heaters.png)
+
+## Ponds
+
+A multiblock filter is the filter of a [pond](../ponds.md): any part of it that touches the [pond pump](../ponds/pond_pump.md)
+or a pipe of its lines makes it work for that pond (no guards needed). For example the inlet right on the pump, the chambers
+beside it and the outlet facing into the pond's water. In a pond it cleans `ponds.multiblockFilterFactor` times (3) the water
+blocks of its media, and the heaters and coolers of its slots warm or cool the pond. Its screen lists the ponds it runs for.
+External filters do nothing for a pond.
+
 
 ## Several aquariums, pipes and water changes
 

@@ -85,6 +85,7 @@ final class LangEn {
         LangM71Fish.addAll(a); // M71 part b: the pond fish
         LangM71Plants.addAll(a); // M71 part C: pond plants
         LangM71Menu.addAll(a); // M71 part D: the pond menu, overlays
+        LangM72Pond.addAll(a); // M72 point 10: ponds on the multiblock filter, its heater slots, the pond heater and cooler
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
@@ -748,7 +749,7 @@ final class LangEn {
         a.accept("info.bettacraft.heater_medium", "Heats up to 32 water blocks. Place it in the tank interior or into an external filter.");
         a.accept("info.bettacraft.heater_large", "Heats up to 64 water blocks. Place it in the tank interior or into an external filter.");
         a.accept("info.bettacraft.internal_filter", "Place it in the tank interior: a filter tower with a visible water jet.\nWhile it stands under water it keeps 16 water blocks clean (water quality) and moves the surface (oxygen). Without an intake sponge it sucks in young animals. Right-click or sneak + mouse wheel: power regulator.");
-        a.accept("info.bettacraft.external_filter", "Place it next to a tank (facing it) or put it into a cabinet under the tank.\nKeeps 32 water blocks clean and holds two heaters or coolers of any size.");
+        a.accept("info.bettacraft.external_filter", "Place it next to a tank (facing it) or put it into a cabinet under the tank.\nKeeps 32 water blocks clean and holds two heaters or coolers of any size. It does nothing for a pond (use a multiblock filter there).");
         a.accept("info.bettacraft.feeder", "Place it on top of a tank and fill it with food (also by hopper).\nFeeds 1 to 3 times a day, picks fry food for fry and takes food from cabinets under the tank.");
         a.accept("info.bettacraft.tank_light", "Place it on or above a tank, or onto a lid on a tank (it lies on the lid in the same block); neighbouring lights join into one bar.\nLight level 15, the weakest of the three light tiers (stronger: LED panel, high-power LED). A redstone signal switches the whole bar off; dimmer and daylight timer in the tank menu (tab Devices).\nDye it (right-click dyes the whole bar, or in the crafting grid): 16 colours tint the water, the plants get the same light.");
         a.accept("info.bettacraft.cabinet", "Made from any planks or stone (with the slabs of the same stone). Put a tank on it.\nHolds an external filter (with two heaters) and nine stacks the feeder can use.\nThe button \"Outlet\" in its menu chooses the tank wall the filter hose goes up: back (default), left, right or front. Jet, bubbles and the current follow it; in front of the outlet the water moves faster (seahorses mind it, corals like it). Broken, the cabinet keeps the setting.\nCabinets side by side make one front: drawers at both ends, double doors between them. The button \"Front\" in the menu fixes the front of one cabinet, the small button next to it switches the dark joints.");
