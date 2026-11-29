@@ -51,6 +51,7 @@
     "client.CreativeModeTabsAccessor",
     "client.FluidRendererMixin",
     "client.IrisBlockIdsMixin",
+    "client.IrisShadowPassMixin",
     "client.LevelRendererAccessor",
     "client.LevelRendererFrustumMixin",
     "client.LivingEntityRendererGlassMixin",

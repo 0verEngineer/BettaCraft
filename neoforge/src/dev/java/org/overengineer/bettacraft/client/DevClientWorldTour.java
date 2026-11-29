@@ -207,6 +207,8 @@ final class DevClientWorldTour {
             mc.options.hideGui = true;
             // M66 v6: -PtourAlgaeMode=off: no algae film drawn (the algae stay in the data): frame times with and without it
             if ("off".equals(System.getProperty("bettacraft.tour.algaemode"))) setStatic("org.overengineer.bettacraft.client.tank.AlgaeFilm", "hiddenForTest", true);
+            // M72: -PtourShadows=off: the miniatures cast no shadows in a shader pack's shadow pass (frame times with and without them)
+            if ("off".equals(System.getProperty("bettacraft.tour.shadows"))) setStatic("org.overengineer.bettacraft.client.interior.PlantMeshRenderer", "shadows", false);
             if (VIEWS.contains("perf") || VIEWS.contains("stroll")) { // M66: frame times need the frame rate uncapped (M66.5: the stroll too)
                 mc.options.framerateLimit().set(260);
                 mc.options.enableVsync().set(false);
@@ -1229,7 +1231,8 @@ final class DevClientWorldTour {
      */
     static final String COUNTERS = System.getProperty("bettacraft.tour.counters", "MiniatureRenderer.lastFrameNanos,MiniaturePlants.lastNanos,"
             + "MiniatureStats.cpuPlantVerticesMain,MiniatureStats.cpuPlantVerticesShadow,MiniatureStats.cpuSwayVerticesMain,MiniatureStats.staticPlantDraws,"
-            + "MiniatureStats.staticPlantBytes,MiniatureStats.tanksSway,MiniatureStats.tanksStatic,MiniatureStats.tanksVoxel,MiniatureStats.tanksOccluded");
+            + "MiniatureStats.staticPlantBytes,MiniatureStats.tanksSway,MiniatureStats.tanksStatic,MiniatureStats.tanksVoxel,MiniatureStats.tanksOccluded,"
+            + "IrisShadowStage.lastNanos,MiniatureStats.staticPlantDrawsShadow");
 
     private static String counters(net.minecraft.server.MinecraftServer server) {
         StringBuilder b = new StringBuilder();
