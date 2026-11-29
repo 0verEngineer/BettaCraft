@@ -170,20 +170,51 @@ public final class AnimalContainers {
         give(player, f.slot(), filled);
     }
 
+    /**
+     * M72: the empty container in the hand that caught an animal by a click on it ({@code Item#interactLivingEntity}) becomes
+     * {@code filled}; creative keeps the empty one. A single container is swapped for the filled one without being shrunk:
+     * {@code Player#interactOn} empties the hand after the item's interaction when the stack it handed over is empty, which
+     * threw away the filled bag of the last empty fish bag (and the fish that was already in it). Of a stack one goes, the
+     * filled one goes into the inventory or, when it is full, is dropped at the player.
+     */
+    public static void fillInHand(Player player, net.minecraft.world.InteractionHand hand, ItemStack used, ItemStack filled) {
+        CatchGuard.caught(player);
+        if (player.getAbilities().instabuild) {
+            addOrDrop(player, filled);
+            return;
+        }
+        if (used.getCount() <= 1) {
+            player.setItemInHand(hand, filled);
+            return;
+        }
+        used.shrink(1);
+        addOrDrop(player, filled);
+    }
+
+    /**
+     * M72: a filled container into the inventory, else dropped at the player. {@code Inventory#add} of a creative player
+     * reports success for a stack that does not fit and deletes it (a full inventory lost the caught animal).
+     */
+    public static void addOrDrop(Player player, ItemStack filled) {
+        var inv = player.getInventory();
+        boolean room = inv.getFreeSlot() >= 0 || inv.getSlotWithRemainingSpace(filled) >= 0;
+        if (!room || !inv.add(filled)) player.drop(filled, false, net.minecraft.util.Prediction.SERVER_ONLY);
+    }
+
     /** Replaces one item of the stack in {@code slot} by {@code filled} (creative keeps the empty one). */
     public static void give(Player player, int slot, ItemStack filled) {
         CatchGuard.caught(player); // M62 part 7
         var inv = player.getInventory();
         ItemStack st = inv.getItem(slot);
         if (player.getAbilities().instabuild && !waterBucket(st)) {
-            if (!inv.add(filled)) player.drop(filled, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            addOrDrop(player, filled); // M72: a full creative inventory deleted it
             return;
         }
         if (st.getCount() <= 1) {
             inv.setItem(slot, filled);
         } else {
             st.shrink(1);
-            if (!inv.add(filled)) player.drop(filled, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            addOrDrop(player, filled);
         }
     }
 
