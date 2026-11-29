@@ -178,6 +178,12 @@ loom {
                 property 'bettacraft.smoketest.overlaysonly', 'true'
                 property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            // M71: -Psmoketestm71: the ponds (the showcase row, plants and fish close, the pond menu, the overlay at the pump)
+            if (project.hasProperty('smoketestm71')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m71only', 'true'
+            }
             // M70: -Psmoketestm70: the plant stages of the miniature (near, mid, far, budget, inside, shadows, occlusion)
             if (project.hasProperty('smoketestm70')) {
                 property 'bettacraft.smoketest.world', 'true'
@@ -722,6 +728,9 @@ def prodProps = { boolean client ->
         // M66: the menus of the UI overhaul in production
         if (project.hasProperty('smoketestm70')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m70only=true']
+        }
+        if (project.hasProperty('smoketestm71')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m71only=true']
         }
         if (project.hasProperty('smoketestm69')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m69only=true']
