@@ -301,6 +301,8 @@ public final class DevOverlayScene {
                 Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState());
         for (int dz = 0; dz < 5; dz++) DevPonds.shelf(level, p, 0, dz, Blocks.DIRT.defaultBlockState());
         DevPonds.devices(level, p, 1, true);
+        // the plants of a working pond grow and spread on random ticks: their stages must stay as set while the overlays are read
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(0, level.getServer());
         BlockPos lily = p.top(4, 1).above(), cattail = p.top(0, 1), marigold = p.top(0, 3), soldier = p.bottom(5, 3), sword = p.bottom(3, 3);
         DevPonds.plant(level, lily, org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
         DevPonds.plant(level, cattail, org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL, 2);
