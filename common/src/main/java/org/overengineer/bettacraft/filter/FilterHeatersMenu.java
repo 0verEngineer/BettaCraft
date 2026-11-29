@@ -19,7 +19,7 @@ import org.overengineer.bettacraft.registry.ModMenus;
  * inventory; opened from the filter's screen ({@code FilterHeatersPayload}).
  */
 public class FilterHeatersMenu extends AbstractContainerMenu {
-    public static final int SLOT_X = 35, SLOT_Y = 20, INV_X = 8, INV_Y = 94, WIDTH = 176, HEIGHT = 176;
+    public static final int SLOT_X = 35, SLOT_Y = 20, INV_X = 8, INV_Y = 112, WIDTH = 176, HEIGHT = 194;
     @Nullable
     private final FilterPumpHeadBlockEntity head;
     private final BlockPos pos;

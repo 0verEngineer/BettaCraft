@@ -20,7 +20,7 @@ import org.overengineer.bettacraft.network.RegulatorPayload;
  * cleaning, every chamber's medium with its dirt, and the power regulator.
  */
 public class MultiblockFilterScreen extends Screen {
-    private static final int W = 280, H = 226; // M72: 12 px more for the heater line
+    private static final int W = 280, H = 214;
     private final BlockPos pos;
     private int left, top;
 
@@ -89,9 +89,11 @@ public class MultiblockFilterScreen extends Screen {
         }
         for (var pl : h.pondLinks()) {
             String at = pl.pump().getX() + " " + pl.pump().getY() + " " + pl.pump().getZ();
-            g.text(font, Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
-                    .withStyle(ChatFormatting.GREEN), x, y, 0xFFFFFF);
-            y += 10;
+            for (var line : font.split(Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
+                    .withStyle(ChatFormatting.GREEN), W - 20)) {
+                g.text(font, line, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+                y += 10;
+            }
         }
         if (!h.pondLinks().isEmpty()) y += 2;
         // M66: with several tanks listed below, say how many (the single tank line only for the old one-tank filter)

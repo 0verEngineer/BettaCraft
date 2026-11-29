@@ -1301,8 +1301,8 @@ M71_PLANTS = {"water_lily": "plant_water_lily_pink", "sacred_lotus": "plant_sacr
 M71_WORLD = {"pond_garden": "pond_garden_above", "pond_tropical": "pond_tropic_above", "pond_salt": "pond_salt_above",
              "pond_winter": "winter_heater_hole", "pond_under_water": "pond_garden_under", "pond_open": "pond_open_above",
              "pond_too_big": "pond_big_above", "pond_aquatic_plants": "aquatic_amazon_sword", "pond_corals": "coral_zoanthus"}
-M72_FILTER = (76, 24, 1204, 936)  # the 280 x 226 multiblock filter screen at GUI scale 4
-M72_HEATERS = (284, 124, 996, 836)  # the 176 x 176 heater menu at GUI scale 4
+M72_FILTER = (76, 48, 1204, 912)  # the 280 x 214 multiblock filter screen at GUI scale 4
+M72_HEATERS = (284, 88, 996, 872)  # the 176 x 194 heater menu at GUI scale 4
 M71_MENUS = {"pond_menu_overview": "menu_0", "pond_menu_water": "menu_1", "pond_menu_animals": "menu_2", "pond_menu_breeding": "menu_tropic_breeding",
              "pond_menu_devices": "menu_4", "pond_menu_log": "menu_5", "pond_menu_open": "menu_open_pump"}
 
