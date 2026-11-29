@@ -19,7 +19,7 @@ public record PondSnapshot(BlockPos pump, PondStatus status, @Nullable BlockPos 
                            float waterTemp, float airTemp, float targetTemp, float quality, float nitrate, float oxygen, float salinity,
                            double levelPct, boolean frozen, boolean raining, int animals, double stocking, boolean crowded, double filterBlocks,
                            int filters, int heaters, int heaterBlocks, int coolerBlocks, int airPumps, int lines, int waterPumps,
-                           boolean changer, int sensors, boolean intakeSponge, double oxygenExchange, long scanMicros,
+                           boolean changer, int sensors, boolean intakeSponge, double oxygenExchange, long scanMicros, int externalFilters,
                            List<TankData.LogEntry> log) {
 
     public static PondSnapshot of(PondPumpBlockEntity be) {
@@ -32,7 +32,7 @@ public record PondSnapshot(BlockPos pump, PondStatus status, @Nullable BlockPos 
                 d.quality, d.nitrate, d.oxygen, d.salinity, d.levelPct, be.frozen(), be.rainingNow, be.inhabitants.size(), be.stocking, be.crowded,
                 be.filterBlocks, dev.filters().size(), dev.heaters(), dev.heaterBlocks(), dev.coolerBlocks(), dev.airPumps().size(), dev.lines().size(),
                 dev.waterPumps().size(), dev.changer() != null, dev.sensors().size(), d.intakeSponge, be.oxygenExchange,
-                r == null ? 0 : r.nanos() / 1000, List.copyOf(d.log));
+                r == null ? 0 : r.nanos() / 1000, dev.externalFilters().size(), List.copyOf(d.log));
     }
 
     private static String f1(double v) {
@@ -50,6 +50,7 @@ public record PondSnapshot(BlockPos pump, PondStatus status, @Nullable BlockPos 
                         Math.round(nitrate), Float.isNaN(oxygen) ? "-" : f1(oxygen), f1(salinity), Math.round(levelPct)).withStyle(ChatFormatting.GRAY));
                 out.add(Component.translatable("message.bettacraft.pond.devices", filters, heaters, airPumps, lines, Math.round(filterBlocks))
                         .withStyle(ChatFormatting.GRAY));
+                if (externalFilters > 0) out.add(Component.translatable("message.bettacraft.pond.external_off", externalFilters).withStyle(ChatFormatting.RED)); // M72
                 if (frozen) out.add(Component.translatable("message.bettacraft.pond.frozen").withStyle(ChatFormatting.AQUA));
                 if (crowded) out.add(Component.translatable("message.bettacraft.pond.crowded").withStyle(ChatFormatting.GOLD));
             }

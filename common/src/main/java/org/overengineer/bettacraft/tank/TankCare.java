@@ -199,6 +199,7 @@ public final class TankCare {
         double sum = interiorCoolerBlocks(level, tank);
         TankBlockEntity c = controllerOf(level, tank);
         if (c != null) for (var f : TankEquipment.filters(level, c)) sum += f.coolerBlocks();
+        if (c != null) sum += org.overengineer.bettacraft.filter.MultiblockFilter.heating(level, c)[1]; // M72: the coolers in a multiblock filter's slots
         return sum;
     }
 
@@ -210,12 +211,16 @@ public final class TankCare {
         return eq.coolerCapacityBelow(waterLocalHeight(tank, r.scale()));
     }
 
-    /** Heating capacity of the heaters in the attached external filters. */
+    /**
+     * Heating capacity of the heaters in the attached external filters (M72: and the tank's share of the heaters in the slots of
+     * the multiblock filters running for it).
+     */
     public static double filterHeaterBlocks(ServerLevel level, TankData tank) {
         TankBlockEntity c = controllerOf(level, tank);
         if (c == null) return 0;
         double sum = 0;
         for (var f : TankEquipment.filters(level, c)) sum += f.heaterBlocks();
+        sum += org.overengineer.bettacraft.filter.MultiblockFilter.heating(level, c)[0];
         return sum;
     }
 
