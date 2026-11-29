@@ -780,6 +780,8 @@ public final class ModDataGen {
             DataGenM291.tube(this, "cooler_small", "cooler_segment", 7);
             DataGenM291.tube(this, "cooler_medium", "cooler_segment", 9.5F);
             DataGenM291.tube(this, "cooler_large", "cooler_segment", 12);
+            DataGenM291.pondTube(this, "pond_heater"); // M72
+            DataGenM291.pondTube(this, "pond_cooler");
             DataGenM291.filter(this, "internal_filter", "filter_segment_middle", "filter_segment_anchor", "filter_segment_top", "filter_segment_outlet");
             for (var d : ModItems.DECOR.values()) basicItem(d.get());
             // M19: tankmates (M55: the bucket with the species' own sprite), spawn eggs, breeding items
@@ -1043,6 +1045,17 @@ public final class ModDataGen {
                     .requires(ModItems.COOLER_MEDIUM.get(), 2).requires(Tags.Items.DUSTS_REDSTONE)
                     .unlockedBy("has_cooler", has(ModItems.COOLER_MEDIUM.get()))
                     .save(output, RecipeCompat.key(BettaCraft.id("cooler_large")));
+            // M72: the pond heater and cooler: four large ones in an iron housing around a block of redstone
+            ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.MISC, ModItems.POND_HEATER.get())
+                    .pattern("HIH").pattern("IRI").pattern("HIH")
+                    .define('H', ModItems.HEATER_LARGE.get()).define('I', Tags.Items.INGOTS_IRON).define('R', Items.REDSTONE_BLOCK)
+                    .unlockedBy("has_heater", has(ModItems.HEATER_LARGE.get()))
+                    .save(output, RecipeCompat.key(BettaCraft.id("pond_heater")));
+            ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.MISC, ModItems.POND_COOLER.get())
+                    .pattern("HIH").pattern("IRI").pattern("HIH")
+                    .define('H', ModItems.COOLER_LARGE.get()).define('I', Tags.Items.INGOTS_IRON).define('R', Items.REDSTONE_BLOCK)
+                    .unlockedBy("has_cooler", has(ModItems.COOLER_LARGE.get()))
+                    .save(output, RecipeCompat.key(BettaCraft.id("pond_cooler")));
             ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.TANK_LID.get(), 3)
                     .pattern("N N").pattern("PPP")
                     .define('N', Tags.Items.NUGGETS_IRON).define('P', Tags.Items.GLASS_PANES)

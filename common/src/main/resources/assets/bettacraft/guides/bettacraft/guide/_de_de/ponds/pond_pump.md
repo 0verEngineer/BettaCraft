@@ -31,7 +31,8 @@ Wassers**, sodass sie es berührt. Ihre Ansaugung leuchtet blau, solange sie ein
 * Nur eine Pumpe betreibt einen Teich: eine zweite am selben Wasser sagt, welche Pumpe ihn steuert.
 
 Die Pumpe selbst hält `ponds.pumpFilterBlocks` Wasserblöcke sauber (Vorgabe 16); für einen größeren oder dichter besetzten Teich
-kommen Außenfilter an ein Rohr.
+kommt ein [Multiblock-Filter](../equipment/multiblock_filter.md) an die Pumpe oder ihre Rohre (ein Außenfilter tut für einen Teich
+nichts).
 
 Mit `features.ponds.enabled = false` tut die Pumpe nichts.
 
@@ -48,13 +49,14 @@ Sechs Reiter, wie im Menü eines Beckens:
   Kescher) oder, bei einem großen wie dem Koi, eine Transportwanne.
 * **Zucht:** ob Wasser und Platz Jungtiere erlauben, der Anteil der Jungen, die überleben (mehr mit Pflanzen), die fitten
   Männchen und Weibchen jeder Art, ihre Zuchttemperatur und wie bereit sie ist, und die letzten Jungtiere.
-* **Technik:** die Pumpe selbst, jeder Außenfilter (mit Heizern und Kühlern), jede Luftpumpe, Wasserpumpe,
-  Wasserwechsel-Steuerung und jeder Niveausensor an ihren Leitungen, und was sie zusammen leisten.
+* **Technik:** die Pumpe selbst, jeder Multiblock-Filter (sein Anteil am Teich, seine Reinigung, die Heizer und Kühler seiner
+  Plätze), jede Luftpumpe, Wasserpumpe, Wasserwechsel-Steuerung und jeder Niveausensor an ihren Leitungen und was sie zusammen
+  bringen; Außenfilter an den Leitungen in Rot (sie tun für einen Teich nichts).
 * **Logbuch:** was im Teich geschah, das Neueste zuerst.
 
 ![Die Übersicht des Teich-Menüs](../images/pond_menu_overview.png)
 
-![Der Reiter Technik: ein Filter und eine Luftpumpe an den Rohren der Pumpe](../images/pond_menu_devices.png)
+![Der Reiter Technik: ein Multiblock-Filter mit seinen Heizern und eine Luftpumpe](../images/pond_menu_devices.png)
 
 Jade, WTHIT und The One Probe zeigen an der Pumpe den Status und die wichtigsten Werte des Teichs (beim Schleichen mehr).
 
