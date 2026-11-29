@@ -24,6 +24,7 @@ final class LangM67 {
         a.accept("message.bettacraft.crank.store_full", "%s: the tank's store is full");
         a.accept("message.bettacraft.crank.no_tank", "%s is not attached to a tank: the crank charges a tank's store");
         a.accept("jade.bettacraft.store", "Tank store: %s%% (%s / %s FE)");
+        a.accept("jade.bettacraft.store_short", "Tank store: %s%%"); // M69.5: without sneaking
         // ---- the tank menu
         a.accept("gui.bettacraft.water.power_store", "One store for every device of the tank: charge it with FE cables or with the crank at a cabinet under the tank or at the external filter.");
         a.accept("gui.bettacraft.water.power_hours", "Lasts %s in-game hours at this demand");

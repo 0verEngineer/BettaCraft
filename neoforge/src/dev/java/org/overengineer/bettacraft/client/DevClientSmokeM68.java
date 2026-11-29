@@ -92,6 +92,9 @@ final class DevClientSmokeM68 {
         world("changer_at_tank", () -> c("contact_changer").add(-0.5, 0, 0), new Vec3(1.6, 2.6, -4.8));
         world("changer_ports", () -> c("contact_changer"), new Vec3(0.9, 1.5, -2.1));
         world("changer_drain", () -> c("contact_drain"), new Vec3(0.9, 1.6, -1.7));
+        // M69.5 point 8: the face the controller drains through, seen through the front glass (the same bulkhead as a pipe's)
+        world("changer_contact_glass", () -> c("contact_changer").add(-0.5, 0, 0), new Vec3(-0.9, 0.35, -1.4));
+        world("changer_contact_outside", () -> c("contact_changer").add(-0.5, 0, 0), new Vec3(-0.8, 0.3, -2.3));
         world("sensor_lamp", () -> c("contact_sensor").add(0, 0.5, 0), new Vec3(-0.6, 0.6, -2.3));
         world("sensor_alone", () -> c("alone_sensor").add(0.7, 0.4, 0.5), new Vec3(0.2, 1.4, -3.6));
         world("changer_at_filter", () -> c("filter_tank1").add(4.5, 0.6, 1.5), new Vec3(1.0, 6.5, -10.5));

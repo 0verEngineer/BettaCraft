@@ -74,7 +74,7 @@ ext.fabricDevSkip = [
     // need Create (no Create for Fabric 1.21.1 or 1.21.11)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests', 'CreateDeviceGameTests',
 ] as Set
-ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70'] as Set
+ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
 ext.devExcluded = { File f ->
     if (!f.canonicalPath.startsWith(neoDev) || !f.name.endsWith('.java')) return false
@@ -164,6 +164,19 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m67only', 'true'
+            }
+            // M69.5 point 13: -Psmoketestpowerlook: devices with and without power side by side (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestpowerlook')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.powerlookonly', 'true'
+            }
+            // M69.5: -Psmoketestoverlays -Poverlay=jade|wthit|top: the overlay smoke with that overlay mod alone (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestoverlays')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.overlaysonly', 'true'
+                property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
             // M70: -Psmoketestm70: the plant stages of the miniature (near, mid, far, budget, inside, shadows, occlusion)
             if (project.hasProperty('smoketestm70')) {
@@ -420,6 +433,15 @@ dependencies {
             def exclude = (project.findProperty('modsExclude') ?: '').toString().tokenize(',')
             rootProject.file("${fabricRunRoot}/${dir}").listFiles()?.findAll { it.name.endsWith('.jar') && !exclude.any { e -> it.name.startsWith(e) } }?.each { groupJars.putIfAbsent(it.name, it) }
         }
+    }
+    // M69.5: -Pjade / -Pwthit / -Ptop: one overlay mod of the overlay group alone (with its library), to check each one by itself
+    // (with all three our lines go to one of them only: compat.overlayProvider AUTO picks Jade, then WTHIT, then The One Probe)
+    // M69.5: -Poverlay=<mod> (the overlay smoke) is the same as -P<mod>
+    def single = [jade: ['Jade-'], wthit: ['wthit-', 'badpackets-'], top: ['theoneprobe-']].findAll { flag, names -> project.hasProperty(flag) || project.findProperty('overlay') == flag }
+    if (!single.isEmpty() && !project.hasProperty('overlays')) {
+        def prefixes = single.values().flatten()
+        rootProject.file("${fabricRunRoot}/overlay-mods").listFiles()?.findAll { f -> f.name.endsWith('.jar') && prefixes.any { f.name.startsWith(it) } }
+                ?.each { groupJars.putIfAbsent(it.name, it) }
     }
     if (!groupJars.isEmpty()) {
         localRuntime files(groupJars.values())

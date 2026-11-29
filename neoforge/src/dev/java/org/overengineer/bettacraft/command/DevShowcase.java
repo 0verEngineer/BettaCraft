@@ -678,7 +678,7 @@ public final class DevShowcase {
         else animals++;
     }
 
-    private static void herp(ServerLevel level, TankBlockEntity c, org.overengineer.bettacraft.terrarium.HerpSpecies s, boolean female, int variety) {
+    static void herp(ServerLevel level, TankBlockEntity c, org.overengineer.bettacraft.terrarium.HerpSpecies s, boolean female, int variety) {
         var e = org.overengineer.bettacraft.registry.ModEntities.herp(s).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (e == null) return;
         e.setFemale(female);
@@ -691,7 +691,7 @@ public final class DevShowcase {
         else animals++;
     }
 
-    private static void glassMob(ServerLevel level, TankBlockEntity c, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, boolean baby) {
+    static void glassMob(ServerLevel level, TankBlockEntity c, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, boolean baby) {
         var m = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (m == null) return;
         if (baby) m.setBaby(true);
@@ -1036,7 +1036,7 @@ public final class DevShowcase {
         named++;
     }
 
-    private static void betta(ServerLevel level, TankBlockEntity c, Map<String, String> example, boolean female) {
+    static void betta(ServerLevel level, TankBlockEntity c, Map<String, String> example, boolean female) {
         BettaData d = BettaData.create(BettaGenome.of(example, BettaGenome.DEFAULT), female, level.getGameTime());
         Component err = TankInhabitants.insert(level, c, BettaBucketItem.withFish(new ItemStack(ModItems.BETTA_BUCKET.get()), d),
                 ModEntities.BETTA.get(), null, false);
@@ -1071,7 +1071,7 @@ public final class DevShowcase {
         for (int i = 0; i < n; i++) if (TankCritters.add(level, c, s, g, i % 2 == 0, s.juvenileDays() + 1) != null) animals++;
     }
 
-    private static void frog(ServerLevel level, TankBlockEntity c) {
+    static void frog(ServerLevel level, TankBlockEntity c) {
         DwarfFrogEntity f = ModEntities.DWARF_FROG.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (f == null) return;
         ItemStack bag = FishBagItem.fillWith(f);

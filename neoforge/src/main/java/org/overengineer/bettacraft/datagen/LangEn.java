@@ -695,9 +695,16 @@ final class LangEn {
         a.accept("bettacraft.configuration.filterSound.tooltip", "Play the filter bubbling sound");
         a.accept("config.jade.plugin_bettacraft.tank", "Bettacraft tank");
         a.accept("config.jade.plugin_bettacraft.betta", "Bettacraft betta");
-        a.accept("config.jade.plugin_bettacraft.filter", "Bettacraft filter and cabinet");
+        a.accept("config.jade.plugin_bettacraft.filter", "Bettacraft devices, filters and pipes");
         a.accept("config.jade.plugin_bettacraft.culture", "Bettacraft larva tub and artemia hatchery");
         a.accept("jade.bettacraft.tank.water", "Water %s °C");
+        a.accept("jade.bettacraft.tank.volume", "Water: %s / %s mB");
+        a.accept("jade.bettacraft.energy", "Energy: %s / %s FE"); // M69.5: the tank's store, while sneaking
+        a.accept("jade.bettacraft.fluid", "%s: %s / %s mB"); // M69.5: a device's fluid store, while sneaking
+        a.accept("jade.bettacraft.fluid.empty", "Empty");
+        a.accept("jade.bettacraft.animal.health", "Health %s"); // M69.5: the other animals
+        a.accept("jade.bettacraft.animal.tank", "Lives in: %s");
+        a.accept("config.jade.plugin_bettacraft.animal", "Bettacraft animals");
         a.accept("jade.bettacraft.tank.animals", "Animals: %s (%s adults)");
         a.accept("jade.bettacraft.tank.nest", "Nest: %s");
         a.accept("jade.bettacraft.nest.building", "being built");
@@ -1167,6 +1174,7 @@ final class LangEn {
         a.accept("jade.bettacraft.tank.evaporation", "Evaporates %s mB/day");
         a.accept("jade.bettacraft.tank.power", "Power: %s / %s FE (%s FE/t)");
         a.accept("jade.bettacraft.no_power", "no power!");
+        a.accept("jade.bettacraft.device.no_power", "No power"); // M69.5 point 13
         a.accept("jade.bettacraft.filter.coolers", "Coolers: %s (%s water blocks)");
         a.accept("jade.bettacraft.culture.water", "Water: %s / %s mB");
         a.accept("jade.bettacraft.culture.organic", "Organic matter: %s");
