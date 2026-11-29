@@ -8,7 +8,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -148,7 +148,7 @@ public final class PolishGameTests {
                 found[i]++;
                 Vec3 t = f.behaviourTarget();
                 double reach = t.y + org.overengineer.bettacraft.entity.tankmate.TankmateExtents.glassExtent(f);
-                if (reach > water[i].surface()) throw new GameTestAssertException(f.species().id() + " picks a spot on the glass at y " + t.y
+                if (reach > water[i].surface()) throw new GameTestFailure(f.species().id() + " picks a spot on the glass at y " + t.y
                         + ": its model reaches " + reach + ", above the surface " + water[i].surface());
             }
         });

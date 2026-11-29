@@ -55,7 +55,7 @@ final class DevClientSmokePowerLook {
             String name = c.name().toLowerCase(java.util.Locale.ROOT);
             then(1, () -> server(p -> {
                 ServerConfig.POWER_COSTS.set(c);
-                TankBlockEntity l = TankMultiblock.getController(p.serverLevel(), left), r = TankMultiblock.getController(p.serverLevel(), right);
+                TankBlockEntity l = TankMultiblock.getController(p.level(), left), r = TankMultiblock.getController(p.level(), right);
                 if (l != null) l.getTank().setPowerBuffer(500_000);
                 if (r != null) r.getTank().setPowerBuffer(0);
             }));
@@ -101,7 +101,7 @@ final class DevClientSmokePowerLook {
     // ------------------------------------------------------------------ the scene
 
     private void setup(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         costs = ServerConfig.POWER_COSTS.get();
         power = Features.own(Feature.POWER);
         Features.set(Feature.POWER, true);
@@ -166,7 +166,7 @@ final class DevClientSmokePowerLook {
         Vec3 d = c.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        server(p -> p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -197,7 +197,7 @@ final class DevClientSmokePowerLook {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_powerlook_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_powerlook_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

@@ -430,7 +430,7 @@ public final class InfoLines {
             }
         }
         // M69.5: sneaking shows the genes and the generation (or that they are unknown): the hint, as for the tank
-        if (!details && (d.getBooleanOr("genes_unknown", false) || d.contains("genotype", Tag.TAG_COMPOUND))) out.add(sneakHint());
+        if (!details && (d.getBooleanOr("genes_unknown", false) || d.getCompound("genotype").isPresent())) out.add(sneakHint());
         return out;
     }
 
@@ -478,7 +478,7 @@ public final class InfoLines {
         if (d == null || !details) return out;
         if (d.getLongOr("dev_fe_cap", 0L) > 0) out.add(Component.translatable("jade.bettacraft.energy", String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("dev_fe", 0L)),
                 String.format(java.util.Locale.ROOT, "%,d", d.getLongOr("dev_fe_cap", 0L))).withStyle(ChatFormatting.GOLD));
-        ListTag fl = d.getList("dev_fluids", Tag.TAG_COMPOUND);
+        ListTag fl = d.getListOrEmpty("dev_fluids");
         for (int i = 0; i < fl.size(); i++) {
             CompoundTag f = fl.getCompoundOrEmpty(i);
             String id = f.getStringOr("fluid", "");
@@ -501,7 +501,7 @@ public final class InfoLines {
         Component st = Component.translatable(LifeStage.byId(stage.isEmpty() ? LifeStage.ADULT.id() : stage).translationKey());
         if (d.contains("sex")) out.add(Component.translatable("gui.bettacraft.fish.sex_stage", BettaTooltip.sex(female), st));
         else if (!stage.isEmpty() && !LifeStage.ADULT.id().equals(stage)) out.add(st.copy());
-        if (d.contains("lb", Tag.TAG_COMPOUND)) {
+        if (d.getCompound("lb").isPresent()) {
             var lb = org.overengineer.bettacraft.genetics.livebearer.LivebearerGenome.load(d.getCompoundOrEmpty("lb"), d.getBooleanOr("endler", false));
             out.add(org.overengineer.bettacraft.genetics.livebearer.LivebearerText.name(lb.express(female)).withStyle(ChatFormatting.GOLD));
         }

@@ -12,15 +12,15 @@ import static org.overengineer.bettacraft.gametest.HiredAquaristGameTests.run;
 import static org.overengineer.bettacraft.gametest.HiredAquaristGameTests.tank;
 
 import java.util.List;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
 import org.overengineer.bettacraft.aquarist.AquaristTask;
@@ -43,7 +43,7 @@ public final class AquaristMessageGameTests {
     private AquaristMessageGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** A tank of the player with a hungry betta whose feeding is not due (he fed it a moment ago, the betta still feels it). */

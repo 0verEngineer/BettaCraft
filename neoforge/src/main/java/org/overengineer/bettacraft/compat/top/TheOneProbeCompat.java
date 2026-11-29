@@ -63,7 +63,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             // M69.5: a bundle of pipes is called so (TOP's header named it after the item it drops: "Glass Pipe")
             if (state.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBundleBlock && OverlayProvider.shows(OverlayProvider.Overlay.TOP)) {
                 IProbeInfo head = info.horizontal();
-                head.item(state.getBlock().getCloneItemStack(level, data.getPos(), state));
+                head.item(org.overengineer.bettacraft.plumbing.PipeBundleBlock.pipeItem(true)); // 1.21.11: the clone item of a bundle needs the player's pick
                 IProbeInfo names = head.vertical();
                 names.mcText(state.getBlock().getName().copy().withStyle(ChatFormatting.WHITE));
                 names.mcText(Component.literal("Bettacraft").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));

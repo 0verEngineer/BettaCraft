@@ -3,14 +3,14 @@ package org.overengineer.bettacraft.gametest;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
@@ -33,7 +33,7 @@ public final class OverlayRowGameTests {
     private OverlayRowGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static List<String> lines(CompoundTag d, boolean details) {
@@ -48,7 +48,7 @@ public final class OverlayRowGameTests {
             BlockPos a = h.absolutePos(p);
             h.getLevel().setBlockAndUpdate(a, Block.updateFromNeighbourShapes(h.getLevel().getBlockState(a), h.getLevel(), a));
         }
-        CabinetBlockEntity withFilter = (CabinetBlockEntity) h.getBlockEntity(right), other = (CabinetBlockEntity) h.getBlockEntity(left);
+        CabinetBlockEntity withFilter = h.getBlockEntity(right, CabinetBlockEntity.class), other = h.getBlockEntity(left, CabinetBlockEntity.class);
         check(h.getBlockState(right).getValue(CabinetBlock.LEFT) || h.getBlockState(right).getValue(CabinetBlock.RIGHT), "the two cabinets are joined");
         ItemStack f = new ItemStack(ModItems.EXTERNAL_FILTER.get());
         FilterHeaters.write(f, List.of(new ItemStack(ModItems.HEATER_MEDIUM.get()), ItemStack.EMPTY));
@@ -62,7 +62,7 @@ public final class OverlayRowGameTests {
         for (boolean details : new boolean[]{false, true}) check(lines(a, details).equals(lines(b, details)), "the same lines: " + lines(a, details) + " / " + lines(b, details));
         // a cabinet alone stays itself
         h.setBlock(new BlockPos(10, 1, 4), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
-        CabinetBlockEntity alone = (CabinetBlockEntity) h.getBlockEntity(new BlockPos(10, 1, 4));
+        CabinetBlockEntity alone = h.getBlockEntity(new BlockPos(10, 1, 4), CabinetBlockEntity.class);
         check(InfoData.cabinetRow(h.getLevel(), alone).size() == 1 && !InfoData.filter(h.getLevel(), alone).getBooleanOr("has_filter", false), "a single cabinet: its own");
         h.succeed();
     }

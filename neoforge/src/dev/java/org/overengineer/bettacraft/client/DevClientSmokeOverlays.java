@@ -88,7 +88,7 @@ final class DevClientSmokeOverlays {
         } catch (IOException ignored) {
         }
         then(1, () -> server(p -> {
-            targets = DevOverlayScene.build(p.serverLevel(), p.blockPosition().offset(0, 2, 40));
+            targets = DevOverlayScene.build(p.level(), p.blockPosition().offset(0, 2, 40));
             p.getAbilities().flying = false;
             p.onUpdateAbilities();
             p.setNoGravity(true);
@@ -137,7 +137,7 @@ final class DevClientSmokeOverlays {
     /** The eye in front of the target (from its side, 1.2 blocks off), looking at its centre. */
     private void look(Target t) {
         server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             Vec3 at;
             Vec3 eye;
             if (t.entity != null) {
@@ -159,7 +159,7 @@ final class DevClientSmokeOverlays {
             Vec3 v = at.subtract(eye);
             float yaw = (float) (Math.toDegrees(Math.atan2(v.z, v.x)) - 90.0);
             float pitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
-            p.teleportTo(level, eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch);
+            p.teleportTo(level, eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
             p.setDeltaMovement(Vec3.ZERO);
         });
     }
@@ -181,7 +181,7 @@ final class DevClientSmokeOverlays {
     private void askServer(Target t) {
         serverDone = false;
         server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             CompoundTag d = null;
             if (t.entity != null) {
                 Entity e = level.getEntity(t.entity);
@@ -328,13 +328,13 @@ final class DevClientSmokeOverlays {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         mc.gui.getChat().clearMessages(false);
         String file = "overlays/" + tag + "/" + name + ".png";
         try {
             Files.createDirectories(mc.gameDirectory.toPath().resolve("screenshots/overlays/" + tag));
         } catch (IOException ignored) {
         }
-        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, c -> {});
     }
 }

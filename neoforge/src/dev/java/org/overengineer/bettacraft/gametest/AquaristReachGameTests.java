@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristArrival;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
@@ -51,7 +51,7 @@ public final class AquaristReachGameTests {
     private AquaristReachGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** The station "controller against a single tank" of the showcase's water row around {@link #T}; returns the tank. */
@@ -124,7 +124,7 @@ public final class AquaristReachGameTests {
     public static void devicesAreNoPathThrough(GameTestHelper h) {
         List<String> bad = new ArrayList<>();
         for (net.minecraft.world.level.block.Block b : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
+            net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b);
             // the tank: its collision is only the glass, the animals inside walk and swim in it (the aquarist's own nodes avoid it)
             if (!BettaCraft.MOD_ID.equals(id.getNamespace()) || "tank".equals(id.getPath())) continue;
             BlockState s = b.defaultBlockState();
@@ -141,9 +141,9 @@ public final class AquaristReachGameTests {
         // the aquarist's own nodes: a tank block is a wall for him
         h.setBlock(new BlockPos(2, 1, 2), ModBlocks.TANK.get());
         var nodes = new org.overengineer.bettacraft.aquarist.AquaristEntity.TankAvoidingNodes();
-        AquaristEntity npc = org.overengineer.bettacraft.registry.ModEntities.HIRED_AQUARIST.get().create(h.getLevel());
-        if (npc == null) throw new GameTestAssertException("no aquarist");
-        npc.moveTo(h.absoluteVec(new Vec3(5.5, 1, 5.5)));
+        AquaristEntity npc = org.overengineer.bettacraft.registry.ModEntities.HIRED_AQUARIST.get().create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (npc == null) throw new GameTestFailure("no aquarist");
+        npc.snapTo(h.absoluteVec(new Vec3(5.5, 1, 5.5)));
         var ctx = new net.minecraft.world.level.pathfinder.PathfindingContext(h.getLevel(), npc);
         BlockPos at = h.absolutePos(new BlockPos(2, 1, 2));
         check(nodes.getPathType(ctx, at.getX(), at.getY(), at.getZ()) == net.minecraft.world.level.pathfinder.PathType.BLOCKED, "a tank block is a wall for him");

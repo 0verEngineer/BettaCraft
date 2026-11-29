@@ -3,16 +3,16 @@ package org.overengineer.bettacraft.gametest;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.config.ServerConfig;
@@ -131,7 +131,7 @@ public final class PowerLookGameTests {
                 h.setBlock(new BlockPos(x, 1, z), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
             TankBlockEntity c = AerationGameTests.tank(h, 2, 2, 2, 2, 2, 2);
             BlockPos cp = h.absolutePos(new BlockPos(2, 1, 2));
-            if (!(level.getBlockEntity(cp) instanceof CabinetBlockEntity cab)) throw new GameTestAssertException("no cabinet");
+            if (!(level.getBlockEntity(cp) instanceof CabinetBlockEntity cab)) throw new GameTestFailure("no cabinet");
             cab.items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, new ItemStack(ModItems.EXTERNAL_FILTER.get()));
             TankEquipment.invalidate(c);
             h.assertTrue(TankEquipment.filters(level, c).contains(cab), "the cabinet's filter serves the tank");
@@ -239,7 +239,7 @@ public final class PowerLookGameTests {
         h.setBlock(new BlockPos(2, 4, 2), ModBlocks.MISTER.get().defaultBlockState());
         TankEquipment.invalidate(c);
         BlockPos mp = h.absolutePos(new BlockPos(2, 4, 2));
-        if (!(level.getBlockEntity(mp) instanceof MisterBlockEntity m)) throw new GameTestAssertException("no mister");
+        if (!(level.getBlockEntity(mp) instanceof MisterBlockEntity m)) throw new GameTestFailure("no mister");
         m.water().fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
         m.setSetting(95);
         try {
@@ -375,7 +375,7 @@ public final class PowerLookGameTests {
         try {
             h.setBlock(new BlockPos(2, 2, 2), ModBlocks.CRUCIBLE.get().defaultBlockState());
             BlockPos pos = h.absolutePos(new BlockPos(2, 2, 2));
-            if (!(level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.crucible.CrucibleBlockEntity be)) throw new GameTestAssertException("no crucible");
+            if (!(level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.crucible.CrucibleBlockEntity be)) throw new GameTestFailure("no crucible");
             be.items().setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 4));
             be.items().setStackInSlot(1, new ItemStack(net.minecraft.world.item.Items.COAL, 1));
             be.items().setStackInSlot(2, new ItemStack(net.minecraft.world.item.Items.QUARTZ, 1));

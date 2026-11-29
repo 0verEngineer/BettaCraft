@@ -235,30 +235,30 @@ public final class DevOverlayScene {
             level.setBlockAndUpdate(pool.offset(dx, -1, dz), Blocks.SAND.defaultBlockState());
             level.setBlockAndUpdate(pool.offset(dx, 0, dz), Blocks.WATER.defaultBlockState());
         }
-        BettaEntity wild = ModEntities.BETTA.get().create(level);
+        BettaEntity wild = ModEntities.BETTA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (wild != null) {
-            wild.moveTo(pool.getX() + 0.5, pool.getY() + 0.2, pool.getZ() + 0.5, 90F, 0F);
+            wild.snapTo(pool.getX() + 0.5, pool.getY() + 0.2, pool.getZ() + 0.5, 90F, 0F);
             wild.setPersistenceRequired();
             level.addFreshEntity(wild);
             org.overengineer.bettacraft.client.SmokeFreeze.freeze(wild, true);
             out.add(new Target("betta_wild", "", pool, wild.getUUID()).from(Direction.UP).plain("^Betta \\(.*\\)$"));
         }
-        var critter = ModEntities.WILD_CRITTER.get().create(level);
+        var critter = ModEntities.WILD_CRITTER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (critter != null) {
             var k = new org.overengineer.bettacraft.critters.Critter(0, org.overengineer.bettacraft.critters.CritterSpecies.TYLOMELANIA, true,
                     org.overengineer.bettacraft.critters.CritterGenes.WILD, 0, 0, 0);
             k.age = org.overengineer.bettacraft.critters.CritterSpecies.TYLOMELANIA.juvenileDays() + 2;
             critter.setAnimal(k);
-            critter.moveTo(pool.getX() + 2.5, pool.getY() + 0.05, pool.getZ() + 0.5, 90F, 0F);
+            critter.snapTo(pool.getX() + 2.5, pool.getY() + 0.05, pool.getZ() + 0.5, 90F, 0F);
             critter.setPersistenceRequired();
             level.addFreshEntity(critter);
             org.overengineer.bettacraft.client.SmokeFreeze.freeze(critter, false);
             out.add(new Target("wild_critter", "", pool.east(2), critter.getUUID()).from(Direction.UP));
         }
-        var aq = ModEntities.HIRED_AQUARIST.get().create(level);
+        var aq = ModEntities.HIRED_AQUARIST.get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (aq != null) {
             aq.setNoAi(true);
-            aq.moveTo(pool.getX() + 5.5, at.getY() - 1, pool.getZ() + 1.5, 180F, 0F);
+            aq.snapTo(pool.getX() + 5.5, at.getY() - 1, pool.getZ() + 1.5, 180F, 0F);
             aq.setYHeadRot(180F);
             aq.setYBodyRot(180F);
             level.addFreshEntity(aq);
@@ -295,7 +295,7 @@ public final class DevOverlayScene {
         List<String> skip = List.of("tank", "cabinet", "external_filter", "filter_chamber", "filter_pump_head", "filter_inlet", "filter_outlet", "glass_pipe",
                 "stainless_steel_pipe", "filter_pipe_bundle", "water_change_controller", "level_sensor", "reservoir", "drain", "basking_lamp");
         for (var e : BuiltInRegistries.BLOCK.entrySet()) {
-            Identifier id = e.getKey().location();
+            Identifier id = e.getKey().identifier();
             if (!id.getNamespace().equals(BettaCraft.MOD_ID)) continue;
             String n = id.getPath();
             if (skip.contains(n) || n.contains("interior") || n.contains("segment")) continue;
@@ -343,7 +343,7 @@ public final class DevOverlayScene {
 
     /** Puts the animal at the centre of the bottom block (dx, 0, dz) of the tank at {@code min}, a little behind the front glass, and freezes it. */
     private static void place(Entity e, BlockPos min, int dx, int dz) {
-        e.moveTo(min.getX() + dx + 0.5, min.getY() + 0.25, min.getZ() + dz + 0.5, 180F, 0F);
+        e.snapTo(min.getX() + dx + 0.5, min.getY() + 0.25, min.getZ() + dz + 0.5, 180F, 0F);
         e.setYRot(180F);
         e.setYHeadRot(180F);
         if (e instanceof Mob m) {
