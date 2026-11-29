@@ -814,6 +814,11 @@ neoForge {
             if (project.hasProperty('m70bench')) {
                 systemProperty 'bettacraft.m70bench', 'true'
                 programArguments.addAll '--world', project.property('m70bench').toString()
+                // M72: -Pm70benchTick force-loads the tanks' chunks (they tick as next to a player), -Pm70benchNoRequest skips
+                // the miniature requests, -Pm70benchSeconds=<n> runs n seconds after the encoding (default 60)
+                if (project.hasProperty('m70benchTick')) systemProperty 'bettacraft.m70bench.tick', 'true'
+                if (project.hasProperty('m70benchNoRequest')) systemProperty 'bettacraft.m70bench.norequest', 'true'
+                if (project.hasProperty('m70benchSeconds')) systemProperty 'bettacraft.m70bench.seconds', project.property('m70benchSeconds').toString()
             }
             // M25.1: -Pbiomes : a world of its own (run/world_biomes); the biome mods write their biome source into the
             // level.dat (Lithostitched), the normal dev world would no longer load without them
