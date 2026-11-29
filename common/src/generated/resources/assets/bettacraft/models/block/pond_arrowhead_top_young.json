@@ -1,0 +1,6 @@
+{
+  "parent": "bettacraft:block/template_pond_empty",
+  "textures": {
+    "particle": "bettacraft:block/pond_arrowhead_young"
+  }
+}

@@ -26,15 +26,15 @@ die [Biom-Tags](../settings.md)).
 
 | Wo | Fang (Chance pro Schwung) |
 |---|---|
-| In Flüssen | [Vallisneria](../plants/vallisneria.md) 1,8–2,2 %, [Monte Carlo](../plants/monte_carlo.md) 0,8–0,96 %, [Javamoos](../plants/java_moss.md) 0,6–0,72 %, [Alternanthera reineckii](../plants/alternanthera_reineckii.md) 0,4–0,48 %, [Amazonas-Schwertpflanze](../plants/amazon_sword.md) 0,4–0,48 %, [Hygrophila pinnatifida](../plants/hygrophila_pinnatifida.md) 0,32–0,38 %, [Bucephalandra „Kedagang“](../plants/bucephalandra_kedagang.md) 0,24–0,29 %, [Bucephalandra „Theia“](../plants/bucephalandra_theia.md) 0,24–0,29 %, [Pogostemon helferi „Downoi“](../plants/pogostemon_helferi.md) 0,2–0,24 %, [Pfeilkraut (Sagittaria subulata)](../plants/sagittaria_subulata.md) 0,24–0,29 %, [Christmas-Moos](../plants/christmas_moss.md) 0,24–0,29 %, [Flame-Moos](../plants/flame_moss.md) 0,2–0,24 %, [Cryptocoryne parva](../plants/cryptocoryne_parva.md) 0,16–0,19 %, [Hemianthus callitrichoides „Cuba“](../plants/hemianthus_callitrichoides.md) 0,08–0,1 %, [Marimo-Kugel](../plants/marimo.md) 0,08–0,1 %, [Gelbflossen-Panzerwels](../tankmates/green_gold_cory.md) 0,49–0,58 %, [Antennenwels](../tankmates/bristlenose_pleco.md) 0,32–0,38 %, [Otocinclus (Ohrgitter-Harnischwels)](../tankmates/otocinclus.md) 0,32–0,38 %, [Guppy](../tankmates/guppy.md) 0,97–1,2 %, [Endler-Guppy](../tankmates/endler_guppy.md) 0,49–0,58 %, [Platy](../tankmates/platy.md) 0,81–0,96 %, [Schmetterlingsbuntbarsch](../tankmates/ram_cichlid.md) 0,49–0,58 %, [Bolivianischer Schmetterlingsbuntbarsch](../tankmates/bolivian_ram.md) 0,32–0,38 %, [Kakadu-Zwergbuntbarsch](../tankmates/cockatoo_cichlid.md) 0,16–0,19 %, [Erbsenkugelfisch](../tankmates/dwarf_puffer.md) 0,41–0,48 %, [Sumatrabarbe](../tankmates/tiger_barb.md) 0,49–0,58 %, [Odessabarbe](../tankmates/odessa_barb.md) 0,49–0,58 %, [Kirschflecken-Barbe](../tankmates/cherry_barb.md) 0,24–0,29 %, [Zwergschmerle](../tankmates/dwarf_chain_loach.md) 0,32–0,38 %, [Netzschmerle](../tankmates/reticulated_loach.md) 0,32–0,38 %, [Saugschmerle](../tankmates/garra_rufa.md) 0,49–0,58 %, [Zebrabärbling](../tankmates/zebra_danio.md) 0,81–0,96 %, [Gabelschwanz-Regenbogenfisch](../tankmates/forktail_rainbow.md) 0,24–0,29 %, [Neon-Zwergregenbogenfisch](../tankmates/neon_dwarf_rainbow.md) 0,32–0,38 %, [Honigfadenfisch](../tankmates/honey_gourami.md) 0,24–0,29 %, [Kaisersalmler](../tankmates/emperor_tetra.md) 0,32–0,38 %, [Schwarzer Phantomsalmler](../tankmates/black_phantom_tetra.md) 0,24–0,29 %, [Black Molly](../tankmates/black_molly.md) 0,32–0,38 %, [Schwertträger](../tankmates/swordtail.md) 0,65–0,77 %, [Metallpanzerwels](../tankmates/bronze_cory.md) 0,65–0,77 %, [Panda-Saugschmerle](../tankmates/panda_garra.md) 0,32–0,38 %, [Neocaridina-Garnele](../invertebrates/neocaridina.md) 9,1–11 %, [Posthornschnecke](../invertebrates/ramshorn.md) 6,8–8,2 %, [Blasenschnecke](../invertebrates/bladder_snail.md) 5,7–6,8 %, [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 0,91–1,8 %, [Raubschnecke](../invertebrates/assassin_snail.md) 0,68 %, [Marmorkrebs](../invertebrates/marbled_crayfish.md) 0,46 %, [Bienengarnele](../invertebrates/caridina.md) 1,1–1,3 % |
-| In Sümpfen | [Monte Carlo](../plants/monte_carlo.md) 0,96–1,2 %, [Alternanthera reineckii](../plants/alternanthera_reineckii.md) 0,77–0,92 %, [Roter Tigerlotus](../plants/red_tiger_lotus.md) 0,77–0,92 %, [Cryptocoryne wendtii (grün)](../plants/cryptocoryne_wendtii_green.md) 0,58–0,69 %, [Cryptocoryne wendtii (braunrot)](../plants/cryptocoryne_wendtii_brown.md) 0,58–0,69 %, [Cryptocoryne „Flamingo“](../plants/cryptocoryne_flamingo.md) 0,19–0,23 %, [Limnophila sessiliflora](../plants/limnophila_sessiliflora.md) 0,38–0,46 %, [Bacopa caroliniana](../plants/bacopa_caroliniana.md) 0,38–0,46 %, [Rotala „H'ra“](../plants/rotala_hra.md) 0,19–0,23 %, [Myriophyllum „Red“](../plants/myriophyllum_red.md) 0,19–0,23 %, [Kleefarn (Marsilea)](../plants/marsilea_hirsuta.md) 0,31–0,37 %, [Nadelsimse (Eleocharis)](../plants/eleocharis_acicularis.md) 0,23–0,28 %, [Teichlebermoos (Riccia)](../plants/riccia_fluitans.md) 0,23–0,28 %, [Aponogeton ulvaceus](../plants/aponogeton_ulvaceus.md) 0,12–0,14 %, [Grüner Tigerlotus](../plants/nymphaea_lotus_green.md) 0,12–0,14 %, [Keilfleckbärbling](../tankmates/harlequin_rasbora.md) 2,5–3 %, [Moskitobärbling](../tankmates/mosquito_rasbora.md) 2,2–2,6 %, [Dornauge](../tankmates/kuhli_loach.md) 1,2–1,4 %, [Prachtschmerle](../tankmates/clown_loach.md) 0,3–0,35 %, [Zwergfadenfisch](../tankmates/dwarf_gourami.md) 1–1,2 %, [Erbsenkugelfisch](../tankmates/dwarf_puffer.md) 0,3–0,35 %, [Roter Zwergkugelfisch](../tankmates/red_eye_puffer.md) 0,3–0,35 %, [Sumatrabarbe](../tankmates/tiger_barb.md) 0,6–0,71 %, [Netzschmerle](../tankmates/reticulated_loach.md) 0,2–0,24 %, [Zebrabärbling](../tankmates/zebra_danio.md) 0,5–0,59 %, [Perlhuhnbärbling](../tankmates/celestial_pearl_danio.md) 0,8–0,95 %, [Honigfadenfisch](../tankmates/honey_gourami.md) 0,6–0,71 %, [Schokoladengurami](../tankmates/chocolate_gourami.md) 0,3–0,35 %, [Mosaikfadenfisch](../tankmates/pearl_gourami.md) 0,5–0,59 %, [Posthornschnecke](../invertebrates/ramshorn.md) 7,9–10 %, [Blasenschnecke](../invertebrates/bladder_snail.md) 7,9–10 %, [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 6,6–10 %, [Zwergkrallenfrosch](../invertebrates/dwarf_clawed_frog.md) 1,3 %, [Floridakrebs](../invertebrates/florida_crayfish.md) 1,1–1,4 % |
-| In Mangrovensümpfen | [Grüner Kugelfisch](../tankmates/green_spotted_puffer.md) 4,5–5,4 %, [Black Molly](../tankmates/black_molly.md) 3,8–4,5 %, [Schützenfisch](../brackish/archerfish.md) 3,8–4,5 %, [Zebra-Rennschnecke](../invertebrates/zebra_nerite.md) 7,1–8,4 %, [Geweihschnecke](../invertebrates/horned_nerite.md) 5,7–6,7 %, [Oliv-Rennschnecke](../invertebrates/olive_nerite.md) 7,1–8,4 %, [Rote Rennschnecke](../invertebrates/red_nerite.md) 1,4–1,6 %, [Gelbe Rennschnecke](../invertebrates/yellow_nerite.md) 1,1–1,3 %, [Raubschnecke](../invertebrates/assassin_snail.md) 1,1–1,3 %, [Amano-Garnele](../brackish/amano_shrimp.md) 2,8–4,7 % |
+| In Flüssen | [Vallisneria](../plants/vallisneria.md) 1,8–2,2 %, [Monte Carlo](../plants/monte_carlo.md) 0,8–0,96 %, [Javamoos](../plants/java_moss.md) 0,6–0,72 %, [Alternanthera reineckii](../plants/alternanthera_reineckii.md) 0,4–0,48 %, [Amazonas-Schwertpflanze](../plants/amazon_sword.md) 0,4–0,48 %, [Hygrophila pinnatifida](../plants/hygrophila_pinnatifida.md) 0,32–0,38 %, [Bucephalandra „Kedagang“](../plants/bucephalandra_kedagang.md) 0,24–0,29 %, [Bucephalandra „Theia“](../plants/bucephalandra_theia.md) 0,24–0,29 %, [Pogostemon helferi „Downoi“](../plants/pogostemon_helferi.md) 0,2–0,24 %, [Pfeilkraut (Sagittaria subulata)](../plants/sagittaria_subulata.md) 0,24–0,29 %, [Christmas-Moos](../plants/christmas_moss.md) 0,24–0,29 %, [Flame-Moos](../plants/flame_moss.md) 0,2–0,24 %, [Cryptocoryne parva](../plants/cryptocoryne_parva.md) 0,16–0,19 %, [Hemianthus callitrichoides „Cuba“](../plants/hemianthus_callitrichoides.md) 0,08–0,1 %, [Marimo-Kugel](../plants/marimo.md) 0,08–0,1 %, [Gelbflossen-Panzerwels](../tankmates/green_gold_cory.md) 0,42–0,5 %, [Antennenwels](../tankmates/bristlenose_pleco.md) 0,28–0,33 %, [Otocinclus (Ohrgitter-Harnischwels)](../tankmates/otocinclus.md) 0,28–0,33 %, [Guppy](../tankmates/guppy.md) 0,85–1 %, [Endler-Guppy](../tankmates/endler_guppy.md) 0,42–0,5 %, [Platy](../tankmates/platy.md) 0,7–0,84 %, [Schmetterlingsbuntbarsch](../tankmates/ram_cichlid.md) 0,42–0,5 %, [Bolivianischer Schmetterlingsbuntbarsch](../tankmates/bolivian_ram.md) 0,28–0,33 %, [Kakadu-Zwergbuntbarsch](../tankmates/cockatoo_cichlid.md) 0,14–0,17 %, [Erbsenkugelfisch](../tankmates/dwarf_puffer.md) 0,35–0,42 %, [Sumatrabarbe](../tankmates/tiger_barb.md) 0,42–0,5 %, [Odessabarbe](../tankmates/odessa_barb.md) 0,42–0,5 %, [Kirschflecken-Barbe](../tankmates/cherry_barb.md) 0,21–0,25 %, [Zwergschmerle](../tankmates/dwarf_chain_loach.md) 0,28–0,33 %, [Netzschmerle](../tankmates/reticulated_loach.md) 0,28–0,33 %, [Saugschmerle](../tankmates/garra_rufa.md) 0,42–0,5 %, [Zebrabärbling](../tankmates/zebra_danio.md) 0,7–0,84 %, [Gabelschwanz-Regenbogenfisch](../tankmates/forktail_rainbow.md) 0,21–0,25 %, [Neon-Zwergregenbogenfisch](../tankmates/neon_dwarf_rainbow.md) 0,28–0,33 %, [Honigfadenfisch](../tankmates/honey_gourami.md) 0,21–0,25 %, [Kaisersalmler](../tankmates/emperor_tetra.md) 0,28–0,33 %, [Schwarzer Phantomsalmler](../tankmates/black_phantom_tetra.md) 0,21–0,25 %, [Black Molly](../tankmates/black_molly.md) 0,28–0,33 %, [Schwertträger](../tankmates/swordtail.md) 0,56–0,67 %, [Metallpanzerwels](../tankmates/bronze_cory.md) 0,56–0,67 %, [Panda-Saugschmerle](../tankmates/panda_garra.md) 0,28–0,33 %, [Moderlieschen](../tankmates/sunbleak.md) 0,28–0,33 %, [Bitterling](../tankmates/bitterling.md) 0,28–0,33 %, [Dreistachliger Stichling](../tankmates/stickleback.md) 0,42–0,5 %, [Goldorfe](../tankmates/golden_orfe.md) 0,28–0,33 %, [Gemeiner Sonnenbarsch](../tankmates/pumpkinseed.md) 0,21–0,25 %, [Neocaridina-Garnele](../invertebrates/neocaridina.md) 9,1–11 %, [Posthornschnecke](../invertebrates/ramshorn.md) 6,8–8,2 %, [Blasenschnecke](../invertebrates/bladder_snail.md) 5,7–6,8 %, [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 0,91–1,8 %, [Raubschnecke](../invertebrates/assassin_snail.md) 0,68 %, [Marmorkrebs](../invertebrates/marbled_crayfish.md) 0,46 %, [Bienengarnele](../invertebrates/caridina.md) 1,1–1,3 % |
+| In Sümpfen | [Monte Carlo](../plants/monte_carlo.md) 0,96–1,2 %, [Alternanthera reineckii](../plants/alternanthera_reineckii.md) 0,77–0,92 %, [Roter Tigerlotus](../plants/red_tiger_lotus.md) 0,77–0,92 %, [Cryptocoryne wendtii (grün)](../plants/cryptocoryne_wendtii_green.md) 0,58–0,69 %, [Cryptocoryne wendtii (braunrot)](../plants/cryptocoryne_wendtii_brown.md) 0,58–0,69 %, [Cryptocoryne „Flamingo“](../plants/cryptocoryne_flamingo.md) 0,19–0,23 %, [Limnophila sessiliflora](../plants/limnophila_sessiliflora.md) 0,38–0,46 %, [Bacopa caroliniana](../plants/bacopa_caroliniana.md) 0,38–0,46 %, [Rotala „H'ra“](../plants/rotala_hra.md) 0,19–0,23 %, [Myriophyllum „Red“](../plants/myriophyllum_red.md) 0,19–0,23 %, [Kleefarn (Marsilea)](../plants/marsilea_hirsuta.md) 0,31–0,37 %, [Nadelsimse (Eleocharis)](../plants/eleocharis_acicularis.md) 0,23–0,28 %, [Teichlebermoos (Riccia)](../plants/riccia_fluitans.md) 0,23–0,28 %, [Aponogeton ulvaceus](../plants/aponogeton_ulvaceus.md) 0,12–0,14 %, [Grüner Tigerlotus](../plants/nymphaea_lotus_green.md) 0,12–0,14 %, [Keilfleckbärbling](../tankmates/harlequin_rasbora.md) 2,1–2,5 %, [Moskitobärbling](../tankmates/mosquito_rasbora.md) 1,8–2,2 %, [Dornauge](../tankmates/kuhli_loach.md) 1–1,2 %, [Prachtschmerle](../tankmates/clown_loach.md) 0,25–0,3 %, [Zwergfadenfisch](../tankmates/dwarf_gourami.md) 0,84–0,99 %, [Erbsenkugelfisch](../tankmates/dwarf_puffer.md) 0,25–0,3 %, [Roter Zwergkugelfisch](../tankmates/red_eye_puffer.md) 0,25–0,3 %, [Sumatrabarbe](../tankmates/tiger_barb.md) 0,5–0,59 %, [Netzschmerle](../tankmates/reticulated_loach.md) 0,17–0,2 %, [Zebrabärbling](../tankmates/zebra_danio.md) 0,42–0,49 %, [Perlhuhnbärbling](../tankmates/celestial_pearl_danio.md) 0,67–0,79 %, [Honigfadenfisch](../tankmates/honey_gourami.md) 0,5–0,59 %, [Schokoladengurami](../tankmates/chocolate_gourami.md) 0,25–0,3 %, [Mosaikfadenfisch](../tankmates/pearl_gourami.md) 0,42–0,49 %, [Moderlieschen](../tankmates/sunbleak.md) 0,67–0,79 %, [Bitterling](../tankmates/bitterling.md) 0,42–0,49 %, [Dreistachliger Stichling](../tankmates/stickleback.md) 0,33–0,4 %, [Gemeiner Sonnenbarsch](../tankmates/pumpkinseed.md) 0,42–0,49 %, [Posthornschnecke](../invertebrates/ramshorn.md) 7,9–10 %, [Blasenschnecke](../invertebrates/bladder_snail.md) 7,9–10 %, [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 6,6–10 %, [Zwergkrallenfrosch](../invertebrates/dwarf_clawed_frog.md) 1,3 %, [Floridakrebs](../invertebrates/florida_crayfish.md) 1,1–1,4 % |
+| In Mangrovensümpfen | [Grüner Kugelfisch](../tankmates/green_spotted_puffer.md) 4–4,8 %, [Black Molly](../tankmates/black_molly.md) 3,3–4 %, [Schützenfisch](../brackish/archerfish.md) 3,3–4 %, [Dreistachliger Stichling](../tankmates/stickleback.md) 1,3–1,6 %, [Zebra-Rennschnecke](../invertebrates/zebra_nerite.md) 7,1–8,4 %, [Geweihschnecke](../invertebrates/horned_nerite.md) 5,7–6,7 %, [Oliv-Rennschnecke](../invertebrates/olive_nerite.md) 7,1–8,4 %, [Rote Rennschnecke](../invertebrates/red_nerite.md) 1,4–1,6 %, [Gelbe Rennschnecke](../invertebrates/yellow_nerite.md) 1,1–1,3 %, [Raubschnecke](../invertebrates/assassin_snail.md) 1,1–1,3 %, [Amano-Garnele](../brackish/amano_shrimp.md) 2,8–4,7 % |
 | An Stränden | [Zebra-Rennschnecke](../invertebrates/zebra_nerite.md) 9–11 %, [Geweihschnecke](../invertebrates/horned_nerite.md) 7,5–9 %, [Oliv-Rennschnecke](../invertebrates/olive_nerite.md) 9–11 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 4,5–5,4 % |
 | In Dschungelgewässern | [Amazonas-Schwertpflanze](../plants/amazon_sword.md) 2–2,4 %, [Alternanthera reineckii](../plants/alternanthera_reineckii.md) 0,9–1,1 %, [Roter Tigerlotus](../plants/red_tiger_lotus.md) 0,9–1,1 %, [Javamoos](../plants/java_moss.md) 0,68–0,81 %, [Anubias coffeefolia](../plants/anubias_coffeefolia.md) 0,36–0,43 %, [Anubias barteri „Round Leaf“](../plants/anubias_barteri_round_leaf.md) 0,36–0,43 %, [Anubias nana „Petite“](../plants/anubias_nana_petite.md) 0,27–0,32 %, [Staurogyne repens](../plants/staurogyne_repens.md) 0,27–0,32 %, [Echinodorus „Red Diamond“](../plants/echinodorus_red_diamond.md) 0,23–0,27 %, [Neonsalmler](../tankmates/neon_tetra.md) 1,3–1,5 %, [Roter Neon](../tankmates/cardinal_tetra.md) 0,96–1,1 %, [Grüner Neon](../tankmates/green_neon_tetra.md) 0,52–0,62 %, [Feuersalmler](../tankmates/ember_tetra.md) 0,78–0,93 %, [Glühlichtsalmler](../tankmates/glowlight_tetra.md) 0,65–0,77 %, [Pygmäen-Panzerwels](../tankmates/pygmy_cory.md) 0,61–0,72 %, [Panda-Panzerwels](../tankmates/panda_cory.md) 0,7–0,83 %, [Sterbai-Panzerwels](../tankmates/sterbai_cory.md) 0,61–0,72 %, [Gelbflossen-Panzerwels](../tankmates/green_gold_cory.md) 0,35–0,41 %, [L134 Leopard-Frosch-Wels](../tankmates/leopard_frog_pleco.md) 0,22–0,26 %, [L046 Zebra-Harnischwels](../tankmates/zebra_pleco.md) 0,09–0,1 %, [Antennenwels](../tankmates/bristlenose_pleco.md) 0,44–0,52 %, [Otocinclus (Ohrgitter-Harnischwels)](../tankmates/otocinclus.md) 0,44–0,52 %, [Prachtschmerle](../tankmates/clown_loach.md) 0,13–0,15 %, [Endler-Guppy](../tankmates/endler_guppy.md) 0,17–0,21 %, [Schmetterlingsbuntbarsch](../tankmates/ram_cichlid.md) 0,13–0,15 %, [Bolivianischer Schmetterlingsbuntbarsch](../tankmates/bolivian_ram.md) 0,09–0,1 %, [Kakadu-Zwergbuntbarsch](../tankmates/cockatoo_cichlid.md) 0,22–0,26 %, [Agassiz-Zwergbuntbarsch](../tankmates/agassiz_dwarf_cichlid.md) 0,17–0,21 %, [Skalar](../tankmates/angelfish.md) 0,17–0,21 %, [Diskus](../tankmates/discus.md) 0,09–0,1 %, [Roter Zwergkugelfisch](../tankmates/red_eye_puffer.md) 0,09–0,1 %, [Kirschflecken-Barbe](../tankmates/cherry_barb.md) 0,26–0,31 %, [Gabelschwanz-Regenbogenfisch](../tankmates/forktail_rainbow.md) 0,26–0,31 %, [Neon-Zwergregenbogenfisch](../tankmates/neon_dwarf_rainbow.md) 0,26–0,31 %, [Schokoladengurami](../tankmates/chocolate_gourami.md) 0,13–0,15 %, [Mosaikfadenfisch](../tankmates/pearl_gourami.md) 0,13–0,15 %, [Kaisersalmler](../tankmates/emperor_tetra.md) 0,17–0,21 %, [Rotkopfsalmler](../tankmates/rummy_nose_tetra.md) 0,52–0,62 %, [Schwarzer Phantomsalmler](../tankmates/black_phantom_tetra.md) 0,35–0,41 %, [Metallpanzerwels](../tankmates/bronze_cory.md) 0,26–0,31 %, [Apfelschnecke](../invertebrates/apple_snail.md) 16–18 %, [Zwergkrallenfrosch](../invertebrates/dwarf_clawed_frog.md) 4,2–4,8 %, [Zwergkrebs (CPO)](../invertebrates/dwarf_crayfish.md) 2,6–3 %, [Kardinalgarnele](../invertebrates/sulawesi_shrimp.md) 1–2,2 %, [Tylomelania-Schnecke](../invertebrates/tylomelania.md) 1,3–2,7 % |
 | In tiefem Höhlenwasser | [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 26–34 %, [Raubschnecke](../invertebrates/assassin_snail.md) 3,5–4,2 % |
 | In üppigen Höhlen | [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 20–27 %, [Posthornschnecke](../invertebrates/ramshorn.md) 6,8–11 %, [Raubschnecke](../invertebrates/assassin_snail.md) 2,7–2,9 % |
 | In warmen Ozeanen (Korallenriffe) | [Krustenanemonen (Zoanthus)](../saltwater/zoanthus.md) 0,6–0,72 %, [Scheibenanemone](../saltwater/mushroom_coral.md) 0,6–0,72 %, [Blasenanemone](../saltwater/bubble_tip_anemone.md) 0,6–0,72 %, [Grüne Sternpolypen](../saltwater/green_star_polyps.md) 0,6–0,72 %, [Lederkoralle](../saltwater/leather_coral.md) 0,24–0,29 %, [Hammerkoralle](../saltwater/hammer_coral.md) 0,15–0,18 %, [Lobophyllia](../saltwater/lobophyllia.md) 0,12–0,14 %, [Acropora](../saltwater/acropora.md) 0,09–0,11 %, [Falscher Clownfisch](../saltwater/ocellaris_clownfish.md) 2–2,4 %, [Gelber Segelflossendoktor](../saltwater/yellow_tang.md) 0,84–1 %, [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) 1,3–1,6 %, [Grünes Schwalbenschwänzchen](../saltwater/green_chromis.md) 2,4–2,8 %, [Gelbschwanz-Demoiselle](../saltwater/yellowtail_damsel.md) 1,7–2 %, [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) 0,51–0,6 %, [Zwergseepferdchen](../saltwater/dwarf_seahorse.md) 0,67–0,8 %, [Mandarinfisch](../saltwater/mandarinfish.md) 0,51–0,6 %, [Banggai-Kardinalbarsch](../saltwater/banggai_cardinal.md) 0,67–0,8 %, [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) 1–1,2 %, [Mexikanische Turboschnecke](../saltwater/turbo_snail.md) 8,9–11 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 8,9–11 %, [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) 6–6,9 %, [Feuergarnele](../saltwater/fire_shrimp.md) 1,8–2,1 % |
-| In lauwarmen Ozeanen | [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) 2,1–2,5 %, [Grünes Schwalbenschwänzchen](../saltwater/green_chromis.md) 3,5–4,2 %, [Gelbschwanz-Demoiselle](../saltwater/yellowtail_damsel.md) 4,2–5,1 %, [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) 1,4–1,7 %, [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) 0,71–0,85 %, [Mexikanische Turboschnecke](../saltwater/turbo_snail.md) 11–13 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 13–15 %, [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) 1,8–2,1 %, [Feuergarnele](../saltwater/fire_shrimp.md) 0,73–0,86 % |
+| In lauwarmen Ozeanen | [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) 1,9–2,3 %, [Grünes Schwalbenschwänzchen](../saltwater/green_chromis.md) 3,2–3,8 %, [Gelbschwanz-Demoiselle](../saltwater/yellowtail_damsel.md) 3,8–4,5 %, [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) 1,3–1,5 %, [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) 0,63–0,76 %, [Garibaldi-Riffbarsch](../tankmates/garibaldi.md) 1,3–1,5 %, [Mexikanische Turboschnecke](../saltwater/turbo_snail.md) 11–13 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 13–15 %, [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) 1,8–2,1 %, [Feuergarnele](../saltwater/fire_shrimp.md) 0,73–0,86 % |
 
 ## Angeln
 
@@ -118,6 +118,11 @@ die [Biom-Tags](../settings.md)).
 * [Europäischer Wels](../big_tanks/wels_catfish.md): spawnt in Flüssen (Spawn-Gewicht 1).
 * [Metallpanzerwels](../tankmates/bronze_cory.md): spawnt in Flüssen (Spawn-Gewicht 4).
 * [Panda-Saugschmerle](../tankmates/panda_garra.md): spawnt in Flüssen (Spawn-Gewicht 2).
+* [Moderlieschen](../tankmates/sunbleak.md): spawnt in Flüssen (Spawn-Gewicht 2).
+* [Bitterling](../tankmates/bitterling.md): spawnt in Flüssen (Spawn-Gewicht 2).
+* [Dreistachliger Stichling](../tankmates/stickleback.md): spawnt in Flüssen (Spawn-Gewicht 3).
+* [Goldorfe](../tankmates/golden_orfe.md): spawnt in Flüssen (Spawn-Gewicht 2).
+* [Gemeiner Sonnenbarsch](../tankmates/pumpkinseed.md): spawnt in Flüssen (Spawn-Gewicht 2).
 * [Neocaridina-Garnele](../invertebrates/neocaridina.md): spawnt in Flüssen (Spawn-Gewicht 2).
 * [Posthornschnecke](../invertebrates/ramshorn.md): spawnt in Flüssen (Spawn-Gewicht 2).
 * [Blasenschnecke](../invertebrates/bladder_snail.md): spawnt in Flüssen (Spawn-Gewicht 1).
@@ -139,6 +144,10 @@ die [Biom-Tags](../settings.md)).
 * [Honigfadenfisch](../tankmates/honey_gourami.md): spawnt in Sümpfen (Spawn-Gewicht 3).
 * [Schokoladengurami](../tankmates/chocolate_gourami.md): spawnt in Sümpfen (Spawn-Gewicht 2).
 * [Mosaikfadenfisch](../tankmates/pearl_gourami.md): spawnt in Sümpfen (Spawn-Gewicht 3).
+* [Moderlieschen](../tankmates/sunbleak.md): spawnt in Sümpfen (Spawn-Gewicht 4).
+* [Bitterling](../tankmates/bitterling.md): spawnt in Sümpfen (Spawn-Gewicht 3).
+* [Dreistachliger Stichling](../tankmates/stickleback.md): spawnt in Sümpfen (Spawn-Gewicht 2).
+* [Gemeiner Sonnenbarsch](../tankmates/pumpkinseed.md): spawnt in Sümpfen (Spawn-Gewicht 3).
 * [Zwergkrallenfrosch](../invertebrates/dwarf_clawed_frog.md): spawnt in Sümpfen (Spawn-Gewicht 3).
 * [Posthornschnecke](../invertebrates/ramshorn.md): spawnt in Sümpfen (Spawn-Gewicht 2).
 * [Blasenschnecke](../invertebrates/bladder_snail.md): spawnt in Sümpfen (Spawn-Gewicht 2).
@@ -147,6 +156,7 @@ die [Biom-Tags](../settings.md)).
 * [Grüner Kugelfisch](../tankmates/green_spotted_puffer.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 3).
 * [Black Molly](../tankmates/black_molly.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 3).
 * [Schützenfisch](../brackish/archerfish.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 3).
+* [Dreistachliger Stichling](../tankmates/stickleback.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 1).
 * [Zebra-Rennschnecke](../invertebrates/zebra_nerite.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 2).
 * [Geweihschnecke](../invertebrates/horned_nerite.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 1).
 * [Oliv-Rennschnecke](../invertebrates/olive_nerite.md): spawnt in Mangrovensümpfen (Spawn-Gewicht 2).
@@ -224,6 +234,7 @@ die [Biom-Tags](../settings.md)).
 * [Bambushai](../big_tanks/bamboo_shark.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 1).
 * [Kuhnasenrochen](../big_tanks/cownose_ray.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 2).
 * [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 1).
+* [Garibaldi-Riffbarsch](../tankmates/garibaldi.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 2).
 * [Mexikanische Turboschnecke](../saltwater/turbo_snail.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 3).
 * [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 3).
 * [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md): spawnt in lauwarmen Ozeanen (Spawn-Gewicht 1).
@@ -365,6 +376,36 @@ die [Biom-Tags](../settings.md)).
 * [Feigenkaktus](../terrarium/plants/prickly_pear.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
 * [Amerikanische Agave](../terrarium/plants/agave.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
 * [Mauerpfeffer](../terrarium/plants/sedum.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
+* [Indische Lotosblume](../plants/pond/sacred_lotus.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Rosa Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Rote Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Hechtkraut](../plants/pond/pickerelweed.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Weiße Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Rohrkolben](../plants/pond/cattail.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schwanenblume](../plants/pond/flowering_rush.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Hechtkraut](../plants/pond/pickerelweed.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Pfeilkraut](../plants/pond/arrowhead.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Krebsschere](../plants/pond/water_soldier.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Wasserfeder](../plants/pond/water_violet.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Rohrkolben](../plants/pond/cattail.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Schwanenblume](../plants/pond/flowering_rush.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Pfeilkraut](../plants/pond/arrowhead.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Mangrovensümpfen (immer).
+* [Indische Lotosblume](../plants/pond/sacred_lotus.md): Wilde Teichpflanzen abbauen in Mangrovensümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
 
 ## Fahrender Händler: übliche Angebote
 
@@ -411,6 +452,12 @@ die [Biom-Tags](../settings.md)).
 | [Black Molly](../tankmates/black_molly.md) | 6 | 6 |
 | [Schwertträger](../tankmates/swordtail.md) | 6 | 6 |
 | [Metallpanzerwels](../tankmates/bronze_cory.md) | 6 | 5 |
+| [Goldfisch](../tankmates/goldfish.md) | 6 | 12 |
+| [Shubunkin](../tankmates/shubunkin.md) | 6 | 11 |
+| [Moderlieschen](../tankmates/sunbleak.md) | 8 | 5 |
+| [Bitterling](../tankmates/bitterling.md) | 6 | 4 |
+| [Dreistachliger Stichling](../tankmates/stickleback.md) | 2 | 3 |
+| [Goldorfe](../tankmates/golden_orfe.md) | 6 | 14 |
 | [Amazonas-Schwertpflanze](../plants/amazon_sword.md) | 1 | 1 |
 | [Vallisneria](../plants/vallisneria.md) | 2 | 1 |
 | [Monte Carlo](../plants/monte_carlo.md) | 2 | 1 |
@@ -426,6 +473,15 @@ die [Biom-Tags](../settings.md)).
 | [Kissenmoos](../terrarium/plants/cushion_moss.md) | 2 | 2 |
 | [Amazonas-Froschbiss](../plants/amazon_frogbit.md) | 2 | 1 |
 | [Schwimmfarn](../plants/salvinia.md) | 3 | 1 |
+| [Weiße Seerose](../plants/pond/water_lily.md) | 2 | 2 |
+| [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md) | 2 | 2 |
+| [Rohrkolben](../plants/pond/cattail.md) | 2 | 2 |
+| [Schilfrohr](../plants/pond/common_reed.md) | 2 | 2 |
+| [Sumpfdotterblume](../plants/pond/marsh_marigold.md) | 2 | 2 |
+| [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md) | 2 | 2 |
+| [Schwanenblume](../plants/pond/flowering_rush.md) | 2 | 2 |
+| [Pfeilkraut](../plants/pond/arrowhead.md) | 2 | 2 |
+| [Krebsschere](../plants/pond/water_soldier.md) | 2 | 2 |
 | [Meersalz](../saltwater/water.md) | 8 | 2 |
 | [Falscher Clownfisch](../saltwater/ocellaris_clownfish.md) | 2 | 4 |
 | [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) | 2 | 3 |
@@ -467,6 +523,8 @@ die [Biom-Tags](../settings.md)).
 | [Schokoladengurami](../tankmates/chocolate_gourami.md) | 6 | 7 |
 | [Panda-Saugschmerle](../tankmates/panda_garra.md) | 6 | 8 |
 | [Schützenfisch](../brackish/archerfish.md) | 6 | 15 |
+| [Gemeiner Sonnenbarsch](../tankmates/pumpkinseed.md) | 2 | 7 |
+| [Koi](../tankmates/koi.md) | 1 | 16 |
 | [Roter Tigerlotus](../plants/red_tiger_lotus.md) | 1 | 4 |
 | [Cryptocoryne „Flamingo“](../plants/cryptocoryne_flamingo.md) | 1 | 5 |
 | [Kannenpflanze (Nepenthes)](../terrarium/plants/nepenthes.md) | 1 | 4 |
@@ -476,11 +534,19 @@ die [Biom-Tags](../settings.md)).
 | [Vriesea (Flammendes Schwert)](../terrarium/plants/vriesea.md) | 1 | 4 |
 | [Königsbegonie](../terrarium/plants/begonia_rex.md) | 1 | 4 |
 | [Rote Wurzelflosse](../plants/red_root_floater.md) | 2 | 3 |
+| [Rosa Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Rote Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Gelbe Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Indische Lotosblume](../plants/pond/sacred_lotus.md) | 1 | 4 |
+| [Hechtkraut](../plants/pond/pickerelweed.md) | 1 | 4 |
+| [Wasserfeder](../plants/pond/water_violet.md) | 1 | 4 |
+| [Tannenwedel](../plants/pond/mares_tail.md) | 1 | 4 |
 | [Gelber Segelflossendoktor](../saltwater/yellow_tang.md) | 2 | 9 |
 | [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) | 2 | 7 |
 | [Zwergseepferdchen](../saltwater/dwarf_seahorse.md) | 2 | 5 |
 | [Mandarinfisch](../saltwater/mandarinfish.md) | 2 | 6 |
 | [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) | 6 | 8 |
+| [Garibaldi-Riffbarsch](../tankmates/garibaldi.md) | 2 | 9 |
 | [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) | 1 | 5 |
 | [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) | 3 | 5 |
 | [Feuergarnele](../saltwater/fire_shrimp.md) | 1 | 8 |
@@ -552,3 +618,5 @@ die [Biom-Tags](../settings.md)).
 | Meister | [Black Molly](../tankmates/black_molly.md) | 2 | 14 |
 | Meister | [Schwertträger](../tankmates/swordtail.md) | 2 | 14 |
 | Meister | [Metallpanzerwels](../tankmates/bronze_cory.md) | 2 | 14 |
+| Meister | [Goldfisch](../tankmates/goldfish.md) | 2 | 14 |
+| Meister | [Goldorfe](../tankmates/golden_orfe.md) | 2 | 14 |

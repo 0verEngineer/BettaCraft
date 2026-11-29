@@ -301,6 +301,23 @@ public final class ModItems {
         return java.util.Collections.unmodifiableMap(m);
     }
 
+    /** M71 part C: the pond plants (floating ones are put onto the water like the lily pad, tall ones take two blocks). */
+    public static final java.util.Map<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredItem<BlockItem>> POND_PLANTS = pondPlantItems();
+
+    private static java.util.Map<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredItem<BlockItem>> pondPlantItems() {
+        var m = new java.util.EnumMap<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredItem<BlockItem>>(org.overengineer.bettacraft.pond.plants.PondPlant.class);
+        for (var e : ModBlocks.POND_PLANTS.entrySet()) {
+            var pp = e.getKey();
+            var b = e.getValue();
+            m.put(pp, ITEMS.register(pp.id(), () -> switch (pp.form()) {
+                case FLOATING -> new net.minecraft.world.item.PlaceOnWaterBlockItem(b.get(), new Item.Properties());
+                case TALL -> new net.minecraft.world.item.DoubleHighBlockItem(b.get(), new Item.Properties());
+                default -> new BlockItem(b.get(), new Item.Properties());
+            }));
+        }
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
     // ------------------------------------------------------------------ M23 aeration, internal filters, LED tiers
 
     public static final DeferredItem<org.overengineer.bettacraft.equipment.InternalFilterItem> SPONGE_FILTER = ITEMS.register("sponge_filter",

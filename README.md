@@ -318,6 +318,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.pipes.pipeCovers` | Out of Sight |
 | `features.pipes.pipeWrench` | The Right Tool |
 | `features.pipes.topOff` | Top It Off |
+| `features.ponds.enabled` | A Pond of Your Own |
 | `features.power.enabled` | Plugged In (needs a power option; optional) |
 | `features.power.regulator` | Turn It Down |
 | `features.power.tankCrank` | Muscle Power (needs a power option; optional) |

@@ -243,6 +243,31 @@ public final class ModBlocks {
             "wild_floating_plant", () -> new org.overengineer.bettacraft.plants.wild.WildFloatingPlantBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
 
+    /**
+     * M71 part C: the pond plants, one block per {@link org.overengineer.bettacraft.pond.plants.PondPlant} (its item places it):
+     * floating leaves on the water, tall plants with the foot in shallow water or on the bank, low and submerged ones.
+     */
+    public static final java.util.Map<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredBlock<Block>> POND_PLANTS = pondPlants();
+
+    private static java.util.Map<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredBlock<Block>> pondPlants() {
+        var m = new java.util.EnumMap<org.overengineer.bettacraft.pond.plants.PondPlant, DeferredBlock<Block>>(org.overengineer.bettacraft.pond.plants.PondPlant.class);
+        for (var pp : org.overengineer.bettacraft.pond.plants.PondPlant.values()) {
+            m.put(pp, BLOCKS.register(pp.id(), () -> {
+                var p = BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().randomTicks().noLootTable().pushReaction(PushReaction.DESTROY);
+                return switch (pp.form()) {
+                    case FLOATING -> new org.overengineer.bettacraft.pond.plants.PondFloatingPlantBlock(pp, p.sound(SoundType.LILY_PAD).noOcclusion());
+                    case TALL -> new org.overengineer.bettacraft.pond.plants.PondTallPlantBlock(pp, p.noCollission().sound(SoundType.GRASS)
+                            .offsetType(BlockBehaviour.OffsetType.XZ).ignitedByLava());
+                    case LOW -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollission().sound(SoundType.GRASS)
+                            .offsetType(BlockBehaviour.OffsetType.XZ));
+                    case SUBMERGED -> new org.overengineer.bettacraft.pond.plants.PondLowPlantBlock(pp, p.noCollission().sound(SoundType.WET_GRASS)
+                            .offsetType(BlockBehaviour.OffsetType.XZ));
+                };
+            }));
+        }
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
     // ------------------------------------------------------------------ M23 aeration, internal filters, LED tiers
 
     /** M23: air-driven sponge filter in a tank interior (needs an air pump). */

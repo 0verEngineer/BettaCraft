@@ -90,6 +90,13 @@ schwärmen mit ihresgleichen, ruhen am Boden oder saugen sich ans Glas, und jede
 | <ItemImage id="bettacraft:bronze_cory_bucket" /> [Metallpanzerwels](tankmates/bronze_cory.md) | 20–28 | 6 | ja | klebt Eier ans Glas (nach kühlem Wasserwechsel) |
 | <ItemImage id="bettacraft:panda_garra_bucket" /> [Panda-Saugschmerle](tankmates/panda_garra.md) | 20–26 | 5 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
 | <ItemImage id="bettacraft:archerfish_bucket" /> [Schützenfisch](brackish/archerfish.md) | 24–30 | 3 | nein (groß, zupft Flossen) | vermehrt sich nicht im Aquarium |
+| <ItemImage id="bettacraft:goldfish_bucket" /> [Goldfisch](tankmates/goldfish.md) | 2–30 | 3 | ja | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:shubunkin_bucket" /> [Shubunkin](tankmates/shubunkin.md) | 3–30 | 3 | ja | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:sunbleak_bucket" /> [Moderlieschen](tankmates/sunbleak.md) | 4–25 | 8 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:bitterling_bucket" /> [Bitterling](tankmates/bitterling.md) | 4–25 | 6 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:stickleback_bucket" /> [Dreistachliger Stichling](tankmates/stickleback.md) | 2–22 | – | zu kühl | laicht in Höhlen, das Männchen bewacht |
+| <ItemImage id="bettacraft:golden_orfe_bucket" /> [Goldorfe](tankmates/golden_orfe.md) | 4–25 | 5 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:pumpkinseed_bucket" /> [Gemeiner Sonnenbarsch](tankmates/pumpkinseed.md) | 4–30 | – | nein (groß, zupft Flossen) | Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut |
 
 ## In diesem Kapitel
 

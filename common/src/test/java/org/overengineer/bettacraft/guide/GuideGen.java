@@ -112,6 +112,7 @@ public final class GuideGen {
             case "tankmate" -> {
                 TankmateSpecies s = TankmateSpecies.byId(id);
                 if (s == TankmateSpecies.ARCHERFISH) yield "brackish/archerfish.md"; // M49: the brackish water chapter
+                if (s.pondFish()) yield "tankmates/" + s.id() + ".md"; // M71 part b: the pond fish (also the koi and the garibaldi)
                 // M30: the big animals have their own chapter
                 yield (s.isLarge() ? "big_tanks/" : s.marine() ? "saltwater/" : "tankmates/") + s.id() + ".md";
             }
@@ -162,6 +163,7 @@ public final class GuideGen {
             case SEAHORSE -> "saltwater/seahorses.md";
             case CATFISH, BONYTONGUE, RAY, SHARK, MORAY -> "big_tanks.md"; // M30: the big animals hang directly under their chapter
             case ARCHERFISH -> "brackish.md"; // M49
+            case POND -> "tankmates/pond_fish.md"; // M71 part b
         };
     }
 
@@ -232,7 +234,7 @@ public final class GuideGen {
         tankmateTable(out, "tankmates.md", s -> !s.marine() && !s.isLarge(), t("## All species", "## Alle Arten"));
         tankmateTable(out, "big_tanks.md", TankmateSpecies::isLarge, t("## Big animals", "## Große Tiere")); // M30
         for (String g : List.of("tankmates/tetras.md", "tankmates/rasboras.md", "tankmates/corydoras.md", "tankmates/plecos.md", "tankmates/loaches.md",
-                "tankmates/livebearers.md", "tankmates/cichlids.md", "tankmates/puffers.md", "tankmates/barbs.md", "tankmates/rainbowfish.md", "tankmates/gouramis.md", "saltwater/reef_animals.md", "saltwater/seahorses.md")) {
+                "tankmates/livebearers.md", "tankmates/cichlids.md", "tankmates/puffers.md", "tankmates/barbs.md", "tankmates/rainbowfish.md", "tankmates/gouramis.md", "tankmates/pond_fish.md", "saltwater/reef_animals.md", "saltwater/seahorses.md")) {
             tankmateTable(out, g, s -> groupPage(s).equals(g), t("## Species", "## Arten"));
         }
         critterTable(out, "invertebrates.md", s -> !s.marine(), true, t("## All species", "## Alle Arten"));
@@ -1097,10 +1099,18 @@ public final class GuideGen {
             case "bettacraft:wild_epiphyte", "bettacraft:wild_moss", "bettacraft:wild_rosette", "bettacraft:wild_stem", "bettacraft:wild_carpet" ->
                     t("wild plant", "wilden Pflanzenbestand");
             case "bettacraft:wild_floating_plant" -> t("wild floating plants", "Wilde Schwimmpflanzen");
-            default -> id.startsWith("bettacraft:wild_") && PlantSpecies.byIdOrNull(id.substring("bettacraft:wild_".length())) != null
-                    && PlantSpecies.byIdOrNull(id.substring("bettacraft:wild_".length())).land() ? t("wild plant", "wilden Pflanzenbestand") // M56
-                    : id.startsWith("bettacraft:wild_") ? t("wild coral colony", "wilden Korallenstock") : id; // M22.3
+            default -> pondBlock(id);
         };
+    }
+
+    /** M71 part C: the wild pond plants (their own blocks); the wild terrarium plants and corals. */
+    private String pondBlock(String id) {
+        if (id.startsWith("bettacraft:") && org.overengineer.bettacraft.pond.plants.PondPlant.byId(id.substring("bettacraft:".length())) != null) {
+            return t("wild pond plants", "Wilde Teichpflanzen");
+        }
+        return id.startsWith("bettacraft:wild_") && PlantSpecies.byIdOrNull(id.substring("bettacraft:wild_".length())) != null
+                && PlantSpecies.byIdOrNull(id.substring("bettacraft:wild_".length())).land() ? t("wild plant", "wilden Pflanzenbestand") // M56
+                : id.startsWith("bettacraft:wild_") ? t("wild coral colony", "wilden Korallenstock") : id; // M22.3
     }
 
     private String form(PlantSpecies.Form f) {

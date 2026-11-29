@@ -349,7 +349,60 @@ public enum TankmateSpecies {
     // with a jet of water from its mouth; lives in brackish water, takes fresh water too; does not breed in a tank
     ARCHERFISH(d("archerfish", "Toxotes jaculatrix", Model.BARB, Group.ARCHERFISH, Breeding.NONE, Zone.UPPER)
             .size(1.0).hitbox(0.55, 0.42).temp(24, 30).breed(26, 29).quality(0.5).shoal(3).stock(2.0).brood(0, 0).growth(2.0)
-            .eats(0.6).prey(0.25).egg(0xE8E8D8, 0x18181A).native_(Water.MANGROVE, 5).trader(Trade.RARE).salt(Salinity.Range.BRACKISH));
+            .eats(0.6).prey(0.25).egg(0xE8E8D8, 0x18181A).native_(Water.MANGROVE, 5).trader(Trade.RARE).salt(Salinity.Range.BRACKISH)),
+    // ---------------------------------------------------------------- M71 part b: the pond fish (features.ponds.pondFish)
+    // the koi (nishikigoi) of Japan, the coloured domestic form of the Amur carp: a big, long-lived, cold-hardy carp of garden
+    // ponds; 0.8 m in the game (big koi reach 0.9 m and more); eats everything, rummages in the ground; scatters its eggs over
+    // plants in early summer. The colour varieties lie on one locus (the wild "magoi" colour dominant); bred, never wild
+    KOI(d("koi", "Cyprinus rubrofuscus", Model.KOI, Group.POND, Breeding.SCATTER, Zone.MID)
+            .large(LargeSpecies.of(0.8).turn(3.5).speed(0.45)).temp(2, 30).breed(18, 24).quality(0.4).shoal(3).brood(20, 60).growth(4.0)
+            .eats(0.6).egg(0xF6F4EE, 0xE0401E).domestic()
+            .varieties("wild", "ogon", "shusui", "asagi", "chagoi", "showa", "taisho_sanke", "kohaku", "tancho").rare("tancho", "shusui")),
+    // the goldfish of China: the domestic form of the Prussian carp; a short, deep body; the wild colour is bronze-olive, the
+    // bred ones red, red and white, yellow, black, calico and the comet with its long tail; 2-30 C, a pond and cold-water fish
+    GOLDFISH(d("goldfish", "Carassius auratus", Model.GOLDFISH, Group.POND, Breeding.SCATTER, Zone.MID)
+            .size(0.9).hitbox(0.55, 0.45).temp(2, 30).breed(18, 24).quality(0.35).shoal(3).stock(2.0).brood(30, 80).growth(1.6)
+            .eats(0.8).egg(0xF07020, 0xF8D040).trader(Trade.COMMON).domestic()
+            .varieties("wild", "red", "red_white", "yellow", "black", "calico", "comet")),
+    // the shubunkin: a single-tailed calico goldfish with long fins (bred in Japan around 1900); kept here as its own kind
+    SHUBUNKIN(d("shubunkin", "Carassius auratus (Shubunkin)", Model.GOLDFISH, Group.POND, Breeding.SCATTER, Zone.MID)
+            .size(0.85).hitbox(0.55, 0.42).temp(3, 30).breed(18, 24).quality(0.35).shoal(3).stock(1.8).brood(30, 80).growth(1.6)
+            .eats(0.8).egg(0x6A8AC8, 0xE8641E).trader(Trade.COMMON)),
+    // the sunbleak (Moderlieschen) of the still waters of Europe: small, silvery, a shining blue-green line; lives in big shoals
+    // near the surface; the female lays her eggs in rings round plant stems
+    SUNBLEAK(d("sunbleak", "Leucaspius delineatus", Model.RASBORA, Group.POND, Breeding.SCATTER, Zone.UPPER)
+            .size(0.6).temp(4, 25).breed(16, 22).quality(0.5).shoal(8).stock(0.4).brood(20, 60).growth(0.9)
+            .eats(0.5).egg(0xC8D0D8, 0x5AC8C0).native_(Water.SWAMP, 8).native_(Water.RIVER, 4).trader(Trade.COMMON)),
+    // the European bitterling: small and deep-bodied; the male in spawning colours violet with a green stripe and red fins; in
+    // nature the female lays her eggs into a living pond mussel; without mussels here it spawns over plants
+    BITTERLING(d("bitterling", "Rhodeus amarus", Model.BARB, Group.POND, Breeding.SCATTER, Zone.LOW)
+            .size(0.6).temp(4, 25).breed(16, 22).quality(0.6).shoal(6).stock(0.5).brood(10, 40).growth(1.0)
+            .eats(0.3).dimorphic().egg(0xB8C0B0, 0xD05A70).native_(Water.SWAMP, 5).native_(Water.RIVER, 4).trader(Trade.COMMON)),
+    // the three-spined stickleback of the cool waters of the northern hemisphere (fresh, brackish and coastal): three free spines
+    // on the back; in spring the male turns red at the throat, builds a tunnel nest of plant bits on the ground, leads the
+    // females through it and guards eggs and young alone (here: like the cave spawners, a cave as its nest site)
+    STICKLEBACK(d("stickleback", "Gasterosteus aculeatus", Model.STICKLEBACK, Group.POND, Breeding.CAVE, Zone.LOW)
+            .size(0.55).temp(2, 22).breed(14, 20).quality(0.5).shoal(1).stock(0.5).brood(20, 60).growth(0.9)
+            .eats(0.6).territorial().dimorphic().egg(0x5A6A4A, 0xE02A1E).native_(Water.RIVER, 6).native_(Water.SWAMP, 4)
+            .native_(Water.MANGROVE, 2).trader(Trade.COMMON).salt(Salinity.Range.BRACKISH)),
+    // the ide of the rivers and lakes of northern Europe and its golden form, the golden orfe of bigger ponds: a slim, lively
+    // shoal fish near the surface that needs much oxygen; 30-50 cm (drawn smaller); the blue orfe is a rare bred form
+    GOLDEN_ORFE(d("golden_orfe", "Leuciscus idus", Model.RASBORA, Group.POND, Breeding.SCATTER, Zone.UPPER)
+            .size(1.0).hitbox(0.6, 0.38).temp(4, 25).breed(10, 16).quality(0.65).shoal(5).stock(2.5).brood(30, 80).growth(1.8)
+            .eats(0.6).egg(0xF0A030, 0xE8D8B0).native_(Water.RIVER, 4).trader(Trade.COMMON).domestic()
+            .varieties("wild", "golden", "blue").rare("blue")),
+    // the pumpkinseed sunfish of North America (set free in Europe): a deep, round sunfish, olive with orange spots, blue lines
+    // on the cheeks and a black ear flap with a red tip; eats snails; the male digs a nest pit and guards eggs and young
+    PUMPKINSEED(d("pumpkinseed", "Lepomis gibbosus", Model.CICHLID, Group.POND, Breeding.OPEN, Zone.MID)
+            .size(0.8).temp(4, 30).breed(18, 26).quality(0.4).shoal(1).stock(1.5).brood(30, 80).growth(1.4)
+            .eats(0.6).snails().prey(0.2).territorial().territory(4).egg(0x6A8A3A, 0xF08A20).native_(Water.SWAMP, 5)
+            .native_(Water.RIVER, 3).trader(Trade.RARE)),
+    // the garibaldi of the kelp forests of California: a bright orange damselfish of cool sea water (12-24 C), 30 cm (drawn
+    // smaller), fiercely territorial; for cool salt water ponds and tanks; its larvae drift in the open sea (no breeding here)
+    GARIBALDI(d("garibaldi", "Hypsypops rubicundus", Model.DAMSEL, Group.POND, Breeding.NONE, Zone.LOW)
+            .size(1.0).hitbox(0.6, 0.5).temp(12, 24).breed(15, 21).quality(0.5).shoal(1).stock(2.5).brood(0, 0).growth(2.0)
+            .eats(0.4).territorial().egg(0xE85A08, 0xFF9A30).native_(Water.LUKEWARM_OCEAN, 4).trader(Trade.RARE)
+            .salt(Salinity.Range.MARINE));
 
     /** Body plan of the renderer (and of {@code tools/assetgen/tankmates.py}). */
     public enum Model { TETRA, RASBORA, CORY, PLECO, OTO, KUHLI, LOACH, LIVEBEARER, PLATY, GOURAMI, CLOWN, TANG, GOBY, DAMSEL, SEAHORSE,
@@ -371,7 +424,12 @@ public enum TankmateSpecies {
          * tall dorsal, sickle pectorals, heterocercal tail), the eagle and the cownose ray (wing-like discs with wave segments,
          * a long tail), the moray (an eel in nested segments with a jaw that opens).
          */
-        BAMBOO_SHARK, REEF_SHARK, EAGLE_RAY, COWNOSE_RAY, MORAY }
+        BAMBOO_SHARK, REEF_SHARK, EAGLE_RAY, COWNOSE_RAY, MORAY,
+        /**
+         * M71 part b: the koi (a carp body with barbels and a long dorsal fin), the goldfish (short, deep, a long dorsal fin and a
+         * big tail whose outline the texture cuts), the stickleback (three free spines on the back, a thin tail stalk).
+         */
+        KOI, GOLDFISH, STICKLEBACK }
 
     /** Family group (handbook, overlays, menu). */
     public enum Group { TETRA, RASBORA, CORY, PLECO, OTOCINCLUS, LOACH, LIVEBEARER, GOURAMI, CLOWNFISH, TANG, GOBY, DAMSEL, SEAHORSE, CICHLID,
@@ -390,7 +448,9 @@ public enum TankmateSpecies {
         /** M48 part b: the mandarin (a dragonet), the Banggai cardinalfish, the anthias (fairy basslets). */
         DRAGONET, CARDINALFISH, ANTHIAS,
         /** M49 part b: the archerfish of the mangroves. */
-        ARCHERFISH }
+        ARCHERFISH,
+        /** M71 part b: the fish of garden ponds (koi, goldfish, shubunkin, the native pond fish, the garibaldi). */
+        POND }
 
     public enum Breeding {
         /** The female glues the eggs onto the glass, decoration and leaves; a cool water change sets them off (corydoras, otocinclus). */
@@ -549,6 +609,7 @@ public enum TankmateSpecies {
      * the net nor the wild brings new ones.
      */
     public Feature feature() {
+        if (pondFish()) return Feature.POND_FISH; // M71 part b (the koi too, although it is a big animal)
         if (isLarge()) return Feature.BIG_ANIMALS; // M30
         if (seahorse()) return Feature.SEAHORSES;
         if (this == MANDARINFISH || this == BANGGAI_CARDINAL || this == LYRETAIL_ANTHIAS) return Feature.REEF_ANIMALS; // M48 part b
@@ -561,6 +622,24 @@ public enum TankmateSpecies {
         if (this == BRONZE_CORY || this == PANDA_GARRA) return Feature.MORE_BOTTOM_FISH; // M48 part a
         if (this == ARCHERFISH) return Feature.ARCHERFISH; // M49 part b
         return this == GREEN_NEON_TETRA ? Feature.GREEN_NEON : Feature.TANKMATES;
+    }
+
+    /** M71 part b: a pond fish (features.ponds.pondFish). */
+    public boolean pondFish() {
+        return def.group == Group.POND;
+    }
+
+    /**
+     * M71 part b: a domestic species (koi, goldfish, golden orfe): the trader sells its bred colours (the wild colour only as a
+     * hidden allele), not the wild type.
+     */
+    public boolean domestic() {
+        return def.domestic;
+    }
+
+    /** M71 part b: a domestic species that lives nowhere wild (koi, goldfish, shubunkin): only the trader and breeding have it. */
+    public boolean domesticOnly() {
+        return def.waters.isEmpty() && def.group == Group.POND && !marine();
     }
 
     /** M48 part a: the species whose bred forms came with M48 (switched with features.tankmates.tetraCoryForms). */
@@ -767,6 +846,7 @@ public enum TankmateSpecies {
         double prey, territory;
         boolean copepods;
         double feedings = 1.0;
+        boolean domestic;
         List<String> varieties = List.of("wild");
         List<String> rare = List.of();
         final List<Water> waters = new java.util.ArrayList<>();
@@ -800,6 +880,8 @@ public enum TankmateSpecies {
                     case BARB -> 0.48;
                     case GARRA -> 0.25;
                     case RAINBOW -> 0.42; // M29 part c
+                    case GOLDFISH -> 0.5; // M71 part b
+                    case STICKLEBACK -> 0.3;
 
                     case CORY -> 0.42;
                     case PLECO -> 0.3;
@@ -873,6 +955,7 @@ public enum TankmateSpecies {
         Def finNipper() { finNipper = true; return this; }
         Def copepods() { copepods = true; return this; }
         Def feedsOften(double perDay) { feedings = perDay; return this; }
+        Def domestic() { domestic = true; return this; }
         Def egg(int a, int b) { egg1 = a; egg2 = b; return this; }
         Def varieties(String... v) { varieties = List.of(v); return this; }
         Def rare(String... v) { rare = List.of(v); return this; }

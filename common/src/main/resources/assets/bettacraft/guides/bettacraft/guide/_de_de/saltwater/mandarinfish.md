@@ -58,6 +58,6 @@ von den **Copepoden** des [Lebendgesteins](reef_rock.md):
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 0,51–0,6 % pro Schwung (etwa 1 von 166–198 Schwüngen).
 * **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Config `features.saltwater.moreReefAnimals`).
-* **Fahrender Händler** (seltene Angebote): 2 für 6 Smaragde; eins von 5 in diesem Angebot.
+* **Fahrender Händler** (seltene Angebote): 2 für 6 Smaragde; eins von 6 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

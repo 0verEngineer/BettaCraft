@@ -52,8 +52,8 @@ A cool water change sets them off: at least a quarter of the water fresh, coolin
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.61–0.72 % per swing (about 1 in 138–164 swings), 1–4 at a time.
 * **Wild** in jungle water, in groups of 3–6 (spawn weight 7) (config `features.tankmates.wildSpawns`).
-* **Wandering trader** (usual offers): 6 for 5 emeralds; one of 37 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 20 in this offer (config `features.tankmates.wildSpawns`).
+* **Wandering trader** (usual offers): 6 for 5 emeralds; one of 43 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.wildSpawns`).
 * **[Breeding](breeding.md)**: Glues its eggs to the glass (after a cool water change).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

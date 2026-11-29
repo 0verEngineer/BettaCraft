@@ -194,6 +194,12 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         List<ItemStack> wild = new ArrayList<>();
         for (var c : ModItems.WILD_CORALS.values()) wild.add(new ItemStack(c.get()));
         info(registration, wild, "info.bettacraft.wild_coral");
+        // M71 part C: the pond plants (one text per species: the four water lilies share theirs)
+        for (String sp : org.overengineer.bettacraft.pond.plants.PondPlant.speciesIds()) {
+            List<ItemStack> l = new ArrayList<>();
+            for (var e : ModItems.POND_PLANTS.entrySet()) if (e.getKey().species().equals(sp)) l.add(new ItemStack(e.getValue().get()));
+            info(registration, l, "info.bettacraft.pond_plant." + sp);
+        }
         // M19: a care sheet per tankmate species (bucket and spawn egg)
         for (var sp : org.overengineer.bettacraft.tankmates.TankmateSpecies.values()) {
             var bucket = ModItems.TANKMATE_BUCKETS.get(sp); // M30: none for the big animals

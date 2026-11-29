@@ -1,0 +1,6 @@
+{
+  "parent": "bettacraft:block/template_pond_pad_young",
+  "textures": {
+    "pad": "bettacraft:block/pond_water_lily_white_pad"
+  }
+}
