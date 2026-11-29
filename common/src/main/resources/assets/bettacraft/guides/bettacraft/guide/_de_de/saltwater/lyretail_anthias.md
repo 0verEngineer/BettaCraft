@@ -42,9 +42,9 @@ Der Juwelen-Fahnenbarsch (*Pseudanthias squamipinnis*), ein Feenbarsch: die Weib
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 1–1,2 % pro Schwung (etwa 1 von 83–99 Schwüngen), 1–4 auf einmal.
-* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 0,71–0,85 % pro Schwung (etwa 1 von 118–142 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 0,63–0,76 % pro Schwung (etwa 1 von 132–158 Schwüngen), 1–4 auf einmal.
 * **Wild** in warmen Ozeanen (Korallenriffe), in Gruppen von 3–5 (Spawn-Gewicht 3) (Config `features.saltwater.moreReefAnimals`).
 * **Wild** in lauwarmen Ozeanen, in Gruppen von 3–5 (Spawn-Gewicht 1) (Config `features.saltwater.moreReefAnimals`).
-* **Fahrender Händler** (seltene Angebote): 6 für 8 Smaragde; eins von 5 in diesem Angebot.
+* **Fahrender Händler** (seltene Angebote): 6 für 8 Smaragde; eins von 6 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

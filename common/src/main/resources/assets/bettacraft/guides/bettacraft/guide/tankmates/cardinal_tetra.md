@@ -47,8 +47,8 @@ At 26–28 °C a pair scatters 20–50 eggs into fine-leaved plants, java moss o
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.96–1.1 % per swing (about 1 in 88–104 swings), 1–4 at a time.
 * **Wild** in jungle water, in groups of 3–6 (spawn weight 11) (config `features.tankmates.wildSpawns`).
-* **Wandering trader** (usual offers): 6 for 4 emeralds; one of 37 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 20 in this offer (config `features.tankmates.wildSpawns`).
+* **Wandering trader** (usual offers): 6 for 4 emeralds; one of 43 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.wildSpawns`).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

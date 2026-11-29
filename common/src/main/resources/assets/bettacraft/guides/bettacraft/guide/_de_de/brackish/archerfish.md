@@ -51,8 +51,8 @@ einem Wasserstrahl** aus dem Maul **von den Blättern über dem Wasser**.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 3,8–4,5 % pro Schwung (etwa 1 von 22–27 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 3,3–4 % pro Schwung (etwa 1 von 25–30 Schwüngen), 1–4 auf einmal.
 * **Wild** in Mangrovensümpfen, in Gruppen von 3–3 (Spawn-Gewicht 3) (Config `features.brackish.archerfish`).
-* **Fahrender Händler** (seltene Angebote): 6 für 15 Smaragde; eins von 14 in diesem Angebot.
+* **Fahrender Händler** (seltene Angebote): 6 für 15 Smaragde; eins von 15 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).
