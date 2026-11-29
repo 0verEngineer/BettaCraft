@@ -52,7 +52,8 @@ final class OverlayReader {
 
     private static List<String> jade() throws ReflectiveOperationException {
         Class<?> h = Class.forName("snownee.jade.overlay.WailaTickHandler");
-        Object handler = h.getMethod("instance").invoke(null);
+        // Jade 26.x: the handler lives in JadeClient.tickHandler() (WailaTickHandler.instance() is gone)
+        Object handler = Class.forName("snownee.jade.JadeClient").getMethod("tickHandler").invoke(null);
         Object root = h.getField("rootElement").get(handler);
         List<String> out = new ArrayList<>();
         if (root != null) jadeBox(root, "", out);
@@ -63,12 +64,12 @@ final class OverlayReader {
         Object tooltip = field(box, box.getClass(), "tooltip");
         List<?> lines = (List<?>) field(tooltip, tooltip.getClass(), "lines");
         for (Object line : lines) {
-            Method sorted = line.getClass().getMethod("sortedElements");
+            Method sorted = line.getClass().getMethod("elements"); // Jade 26.x (sortedElements before)
             sorted.setAccessible(true);
             StringBuilder sb = new StringBuilder();
             for (Object e : (List<?>) sorted.invoke(line)) {
                 String n = e.getClass().getSimpleName();
-                if (n.equals("BoxElement")) {
+                if (n.startsWith("BoxElement")) {
                     if (!sb.isEmpty()) {
                         out.add(indent + sb);
                         sb.setLength(0);
@@ -77,10 +78,10 @@ final class OverlayReader {
                     continue;
                 }
                 String part;
-                if (n.equals("TextElement") || n.equals("SpecialTextElement")) part = text(field(e, e.getClass(), "text"));
+                if (n.startsWith("TextElement") || n.equals("SpecialTextElement")) part = text(field(e, e.getClass(), "text"));
                 else if (n.contains("Progress")) part = "[BAR] " + message(e);
                 else if (n.contains("Fluid")) part = "[FLUID] " + message(e);
-                else if (n.contains("Spacer") || n.contains("Sprite") || n.contains("ItemStack") || n.contains("HorizontalLine")) continue;
+                else if (n.contains("Spacer") || n.contains("Sprite") || n.contains("ItemStack") || n.contains("HorizontalLine") || n.equals("CompoundElement")) continue;
                 else part = "[" + n + "] " + message(e);
                 if (!sb.isEmpty()) sb.append(' ');
                 sb.append(part);
@@ -91,8 +92,8 @@ final class OverlayReader {
 
     private static String message(Object e) {
         try {
-            Object m = e.getClass().getMethod("getMessage").invoke(e);
-            return m == null ? "" : m.toString();
+            Object m = e.getClass().getMethod("getNarration").invoke(e); // Jade 26.x (getMessage before)
+            return m instanceof net.minecraft.network.chat.Component c ? c.getString() : m == null ? "" : m.toString();
         } catch (ReflectiveOperationException ex) {
             return "";
         }
