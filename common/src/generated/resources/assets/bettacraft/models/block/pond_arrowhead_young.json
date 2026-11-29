@@ -1,0 +1,6 @@
+{
+  "parent": "bettacraft:block/template_pond_cross",
+  "textures": {
+    "cross": "bettacraft:block/pond_arrowhead_young"
+  }
+}
