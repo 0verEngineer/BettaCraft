@@ -30,8 +30,8 @@ water**, touching it. Its intake glows blue while it runs a pond.
 * A **level sensor** right next to the pump measures the pond's level and gives its redstone signal below its target.
 * Only one pump runs a pond: a second one at the same water says which pump controls it.
 
-The pump itself keeps `ponds.pumpFilterBlocks` water blocks clean (16 by default); for a bigger or busier pond add external
-filters on a pipe.
+The pump itself keeps `ponds.pumpFilterBlocks` water blocks clean (16 by default); for a bigger or busier pond build a
+[multiblock filter](../equipment/multiblock_filter.md) on the pump or its pipes (an external filter does nothing for a pond).
 
 With `features.ponds.enabled = false` the pump does nothing.
 
@@ -48,13 +48,14 @@ Six tabs, like the menu of a tank:
   for a big one such as a koi, a transport tub.
 * **Breeding:** whether the water and the room allow young, the share of the young that survive (more with plants), each
   species' fit males and females, its breeding temperature and how ready it is, and the last young.
-* **Devices:** the pump itself, every external filter (with its heaters and coolers), air pump, water pump, water change
-  controller and level sensor on its lines, and what they give together.
+* **Devices:** the pump itself, every multiblock filter (its share of the pond, its cleaning, the heaters and coolers of its
+  slots), air pump, water pump, water change controller and level sensor on its lines, and what they give together; external
+  filters on the lines in red (they do nothing for a pond).
 * **Log:** what happened in the pond, the newest first.
 
 ![The overview of the pond menu](../images/pond_menu_overview.png)
 
-![The devices tab: a filter and an air pump on the pump's pipes](../images/pond_menu_devices.png)
+![The devices tab: a multiblock filter with its heaters and an air pump](../images/pond_menu_devices.png)
 
 Jade, WTHIT and The One Probe show the pond's status and main values at the pump (sneaking: more).
 
