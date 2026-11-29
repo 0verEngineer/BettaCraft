@@ -122,7 +122,8 @@ public final class CritterGameTests {
         StringBuilder b = new StringBuilder("food " + t.critterFood() + " temp " + t.waterTemp() + " q " + t.waterQuality() + ":");
         for (Critter k : t.critters()) b.append(' ').append(k.species.id()).append(k.female ? "F" : "M").append(" age=").append(String.format("%.1f", k.age))
                 .append(" h=").append(String.format("%.2f", k.hunger)).append(" eggs=").append(String.format("%.1f", k.eggs)).append(" dead=").append(k.dead)
-                .append(" face=").append(k.face).append(" y=").append(String.format("%.2f", k.y)).append(" gen=").append(k.generation);
+                .append(" face=").append(k.face).append(" y=").append(String.format("%.2f", k.y)).append(" gen=").append(k.generation)
+                .append(" genes=").append(k.genes.a()).append('/').append(k.genes.b()); // M72: the alleles (a failure on CI had no pink young)
         return b.toString();
     }
 
@@ -284,7 +285,9 @@ public final class CritterGameTests {
         // M22.5: up to 100 days (was 40: snails breed slowly, many young carry no pink, 1 of 1,000 diagnosis runs and once
         // in 30 full GameTest runs had no pink young after 40 days)
         // M52.5: up to 200 days (no pink young in 100 days once on CI); it stops at the first pink one
-        for (int d = 0; d < 200 && t.critters().stream().noneMatch(k -> "pink".equals(k.genes.variety(CritterSpecies.RAMSHORN))); d++) days(h, c, 1, true);
+        int day = 0;
+        for (; day < 200 && t.critters().stream().noneMatch(k -> "pink".equals(k.genes.variety(CritterSpecies.RAMSHORN))); day++) days(h, c, 1, true);
+        org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("M72 ramshorns: first pink after {} days, {} alive", day, count(t, CritterSpecies.RAMSHORN));
         List<Critter> pink = t.critters().stream().filter(k -> "pink".equals(k.genes.variety(CritterSpecies.RAMSHORN))).toList();
         h.assertTrue(!pink.isEmpty(), "pink young from red-brown carriers: " + debug(t));
         // a tank of pink ones only breeds pink
