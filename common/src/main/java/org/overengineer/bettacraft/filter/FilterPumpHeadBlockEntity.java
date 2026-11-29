@@ -229,12 +229,23 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     /** The parts of the filter (scanned again at most every 40 ticks). */
     public MultiblockFilter.Structure structure(ServerLevel level) {
         long now = level.getGameTime();
-        if (structure == null || now - lastScan >= 40 || now < lastScan) {
+        if (structure == null || now - lastScan >= 40 || now < lastScan || !connectorsStand(level, structure)) {
             structure = MultiblockFilter.scan(level, worldPosition);
             lastScan = now;
             linksStale = true;
         }
         return structure;
+    }
+
+    /**
+     * M72: whether the inlets and outlets of the cached structure are still there (another block placed into one, e.g. a plant at a
+     * pond, made the filter read a facing that block does not have); false: scan again.
+     */
+    private static boolean connectorsStand(ServerLevel level, MultiblockFilter.Structure s) {
+        for (List<BlockPos> l : List.of(s.inlets(), s.outlets())) {
+            for (BlockPos p : l) if (!(level.getBlockState(p).getBlock() instanceof FilterPartBlock)) return false;
+        }
+        return true;
     }
 
     /** M40: the tanks of the filter, looked up again when the parts were scanned or a filter pipe changed. */
