@@ -47,6 +47,8 @@ the showcase world 7.3 ms instead of 11.3 ms.
 ### Minecraft 26.2
 - The static leaves are GPU buffers of the miniature cells drawn with their cut-out layer through blaze3d's render passes; the
   cut-out pipelines cull back faces, so every leaf is stored with both sides.
+- Known gap (as before): a shader pack's shadow pass draws no tank miniatures on Minecraft 26.x (Iris' shadow pass reaches none of
+  our render stages), so the miniature plants cast no shadows here and `render.miniaturePlantSwayingShadows` has no effect.
 
 ### Migration
 - None: the snapshots are written at the first save; the client options get their defaults.
