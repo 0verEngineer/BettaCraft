@@ -92,14 +92,12 @@ final class LangM71Menu {
         a.accept("gui.bettacraft.pond.dev.sponge_no", "no intake sponge (it sucks in fry)");
         a.accept("gui.bettacraft.pond.dev.off", "Pond devices are off (features.ponds.devices)");
         a.accept("gui.bettacraft.pond.dev.lines", "Pipe lines at the pump: %s");
-        a.accept("gui.bettacraft.pond.dev.filter", "%s: cleans %s water blocks (power %s %%), %s");
-        a.accept("gui.bettacraft.pond.dev.heater", "%s heaters: %s heating, %s cooling blocks");
         a.accept("gui.bettacraft.pond.dev.air", "%s: power %s %%, drives %s outlets");
         a.accept("gui.bettacraft.pond.dev.water_pump", "%s: tops the level up");
         a.accept("gui.bettacraft.pond.dev.changer", "Water change controller: %s %% every %s days");
         a.accept("gui.bettacraft.pond.dev.changer_off", "Water change controller (off): %s %% every %s days");
         a.accept("gui.bettacraft.pond.dev.sensor", "Level sensor: signal below %s %%");
-        a.accept("gui.bettacraft.pond.dev.none", "No device on the lines. Join external filters, air pumps, water pumps, a water change controller or a level sensor to the pump with pipes.");
+        a.accept("gui.bettacraft.pond.dev.none", "No device on the lines. Join a multiblock filter, air pumps, water pumps, a water change controller or a level sensor to the pump (touching it or its pipes).");
         a.accept("gui.bettacraft.pond.dev.total_filter", "Together: %s of %s water blocks kept clean");
         a.accept("gui.bettacraft.pond.dev.total_heat", "Heaters %s (%s heating, %s cooling blocks), target %s °C");
         a.accept("message.bettacraft.pond.not_inside", "This animal is not in the pond any more");
