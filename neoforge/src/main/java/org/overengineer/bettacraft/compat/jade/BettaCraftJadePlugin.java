@@ -33,6 +33,9 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
         registration.registerEntityDataProvider(JadeServerData.Betta.INSTANCE, BettaEntity.class);
         registration.registerBlockDataProvider(JadeServerData.Block.INSTANCE, net.minecraft.world.level.block.Block.class); // M69.5
         registration.registerEntityDataProvider(JadeServerData.Animal.INSTANCE, net.minecraft.world.entity.Entity.class); // M69.5
+        // M69.5 (26.x): no fluid or energy view of Jade's on our blocks (JadeHideStorage)
+        registration.registerFluidStorage(new JadeHideStorage<snownee.jade.api.view.FluidView.Data, snownee.jade.api.view.FluidView>(), net.minecraft.world.level.block.Block.class);
+        registration.registerEnergyStorage(new JadeHideStorage<snownee.jade.api.view.EnergyView.Data, snownee.jade.api.view.EnergyView>(), net.minecraft.world.level.block.Block.class);
     }
 
     @Override
@@ -42,6 +45,8 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(JadeClientTooltips.Aquarist.INSTANCE, org.overengineer.bettacraft.aquarist.AquaristEntity.class); // M51
         registration.registerBlockComponent(JadeClientTooltips.Block.INSTANCE, net.minecraft.world.level.block.Block.class); // M69.5
         registration.registerEntityComponent(JadeClientTooltips.Animal.INSTANCE, net.minecraft.world.entity.Entity.class); // M69.5
+        registration.registerFluidStorageClient(new JadeHideStorage<snownee.jade.api.view.FluidView.Data, snownee.jade.api.view.FluidView>()); // M69.5 (26.x)
+        registration.registerEnergyStorageClient(new JadeHideStorage<snownee.jade.api.view.EnergyView.Data, snownee.jade.api.view.EnergyView>());
         // M66: Jade's own fluid view (the tank's and the pipes' fluid connections as 'Water 12 mB' / 'Empty 500 mB') comes after
         // every provider whatever their priority, so it is taken out once the whole tooltip is collected; also when another overlay
         // carries our lines (overlay.provider): the line is wrong in every overlay (a pass-through connection, not stored water)
