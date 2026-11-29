@@ -22,13 +22,13 @@ final class LangM72Pond {
         // the filter's screen and its heater menu
         a.accept("gui.bettacraft.mb_filter.heaters_title", "Filter Heaters and Coolers");
         a.accept("gui.bettacraft.mb_filter.heaters_sum", "Heats %s, cools %s water blocks");
-        a.accept("gui.bettacraft.mb_filter.heaters_hint", "For every pond and tank of the filter, shared by water volume, while its pump runs. Pond heaters fit only here.");
+        a.accept("gui.bettacraft.mb_filter.heaters_hint", "For every pond and tank of the filter, shared by water, while its pump runs.");
         a.accept("gui.bettacraft.mb_filter.heaters_button", "Heaters...");
         a.accept("gui.bettacraft.mb_filter.heaters_button_tooltip", "The six heater slots of the filter (any heater or cooler, the pond heater and pond cooler too)");
         a.accept("gui.bettacraft.mb_filter.heaters_none", "No heaters or coolers in the slots");
         a.accept("gui.bettacraft.mb_filter.heaters", "Heaters %s (%s blocks), coolers %s (%s blocks)");
         a.accept("gui.bettacraft.mb_filter.heat_no_power", "Not enough FE for the pond heaters: they stand still");
-        a.accept("gui.bettacraft.mb_filter.pond", "Pond at %s: %s %%, cleans %s, heats or cools %s blocks");
+        a.accept("gui.bettacraft.mb_filter.pond", "Pond %s: %s %%, cleans %s, heats/cools %s");
         // the pond: log, chat, menu, overlays
         a.accept("log.bettacraft.pond.external_filter", "%s external filter(s) on the lines do nothing for a pond: ponds need a multiblock filter");
         a.accept("message.bettacraft.pond.external_off", "%s external filter(s) on the lines do nothing: ponds need a multiblock filter");

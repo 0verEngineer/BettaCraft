@@ -160,7 +160,11 @@ final class DevClientSmokeM71 {
             scale(guiScale);
         });
         // the overlay at the pump (the overlay mod of the run, if any)
-        then(1, () -> lookAt(at.get("garden_pump"), 1.6, 0.05, 0.0)); // M72: from the water (its multiblock filter stands on the pump)
+        then(1, () -> { // M72: from the north, over the rim, at the upper part of its north face (its multiblock filter stands on it)
+            BlockPos pump = at.get("garden_pump");
+            if (pump == null) problem("no garden pump");
+            else eyeAt(Vec3.atCenterOf(pump).add(0, 0.9, -1.6), Vec3.atCenterOf(pump).add(0, 0.3, -0.45));
+        });
         then(30, () -> shot("overlay_pump"));
         then(1, () -> lookAt(at.get("plant_water_lily_white"), 0.3, 1.5, -1.5));
         then(30, () -> shot("overlay_lily"));
