@@ -644,7 +644,7 @@ public class TankmateEntity extends AbstractFish {
 
     /** M70 (F3): whether this fish decides and searches paths only on its slot every {@link FishAiThrottle#PERIOD} ticks now. */
     boolean aiThrottled() {
-        return farFromPlayers && level() instanceof ServerLevel server && FishAiThrottle.active(server);
+        return (farFromPlayers || FishAiThrottle.everyFishFar()) && level() instanceof ServerLevel server && FishAiThrottle.active(server);
     }
 
     @Override
