@@ -18,8 +18,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * (a newer version keeps what it knows).
  */
 public final class PondData {
-    /** Version of the saved compound (1: M71). */
-    public static final int VERSION = 1;
+    /** Version of the saved compound (1: M71; 2: M72, {@code ext_told}). */
+    public static final int VERSION = 2;
     public static final int MAX_LOG = TankData.MAX_LOG;
 
     UUID id = UUID.randomUUID();
@@ -40,6 +40,11 @@ public final class PondData {
     double bettaReady;
     /** Whether the pond was a working pond once (the advancement, the "formed" log line). */
     boolean formed;
+    /**
+     * M72: the log said that the external filters on the lines do nothing for a pond (once, again after they were gone). A pond of
+     * M71 (version 1) has not been told: its first care step with an external filter on its lines logs it.
+     */
+    boolean externalTold;
     final List<TankData.LogEntry> log = new ArrayList<>();
 
     public UUID id() {
@@ -130,6 +135,7 @@ public final class PondData {
         if (lastChange != Long.MIN_VALUE) t.putLong("last_change", lastChange);
         t.putDouble("betta_ready", bettaReady);
         t.putBoolean("formed", formed);
+        t.putBoolean("ext_told", externalTold); // M72
         ListTag lg = new ListTag();
         for (TankData.LogEntry e : log) {
             CompoundTag x = new CompoundTag();
@@ -158,6 +164,7 @@ public final class PondData {
         d.lastChange = t.contains("last_change") ? t.getLongOr("last_change", 0L) : Long.MIN_VALUE;
         d.bettaReady = t.getDoubleOr("betta_ready", 0.0);
         d.formed = t.getBooleanOr("formed", false);
+        d.externalTold = t.getIntOr("v", 0) >= 2 && t.getBooleanOr("ext_told", false); // M72: an M71 pond (v1) is told once
         ListTag lg = t.getListOrEmpty("log");
         for (int i = Math.max(0, lg.size() - MAX_LOG); i < lg.size(); i++) {
             CompoundTag x = lg.getCompoundOrEmpty(i);

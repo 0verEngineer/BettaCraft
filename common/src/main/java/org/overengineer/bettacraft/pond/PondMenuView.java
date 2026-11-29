@@ -27,7 +27,6 @@ import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.entity.betta.LifeStage;
 import org.overengineer.bettacraft.entity.tankmate.TankmateEntity;
 import org.overengineer.bettacraft.equipment.AirSource;
-import org.overengineer.bettacraft.equipment.FilterHost;
 import org.overengineer.bettacraft.tank.TankAeration;
 import org.overengineer.bettacraft.tank.TankBreeding;
 import org.overengineer.bettacraft.tank.TankCare;
@@ -332,15 +331,25 @@ public final class PondMenuView {
             return out;
         }
         out.add(new Line(k + "lines", List.of(String.valueOf(dev.lines().size())), dev.lines().isEmpty() ? DIM : INFO));
-        int extBlocks = ServerConfig.getOr(ServerConfig.WATER_QUALITY_EXTERNAL_FILTER_BLOCKS, 32);
-        for (FilterHost f : dev.filters()) {
-            String name = f instanceof BlockEntity b ? "@" + b.getBlockState().getBlock().getDescriptionId() : "@block.bettacraft.external_filter";
-            out.add(new Line(k + "filter", List.of(name, String.valueOf(Math.round(f.powerShare() * extBlocks)), pct(f.powerShare()),
-                    f.intakeSponge() ? "@gui.bettacraft.pond.dev.sponge_yes" : "@gui.bettacraft.pond.dev.sponge_no"), INFO));
-            if (f.heaterCount() > 0 || f.coolerBlocks() > 0) {
-                out.add(new Line(k + "heater", List.of(String.valueOf(f.heaterCount()), String.valueOf(f.heaterBlocks()), String.valueOf(f.coolerBlocks())), AQUA));
+        // M72: the multiblock filters (their share of the pond, the cleaning and the heaters and coolers of their slots)
+        for (org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity f : dev.filters()) {
+            org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.PondLink link = null;
+            for (var l : f.pondLinks()) if (l.pump().equals(be.getBlockPos())) link = l;
+            if (link == null || f.problem() != org.overengineer.bettacraft.filter.MultiblockFilter.Problem.NONE) {
+                String why = f.problem() != org.overengineer.bettacraft.filter.MultiblockFilter.Problem.NONE
+                        ? "@gui.bettacraft.mb_filter.problem." + f.problem().name().toLowerCase(java.util.Locale.ROOT) : "@gui.bettacraft.pond.dev.mb_filter_idle";
+                out.add(new Line(k + "mb_filter_off", List.of(String.valueOf(f.chambers()), why), WARN));
+            } else {
+                out.add(new Line(k + "mb_filter", List.of(String.valueOf(f.chambers()), String.valueOf(Math.round(link.clean())), String.valueOf(link.percent())), INFO));
             }
+            if (f.heaterCount() + f.coolerCount() > 0) {
+                out.add(new Line(k + "mb_heaters", List.of(String.valueOf(f.heaterCount()), String.valueOf(f.heatBlocks()), String.valueOf(f.coolerCount()),
+                        String.valueOf(f.coolBlocks())), AQUA));
+            }
+            if (f.heatNoPower()) out.add(new Line(k + "mb_heat_no_power", List.of(), WARN));
         }
+        // M72: external filters do nothing for a pond
+        if (!dev.externalFilters().isEmpty()) out.add(new Line(k + "external_off", List.of(String.valueOf(dev.externalFilters().size())), WARN));
         for (AirSource a : dev.airPumps()) {
             String name = a instanceof BlockEntity b ? "@" + b.getBlockState().getBlock().getDescriptionId() : "@block.bettacraft.air_pump";
             out.add(new Line(k + "air", List.of(name, pct(a.airShare()), String.valueOf(ServerConfig.getOr(ServerConfig.AIR_OUTLETS_PER_PUMP, 4))),
@@ -352,12 +361,12 @@ public final class PondMenuView {
             out.add(new Line(k + (c.enabled() ? "changer" : "changer_off"), List.of(String.valueOf(c.share()), String.valueOf(c.intervalDays())), c.enabled() ? INFO : DIM));
         }
         for (var s : dev.sensors()) out.add(new Line(k + "sensor", List.of(String.valueOf(s.target())), INFO));
-        if (dev.filters().isEmpty() && dev.airPumps().isEmpty() && dev.waterPumps().isEmpty() && c == null && dev.sensors().isEmpty()) {
+        if (dev.filters().isEmpty() && dev.externalFilters().isEmpty() && dev.airPumps().isEmpty() && dev.waterPumps().isEmpty() && c == null && dev.sensors().isEmpty()) {
             out.add(new Line(k + "none", List.of(), DIM));
         }
         out.add(new Line(k + "total_filter", List.of(String.valueOf(Math.round(be.filterBlocks)), String.valueOf(be.scan == null ? 0 : be.scan.waterBlocks())),
                 be.scan != null && be.filterBlocks < be.scan.waterBlocks() ? WARN : GOOD));
-        out.add(new Line(k + "total_heat", List.of(String.valueOf(dev.heaters()), String.valueOf(dev.heaterBlocks()), String.valueOf(dev.coolerBlocks()),
+        out.add(new Line(k + "total_heat", List.of(String.valueOf(dev.heaters()), String.valueOf(Math.round(be.heatBlocks)), String.valueOf(Math.round(be.coolBlocks)),
                 f1(be.data.targetTemp)), INFO));
         return out;
     }

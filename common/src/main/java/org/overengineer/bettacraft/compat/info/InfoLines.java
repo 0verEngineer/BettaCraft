@@ -253,6 +253,10 @@ public final class InfoLines {
             if (d.getIntOr("below", 0) > 0) out.add(Component.translatable("jade.bettacraft.filter.below", d.getIntOr("below", 0)).withStyle(ChatFormatting.GRAY)); // M62
             if (d.getBooleanOr("unpowered", false)) out.add(Component.translatable("jade.bettacraft.no_power").withStyle(ChatFormatting.RED));
         } else {
+            if (d.getBooleanOr("pond_ext", false)) { // M72: on a pond pump's lines it does nothing
+                out.add(Component.translatable("jade.bettacraft.filter.pond_off").withStyle(ChatFormatting.RED));
+                return out;
+            }
             out.add(Component.translatable("jade.bettacraft.filter.no_tank").withStyle(ChatFormatting.GOLD));
             if (d.getBooleanOr("filter_block", false)) out.add(Component.translatable("jade.bettacraft.filter.link_hint").withStyle(ChatFormatting.GRAY)); // M62
         }
@@ -466,6 +470,7 @@ public final class InfoLines {
             out.addAll(spring(t, details));
         }
         if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) out.addAll(pipe(level, pos, state, d));
+        out.addAll(multiblockFilter(t, details)); // M72
         out.addAll(pond(t, details)); // M71 part D
         if (!t.contains("pp_pond") && level instanceof net.minecraft.world.level.Level lv) { // no server data (WTHIT): the client's guess
             CompoundTag guess = InfoData.pondPlant(lv, pos, state, false);
@@ -474,6 +479,36 @@ public final class InfoLines {
         out.addAll(pondPlant(t, details));
         out.addAll(drain(state));
         out.addAll(device(t, details));
+        return out;
+    }
+
+    /**
+     * M72: a part of the multiblock filter: its size and cleaning (or its problem), the heaters and coolers of its six slots; with
+     * {@code details} (sneaking) every pond it runs for (its share, cleaning and heating) and the number of tanks.
+     */
+    public static List<Component> multiblockFilter(CompoundTag d, boolean details) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || !d.contains("mbf_chambers")) return out;
+        String k = "jade.bettacraft.mb_filter.";
+        String problem = d.getStringOr("mbf_problem", "");
+        if (!problem.equals("none")) out.add(Component.translatable("gui.bettacraft.mb_filter.problem." + problem,
+                org.overengineer.bettacraft.filter.MultiblockFilter.maxChambers()).withStyle(ChatFormatting.GOLD));
+        else out.add(Component.translatable(k + "size", d.getIntOr("mbf_chambers", 0), d.getLongOr("mbf_clean", 0L)).withStyle(d.getIntOr("mbf_flow", 0) > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+        if (d.getIntOr("mbf_heaters", 0) + d.getIntOr("mbf_coolers", 0) > 0)
+            out.add(Component.translatable(k + "heaters", d.getIntOr("mbf_heaters", 0), d.getIntOr("mbf_heat", 0), d.getIntOr("mbf_coolers", 0), d.getIntOr("mbf_cool", 0)));
+        else out.add(Component.translatable(k + "no_heaters").withStyle(ChatFormatting.GRAY));
+        if (d.getBooleanOr("mbf_heat_no_power", false)) out.add(Component.translatable(k + "heat_no_power").withStyle(ChatFormatting.RED));
+        ListTag ponds = d.getListOrEmpty("mbf_ponds");
+        if (!details) {
+            if (!ponds.isEmpty()) out.add(Component.translatable(k + "ponds", ponds.size()).withStyle(ChatFormatting.AQUA));
+            return out;
+        }
+        for (int i = 0; i < ponds.size(); i++) {
+            CompoundTag e = ponds.getCompoundOrEmpty(i);
+            out.add(Component.translatable(e.getBooleanOr("cooling", false) ? k + "pond_cool" : k + "pond", e.getStringOr("at", ""), e.getIntOr("pct", 0), e.getLongOr("clean", 0L), e.getLongOr("heat", 0L))
+                    .withStyle(ChatFormatting.AQUA));
+        }
+        out.add(Component.translatable(k + "tanks", d.getIntOr("mbf_tanks", 0)).withStyle(ChatFormatting.GRAY));
         return out;
     }
 
@@ -553,6 +588,7 @@ public final class InfoLines {
                 MutableComponent w = Component.translatable(k + "water", pct(d.getFloatOr("pond_quality", 0f)),
                         d.contains("pond_oxygen") ? f1(d.getFloatOr("pond_oxygen", 0f)) : "-");
                 out.add(w.withStyle(d.getBooleanOr("pond_bad", false) ? ChatFormatting.RED : ChatFormatting.GRAY));
+                if (d.getIntOr("pond_ext_off", 0) > 0) out.add(Component.translatable(k + "external_off", d.getIntOr("pond_ext_off", 0)).withStyle(ChatFormatting.RED)); // M72
                 if (d.getBooleanOr("pond_frozen", false)) out.add(Component.translatable(k + "frozen").withStyle(ChatFormatting.AQUA));
                 if (d.getBooleanOr("pond_crowded", false)) out.add(Component.translatable("message.bettacraft.pond.crowded").withStyle(ChatFormatting.GOLD));
                 if (details) {
