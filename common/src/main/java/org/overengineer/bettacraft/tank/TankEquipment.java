@@ -80,6 +80,7 @@ public final class TankEquipment {
         cabinets.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
         c.filterCache = List.copyOf(filters);
         c.cabinetCache = List.copyOf(cabinets);
+        if (drive != null) cabinetAdapters(level, c, cabinets, drive, drives); // M69.5 point 14
         drives.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
         c.driveCache = List.copyOf(new java.util.LinkedHashSet<>(drives));
         skimmers.sort(java.util.Comparator.comparingLong(BlockPos::asLong));
@@ -216,6 +217,47 @@ public final class TankEquipment {
     }
 
     /** M41: the drive adapters on this tank (only with Create). */
+    /**
+     * M69.5 point 14: drive adapters with their plate on a cabinet of the tank: on any block of a row of joined cabinets under it
+     * (also a block of the row that sticks out beside the tank) and on stone cabinets. An adapter belongs to one tank only: the
+     * tank on the cabinet block it sits on, else the first tank on its row (from the left), so no tank counts it twice and two
+     * tanks never share it. The cabinet's own shaft ({@code CreateDrive.shaftAt}) never takes an adapter, so they do not double.
+     */
+    private static void cabinetAdapters(Level level, TankBlockEntity c, List<BlockPos> cabinets, TankDrive.Bridge drive, List<BlockPos> drives) {
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        for (BlockPos cp : cabinets) {
+            if (!level.isLoaded(cp) || !(level.getBlockEntity(cp) instanceof CabinetBlockEntity cab)) continue;
+            List<CabinetBlockEntity> row = org.overengineer.bettacraft.compat.info.InfoData.cabinetRow(level, cab);
+            for (CabinetBlockEntity x : row) {
+                BlockPos xp = x.getBlockPos();
+                if (!seen.add(xp) || cabinetTank(level, x, row) != c) continue;
+                for (Direction d : Direction.values()) {
+                    BlockPos q = xp.relative(d);
+                    if (level.isLoaded(q) && drive.isAdapter(level.getBlockState(q), d)) drives.add(q.immutable());
+                }
+            }
+        }
+    }
+
+    /** M69.5 point 14: the tank a cabinet block powers: the tank on it, else the first tank on its row; null without one. */
+    @javax.annotation.Nullable
+    public static TankBlockEntity cabinetTank(Level level, CabinetBlockEntity cab, List<CabinetBlockEntity> row) {
+        TankBlockEntity on = tankOn(level, cab.getBlockPos());
+        if (on != null) return on;
+        for (CabinetBlockEntity x : row) {
+            TankBlockEntity t = tankOn(level, x.getBlockPos());
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    @javax.annotation.Nullable
+    private static TankBlockEntity tankOn(Level level, BlockPos cabinet) {
+        BlockPos up = cabinet.above();
+        if (!level.isLoaded(up) || !(level.getBlockState(up).getBlock() instanceof TankBlock)) return null;
+        return TankMultiblock.getController(level, up);
+    }
+
     public static List<BlockPos> driveAdapters(Level level, TankBlockEntity c) {
         scanIfNeeded(level, c);
         return c.driveCache;

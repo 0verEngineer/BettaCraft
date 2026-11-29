@@ -611,4 +611,88 @@ public final class CreateGameTests {
             h.succeedWhen(() -> h.assertTrue(InteriorRegions.get(level.getServer()).get(regionId) == null, "the region of the destroyed tank is freed"));
         });
     }
+
+    // ------------------------------------------------------------------ M69.5 point 14: the drive adapter on the cabinet
+
+    /**
+     * A drive adapter with its plate on the cabinet under a tank and one on a joined block of the row that sticks out beside the tank
+     * both charge the tank (two inputs, the same power as at the tank's wall); the cabinet's own shaft on the side of an adapter does
+     * not take it as well (no double charging); an adapter on a cabinet without a tank gives nothing (the goggles say "no tank");
+     * the adapters stay when the tank is rebuilt (grown over the joined block).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m695_cabinet_adapter", timeoutTicks = 300)
+    public static void driveAdapterOnTheCabinetChargesTheTank(GameTestHelper h) {
+        if (!create()) {
+            h.succeed();
+            return;
+        }
+        ServerLevel level = h.getLevel();
+        CreateDriveGameTests.Saved saved = CreateDriveGameTests.Saved.current();
+        CreateDriveGameTests.Saved.powered(false);
+        BlockState cabinet = org.overengineer.bettacraft.registry.ModBlocks.CABINET.get().defaultBlockState()
+                .setValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING, Direction.NORTH);
+        // the front row x 4..6 (x 6 sticks out east, joined), the back row x 4..5; the tank on x 4..5
+        for (int x = 4; x <= 6; x++) h.setBlock(new BlockPos(x, 1, 4), cabinet);
+        for (int x = 4; x <= 5; x++) h.setBlock(new BlockPos(x, 1, 5), cabinet);
+        TankBlockEntity c0 = AerationGameTests.tank(h, 4, 2, 4, 2, 2, 2);
+        c0.getTank().setPowerBuffer(0);
+        Block adapter = block("bettacraft:drive_adapter");
+        h.setBlock(new BlockPos(4, 1, 3), with(adapter.defaultBlockState(), "facing", Direction.NORTH)); // on the front of the cabinet
+        CreateDeviceGameTests.motor(h, new BlockPos(4, 1, 2), Direction.SOUTH, 64);
+        h.setBlock(new BlockPos(7, 1, 4), with(adapter.defaultBlockState(), "facing", Direction.EAST)); // on the joined block beside the tank
+        CreateDeviceGameTests.motor(h, new BlockPos(8, 1, 4), Direction.WEST, 64);
+        // a cabinet without a tank, with an adapter
+        h.setBlock(new BlockPos(12, 1, 4), cabinet);
+        h.setBlock(new BlockPos(12, 1, 3), with(adapter.defaultBlockState(), "facing", Direction.NORTH));
+        CreateDeviceGameTests.motor(h, new BlockPos(12, 1, 2), Direction.SOUTH, 64);
+        BlockPos front = h.absolutePos(new BlockPos(4, 1, 3)), side = h.absolutePos(new BlockPos(7, 1, 4)), lone = h.absolutePos(new BlockPos(12, 1, 3));
+        h.runAfterDelay(10, () -> {
+            try {
+                TankBlockEntity c = TankMultiblock.getController(level, h.absolutePos(new BlockPos(4, 2, 4)));
+                org.overengineer.bettacraft.tank.TankEquipment.invalidate(c);
+                var found = org.overengineer.bettacraft.tank.TankEquipment.driveAdapters(level, c);
+                h.assertTrue(found.size() == 2 && found.contains(front) && found.contains(side), "both adapters at the cabinet row: " + found);
+                // the cabinet's own shaft on the adapter's side: the adapter is no shaft of the cabinet
+                if (level.getBlockEntity(h.absolutePos(new BlockPos(4, 1, 4))) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab)
+                    cab.setDriveSide(org.overengineer.bettacraft.equipment.DriveSide.FRONT);
+                long b0 = c.getTank().powerBuffer();
+                org.overengineer.bettacraft.tank.TankDrive.step(level, c, 20);
+                long added = c.getTank().powerBuffer() - b0;
+                h.assertTrue(c.driveInputs() == 2 && added == 2L * 256 * 20 && c.driveFe() == 512, "two inputs, 256 FE/t each: " + c.driveInputs()
+                        + " inputs, " + added + " FE (" + c.driveFe() + " FE/t)");
+                h.assertTrue(TankMultiblock.getController(level, lone) == null
+                        && org.overengineer.bettacraft.tank.TankDrive.BRIDGE.adapterState(level, lone) != null, "the lone adapter exists");
+                var info = org.overengineer.bettacraft.compat.info.InfoData.block(level, front);
+                h.assertTrue(info != null && info.getIntOr("adapter_state", 0) == 2, "the overlay: charging: " + info);
+                // rebuilt: the tank grows over the joined block (a new shape, maybe a new controller): both still charge it
+                for (int y = 2; y <= 3; y++) for (int z = 4; z <= 5; z++) {
+                    h.setBlock(new BlockPos(6, y, z), org.overengineer.bettacraft.registry.ModBlocks.TANK.get().defaultBlockState());
+                    TankMultiblock.onTankBlockAdded(level, h.absolutePos(new BlockPos(6, y, z)), null);
+                }
+                TankBlockEntity grown = TankMultiblock.getController(level, h.absolutePos(new BlockPos(4, 2, 4)));
+                h.assertTrue(grown != null && grown.getTank().sizeX() == 3, "the tank grew");
+                org.overengineer.bettacraft.tank.TankEquipment.invalidate(grown);
+                var after = org.overengineer.bettacraft.tank.TankEquipment.driveAdapters(level, grown);
+                h.assertTrue(after.size() == 2 && after.contains(front) && after.contains(side), "after the rebuild: " + after);
+                grown.getTank().setPowerBuffer(0);
+                org.overengineer.bettacraft.tank.TankDrive.step(level, grown, 20);
+                h.assertTrue(grown.driveInputs() == 2 && grown.driveFe() == 512, "charges after the rebuild: " + grown.driveFe());
+            } catch (RuntimeException e) {
+                saved.apply();
+                throw e;
+            }
+            // the lone adapter: no care step serves it, it turns idle and shows "no tank"
+            h.runAfterDelay(80, () -> {
+                try {
+                    int[] st = org.overengineer.bettacraft.tank.TankDrive.BRIDGE.adapterState(level, lone);
+                    h.assertTrue(st != null && st[0] == 0, "no tank at the lone adapter: " + java.util.Arrays.toString(st));
+                    var info = org.overengineer.bettacraft.compat.info.InfoData.block(level, lone);
+                    h.assertTrue(info != null && info.getIntOr("adapter_state", 0) == 0 && info.contains("adapter_state"), "the overlay: no tank: " + info);
+                } finally {
+                    saved.apply();
+                }
+                h.succeed();
+            });
+        });
+    }
 }

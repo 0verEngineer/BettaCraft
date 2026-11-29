@@ -158,6 +158,19 @@ class OverlayRulesTest {
         assertTrue(keys(view(OverlayRulesTest::deviceView, cab, false)).contains("jade.bettacraft.no_power"));
     }
 
+    /** M69.5 point 14: the drive adapter shows what Create's goggles show, sneaking or not (no tank, charging). */
+    @Test
+    void driveAdapterLine() {
+        CompoundTag d = new CompoundTag();
+        d.putInt("adapter_state", 0);
+        d.putInt("adapter_fe", 0);
+        assertEquals(List.of("goggles.bettacraft.drive_adapter.no_tank"), keys(InfoLines.adapter(d)));
+        d.putInt("adapter_state", 2);
+        d.putInt("adapter_fe", 256);
+        assertEquals(List.of("goggles.bettacraft.drive_adapter.charging"), keys(InfoLines.adapter(d)));
+        assertTrue(InfoLines.adapter(new CompoundTag()).isEmpty(), "nothing on other blocks");
+    }
+
     @Test
     void animalLines() {
         CompoundTag a = new CompoundTag();

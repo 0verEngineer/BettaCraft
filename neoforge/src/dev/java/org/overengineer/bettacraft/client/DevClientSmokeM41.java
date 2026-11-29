@@ -75,6 +75,26 @@ final class DevClientSmokeM41 {
         }));
         then(30, () -> shot("cabinet_menu"));
         then(1, () -> mc.gui.setScreen(null));
+        // M69.5 point 14: adapters on the cabinet (its front) and on a joined cabinet beside the tank, each with a motor
+        then(1, () -> {
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
+            server(this::cabinetAdapters);
+        });
+        then(1, () -> look(base.getX() - 0.6, base.getY() + 0.3, base.getZ() - 4.6, 10F, 16F));
+        then(60, () -> shot("adapter_cabinet"));
+        then(1, () -> org.overengineer.bettacraft.client.DevHud.setHidden(mc, false));
+    }
+
+    private void cabinetAdapters(ServerPlayer p) {
+        ServerLevel level = p.level();
+        Block adapter = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("bettacraft", "drive_adapter"));
+        if (adapter == Blocks.AIR) return;
+        for (int x = -4; x <= 6; x++) level.setBlock(base.offset(x, -2, -3), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+        level.setBlock(base.offset(-1, -1, 0), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH), 3);
+        level.setBlock(base.offset(0, -1, -1), with(adapter.defaultBlockState(), "facing", Direction.NORTH), 3);
+        motor(level, base.offset(0, -1, -2), Direction.SOUTH, 64);
+        level.setBlock(base.offset(-2, -1, 0), with(adapter.defaultBlockState(), "facing", Direction.WEST), 3);
+        motor(level, base.offset(-3, -1, 0), Direction.EAST, 64);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
