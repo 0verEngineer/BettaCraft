@@ -18,6 +18,7 @@ import reef
 import plant_icons
 import aeration
 import plumbing
+import ponds
 import filter_lines
 import water_change
 import chemistry
@@ -77,6 +78,7 @@ def main() -> int:
     written += plumbing.write_all()  # M24
     written += filter_lines.write_all()  # M40
     written += water_change.write_all()  # M68 part B
+    written += ponds.write_all()  # M71 part A: the pond pump
     written += create_drive.write_all()  # M41
     written += chemistry.write_all()  # M25
     written += co2_osmosis.write_all()  # M25 part b

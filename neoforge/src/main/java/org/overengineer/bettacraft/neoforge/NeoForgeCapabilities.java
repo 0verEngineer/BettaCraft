@@ -117,6 +117,8 @@ final class NeoForgeCapabilities {
                 ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get(), ModBlocks.FILTER_PIPE_BUNDLE.get()); // M68: and the bundle
         fluids(event, ModBlockEntities.RESERVOIR.get(),
                 (be, side) -> be.water());
+        fluids(event, ModBlockEntities.POND_PUMP.get(),
+                (be, side) -> be.fluidHandler()); // M71: water from the pipes tops the pond up
         items(event, ModBlockEntities.CRUCIBLE.get(),
                 (be, side) -> be.automation(side));
         energy(event, ModBlockEntities.CRUCIBLE.get(),

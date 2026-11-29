@@ -88,6 +88,7 @@ public final class BettaCraftCommands {
                 .then(DebugCommand.debug())
                 .then(DebugCommand.report())
                 .then(AlgaeCommand.build()) // operators: algae on every tank around
+                .then(org.overengineer.bettacraft.pond.PondCommand.build()) // M71: the ponds around
                 // M16: every water animal of the loaded mods and whether tanks take it (table in bettacraft-water-animals.tsv)
                 .then(Commands.literal("wateranimals").requires(s -> s.hasPermission(2)).executes(ctx -> {
                     var src = ctx.getSource();

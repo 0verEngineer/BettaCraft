@@ -51,6 +51,7 @@
     "bettacraft:protein_skimmer",
     "bettacraft:reef_rock",
     "bettacraft:live_rock",
-    "bettacraft:flow_pump_segment"
+    "bettacraft:flow_pump_segment",
+    "bettacraft:pond_pump"
   ]
 }

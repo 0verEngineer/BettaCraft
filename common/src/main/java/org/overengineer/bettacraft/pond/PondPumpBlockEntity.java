@@ -1,0 +1,385 @@
+package org.overengineer.bettacraft.pond;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
+import org.overengineer.bettacraft.config.ServerConfig;
+import org.overengineer.bettacraft.equipment.FeederBlockEntity;
+import org.overengineer.bettacraft.platform.fluid.FluidStack;
+import org.overengineer.bettacraft.platform.fluid.IFluidHandler;
+import org.overengineer.bettacraft.registry.ModBlockEntities;
+import org.overengineer.bettacraft.tank.CareHost;
+import org.overengineer.bettacraft.tank.TankData;
+
+/**
+ * M71: the pond pump's block entity: the pond's data ({@link PondData}, saved), the last scan of its water ({@link PondScan},
+ * not saved: the pump scans again after loading) and what the care step worked out. While its status is
+ * {@link PondStatus#POND} it is in the index ({@link Ponds}) as the pond's {@link Ponds.PondView}, and the animals in its water
+ * live with it as their {@link CareHost}.
+ */
+public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, CareHost {
+    static final int CARE_INTERVAL = 20;
+    /** M71: the bench log: time of the scans and care steps of every pump, and how often. */
+    public static volatile long scanNanos, careNanos;
+    public static volatile int scanRuns, careRuns;
+
+    PondData data = new PondData();
+    PondStatus status = PondStatus.UNKNOWN;
+    @Nullable
+    BlockPos primary;
+    @Nullable
+    PondScan.Result scan;
+    long lastScan = Long.MIN_VALUE;
+    boolean rescanSoon;
+    long lastCareTick = -1;
+    boolean registered;
+    /** Test seams of this pump (null: the real weather). */
+    public final PondClimate.Overrides overrides = new PondClimate.Overrides();
+
+    // worked out by the care step (the snapshot, the animals' care)
+    float airTemp = Float.NaN;
+    boolean crowded;
+    double stocking, filterBlocks, oxygenExchange;
+    int iceBlocks, plants;
+    boolean rainingNow;
+    final List<UUID> inhabitants = new ArrayList<>();
+    PondDevices.Devices devices = PondDevices.Devices.NONE;
+    long devicesAt = Long.MIN_VALUE;
+    int devicesVersion = -1;
+
+    public PondPumpBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.POND_PUMP.get(), pos, state);
+    }
+
+    public PondData data() {
+        return data;
+    }
+
+    public PondStatus status() {
+        return status;
+    }
+
+    @Nullable
+    public BlockPos primary() {
+        return primary;
+    }
+
+    @Nullable
+    public PondScan.Result scan() {
+        return scan;
+    }
+
+    public List<UUID> inhabitantIds() {
+        return List.copyOf(inhabitants);
+    }
+
+    public float airTemp() {
+        return airTemp;
+    }
+
+    public boolean crowded() {
+        return crowded;
+    }
+
+    public PondDevices.Devices devices() {
+        return devices;
+    }
+
+    /** The oxygen exchange per day of the last care step (surface without ice, devices). */
+    public double oxygenExchange() {
+        return oxygenExchange;
+    }
+
+    /** Ice blocks on the surface at the last care step. */
+    public int iceBlocks() {
+        return iceBlocks;
+    }
+
+    /** Water blocks the filters, the pump, the surface and the plants keep clean (last care step). */
+    public double filterBlocks() {
+        return filterBlocks;
+    }
+
+    /** The stocking of the pond in adult fish (last care step). */
+    public double stocking() {
+        return stocking;
+    }
+
+    /** Scan again within a quarter of a second (a block next to the pump or in the water changed). */
+    public void rescanSoon() {
+        rescanSoon = true;
+    }
+
+    static void serverTick(Level level, BlockPos pos, BlockState state, PondPumpBlockEntity be) {
+        if (!(level instanceof ServerLevel server)) return;
+        if (!Features.enabled(Feature.PONDS)) {
+            if (be.registered) be.unregister();
+            return;
+        }
+        long now = level.getGameTime();
+        int every = ServerConfig.getOr(ServerConfig.POND_RESCAN_TICKS, 100);
+        if (be.lastScan == Long.MIN_VALUE || be.rescanSoon && now - be.lastScan >= 5 || now - be.lastScan >= every || now < be.lastScan) {
+            be.rescan(server);
+        }
+        if ((now + pos.asLong()) % CARE_INTERVAL != 0) return;
+        long dt = be.lastCareTick < 0 ? CARE_INTERVAL : Math.max(0, now - be.lastCareTick);
+        if (!ServerConfig.getOr(ServerConfig.SIMULATE_UNLOADED_TIME, false)) dt = Math.min(dt, CARE_INTERVAL * 5L);
+        be.lastCareTick = now;
+        if (be.status != PondStatus.POND) return;
+        if (!be.verify(server)) {
+            be.rescan(server);
+            if (be.status != PondStatus.POND) return;
+        }
+        long t0 = System.nanoTime();
+        PondCare.care(server, be, dt);
+        careNanos += System.nanoTime() - t0;
+        careRuns++;
+    }
+
+    /** Scans the water now (also used by GameTests and the command). */
+    public PondScan.Result rescan(ServerLevel level) {
+        lastScan = level.getGameTime();
+        rescanSoon = false;
+        PondScan.Result r = PondScan.scan(level, worldPosition, ServerConfig.getOr(ServerConfig.POND_MAX_WATER_BLOCKS, 1024), overrides.open);
+        scanNanos += r.nanos();
+        scanRuns++;
+        if (r.status() == PondStatus.UNLOADED) return r; // keep the last result
+        PondStatus before = status;
+        status = r.status();
+        primary = r.primary();
+        scan = r.status() == PondStatus.POND ? r : null;
+        if (status == PondStatus.POND) {
+            Ponds.register(level, this, r.blocks());
+            registered = true;
+            devicesAt = Long.MIN_VALUE;
+        } else if (registered) {
+            unregister();
+        }
+        if (before != status) PondCare.statusChanged(level, this, before);
+        BlockState s = getBlockState();
+        if (s.hasProperty(PondPumpBlock.ACTIVE) && s.getValue(PondPumpBlock.ACTIVE) != (status == PondStatus.POND)) {
+            level.setBlock(worldPosition, s.setValue(PondPumpBlock.ACTIVE, status == PondStatus.POND), Block.UPDATE_CLIENTS);
+        }
+        setChanged();
+        return r;
+    }
+
+    /** Whether every block of the last scan is still water or ice (cheap: no walk); false: scan again. */
+    boolean verify(ServerLevel level) {
+        if (scan == null) return false;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (long l : scan.blocks()) {
+            q.set(l);
+            if (!level.isLoaded(q)) continue;
+            BlockState s = level.getBlockState(q);
+            if (!PondScan.isWater(s.getFluidState()) && !PondScan.isIce(s)) return false;
+        }
+        return true;
+    }
+
+    /** The devices on the pump's lines (found again when a pipe changed or after 5 seconds). */
+    PondDevices.Devices devices(ServerLevel level) {
+        long now = level.getGameTime();
+        int v = org.overengineer.bettacraft.plumbing.PipeNetwork.version();
+        if (devicesAt == Long.MIN_VALUE || v != devicesVersion || now - devicesAt >= 100 || now < devicesAt) {
+            devices = PondDevices.find(level, worldPosition);
+            devicesAt = now;
+            devicesVersion = v;
+        }
+        return devices;
+    }
+
+    void unregister() {
+        if (level != null) Ponds.unregister(level, data.id());
+        registered = false;
+    }
+
+    /** The pump was broken: out of the index. */
+    void forget() {
+        unregister();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        unregister();
+    }
+
+    /** Fill-only water handler for the pipes (water pumps, other mods): tops the level up. */
+    public IFluidHandler fluidHandler() {
+        return new IFluidHandler() {
+            @Override public int getTanks() { return 1; }
+            @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
+            @Override public int getTankCapacity(int tank) { return (int) Math.min(Integer.MAX_VALUE, PondCare.capacityMb(PondPumpBlockEntity.this)); }
+            @Override public boolean isFluidValid(int tank, FluidStack stack) { return org.overengineer.bettacraft.registry.ModFluids.isWater(stack.getFluid()); }
+            @Override public int fill(FluidStack resource, FluidAction action) { return PondCare.fill(PondPumpBlockEntity.this, resource, action.execute()); }
+            @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
+            @Override public FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
+        };
+    }
+
+    // ------------------------------------------------------------------ PondView
+
+    @Override
+    public BlockPos pumpPos() {
+        return worldPosition;
+    }
+
+    @Override
+    public UUID id() {
+        return data.id();
+    }
+
+    @Override
+    public float waterTemp() {
+        return Float.isNaN(data.waterTemp) ? 20.0F : data.waterTemp;
+    }
+
+    @Override
+    public double salinityPpt() {
+        return data.salinity;
+    }
+
+    @Override
+    public double nitrate() {
+        return data.nitrate;
+    }
+
+    @Override
+    public double waterQuality() {
+        return data.quality;
+    }
+
+    @Override
+    public boolean frozen() {
+        return scan != null && iceBlocks > 0 && iceBlocks * 2 >= Math.max(1, scan.surface().length);
+    }
+
+    @Override
+    public int waterBlocks() {
+        return scan == null ? 0 : scan.waterBlocks();
+    }
+
+    @Override
+    public boolean contains(BlockPos pos) {
+        return status == PondStatus.POND && scan != null && scan.blocks().contains(pos.asLong());
+    }
+
+    @Override
+    public void log(String key, Object... args) {
+        String[] a = new String[args.length];
+        for (int i = 0; i < args.length; i++) a[i] = String.valueOf(args[i]);
+        if (level instanceof ServerLevel s) PondCare.log(s, this, key, a);
+    }
+
+    // ------------------------------------------------------------------ CareHost
+
+    @Override
+    public float careWaterTemp() {
+        return waterTemp();
+    }
+
+    @Override
+    public double careSalinity() {
+        return data.salinity;
+    }
+
+    @Override
+    public double careQuality() {
+        return data.quality;
+    }
+
+    @Override
+    public boolean careWaterBad() {
+        return PondCare.waterBad(this);
+    }
+
+    @Override
+    public boolean careCrowded() {
+        return crowded;
+    }
+
+    @Override
+    public boolean careLowOxygen(boolean labyrinth) {
+        return PondCare.lowOxygen(this, labyrinth);
+    }
+
+    @Override
+    public boolean careNitrateHigh() {
+        return org.overengineer.bettacraft.tank.TankNitrate.enabled() && data.nitrate >= org.overengineer.bettacraft.tank.TankNitrate.stressFrom();
+    }
+
+    @Override
+    public boolean careCleaners() {
+        return false;
+    }
+
+    @Nullable
+    @Override
+    public TankData careTank() {
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public FeederBlockEntity careFeeder(ServerLevel level) {
+        return PondFeeding.feederOver(level, this);
+    }
+
+    @Override
+    public void careLog(ServerLevel level, String key, String... args) {
+        PondCare.log(level, this, key, args);
+    }
+
+    @Override
+    public void careChanged() {
+        setChanged();
+    }
+
+    @Override
+    public void careDirty() {
+        setChanged();
+    }
+
+    @Override
+    public void careGrownUp(ServerLevel level, Entity animal) {
+        // no tank advancements for pond animals
+    }
+
+    @Override
+    public void careDied(ServerLevel level, Entity animal, String cause) {
+        inhabitants.remove(animal.getUUID());
+    }
+
+    // ------------------------------------------------------------------ persistence
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("pond", data.save());
+        tag.putString("status", status.key());
+        if (primary != null) tag.put("primary", NbtUtils.writeBlockPos(primary));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (tag.contains("pond")) data = PondData.load(tag.getCompound("pond"));
+        status = PondStatus.byKey(tag.getString("status"));
+        if (status == PondStatus.POND) status = PondStatus.UNKNOWN; // scanned again before it works
+        primary = NbtUtils.readBlockPos(tag, "primary").orElse(null);
+    }
+}
