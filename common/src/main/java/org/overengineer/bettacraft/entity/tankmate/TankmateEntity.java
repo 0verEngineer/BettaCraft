@@ -617,19 +617,25 @@ public class TankmateEntity extends AbstractFish {
         super.tick();
         if (level() instanceof ServerLevel server && isAlive()) TankmateCare.serverTick(server, this);
         if (level().isClientSide) {
-            boolean eel = species.model() == TankmateSpecies.Model.KUHLI;
-            if (species.seahorse()) {
-                // M21.8: upright, never pitched; the small dorsal fin flutters fast all the time
-                swimPose.tick(this, 0.9F, 0.6F, 0F, false);
-            } else {
-                // an eel-like kuhli loach undulates slowly; the other fish beat faster the faster they swim
-                swimPose.tick(this, eel ? 0.16F : 0.45F, eel ? 0.32F : 1.1F, eel ? 12F : 35F, flag(FLAG_GLASS) && isInWater());
-            }
-
+            tickSwimPose(swimPose);
             if (Features.enabled(Feature.SMOOTH_SWIMMING)) {
                 yBodyRot = swimPose.yaw();
                 yHeadRot = yBodyRot;
             }
+        }
+    }
+
+    /** One client tick of a swimming pose of this fish (M72: also run on the server by the GameTests that measure the beat). */
+    public void tickSwimPose(org.overengineer.bettacraft.entity.SwimPose pose) {
+        boolean eel = species.model() == TankmateSpecies.Model.KUHLI;
+        if (species.seahorse()) {
+            // M21.8: upright, never pitched; the small dorsal fin flutters fast all the time
+            pose.tick(this, 0.9F, 0.6F, 0F, false);
+        } else {
+            // an eel-like kuhli loach undulates slowly; the other fish beat faster the faster they swim
+            // M72: a big fish beats slower and no faster than its speed needs
+            pose.tick(this, eel ? 0.16F : 0.45F, eel ? 0.32F : 1.1F, eel ? 12F : 35F, flag(FLAG_GLASS) && isInWater(),
+                    Features.enabled(Feature.SMOOTH_SWIMMING) ? (float) (species.length() * getAgeScale()) : 0F);
         }
     }
 
