@@ -21,4 +21,6 @@ public class MobState<E extends LivingEntity> extends LivingEntityRenderState {
     public int tint = -1;
     /** M70 F1: beyond {@code render.animationDistance}: the model keeps its rest pose. */
     public boolean far;
+    /** M72: a snake whose body lies along a step or rock: the ground line under it (null: the plain pose). */
+    public @Nullable SnakeProfile snake;
 }

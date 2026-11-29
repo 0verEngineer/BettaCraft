@@ -20,6 +20,10 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  * the head from side to side. A crawling snake flicks its tongue now and then by itself.
  */
 public class SnakeModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
+    /** M72: the ground line under the body of the animal being posed (null or flat: the plain pose), from its render state. */
+    @Nullable
+    private org.overengineer.bettacraft.client.render.SnakeProfile profile;
+    private final float[] mapped = new float[3];
     public static final int SEGMENTS = 10;
     /** Wave length in segments and the sideways reach of the curve (px). */
     private static final float WAVE = 6.5F, REACH = 2.6F;
@@ -74,6 +78,7 @@ public class SnakeModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
     public void setupAnim(MobState<TerrariumAnimalEntity> state) {
         boolean far = state.far; // M70 F1: beyond the animation distance the rest pose
         TerrariumAnimalEntity e = state.entity;
+        profile = state.snake; // M72: set by HerpRenderer#extractRenderState
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot;
         root().getAllParts().forEach(ModelPart::resetPose);
         if (far) { // M70 F1: rest pose beyond the animation distance
@@ -135,6 +140,29 @@ public class SnakeModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
             tongue.zScale = Math.max(0.05F, out);
             tongue.z += (1F - tongue.zScale) * 1.0F; // scaled about its middle: its root stays at the mouth (the tongue is 2 px long)
         }
+        // M72: over a step the body lies on the ground line (on top, up the face, on the floor) instead of standing off it
+        if (profile != null && profile.bent()) {
+            float w = profile.weight() * (1F - coil);
+            if (w > 0.001F) {
+                lay(head, 3.0F, 1.0F, w);
+                for (ModelPart s : seg) lay(s, 1.9F, 1.9F, w);
+            }
+        }
+    }
+
+    /**
+     * M72: one part onto the ground line: as far along it as it lies along the straight body, as high above it, sloped like the
+     * line there; its sideways bend (yaw) turns into a roll where the line rises, so the curves stay in the face.
+     */
+    private void lay(ModelPart p, float front, float back, float w) {
+        profile.map(p.z, -p.y, front, back, mapped);
+        p.z = Mth.lerp(w, p.z, mapped[0]);
+        p.y = Mth.lerp(w, p.y, mapped[1]);
+        float pitch = mapped[2] * w;
+        float yaw = p.yRot;
+        p.xRot += pitch;
+        p.yRot = yaw * Mth.cos(pitch);
+        p.zRot += yaw * Mth.sin(pitch);
     }
 
     /** A tongue flick every {@code period} ticks for {@code length} ticks: 0 in, 1 fully out (out and back in a sine). */
