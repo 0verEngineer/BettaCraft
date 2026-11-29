@@ -50,6 +50,8 @@ public final class DevOverlayScene {
         public final BlockPos pos;
         @Nullable public final UUID entity;
         @Nullable public Direction from;
+        /** M69.5 point 13: the power costs the smoke sets before looking at this target (null: as they are). */
+        @Nullable public org.overengineer.bettacraft.config.ServerConfig.PowerCosts costs;
         /** Regular expressions (English) of lines that must be there unsneaked / sneaked, and of lines that must not. */
         public final List<String> plain = new ArrayList<>(), sneak = new ArrayList<>(), plainNot = new ArrayList<>(), sneakNot = new ArrayList<>();
 
@@ -62,6 +64,11 @@ public final class DevOverlayScene {
 
         Target from(Direction d) {
             from = d;
+            return this;
+        }
+
+        Target costs(org.overengineer.bettacraft.config.ServerConfig.PowerCosts c) {
+            costs = c;
             return this;
         }
 
@@ -257,6 +264,25 @@ public final class DevOverlayScene {
             level.addFreshEntity(aq);
             out.add(new Target("aquarist", "", pool.offset(5, 1, 1), aq.getUUID()).from(Direction.NORTH).plain(".*"));
         }
+        x += 9;
+        // 10 (M69.5 point 13): devices without power, the last targets (the smoke sets power.costs EASY for them; the stores are empty):
+        // a tank with an external filter (west), a light on it and a water pump in front of it
+        var easy = org.overengineer.bettacraft.config.ServerConfig.PowerCosts.EASY;
+        TankBlockEntity nc = DevShowcase.tank(level, at.offset(x, 0, 0), 2, 1, 2, 0F, true);
+        BlockPos nt = at.offset(x, 0, 0);
+        level.setBlockAndUpdate(nt.west().below(), Blocks.POLISHED_ANDESITE.defaultBlockState());
+        level.setBlockAndUpdate(nt.west(), ModBlocks.EXTERNAL_FILTER.get().defaultBlockState()
+                .setValue(org.overengineer.bettacraft.equipment.ExternalFilterBlock.FACING, Direction.EAST));
+        level.setBlockAndUpdate(nt.offset(1, 1, 1), ModBlocks.TANK_LIGHT.get().defaultBlockState());
+        BlockPos np = nt.offset(3, -1, 0);
+        level.setBlockAndUpdate(np, ModBlocks.WATER_PUMP.get().defaultBlockState());
+        nc.getTank().setPowerBuffer(0);
+        org.overengineer.bettacraft.tank.TankEquipment.invalidate(nc);
+        out.add(new Target("nopower_tank", "", nt.east(), null).from(Direction.NORTH).costs(easy).plain("^No power$", "^Sneak for details.*")
+                .sneak("^Power: .*no power!$"));
+        out.add(new Target("nopower_external_filter", "", nt.west(), null).from(Direction.NORTH).costs(easy).plain("^no power!$"));
+        out.add(new Target("nopower_light", "", nt.offset(1, 1, 1), null).from(Direction.UP).costs(easy).plain("^No power$"));
+        out.add(new Target("nopower_water_pump", "", np, null).from(Direction.NORTH).costs(easy).plain("^No power$"));
         org.overengineer.bettacraft.plumbing.PipeUpdates.flush(level);
         LOGGER.info("[smoketest] overlays: scene at {} with {} targets", at, out.size());
         return out;

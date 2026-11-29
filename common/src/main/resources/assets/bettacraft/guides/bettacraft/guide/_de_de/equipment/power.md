@@ -48,6 +48,9 @@ Die Werte gelten für `HARD`; `EASY` nimmt jeweils ein Drittel.
 * Ohne genug FE bleibt die Gruppe stehen: Heizer und Kühler ändern die Temperatur nicht mehr, Filter reinigen nicht mehr,
   Lichter auf dem Aquarium gehen aus. Filter bekommen den Strom zuerst, dann Luftpumpen, Heizer und Kühler, Lichter und
   Sprühanlagen. Jedes Gerät braucht bei kleinerem [Leistungsregler](regulator.md) weniger FE.
+* Ein Gerät, das mangels Strom stillsteht, sieht auch ausgeschaltet aus: kein Wasserstrahl, keine Blasen, kein
+  Laufgeräusch, kein Leuchten; die Overlays (Jade, WTHIT, The One Probe) zeigen **Kein Strom**. Sobald wieder FE da ist,
+  läuft es wieder.
 
 Geräte ohne Becken (Wasserpumpen, Multiblock-Filter, Wasserwechsel-Steuerung, Osmoseanlage, Futter- und Düngermaschine,
 CO2-Kompressor, Schmelztiegel) haben einen eigenen kleinen Puffer und folgen demselben `power.costs`; die meisten haben

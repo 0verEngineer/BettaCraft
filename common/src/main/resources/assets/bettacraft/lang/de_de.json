@@ -1021,6 +1021,7 @@
   "jade.bettacraft.tank.evaporation": "Verdunstet %s mB/Tag",
   "jade.bettacraft.tank.power": "Strom: %s / %s FE (%s FE/t)",
   "jade.bettacraft.no_power": "kein Strom!",
+  "jade.bettacraft.device.no_power": "Kein Strom",
   "jade.bettacraft.filter.coolers": "Kühler: %s (%s Wasserblöcke)",
   "jade.bettacraft.culture.water": "Wasser: %s / %s mB",
   "jade.bettacraft.culture.organic": "Organisches Material: %s",

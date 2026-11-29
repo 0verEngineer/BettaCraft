@@ -230,8 +230,12 @@ public final class Co2GameTests {
             if (st == null) throw new GameTestFailure("no station");
             st.items().setStackInSlot(0, new ItemStack(ModItems.CO2_CYLINDER.get()));
             h.assertTrue(st.step(level, 20) == 0 && st.lastNoPower(), "no FE: the compressor stands still");
+            // M69.5 point 13: it looks off (ACTIVE) and the overlay says No power
+            h.assertTrue(!st.getBlockState().getValue(org.overengineer.bettacraft.co2.Co2StationBlock.ACTIVE) && st.lacksPower()
+                    && org.overengineer.bettacraft.compat.info.InfoData.block(level, st.getBlockPos()).getBooleanOr("no_power", false), "looks off without power");
             st.energy().receiveEnergy(20000, false);
             h.assertTrue(st.step(level, 20) > 0, "with FE it fills");
+            h.assertTrue(st.getBlockState().getValue(org.overengineer.bettacraft.co2.Co2StationBlock.ACTIVE) && !st.lacksPower(), "runs with FE");
             // the reverse osmosis unit: slow without FE, four times faster with it
             BlockPos water = new BlockPos(5, 2, 5), ro = new BlockPos(6, 2, 5);
             h.setBlock(water, Blocks.WATER.defaultBlockState());
