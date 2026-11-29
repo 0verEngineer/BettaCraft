@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "bettacraft:block/pond_pump_bottom",
+    "east": "bettacraft:block/pond_pump_side",
+    "north": "bettacraft:block/pond_pump_front_active",
+    "particle": "bettacraft:block/pond_pump_side",
+    "south": "bettacraft:block/pond_pump_side",
+    "up": "bettacraft:block/pond_pump_top",
+    "west": "bettacraft:block/pond_pump_side"
+  }
+}

@@ -307,6 +307,19 @@ public final class ServerConfig {
     public static final ModConfigSpec.EnumValue<GiveBook> GUIDE_GIVE_BOOK;
     /** M70 (S1): the miniatures of the interiors are kept on disk and sent from there (no interior chunk loads for them). */
     public static final ModConfigSpec.BooleanValue PERFORMANCE_INTERIOR_SNAPSHOTS;
+    // M71: ponds
+    public static final ModConfigSpec.IntValue POND_MAX_WATER_BLOCKS;
+    public static final ModConfigSpec.IntValue POND_RESCAN_TICKS;
+    public static final ModConfigSpec.DoubleValue POND_TEMPERATURE_TAU_DAYS;
+    public static final ModConfigSpec.DoubleValue POND_MILD_TEMPERATURE;
+    public static final ModConfigSpec.DoubleValue POND_RAIN_PER_DAY;
+    public static final ModConfigSpec.DoubleValue POND_EVAPORATION_PER_DAY;
+    public static final ModConfigSpec.IntValue POND_LOW_LEVEL_BELOW;
+    public static final ModConfigSpec.IntValue POND_PUMP_FILTER_BLOCKS;
+    public static final ModConfigSpec.DoubleValue POND_NATURAL_CLEANING;
+    public static final ModConfigSpec.DoubleValue POND_PLANT_CLEANING;
+    public static final ModConfigSpec.DoubleValue POND_BLOCKS_PER_FISH;
+    public static final ModConfigSpec.IntValue POND_MAX_ANIMALS;
     /** M70 (F3): fish far from every player decide and look for paths only every 4 ticks (they keep swimming every tick). */
     public static final ModConfigSpec.BooleanValue PERFORMANCE_THROTTLE_FAR_FISH_AI;
 
@@ -1273,6 +1286,30 @@ public final class ServerConfig {
         GUIDE_GIVE_BOOK = b.comment("When each player gets the handbook, once: ON_JOIN = on the first join, ON_FIRST_CATCH_OR_CRAFT = with the",
                         "first caught betta or the first crafted Bettacraft item, NEVER = not at all (craft it from a book and betta pellets)")
                 .defineEnum("giveBook", GiveBook.ON_FIRST_CATCH_OR_CRAFT);
+        b.pop();
+        b.comment("Ponds (M71, features.ponds.enabled): a pond pump at the edge of a water body you dug makes it a pond with the care of a tank").push("ponds");
+        POND_MAX_WATER_BLOCKS = b.comment("Most water blocks of a pond (more: the pump says the water is too big and its care rests)")
+                .defineInRange("maxWaterBlocks", 1024, 16, 8192);
+        POND_RESCAN_TICKS = b.comment("Ticks between two scans of a pond's water by its pump (a change of its water is noticed within a second anyway)")
+                .defineInRange("rescanTicks", 100, 20, 2400);
+        POND_TEMPERATURE_TAU_DAYS = b.comment("Time constant (in-game days) of the approach of a pond to the temperature of its air and heaters (much",
+                "water changes its temperature slowly; tanks: temperature.tauDays)").defineInRange("temperatureTauDays", 1.0, 0.0, 100.0);
+        POND_MILD_TEMPERATURE = b.comment("Water temperature (C) of every pond while features.ponds.nature is off (no weather, no seasons)")
+                .defineInRange("mildTemperature", 18.0, -10.0, 40.0);
+        POND_RAIN_PER_DAY = b.comment("Percent of the level a day of rain adds to a pond whose every water block is open surface (deeper ponds: less)")
+                .defineInRange("rainPerDay", 30.0, 0.0, 1000.0);
+        POND_EVAPORATION_PER_DAY = b.comment("Percent of the level a sunny day at 25 C takes from a pond whose every water block is open surface (deeper",
+                "ponds: less; warm water more, cold water less)").defineInRange("evaporationPerDay", 4.0, 0.0, 1000.0);
+        POND_LOW_LEVEL_BELOW = b.comment("Below this level (percent) the water of a pond counts as bad for its animals")
+                .defineInRange("lowLevelBelow", 40, 0, 100);
+        POND_PUMP_FILTER_BLOCKS = b.comment("Water blocks the pond pump itself keeps clean (external filters through pipes add their capacity)")
+                .defineInRange("pumpFilterBlocks", 16, 0, 100000);
+        POND_NATURAL_CLEANING = b.comment("Water blocks each open surface block of a pond keeps clean by itself (its natural self-cleaning)")
+                .defineInRange("naturalCleaning", 0.25, 0.0, 100.0);
+        POND_PLANT_CLEANING = b.comment("Water blocks each plant in or at a pond keeps clean").defineInRange("plantCleaning", 2.0, 0.0, 1000.0);
+        POND_BLOCKS_PER_FISH = b.comment("Water blocks a pond needs per adult fish (fewer: overcrowded; young fish count by their stage)")
+                .defineInRange("blocksPerFish", 4.0, 0.25, 1000.0);
+        POND_MAX_ANIMALS = b.comment("Most animals in one pond (no young are born above it)").defineInRange("maxAnimals", 96, 1, 1024);
         b.pop();
         b.comment("Server performance (M70): optimisations that change nothing in the game; switch one off only to rule it out").push("performance");
         PERFORMANCE_INTERIOR_SNAPSHOTS = b.comment("Keep a snapshot of every tank interior's miniature on disk (saved with the world) and answer the",

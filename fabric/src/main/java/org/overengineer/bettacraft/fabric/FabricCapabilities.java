@@ -112,6 +112,8 @@ final class FabricCapabilities {
         // M24: pipes carry water (no block entity: the network does it), the reservoir holds it; FE for the water devices
         fluidBlocks((level, pos, state, be, side) -> new org.overengineer.bettacraft.plumbing.PipeFluid(level, pos, side),
                 ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get(), ModBlocks.FILTER_PIPE_BUNDLE.get()); // M68: and the bundle
+        fluids(ModBlockEntities.POND_PUMP.get(),
+                (be, side) -> be.fluidHandler()); // M71: water from the pipes tops the pond up
         fluids(ModBlockEntities.RESERVOIR.get(),
                 (be, side) -> be.water());
         items(ModBlockEntities.CRUCIBLE.get(),

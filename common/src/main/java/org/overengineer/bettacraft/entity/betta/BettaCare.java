@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.equipment.FeederBlockEntity;
 import org.overengineer.bettacraft.registry.ModTags;
+import org.overengineer.bettacraft.tank.CareHost;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
 import org.overengineer.bettacraft.tank.TankCare;
 import org.overengineer.bettacraft.tank.TankData;
@@ -49,6 +50,16 @@ public final class BettaCare {
         long now = level.getGameTime();
         TankBlockEntity controller = TankInhabitants.resolveController(level, fish);
         if (controller == null) {
+            // M71: in the water of a working pond its needs run with the pond as their host
+            CareHost pond = org.overengineer.bettacraft.pond.PondCare.hostOf(level, fish);
+            if (pond != null) {
+                fish.tankWater = null;
+                double days = org.overengineer.bettacraft.pond.PondCare.elapsedDays(fish.simStarted, fish.lastSimTime, now);
+                fish.simStarted = true;
+                fish.lastSimTime = now;
+                if (days > 0) advance(level, pond, fish, days);
+                return;
+            }
             // wild or released: no needs, time stands still for the timers
             fish.tankWater = null;
             fish.lastSimTime = now;
@@ -87,25 +98,45 @@ public final class BettaCare {
                 org.overengineer.bettacraft.tank.TankWater.isBad(tank) || salt >= org.overengineer.bettacraft.tank.Salinity.STRESS_FROM
                         || org.overengineer.bettacraft.tank.TankAeration.lowFor(tank, true) // M23: labyrinth fish hardly mind low oxygen
                         || org.overengineer.bettacraft.chem.TankChemistry.bad(tank, org.overengineer.bettacraft.chem.ChemTolerance.BETTA), salt); // M25: pH / TDS far out of the betta's range
+        run(level, CareHost.of(controller), fish, days, c, p, tempOk);
+    }
+
+    /**
+     * M71: advances the needs of a betta living in a pond (a {@link CareHost} without a tank's chemistry) by {@code days}:
+     * the same timers as in a tank, with the host's temperature, salt, water, crowding and oxygen.
+     */
+    public static void advance(ServerLevel level, CareHost host, BettaEntity fish, double days) {
+        if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.BETTAS)) return;
+        BettaHealth.Params p = params();
+        boolean tempOk = TankTemperature.isTolerable(host.careWaterTemp());
+        double salt = org.overengineer.bettacraft.tank.Salinity.shockPerDay(org.overengineer.bettacraft.reef.SaltTolerance.BETTA, host.careSalinity(),
+                org.overengineer.bettacraft.reef.SaltTolerance.speed());
+        BettaHealth.Conditions c = new BettaHealth.Conditions(!tempOk, host.careCrowded() && fish.isAdult(),
+                host.careWaterBad() || salt >= org.overengineer.bettacraft.tank.Salinity.STRESS_FROM || host.careLowOxygen(true), salt);
+        run(level, host, fish, days, c, p, tempOk);
+    }
+
+    /** The health timers, growth, breeding timers and healing with the conditions of its home (tank or pond). */
+    private static void run(ServerLevel level, CareHost host, BettaEntity fish, double days, BettaHealth.Conditions c, BettaHealth.Params p, boolean tempOk) {
         boolean wasSick = fish.health.isSick();
         OldAge.start(fish.health, fish.liveStage, fish.stageDays, LifeStage::days); // M33 part d
         BettaHealth.Event event;
         if (days > 1.0) {
-            event = catchUp(level, controller, fish, days, c, p);
+            event = catchUp(level, host, fish, days, c, p);
         } else {
             event = fish.health.step(days, c, p);
         }
         switch (event) {
-            case GOT_SICK -> TankCare.log(level, controller, "log.bettacraft.sick", TankCare.nameArg(fish));
-            case RECOVERED -> TankCare.log(level, controller, "log.bettacraft.recovered", TankCare.nameArg(fish));
+            case GOT_SICK -> host.careLog(level, "log.bettacraft.sick", TankCare.nameArg(fish));
+            case RECOVERED -> host.careLog(level, "log.bettacraft.recovered", TankCare.nameArg(fish));
             case DIED -> {
-                dieOfIllness(level, controller, fish, c, p);
+                dieOfIllness(level, host, fish, c, p);
                 return;
             }
             default -> {}
         }
         if (OldAge.due(fish.health)) { // M33 part d
-            dieOfOldAge(level, controller, fish);
+            dieOfOldAge(level, host, fish);
             return;
         }
         if (wasSick != fish.health.isSick()) fish.syncLook();
@@ -113,13 +144,13 @@ public final class BettaCare {
         if (org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.BREEDING)) fish.breeding.tick(days); // M33 part b
 
         boolean fed = !fish.health.isHungry(p);
-        if (fish.liveStage != LifeStage.ADULT && fed && tempOk && !fish.health.isSick()) grow(level, controller, fish, days);
+        if (fish.liveStage != LifeStage.ADULT && fed && tempOk && !fish.health.isSick()) grow(level, host, fish, days);
         double heal = ServerConfig.getOr(ServerConfig.HEALTH_HEAL_PER_DAY, 2.0);
-        if (org.overengineer.bettacraft.reef.ReefCare.cleaners(controller.getTank())) heal *= 1.5; // M20: a cleaner shrimp picks the wounds clean
+        if (host.careCleaners()) heal *= 1.5; // M20: a cleaner shrimp picks the wounds clean
         if (fed && !fish.health.isSick() && fish.getHealth() < fish.getMaxHealth() && heal > 0) fish.heal((float) (heal * days));
     }
 
-    private static void grow(ServerLevel level, TankBlockEntity controller, BettaEntity fish, double days) {
+    private static void grow(ServerLevel level, CareHost host, BettaEntity fish, double days) {
         fish.stageDays += days;
         double need = fish.liveStage.days();
         while (fish.liveStage != LifeStage.ADULT && fish.stageDays >= need) {
@@ -128,17 +159,17 @@ public final class BettaCare {
             fish.stageDays = rest;
             need = fish.liveStage.days();
             if (fish.liveStage == LifeStage.ADULT) {
-                TankCare.log(level, controller, "log.bettacraft.grown_up", TankCare.nameArg(fish));
-                org.overengineer.bettacraft.progression.Progress.onGrownUp(level, controller, fish);
-                controller.markTankChanged();
+                host.careLog(level, "log.bettacraft.grown_up", TankCare.nameArg(fish));
+                host.careGrownUp(level, fish);
+                host.careChanged();
             }
         }
     }
 
     /** Catch-up after unloaded time (only with simulateUnloadedTime): day by day, the feeder feeds virtually. */
-    private static BettaHealth.Event catchUp(ServerLevel level, TankBlockEntity controller, BettaEntity fish, double days,
+    private static BettaHealth.Event catchUp(ServerLevel level, CareHost host, BettaEntity fish, double days,
                                              BettaHealth.Conditions c, BettaHealth.Params p) {
-        FeederBlockEntity feeder = TankCare.findFeeder(level, controller.getTank());
+        FeederBlockEntity feeder = host.careFeeder(level);
         BettaHealth.Event result = BettaHealth.Event.NONE;
         double left = days;
         while (left > 0) {
@@ -185,15 +216,16 @@ public final class BettaCare {
 
     // ------------------------------------------------------------------ death
 
-    private static void dieOfIllness(ServerLevel level, TankBlockEntity controller, BettaEntity fish, BettaHealth.Conditions c, BettaHealth.Params p) {
+    private static void dieOfIllness(ServerLevel level, CareHost host, BettaEntity fish, BettaHealth.Conditions c, BettaHealth.Params p) {
+        TankData tank = host.careTank(); // M71: null in a pond (no pH, TDS or CO2 there)
         List<Component> causes = new ArrayList<>();
         if (c.saltBad()) causes.add(Component.translatable("cause.bettacraft.salinity")); // M20
         if (fish.health.isHungry(p)) causes.add(Component.translatable("cause.bettacraft.hunger"));
         if (c.tempBad()) causes.add(Component.translatable("cause.bettacraft.temperature"));
         if (c.crowdBad()) causes.add(Component.translatable("cause.bettacraft.overcrowding"));
-        boolean chem = org.overengineer.bettacraft.chem.TankChemistry.bad(controller.getTank(), org.overengineer.bettacraft.chem.ChemTolerance.BETTA); // M25
-        boolean quality = c.waterBad() && (!chem || org.overengineer.bettacraft.tank.TankWater.isBad(controller.getTank()));
-        boolean co2 = chem && org.overengineer.bettacraft.chem.TankChemistry.co2Bad(controller.getTank(), org.overengineer.bettacraft.chem.ChemTolerance.BETTA); // M25 part b
+        boolean chem = tank != null && org.overengineer.bettacraft.chem.TankChemistry.bad(tank, org.overengineer.bettacraft.chem.ChemTolerance.BETTA); // M25
+        boolean quality = c.waterBad() && (!chem || host.careWaterBad());
+        boolean co2 = chem && org.overengineer.bettacraft.chem.TankChemistry.co2Bad(tank, org.overengineer.bettacraft.chem.ChemTolerance.BETTA); // M25 part b
         if (chem) causes.add(Component.translatable(co2 ? "cause.bettacraft.co2" : "cause.bettacraft.water_chemistry"));
         if (quality) causes.add(Component.translatable("cause.bettacraft.water_quality"));
         if (causes.isEmpty()) causes.add(Component.translatable("cause.bettacraft.illness"));
@@ -202,29 +234,30 @@ public final class BettaCare {
         announce(level, fish, cause);
         String causeKey = c.saltBad() ? "salinity" : c.tempBad() && fish.health.isHungry(p) ? "both" : fish.health.isHungry(p) ? "hunger"
                 : c.tempBad() ? "temperature" : c.crowdBad() ? "overcrowding" : chem && !quality ? (co2 ? "co2" : "water_chemistry") : c.waterBad() ? "water_quality" : "illness";
-        TankCare.log(level, controller, "log.bettacraft.died", TankCare.nameArg(fish), "@cause.bettacraft." + causeKey);
+        host.careLog(level, "log.bettacraft.died", TankCare.nameArg(fish), "@cause.bettacraft." + causeKey);
         if (org.overengineer.bettacraft.debug.LogArea.CARE.debug) org.overengineer.bettacraft.debug.LogArea.CARE.debug("betta {} ({}) died of {}: {}, hungry {}, chemistry bad {}, quality bad {}, CO2 bad {}, sick days {}", fish.getUUID(),
                 fish.stage(), causeKey, c, fish.health.isHungry(p), chem, quality, co2, fish.health.sickDays()); // M57
-        org.overengineer.bettacraft.api.ApiEvents.died(level, controller, fish, causeKey, null); // M32 part d
-        controller.getTank().inhabitants().remove(fish.getUUID());
-        controller.markTankChanged();
+        host.careDied(level, fish, causeKey); // M32 part d: the KubeJS event
+        host.careChanged();
         fish.discard(); // the fish simply vanishes, no drops (PLAN 5.5)
     }
 
     /** M33 part d: old age ({@link OldAge}): message, tank log and the KubeJS event with the cause {@code old_age}. */
-    static void dieOfOldAge(ServerLevel level, TankBlockEntity controller, BettaEntity fish) {
+    static void dieOfOldAge(ServerLevel level, CareHost host, BettaEntity fish) {
         announce(level, fish, Component.translatable("cause.bettacraft." + OldAge.CAUSE));
-        TankCare.log(level, controller, "log.bettacraft.died", TankCare.nameArg(fish), "@cause.bettacraft." + OldAge.CAUSE);
-        org.overengineer.bettacraft.api.ApiEvents.died(level, controller, fish, OldAge.CAUSE, null);
-        controller.getTank().inhabitants().remove(fish.getUUID());
-        controller.markTankChanged();
+        host.careLog(level, "log.bettacraft.died", TankCare.nameArg(fish), "@cause.bettacraft." + OldAge.CAUSE);
+        host.careDied(level, fish, OldAge.CAUSE);
+        host.careChanged();
         fish.discard();
     }
 
     /** Death by damage (fight, chasing male, predator, ...): message and tank log. */
     static void onDeath(ServerLevel level, BettaEntity fish, DamageSource source) {
         TankBlockEntity controller = TankInhabitants.resolveController(level, fish);
-        if (controller == null) return;
+        if (controller == null) {
+            org.overengineer.bettacraft.pond.PondCare.onDeath(level, fish, source); // M71: a pond animal: the pond log
+            return;
+        }
         Entity attacker = source.getEntity();
         String causeKey;
         Component cause;

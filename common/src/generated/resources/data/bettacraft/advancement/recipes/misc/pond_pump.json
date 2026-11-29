@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "ponds.enabled"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bettacraft:pond_pump"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_water_pump": {
+      "conditions": {
+        "items": [
+          {
+            "items": "bettacraft:water_pump"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_water_pump"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bettacraft:pond_pump"
+    ]
+  }
+}
