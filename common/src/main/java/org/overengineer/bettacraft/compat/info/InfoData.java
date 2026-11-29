@@ -308,6 +308,23 @@ public final class InfoData {
         return out.isEmpty() ? null : out;
     }
 
+    /**
+     * M69.5: the client's share of {@link #block} for an overlay whose server data only reaches block entities (WTHIT): a device of
+     * ours without a block entity (a light on a tank, a heat mat) gets its "no power" from the client's tank state (the power-group
+     * mask the tank syncs, {@link org.overengineer.bettacraft.tank.PowerLook}), the same rule as on the server. {@code d} (the
+     * server's tag or null) is returned as it is for every other block.
+     */
+    @javax.annotation.Nullable
+    public static CompoundTag clientBlock(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s,
+                                          @javax.annotation.Nullable CompoundTag d) {
+        if (level == null || pos == null || !ours(s) || level.getBlockEntity(pos) != null) return d;
+        if (d != null && (d.getBooleanOr("no_power", false) || d.getBooleanOr("unpowered", false))) return d;
+        if (!org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, null)) return d;
+        CompoundTag out = d == null ? new CompoundTag() : d.copy();
+        out.putBoolean("no_power", true);
+        return out;
+    }
+
     /** M69.5: a block of this mod. */
     public static boolean ours(net.minecraft.world.level.block.state.BlockState s) {
         return org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace());
