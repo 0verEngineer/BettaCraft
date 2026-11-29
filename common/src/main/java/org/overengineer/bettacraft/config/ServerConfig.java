@@ -316,6 +316,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue POND_EVAPORATION_PER_DAY;
     public static final ModConfigSpec.IntValue POND_LOW_LEVEL_BELOW;
     public static final ModConfigSpec.IntValue POND_PUMP_FILTER_BLOCKS;
+    public static final ModConfigSpec.DoubleValue POND_MULTIBLOCK_FILTER_FACTOR;
     public static final ModConfigSpec.DoubleValue POND_NATURAL_CLEANING;
     public static final ModConfigSpec.DoubleValue POND_PLANT_CLEANING;
     public static final ModConfigSpec.DoubleValue POND_BLOCKS_PER_FISH;
@@ -1302,8 +1303,11 @@ public final class ServerConfig {
                 "ponds: less; warm water more, cold water less)").defineInRange("evaporationPerDay", 4.0, 0.0, 1000.0);
         POND_LOW_LEVEL_BELOW = b.comment("Below this level (percent) the water of a pond counts as bad for its animals")
                 .defineInRange("lowLevelBelow", 40, 0, 100);
-        POND_PUMP_FILTER_BLOCKS = b.comment("Water blocks the pond pump itself keeps clean (external filters through pipes add their capacity)")
+        POND_PUMP_FILTER_BLOCKS = b.comment("Water blocks the pond pump itself keeps clean (multiblock filters on its lines add their capacity)")
                 .defineInRange("pumpFilterBlocks", 16, 0, 100000);
+        POND_MULTIBLOCK_FILTER_FACTOR = b.comment("A multiblock filter on the lines of a pond pump keeps this many times its media's water blocks of the pond",
+                "clean (a pond is stocked thinner than a tank and its surface and plants help; 3: one full filter of 16 ceramic chambers",
+                "covers a pond of the most water blocks, 1152 of 1024)").defineInRange("multiblockFilterFactor", 3.0, 0.0, 100.0);
         POND_NATURAL_CLEANING = b.comment("Water blocks each open surface block of a pond keeps clean by itself (its natural self-cleaning)")
                 .defineInRange("naturalCleaning", 0.25, 0.0, 100.0);
         POND_PLANT_CLEANING = b.comment("Water blocks each plant in or at a pond keeps clean").defineInRange("plantCleaning", 2.0, 0.0, 1000.0);
