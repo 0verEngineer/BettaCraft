@@ -45,6 +45,8 @@ import org.overengineer.bettacraft.plants.PlantSpecies;
 public class WildCoralBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty TRIMMED = BooleanProperty.create("trimmed");
+    /** M71 part C: planted by a player into a salt water pond: it grows there by the pond and gives its frag back when broken. */
+    public static final BooleanProperty PLANTED = BooleanProperty.create("planted");
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 12, 14);
     private static final VoxelShape LOW = Block.box(1, 0, 1, 15, 6, 15);
 
@@ -53,7 +55,7 @@ public class WildCoralBlock extends Block implements SimpleWaterloggedBlock {
     public WildCoralBlock(PlantSpecies species, Properties props) {
         super(props);
         this.species = species;
-        registerDefaultState(stateDefinition.any().setValue(WATERLOGGED, true).setValue(TRIMMED, false));
+        registerDefaultState(stateDefinition.any().setValue(WATERLOGGED, true).setValue(TRIMMED, false).setValue(PLANTED, false));
     }
 
     public PlantSpecies species() {
@@ -62,7 +64,7 @@ public class WildCoralBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(WATERLOGGED, TRIMMED);
+        b.add(WATERLOGGED, TRIMMED, PLANTED);
     }
 
     /** The model of a species: a low mat, a dome, a toadstool or a bushy cross. */
@@ -136,13 +138,25 @@ public class WildCoralBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected boolean isRandomlyTicking(BlockState s) {
-        return s.getValue(TRIMMED);
+        return s.getValue(TRIMMED) || s.getValue(PLANTED);
     }
 
     @Override
     protected void randomTick(BlockState s, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (s.getValue(PLANTED)) { // M71 part C: a planted one lives by its pond
+            org.overengineer.bettacraft.pond.plants.PondAquaticPlants.randomTick(level, pos, s, random);
+            return;
+        }
         // a trimmed colony grows back (about two in-game days)
         if (s.getValue(TRIMMED) && random.nextInt(12) == 0) level.setBlock(pos, s.setValue(TRIMMED, false), 2);
+    }
+
+    /** M71 part C: a planted coral gives its frag back (a grown one a bigger one); a wild one by its loot table (silk touch). */
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState s, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        if (s.getValue(PLANTED)) return java.util.List.of(org.overengineer.bettacraft.plants.InteriorPlants.item(species,
+                s.getValue(TRIMMED) ? 0 : Math.max(1, species.stages() / 2)));
+        return super.getDrops(s, params);
     }
 
     @Override
