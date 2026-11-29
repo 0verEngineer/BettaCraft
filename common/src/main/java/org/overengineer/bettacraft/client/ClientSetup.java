@@ -293,6 +293,7 @@ public final class ClientSetup {
         // M50: the sloshing water of travelling tanks (one step per frame; the blocks leave their water out)
         org.overengineer.bettacraft.tank.TankBlockEntity.DYNAMIC_WATER = org.overengineer.bettacraft.client.render.TravelWater::drawsWater;
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(FilterEffects::tick);
+        org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(org.overengineer.bettacraft.client.render.TankRenderFilter::registerSodium); // M70 (D1)
         org.overengineer.bettacraft.client.DeviceEffects.init(); // M23: air pumps, air stones, regulator, particles
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(org.overengineer.bettacraft.client.interior.ClientInteriorCache::tick);
         // M18: colour of the tank lights for the water (their shader light colour: IrisBlockIdsMixin)
