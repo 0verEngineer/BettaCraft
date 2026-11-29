@@ -133,14 +133,28 @@ public class TankSignRenderer extends org.overengineer.bettacraft.client.render.
     }
 
     /**
-     * Only the controller draws (the whole tank). M66 (1.21.1): there the chunk mesher asks this per block entity and only the
-     * controller is drawn off screen. Port: on 26.1.2 the question has no block entity (ClientLevel keeps the answer once per block
-     * entity type), so every tank block stays in the list drawn every frame as before; {@link #shouldRender} says no at once for
-     * every block but the controller.
+     * Only the controller draws (the whole tank). M66: every tank block used to say yes here, so the chunk mesher put every block
+     * entity of every tank into the list drawn every frame whether its section is in view or not (Sodium: also in the Iris shadow
+     * pass): thousands of calls per frame that only returned, most of them from the large tanks. Whether a block is the controller
+     * is known when its section is built (the chunk packet carries it; a change rebuilds the section, TankBlockEntity).
+     * Port 26.x: this method has no block entity here, so vanilla adds every tank block to the level's list; M70 takes the
+     * others out again ({@link #syncGlobal}).
      */
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
+    }
+
+    /**
+     * M70 (D1): without the block entity here, vanilla puts every tank block into the level's always-extracted list when it is
+     * added; only the controller stays in it (called when a tank block entity is added to the client level and whenever it
+     * becomes or stops being the controller). The others are still in their section's list (in view only, rejected at once).
+     */
+    public static void syncGlobal(TankBlockEntity be) {
+        if (!(be.getLevel() instanceof net.minecraft.client.multiplayer.ClientLevel level)) return;
+        java.util.Set<net.minecraft.world.level.block.entity.BlockEntity> global = level.getGloballyRenderedBlockEntities();
+        if (be.isController() && !be.isRemoved()) global.add(be);
+        else global.remove(be);
     }
 
     /** M66.5: the box of the tank blocks that draw nothing (everything but the controller): never in view. */

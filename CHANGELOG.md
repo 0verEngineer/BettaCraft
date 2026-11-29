@@ -24,6 +24,9 @@ the showcase world 7.3 ms instead of 11.3 ms.
 - **Shadows** (shader packs): the miniature plants cast their shadows from the plants at rest, the shadow pass no longer builds
   them on the CPU. New option `render.miniaturePlantSwayingShadows` (default off) lets the shadows of the swaying plants sway
   too, at about the cost of the swaying itself.
+- Only the controller of a tank is in the list of block entities the game extracts every frame (all tank blocks were, since
+  Minecraft 1.21.11 the renderer cannot tell them apart; with Sodium and a shader pack about a fifth of the render thread in the
+  showcase world).
 - A miniature hidden behind terrain (the world renderer did not draw its sections; Sodium and vanilla) is not drawn.
 - **Fish, terrarium animals and dwarf frogs** further away than `render.animationDistance` (48) keep their rest pose (no fin
   waves, no walking legs). **Critters** (shrimp, snails, crayfish, hermit crabs) beyond 16 blocks keep their legs and feelers
