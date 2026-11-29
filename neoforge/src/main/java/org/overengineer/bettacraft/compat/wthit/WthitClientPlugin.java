@@ -85,7 +85,9 @@ public final class WthitClientPlugin implements IWailaClientPlugin {
         public void appendBody(ITooltip tooltip, IBlockAccessor accessor, IPluginConfig config) {
             if (accessor.getBlock() instanceof TankBlock || !InfoData.ours(accessor.getBlockState()) || !shows()) return;
             net.minecraft.nbt.CompoundTag d = accessor.getData().raw().getCompound(InfoData.KEY);
-            InfoLines.block(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d, details(accessor.getPlayer()))
+            // M69.5: WTHIT sends server data only for block entities; a light or heat mat says "No power" from the client's tank state
+            d = InfoData.clientBlock(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(), d.isEmpty() ? null : d);
+            InfoLines.block(accessor.getWorld(), accessor.getPosition(), accessor.getBlockState(), d, details(accessor.getPlayer()))
                     .forEach(tooltip::addLine);
         }
     }
