@@ -57,6 +57,11 @@ pond plants come with it.
   `maxAnimals`; feature switches `ponds.enabled`, `ponds.nature`, `ponds.devices`, `ponds.breeding`, `ponds.pondFish`,
   `ponds.pondPlants`, `ponds.aquaticPlants`.
 
+### Minecraft 26.2
+- The ponds on the API of 26.2: the pond menu is drawn through the GUI extractor, the pump and the plants use the block
+  callbacks of 26.x (orientation, scheduled ticks, the removal hook), the pond GameTests run on the data-driven GameTest system,
+  and the spawn eggs of the nine pond fish have their own icons (spawn eggs are no longer tinted since Minecraft 1.21.5).
+
 ### Known gaps (next milestone)
 - Small animals of ponds as real entities (pond mussel, marsh snail, noble crayfish, sea star) and new frogs, tadpoles and
   newts: not yet; shrimp, snails and crayfish stay tank animals.
