@@ -629,7 +629,7 @@ public final class InfoData {
         out.putInt("generation", b.getBettaData().generation());
         out.putBoolean("flaring", b.isFlaring());
         out.putBoolean("trained", b.breeding().isTrained() && !b.isFemale());
-        if (!out.getBoolean("in_tank") && b.level() instanceof ServerLevel level) putPond(out, level, b); // M71 part D
+        if (!out.getBooleanOr("in_tank", false) && b.level() instanceof ServerLevel level) putPond(out, level, b); // M71 part D
         return out;
     }
 

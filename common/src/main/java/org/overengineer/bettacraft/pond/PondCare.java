@@ -502,12 +502,12 @@ public final class PondCare {
     /** Sneak right-click without an item: the pond's state in the chat. */
     public static void tellStatus(Player player, PondPumpBlockEntity be) {
         if (!Features.enabled(Feature.PONDS)) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY), false);
+            player.sendSystemMessage(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY));
             return;
         }
         if (player.level() instanceof ServerLevel s && be.status != PondStatus.POND) be.rescan(s);
         PondSnapshot snap = PondSnapshot.of(be);
-        for (Component c : snap.chatLines()) player.displayClientMessage(c, false);
+        for (Component c : snap.chatLines()) player.sendSystemMessage(c);
     }
 
     /** Items the pump takes: sea salt, salt water, the intake sponge. */
@@ -519,21 +519,21 @@ public final class PondCare {
         PondData d = be.data;
         if (stack.is(ModItems.INTAKE_SPONGE.get())) {
             if (d.intakeSponge) {
-                player.displayClientMessage(Component.translatable("message.bettacraft.pond.sponge_already"), true);
+                player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.sponge_already"));
                 return;
             }
             d.intakeSponge = true;
             if (!player.getAbilities().instabuild) stack.shrink(1);
             be.setChanged();
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.sponge_fitted").withStyle(ChatFormatting.AQUA), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.sponge_fitted").withStyle(ChatFormatting.AQUA));
             return;
         }
         if (be.status != PondStatus.POND || be.scan == null) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.not_working"), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.not_working"));
             return;
         }
         if (!Features.enabled(Feature.SALTWATER)) {
-            player.displayClientMessage(Component.translatable("message.bettacraft.pond.no_salt"), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.no_salt"));
             return;
         }
         long mb = Math.max(1, Math.round(capacityMb(be) * d.levelPct / 100.0));
@@ -554,7 +554,7 @@ public final class PondCare {
         }
         be.setChanged();
         if (player.level() instanceof ServerLevel s) log(s, be, "log.bettacraft.pond.salted", String.format(Locale.ROOT, "%.1f", d.salinity));
-        player.displayClientMessage(Component.translatable("message.bettacraft.pond.salinity", String.format(Locale.ROOT, "%.1f", d.salinity)).withStyle(ChatFormatting.AQUA), true);
+        player.sendOverlayMessage(Component.translatable("message.bettacraft.pond.salinity", String.format(Locale.ROOT, "%.1f", d.salinity)).withStyle(ChatFormatting.AQUA));
     }
 
     /** Death by damage of a pond animal: the pond log. */
