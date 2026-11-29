@@ -126,6 +126,10 @@ final class DevClientSmokeM70 {
             check(MiniatureStats.tanksSway == 0 && MiniatureStats.cpuPlantVerticesMain == 0, "mid: nothing on the CPU");
             check(MiniatureStats.staticPlantDraws > 0 && MiniatureStats.tanksStatic >= 2, "mid: static plant draws");
             check(MiniatureStats.staticPlantBytes > 0, "mid: static plant buffers on the GPU");
+            // D1: only the controllers are in the level's list of block entities extracted every frame
+            long global = mc.level.getGloballyRenderedBlockEntities().stream().filter(b -> b instanceof TankBlockEntity).count();
+            LOGGER.info("[smoketest] M70 always extracted tank block entities: {} ({} controllers)", global, TankBlockEntity.CLIENT_CONTROLLERS.size());
+            check(global >= 3 && global <= TankBlockEntity.CLIENT_CONTROLLERS.size(), "D1: only tank controllers always extracted: " + global);
             shot("mid");
         });
         // far: 44 blocks away, voxels

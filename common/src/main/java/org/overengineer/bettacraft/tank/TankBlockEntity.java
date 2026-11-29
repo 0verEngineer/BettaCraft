@@ -520,6 +520,6 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         } else {
             CLIENT_CONTROLLERS.remove(this);
         }
-        org.overengineer.bettacraft.client.render.TankSignRenderer.drawAlways(this, isController() && !isRemoved()); // M66 (port)
+        org.overengineer.bettacraft.client.render.TankSignRenderer.syncGlobal(this); // M70 (D1): only the controller is always extracted
     }
 }
