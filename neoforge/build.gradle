@@ -431,6 +431,12 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m67only', 'true'
             }
+            if (project.hasProperty('smoketestpowerlook')) {
+                // M69.5 point 13: gradlew runClient -Psmoketestpowerlook: devices with and without power side by side at power.costs OFF
+                // and EASY (run/screenshots/bettacraft_powerlook_<costs>_<view>.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.powerlookonly', 'true'
+            }
             if (project.hasProperty('smoketestoverlays')) {
                 // M69.5: gradlew runClient -Psmoketestoverlays -Poverlay=jade|wthit|top: the overlay smoke with that overlay mod alone
                 // (every block of ours with lines, every kind of animal, unsneaked and sneaked; run/overlays/<loader>-<mod>.tsv + -summary.txt,

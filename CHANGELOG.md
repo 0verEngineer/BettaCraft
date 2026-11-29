@@ -56,6 +56,16 @@ device; the tank's water amount is back in the overlay.
   every kind of animal, unsneaked and sneaked, read out of each mod's tooltip and checked against our lines and the rules;
   `py tools/overlays/compare.py` checks that every mod and both loaders say the same.
 
+- Devices without power looked as if they ran (`power.costs` EASY or HARD, empty store): the external filter and a filter in the
+  cabinet still blew their jet and bubbles and gurgled, the internal filters and flow pumps kept their jets, bubbles and sound in
+  the miniature. They now look switched off until power returns; the tank's power state (filters, air, heaters, lights, misters)
+  goes to the clients with the tank. Air pumps and stones, lights, heat mats, misters, water pumps, the multiblock filter, the
+  crucible, the CO2 filling station, the food and fertilizer makers and the monitor already followed their running state.
+  With `power.costs` OFF nothing changes.
+- Overlays (Jade, WTHIT, The One Probe): "No power" on every device that stands still for lack of power (also lights on the
+  tank, heat mats, air pumps, misters, pumps, the multiblock filter's parts, the crucible, the CO2 station, the food and
+  fertilizer makers, the monitor, the live food pump) and in the tank's short view; client smoke `-Psmoketestpowerlook`.
+
 ### Changed
 - The pipe wrench is now the **Pipe Pliers** (new icon; the item id stays `pipe_wrench`; German: Rohrzange).
 - A side closed with the pliers shows a small steel stub, short and clearly thinner than the pipe (single pipes and bundles), instead of

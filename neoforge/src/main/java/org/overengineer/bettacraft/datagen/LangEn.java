@@ -1159,6 +1159,7 @@ final class LangEn {
         a.accept("jade.bettacraft.tank.evaporation", "Evaporates %s mB/day");
         a.accept("jade.bettacraft.tank.power", "Power: %s / %s FE (%s FE/t)");
         a.accept("jade.bettacraft.no_power", "no power!");
+        a.accept("jade.bettacraft.device.no_power", "No power"); // M69.5 point 13
         a.accept("jade.bettacraft.filter.coolers", "Coolers: %s (%s water blocks)");
         a.accept("jade.bettacraft.culture.water", "Water: %s / %s mB");
         a.accept("jade.bettacraft.culture.organic", "Organic matter: %s");

@@ -160,8 +160,7 @@ public final class InfoData {
                 out.putInt("drive_inputs", c.driveInputs());
                 out.putBoolean("drive_overstressed", c.driveOverstressed());
             }
-            out.putBoolean("unpowered", (TankPower.heaterRequired() && !c.heatPowered()) || (TankPower.filterRequired() && !c.filterPowered())
-                    || (TankPower.lightRequired() && !c.lightPowered()));
+            out.putBoolean("unpowered", org.overengineer.bettacraft.tank.PowerLook.mask(c) != 0); // M69.5: every group (also air and misters)
         }
         return out;
     }
@@ -304,6 +303,8 @@ public final class InfoData {
         CompoundTag p = pipe(level, pos);
         if (p != null) out.merge(p);
         device(out, level, pos, s, be);
+        // M69.5 point 13: a device that stands still for lack of power says so (an attached filter's own line is "unpowered")
+        if (!out.getBoolean("unpowered") && org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, be)) out.putBoolean("no_power", true);
         return out.isEmpty() ? null : out;
     }
 

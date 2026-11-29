@@ -108,9 +108,17 @@ final class DevClientSmokeOverlays {
             problem("no targets");
             return;
         }
+        var costs = org.overengineer.bettacraft.config.ServerConfig.POWER_COSTS.get();
+        var now = costs;
         for (int i = 0; i < targets.size(); i++) {
             Target t = targets.get(i);
             int n = i;
+            if (t.costs != null && t.costs != now) { // M69.5 point 13: the devices without power (the care steps decide it)
+                var c = t.costs;
+                now = c;
+                then(1, () -> server(p -> org.overengineer.bettacraft.config.ServerConfig.POWER_COSTS.set(c)));
+                then(80, () -> {});
+            }
             for (boolean details : new boolean[]{false, true}) {
                 then(1, () -> sneak(details));
                 then(1, () -> look(t));
@@ -120,6 +128,7 @@ final class DevClientSmokeOverlays {
             }
         }
         then(1, () -> sneak(false));
+        if (now != costs) then(1, () -> server(p -> org.overengineer.bettacraft.config.ServerConfig.POWER_COSTS.set(costs)));
         then(1, this::finish);
     }
 

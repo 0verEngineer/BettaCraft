@@ -96,6 +96,8 @@ public final class InfoLines {
         ListTag warn = d.getList("warnings", Tag.TAG_STRING);
         ListTag fw = d.getList("filter_warn", Tag.TAG_STRING);
         if (!details) {
+            // M69.5 point 13: devices of the tank stand still for lack of power
+            if (d.getBoolean("unpowered")) out.add(Component.translatable("jade.bettacraft.device.no_power").withStyle(ChatFormatting.RED));
             int n = warn.size() + fw.size();
             out.add(n > 0 ? Component.translatable("jade.bettacraft.sneak_warnings", n).withStyle(ChatFormatting.GOLD)
                     : Component.translatable("jade.bettacraft.sneak").withStyle(ChatFormatting.DARK_GRAY));
@@ -471,6 +473,7 @@ public final class InfoLines {
     /** M69.5: the energy and fluid stores of a device ({@link InfoData}'s {@code dev_*}), only with {@code details} (sneaking). */
     public static List<Component> device(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
+        if (d != null && d.getBoolean("no_power")) out.add(Component.translatable("jade.bettacraft.device.no_power").withStyle(ChatFormatting.RED)); // M69.5 point 13
         if (d == null || !details) return out;
         if (d.getLong("dev_fe_cap") > 0) out.add(Component.translatable("jade.bettacraft.energy", String.format(java.util.Locale.ROOT, "%,d", d.getLong("dev_fe")),
                 String.format(java.util.Locale.ROOT, "%,d", d.getLong("dev_fe_cap"))).withStyle(ChatFormatting.GOLD));

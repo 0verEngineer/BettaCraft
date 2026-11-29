@@ -39,7 +39,8 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
  * data and updates): origin, size, status and layout. The live values come bundled through {@link MonitorDataPayload}
  * and are kept on the client in {@link #clientTanks} / {@link #clientHistory}.
  */
-public class MonitorBlockEntity extends BlockEntity implements org.overengineer.bettacraft.platform.ClientSyncedBlockEntity {
+public class MonitorBlockEntity extends BlockEntity implements org.overengineer.bettacraft.platform.ClientSyncedBlockEntity,
+        org.overengineer.bettacraft.equipment.PowerState {
     public static final int ON = 0, NO_POWER = 1, OFF = 2;
     public static final int ENERGY_CAPACITY = 50000;
 
@@ -183,6 +184,13 @@ public class MonitorBlockEntity extends BlockEntity implements org.overengineer.
 
     public int status() {
         return status;
+    }
+
+    /** M69.5 point 13: the screen is dark for lack of FE (the status of the whole monitor). */
+    @Override
+    public boolean lacksPower() {
+        MonitorBlockEntity c = controller();
+        return (c == null ? this : c).status == NO_POWER;
     }
 
     void setStatus(int status) {

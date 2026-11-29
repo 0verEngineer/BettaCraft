@@ -83,6 +83,7 @@ public final class MiniatureJets {
 
     static void render(RenderLevelStageEvent event, TankBlockEntity be, ClientRegion region, Vec3 cam) {
         TankData t = be.getTank();
+        if (!org.overengineer.bettacraft.tank.PowerLook.filtersRun(be)) return; // M69.5: the internal filters and flow pumps stand still without power
         List<FilterFlow.Path> paths = paths(t, region);
         if (paths.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
@@ -137,7 +138,8 @@ public final class MiniatureJets {
             if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
             ClientRegion region = ClientInteriorCache.get(t.regionId());
             if (region == null) continue;
-            bubbles(mc, rand, t, region, cam, sound); // M23
+            if (org.overengineer.bettacraft.tank.PowerLook.airRuns(be)) bubbles(mc, rand, t, region, cam, sound); // M23; M69.5: not without power
+            if (!org.overengineer.bettacraft.tank.PowerLook.filtersRun(be)) continue; // M69.5: no jets, bubbles or sound without power
             List<FilterFlow.Path> paths = paths(t, region);
             List<ClientRegion.Outlet> outlets = region.outlets();
             for (int i = 0; i < paths.size(); i++) {

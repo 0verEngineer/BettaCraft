@@ -192,6 +192,8 @@ final class DevClientSmokeTest {
     private static final boolean OVERLAYS_ONLY = Boolean.getBoolean("bettacraft.smoketest.overlaysonly"); // M69.5
     private static DevClientSmokeM69 m69;
     private static DevClientSmokeOverlays overlays; // M69.5
+    private static final boolean POWERLOOK_ONLY = Boolean.getBoolean("bettacraft.smoketest.powerlookonly"); // M69.5 point 13
+    private static DevClientSmokePowerLook powerLook;
     private static final boolean M66_ONLY = Boolean.getBoolean("bettacraft.smoketest.m66only");
     private static DevClientSmokeM66 m66;
     /** M68: -Psmoketestm68 (the one pipe system: the showcase stations, the menus and their warnings). */
@@ -536,6 +538,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M67 only)");
                     LOGGER.info(m67.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M67");
                     m67 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (POWERLOOK_ONLY) {
+                if (ticks == 60) powerLook = new DevClientSmokePowerLook();
+                if (powerLook != null && powerLook.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (power look only)");
+                    LOGGER.info(powerLook.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: power look");
+                    powerLook = null;
                     mc.stop();
                 }
                 return;
