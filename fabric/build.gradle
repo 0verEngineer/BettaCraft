@@ -430,7 +430,7 @@ dependencies {
     def single = [jade: ['Jade-'], wthit: ['wthit-', 'badpackets-'], top: ['theoneprobe-']].findAll { flag, names -> project.hasProperty(flag) || project.findProperty('overlay') == flag }
     if (!single.isEmpty() && !project.hasProperty('overlays')) {
         def prefixes = single.values().flatten()
-        rootProject.file('run-fabric/overlay-mods').listFiles()?.findAll { f -> f.name.endsWith('.jar') && prefixes.any { f.name.startsWith(it) } }
+        rootProject.file("${fabricRunRoot}/overlay-mods").listFiles()?.findAll { f -> f.name.endsWith('.jar') && prefixes.any { f.name.startsWith(it) } }
                 ?.each { groupJars.putIfAbsent(it.name, it) }
     }
     if (!groupJars.isEmpty()) {

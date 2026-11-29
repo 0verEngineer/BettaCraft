@@ -48,8 +48,12 @@ public class BettaCraftJadePlugin implements IWailaPlugin {
         registration.addTooltipCollectedCallback((box, accessor) -> {
             // M69.5: on every block of ours, and Jade's energy bar too: water and energy are our own lines, only while sneaking
             if (accessor instanceof snownee.jade.api.BlockAccessor b && org.overengineer.bettacraft.compat.info.InfoData.ours(b.getBlockState())) {
-                box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
-                box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                // 1.21.11 (Jade 21): the box is laid out before the callbacks and again only if the tooltip's dirty flag is still set
+                // afterwards; every remove() sets that flag to whether it found something, so a later remove that finds nothing (ours
+                // or another callback's) cleared it and the stale layout still drew the fluid bar: lay the box out again ourselves
+                boolean gone = box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_FLUID_STORAGE);
+                gone |= box.getTooltip().remove(snownee.jade.api.JadeIds.UNIVERSAL_ENERGY_STORAGE);
+                if (gone) box.updateSize();
             }
         });
         // looking through the glass at an animal shows the animal, not the tank block

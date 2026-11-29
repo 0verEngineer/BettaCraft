@@ -52,10 +52,25 @@ final class OverlayReader {
 
     private static List<String> jade() throws ReflectiveOperationException {
         Class<?> h = Class.forName("snownee.jade.overlay.WailaTickHandler");
-        Object handler = h.getMethod("instance").invoke(null);
+        // 1.21.11 (Jade 21): the handler is JadeClient.tickHandler(), the root a BoxElementImpl, a line's elements in elements()
+        Object handler = Class.forName("snownee.jade.JadeClient").getMethod("tickHandler").invoke(null);
         Object root = h.getField("rootElement").get(handler);
         List<String> out = new ArrayList<>();
         if (root != null) jadeBox(root, "", out);
+        // 1.21.11: what is drawn comes from the box's renderables, laid out from the lines only when the box is marked dirty; a bar
+        // taken out of the lines but still drawn (stale layout) counts as drawn
+        if (root != null && out.stream().noneMatch(l -> l.contains("[BAR]") || l.contains("[FLUID]"))) {
+            try {
+                for (Object r : (List<?>) field(root, root.getClass(), "renderables")) {
+                    String n = r.getClass().getSimpleName();
+                    if (n.contains("Progress") || n.contains("Fluid")) {
+                        out.add("[BAR] drawn but not in the lines: " + message(r));
+                        break;
+                    }
+                }
+            } catch (ReflectiveOperationException ignored) {
+            }
+        }
         return out;
     }
 
@@ -63,12 +78,12 @@ final class OverlayReader {
         Object tooltip = field(box, box.getClass(), "tooltip");
         List<?> lines = (List<?>) field(tooltip, tooltip.getClass(), "lines");
         for (Object line : lines) {
-            Method sorted = line.getClass().getMethod("sortedElements");
+            Method sorted = line.getClass().getMethod("elements");
             sorted.setAccessible(true);
             StringBuilder sb = new StringBuilder();
             for (Object e : (List<?>) sorted.invoke(line)) {
                 String n = e.getClass().getSimpleName();
-                if (n.equals("BoxElement")) {
+                if (n.startsWith("BoxElement")) {
                     if (!sb.isEmpty()) {
                         out.add(indent + sb);
                         sb.setLength(0);
@@ -77,7 +92,7 @@ final class OverlayReader {
                     continue;
                 }
                 String part;
-                if (n.equals("TextElement") || n.equals("SpecialTextElement")) part = text(field(e, e.getClass(), "text"));
+                if (n.startsWith("TextElement") || n.startsWith("SpecialTextElement")) part = text(field(e, e.getClass(), "text"));
                 else if (n.contains("Progress")) part = "[BAR] " + message(e);
                 else if (n.contains("Fluid")) part = "[FLUID] " + message(e);
                 else if (n.contains("Spacer") || n.contains("Sprite") || n.contains("ItemStack") || n.contains("HorizontalLine")) continue;
