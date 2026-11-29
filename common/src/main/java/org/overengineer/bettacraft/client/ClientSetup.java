@@ -273,6 +273,7 @@ public final class ClientSetup {
 
     public static void screens(Screens event) {
         event.register(ModMenus.TANK.get(), TankScreen::new);
+        event.register(ModMenus.POND.get(), org.overengineer.bettacraft.client.screen.PondScreen::new); // M71 part D
         event.register(ModMenus.FEEDER.get(), FeederScreen::new);
         event.register(ModMenus.CLIP_FEEDER.get(), FeederScreen::new); // M66
         event.register(ModMenus.DOSING_PUMP.get(), org.overengineer.bettacraft.client.screen.DosingPumpScreen::new); // M25 part c
