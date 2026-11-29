@@ -1,0 +1,30 @@
+{
+  "parent": "bettacraft:pond_formed",
+  "criteria": {
+    "event": {
+      "conditions": {
+        "event": "pond_koi"
+      },
+      "trigger": "bettacraft:event"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.bettacraft.pond_koi.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "bettacraft:transport_tub"
+    },
+    "title": {
+      "translate": "advancements.bettacraft.pond_koi.title"
+    }
+  },
+  "requirements": [
+    [
+      "event"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
