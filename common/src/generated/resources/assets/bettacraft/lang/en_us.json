@@ -3826,6 +3826,7 @@
   "jade.bettacraft.culture.ready_larvae": "Ready: %s mosquito larvae",
   "jade.bettacraft.culture.ready_nauplii": "Ready: %s bottles of nauplii",
   "jade.bettacraft.culture.water": "Water: %s / %s mB",
+  "jade.bettacraft.device.no_power": "No power",
   "jade.bettacraft.drain": "Discards the water of the pipe that ends here",
   "jade.bettacraft.drain.off": "Switched off (features.pipes.drain)",
   "jade.bettacraft.energy": "Energy: %s / %s FE",

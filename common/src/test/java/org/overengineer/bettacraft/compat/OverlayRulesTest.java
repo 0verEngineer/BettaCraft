@@ -140,6 +140,24 @@ class OverlayRulesTest {
                 keys(view(OverlayRulesTest::deviceView, cabinet(false), false)));
     }
 
+    /** M69.5 point 13: a device that stands still for lack of power says so, sneaking or not; a running one does not. */
+    @Test
+    void noPowerLine() {
+        CompoundTag d = springDevice();
+        d.putBoolean("no_power", true);
+        assertTrue(keys(view(OverlayRulesTest::deviceView, d, false)).contains("jade.bettacraft.device.no_power"), "unsneaked");
+        assertTrue(keys(view(OverlayRulesTest::deviceView, d, true)).contains("jade.bettacraft.device.no_power"), "sneaking");
+        assertFalse(keys(view(OverlayRulesTest::deviceView, springDevice(), false)).contains("jade.bettacraft.device.no_power"), "running");
+        // a light on a tank without power: only that line, and no sneak hint (sneaking shows nothing more)
+        CompoundTag light = new CompoundTag();
+        light.putBoolean("no_power", true);
+        assertEquals(List.of("jade.bettacraft.device.no_power"), keys(view(OverlayRulesTest::deviceView, light, false)));
+        // an attached filter without power: its own line, the filter's
+        CompoundTag cab = cabinet(true);
+        cab.putBoolean("unpowered", true);
+        assertTrue(keys(view(OverlayRulesTest::deviceView, cab, false)).contains("jade.bettacraft.no_power"));
+    }
+
     @Test
     void animalLines() {
         CompoundTag a = new CompoundTag();
