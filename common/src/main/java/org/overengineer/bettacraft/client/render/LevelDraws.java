@@ -96,6 +96,9 @@ public final class LevelDraws {
         var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Bettacraft level draw",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+            // M72: the frame's default uniforms (projection, globals, lighting) as in the main pass: the Iris shadow pass draws
+            // here (IrisShadowStage), and its programs read the projection Iris set for the shadow map (without it: a null buffer)
+            RenderSystem.bindDefaultUniforms(pass);
             op.accept(pass);
         }
     }
