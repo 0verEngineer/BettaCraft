@@ -365,6 +365,36 @@ die [Biom-Tags](../settings.md)).
 * [Feigenkaktus](../terrarium/plants/prickly_pear.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
 * [Amerikanische Agave](../terrarium/plants/agave.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
 * [Mauerpfeffer](../terrarium/plants/sedum.md): Schere an einem wilden Pflanzenbestand in Savannen und trockenem Buschland (immer).
+* [Indische Lotosblume](../plants/pond/sacred_lotus.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Rosa Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Rote Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Hechtkraut](../plants/pond/pickerelweed.md): Wilde Teichpflanzen abbauen in Dschungelgewässern (immer).
+* [Weiße Seerose](../plants/pond/water_lily.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Rohrkolben](../plants/pond/cattail.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schwanenblume](../plants/pond/flowering_rush.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Hechtkraut](../plants/pond/pickerelweed.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Pfeilkraut](../plants/pond/arrowhead.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Krebsschere](../plants/pond/water_soldier.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Wasserfeder](../plants/pond/water_violet.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in Sümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Rohrkolben](../plants/pond/cattail.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Schwanenblume](../plants/pond/flowering_rush.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Pfeilkraut](../plants/pond/arrowhead.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in Flüssen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in Mangrovensümpfen (immer).
+* [Indische Lotosblume](../plants/pond/sacred_lotus.md): Wilde Teichpflanzen abbauen in Mangrovensümpfen (immer).
+* [Schilfrohr](../plants/pond/common_reed.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Tannenwedel](../plants/pond/mares_tail.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Sumpfdotterblume](../plants/pond/marsh_marigold.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
+* [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md): Wilde Teichpflanzen abbauen in kalten Seen und gefrorenen Flüssen (immer).
 
 ## Fahrender Händler: übliche Angebote
 
@@ -426,6 +456,15 @@ die [Biom-Tags](../settings.md)).
 | [Kissenmoos](../terrarium/plants/cushion_moss.md) | 2 | 2 |
 | [Amazonas-Froschbiss](../plants/amazon_frogbit.md) | 2 | 1 |
 | [Schwimmfarn](../plants/salvinia.md) | 3 | 1 |
+| [Weiße Seerose](../plants/pond/water_lily.md) | 2 | 2 |
+| [Gelbe Teichrose](../plants/pond/yellow_pond_lily.md) | 2 | 2 |
+| [Rohrkolben](../plants/pond/cattail.md) | 2 | 2 |
+| [Schilfrohr](../plants/pond/common_reed.md) | 2 | 2 |
+| [Sumpfdotterblume](../plants/pond/marsh_marigold.md) | 2 | 2 |
+| [Sumpf-Schwertlilie](../plants/pond/yellow_flag_iris.md) | 2 | 2 |
+| [Schwanenblume](../plants/pond/flowering_rush.md) | 2 | 2 |
+| [Pfeilkraut](../plants/pond/arrowhead.md) | 2 | 2 |
+| [Krebsschere](../plants/pond/water_soldier.md) | 2 | 2 |
 | [Meersalz](../saltwater/water.md) | 8 | 2 |
 | [Falscher Clownfisch](../saltwater/ocellaris_clownfish.md) | 2 | 4 |
 | [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) | 2 | 3 |
@@ -476,6 +515,13 @@ die [Biom-Tags](../settings.md)).
 | [Vriesea (Flammendes Schwert)](../terrarium/plants/vriesea.md) | 1 | 4 |
 | [Königsbegonie](../terrarium/plants/begonia_rex.md) | 1 | 4 |
 | [Rote Wurzelflosse](../plants/red_root_floater.md) | 2 | 3 |
+| [Rosa Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Rote Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Gelbe Seerose](../plants/pond/water_lily.md) | 1 | 4 |
+| [Indische Lotosblume](../plants/pond/sacred_lotus.md) | 1 | 4 |
+| [Hechtkraut](../plants/pond/pickerelweed.md) | 1 | 4 |
+| [Wasserfeder](../plants/pond/water_violet.md) | 1 | 4 |
+| [Tannenwedel](../plants/pond/mares_tail.md) | 1 | 4 |
 | [Gelber Segelflossendoktor](../saltwater/yellow_tang.md) | 2 | 9 |
 | [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) | 2 | 7 |
 | [Zwergseepferdchen](../saltwater/dwarf_seahorse.md) | 2 | 5 |
