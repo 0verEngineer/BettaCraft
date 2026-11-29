@@ -131,6 +131,24 @@ final class DevClientSmokeM71 {
             });
             then(6, () -> shot(code + "_menu_tropic_water"));
             closeAll();
+            // M72: the tropical pond's multiblock filter: its screen (the heater slots, the pond it runs for) and its heater menu
+            then(1, () -> server(p -> {
+                BlockPos head = at.get("tropic_filter");
+                if (head != null) p.teleportTo(p.level(), head.getX() - 1.5, head.getY() - 1, head.getZ() + 0.5, java.util.Set.of(), -90F, 20F, false);
+            }));
+            then(3, () -> {
+                BlockPos head = at.get("tropic_filter");
+                if (head == null) problem("no tropical pond filter");
+                else mc.setScreen(new org.overengineer.bettacraft.client.screen.MultiblockFilterScreen(head));
+            });
+            then(8, () -> shot(code + "_filter_screen"));
+            then(1, () -> mc.setScreen(null));
+            then(1, () -> server(p -> org.overengineer.bettacraft.filter.FilterHeatersMenu.open(p, at.get("tropic_filter"))));
+            then(10, () -> {
+                if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.FilterHeatersScreen)) problem("the filter's heater menu did not open: " + mc.screen);
+                shot(code + "_filter_heaters");
+            });
+            closeAll();
             for (String k : List.of("open_pump", "big_pump", "cold_pump")) {
                 menu(k);
                 then(6, () -> shot(code + "_menu_" + k));
@@ -142,7 +160,7 @@ final class DevClientSmokeM71 {
             scale(guiScale);
         });
         // the overlay at the pump (the overlay mod of the run, if any)
-        then(1, () -> lookAt(at.get("garden_pump"), 0.3, 2.2, -1.1));
+        then(1, () -> lookAt(at.get("garden_pump"), 1.6, 0.05, 0.0)); // M72: from the water (its multiblock filter stands on the pump)
         then(30, () -> shot("overlay_pump"));
         then(1, () -> lookAt(at.get("plant_water_lily_white"), 0.3, 1.5, -1.5));
         then(30, () -> shot("overlay_lily"));
