@@ -713,7 +713,17 @@ final class DevClientWorldTour {
     }
 
     private void openTopGuard() {
-        boolean ok = topsWithGlass == 0 && topsMissing.isEmpty() && (frontsChecked == 0 || frontsWithGlass > 0);
+        // the tops are looked at with the first view of every tank: a tour whose first view is none of the ordinary ones
+        // (break, perf, stroll, jitter ...) looks at no top, the guard does not apply (skipped with the reason, never a pass)
+        String firstView = VIEWS.split(",")[0].trim();
+        if (tanksTopChecked == 0 && topsMissing.isEmpty() && !List.of("front", "side", "top", "below").contains(firstView)) {
+            String l = "SKIP open tops: the first view '" + firstView + "' of -PtourViews " + VIEWS + " is no ordinary view, no top was looked at";
+            summary.add(l);
+            LOGGER.info("[smoketest] world tour guard {}", l);
+            return;
+        }
+        // otherwise nothing checked is no pass: at least one top block, and a front face to show that the check sees glass at all
+        boolean ok = topBlocks > 0 && frontsChecked > 0 && topsWithGlass == 0 && topsMissing.isEmpty() && frontsWithGlass > 0;
         guard(ok, String.format(Locale.ROOT, "open tops: %d top blocks of %d tanks (%d not loaded %s), %d with glass on top %s; front faces with glass %d of %d",
                 topBlocks, tanksTopChecked, tanks.size() - tanksTopChecked, topsMissing, topsWithGlass, topsBad, frontsWithGlass, frontsChecked));
     }
@@ -847,24 +857,48 @@ final class DevClientWorldTour {
     }
 
     /** M63c: the miniature's pixels of one tank view (the steady ones): how many change without it and how bright they are with it. */
-    private record MiniLook(int changed, double luma) {}
+    private record MiniLook(int changed, double luma, boolean meshed) {}
 
     private final java.util.Map<String, java.util.Map<String, MiniLook>> miniLooks = new java.util.LinkedHashMap<>();
+    /** Per pack: the views whose three pictures could not be read (they are not measured). */
+    private final java.util.Map<String, Integer> miniMissing = new java.util.LinkedHashMap<>();
     /** The views to measure at the end (a screenshot is written a little later than it is taken). */
     private final List<Runnable> miniMeasures = new ArrayList<>();
 
     private void measureMiniature(String pack, Tank t, String view, double[] cam) {
-        miniMeasures.add(() -> measureMiniatureNow(pack, t, view, cam));
+        Boolean meshed = miniatureMeshed(t); // now: the miniature as it was when the pictures were taken
+        miniMeasures.add(() -> measureMiniatureNow(pack, t, view, cam, meshed == null || meshed));
     }
 
-    private void measureMiniatureNow(String pack, Tank t, String view, double[] cam) {
+    /** Whether the client has miniature meshes for the tank (its interior has blocks to draw); null when unknown (an old release). */
+    private static Boolean miniatureMeshed(Tank t) {
+        try {
+            for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+                TankData td = be.getTank();
+                if (td == null || be.getLevel() != Minecraft.getInstance().level || !td.min().equals(t.min())) continue;
+                Object region = Class.forName("org.overengineer.bettacraft.client.interior.ClientInteriorCache").getMethod("get", int.class).invoke(null, td.regionId());
+                if (region == null) return false;
+                var f = region.getClass().getDeclaredField("meshes");
+                f.setAccessible(true);
+                return !((java.util.Map<?, ?>) f.get(region)).isEmpty();
+            }
+            return false;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private void measureMiniatureNow(String pack, Tank t, String view, double[] cam, boolean meshed) {
         File dir = new File(out, "screenshots/" + pack);
         try {
             java.awt.image.BufferedImage a = javax.imageio.ImageIO.read(new File(dir, t.id() + "_" + view + ".png")),
                     b = javax.imageio.ImageIO.read(new File(dir, t.id() + "_" + view + "_nomini.png")),
                     c = javax.imageio.ImageIO.read(new File(dir, t.id() + "_" + view + "_again.png"));
             if (a == null || b == null || c == null || a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight() || a.getWidth() != c.getWidth()
-                    || a.getHeight() != c.getHeight()) return;
+                    || a.getHeight() != c.getHeight()) {
+                miniMissing.merge(pack, 1, Integer::sum); // counted: a view without its pictures is not silently left out
+                return;
+            }
             int w = a.getWidth(), h = a.getHeight();
             boolean[] mask = new boolean[w * h];
             double dx = cam[3] - cam[0], dy = cam[4] - cam[1], dz = cam[5] - cam[2];
@@ -882,7 +916,7 @@ final class DevClientWorldTour {
                     changed++;
                     luma += 0.2126 * (pa >> 16 & 255) + 0.7152 * (pa >> 8 & 255) + 0.0722 * (pa & 255);
                 }
-            miniLooks.computeIfAbsent(pack, k -> new java.util.LinkedHashMap<>()).put(t.id() + "_" + view, new MiniLook(changed, changed == 0 ? 0 : luma / changed));
+            miniLooks.computeIfAbsent(pack, k -> new java.util.LinkedHashMap<>()).put(t.id() + "_" + view, new MiniLook(changed, changed == 0 ? 0 : luma / changed, meshed));
         } catch (IOException e) {
             guard(false, "miniature colour " + pack + " " + t.id() + "_" + view + ": " + e);
         }
@@ -892,33 +926,61 @@ final class DevClientWorldTour {
      * M63c guard: with a shader pack every miniature shows, and in colour. Against the run without shaders (pack {@code none}):
      * a tank view whose miniature changes at least 300 pixels there (and is not dark itself) fails when with the pack its
      * miniature changes less than 15 % of those pixels (not drawn) or comes out at less than 35 % of the brightness (the 26.3
-     * Iris/BSL miniature was a black, dark blue or green cut-out).
+     * Iris/BSL miniature was a black, dark blue or green cut-out). A guard that compares no view does not pass: it is skipped
+     * with its reason when the tour has nothing to compare (no shader pack, no run without shaders, no view of
+     * {@code -PtourMiniCheck}, or only tanks without interior blocks: their animals are no part of the miniature), and it fails
+     * when views were taken but none of them could be compared (pictures missing, or not one miniature drawn without shaders
+     * although the tanks have one).
      */
     private void miniatureColourGuard() {
         for (Runnable r : miniMeasures) r.run();
         miniMeasures.clear();
+        List<String> shaderPacks = packs().stream().filter(p -> !p.equals("none")).map(DevClientWorldTour::shortName).toList();
+        if (shaderPacks.isEmpty()) return; // no pack to compare: the guard does not apply (no line, as for the other pack guards)
         java.util.Map<String, MiniLook> none = miniLooks.get("noshader");
-        if (none == null) {
-            if (!miniLooks.isEmpty()) {
-                String l = "SKIP miniature colour: no run without shaders to compare with (packs " + packs() + ")";
-                summary.add(l);
-                LOGGER.info("[smoketest] world tour guard {}", l);
-            }
+        if (!packs().contains("none")) {
+            skip("miniature colour: no run without shaders to compare with (packs " + packs() + ")");
             return;
         }
-        for (var pe : miniLooks.entrySet()) {
-            if (pe.getKey().equals("noshader")) continue;
+        int noneViews = none == null ? 0 : none.size(), noneMissing = miniMissing.getOrDefault("noshader", 0);
+        long noneDrawn = none == null ? 0 : none.values().stream().filter(n -> n.changed() >= 300 && n.luma() >= 60).count();
+        long noneMeshed = none == null ? 0 : none.values().stream().filter(MiniLook::meshed).count();
+        String noneStats = String.format(Locale.ROOT, "without shaders %d views measured (%d without their pictures, %d of tanks with a miniature mesh), %d with a miniature of at least 300 px and luma 60%s",
+                noneViews, noneMissing, noneMeshed, noneDrawn, none == null || none.isEmpty() ? ""
+                        : String.format(Locale.ROOT, " (most %d px, brightest luma %.0f)", none.values().stream().mapToInt(MiniLook::changed).max().orElse(0),
+                        none.values().stream().mapToDouble(MiniLook::luma).max().orElse(0)));
+        if (noneViews + noneMissing == 0) {
+            skip("miniature colour: no view of " + MINI_CHECK + " was taken without the miniatures (views " + VIEWS + ", -PtourMiniCheck"
+                    + (BASELINE ? ", a baseline run" : "") + "), nothing to compare");
+            return;
+        }
+        for (String pn : shaderPacks) {
+            java.util.Map<String, MiniLook> looks = miniLooks.getOrDefault(pn, java.util.Map.of());
             int checked = 0;
             List<String> bad = new ArrayList<>();
-            for (var te : pe.getValue().entrySet()) {
-                MiniLook n = none.get(te.getKey()), p = te.getValue();
+            for (var te : looks.entrySet()) {
+                MiniLook n = none == null ? null : none.get(te.getKey()), p = te.getValue();
                 if (n == null || n.changed() < 300 || n.luma() < 60) continue;
                 checked++;
                 if (p.changed() < n.changed() * 0.15) bad.add(String.format(Locale.ROOT, "%s not drawn (%d of %d px)", te.getKey(), p.changed(), n.changed()));
                 else if (p.luma() < n.luma() * 0.35) bad.add(String.format(Locale.ROOT, "%s dark (luma %.0f, without shaders %.0f)", te.getKey(), p.luma(), n.luma()));
             }
-            guard(bad.isEmpty(), String.format(Locale.ROOT, "miniature colour %s: %d tank views checked, %d without colour %s", pe.getKey(), checked, bad.size(), bad));
+            int missing = miniMissing.getOrDefault(pn, 0);
+            if (checked == 0 && missing == 0 && noneMissing == 0 && noneMeshed == 0) {
+                // the tanks looked at have no interior blocks (only animals, which are no part of the miniature): nothing to compare
+                skip(String.format(Locale.ROOT, "miniature colour %s: none of the %d tank views shows a tank with a miniature (no interior blocks on the client), nothing to compare",
+                        pn, noneViews));
+                continue;
+            }
+            guard(bad.isEmpty() && checked > 0 && missing == 0, String.format(Locale.ROOT, "miniature colour %s: %d tank views checked, %d without colour %s; %d views without their pictures; %s",
+                    pn, checked, bad.size(), bad, missing, noneStats));
         }
+    }
+
+    private void skip(String line) {
+        String l = "SKIP " + line;
+        summary.add(l);
+        LOGGER.info("[smoketest] world tour guard {}", l);
     }
 
     private static int delta(int pa, int pb) {
