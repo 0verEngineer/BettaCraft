@@ -84,6 +84,12 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   archerfish that spit at insects, mudskippers and a mangrove that grows over the water.
 - **Big tanks and giants:** a size rule by real length for sharks, rays, the moray, giant catfish, the arapaima and
   vanilla dolphins, caught with the large net or a steel leader into a transport tub.
+- **Ponds:** water you dig and fill in the world becomes a **pond** with the care of a tank, 1:1 with real fish and real
+  plants: a pond pump at its edge finds it (up to 1024 water blocks; joined to a river or the sea it is open water), its
+  temperature follows the biome, the day and the seasons, rain fills it up, the sun lets it evaporate and frost freezes it
+  over; filters, heaters, air pumps and the water change controller on pipes, salt water ponds, breeding, a pond menu at
+  the pump; **koi** in nine colour varieties, goldfish, shubunkin and six more pond fish, **13 pond plants** (water lilies,
+  lotus, cattail, reed, iris ...) that grow at the water, and our aquarium plants and corals planted in a pond.
 - **Terraria and paludaria:** air temperature, humidity and UV, 36 terrarium plants (rainforest, swamp, desert) that grow
   by the climate; turtles with temperature-dependent sex, dart frogs that raise tadpoles in bromeliads, geckos, the corn
   snake and sea turtles, all **moving like the real animals** with their own hours (in the world they climb steps, the
@@ -97,8 +103,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Aquarists:** an aquarist villager trades plants, animals and food and buys your bred animals; a hired aquarist walks
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
-- **For players and packs:** 368 handbook pages in English and German, 73 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 118 quests, 151 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+- **For players and packs:** 394 handbook pages in English and German, 75 advancements, JEI / REI / EMI pages, an FTB
+  Quests chapter of 121 quests, 158 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -195,7 +201,7 @@ The handbook (GuideME, Patchouli or Modonomicon) and the JEI / REI / EMI pages e
 
 | File | Content |
 |---|---|
-| `<world>/serverconfig/bettacraft-server.toml` (NeoForge 26.3: `config/bettacraft-server.toml` for every world, a world's own copy in `<world>/syncedconfig/`) | game rules per world: tank size, shapes and limits, which animals aquariums take, health timers, temperature and tolerated range, breeding, fights, betta size (`sizes.betta`), food, life stages, interior, drops, water quality, floating plants, aquarium plants, small animals, frogs, tankmates (breeding, getting along, food), stocking, algae, salt water and reef tanks, evaporation, power, food breeding, handbook, time in unloaded chunks, the hired aquarist (`hiredAquarist.*`), sump, brackish water, Create travel (`createTravel.*`), server performance (`performance.*`) |
+| `<world>/serverconfig/bettacraft-server.toml` (NeoForge 26.3: `config/bettacraft-server.toml` for every world, a world's own copy in `<world>/syncedconfig/`) | game rules per world: tank size, shapes and limits, which animals aquariums take, health timers, temperature and tolerated range, breeding, fights, betta size (`sizes.betta`), food, life stages, interior, drops, water quality, floating plants, aquarium plants, small animals, frogs, tankmates (breeding, getting along, food), stocking, algae, salt water and reef tanks, evaporation, power, food breeding, handbook, time in unloaded chunks, the hired aquarist (`hiredAquarist.*`), sump, brackish water, Create travel (`createTravel.*`), server performance (`performance.*`), ponds (`ponds.*`: largest pond, scan interval, thermal inertia, rain, evaporation, low level, the cleaning of pump, surface and plants, water per fish, most animals) |
 | `config/bettacraft-common.toml` | spawn weight and group size of wild bettas, fish bag recipe (kelp or plastic), which overlay mod shows the Bettacraft lines (`compat.overlayProvider`), feature switches (`features.*`, a tree per feature group; old 1.25 keys are migrated automatically, backup
 `bettacraft-common.toml.pre-m33`), presets (`preset`, `presetKeep`), the debug log (`debug.logLevel`, `debug.areas`, see Reporting bugs) |
 | `config/bettacraft-client.toml` | animation, miniature and tank detail distances, the plant leaves of the miniature (mesh and sway distance, vertex budget, swaying shadows), water surface animation, connected glass, edge width, name sign size, water tint of coloured lights, interior leave hint, filter sound, device volumes, air pump and flow pump sounds (off by default) |
@@ -236,11 +242,11 @@ and evaporation are on but gentle, and no equipment needs power (`power.costs = 
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 118 quests (1.58.0; 33 before 1.36.0) in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 121 quests (1.60.0; 33 before 1.36.0) in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
-change controller, drain, top-off, multiblock filter with filter lines, pipe pliers) and three optional Create quests. Tasks are Bettacraft
+change controller, drain, top-off, multiblock filter with filter lines, pipe pliers), ponds with koi and pond plants and three optional Create quests. Tasks are Bettacraft
 advancements or items, rewards some experience and small items (plant cuttings, food, test kits, filter media, salt).
 
 - **Updating a pack:** copy the new `bettacraft.snbt` (26.1.2: `bettacraft.json5`) over the old one and run `/ftbquests reload` (or restart). The 33
@@ -318,6 +324,9 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.pipes.pipeCovers` | Out of Sight |
 | `features.pipes.pipeWrench` | The Right Tool |
 | `features.pipes.topOff` | Top It Off |
+| `features.ponds.enabled` | A Pond of Your Own |
+| `features.ponds.pondFish` | Koi Pond |
+| `features.ponds.pondPlants` | Water Lilies |
 | `features.power.enabled` | Plugged In (needs a power option; optional) |
 | `features.power.regulator` | Turn It Down |
 | `features.power.tankCrank` | Muscle Power (needs a power option; optional) |
