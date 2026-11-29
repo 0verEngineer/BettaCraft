@@ -81,6 +81,7 @@ public final class FeatureContent {
         put(Feature.HERPS, "terrarium_box");
         put(Feature.MOBS_IN_GLASS, "mob_jar", "mob_jar_filled");
         put(Feature.CREATE_DRIVE, "drive_adapter"); // M41 (only registered with Create)
+        for (org.overengineer.bettacraft.pond.plants.PondPlant p : org.overengineer.bettacraft.pond.plants.PondPlant.values()) put(Feature.POND_PLANTS, p.id()); // M71 part C
     }
 
     /** The features of a Bettacraft item ({@code neon_tetra_bucket}); empty = always there. */
