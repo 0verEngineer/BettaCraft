@@ -105,9 +105,9 @@ public class FishBagItem extends Item {
         if (!player.level().isClientSide) {
             TankInhabitants.release(target);
             ItemStack filled = fillWith(target);
-            org.overengineer.bettacraft.containers.CatchGuard.caught(player); // M62 part 7
             target.playSound(target instanceof Bucketable b ? b.getPickupSound() : SoundEvents.BUCKET_FILL_FISH, 1.0F, 1.0F);
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled, false));
+            // M62 part 7 catch guard inside; M72: the last empty bag is swapped, not used up (the filled bag was lost)
+            org.overengineer.bettacraft.containers.AnimalContainers.fillInHand(player, hand, stack, filled);
             target.discard();
             if (target instanceof BettaEntity) org.overengineer.bettacraft.progression.Progress.onBettaCaught(player);
         }
