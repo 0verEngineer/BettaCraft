@@ -570,12 +570,12 @@ public final class InfoLines {
                 if (d.getBooleanOr("pond_frozen", false)) out.add(Component.translatable(k + "frozen").withStyle(ChatFormatting.AQUA));
                 if (d.getBooleanOr("pond_crowded", false)) out.add(Component.translatable("message.bettacraft.pond.crowded").withStyle(ChatFormatting.GOLD));
                 if (details) {
-                    out.add(Component.translatable(k + "size", d.getInt("pond_depth"), d.getInt("pond_surface"), d.getInt("pond_plants")).withStyle(ChatFormatting.GRAY));
+                    out.add(Component.translatable(k + "size", d.getIntOr("pond_depth", 0), d.getIntOr("pond_surface", 0), d.getIntOr("pond_plants", 0)).withStyle(ChatFormatting.GRAY));
                     out.add(Component.translatable(k + "values", d.contains("pond_air") ? f1(d.getFloatOr("pond_air", 0f)) : "-", f1(d.getFloatOr("pond_nitrate", 0f)),
                             f1(d.getFloatOr("pond_salinity", 0f)), f1((float) d.getDoubleOr("pond_level", 0d))).withStyle(ChatFormatting.GRAY));
-                    out.add(Component.translatable(k + "devices", d.getInt("pond_filters"), d.getInt("pond_heaters"), d.getInt("pond_air_pumps"),
-                            d.getInt("pond_lines")).withStyle(ChatFormatting.GRAY));
-                    out.add(Component.translatable(k + "clean", d.getLong("pond_clean")).withStyle(ChatFormatting.GRAY));
+                    out.add(Component.translatable(k + "devices", d.getIntOr("pond_filters", 0), d.getIntOr("pond_heaters", 0), d.getIntOr("pond_air_pumps", 0),
+                            d.getIntOr("pond_lines", 0)).withStyle(ChatFormatting.GRAY));
+                    out.add(Component.translatable(k + "clean", d.getLongOr("pond_clean", 0L)).withStyle(ChatFormatting.GRAY));
                 }
             }
             case "disabled" -> out.add(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY));
@@ -583,7 +583,7 @@ public final class InfoLines {
                 net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLongOr("pond_primary", 0L));
                 out.add(Component.translatable(k + "secondary", p.getX() + " " + p.getY() + " " + p.getZ()).withStyle(ChatFormatting.YELLOW));
             }
-            case "too_big" -> out.add(Component.translatable(k + "too_big", d.getInt("pond_max")).withStyle(ChatFormatting.GOLD));
+            case "too_big" -> out.add(Component.translatable(k + "too_big", d.getIntOr("pond_max", 0)).withStyle(ChatFormatting.GOLD));
             default -> out.add(Component.translatable("gui.bettacraft.pond.status." + st).withStyle(ChatFormatting.GOLD));
         }
         if (!st.equals("pond") && !st.equals("disabled") && details) out.add(Component.translatable(k + "hint").withStyle(ChatFormatting.GRAY));
@@ -603,7 +603,7 @@ public final class InfoLines {
             int age = Math.max(0, Math.min(2, d.getIntOr("pp_age", 0)));
             out.add(Component.translatable(k + "stage." + age).withStyle(age == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GREEN));
         } else if (d.contains("pa")) {
-            out.add(Component.translatable("block.bettacraft." + d.getString("pa")).withStyle(ChatFormatting.GOLD));
+            out.add(Component.translatable("block.bettacraft." + d.getStringOr("pa", "")).withStyle(ChatFormatting.GOLD));
             out.add(Component.translatable(k + (d.getBooleanOr("pa_small", false) ? "small" : "grown")).withStyle(ChatFormatting.GREEN));
         }
         String pond = d.getStringOr("pp_pond", "");
