@@ -55,7 +55,7 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
             // M69
             "aquarist_team",
             // M71
-            "pond_formed"};
+            "pond_formed", "pond_koi"};
 
     /** Generation a betta must reach for "Dynasty". */
     static final int DYNASTY_GENERATION = 5;
@@ -216,7 +216,8 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
         // M53: another player added to the users of a tank
         event(tank, "shared_tank", Items.NAME_TAG, AdvancementType.TASK, Progress.SHARED_TANK);
         // M71: a pond pump at the edge of a dug water body
-        event(filled, "pond_formed", ModItems.POND_PUMP.get(), AdvancementType.TASK, Progress.POND_FORMED);
+        AdvancementHolder pond = event(filled, "pond_formed", ModItems.POND_PUMP.get(), AdvancementType.TASK, Progress.POND_FORMED);
+        event(pond, "pond_koi", ModItems.TRANSPORT_TUB.get(), AdvancementType.GOAL, Progress.POND_KOI); // M71 part D: a koi in a pond
         // M48: a bred form of a tetra or a cory
         event(inserted, "tetra_cory_form", ModItems.FISH_BAG.get(), AdvancementType.GOAL, Progress.TETRA_CORY_FORM);
         // M49 part a: the sump under the tank, the calcium reactor; part b: the brackish water theme
