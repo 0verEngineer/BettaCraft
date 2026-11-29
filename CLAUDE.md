@@ -116,8 +116,8 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
   matrix). Contact sheets of the animal shots: `builds/m53-textures/<mc>-<loader>/`.
 - M63 client smoke `-Psmoketestm63 -Pshaders` (both loaders; `-Pm63packs=none,<pack.zip>,...`, `-Pm63tag=before|after`): the tank
   water in an unevenly lit room and outside, the scene switches Iris through every pack of the manifest (Complementary Reimagined
-  and Unbound, BSL, MakeUp) and none. `-Pgametestrepeat=<n>` (GameTests, both loaders) runs every test of the run n times side by
-  side in its batch, for hunting flaky tests (with `-Pgametests=<prefix>`).
+  and Unbound, BSL, MakeUp) and none. `-Pgametestrepeat=<n>` (GameTests, both loaders) runs every test of the run n times (M72: copy i
+  in its own batch `<batch>_r<i>`, so config batches stay alone), for hunting flaky tests (with `-Pgametests=<prefix>`).
   `-Pm63parts=water,decor`: `decor` is a decorated open tank whose miniature must not show outside the tank (with and without it).
 - **Real-world tour** (M63b, rule of `AGENT-RULES.md` for every rendering change) `runClient -Psmoketestworldtour -Pshaders` (Fabric:
   `runFabricClient`, 1.21.1 `prodFabricClient`): a fresh copy `Bettacraft Rundgang` of the showcase (`-PtourSource=<world>`; default
