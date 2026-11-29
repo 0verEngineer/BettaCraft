@@ -17,6 +17,15 @@ Kelp, seagrass, corals and the water plants of other mods work in the interior a
 Above the water of a humid paludarium they grow in their **emersed form**, at half speed; the land itself has its own
 [terrarium plants](terrarium/plants.md).
 
+## In a pond
+
+Aquarium plants and corals can also be planted into the water of a **pond** (a water body a pond pump looks after): use the
+plant on the bottom of the pond and it grows there as a block of the world, a cutting small at first, then to its full look; the
+spreading species (stem plants, carpets, Vallisneria, the crypts, polyps) put out young plants next to themselves. The pond sets
+the pace: its daylight, water temperature and water quality, and its salt: fresh-water plants only in fresh ponds, corals only in
+salt water ponds (25–42 ppt). Outside a pond they grow only in the interior; broken, a planted one gives its plant back. The
+plants of garden ponds themselves are the [pond plants](plants/pond_plants.md). Config: `features.ponds.aquaticPlants`.
+
 ## Wild in the world
 
 ![Wild aquarium and floating plants in a swamp pool](images/wild_plants.png)
