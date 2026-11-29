@@ -134,6 +134,7 @@ public final class SourcesGameTests {
     }
 
     private static int count(ItemStack r) {
+        if (org.overengineer.bettacraft.big.TransportTubItem.isFilled(r)) return 1; // M71 part b: the koi in its transport tub
         var bag = TankCritters.bagged(r);
         if (bag != null) return bag.size();
         if (TankmateItems.bagSpecies(r) != null) return TankmateItems.bagFish(r).size();
