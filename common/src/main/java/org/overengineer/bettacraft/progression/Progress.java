@@ -141,6 +141,8 @@ public final class Progress {
     public static final String AQUARIST_TEAM = "aquarist_team";
     /** M71: a pond pump found a pond (its water became a working pond for the first time). */
     public static final String POND_FORMED = "pond_formed";
+    /** M71 part D: a koi lives in a working pond near the player. */
+    public static final String POND_KOI = "pond_koi";
     /** M51: the breeding events (the hired aquarist comes after one, and after a refusal only after another one). */
     static final java.util.Set<String> BREEDING_EVENTS = java.util.Set.of(SPAWNED, FRY_FREE, LITTER, SEAHORSE_FRY, CRITTERS_BRED, HERP_CLUTCH, TURTLE_CLUTCH,
             FROG_TADPOLE, CLOWN_LARVAE, BANGGAI_YOUNG, AMANO_YOUNG);

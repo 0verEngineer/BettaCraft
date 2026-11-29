@@ -116,6 +116,14 @@ public final class PondCare {
             stock += TankInhabitants.weight(e);
         }
         be.stocking = stock;
+        // M71 part D: "Koi Pond" for the players near a pond with a koi in it
+        for (Entity e : live) {
+            if (!(e instanceof TankmateEntity m) || m.species() != org.overengineer.bettacraft.tankmates.TankmateSpecies.KOI) continue;
+            for (var p : level.players()) {
+                if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 32 * 32) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_KOI);
+            }
+            break;
+        }
         double volume = Math.max(1.0, wb * d.levelPct / 100.0);
         be.crowded = stock >= 2 - 1e-6 && stock > volume / ServerConfig.getOr(ServerConfig.POND_BLOCKS_PER_FISH, 4.0) + 1e-6;
         PondDevices.Devices dev = be.devices(level);

@@ -756,6 +756,32 @@
 			y: -1.2d
 		},
 		{
+			dependencies: ["4D1E5B0E3AE333CE"],
+			description: ["{\"translate\":\"quest.bettacraft.pond_koi.desc\"}"],
+			id: "6FC85CE8A58C6F97",
+			rewards: [{ id: "0701247159D823D5", type: "xp", xp: 100 }],
+			tags: ["bettacraft_feature:ponds.pondFish"],
+			tasks: [
+				{ advancement: "bettacraft:pond_koi", criterion: "", id: "1A81CAAC6FF641D3", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.pond_koi.title\"}",
+			x: 5.2d,
+			y: -2.2d
+		},
+		{
+			dependencies: ["4D1E5B0E3AE333CE"],
+			description: ["{\"translate\":\"quest.bettacraft.pond_plants.desc\"}"],
+			id: "53A6FED008BDDD49",
+			rewards: [{ id: "4620F6E7179F683F", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature:ponds.pondPlants"],
+			tasks: [
+				{ id: "457E5C8D22EE711A", item: { count: 1, id: "bettacraft:water_lily_white" }, type: "item" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.pond_plants.title\"}",
+			x: 6.8d,
+			y: -3.2d
+		},
+		{
 			dependencies: ["488926E66E35A9EC"],
 			description: ["{\"translate\":\"quest.bettacraft.multiblock_filter.desc\"}"],
 			id: "510CECC79FBBC892",
