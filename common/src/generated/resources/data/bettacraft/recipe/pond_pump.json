@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "ponds.enabled"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "bettacraft:glass_pipe",
+    "K": "minecraft:kelp",
+    "P": "bettacraft:water_pump",
+    "S": "#c:ingots/stainless_steel"
+  },
+  "pattern": [
+    " G ",
+    "KPK",
+    " S "
+  ],
+  "result": {
+    "id": "bettacraft:pond_pump"
+  }
+}

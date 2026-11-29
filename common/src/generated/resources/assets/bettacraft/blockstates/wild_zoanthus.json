@@ -1,15 +1,27 @@
 {
   "variants": {
-    "trimmed=false,waterlogged=false": {
+    "planted=false,trimmed=false,waterlogged=false": {
       "model": "bettacraft:block/wild_zoanthus"
     },
-    "trimmed=false,waterlogged=true": {
+    "planted=false,trimmed=false,waterlogged=true": {
       "model": "bettacraft:block/wild_zoanthus"
     },
-    "trimmed=true,waterlogged=false": {
+    "planted=false,trimmed=true,waterlogged=false": {
       "model": "bettacraft:block/wild_zoanthus"
     },
-    "trimmed=true,waterlogged=true": {
+    "planted=false,trimmed=true,waterlogged=true": {
+      "model": "bettacraft:block/wild_zoanthus"
+    },
+    "planted=true,trimmed=false,waterlogged=false": {
+      "model": "bettacraft:block/wild_zoanthus"
+    },
+    "planted=true,trimmed=false,waterlogged=true": {
+      "model": "bettacraft:block/wild_zoanthus"
+    },
+    "planted=true,trimmed=true,waterlogged=false": {
+      "model": "bettacraft:block/wild_zoanthus"
+    },
+    "planted=true,trimmed=true,waterlogged=true": {
       "model": "bettacraft:block/wild_zoanthus"
     }
   }

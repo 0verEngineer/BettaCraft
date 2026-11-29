@@ -1,0 +1,12 @@
+{
+  "given_item_modifier": {
+    "type": "bettacraft:trade",
+    "offer": "wandering_trader/pond_plants_rare"
+  },
+  "gives": {
+    "id": "bettacraft:water_lily_pink"
+  },
+  "wants": {
+    "id": "minecraft:emerald"
+  }
+}

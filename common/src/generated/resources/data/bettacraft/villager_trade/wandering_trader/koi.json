@@ -1,0 +1,12 @@
+{
+  "given_item_modifier": {
+    "type": "bettacraft:trade",
+    "offer": "wandering_trader/koi"
+  },
+  "gives": {
+    "id": "bettacraft:fish_bag"
+  },
+  "wants": {
+    "id": "minecraft:emerald"
+  }
+}
