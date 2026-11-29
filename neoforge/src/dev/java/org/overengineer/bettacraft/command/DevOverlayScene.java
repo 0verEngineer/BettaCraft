@@ -312,7 +312,7 @@ public final class DevOverlayScene {
         DevPonds.settle(level, p, 3);
         if (koi != null) DevPonds.freeze(koi, 180F);
         if (gold != null) DevPonds.freeze(gold, 180F);
-        String grows = "^Grows in this pond$|^Rests.*";
+        String grows = "^Grows in this pond$|^Rests.*|^In a pond$"; // WTHIT: the client's guess
         out.add(new Target("pond_pump", "", p.pumpPos(), null).from(Direction.UP)
                 .plain("^Pond: \\d+ water blocks, [\\d.]+ °C, \\d+ animals$", "^Water quality \\d+%, oxygen .*", "^Sneak for details$")
                 .sneak("^Depth \\d+, surface \\d+, plants \\d+$", "^Air .* °C, nitrate .*", "^Filters 1, heaters 1, air pumps 1, lines \\d+$", "^Keeps \\d+ water blocks clean$"));
