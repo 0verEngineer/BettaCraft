@@ -94,7 +94,7 @@ final class DevClientSmokeOverlays {
             p.setNoGravity(true);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         }));
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> org.overengineer.bettacraft.client.DevHud.setHidden(mc, false));
         then(60, this::plan);
     }
 
@@ -309,7 +309,7 @@ final class DevClientSmokeOverlays {
             mc.player.getAbilities().flying = false;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen || mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen || mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (s.delay() > 0) {
@@ -328,13 +328,13 @@ final class DevClientSmokeOverlays {
     }
 
     private void shot(String name) {
-        mc.getToastManager().clear();
-        mc.gui.getChat().clearMessages(false);
+        mc.gui.toastManager().clear();
+        mc.gui.hud.getChat().clearMessages(false);
         String file = "overlays/" + tag + "/" + name + ".png";
         try {
             Files.createDirectories(mc.gameDirectory.toPath().resolve("screenshots/overlays/" + tag));
         } catch (IOException ignored) {
         }
-        Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, file, mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

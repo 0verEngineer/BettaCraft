@@ -80,7 +80,7 @@ public final class AquaristReachGameTests {
         h.setBlock(basin, ModBlocks.BREEDING_BASIN.get());
         h.setBlock(basin.west(), ModBlocks.RESERVOIR.get());
         h.setBlock(basin.east(), Blocks.CHEST);
-        BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST).setValue(BedBlock.PART, BedPart.FOOT);
+        BlockState foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(BedBlock.FACING, Direction.EAST).setValue(BedBlock.PART, BedPart.FOOT);
         h.setBlock(basin.offset(3, 0, 0), foot);
         h.setBlock(basin.offset(4, 0, 0), foot.setValue(BedBlock.PART, BedPart.HEAD));
         return basin;

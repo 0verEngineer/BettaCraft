@@ -208,7 +208,7 @@ public final class DevOverlayScene {
         x += 5;
         // 6: mobs in glass
         TankBlockEntity gc = DevShowcase.tank(level, at.offset(x, 0, 0), 2, 2, 2, 0F, true);
-        DevShowcase.glassMob(level, gc, net.minecraft.world.entity.EntityType.DROWNED, false);
+        DevShowcase.glassMob(level, gc, net.minecraft.world.entity.EntityTypes.DROWNED, false);
         animal(level, out, "glass_mob_drowned", gc, at.offset(x, 0, 0), "^Health \\d+%.*");
         x += 5;
         // 7: a big fish (put in by hand: the smoke does not need the size rule)
