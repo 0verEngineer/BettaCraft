@@ -191,7 +191,7 @@ public final class DevShowcase {
         level.setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData.of(level.dimension(), new BlockPos(spawn.getX(), ground, spawn.getZ()), 180F, 0F));
         // keep the whole showcase loaded while it is built (the animals are entities)
         for (int cx = (origin.getX() >> 4) - 1; cx <= (origin.getX() + 150 >> 4) + 1; cx++)
-            for (int cz = (origin.getZ() >> 4) - 1; cz <= (origin.getZ() + 23 * ROW + 16 >> 4) + 1; cz++) { // M30: the big tanks of the last row
+            for (int cz = (origin.getZ() >> 4) - 1; cz <= (origin.getZ() + 28 * ROW + 32 >> 4) + 1; cz++) { // M30: the big tanks of the last row
                 level.setChunkForced(cx, cz, true);
                 forced.add(new ChunkPos(cx, cz));
             }
@@ -564,6 +564,9 @@ public final class DevShowcase {
         bigTank(level, at, 28, 6, 14, 35F, new TankmateSpecies[]{TankmateSpecies.BAMBOO_SHARK, TankmateSpecies.BAMBOO_SHARK, TankmateSpecies.BLACKTIP_REEF_SHARK,
                 TankmateSpecies.SPOTTED_EAGLE_RAY, TankmateSpecies.COWNOSE_RAY, TankmateSpecies.COWNOSE_RAY, TankmateSpecies.COWNOSE_RAY,
                 TankmateSpecies.HONEYCOMB_MORAY}, "Riesen des Meeres");
+        // M71 part D: the ponds, after the big tanks (8 blocks further back: the big tanks are deeper than a row)
+        at = startRow(level, "Teiche");
+        LOGGER.info("[showcase] M71 pond row: {}", DevShowcaseM71.row(level, at.offset(0, 0, 8)));
     }
 
     /**

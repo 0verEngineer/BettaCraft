@@ -63,6 +63,8 @@ final class DevClientSmokeOverlays {
     private List<Target> targets = List.of();
     private volatile CompoundTag serverData;
     private volatile boolean serverDone;
+    /** M71 part D: where the player's feet stay until the next look (no falling, no sinking in water while sneaking). */
+    private volatile Vec3 hold;
     private int shot;
 
     DevClientSmokeOverlays() {
@@ -161,6 +163,7 @@ final class DevClientSmokeOverlays {
             float pitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
             p.teleportTo(level, eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
             p.setDeltaMovement(Vec3.ZERO);
+            hold = new Vec3(eye.x, eye.y - p.getEyeHeight(), eye.z);
         });
     }
 
@@ -189,6 +192,11 @@ final class DevClientSmokeOverlays {
                 else if (e != null) d = InfoData.animal(e);
             } else if (level.getBlockState(t.pos).getBlock() instanceof TankBlock) d = InfoData.tank(level, t.pos);
             else d = InfoData.block(level, t.pos);
+            // M71 part D: WTHIT sends no server data for blocks without a block entity: a plant's pond lines are the client's guess
+            if ("wthit".equals(mod) && d != null && t.entity == null && level.getBlockEntity(t.pos) == null) {
+                for (String k : List.copyOf(d.getAllKeys())) if (k.startsWith("pp") || k.startsWith("pa")) d.remove(k);
+                if (d.isEmpty()) d = null;
+            }
             serverData = d;
             serverDone = true;
         });
@@ -308,6 +316,8 @@ final class DevClientSmokeOverlays {
         if (mc.player != null && !steps.isEmpty()) {
             mc.player.getAbilities().flying = false;
             mc.player.setDeltaMovement(Vec3.ZERO);
+            Vec3 h = hold;
+            if (h != null) mc.player.setPos(h.x, h.y, h.z);
         }
         if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen || mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
