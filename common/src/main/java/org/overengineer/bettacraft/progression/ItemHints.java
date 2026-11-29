@@ -89,6 +89,10 @@ public final class ItemHints {
         if (item instanceof DecorItem) return "info.bettacraft.decor";
         // M22.3: the wild corals of the reefs share one text
         if (item instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof org.overengineer.bettacraft.reef.WildCoralBlock) return "info.bettacraft.wild_coral";
+        // M71 part C: the pond plants (the four water lilies share one text)
+        if (item instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof org.overengineer.bettacraft.pond.plants.PondPlantBlock pp) {
+            return "info.bettacraft.pond_plant." + pp.plant().species();
+        }
         // M19: bucket and spawn egg of a tankmate share the care sheet of the species
         if (item instanceof org.overengineer.bettacraft.tankmates.TankmateBucketItem b) return "info.bettacraft.tankmate." + b.species().id();
         for (var e : org.overengineer.bettacraft.registry.ModItems.TANKMATE_SPAWN_EGGS.entrySet()) {
