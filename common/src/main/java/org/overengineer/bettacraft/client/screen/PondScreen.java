@@ -1,0 +1,517 @@
+package org.overengineer.bettacraft.client.screen;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import org.overengineer.bettacraft.entity.betta.BettaTooltip;
+import org.overengineer.bettacraft.entity.betta.LifeStage;
+import org.overengineer.bettacraft.network.TankActionPayload;
+import org.overengineer.bettacraft.platform.network.PacketDistributor;
+import org.overengineer.bettacraft.pond.PondMenu;
+import org.overengineer.bettacraft.pond.PondMenuView;
+import org.overengineer.bettacraft.pond.PondStatus;
+import org.overengineer.bettacraft.tank.TankCare;
+import org.overengineer.bettacraft.tank.TankData;
+import org.overengineer.bettacraft.tank.TankTemperature;
+import org.overengineer.bettacraft.tank.menu.TankActions;
+
+/**
+ * M71 part D: the pond menu (at the pond pump): six tabs like the tank menu (overview, water, animals, breeding, devices, log),
+ * drawn in code with the tank menu's panel, tab buttons and fitting buttons. Long lines wrap; a tab with more lines than room
+ * scrolls with the mouse wheel. Everything comes from {@link PondMenuView}.
+ */
+public class PondScreen extends AbstractContainerScreen<PondMenu> {
+    private static final int W = 248, H = 172, CX = 7, CY = 17, CW = 234, CH = 148, ROW = 10;
+    private static final int TEXT = 0xE0E0E0, DIM = 0xA0A0A0;
+
+    private enum Tab { OVERVIEW, WATER, INHABITANTS, BREEDING, DEVICES, LOG }
+
+    private Tab tab = Tab.OVERVIEW;
+    private int scroll;
+    private int listScroll;
+    @Nullable
+    private UUID selected;
+    private final List<Button> tabs = new ArrayList<>();
+    private Button targetDown, targetUp, bucketButton, bagButton;
+    /** The rows of the last frame of a text tab (for the scroll limits). */
+    private int rowsDrawn;
+    private final List<String> fitProblems = new ArrayList<>();
+    @Nullable
+    private List<Component> pendingTooltip;
+
+    public PondScreen(PondMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        imageWidth = W;
+        imageHeight = H;
+        inventoryLabelY = 10000;
+        titleLabelY = 10000;
+    }
+
+    @Nullable
+    private PondMenuView view() {
+        return menu.view();
+    }
+
+    private void send(int action, int value, @Nullable UUID target) {
+        PacketDistributor.sendToServer(new TankActionPayload(menu.containerId, action, value, "", Optional.ofNullable(target)));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        tabs.clear();
+        Tab[] order = Tab.values();
+        int[] labels = new int[order.length];
+        int sum = 0;
+        for (int i = 0; i < order.length; i++) sum += labels[i] = font.width(tabLabel(order[i]));
+        int tabsW = CW + 2;
+        TankScreen.TAB_LABEL_SCALE = TankScreen.tabScale(sum, order.length, tabsW);
+        int[] widths = TankScreen.tabWidths(labels, TankScreen.TAB_LABEL_SCALE, tabsW);
+        int tx = leftPos + 5;
+        for (int i = 0; i < order.length; i++) {
+            Tab t = order[i];
+            tabs.add(addRenderableWidget(new TankScreen.TabButton(tx, topPos + 3, widths[i], 13, tabLabel(t), b -> setTab(t))));
+            tx += widths[i];
+        }
+        int x = leftPos + CX, y = topPos + CY;
+        targetDown = addRenderableWidget(Button.builder(Component.literal("-"), b -> target(-1)).bounds(x + CW - 34, y + 4 + 5 * ROW - 2, 14, 12).build());
+        targetUp = addRenderableWidget(Button.builder(Component.literal("+"), b -> target(1)).bounds(x + CW - 18, y + 4 + 5 * ROW - 2, 14, 12).build());
+        targetDown.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.target_tooltip")));
+        targetUp.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.target_tooltip")));
+        int bw = (CW - 112 - 12) / 2;
+        bucketButton = addRenderableWidget(new TankScreen.FitButton(x + 108, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bucket"),
+                b -> takeOut(false)));
+        bagButton = addRenderableWidget(new TankScreen.FitButton(x + 112 + bw, y + CH - 18, bw, 14, Component.translatable("gui.bettacraft.pond.take_bag"),
+                b -> takeOut(true)));
+        bucketButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
+        bagButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
+        updateWidgets();
+    }
+
+    private static Component tabLabel(Tab t) {
+        return Component.translatable("gui.bettacraft.tab." + t.name().toLowerCase(Locale.ROOT));
+    }
+
+    private void setTab(Tab t) {
+        if (tab != t) scroll = 0;
+        tab = t;
+        setFocused(null);
+        updateWidgets();
+    }
+
+    private void target(int dir) {
+        PondMenuView v = view();
+        if (v == null) return;
+        float step = hasShiftDown() ? 2.0F : 0.5F;
+        float t = TankTemperature.clampTarget(v.targetTemp + dir * step);
+        send(TankActions.SET_TARGET, Math.round(t * 2), null);
+    }
+
+    private void takeOut(boolean bag) {
+        PondMenuView.Animal a = selectedAnimal();
+        if (a != null) send(TankActions.TAKE_OUT, bag ? 1 : 0, a.id());
+    }
+
+    @Nullable
+    private PondMenuView.Animal selectedAnimal() {
+        PondMenuView v = view();
+        if (v == null || v.inhabitants.isEmpty()) return null;
+        for (PondMenuView.Animal a : v.inhabitants) if (a.id().equals(selected)) return a;
+        return v.inhabitants.getFirst();
+    }
+
+    private void updateWidgets() {
+        PondMenuView v = view();
+        boolean pond = v != null && v.status == PondStatus.POND;
+        boolean heat = pond && v.devicesOn && (v.heaterBlocks > 0 || v.coolerBlocks > 0);
+        targetDown.visible = targetUp.visible = tab == Tab.WATER && heat && anchorY >= 0;
+        if (anchorY >= 0) {
+            targetDown.setY(topPos + anchorY - 2);
+            targetUp.setY(topPos + anchorY - 2);
+        }
+        boolean animals = tab == Tab.INHABITANTS && pond && !v.inhabitants.isEmpty();
+        bucketButton.visible = bagButton.visible = animals;
+        PondMenuView.Animal a = animals ? selectedAnimal() : null;
+        if (a != null) {
+            bucketButton.setMessage(Component.translatable(a.big() ? "gui.bettacraft.pond.take_tub" : "gui.bettacraft.pond.take_bucket"));
+            bagButton.visible = !a.big();
+        }
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        updateWidgets();
+    }
+
+    // ------------------------------------------------------------------ input
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        int d = sy > 0 ? -1 : sy < 0 ? 1 : 0;
+        if (tab == Tab.INHABITANTS && mx < leftPos + CX + 104) listScroll = Math.max(0, listScroll + d);
+        else scroll = Math.max(0, scroll + d);
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        PondMenuView v = view();
+        if (v != null && tab == Tab.INHABITANTS && button == 0) {
+            int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
+            if (lx >= 2 && lx < 102 && ly >= 3) {
+                int row = (ly - 3) / ROW + listScroll;
+                if (row >= 0 && row < v.inhabitants.size() && (ly - 3) / ROW < listRows()) {
+                    selected = v.inhabitants.get(row).id();
+                    updateWidgets();
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    private static int listRows() {
+        return (CH - 6) / ROW;
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        TankScreen.panel(g, leftPos, topPos, W, H);
+        int cx = leftPos + CX, cy = topPos + CY;
+        g.fill(cx, cy, cx + CW, cy + CH, 0xFF373737);
+        g.fill(cx + 1, cy + 1, cx + CW, cy + CH, 0xFFFFFFFF);
+        g.fill(cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, 0xFF2E3339);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        pendingTooltip = null;
+        super.render(g, mouseX, mouseY, partialTick);
+        if (pendingTooltip != null) g.renderComponentTooltip(font, pendingTooltip, mouseX, mouseY);
+        else renderTooltip(g, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        fitProblems.clear();
+        int before = anchorY;
+        anchorY = -1;
+        PondMenuView v = view();
+        int mx = mouseX - leftPos, my = mouseY - topPos;
+        if (v == null) {
+            g.drawString(font, Component.translatable("gui.bettacraft.loading"), CX + 4, CY + 4, TEXT, false);
+            return;
+        }
+        switch (tab) {
+            case OVERVIEW -> drawRows(g, overviewRows(v));
+            case WATER -> drawRows(g, waterRows(v));
+            case INHABITANTS -> drawAnimals(g, v, mx, my);
+            case BREEDING -> drawRows(g, lineRows(v.breeding));
+            case DEVICES -> drawRows(g, lineRows(v.devices));
+            case LOG -> drawRows(g, logRows(v));
+        }
+        if (anchorY != before) updateWidgets();
+    }
+
+    /** A line of a text tab with its colour (wrapped into rows when drawn). */
+    private record Row(Component text, int color, boolean indent, boolean anchor) {
+        Row(Component text, int color) {
+            this(text, color, false, false);
+        }
+
+        Row(Component text, int color, boolean indent) {
+            this(text, color, indent, false);
+        }
+    }
+
+    /** The y (in the panel) of the row that carries the target buttons in the last frame, or -1 when it is not visible. */
+    private int anchorY = -1;
+
+    private void drawRows(GuiGraphics g, List<Row> rows) {
+        int width = CW - 12;
+        List<FormattedCharSequence> wrapped = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        List<Integer> indents = new ArrayList<>();
+        int anchorRow = -1;
+        for (Row r : rows) {
+            int ind = r.indent() ? 8 : 0;
+            if (r.anchor()) anchorRow = wrapped.size();
+            List<FormattedCharSequence> parts = font.split(r.text(), width - ind - (r.anchor() ? 36 : 0));
+            for (int i = 0; i < parts.size(); i++) {
+                wrapped.add(parts.get(i));
+                colors.add(r.color());
+                indents.add(ind + (i > 0 ? 6 : 0));
+            }
+        }
+        int visible = (CH - 6) / ROW;
+        rowsDrawn = wrapped.size();
+        scroll = Mth.clamp(scroll, 0, Math.max(0, wrapped.size() - visible));
+        int x = CX + 5, y = CY + 4;
+        anchorY = anchorRow >= scroll && anchorRow < scroll + visible ? y + (anchorRow - scroll) * ROW : -1;
+        for (int i = 0; i < visible && i + scroll < wrapped.size(); i++) {
+            int k = i + scroll;
+            g.drawString(font, wrapped.get(k), x + indents.get(k), y + i * ROW, colors.get(k), false);
+        }
+        scrollbar(g, wrapped.size(), visible, scroll);
+    }
+
+    private void scrollbar(GuiGraphics g, int total, int rows, int at) {
+        if (total <= rows) return;
+        int top = CY + 2, h = CH - 4, x = CX + CW - 4;
+        int bh = Math.max(8, h * rows / total);
+        int by = top + (h - bh) * at / Math.max(1, total - rows);
+        g.fill(x, top, x + 2, top + h, 0xFF202020);
+        g.fill(x, by, x + 2, by + bh, 0xFF9AA4AE);
+    }
+
+    private static String f1(double v) {
+        return String.format(Locale.ROOT, "%.1f", v);
+    }
+
+    private static int tempColor(float t) {
+        return TankTemperature.isTolerable(t) ? (TankTemperature.isOptimal(t) ? 0x80FF80 : 0xFFE080) : 0x80C8FF;
+    }
+
+    private static Component statusLine(PondMenuView v) {
+        ChatFormatting c = switch (v.status) {
+            case POND -> ChatFormatting.AQUA;
+            case OPEN, TOO_BIG, NO_WATER -> ChatFormatting.GOLD;
+            default -> ChatFormatting.YELLOW;
+        };
+        return Component.translatable("gui.bettacraft.pond.status." + v.status.key()).withStyle(c, ChatFormatting.BOLD);
+    }
+
+    List<Row> overviewRows(PondMenuView v) {
+        List<Row> out = new ArrayList<>();
+        out.add(new Row(statusLine(v), TEXT));
+        String k = "gui.bettacraft.pond.";
+        switch (v.status) {
+            case POND -> {
+                out.add(new Row(Component.translatable(k + "size", v.sizeX, v.sizeY, v.sizeZ, v.waterBlocks, v.maxBlocks), TEXT));
+                out.add(new Row(Component.translatable(k + "depth", v.depth, v.surface, v.sky), TEXT));
+                MutableComponent temp = Component.translatable(k + "temp", Component.literal(f1(v.waterTemp)).withColor(tempColor(v.waterTemp)),
+                        Float.isNaN(v.airTemp) ? Component.literal("-") : Component.literal(f1(v.airTemp)));
+                out.add(new Row(temp, TEXT));
+                int lc = v.nature && v.level < v.lowLevel ? 0xFF7070 : v.level < 80 ? 0xFFE080 : TEXT;
+                out.add(new Row(Component.translatable(k + "level", f1(v.level), trend(v)), lc));
+                out.add(new Row(Component.translatable(k + "animals", v.animals, f1(v.stocking), f1(v.room)), v.crowded ? 0xFFC060 : TEXT));
+                if (v.crowded) out.add(new Row(Component.translatable("message.bettacraft.pond.crowded"), 0xFFC060, true));
+                out.add(new Row(Component.translatable(k + "plants", v.plants), TEXT));
+                if (!v.substrate.isEmpty()) {
+                    MutableComponent sub = Component.empty();
+                    for (int i = 0; i < v.substrate.size(); i++) {
+                        if (i > 0) sub.append(", ");
+                        sub.append(PondMenuView.substrateName(v.substrate.get(i)));
+                    }
+                    out.add(new Row(Component.translatable(k + "substrate", sub), DIM));
+                }
+                if (v.frozen) out.add(new Row(Component.translatable(k + "frozen", v.ice, v.surface), 0x80E0FF));
+                else if (v.ice > 0) out.add(new Row(Component.translatable(k + "ice", v.ice), 0x80E0FF));
+                if (v.waterBad) out.add(new Row(Component.translatable(k + "water_bad"), 0xFF7070));
+                out.add(new Row(Component.translatable(k + "hint_open"), DIM));
+            }
+            case SECONDARY -> {
+                String at = v.primary == null ? "?" : v.primary.getX() + " " + v.primary.getY() + " " + v.primary.getZ();
+                out.add(new Row(Component.translatable(k + "explain.secondary", at), TEXT));
+            }
+            case TOO_BIG -> out.add(new Row(Component.translatable(k + "explain.too_big", v.maxBlocks), TEXT));
+            default -> out.add(new Row(Component.translatable(k + "explain." + v.status.key()), TEXT));
+        }
+        return out;
+    }
+
+    private static Component trend(PondMenuView v) {
+        String k = "gui.bettacraft.pond.trend.";
+        if (!v.nature) return Component.translatable(k + "none");
+        if (v.trend > 0.05) return Component.translatable(k + "rain", f1(v.trend)).withStyle(ChatFormatting.AQUA);
+        if (v.trend < -0.05) return Component.translatable(k + "evaporation", f1(-v.trend)).withStyle(ChatFormatting.GOLD);
+        if (v.frozen) return Component.translatable(k + "frozen");
+        return Component.translatable(k + "steady");
+    }
+
+    List<Row> waterRows(PondMenuView v) {
+        List<Row> out = new ArrayList<>();
+        String k = "gui.bettacraft.pond.water.";
+        if (v.status != PondStatus.POND) {
+            out.add(new Row(statusLine(v), TEXT));
+            out.add(new Row(Component.translatable("gui.bettacraft.pond.no_care"), DIM));
+            return out;
+        }
+        int q = Math.round(v.quality * 100);
+        out.add(new Row(Component.translatable(k + "quality", q), v.waterBad ? 0xFF7070 : q < 60 ? 0xFFE080 : 0x80FF80));
+        int nc = v.nitrate >= v.nitrateLethal ? 0xFF7070 : v.nitrate >= v.nitrateStress ? 0xFFE080 : TEXT;
+        out.add(new Row(Component.translatable(k + "nitrate", f1(v.nitrate), Math.round(v.nitrateStress)), nc));
+        if (Float.isNaN(v.oxygen)) out.add(new Row(Component.translatable(k + "oxygen_off"), DIM));
+        else {
+            String state = v.oxygen >= org.overengineer.bettacraft.tank.TankAeration.GOOD_FROM ? "good" : v.oxygen >= org.overengineer.bettacraft.tank.TankAeration.CRITICAL_BELOW ? "low" : "critical";
+            int oc = "good".equals(state) ? 0x80FF80 : "low".equals(state) ? 0xFFE080 : 0xFF7070;
+            out.add(new Row(Component.translatable(k + "oxygen", f1(v.oxygen), Component.translatable(k + "oxygen." + state), f1(v.oxygenExchange)), oc));
+        }
+        String salt = v.salinity < 0.5 ? "fresh" : v.salinity < 20 ? "brackish" : "sea";
+        out.add(new Row(Component.translatable(k + "salinity", f1(v.salinity), Component.translatable(k + "salt." + salt)), TEXT));
+        out.add(new Row(Component.translatable(k + "temp", Component.literal(f1(v.waterTemp)).withColor(tempColor(v.waterTemp)),
+                Float.isNaN(v.airTemp) ? Component.literal("-") : Component.literal(f1(v.airTemp))), TEXT));
+        if (v.devicesOn && (v.heaterBlocks > 0 || v.coolerBlocks > 0)) {
+            out.add(new Row(Component.translatable(k + "target", f1(v.targetTemp), Math.round(v.heaterBlocks), Math.round(v.coolerBlocks)), 0x80E0FF, false, true));
+        } else {
+            out.add(new Row(Component.translatable(k + "no_heater"), DIM));
+        }
+        out.add(new Row(Component.translatable("gui.bettacraft.pond.level", f1(v.level), trend(v)), v.nature && v.level < v.lowLevel ? 0xFF7070 : TEXT));
+        if (v.raining) out.add(new Row(Component.translatable(k + "raining"), 0x80E0FF, true));
+        if (v.frozen) out.add(new Row(Component.translatable("gui.bettacraft.pond.frozen", v.ice, v.surface), 0x80E0FF, true));
+        if (!v.nature) out.add(new Row(Component.translatable(k + "nature_off"), DIM));
+        out.add(new Row(Component.translatable(k + "filter", Math.round(v.filterBlocks), v.waterBlocks), v.filterBlocks < v.waterBlocks ? 0xFFE080 : TEXT));
+        return out;
+    }
+
+    private List<Row> lineRows(List<PondMenuView.Line> lines) {
+        List<Row> out = new ArrayList<>();
+        for (PondMenuView.Line l : lines) out.add(new Row(l.text(), l.color(), l.key().startsWith("log.")));
+        if (out.isEmpty()) out.add(new Row(Component.translatable("gui.bettacraft.pond.nothing"), DIM));
+        return out;
+    }
+
+    private List<Row> logRows(PondMenuView v) {
+        List<Row> out = new ArrayList<>();
+        for (int i = v.log.size() - 1; i >= 0; i--) {
+            TankData.LogEntry e = v.log.get(i);
+            Component text = Component.translatable(e.key(), e.args().stream().map(TankCare::argComponent).toArray());
+            out.add(new Row(Component.translatable("gui.bettacraft.log.line", e.time() / 24000L + 1, text), LogStyle.color(e.key())));
+        }
+        if (out.isEmpty()) out.add(new Row(Component.translatable("gui.bettacraft.log.empty"), DIM));
+        return out;
+    }
+
+    private void drawAnimals(GuiGraphics g, PondMenuView v, int mx, int my) {
+        if (v.status != PondStatus.POND) {
+            drawRows(g, List.of(new Row(statusLine(v), TEXT), new Row(Component.translatable("gui.bettacraft.pond.no_care"), DIM)));
+            return;
+        }
+        if (v.inhabitants.isEmpty()) {
+            drawRows(g, List.of(new Row(Component.translatable("gui.bettacraft.pond.no_animals"), DIM)));
+            return;
+        }
+        int rows = listRows();
+        listScroll = Mth.clamp(listScroll, 0, Math.max(0, v.inhabitants.size() - rows));
+        PondMenuView.Animal sel = selectedAnimal();
+        int x = CX + 3, y = CY + 3;
+        g.fill(CX + 104, CY + 2, CX + 105, CY + CH - 2, 0xFF505860);
+        for (int i = 0; i < rows && i + listScroll < v.inhabitants.size(); i++) {
+            PondMenuView.Animal a = v.inhabitants.get(i + listScroll);
+            int ry = y + i * ROW;
+            if (sel != null && a.id().equals(sel.id())) g.fill(x - 1, ry - 1, x + 99, ry + 9, 0xFF44505C);
+            MutableComponent name = Component.empty();
+            if (!a.sex().isEmpty()) name.append(a.sex().equals("f") ? "♀ " : "♂ ");
+            name.append(a.displayName());
+            int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
+            fitLine(g, name, x + 1, ry, color, 97);
+        }
+        if (v.inhabitants.size() > rows) {
+            int top = CY + 2, h = CH - 4, bx = CX + 101;
+            int bh = Math.max(8, h * rows / v.inhabitants.size());
+            int by = top + (h - bh) * listScroll / Math.max(1, v.inhabitants.size() - rows);
+            g.fill(bx, top, bx + 2, top + h, 0xFF202020);
+            g.fill(bx, by, bx + 2, by + bh, 0xFF9AA4AE);
+        }
+        if (sel == null) return;
+        int dx = CX + 109, dw = CW - 113;
+        int dy = CY + 4;
+        String k = "gui.bettacraft.pond.animal.";
+        List<Component> lines = new ArrayList<>();
+        lines.add(sel.displayName().copy().withStyle(ChatFormatting.BOLD));
+        if (!sel.name().isEmpty()) lines.add(Component.translatable(sel.typeKey()).withStyle(ChatFormatting.GRAY));
+        Component stage = Component.translatable(LifeStage.byId(sel.stage().isEmpty() ? LifeStage.ADULT.id() : sel.stage()).translationKey());
+        lines.add(sel.sex().isEmpty() ? stage : Component.translatable("gui.bettacraft.fish.sex_stage", BettaTooltip.sex(sel.sex().equals("f")), stage));
+        lines.add(Component.translatable(k + "health", Math.round(sel.health() * 100)));
+        lines.add(Component.translatable(k + "fed", Math.round(sel.satiation() * 100)));
+        lines.add(Component.translatable(k + "hp", Math.round(sel.hp() * 100)));
+        if (sel.sick()) lines.add(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
+        if (sel.generation() > 0) lines.add(Component.translatable(k + "generation", sel.generation()));
+        for (Component c : lines) {
+            for (FormattedCharSequence s : font.split(c, dw)) {
+                if (dy > CY + CH - 32) break;
+                g.drawString(font, s, dx, dy, TEXT, false);
+                dy += ROW;
+            }
+        }
+        g.drawString(font, Component.translatable(k + "count", v.inhabitants.size()), dx, CY + CH - 30, DIM, false);
+    }
+
+    private void fitLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth) {
+        int w = font.width(c);
+        if (w <= maxWidth || w <= 0) {
+            g.drawString(font, c, x, y, color, false);
+            return;
+        }
+        float s = Math.max(0.5F, maxWidth / (float) w);
+        if (s < 0.75F) fitProblems.add("'" + c.getString() + "' " + w + " > " + maxWidth + " (" + Math.round(s * 100) + " %)");
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1 - s) * 4, 0);
+        g.pose().scale(s, s, 1);
+        g.drawString(font, c, 0, 0, color, false);
+        g.pose().popPose();
+    }
+
+    // ------------------------------------------------------------------ dev smoke tests
+
+    /** Dev smoke test only: shows the tab with this index (0 overview .. 5 log). */
+    public void selectTabForTest(int index) {
+        setTab(Tab.values()[Mth.clamp(index, 0, Tab.values().length - 1)]);
+    }
+
+    public static int tabCountForTest() {
+        return Tab.values().length;
+    }
+
+    /** Dev smoke test only: the lines of text of the last frame that were drawn at less than 75 % of their size. */
+    public List<String> textFitForTest() {
+        return List.copyOf(fitProblems);
+    }
+
+    /** Dev smoke test only: the visible buttons whose label is wider than their room (a fitting button counts below 75 %). */
+    public List<String> overflowForTest() {
+        List<String> out = new ArrayList<>();
+        for (var r : children()) {
+            if (!(r instanceof net.minecraft.client.gui.components.AbstractWidget w) || !w.visible) continue;
+            int tw = font.width(w.getMessage());
+            if (w instanceof TankScreen.TabButton) {
+                int room = (int) ((w.getWidth() - 3) / TankScreen.TAB_LABEL_SCALE);
+                if (tw > room) out.add("tab '" + w.getMessage().getString() + "' " + tw + " > " + room);
+                continue;
+            }
+            int room = w.getWidth() - 4;
+            if (tw <= room) continue;
+            if (w instanceof TankScreen.FitButton && room / (float) tw >= 0.75F) continue;
+            out.add("'" + w.getMessage().getString() + "' " + tw + " > " + room);
+        }
+        return out;
+    }
+
+    /** Dev smoke test only: the rows the last text tab had (wrapped). */
+    public int rowsForTest() {
+        return rowsDrawn;
+    }
+
+    /** Dev smoke test only: selects the nth animal of the list. */
+    public void selectAnimalForTest(int index) {
+        PondMenuView v = view();
+        if (v != null && index < v.inhabitants.size()) selected = v.inhabitants.get(index).id();
+        updateWidgets();
+    }
+}

@@ -51,5 +51,9 @@ public final class ModMenus {
     public static final Supplier<MenuType<org.overengineer.bettacraft.reef.CalciumReactorMenu>> CALCIUM_REACTOR = MENUS.register("calcium_reactor",
             () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.reef.CalciumReactorMenu::new));
 
+    /** M71 part D: the pond menu at the pond pump. */
+    public static final Supplier<MenuType<org.overengineer.bettacraft.pond.PondMenu>> POND = MENUS.register("pond",
+            () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.pond.PondMenu::new));
+
     private ModMenus() {}
 }
