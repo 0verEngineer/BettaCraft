@@ -250,32 +250,256 @@
                                                                                                                                                                         "name": "bettacraft:animal",
                                                                                                                                                                         "on_false": {
                                                                                                                                                                           "type": "minecraft:condition",
-                                                                                                                                                                          "name": "bettacraft:filled",
+                                                                                                                                                                          "name": "bettacraft:animal",
                                                                                                                                                                           "on_false": {
-                                                                                                                                                                            "type": "minecraft:model",
-                                                                                                                                                                            "model": "bettacraft:item/fish_bag",
-                                                                                                                                                                            "tints": [
-                                                                                                                                                                              {
-                                                                                                                                                                                "type": "bettacraft:tint",
-                                                                                                                                                                                "index": 0
+                                                                                                                                                                            "type": "minecraft:condition",
+                                                                                                                                                                            "name": "bettacraft:animal",
+                                                                                                                                                                            "on_false": {
+                                                                                                                                                                              "type": "minecraft:condition",
+                                                                                                                                                                              "name": "bettacraft:animal",
+                                                                                                                                                                              "on_false": {
+                                                                                                                                                                                "type": "minecraft:condition",
+                                                                                                                                                                                "name": "bettacraft:animal",
+                                                                                                                                                                                "on_false": {
+                                                                                                                                                                                  "type": "minecraft:condition",
+                                                                                                                                                                                  "name": "bettacraft:animal",
+                                                                                                                                                                                  "on_false": {
+                                                                                                                                                                                    "type": "minecraft:condition",
+                                                                                                                                                                                    "name": "bettacraft:animal",
+                                                                                                                                                                                    "on_false": {
+                                                                                                                                                                                      "type": "minecraft:condition",
+                                                                                                                                                                                      "name": "bettacraft:animal",
+                                                                                                                                                                                      "on_false": {
+                                                                                                                                                                                        "type": "minecraft:condition",
+                                                                                                                                                                                        "name": "bettacraft:animal",
+                                                                                                                                                                                        "on_false": {
+                                                                                                                                                                                          "type": "minecraft:condition",
+                                                                                                                                                                                          "name": "bettacraft:filled",
+                                                                                                                                                                                          "on_false": {
+                                                                                                                                                                                            "type": "minecraft:model",
+                                                                                                                                                                                            "model": "bettacraft:item/fish_bag",
+                                                                                                                                                                                            "tints": [
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 0
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 1
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 2
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 3
+                                                                                                                                                                                              }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                          },
+                                                                                                                                                                                          "on_true": {
+                                                                                                                                                                                            "type": "minecraft:model",
+                                                                                                                                                                                            "model": "bettacraft:item/fish_bag_filled",
+                                                                                                                                                                                            "tints": [
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 0
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 1
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 2
+                                                                                                                                                                                              },
+                                                                                                                                                                                              {
+                                                                                                                                                                                                "type": "bettacraft:tint",
+                                                                                                                                                                                                "index": 3
+                                                                                                                                                                                              }
+                                                                                                                                                                                            ]
+                                                                                                                                                                                          },
+                                                                                                                                                                                          "property": "bettacraft:property",
+                                                                                                                                                                                          "threshold": 1.0
+                                                                                                                                                                                        },
+                                                                                                                                                                                        "on_true": {
+                                                                                                                                                                                          "type": "minecraft:model",
+                                                                                                                                                                                          "model": "bettacraft:item/fish_bag_neon_tetra",
+                                                                                                                                                                                          "tints": [
+                                                                                                                                                                                            {
+                                                                                                                                                                                              "type": "bettacraft:tint",
+                                                                                                                                                                                              "index": 0
+                                                                                                                                                                                            },
+                                                                                                                                                                                            {
+                                                                                                                                                                                              "type": "bettacraft:tint",
+                                                                                                                                                                                              "index": 1
+                                                                                                                                                                                            },
+                                                                                                                                                                                            {
+                                                                                                                                                                                              "type": "bettacraft:tint",
+                                                                                                                                                                                              "index": 2
+                                                                                                                                                                                            },
+                                                                                                                                                                                            {
+                                                                                                                                                                                              "type": "bettacraft:tint",
+                                                                                                                                                                                              "index": 3
+                                                                                                                                                                                            }
+                                                                                                                                                                                          ]
+                                                                                                                                                                                        },
+                                                                                                                                                                                        "property": "bettacraft:property",
+                                                                                                                                                                                        "threshold": 5.0E-4
+                                                                                                                                                                                      },
+                                                                                                                                                                                      "on_true": {
+                                                                                                                                                                                        "type": "minecraft:model",
+                                                                                                                                                                                        "model": "bettacraft:item/fish_bag_cardinal_tetra",
+                                                                                                                                                                                        "tints": [
+                                                                                                                                                                                          {
+                                                                                                                                                                                            "type": "bettacraft:tint",
+                                                                                                                                                                                            "index": 0
+                                                                                                                                                                                          },
+                                                                                                                                                                                          {
+                                                                                                                                                                                            "type": "bettacraft:tint",
+                                                                                                                                                                                            "index": 1
+                                                                                                                                                                                          },
+                                                                                                                                                                                          {
+                                                                                                                                                                                            "type": "bettacraft:tint",
+                                                                                                                                                                                            "index": 2
+                                                                                                                                                                                          },
+                                                                                                                                                                                          {
+                                                                                                                                                                                            "type": "bettacraft:tint",
+                                                                                                                                                                                            "index": 3
+                                                                                                                                                                                          }
+                                                                                                                                                                                        ]
+                                                                                                                                                                                      },
+                                                                                                                                                                                      "property": "bettacraft:property",
+                                                                                                                                                                                      "threshold": 0.0015
+                                                                                                                                                                                    },
+                                                                                                                                                                                    "on_true": {
+                                                                                                                                                                                      "type": "minecraft:model",
+                                                                                                                                                                                      "model": "bettacraft:item/fish_bag_green_neon_tetra",
+                                                                                                                                                                                      "tints": [
+                                                                                                                                                                                        {
+                                                                                                                                                                                          "type": "bettacraft:tint",
+                                                                                                                                                                                          "index": 0
+                                                                                                                                                                                        },
+                                                                                                                                                                                        {
+                                                                                                                                                                                          "type": "bettacraft:tint",
+                                                                                                                                                                                          "index": 1
+                                                                                                                                                                                        },
+                                                                                                                                                                                        {
+                                                                                                                                                                                          "type": "bettacraft:tint",
+                                                                                                                                                                                          "index": 2
+                                                                                                                                                                                        },
+                                                                                                                                                                                        {
+                                                                                                                                                                                          "type": "bettacraft:tint",
+                                                                                                                                                                                          "index": 3
+                                                                                                                                                                                        }
+                                                                                                                                                                                      ]
+                                                                                                                                                                                    },
+                                                                                                                                                                                    "property": "bettacraft:property",
+                                                                                                                                                                                    "threshold": 0.0025
+                                                                                                                                                                                  },
+                                                                                                                                                                                  "on_true": {
+                                                                                                                                                                                    "type": "minecraft:model",
+                                                                                                                                                                                    "model": "bettacraft:item/fish_bag_ember_tetra",
+                                                                                                                                                                                    "tints": [
+                                                                                                                                                                                      {
+                                                                                                                                                                                        "type": "bettacraft:tint",
+                                                                                                                                                                                        "index": 0
+                                                                                                                                                                                      },
+                                                                                                                                                                                      {
+                                                                                                                                                                                        "type": "bettacraft:tint",
+                                                                                                                                                                                        "index": 1
+                                                                                                                                                                                      },
+                                                                                                                                                                                      {
+                                                                                                                                                                                        "type": "bettacraft:tint",
+                                                                                                                                                                                        "index": 2
+                                                                                                                                                                                      },
+                                                                                                                                                                                      {
+                                                                                                                                                                                        "type": "bettacraft:tint",
+                                                                                                                                                                                        "index": 3
+                                                                                                                                                                                      }
+                                                                                                                                                                                    ]
+                                                                                                                                                                                  },
+                                                                                                                                                                                  "property": "bettacraft:property",
+                                                                                                                                                                                  "threshold": 0.0035
+                                                                                                                                                                                },
+                                                                                                                                                                                "on_true": {
+                                                                                                                                                                                  "type": "minecraft:model",
+                                                                                                                                                                                  "model": "bettacraft:item/fish_bag_glowlight_tetra",
+                                                                                                                                                                                  "tints": [
+                                                                                                                                                                                    {
+                                                                                                                                                                                      "type": "bettacraft:tint",
+                                                                                                                                                                                      "index": 0
+                                                                                                                                                                                    },
+                                                                                                                                                                                    {
+                                                                                                                                                                                      "type": "bettacraft:tint",
+                                                                                                                                                                                      "index": 1
+                                                                                                                                                                                    },
+                                                                                                                                                                                    {
+                                                                                                                                                                                      "type": "bettacraft:tint",
+                                                                                                                                                                                      "index": 2
+                                                                                                                                                                                    },
+                                                                                                                                                                                    {
+                                                                                                                                                                                      "type": "bettacraft:tint",
+                                                                                                                                                                                      "index": 3
+                                                                                                                                                                                    }
+                                                                                                                                                                                  ]
+                                                                                                                                                                                },
+                                                                                                                                                                                "property": "bettacraft:property",
+                                                                                                                                                                                "threshold": 0.0045
                                                                                                                                                                               },
-                                                                                                                                                                              {
-                                                                                                                                                                                "type": "bettacraft:tint",
-                                                                                                                                                                                "index": 1
+                                                                                                                                                                              "on_true": {
+                                                                                                                                                                                "type": "minecraft:model",
+                                                                                                                                                                                "model": "bettacraft:item/fish_bag_harlequin_rasbora",
+                                                                                                                                                                                "tints": [
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "type": "bettacraft:tint",
+                                                                                                                                                                                    "index": 0
+                                                                                                                                                                                  },
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "type": "bettacraft:tint",
+                                                                                                                                                                                    "index": 1
+                                                                                                                                                                                  },
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "type": "bettacraft:tint",
+                                                                                                                                                                                    "index": 2
+                                                                                                                                                                                  },
+                                                                                                                                                                                  {
+                                                                                                                                                                                    "type": "bettacraft:tint",
+                                                                                                                                                                                    "index": 3
+                                                                                                                                                                                  }
+                                                                                                                                                                                ]
                                                                                                                                                                               },
-                                                                                                                                                                              {
-                                                                                                                                                                                "type": "bettacraft:tint",
-                                                                                                                                                                                "index": 2
-                                                                                                                                                                              },
-                                                                                                                                                                              {
-                                                                                                                                                                                "type": "bettacraft:tint",
-                                                                                                                                                                                "index": 3
-                                                                                                                                                                              }
-                                                                                                                                                                            ]
+                                                                                                                                                                              "property": "bettacraft:property",
+                                                                                                                                                                              "threshold": 0.0055
+                                                                                                                                                                            },
+                                                                                                                                                                            "on_true": {
+                                                                                                                                                                              "type": "minecraft:model",
+                                                                                                                                                                              "model": "bettacraft:item/fish_bag_mosquito_rasbora",
+                                                                                                                                                                              "tints": [
+                                                                                                                                                                                {
+                                                                                                                                                                                  "type": "bettacraft:tint",
+                                                                                                                                                                                  "index": 0
+                                                                                                                                                                                },
+                                                                                                                                                                                {
+                                                                                                                                                                                  "type": "bettacraft:tint",
+                                                                                                                                                                                  "index": 1
+                                                                                                                                                                                },
+                                                                                                                                                                                {
+                                                                                                                                                                                  "type": "bettacraft:tint",
+                                                                                                                                                                                  "index": 2
+                                                                                                                                                                                },
+                                                                                                                                                                                {
+                                                                                                                                                                                  "type": "bettacraft:tint",
+                                                                                                                                                                                  "index": 3
+                                                                                                                                                                                }
+                                                                                                                                                                              ]
+                                                                                                                                                                            },
+                                                                                                                                                                            "property": "bettacraft:property",
+                                                                                                                                                                            "threshold": 0.0065
                                                                                                                                                                           },
                                                                                                                                                                           "on_true": {
                                                                                                                                                                             "type": "minecraft:model",
-                                                                                                                                                                            "model": "bettacraft:item/fish_bag_filled",
+                                                                                                                                                                            "model": "bettacraft:item/fish_bag_pygmy_cory",
                                                                                                                                                                             "tints": [
                                                                                                                                                                               {
                                                                                                                                                                                 "type": "bettacraft:tint",
@@ -296,11 +520,11 @@
                                                                                                                                                                             ]
                                                                                                                                                                           },
                                                                                                                                                                           "property": "bettacraft:property",
-                                                                                                                                                                          "threshold": 1.0
+                                                                                                                                                                          "threshold": 0.0075
                                                                                                                                                                         },
                                                                                                                                                                         "on_true": {
                                                                                                                                                                           "type": "minecraft:model",
-                                                                                                                                                                          "model": "bettacraft:item/fish_bag_neon_tetra",
+                                                                                                                                                                          "model": "bettacraft:item/fish_bag_panda_cory",
                                                                                                                                                                           "tints": [
                                                                                                                                                                             {
                                                                                                                                                                               "type": "bettacraft:tint",
@@ -321,11 +545,11 @@
                                                                                                                                                                           ]
                                                                                                                                                                         },
                                                                                                                                                                         "property": "bettacraft:property",
-                                                                                                                                                                        "threshold": 5.0E-4
+                                                                                                                                                                        "threshold": 0.0085
                                                                                                                                                                       },
                                                                                                                                                                       "on_true": {
                                                                                                                                                                         "type": "minecraft:model",
-                                                                                                                                                                        "model": "bettacraft:item/fish_bag_cardinal_tetra",
+                                                                                                                                                                        "model": "bettacraft:item/fish_bag_sterbai_cory",
                                                                                                                                                                         "tints": [
                                                                                                                                                                           {
                                                                                                                                                                             "type": "bettacraft:tint",
@@ -346,11 +570,11 @@
                                                                                                                                                                         ]
                                                                                                                                                                       },
                                                                                                                                                                       "property": "bettacraft:property",
-                                                                                                                                                                      "threshold": 0.0015
+                                                                                                                                                                      "threshold": 0.0095
                                                                                                                                                                     },
                                                                                                                                                                     "on_true": {
                                                                                                                                                                       "type": "minecraft:model",
-                                                                                                                                                                      "model": "bettacraft:item/fish_bag_green_neon_tetra",
+                                                                                                                                                                      "model": "bettacraft:item/fish_bag_green_gold_cory",
                                                                                                                                                                       "tints": [
                                                                                                                                                                         {
                                                                                                                                                                           "type": "bettacraft:tint",
@@ -371,11 +595,11 @@
                                                                                                                                                                       ]
                                                                                                                                                                     },
                                                                                                                                                                     "property": "bettacraft:property",
-                                                                                                                                                                    "threshold": 0.0025
+                                                                                                                                                                    "threshold": 0.0105
                                                                                                                                                                   },
                                                                                                                                                                   "on_true": {
                                                                                                                                                                     "type": "minecraft:model",
-                                                                                                                                                                    "model": "bettacraft:item/fish_bag_ember_tetra",
+                                                                                                                                                                    "model": "bettacraft:item/fish_bag_leopard_frog_pleco",
                                                                                                                                                                     "tints": [
                                                                                                                                                                       {
                                                                                                                                                                         "type": "bettacraft:tint",
@@ -396,11 +620,11 @@
                                                                                                                                                                     ]
                                                                                                                                                                   },
                                                                                                                                                                   "property": "bettacraft:property",
-                                                                                                                                                                  "threshold": 0.0035
+                                                                                                                                                                  "threshold": 0.0115
                                                                                                                                                                 },
                                                                                                                                                                 "on_true": {
                                                                                                                                                                   "type": "minecraft:model",
-                                                                                                                                                                  "model": "bettacraft:item/fish_bag_glowlight_tetra",
+                                                                                                                                                                  "model": "bettacraft:item/fish_bag_zebra_pleco",
                                                                                                                                                                   "tints": [
                                                                                                                                                                     {
                                                                                                                                                                       "type": "bettacraft:tint",
@@ -421,11 +645,11 @@
                                                                                                                                                                   ]
                                                                                                                                                                 },
                                                                                                                                                                 "property": "bettacraft:property",
-                                                                                                                                                                "threshold": 0.0045
+                                                                                                                                                                "threshold": 0.0125
                                                                                                                                                               },
                                                                                                                                                               "on_true": {
                                                                                                                                                                 "type": "minecraft:model",
-                                                                                                                                                                "model": "bettacraft:item/fish_bag_harlequin_rasbora",
+                                                                                                                                                                "model": "bettacraft:item/fish_bag_bristlenose_pleco",
                                                                                                                                                                 "tints": [
                                                                                                                                                                   {
                                                                                                                                                                     "type": "bettacraft:tint",
@@ -446,11 +670,11 @@
                                                                                                                                                                 ]
                                                                                                                                                               },
                                                                                                                                                               "property": "bettacraft:property",
-                                                                                                                                                              "threshold": 0.0055
+                                                                                                                                                              "threshold": 0.0135
                                                                                                                                                             },
                                                                                                                                                             "on_true": {
                                                                                                                                                               "type": "minecraft:model",
-                                                                                                                                                              "model": "bettacraft:item/fish_bag_mosquito_rasbora",
+                                                                                                                                                              "model": "bettacraft:item/fish_bag_otocinclus",
                                                                                                                                                               "tints": [
                                                                                                                                                                 {
                                                                                                                                                                   "type": "bettacraft:tint",
@@ -471,11 +695,11 @@
                                                                                                                                                               ]
                                                                                                                                                             },
                                                                                                                                                             "property": "bettacraft:property",
-                                                                                                                                                            "threshold": 0.0065
+                                                                                                                                                            "threshold": 0.0145
                                                                                                                                                           },
                                                                                                                                                           "on_true": {
                                                                                                                                                             "type": "minecraft:model",
-                                                                                                                                                            "model": "bettacraft:item/fish_bag_pygmy_cory",
+                                                                                                                                                            "model": "bettacraft:item/fish_bag_kuhli_loach",
                                                                                                                                                             "tints": [
                                                                                                                                                               {
                                                                                                                                                                 "type": "bettacraft:tint",
@@ -496,11 +720,11 @@
                                                                                                                                                             ]
                                                                                                                                                           },
                                                                                                                                                           "property": "bettacraft:property",
-                                                                                                                                                          "threshold": 0.0075
+                                                                                                                                                          "threshold": 0.0155
                                                                                                                                                         },
                                                                                                                                                         "on_true": {
                                                                                                                                                           "type": "minecraft:model",
-                                                                                                                                                          "model": "bettacraft:item/fish_bag_panda_cory",
+                                                                                                                                                          "model": "bettacraft:item/fish_bag_clown_loach",
                                                                                                                                                           "tints": [
                                                                                                                                                             {
                                                                                                                                                               "type": "bettacraft:tint",
@@ -521,11 +745,11 @@
                                                                                                                                                           ]
                                                                                                                                                         },
                                                                                                                                                         "property": "bettacraft:property",
-                                                                                                                                                        "threshold": 0.0085
+                                                                                                                                                        "threshold": 0.0165
                                                                                                                                                       },
                                                                                                                                                       "on_true": {
                                                                                                                                                         "type": "minecraft:model",
-                                                                                                                                                        "model": "bettacraft:item/fish_bag_sterbai_cory",
+                                                                                                                                                        "model": "bettacraft:item/fish_bag_guppy",
                                                                                                                                                         "tints": [
                                                                                                                                                           {
                                                                                                                                                             "type": "bettacraft:tint",
@@ -546,11 +770,11 @@
                                                                                                                                                         ]
                                                                                                                                                       },
                                                                                                                                                       "property": "bettacraft:property",
-                                                                                                                                                      "threshold": 0.0095
+                                                                                                                                                      "threshold": 0.0175
                                                                                                                                                     },
                                                                                                                                                     "on_true": {
                                                                                                                                                       "type": "minecraft:model",
-                                                                                                                                                      "model": "bettacraft:item/fish_bag_green_gold_cory",
+                                                                                                                                                      "model": "bettacraft:item/fish_bag_endler_guppy",
                                                                                                                                                       "tints": [
                                                                                                                                                         {
                                                                                                                                                           "type": "bettacraft:tint",
@@ -571,11 +795,11 @@
                                                                                                                                                       ]
                                                                                                                                                     },
                                                                                                                                                     "property": "bettacraft:property",
-                                                                                                                                                    "threshold": 0.0105
+                                                                                                                                                    "threshold": 0.0185
                                                                                                                                                   },
                                                                                                                                                   "on_true": {
                                                                                                                                                     "type": "minecraft:model",
-                                                                                                                                                    "model": "bettacraft:item/fish_bag_leopard_frog_pleco",
+                                                                                                                                                    "model": "bettacraft:item/fish_bag_platy",
                                                                                                                                                     "tints": [
                                                                                                                                                       {
                                                                                                                                                         "type": "bettacraft:tint",
@@ -596,11 +820,11 @@
                                                                                                                                                     ]
                                                                                                                                                   },
                                                                                                                                                   "property": "bettacraft:property",
-                                                                                                                                                  "threshold": 0.0115
+                                                                                                                                                  "threshold": 0.0195
                                                                                                                                                 },
                                                                                                                                                 "on_true": {
                                                                                                                                                   "type": "minecraft:model",
-                                                                                                                                                  "model": "bettacraft:item/fish_bag_zebra_pleco",
+                                                                                                                                                  "model": "bettacraft:item/fish_bag_dwarf_gourami",
                                                                                                                                                   "tints": [
                                                                                                                                                     {
                                                                                                                                                       "type": "bettacraft:tint",
@@ -621,11 +845,11 @@
                                                                                                                                                   ]
                                                                                                                                                 },
                                                                                                                                                 "property": "bettacraft:property",
-                                                                                                                                                "threshold": 0.0125
+                                                                                                                                                "threshold": 0.0205
                                                                                                                                               },
                                                                                                                                               "on_true": {
                                                                                                                                                 "type": "minecraft:model",
-                                                                                                                                                "model": "bettacraft:item/fish_bag_bristlenose_pleco",
+                                                                                                                                                "model": "bettacraft:item/fish_bag_ocellaris_clownfish",
                                                                                                                                                 "tints": [
                                                                                                                                                   {
                                                                                                                                                     "type": "bettacraft:tint",
@@ -646,11 +870,11 @@
                                                                                                                                                 ]
                                                                                                                                               },
                                                                                                                                               "property": "bettacraft:property",
-                                                                                                                                              "threshold": 0.0135
+                                                                                                                                              "threshold": 0.0215
                                                                                                                                             },
                                                                                                                                             "on_true": {
                                                                                                                                               "type": "minecraft:model",
-                                                                                                                                              "model": "bettacraft:item/fish_bag_otocinclus",
+                                                                                                                                              "model": "bettacraft:item/fish_bag_yellow_tang",
                                                                                                                                               "tints": [
                                                                                                                                                 {
                                                                                                                                                   "type": "bettacraft:tint",
@@ -671,11 +895,11 @@
                                                                                                                                               ]
                                                                                                                                             },
                                                                                                                                             "property": "bettacraft:property",
-                                                                                                                                            "threshold": 0.0145
+                                                                                                                                            "threshold": 0.0225
                                                                                                                                           },
                                                                                                                                           "on_true": {
                                                                                                                                             "type": "minecraft:model",
-                                                                                                                                            "model": "bettacraft:item/fish_bag_kuhli_loach",
+                                                                                                                                            "model": "bettacraft:item/fish_bag_yellow_watchman_goby",
                                                                                                                                             "tints": [
                                                                                                                                               {
                                                                                                                                                 "type": "bettacraft:tint",
@@ -696,11 +920,11 @@
                                                                                                                                             ]
                                                                                                                                           },
                                                                                                                                           "property": "bettacraft:property",
-                                                                                                                                          "threshold": 0.0155
+                                                                                                                                          "threshold": 0.0235
                                                                                                                                         },
                                                                                                                                         "on_true": {
                                                                                                                                           "type": "minecraft:model",
-                                                                                                                                          "model": "bettacraft:item/fish_bag_clown_loach",
+                                                                                                                                          "model": "bettacraft:item/fish_bag_green_chromis",
                                                                                                                                           "tints": [
                                                                                                                                             {
                                                                                                                                               "type": "bettacraft:tint",
@@ -721,11 +945,11 @@
                                                                                                                                           ]
                                                                                                                                         },
                                                                                                                                         "property": "bettacraft:property",
-                                                                                                                                        "threshold": 0.0165
+                                                                                                                                        "threshold": 0.0245
                                                                                                                                       },
                                                                                                                                       "on_true": {
                                                                                                                                         "type": "minecraft:model",
-                                                                                                                                        "model": "bettacraft:item/fish_bag_guppy",
+                                                                                                                                        "model": "bettacraft:item/fish_bag_yellowtail_damsel",
                                                                                                                                         "tints": [
                                                                                                                                           {
                                                                                                                                             "type": "bettacraft:tint",
@@ -746,11 +970,11 @@
                                                                                                                                         ]
                                                                                                                                       },
                                                                                                                                       "property": "bettacraft:property",
-                                                                                                                                      "threshold": 0.0175
+                                                                                                                                      "threshold": 0.0255
                                                                                                                                     },
                                                                                                                                     "on_true": {
                                                                                                                                       "type": "minecraft:model",
-                                                                                                                                      "model": "bettacraft:item/fish_bag_endler_guppy",
+                                                                                                                                      "model": "bettacraft:item/fish_bag_lined_seahorse",
                                                                                                                                       "tints": [
                                                                                                                                         {
                                                                                                                                           "type": "bettacraft:tint",
@@ -771,11 +995,11 @@
                                                                                                                                       ]
                                                                                                                                     },
                                                                                                                                     "property": "bettacraft:property",
-                                                                                                                                    "threshold": 0.0185
+                                                                                                                                    "threshold": 0.0265
                                                                                                                                   },
                                                                                                                                   "on_true": {
                                                                                                                                     "type": "minecraft:model",
-                                                                                                                                    "model": "bettacraft:item/fish_bag_platy",
+                                                                                                                                    "model": "bettacraft:item/fish_bag_dwarf_seahorse",
                                                                                                                                     "tints": [
                                                                                                                                       {
                                                                                                                                         "type": "bettacraft:tint",
@@ -796,11 +1020,11 @@
                                                                                                                                     ]
                                                                                                                                   },
                                                                                                                                   "property": "bettacraft:property",
-                                                                                                                                  "threshold": 0.0195
+                                                                                                                                  "threshold": 0.0275
                                                                                                                                 },
                                                                                                                                 "on_true": {
                                                                                                                                   "type": "minecraft:model",
-                                                                                                                                  "model": "bettacraft:item/fish_bag_dwarf_gourami",
+                                                                                                                                  "model": "bettacraft:item/fish_bag_ram_cichlid",
                                                                                                                                   "tints": [
                                                                                                                                     {
                                                                                                                                       "type": "bettacraft:tint",
@@ -821,11 +1045,11 @@
                                                                                                                                   ]
                                                                                                                                 },
                                                                                                                                 "property": "bettacraft:property",
-                                                                                                                                "threshold": 0.0205
+                                                                                                                                "threshold": 0.0285
                                                                                                                               },
                                                                                                                               "on_true": {
                                                                                                                                 "type": "minecraft:model",
-                                                                                                                                "model": "bettacraft:item/fish_bag_ocellaris_clownfish",
+                                                                                                                                "model": "bettacraft:item/fish_bag_bolivian_ram",
                                                                                                                                 "tints": [
                                                                                                                                   {
                                                                                                                                     "type": "bettacraft:tint",
@@ -846,11 +1070,11 @@
                                                                                                                                 ]
                                                                                                                               },
                                                                                                                               "property": "bettacraft:property",
-                                                                                                                              "threshold": 0.0215
+                                                                                                                              "threshold": 0.0295
                                                                                                                             },
                                                                                                                             "on_true": {
                                                                                                                               "type": "minecraft:model",
-                                                                                                                              "model": "bettacraft:item/fish_bag_yellow_tang",
+                                                                                                                              "model": "bettacraft:item/fish_bag_cockatoo_cichlid",
                                                                                                                               "tints": [
                                                                                                                                 {
                                                                                                                                   "type": "bettacraft:tint",
@@ -871,11 +1095,11 @@
                                                                                                                               ]
                                                                                                                             },
                                                                                                                             "property": "bettacraft:property",
-                                                                                                                            "threshold": 0.0225
+                                                                                                                            "threshold": 0.0305
                                                                                                                           },
                                                                                                                           "on_true": {
                                                                                                                             "type": "minecraft:model",
-                                                                                                                            "model": "bettacraft:item/fish_bag_yellow_watchman_goby",
+                                                                                                                            "model": "bettacraft:item/fish_bag_agassiz_dwarf_cichlid",
                                                                                                                             "tints": [
                                                                                                                               {
                                                                                                                                 "type": "bettacraft:tint",
@@ -896,11 +1120,11 @@
                                                                                                                             ]
                                                                                                                           },
                                                                                                                           "property": "bettacraft:property",
-                                                                                                                          "threshold": 0.0235
+                                                                                                                          "threshold": 0.0315
                                                                                                                         },
                                                                                                                         "on_true": {
                                                                                                                           "type": "minecraft:model",
-                                                                                                                          "model": "bettacraft:item/fish_bag_green_chromis",
+                                                                                                                          "model": "bettacraft:item/fish_bag_angelfish",
                                                                                                                           "tints": [
                                                                                                                             {
                                                                                                                               "type": "bettacraft:tint",
@@ -921,11 +1145,11 @@
                                                                                                                           ]
                                                                                                                         },
                                                                                                                         "property": "bettacraft:property",
-                                                                                                                        "threshold": 0.0245
+                                                                                                                        "threshold": 0.0325
                                                                                                                       },
                                                                                                                       "on_true": {
                                                                                                                         "type": "minecraft:model",
-                                                                                                                        "model": "bettacraft:item/fish_bag_yellowtail_damsel",
+                                                                                                                        "model": "bettacraft:item/fish_bag_discus",
                                                                                                                         "tints": [
                                                                                                                           {
                                                                                                                             "type": "bettacraft:tint",
@@ -946,11 +1170,11 @@
                                                                                                                         ]
                                                                                                                       },
                                                                                                                       "property": "bettacraft:property",
-                                                                                                                      "threshold": 0.0255
+                                                                                                                      "threshold": 0.0335
                                                                                                                     },
                                                                                                                     "on_true": {
                                                                                                                       "type": "minecraft:model",
-                                                                                                                      "model": "bettacraft:item/fish_bag_lined_seahorse",
+                                                                                                                      "model": "bettacraft:item/fish_bag_dwarf_puffer",
                                                                                                                       "tints": [
                                                                                                                         {
                                                                                                                           "type": "bettacraft:tint",
@@ -971,11 +1195,11 @@
                                                                                                                       ]
                                                                                                                     },
                                                                                                                     "property": "bettacraft:property",
-                                                                                                                    "threshold": 0.0265
+                                                                                                                    "threshold": 0.0345
                                                                                                                   },
                                                                                                                   "on_true": {
                                                                                                                     "type": "minecraft:model",
-                                                                                                                    "model": "bettacraft:item/fish_bag_dwarf_seahorse",
+                                                                                                                    "model": "bettacraft:item/fish_bag_red_eye_puffer",
                                                                                                                     "tints": [
                                                                                                                       {
                                                                                                                         "type": "bettacraft:tint",
@@ -996,11 +1220,11 @@
                                                                                                                     ]
                                                                                                                   },
                                                                                                                   "property": "bettacraft:property",
-                                                                                                                  "threshold": 0.0275
+                                                                                                                  "threshold": 0.0355
                                                                                                                 },
                                                                                                                 "on_true": {
                                                                                                                   "type": "minecraft:model",
-                                                                                                                  "model": "bettacraft:item/fish_bag_ram_cichlid",
+                                                                                                                  "model": "bettacraft:item/fish_bag_green_spotted_puffer",
                                                                                                                   "tints": [
                                                                                                                     {
                                                                                                                       "type": "bettacraft:tint",
@@ -1021,11 +1245,11 @@
                                                                                                                   ]
                                                                                                                 },
                                                                                                                 "property": "bettacraft:property",
-                                                                                                                "threshold": 0.0285
+                                                                                                                "threshold": 0.0365
                                                                                                               },
                                                                                                               "on_true": {
                                                                                                                 "type": "minecraft:model",
-                                                                                                                "model": "bettacraft:item/fish_bag_bolivian_ram",
+                                                                                                                "model": "bettacraft:item/fish_bag_tiger_barb",
                                                                                                                 "tints": [
                                                                                                                   {
                                                                                                                     "type": "bettacraft:tint",
@@ -1046,11 +1270,11 @@
                                                                                                                 ]
                                                                                                               },
                                                                                                               "property": "bettacraft:property",
-                                                                                                              "threshold": 0.0295
+                                                                                                              "threshold": 0.0375
                                                                                                             },
                                                                                                             "on_true": {
                                                                                                               "type": "minecraft:model",
-                                                                                                              "model": "bettacraft:item/fish_bag_cockatoo_cichlid",
+                                                                                                              "model": "bettacraft:item/fish_bag_odessa_barb",
                                                                                                               "tints": [
                                                                                                                 {
                                                                                                                   "type": "bettacraft:tint",
@@ -1071,11 +1295,11 @@
                                                                                                               ]
                                                                                                             },
                                                                                                             "property": "bettacraft:property",
-                                                                                                            "threshold": 0.0305
+                                                                                                            "threshold": 0.0385
                                                                                                           },
                                                                                                           "on_true": {
                                                                                                             "type": "minecraft:model",
-                                                                                                            "model": "bettacraft:item/fish_bag_agassiz_dwarf_cichlid",
+                                                                                                            "model": "bettacraft:item/fish_bag_cherry_barb",
                                                                                                             "tints": [
                                                                                                               {
                                                                                                                 "type": "bettacraft:tint",
@@ -1096,11 +1320,11 @@
                                                                                                             ]
                                                                                                           },
                                                                                                           "property": "bettacraft:property",
-                                                                                                          "threshold": 0.0315
+                                                                                                          "threshold": 0.0395
                                                                                                         },
                                                                                                         "on_true": {
                                                                                                           "type": "minecraft:model",
-                                                                                                          "model": "bettacraft:item/fish_bag_angelfish",
+                                                                                                          "model": "bettacraft:item/fish_bag_dwarf_chain_loach",
                                                                                                           "tints": [
                                                                                                             {
                                                                                                               "type": "bettacraft:tint",
@@ -1121,11 +1345,11 @@
                                                                                                           ]
                                                                                                         },
                                                                                                         "property": "bettacraft:property",
-                                                                                                        "threshold": 0.0325
+                                                                                                        "threshold": 0.0405
                                                                                                       },
                                                                                                       "on_true": {
                                                                                                         "type": "minecraft:model",
-                                                                                                        "model": "bettacraft:item/fish_bag_discus",
+                                                                                                        "model": "bettacraft:item/fish_bag_reticulated_loach",
                                                                                                         "tints": [
                                                                                                           {
                                                                                                             "type": "bettacraft:tint",
@@ -1146,11 +1370,11 @@
                                                                                                         ]
                                                                                                       },
                                                                                                       "property": "bettacraft:property",
-                                                                                                      "threshold": 0.0335
+                                                                                                      "threshold": 0.0415
                                                                                                     },
                                                                                                     "on_true": {
                                                                                                       "type": "minecraft:model",
-                                                                                                      "model": "bettacraft:item/fish_bag_dwarf_puffer",
+                                                                                                      "model": "bettacraft:item/fish_bag_garra_rufa",
                                                                                                       "tints": [
                                                                                                         {
                                                                                                           "type": "bettacraft:tint",
@@ -1171,11 +1395,11 @@
                                                                                                       ]
                                                                                                     },
                                                                                                     "property": "bettacraft:property",
-                                                                                                    "threshold": 0.0345
+                                                                                                    "threshold": 0.0425
                                                                                                   },
                                                                                                   "on_true": {
                                                                                                     "type": "minecraft:model",
-                                                                                                    "model": "bettacraft:item/fish_bag_red_eye_puffer",
+                                                                                                    "model": "bettacraft:item/fish_bag_zebra_danio",
                                                                                                     "tints": [
                                                                                                       {
                                                                                                         "type": "bettacraft:tint",
@@ -1196,11 +1420,11 @@
                                                                                                     ]
                                                                                                   },
                                                                                                   "property": "bettacraft:property",
-                                                                                                  "threshold": 0.0355
+                                                                                                  "threshold": 0.0435
                                                                                                 },
                                                                                                 "on_true": {
                                                                                                   "type": "minecraft:model",
-                                                                                                  "model": "bettacraft:item/fish_bag_green_spotted_puffer",
+                                                                                                  "model": "bettacraft:item/fish_bag_celestial_pearl_danio",
                                                                                                   "tints": [
                                                                                                     {
                                                                                                       "type": "bettacraft:tint",
@@ -1221,11 +1445,11 @@
                                                                                                   ]
                                                                                                 },
                                                                                                 "property": "bettacraft:property",
-                                                                                                "threshold": 0.0365
+                                                                                                "threshold": 0.0445
                                                                                               },
                                                                                               "on_true": {
                                                                                                 "type": "minecraft:model",
-                                                                                                "model": "bettacraft:item/fish_bag_tiger_barb",
+                                                                                                "model": "bettacraft:item/fish_bag_forktail_rainbow",
                                                                                                 "tints": [
                                                                                                   {
                                                                                                     "type": "bettacraft:tint",
@@ -1246,11 +1470,11 @@
                                                                                                 ]
                                                                                               },
                                                                                               "property": "bettacraft:property",
-                                                                                              "threshold": 0.0375
+                                                                                              "threshold": 0.0455
                                                                                             },
                                                                                             "on_true": {
                                                                                               "type": "minecraft:model",
-                                                                                              "model": "bettacraft:item/fish_bag_odessa_barb",
+                                                                                              "model": "bettacraft:item/fish_bag_neon_dwarf_rainbow",
                                                                                               "tints": [
                                                                                                 {
                                                                                                   "type": "bettacraft:tint",
@@ -1271,11 +1495,11 @@
                                                                                               ]
                                                                                             },
                                                                                             "property": "bettacraft:property",
-                                                                                            "threshold": 0.0385
+                                                                                            "threshold": 0.0465
                                                                                           },
                                                                                           "on_true": {
                                                                                             "type": "minecraft:model",
-                                                                                            "model": "bettacraft:item/fish_bag_cherry_barb",
+                                                                                            "model": "bettacraft:item/fish_bag_honey_gourami",
                                                                                             "tints": [
                                                                                               {
                                                                                                 "type": "bettacraft:tint",
@@ -1296,11 +1520,11 @@
                                                                                             ]
                                                                                           },
                                                                                           "property": "bettacraft:property",
-                                                                                          "threshold": 0.0395
+                                                                                          "threshold": 0.0475
                                                                                         },
                                                                                         "on_true": {
                                                                                           "type": "minecraft:model",
-                                                                                          "model": "bettacraft:item/fish_bag_dwarf_chain_loach",
+                                                                                          "model": "bettacraft:item/fish_bag_chocolate_gourami",
                                                                                           "tints": [
                                                                                             {
                                                                                               "type": "bettacraft:tint",
@@ -1321,11 +1545,11 @@
                                                                                           ]
                                                                                         },
                                                                                         "property": "bettacraft:property",
-                                                                                        "threshold": 0.0405
+                                                                                        "threshold": 0.0485
                                                                                       },
                                                                                       "on_true": {
                                                                                         "type": "minecraft:model",
-                                                                                        "model": "bettacraft:item/fish_bag_reticulated_loach",
+                                                                                        "model": "bettacraft:item/fish_bag_pearl_gourami",
                                                                                         "tints": [
                                                                                           {
                                                                                             "type": "bettacraft:tint",
@@ -1346,11 +1570,11 @@
                                                                                         ]
                                                                                       },
                                                                                       "property": "bettacraft:property",
-                                                                                      "threshold": 0.0415
+                                                                                      "threshold": 0.0495
                                                                                     },
                                                                                     "on_true": {
                                                                                       "type": "minecraft:model",
-                                                                                      "model": "bettacraft:item/fish_bag_garra_rufa",
+                                                                                      "model": "bettacraft:item/fish_bag_emperor_tetra",
                                                                                       "tints": [
                                                                                         {
                                                                                           "type": "bettacraft:tint",
@@ -1371,11 +1595,11 @@
                                                                                       ]
                                                                                     },
                                                                                     "property": "bettacraft:property",
-                                                                                    "threshold": 0.0425
+                                                                                    "threshold": 0.0505
                                                                                   },
                                                                                   "on_true": {
                                                                                     "type": "minecraft:model",
-                                                                                    "model": "bettacraft:item/fish_bag_zebra_danio",
+                                                                                    "model": "bettacraft:item/fish_bag_rummy_nose_tetra",
                                                                                     "tints": [
                                                                                       {
                                                                                         "type": "bettacraft:tint",
@@ -1396,11 +1620,11 @@
                                                                                     ]
                                                                                   },
                                                                                   "property": "bettacraft:property",
-                                                                                  "threshold": 0.0435
+                                                                                  "threshold": 0.0515
                                                                                 },
                                                                                 "on_true": {
                                                                                   "type": "minecraft:model",
-                                                                                  "model": "bettacraft:item/fish_bag_celestial_pearl_danio",
+                                                                                  "model": "bettacraft:item/fish_bag_black_phantom_tetra",
                                                                                   "tints": [
                                                                                     {
                                                                                       "type": "bettacraft:tint",
@@ -1421,11 +1645,11 @@
                                                                                   ]
                                                                                 },
                                                                                 "property": "bettacraft:property",
-                                                                                "threshold": 0.0445
+                                                                                "threshold": 0.0525
                                                                               },
                                                                               "on_true": {
                                                                                 "type": "minecraft:model",
-                                                                                "model": "bettacraft:item/fish_bag_forktail_rainbow",
+                                                                                "model": "bettacraft:item/fish_bag_black_molly",
                                                                                 "tints": [
                                                                                   {
                                                                                     "type": "bettacraft:tint",
@@ -1446,11 +1670,11 @@
                                                                                 ]
                                                                               },
                                                                               "property": "bettacraft:property",
-                                                                              "threshold": 0.0455
+                                                                              "threshold": 0.0535
                                                                             },
                                                                             "on_true": {
                                                                               "type": "minecraft:model",
-                                                                              "model": "bettacraft:item/fish_bag_neon_dwarf_rainbow",
+                                                                              "model": "bettacraft:item/fish_bag_swordtail",
                                                                               "tints": [
                                                                                 {
                                                                                   "type": "bettacraft:tint",
@@ -1471,11 +1695,11 @@
                                                                               ]
                                                                             },
                                                                             "property": "bettacraft:property",
-                                                                            "threshold": 0.0465
+                                                                            "threshold": 0.0545
                                                                           },
                                                                           "on_true": {
                                                                             "type": "minecraft:model",
-                                                                            "model": "bettacraft:item/fish_bag_honey_gourami",
+                                                                            "model": "bettacraft:item/fish_bag_bronze_cory",
                                                                             "tints": [
                                                                               {
                                                                                 "type": "bettacraft:tint",
@@ -1496,11 +1720,11 @@
                                                                             ]
                                                                           },
                                                                           "property": "bettacraft:property",
-                                                                          "threshold": 0.0475
+                                                                          "threshold": 0.0655
                                                                         },
                                                                         "on_true": {
                                                                           "type": "minecraft:model",
-                                                                          "model": "bettacraft:item/fish_bag_chocolate_gourami",
+                                                                          "model": "bettacraft:item/fish_bag_panda_garra",
                                                                           "tints": [
                                                                             {
                                                                               "type": "bettacraft:tint",
@@ -1521,11 +1745,11 @@
                                                                           ]
                                                                         },
                                                                         "property": "bettacraft:property",
-                                                                        "threshold": 0.0485
+                                                                        "threshold": 0.0665
                                                                       },
                                                                       "on_true": {
                                                                         "type": "minecraft:model",
-                                                                        "model": "bettacraft:item/fish_bag_pearl_gourami",
+                                                                        "model": "bettacraft:item/fish_bag_mandarinfish",
                                                                         "tints": [
                                                                           {
                                                                             "type": "bettacraft:tint",
@@ -1546,11 +1770,11 @@
                                                                         ]
                                                                       },
                                                                       "property": "bettacraft:property",
-                                                                      "threshold": 0.0495
+                                                                      "threshold": 0.0675
                                                                     },
                                                                     "on_true": {
                                                                       "type": "minecraft:model",
-                                                                      "model": "bettacraft:item/fish_bag_emperor_tetra",
+                                                                      "model": "bettacraft:item/fish_bag_banggai_cardinal",
                                                                       "tints": [
                                                                         {
                                                                           "type": "bettacraft:tint",
@@ -1571,11 +1795,11 @@
                                                                       ]
                                                                     },
                                                                     "property": "bettacraft:property",
-                                                                    "threshold": 0.0505
+                                                                    "threshold": 0.0685
                                                                   },
                                                                   "on_true": {
                                                                     "type": "minecraft:model",
-                                                                    "model": "bettacraft:item/fish_bag_rummy_nose_tetra",
+                                                                    "model": "bettacraft:item/fish_bag_lyretail_anthias",
                                                                     "tints": [
                                                                       {
                                                                         "type": "bettacraft:tint",
@@ -1596,11 +1820,11 @@
                                                                     ]
                                                                   },
                                                                   "property": "bettacraft:property",
-                                                                  "threshold": 0.0515
+                                                                  "threshold": 0.0695
                                                                 },
                                                                 "on_true": {
                                                                   "type": "minecraft:model",
-                                                                  "model": "bettacraft:item/fish_bag_black_phantom_tetra",
+                                                                  "model": "bettacraft:item/fish_bag_archerfish",
                                                                   "tints": [
                                                                     {
                                                                       "type": "bettacraft:tint",
@@ -1621,11 +1845,11 @@
                                                                   ]
                                                                 },
                                                                 "property": "bettacraft:property",
-                                                                "threshold": 0.0525
+                                                                "threshold": 0.0705
                                                               },
                                                               "on_true": {
                                                                 "type": "minecraft:model",
-                                                                "model": "bettacraft:item/fish_bag_black_molly",
+                                                                "model": "bettacraft:item/fish_bag_goldfish",
                                                                 "tints": [
                                                                   {
                                                                     "type": "bettacraft:tint",
@@ -1646,11 +1870,11 @@
                                                                 ]
                                                               },
                                                               "property": "bettacraft:property",
-                                                              "threshold": 0.0535
+                                                              "threshold": 0.0725
                                                             },
                                                             "on_true": {
                                                               "type": "minecraft:model",
-                                                              "model": "bettacraft:item/fish_bag_swordtail",
+                                                              "model": "bettacraft:item/fish_bag_shubunkin",
                                                               "tints": [
                                                                 {
                                                                   "type": "bettacraft:tint",
@@ -1671,11 +1895,11 @@
                                                               ]
                                                             },
                                                             "property": "bettacraft:property",
-                                                            "threshold": 0.0545
+                                                            "threshold": 0.0735
                                                           },
                                                           "on_true": {
                                                             "type": "minecraft:model",
-                                                            "model": "bettacraft:item/fish_bag_bronze_cory",
+                                                            "model": "bettacraft:item/fish_bag_sunbleak",
                                                             "tints": [
                                                               {
                                                                 "type": "bettacraft:tint",
@@ -1696,11 +1920,11 @@
                                                             ]
                                                           },
                                                           "property": "bettacraft:property",
-                                                          "threshold": 0.0655
+                                                          "threshold": 0.0745
                                                         },
                                                         "on_true": {
                                                           "type": "minecraft:model",
-                                                          "model": "bettacraft:item/fish_bag_panda_garra",
+                                                          "model": "bettacraft:item/fish_bag_bitterling",
                                                           "tints": [
                                                             {
                                                               "type": "bettacraft:tint",
@@ -1721,11 +1945,11 @@
                                                           ]
                                                         },
                                                         "property": "bettacraft:property",
-                                                        "threshold": 0.0665
+                                                        "threshold": 0.0755
                                                       },
                                                       "on_true": {
                                                         "type": "minecraft:model",
-                                                        "model": "bettacraft:item/fish_bag_mandarinfish",
+                                                        "model": "bettacraft:item/fish_bag_stickleback",
                                                         "tints": [
                                                           {
                                                             "type": "bettacraft:tint",
@@ -1746,11 +1970,11 @@
                                                         ]
                                                       },
                                                       "property": "bettacraft:property",
-                                                      "threshold": 0.0675
+                                                      "threshold": 0.0765
                                                     },
                                                     "on_true": {
                                                       "type": "minecraft:model",
-                                                      "model": "bettacraft:item/fish_bag_banggai_cardinal",
+                                                      "model": "bettacraft:item/fish_bag_golden_orfe",
                                                       "tints": [
                                                         {
                                                           "type": "bettacraft:tint",
@@ -1771,11 +1995,11 @@
                                                       ]
                                                     },
                                                     "property": "bettacraft:property",
-                                                    "threshold": 0.0685
+                                                    "threshold": 0.0775
                                                   },
                                                   "on_true": {
                                                     "type": "minecraft:model",
-                                                    "model": "bettacraft:item/fish_bag_lyretail_anthias",
+                                                    "model": "bettacraft:item/fish_bag_pumpkinseed",
                                                     "tints": [
                                                       {
                                                         "type": "bettacraft:tint",
@@ -1796,11 +2020,11 @@
                                                     ]
                                                   },
                                                   "property": "bettacraft:property",
-                                                  "threshold": 0.0695
+                                                  "threshold": 0.0785
                                                 },
                                                 "on_true": {
                                                   "type": "minecraft:model",
-                                                  "model": "bettacraft:item/fish_bag_archerfish",
+                                                  "model": "bettacraft:item/fish_bag_garibaldi",
                                                   "tints": [
                                                     {
                                                       "type": "bettacraft:tint",
@@ -1821,7 +2045,7 @@
                                                   ]
                                                 },
                                                 "property": "bettacraft:property",
-                                                "threshold": 0.0705
+                                                "threshold": 0.0795
                                               },
                                               "on_true": {
                                                 "type": "minecraft:model",
@@ -1846,7 +2070,7 @@
                                                 ]
                                               },
                                               "property": "bettacraft:property",
-                                              "threshold": 0.0715
+                                              "threshold": 0.0805
                                             },
                                             "on_true": {
                                               "type": "minecraft:model",
@@ -1871,7 +2095,7 @@
                                               ]
                                             },
                                             "property": "bettacraft:property",
-                                            "threshold": 0.0725
+                                            "threshold": 0.0815
                                           },
                                           "on_true": {
                                             "type": "minecraft:model",
@@ -1896,7 +2120,7 @@
                                             ]
                                           },
                                           "property": "bettacraft:property",
-                                          "threshold": 0.0735
+                                          "threshold": 0.0825
                                         },
                                         "on_true": {
                                           "type": "minecraft:model",
@@ -1921,7 +2145,7 @@
                                           ]
                                         },
                                         "property": "bettacraft:property",
-                                        "threshold": 0.0745
+                                        "threshold": 0.0835
                                       },
                                       "on_true": {
                                         "type": "minecraft:model",
@@ -1946,7 +2170,7 @@
                                         ]
                                       },
                                       "property": "bettacraft:property",
-                                      "threshold": 0.0755
+                                      "threshold": 0.0845
                                     },
                                     "on_true": {
                                       "type": "minecraft:model",
@@ -1971,7 +2195,7 @@
                                       ]
                                     },
                                     "property": "bettacraft:property",
-                                    "threshold": 0.0765
+                                    "threshold": 0.0855
                                   },
                                   "on_true": {
                                     "type": "minecraft:model",
@@ -1996,7 +2220,7 @@
                                     ]
                                   },
                                   "property": "bettacraft:property",
-                                  "threshold": 0.0775
+                                  "threshold": 0.0865
                                 },
                                 "on_true": {
                                   "type": "minecraft:model",
@@ -2021,7 +2245,7 @@
                                   ]
                                 },
                                 "property": "bettacraft:property",
-                                "threshold": 0.0785
+                                "threshold": 0.0875
                               },
                               "on_true": {
                                 "type": "minecraft:model",
@@ -2046,7 +2270,7 @@
                                 ]
                               },
                               "property": "bettacraft:property",
-                              "threshold": 0.0795
+                              "threshold": 0.0885
                             },
                             "on_true": {
                               "type": "minecraft:model",
@@ -2071,7 +2295,7 @@
                               ]
                             },
                             "property": "bettacraft:property",
-                            "threshold": 0.0805
+                            "threshold": 0.0895
                           },
                           "on_true": {
                             "type": "minecraft:model",
@@ -2096,7 +2320,7 @@
                             ]
                           },
                           "property": "bettacraft:property",
-                          "threshold": 0.0815
+                          "threshold": 0.0905
                         },
                         "on_true": {
                           "type": "minecraft:model",
@@ -2121,7 +2345,7 @@
                           ]
                         },
                         "property": "bettacraft:property",
-                        "threshold": 0.0825
+                        "threshold": 0.0915
                       },
                       "on_true": {
                         "type": "minecraft:model",
@@ -2146,7 +2370,7 @@
                         ]
                       },
                       "property": "bettacraft:property",
-                      "threshold": 0.0835
+                      "threshold": 0.0925
                     },
                     "on_true": {
                       "type": "minecraft:model",
@@ -2171,7 +2395,7 @@
                       ]
                     },
                     "property": "bettacraft:property",
-                    "threshold": 0.0845
+                    "threshold": 0.0935
                   },
                   "on_true": {
                     "type": "minecraft:model",
@@ -2196,7 +2420,7 @@
                     ]
                   },
                   "property": "bettacraft:property",
-                  "threshold": 0.0855
+                  "threshold": 0.0945
                 },
                 "on_true": {
                   "type": "minecraft:model",
@@ -2221,7 +2445,7 @@
                   ]
                 },
                 "property": "bettacraft:property",
-                "threshold": 0.0865
+                "threshold": 0.0955
               },
               "on_true": {
                 "type": "minecraft:model",
@@ -2246,7 +2470,7 @@
                 ]
               },
               "property": "bettacraft:property",
-              "threshold": 0.0875
+              "threshold": 0.0965
             },
             "on_true": {
               "type": "minecraft:model",
@@ -2271,7 +2495,7 @@
               ]
             },
             "property": "bettacraft:property",
-            "threshold": 0.0885
+            "threshold": 0.0975
           },
           "on_true": {
             "type": "minecraft:model",
@@ -2296,7 +2520,7 @@
             ]
           },
           "property": "bettacraft:property",
-          "threshold": 0.0895
+          "threshold": 0.0985
         },
         "on_true": {
           "type": "minecraft:model",
@@ -2321,7 +2545,7 @@
           ]
         },
         "property": "bettacraft:property",
-        "threshold": 0.0905
+        "threshold": 0.0995
       },
       "on_true": {
         "type": "minecraft:model",
@@ -2346,7 +2570,7 @@
         ]
       },
       "property": "bettacraft:property",
-      "threshold": 0.0915
+      "threshold": 0.1005
     },
     "on_true": {
       "type": "minecraft:model",
@@ -2371,6 +2595,6 @@
       ]
     },
     "property": "bettacraft:property",
-    "threshold": 0.0925
+    "threshold": 0.1015
   }
 }
