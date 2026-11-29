@@ -47,6 +47,8 @@ The values are the `HARD` ones; `EASY` takes a third of each.
 * Without enough FE the group stops: heaters and coolers no longer change the temperature, filters stop cleaning the
   water, lights on the aquarium go dark. Filters get the power first, then air pumps, heaters and coolers, lights and
   misters. Every device uses less FE at a lower [power regulator](regulator.md) setting.
+* A device that stands still for lack of power also looks switched off: no water jet, no bubbles, no running sound, no
+  glow; the overlays (Jade, WTHIT, The One Probe) say **No power**. As soon as FE is there again it runs again.
 
 Devices without a tank (water pumps, the multiblock filter, the water change controller, the reverse osmosis unit, the
 food and fertilizer makers, the CO2 compressor, the crucible) have their own small buffer and follow the same

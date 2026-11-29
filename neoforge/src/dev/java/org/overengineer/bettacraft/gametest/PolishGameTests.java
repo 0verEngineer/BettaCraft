@@ -8,7 +8,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -123,6 +123,36 @@ public final class PolishGameTests {
                         + (t == null ? "no target" : String.format("%.2f", fish[i].position().distanceTo(t))) + " blocks away)");
             }
         });
+    }
+
+    /**
+     * M69.5: every spot on the glass a pleco or an otocinclus picks leaves its whole upright model under the water surface (the
+     * L134 stuck out of the top of the tank).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void glassCleanersStayUnderTheSurface(GameTestHelper h) {
+        TankmateSpecies[] kinds = {TankmateSpecies.OTOCINCLUS, TankmateSpecies.LEOPARD_FROG_PLECO};
+        TankmateEntity[] fish = new TankmateEntity[2];
+        TankWaterVolume[] water = new TankWaterVolume[2];
+        for (int i = 0; i < 2; i++) {
+            TankBlockEntity c = tank(h, 2 + i * 8, 1, 2, 3, 2, 3);
+            water[i] = new TankWaterVolume(c.getTank());
+            TankWaterVolume w = water[i];
+            fish[i] = spawn(h, c, kinds[i], new Vec3((w.box().minX + w.box().maxX) / 2, w.box().minY + 0.8, (w.box().minZ + w.box().maxZ) / 2));
+        }
+        int[] found = new int[2];
+        h.onEachTick(() -> {
+            for (int i = 0; i < 2; i++) {
+                TankmateEntity f = fish[i];
+                if (!f.swimToGlassForTest()) continue; // a new spot on the glass every tick
+                found[i]++;
+                Vec3 t = f.behaviourTarget();
+                double reach = t.y + org.overengineer.bettacraft.entity.tankmate.TankmateExtents.glassExtent(f);
+                if (reach > water[i].surface()) throw new GameTestFailure(f.species().id() + " picks a spot on the glass at y " + t.y
+                        + ": its model reaches " + reach + ", above the surface " + water[i].surface());
+            }
+        });
+        h.succeedWhen(() -> h.assertTrue(found[0] >= 30 && found[1] >= 30, "spots were found (" + found[0] + ", " + found[1] + ")"));
     }
 
     /**

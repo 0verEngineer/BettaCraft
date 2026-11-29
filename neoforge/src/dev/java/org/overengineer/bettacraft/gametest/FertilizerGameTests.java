@@ -5,7 +5,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -332,6 +332,9 @@ public final class FertilizerGameTests {
             Features.set(Feature.WINDING, false);
             run(level, m, 1);
             h.assertTrue(m.status() == FertilizerMakerBlockEntity.NO_POWER, "FE only: " + m.status());
+            // M69.5 point 13: it looks off (no WORKING, no bubbles) and the overlay says No power
+            h.assertTrue(!m.getBlockState().getValue(org.overengineer.bettacraft.fertilizer.FertilizerMakerBlock.WORKING) && m.lacksPower()
+                    && org.overengineer.bettacraft.compat.info.InfoData.block(level, m.getBlockPos()).getBooleanOr("no_power", false), "looks off without power");
             h.assertTrue(Winding.wind(level, m.getBlockPos(), null) == Winding.Result.REFUSED, "no crank");
         } finally {
             ServerConfig.POWER_COSTS.set(pumps);

@@ -1203,7 +1203,7 @@ public final class ModDataGen {
             DataGenM24.recipes(output, hasIt(ModItems.INTERNAL_FILTER.get())); // M24
             DataGenM40.recipes(output, hasIt(ModItems.FILTER_PUMP_HEAD.get())); // M40 part a
             DataGenM40c.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M40 part c
-            DataGenM68.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M68: the pipe wrench
+            DataGenM68.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M68: the pipe pliers
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));

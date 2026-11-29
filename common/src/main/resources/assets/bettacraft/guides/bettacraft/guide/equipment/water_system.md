@@ -26,7 +26,7 @@ part has its own page below.
 | Part | What it does |
 |---|---|
 | [Pipes and water pump](pipes.md) | glass (50 mB/t) and stainless steel (250 mB/t) pipes join every neighbour that fits; a pump pushes water |
-| [Pipe wrench](pipe_wrench.md) | closes and opens single sides of a pipe, so lines side by side stay apart |
+| [Pipe pliers](pipe_wrench.md) | closes and opens single sides of a pipe, so lines side by side stay apart |
 | [Pipe bundles](pipe_bundle.md) | two to four pipes in one block, each its own line |
 | [Pipe docks and interior pipes](bulkhead.md) | where a line enters the aquarium, and the pipes and outlets inside it |
 | [Guards](guards.md) | an intake guard or an outlet guard at each dock keeps the animals in |
@@ -49,7 +49,7 @@ All pipes that are joined together form one **line**. A line gets its role from 
 * no port at all: a plain water line without a ring (it carries what a pump pushes into it).
 
 A line that reaches ports of **two different roles** is a **short circuit** (red rings): the filter or the controller stops and
-says why. Keep such lines apart with the [pipe wrench](pipe_wrench.md) or run them through a [bundle](pipe_bundle.md). A line
+says why. Keep such lines apart with the [pipe pliers](pipe_wrench.md) or run them through a [bundle](pipe_bundle.md). A line
 carries at most what its **weakest pipe** carries.
 
 Fresh water only ever comes **through a pipe**: a reservoir, a water pump at a water source, a reverse osmosis unit or
@@ -98,7 +98,7 @@ Everything stands in one room, the aquariums elsewhere in the house:
   edge block. The waste water outlets (right) share one line to a drain.
 * **Filters:** multiblock filters in the room with their intake and return lines to the aquariums. Run the lines side by
   side in bundles through walls and floors; [pipe covers](pipe_cover.md) hide them.
-* **Keep lines apart:** where two lines touch, close the side with the [pipe wrench](pipe_wrench.md); a red ring tells you
+* **Keep lines apart:** where two lines touch, close the side with the [pipe pliers](pipe_wrench.md); a red ring tells you
   where two roles met.
 * Jade, The One Probe and WTHIT show the role and the flow of every line you look at.
 

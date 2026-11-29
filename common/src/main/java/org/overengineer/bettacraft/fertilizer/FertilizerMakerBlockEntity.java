@@ -52,7 +52,7 @@ import org.overengineer.bettacraft.winding.Winding;
  * <p>
  * Hoppers, AE2 / RS: kelp meal, nutrient salt and glass bottles in, the filled bottles out ({@link #automation()}).
  */
-public class FertilizerMakerBlockEntity extends BlockEntity implements MenuProvider, Windable {
+public class FertilizerMakerBlockEntity extends BlockEntity implements MenuProvider, Windable, org.overengineer.bettacraft.equipment.PowerState {
     public static final int MEAL = 0, SALT = 1, BOTTLES = 2, OUTPUT = 3, SLOTS = 4, DATA = 10;
     public static final int TANK_MB = 4000;
     public static final int IDLE = 0, WORKING = 1, NO_INGREDIENTS = 2, NO_WATER = 3, FULL = 4, WIND_IT = 5, NO_POWER = 6, PAUSED = 7, OFF = 8, FE_OR_WIND = 9;
@@ -114,6 +114,12 @@ public class FertilizerMakerBlockEntity extends BlockEntity implements MenuProvi
     public int fertilizer() { return fertilizer; }
     public int progress() { return progress; }
     public int status() { return status; }
+
+    /** M69.5 point 13: stands still for lack of FE (the "No power" of the overlays; the look is its block state). */
+    @Override
+    public boolean lacksPower() {
+        return status == NO_POWER || status == FE_OR_WIND;
+    }
 
     public void setWater(int mb) {
         water = Math.max(0, Math.min(TANK_MB, mb));

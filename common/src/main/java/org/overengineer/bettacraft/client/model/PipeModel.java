@@ -21,9 +21,8 @@ import org.overengineer.bettacraft.plumbing.PipeSlots;
 
 /**
  * M68: the model of the glass and the steel pipe. The pipe itself is its multipart model (the M65 arms and core, in the
- * texture of its ring: {@code PipeModels} of the datagen picks them by the block state's sides and ring). On top: a steel cap on
- * every side closed with the pipe wrench where something is that the pipe would join ({@link PipeQuads#capWanted}), so a
- * closed joint is seen. With a cover (M40 part c) the pipe is drawn as that block.
+ * texture of its ring: {@code PipeModels} of the datagen picks them by the block state's sides and ring). On top (M69.5): a small steel stub on
+ * every side closed with the pipe wrench, so a closed joint is seen. With a cover (M40 part c) the pipe is drawn as that block.
  */
 public final class PipeModel extends WrappedModel {
     /** The closed sides that show their cap (bit = {@code 1 << direction.get3DDataValue()}), read from the level while meshing. */
@@ -38,7 +37,7 @@ public final class PipeModel extends WrappedModel {
         Integer closed = data.get(PipeBlockEntity.CLOSED);
         if (closed == null || closed == 0 || data.get(PipeBlockEntity.COVER) != null) return data;
         int caps = 0;
-        for (Direction d : Direction.values()) if ((closed & PipeSlots.bit(d)) != 0 && PipeQuads.capWanted(level, pos, d)) caps |= PipeSlots.bit(d);
+        for (Direction d : Direction.values()) if ((closed & PipeSlots.bit(d)) != 0) caps |= PipeSlots.bit(d);
         return caps == 0 ? data : data.derive().with(CAPS, caps).build();
     }
 

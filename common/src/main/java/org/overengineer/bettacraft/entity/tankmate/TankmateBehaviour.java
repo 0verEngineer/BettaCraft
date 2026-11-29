@@ -588,7 +588,8 @@ final class TankmateBehaviour {
             if (t.contains(BlockPos.asLong(nx, y, nz))) continue; // not a wall
             double half = fish.getBbWidth() * 0.5;
             double inset = fish.sideMargin() + 0.005;
-            double top = Math.min(y + 1.0, w.surface()) - Math.max(0.1, fish.species().length() * fish.getAgeScale() * 0.6);
+            // M69.5: upright on the glass the whole model stands above the position: it must end under the surface (it used to stick out by 0.4 body lengths)
+            double top = Math.min(y + 1.0, w.surface() - TankmateExtents.glassExtent(fish));
             double bottom = y + (y == t.min().getY() ? 0.15 : 0.0);
             if (top <= bottom) continue;
             double py = bottom + r.nextDouble() * (top - bottom);

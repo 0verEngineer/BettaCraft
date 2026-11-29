@@ -6,7 +6,7 @@ import org.overengineer.bettacraft.config.Feature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -183,6 +183,9 @@ public final class MonitorGameTests {
             MonitorBlockEntity c = be(h, tl);
             MonitorSync.cycle(h.getLevel(), c);
             h.assertTrue(c.status() == MonitorBlockEntity.NO_POWER, "no power: " + c.status());
+            // M69.5 point 13: the overlay says No power on every block of the wall
+            h.assertTrue(be(h, tl.west()).lacksPower() && org.overengineer.bettacraft.compat.info.InfoData.block(h.getLevel(), h.absolutePos(tl.west())).getBooleanOr("no_power", false),
+                    "No power on the second block too");
             IEnergyStorage cap = org.overengineer.bettacraft.platform.Platform.get().energyStorage(h.getLevel(), h.absolutePos(tl.west()), null);
             h.assertTrue(cap != null, "energy capability on the second block");
             int need = MonitorSync.fePerBlock() * 2 * MonitorSync.INTERVAL;

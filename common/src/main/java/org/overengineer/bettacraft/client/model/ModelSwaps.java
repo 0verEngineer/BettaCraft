@@ -72,7 +72,7 @@ public final class ModelSwaps {
         for (BlockState s : ModBlocks.CABINET.get().getStateDefinition().getPossibleStates()) {
             m.put(s, b -> new CabinetBakedModel(b, null));
         }
-        for (Block b : List.of(ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get())) { // M68: covers and wrench caps on every pipe
+        for (Block b : List.of(ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get())) { // M68: covers on every pipe
             for (BlockState s : b.getStateDefinition().getPossibleStates()) m.put(s, PipeModel::new);
         }
         for (BlockState s : ModBlocks.FILTER_PIPE_BUNDLE.get().getStateDefinition().getPossibleStates()) {

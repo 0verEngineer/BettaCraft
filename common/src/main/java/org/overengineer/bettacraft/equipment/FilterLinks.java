@@ -95,8 +95,7 @@ public final class FilterLinks {
         for (FilterLinkPayload.Option o : options(level, pos)) if (o.wall().equals(wall)) match = o;
         if (match == null) return;
         if (link(level, f, wall) == null) return;
-        String name = match.name().isEmpty() ? Component.translatable("gui.bettacraft.filter_link.unnamed").getString() : match.name();
-        player.displayClientMessage(Component.translatable("message.bettacraft.filter_link.linked", name).withStyle(ChatFormatting.AQUA), true);
+        player.displayClientMessage(Component.translatable("message.bettacraft.filter_link.linked", org.overengineer.bettacraft.util.Places.of(match.name(), match.tank())).withStyle(ChatFormatting.AQUA), true);
     }
 
     /**

@@ -21,7 +21,20 @@ public final class OverlayProvider {
         }
     }
 
+    /** M69.5: the overlays that drew our tank lines since the start (the overlay smoke checks that each one does). */
+    private static final java.util.Set<Overlay> USED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private OverlayProvider() {}
+
+    /** M69.5: {@code overlay} drew our lines of a tank. */
+    public static void used(Overlay overlay) {
+        USED.add(overlay);
+    }
+
+    /** M69.5: the overlays that drew our tank lines (smoke tests). */
+    public static java.util.Set<Overlay> used() {
+        return java.util.Set.copyOf(USED);
+    }
 
     /** Pure selection (unit tested): whether {@code overlay} shows our lines for the given choice and installed mods. */
     public static boolean shows(Choice choice, Overlay overlay, Predicate<String> loaded) {

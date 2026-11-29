@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -143,6 +143,26 @@ public final class WaterChangeGameTests {
         h.setBlock(new BlockPos(5 + ox, 2, 4), ModBlocks.DRAIN.get().defaultBlockState());
         PipeUpdates.flush(h.getLevel());
         return new Contact(c, w, r);
+    }
+
+    /**
+     * M69.5 point 8: the tank face the controller drains through gets the same glass flange as a docked pipe (one in the middle);
+     * the pipes beside it keep theirs (the inlet pipe at the controller's side does not touch the tank: none), the other faces none.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 40)
+    public static void controllerAtTheGlassHasAPipeFlange(GameTestHelper h) {
+        Contact k = contact(h, 0, 0);
+        BlockPos changer = abs(h, 2, 2, 4);
+        h.assertTrue(TankAnchors.docked(h.getLevel(), changer.north(), Direction.SOUTH), "the controller docks on the tank");
+        h.assertTrue(TankAnchors.flangeBits(h.getLevel(), changer, Direction.NORTH) == 1, "the controller's face: a flange in the middle");
+        h.assertTrue(TankAnchors.flangeBits(h.getLevel(), abs(h, 3, 2, 4), Direction.NORTH) == 0, "the pipe closed towards the tank: none");
+        h.assertTrue(TankAnchors.flangeBits(h.getLevel(), abs(h, 1, 2, 4), Direction.NORTH) == 0, "a pipe beside the tank: none");
+        // a pipe docked on the tank (east face of the tank block at (3,3,3)): one in the middle, as before
+        h.setBlock(new BlockPos(4, 3, 3), ModBlocks.STAINLESS_STEEL_PIPE.get().defaultBlockState());
+        PipeUpdates.flush(h.getLevel());
+        h.assertTrue(TankAnchors.flangeBits(h.getLevel(), abs(h, 4, 3, 3), Direction.WEST) == 1, "a docked pipe: a flange in the middle");
+        h.assertTrue(k.tank() != null, "the tank");
+        h.succeed();
     }
 
     // ------------------------------------------------------------------ against a tank: two pipes

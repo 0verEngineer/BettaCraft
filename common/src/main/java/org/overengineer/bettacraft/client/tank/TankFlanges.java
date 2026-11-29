@@ -12,11 +12,8 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.platform.client.QuadBaker;
-import org.overengineer.bettacraft.plumbing.PipeBlock;
 import org.overengineer.bettacraft.plumbing.PipeBundleBlock;
-import org.overengineer.bettacraft.plumbing.PipeCovers;
 import org.overengineer.bettacraft.plumbing.PipeSlots;
-import org.overengineer.bettacraft.plumbing.Pipes;
 import org.overengineer.bettacraft.tank.TankBlock;
 
 /**
@@ -26,6 +23,9 @@ import org.overengineer.bettacraft.tank.TankBlock;
  * 2 px into the tank, at world scale. The miniature's own pipe dock ({@code PipeAnchorBlock}, in the middle of the same face)
  * sits inside that stub, so the thin interior hose leaves the stub. A side where several lines of a bundle join the tank gets
  * one smaller flange (3.6 px) per line at the line's spot.
+ * <p>
+ * M69.5: a water change controller standing against the tank drains it through that face like a pipe and gets the same
+ * flange (its interior dock showed alone at the glass before).
  * <p>
  * {@link #mask} reads the neighbours while the chunk is meshed (5 bits per side: bit 0 a flange in the middle, bits 1..4 the
  * lines of a bundle at their spots); {@link #quads} are cached per mask.
@@ -46,31 +46,10 @@ public final class TankFlanges {
         int out = 0;
         for (Direction d : Direction.values()) {
             if (TankBlock.isConnected(state, d)) continue;
-            int bits = side(level, pos.relative(d), d.getOpposite());
+            int bits = org.overengineer.bettacraft.plumbing.interior.TankAnchors.flangeBits(level, pos.relative(d), d.getOpposite());
             out |= bits << (d.ordinal() * 5);
         }
         return out;
-    }
-
-    /** The bits of one side: the pipe at {@code n} joined towards the tank ({@code back}). */
-    private static int side(BlockAndTintGetter level, BlockPos n, Direction back) {
-        BlockState s = level.getBlockState(n);
-        if (s.getBlock() instanceof PipeBlock || s.getBlock() instanceof PipeBundleBlock) {
-            if (PipeCovers.coverAt(level, n) != null) return 0; // a covered pipe is a full block: no flange on it
-            if (s.getBlock() instanceof PipeBlock) return s.getValue(PipeBlock.SIDES.get(back)) ? 1 : 0;
-            int[] slots = Pipes.slotsAt(level, n);
-            int bits = 0, count = 0;
-            for (int i = 0; i < slots.length; i++) {
-                if (PipeSlots.present(slots[i]) && PipeSlots.joined(slots[i], back)) {
-                    bits |= 1 << (1 + i);
-                    count++;
-                }
-            }
-            if (count == 0) return 0;
-            // a single pipe, or the one line of a bundle on that side: its arm is in the middle (FilterPipeBundleBlock#centredSides)
-            return count == 1 ? 1 : bits;
-        }
-        return 0;
     }
 
     public static List<BakedQuad> quads(int mask) {
