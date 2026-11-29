@@ -344,6 +344,7 @@ public final class ModDataGen {
             DataGenM28.blockStates(this); // M28 part c
             DataGenM281.blockStates(this); // M28.1
             DataGenM56.blockStates(this); // M56: the terrarium plants in the world
+            DataGenM71Plants.blockStates(this); // M71 part C: the pond plants
             DataGenM31.blockStates(this); // M31 part a
             DataGenM31b.blockStates(this); // M31 part b
             DataGenM31c.blockStates(this); // M31 part c
@@ -713,6 +714,7 @@ public final class ModDataGen {
             DataGenM40.itemModels(this); // M40 part a
             DataGenM40c.itemModels(this); // M40 part c
             DataGenM68.itemModels(this); // M68
+            DataGenM71Plants.itemModels(this); // M71 part C
             DataGenM25.itemModels(this); // M25
             DataGenM25b.itemModels(this);
             DataGenM25c.itemModels(this);
@@ -1557,6 +1559,7 @@ public final class ModDataGen {
             var plantBlocks = tag(BlockTags.SWORD_EFFICIENT);
             for (var b : ModBlocks.AQUATIC_PLANTS.values()) plantBlocks.add(b.get());
             DataGenM56.blockTags(this::tag); // M56: the soil and the plants in the world
+            DataGenM71Plants.blockTags(this::tag); // M71 part C: the pond plants, their soil, the plants a pond counts
             // M25: water chemistry
             tag(ModTags.ACID_SUBSTRATE).addTag(BlockTags.DIRT).add(net.minecraft.world.level.block.Blocks.SOUL_SOIL);
             tag(ModTags.LIMESTONE).add(net.minecraft.world.level.block.Blocks.CALCITE, net.minecraft.world.level.block.Blocks.DRIPSTONE_BLOCK,
