@@ -499,4 +499,41 @@ public final class WildTables {
     public static final WeightedTable<FloatingPlantType> WILD_FLOATING_COLD = WeightedTable.<FloatingPlantType>builder()
             .add(FloatingPlantType.HORNWORT, 6)
             .build();
+
+    // ------------------------------------------------------------------ M71 part C: the pond plants in the wild
+
+    /**
+     * M71 part C: the pond plants growing wild in the shallows and on the banks of swamps, rivers, jungle and cold waters (one
+     * species per group, {@code WildPlantFeature}). The cultivated water lilies (pink, red, yellow) only in the jungle or not at
+     * all (the trader brings them).
+     */
+    public static WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> wildPond(PlantWater w) {
+        return switch (w) {
+            case SWAMP -> WILD_POND_SWAMP;
+            case RIVER -> WILD_POND_RIVER;
+            case COLD -> WILD_POND_COLD;
+            case JUNGLE -> WILD_POND_JUNGLE;
+            case MANGROVE -> WILD_POND_MANGROVE;
+            case LUSH_CAVES -> WeightedTable.empty();
+        };
+    }
+
+    public static final WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> WILD_POND_SWAMP = WeightedTable.<org.overengineer.bettacraft.pond.plants.PondPlant>builder()
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 10).add(org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_POND_LILY, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL, 10).add(org.overengineer.bettacraft.pond.plants.PondPlant.COMMON_REED, 8)
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.FLOWERING_RUSH, 4).add(org.overengineer.bettacraft.pond.plants.PondPlant.PICKERELWEED, 3).add(org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_FLAG_IRIS, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, 6)
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.ARROWHEAD, 4).add(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_SOLDIER, 4).add(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_VIOLET, 3).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARES_TAIL, 3)
+            .build();
+    public static final WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> WILD_POND_RIVER = WeightedTable.<org.overengineer.bettacraft.pond.plants.PondPlant>builder()
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.COMMON_REED, 10).add(org.overengineer.bettacraft.pond.plants.PondPlant.CATTAIL, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_FLAG_IRIS, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.FLOWERING_RUSH, 6)
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.ARROWHEAD, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_POND_LILY, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, 4).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARES_TAIL, 4)
+            .build();
+    public static final WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> WILD_POND_COLD = WeightedTable.<org.overengineer.bettacraft.pond.plants.PondPlant>builder()
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.COMMON_REED, 8).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARES_TAIL, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.MARSH_MARIGOLD, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.YELLOW_POND_LILY, 4)
+            .build();
+    public static final WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> WILD_POND_JUNGLE = WeightedTable.<org.overengineer.bettacraft.pond.plants.PondPlant>builder()
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.SACRED_LOTUS, 8).add(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_PINK, 4).add(org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_RED, 2).add(org.overengineer.bettacraft.pond.plants.PondPlant.PICKERELWEED, 4)
+            .build();
+    public static final WeightedTable<org.overengineer.bettacraft.pond.plants.PondPlant> WILD_POND_MANGROVE = WeightedTable.<org.overengineer.bettacraft.pond.plants.PondPlant>builder()
+            .add(org.overengineer.bettacraft.pond.plants.PondPlant.COMMON_REED, 6).add(org.overengineer.bettacraft.pond.plants.PondPlant.SACRED_LOTUS, 2)
+            .build();
 }
