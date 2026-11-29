@@ -11,6 +11,8 @@ item_ids:
 
 # Goldorfe
 
+![Goldorfe](../images/tm_golden_orfe.png)
+
 Die goldene Form des Alands: ein schlanker, lebhafter Schwarmfisch, der nahe der Oberfläche größerer Teiche zieht und sogar nach Insekten springt.
 
 **Herkunft:** der Aland lebt in Flüssen und Seen Nordeuropas; die Goldorfe ist gezüchtet.

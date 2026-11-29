@@ -14,6 +14,8 @@ item_ids:
 
 # Seerosen
 
+![Seerosen](../../images/sp_water_lily.png)
+
 *Nymphaea*: Runde Schwimmblätter mit einem Einschnitt und große Kelchblüten in vier Farben: weiß (die heimische *Nymphaea alba*), rosa, rot und gelb. Die Pflanze wie ein Seerosenblatt auf stilles Wasser setzen; im Teich blüht sie und bedeckt nach und nach die Oberfläche.
 
 <ItemImage id="bettacraft:water_lily_white" /> <ItemImage id="bettacraft:water_lily_pink" /> <ItemImage id="bettacraft:water_lily_red" /> <ItemImage id="bettacraft:water_lily_yellow" />

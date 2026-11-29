@@ -10,6 +10,8 @@ item_ids:
 
 # Koi
 
+![Koi](../images/tm_koi.png)
+
 The nishikigoi, the "brocaded carp" of Japan: the coloured domestic form of the Amur carp. A big, calm, long-lived pond fish with a carp body, two pairs of short barbels and a long dorsal fin. The colour varieties are bred for the view from above.
 
 **Origin:** domestic form of the Amur carp, bred in Japan since the 19th century.

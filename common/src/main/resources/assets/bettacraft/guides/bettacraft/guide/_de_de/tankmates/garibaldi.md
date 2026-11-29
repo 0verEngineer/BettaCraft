@@ -11,6 +11,8 @@ item_ids:
 
 # Garibaldi-Riffbarsch
 
+![Garibaldi-Riffbarsch](../images/tm_garibaldi.png)
+
 Ein leuchtend oranger Riffbarsch der Kelpwälder Kaliforniens, dort der Staatsfisch des Meeres. Er braucht Meerwasser, aber kühles: ein Fisch für einen unbeheizten Salzwasserteich oder ein kühles Riffbecken.
 
 **Herkunft:** die Felsküsten und Kelpwälder Südkaliforniens und Niederkaliforniens.

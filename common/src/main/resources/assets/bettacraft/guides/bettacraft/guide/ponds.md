@@ -23,12 +23,14 @@ A pond is water you dug and filled yourself, outside of any tank, with the care 
 quality, nitrate, oxygen and salt**, and the animals swimming in it are looked after like in an aquarium. Everything stays
 1:1 in the world: the fish swim in the real water, the plants grow on its bottom and banks.
 
+![A garden pond of the showcase: koi, goldfish and shubunkin between water lilies, cattails, reeds and irises](images/pond_garden.png)
+
 ## Making a pond
 
 1. Dig a hole and fill it with water (source or flowing water; waterlogged blocks such as seagrass count too).
 2. Place a [pond pump](ponds/pond_pump.md) **at its edge**, so that it touches the water.
 3. The pump looks at all the water joined to it (every 5 seconds, and at once when a block next to it changes). Right-click
-   it to see what it found.
+   it: the **pond menu** shows what it found (see the [pond pump](ponds/pond_pump.md)).
 
 What the pump can find:
 
@@ -39,6 +41,8 @@ What the pump can find:
 | **Too big** | more than `ponds.maxWaterBlocks` water blocks (1024 by default): the care rests until it is smaller |
 | **No water** | the pump touches no water |
 | **Secondary** | another pond pump at the same water controls it (the lowest one); this pump does nothing |
+
+![Open water (the pond reaches a river) and a pond too big for the pump: the care rests in both](images/pond_open.png)
 
 ## The water of a pond
 
@@ -57,6 +61,12 @@ What the pump can find:
   Rain dilutes it, evaporation concentrates it. Fresh water fish get a salt shock in it, sea fish need it.
 
 With `features.ponds.nature = false` there is no weather: every pond keeps `ponds.mildTemperature` and its level.
+
+![Two winter ponds: the one without a heater froze over, the heated one stays open](images/pond_winter.png)
+
+![A tropical pond heated by a heater filter on the pipes: bettas, danios and guppies between aquarium plants and a lotus](images/pond_tropical.png)
+
+![A salt water pond: garibaldi and clownfish between corals](images/pond_salt.png)
 
 ## Animals
 

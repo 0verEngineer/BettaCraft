@@ -11,6 +11,8 @@ item_ids:
 
 # Tannenwedel
 
+![Tannenwedel](../../images/sp_mares_tail.png)
+
 *Hippuris vulgaris*: Aufrechte Stängel mit Quirlen schmaler Blätter, wie kleine Tannen im Wasser. Blüht unscheinbar.
 
 ## Steckbrief

@@ -11,6 +11,8 @@ item_ids:
 
 # Flowering Rush
 
+![Flowering Rush](../../images/sp_flowering_rush.png)
+
 *Butomus umbellatus*: Narrow, three-edged leaves and an umbel of pink flowers on a tall stalk.
 
 ## Profile

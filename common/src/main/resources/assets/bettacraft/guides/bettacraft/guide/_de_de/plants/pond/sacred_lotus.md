@@ -11,6 +11,8 @@ item_ids:
 
 # Indische Lotosblume
 
+![Indische Lotosblume](../../images/sp_sacred_lotus.png)
+
 *Nelumbo nucifera*: Runde, bläuliche Blätter und große rosa Blüten stehen hoch über dem Wasser. Eine Pflanze warmen Wassers: in einem kühlen Teich ruht sie, ein Heizer hilft.
 
 ## Steckbrief
