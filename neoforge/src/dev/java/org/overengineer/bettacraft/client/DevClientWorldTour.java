@@ -212,6 +212,8 @@ final class DevClientWorldTour {
             if (VIEWS.contains("perf") || VIEWS.contains("stroll")) { // M66: frame times need the frame rate uncapped (M66.5: the stroll too)
                 mc.options.framerateLimit().set(260);
                 mc.options.enableVsync().set(false);
+                // M72: since 1.21.2 an unfocused client without input is held at 30 fps after a minute (AFK limit): only when minimized
+                mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
             }
             mc.options.fovEffectScale().set(0.0);
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
