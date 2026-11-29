@@ -49,8 +49,8 @@ public final class DevM70Bench {
             for (var r : InteriorRegions.get(server).all()) {
                 var level = server.getLevel(r.tankDimension());
                 if (level == null) continue;
-                var cp = new net.minecraft.world.level.ChunkPos(r.tankMin().getX() >> 4, r.tankMin().getZ() >> 4);
-                level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED, cp, 2, cp);
+                // 1.21.1: as /forceload (a level without players and without forced chunks stops ticking its block entities)
+                level.setChunkForced(r.tankMin().getX() >> 4, r.tankMin().getZ() >> 4, true);
                 forced++;
             }
             LOGGER.info("[m70] forced the chunks of {} tanks", forced);
