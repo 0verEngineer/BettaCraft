@@ -11,6 +11,8 @@ item_ids:
 
 # Sunbleak
 
+![Sunbleak](../images/tm_sunbleak.png)
+
 A small, silvery shoal fish of ponds, ditches and quiet lakes with a shining blue-green line along its side. A big shoal near the surface eats mosquito larvae.
 
 **Origin:** still waters of central and eastern Europe.

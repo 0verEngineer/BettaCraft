@@ -11,6 +11,8 @@ item_ids:
 
 # Bitterling
 
+![Bitterling](../images/tm_bitterling.png)
+
 Ein kleiner, hochrückiger Fisch pflanzenreicher Teiche; im Frühjahr leuchtet das Männchen violett mit grünem Streifen, roter Kehle und roten Flossen.
 
 **Herkunft:** stehende und langsame Gewässer Europas.

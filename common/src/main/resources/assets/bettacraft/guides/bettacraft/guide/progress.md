@@ -62,6 +62,7 @@ big animals and the technology. Every advancement below also shows what it is fo
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Fresh Start** | Change water: pour fresh water into a tank with used water |
 | <ItemImage id="bettacraft:mob_jar" /> | ↳ **Ship in a Bottle** | Get a mob into a tank, shrunk and harmless |
 | <ItemImage id="bettacraft:pond_pump" /> | ↳ **A Pond of Your Own** | A pond pump at the edge of water you dug makes it a pond |
+| <ItemImage id="bettacraft:transport_tub" /> | ↳ **Koi Pond** | A koi lives in your pond |
 | <ItemImage id="bettacraft:neon_tetra_bucket" /> | ↳ **Community Tank** | Put a tankmate fish into a tank |
 | <ItemImage id="bettacraft:archerfish_bucket" /> | ↳ **Sharpshooter** | An archerfish shoots an insect off the leaves above its tank |
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Mistaken for a Fly** | Get splashed by an archerfish while leaning over its tank |

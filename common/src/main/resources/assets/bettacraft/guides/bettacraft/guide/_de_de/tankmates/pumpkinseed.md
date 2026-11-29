@@ -11,6 +11,8 @@ item_ids:
 
 # Gemeiner Sonnenbarsch
 
+![Gemeiner Sonnenbarsch](../images/tm_pumpkinseed.png)
+
 Ein hoher, runder Sonnenbarsch, oliv mit orangen Tupfen, blauen Wellenlinien auf den Wangen und einem schwarzen Kiemenlappen mit roter Spitze.
 
 **Herkunft:** Nordamerika; in vielen europäischen Gewässern ausgesetzt.

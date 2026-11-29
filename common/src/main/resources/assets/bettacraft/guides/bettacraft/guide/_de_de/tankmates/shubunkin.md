@@ -11,6 +11,8 @@ item_ids:
 
 # Shubunkin
 
+![Shubunkin](../images/tm_shubunkin.png)
+
 Ein einschwänziger Calico-Goldfisch aus Japan: blaugrau mit schwarzen Sprenkeln und orangen Flecken und langen, wehenden Flossen. Hier eine eigene Art (er kreuzt sich nicht mit dem Goldfisch).
 
 **Herkunft:** um 1900 in Japan aus Goldfischen gezüchtet.

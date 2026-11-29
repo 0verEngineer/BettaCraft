@@ -11,6 +11,8 @@ item_ids:
 
 # Wasserfeder
 
+![Wasserfeder](../../images/sp_water_violet.png)
+
 *Hottonia palustris*: Fiedrige Blätter unter Wasser und ein Stiel mit blasslila Blüten.
 
 ## Steckbrief

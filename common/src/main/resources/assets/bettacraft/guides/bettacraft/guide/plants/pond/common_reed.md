@@ -11,6 +11,8 @@ item_ids:
 
 # Common Reed
 
+![Common Reed](../../images/sp_common_reed.png)
+
 *Phragmites australis*: Tall stalks with narrow leaves and feathery, brownish panicles. It bears brackish water, the only pond plant that does.
 
 ## Profile

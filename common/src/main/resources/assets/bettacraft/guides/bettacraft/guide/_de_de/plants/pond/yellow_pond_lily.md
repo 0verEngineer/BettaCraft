@@ -11,6 +11,8 @@ item_ids:
 
 # Gelbe Teichrose
 
+![Gelbe Teichrose](../../images/sp_yellow_pond_lily.png)
+
 *Nuphar lutea*: Ovale Schwimmblätter und kleine gelbe Kugelblüten auf Stielen. Robuster als die Seerosen: wächst in tieferem und kühlerem Wasser und mit weniger Licht.
 
 ## Steckbrief

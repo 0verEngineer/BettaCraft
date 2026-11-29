@@ -11,6 +11,8 @@ item_ids:
 
 # Goldfisch
 
+![Goldfisch](../images/tm_goldfish.png)
+
 Der älteste Zierfisch: die Zuchtform der Silberkarausche, seit über tausend Jahren in China gezüchtet. Ein kurzer, hoher Körper und eine lange Rückenflosse; der gewöhnliche Goldfisch hat einen kurzen Schwanz, der Komet einen langen, tief gegabelten.
 
 **Herkunft:** Zuchtform der Silberkarausche (China).

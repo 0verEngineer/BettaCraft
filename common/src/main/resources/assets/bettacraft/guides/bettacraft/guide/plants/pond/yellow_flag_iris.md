@@ -11,6 +11,8 @@ item_ids:
 
 # Yellow Flag Iris
 
+![Yellow Flag Iris](../../images/sp_yellow_flag_iris.png)
+
 *Iris pseudacorus*: A fan of bluish sword leaves and yellow flowers. Robust, it bears a little salt.
 
 ## Profile

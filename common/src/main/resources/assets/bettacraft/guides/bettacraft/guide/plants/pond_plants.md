@@ -9,6 +9,8 @@ feature: ponds.pondPlants
 
 # Pond plants
 
+![Pond plants](../images/pond_garden.png)
+
 The plants of garden ponds and their banks. They are blocks in the world: the **floating-leaf** plants lie on the water like lily pads, the **tall** ones stand with their foot in water one block deep (or on the wet bank right next to the water) and reach two blocks high, the **low** marsh marigold sits on the bank, the **submerged** ones grow on the bottom under water. Each needs soil, sand, gravel, clay or mud to root in and water of its depth.
 
 ## Growing in a pond
