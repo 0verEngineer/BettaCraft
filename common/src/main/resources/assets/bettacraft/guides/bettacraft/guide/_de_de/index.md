@@ -21,6 +21,7 @@ baust, mit Wasser füllst, von innen einrichtest und in denen du Bettas mit echt
 * [Beifische](tankmates.md): Salmler, Bärblinge, Panzerwelse, Harnischwelse, Schmerlen, Lebendgebärende und der Zwergfadenfisch, eine Seite pro Art.
 * [Kleintiere](invertebrates.md): Garnelen, Zwergkrebse, zehn Schnecken und der Zwergkrallenfrosch.
 * [Meerwasser und Riff](saltwater.md): Salzwasser, Rifftechnik, Korallen, Rifffische, Wirbellose im Riff und Seepferdchen.
+* [Teiche](ponds.md): eine Teichpumpe macht gegrabenes Wasser zum Teich mit der Pflege eines Beckens: Wetter, Jahreszeiten, Frost, Teichtechnik über Rohre, Zucht.
 * [Pflanzen](plants.md): jede Aquarienpflanze nach Wuchsform, die Schwimmpflanzen, Pflege und Ableger.
 * [Futter und Lebendfutter](food.md): Pellets, Larven, Aufzuchtfutter, der Larvenbottich und die Artemia-Brutanlage.
 * [Einrichtung und Deko](interior.md): ins Becken steigen, Bodengrund und Deko.
