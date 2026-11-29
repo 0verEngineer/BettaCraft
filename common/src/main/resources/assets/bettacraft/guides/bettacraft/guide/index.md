@@ -21,6 +21,7 @@ from any glass, fill with water, decorate from the inside and use to breed betta
 * [Tankmates](tankmates.md): tetras, rasboras, corydoras, plecos, loaches, livebearers and the dwarf gourami, one page per species.
 * [Small animals](invertebrates.md): shrimp, dwarf crayfish, ten snails and the dwarf clawed frog.
 * [Reef tanks](saltwater.md): salt water, reef technique, corals, reef fish, reef invertebrates and seahorses.
+* [Ponds](ponds.md): a pond pump makes water you dug a pond with the care of a tank: weather, seasons, frost, pond technology through pipes, breeding.
 * [Plants](plants.md): every aquarium plant by growth form, the floating plants, care and cuttings.
 * [Food and live food](food.md): pellets, larvae, fry food, the larva tub and the artemia hatchery.
 * [Interior and decoration](interior.md): step into a tank, substrate and decoration.
