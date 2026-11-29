@@ -62,6 +62,11 @@ face), the **crested gecko** climbs whole walls (trunks, cliffs, house walls) to
 the way to hold on there for a while and come down again, and the **mudskipper** climbs roots and trunks (logs, mangrove
 roots) the same way. The frogs still hop up.
 
+**Over the edge** (switch `features.visuals.snakeOnSteps`): a **corn snake** on a step or a rock lays its body over the edge:
+the head and the front already lie flat on top, a piece hangs on the face and the rest still lies on the floor, and the bend moves
+along the body as it climbs (down the other way round), in the world and in a terrarium. Geckos and frogs tip over the top
+edge of a face instead of standing up into the air above it.
+
 ![A slider and a leopard gecko climbing a step, a crested gecko high up a wall, a shrimp on a stone under water](../images/world_climbing.png)
 
 ## Breeding
