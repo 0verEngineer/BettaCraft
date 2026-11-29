@@ -13,6 +13,8 @@ public final class ClientTankView {
         var player = Minecraft.getInstance().player;
         if (player != null && player.containerMenu instanceof TankMenu menu && menu.containerId == payload.containerId()) {
             menu.acceptView(TankView.read(payload.view()));
+        } else if (player != null && player.containerMenu instanceof org.overengineer.bettacraft.pond.PondMenu pond && pond.containerId == payload.containerId()) {
+            pond.acceptView(org.overengineer.bettacraft.pond.PondMenuView.read(payload.view())); // M71 part D
         }
     }
 }

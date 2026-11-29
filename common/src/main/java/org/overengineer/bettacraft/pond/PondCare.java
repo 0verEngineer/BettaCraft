@@ -225,6 +225,26 @@ public final class PondCare {
         }
     }
 
+    /**
+     * M71 part D: how the level changes now, percent per day (rain: up, sun: down by evaporation, 0 at night, under ice or without
+     * the nature switch), the same rates as {@link #weather}; for the menu.
+     */
+    public static double levelTrendPerDay(ServerLevel level, PondPumpBlockEntity be) {
+        PondScan.Result r = be.scan;
+        if (r == null || be.status != PondStatus.POND || !Features.enabled(Feature.POND_NATURE)) return 0;
+        int sky = r.skySurface().length, wb = Math.max(1, r.waterBlocks());
+        if (sky <= 0) return 0;
+        double share = sky / (double) wb;
+        PondData d = be.data;
+        if (be.rainingNow) return ServerConfig.getOr(ServerConfig.POND_RAIN_PER_DAY, 30.0) * share * (level.isThundering() ? 1.5 : 1.0);
+        if (PondClimate.day(level, be.overrides) && be.iceBlocks * 2 < Math.max(1, r.surface().length)) {
+            double t = Float.isNaN(d.waterTemp) ? 20 : d.waterTemp;
+            double factor = Math.max(0.25, Math.min(3.0, 1.0 + (t - 25.0) / 20.0));
+            return -ServerConfig.getOr(ServerConfig.POND_EVAPORATION_PER_DAY, 4.0) * share * factor;
+        }
+        return 0;
+    }
+
     /** {@code addedMb} of water with these values poured into {@code mb} of the pond's water. */
     static void mixIn(PondData d, long mb, long addedMb, float salinity, float quality, float nitrate) {
         if (addedMb <= 0) return;
@@ -447,7 +467,31 @@ public final class PondCare {
         }
     }
 
-    /** Right-click without an item: the pond's state in the chat (the menu comes later). */
+    /**
+     * M71 part D: right-click without an item opens the pond menu (a second pump at the same pond opens the one of the pump that
+     * controls it); sneaking: the pond's state in the chat.
+     */
+    public static void use(Player player, PondPumpBlockEntity be) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp) || !(player.level() instanceof ServerLevel s)) return;
+        if (!Features.enabled(Feature.PONDS) || player.isShiftKeyDown()) {
+            tellStatus(player, be);
+            return;
+        }
+        if (be.status != PondStatus.POND) be.rescan(s);
+        PondPumpBlockEntity target = menuTarget(s, be);
+        org.overengineer.bettacraft.platform.Platform.get().openMenu(sp, target, target.getBlockPos());
+    }
+
+    /** The pump whose menu a click on {@code be} opens: itself, or for a second pump the one that controls the pond. */
+    public static PondPumpBlockEntity menuTarget(ServerLevel s, PondPumpBlockEntity be) {
+        if (be.status == PondStatus.SECONDARY && be.primary != null && s.isLoaded(be.primary)
+                && s.getBlockEntity(be.primary) instanceof PondPumpBlockEntity p) {
+            return p;
+        }
+        return be;
+    }
+
+    /** Sneak right-click without an item: the pond's state in the chat. */
     public static void tellStatus(Player player, PondPumpBlockEntity be) {
         if (!Features.enabled(Feature.PONDS)) {
             player.displayClientMessage(Component.translatable("message.bettacraft.pond.disabled").withStyle(ChatFormatting.GRAY), false);

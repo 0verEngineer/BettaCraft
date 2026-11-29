@@ -75,6 +75,10 @@ public final class TankActions {
     private TankActions() {}
 
     public static void handle(ServerPlayer player, TankActionPayload p) {
+        if (player.containerMenu instanceof org.overengineer.bettacraft.pond.PondMenu) { // M71 part D: the pond menu shares the payload
+            org.overengineer.bettacraft.pond.PondActions.handle(player, p);
+            return;
+        }
         if (!(player.containerMenu instanceof TankMenu menu) || menu.containerId != p.containerId()) return;
         if (!menu.stillValid(player)) return;
         TankBlockEntity controller = menu.controller();
