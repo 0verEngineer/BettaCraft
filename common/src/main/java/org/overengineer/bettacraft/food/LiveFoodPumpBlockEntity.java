@@ -42,7 +42,7 @@ import org.overengineer.bettacraft.tank.TankBlock;
  * A redstone signal pauses it; with {@code pipes.pumpsRequireEnergy} each portion costs FE. A dose that cannot go out
  * waits until the next one replaces it.
  */
-public class LiveFoodPumpBlockEntity extends BlockEntity implements MenuProvider {
+public class LiveFoodPumpBlockEntity extends BlockEntity implements MenuProvider, org.overengineer.bettacraft.equipment.PowerState {
     public static final int MAX_DOSES = 8, MAX_PORTIONS = 8, MAX_BOTTLES = 16, STEP = 10;
     public static final int IDLE = 0, PUMPED = 1, NO_SOURCE = 2, NO_FOOD = 3, NO_TARGET = 4, NOBODY_EATS = 5, NO_POWER = 6, BOTTLES_FULL = 7,
             OFF = 8, PAUSED = 9, BUSY = 10;
@@ -128,6 +128,12 @@ public class LiveFoodPumpBlockEntity extends BlockEntity implements MenuProvider
     public int doses() { return doses; }
     public int portions() { return portions; }
     public int status() { return status; }
+
+    /** M69.5 point 13: stands still for lack of FE (the "No power" of the overlays; the look is its block state). */
+    @Override
+    public boolean lacksPower() {
+        return status == NO_POWER;
+    }
     public int lastPumped() { return lastPumped; }
     public int bottles() { return bottles; }
     public int pending() { return pending; }

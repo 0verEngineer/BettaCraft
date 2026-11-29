@@ -134,6 +134,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     /** M31: heat mats and misters at the tank (transient cache, see TankEquipment), whether the misters have FE. */
     java.util.List<BlockPos> heatMatCache = java.util.List.of(), misterCache = java.util.List.of();
     boolean misterPowered = true;
+    /** M69.5 point 13: the power groups that lack power as last sent to the clients ({@link PowerLook#mask}). */
+    int sentPowerOff;
     /** M31: the land scan of the climate step (transient): when and at which water amount, land and plant share. */
     public long climateScanTime = Long.MIN_VALUE, climateScanWater = Long.MIN_VALUE;
     /**
@@ -331,6 +333,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         ResourceLocation g = ResourceLocation.tryParse(tag.getString("glass"));
         glass = g == null ? DEFAULT_GLASS : g;
         style = TankStyle.byId(tag.getString("style"));
+        if (tag.contains(PowerLook.MASK_KEY)) PowerLook.apply(this, tag.getByte(PowerLook.MASK_KEY)); // M69.5: only in the update tag
         int[] c = tag.getIntArray("controller");
         controllerPos = c.length == 3 ? new BlockPos(c[0], c[1], c[2]) : null;
         // M32 part b: saved somewhere else = moved as data (the controller position is the old one until TankMoves ran)
@@ -394,6 +397,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         writeCommon(tag);
         if (tank != null && isController()) {
             tag.put("tank_view", tank.saveClientView());
+            tag.putByte(PowerLook.MASK_KEY, (byte) PowerLook.mask(this)); // M69.5 point 13: the devices look off without power
             if (!stowed.isEmpty()) tag.put("stowed", stowed.copy()); // M32 part b: drawn while the tank travels
         }
         return tag;

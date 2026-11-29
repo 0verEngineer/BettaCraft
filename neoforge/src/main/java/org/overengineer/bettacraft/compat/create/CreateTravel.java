@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.energy.IEnergyStorage;
@@ -162,6 +163,7 @@ public final class CreateTravel {
         List<BlockPos> batteries = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         List<BlockPos> adapters = new ArrayList<>();
+        List<BlockPos> cabinets = new ArrayList<>();
         for (BlockPos m : members) {
             for (Direction d : Direction.values()) {
                 BlockPos n = m.relative(d);
@@ -172,6 +174,7 @@ public final class CreateTravel {
                     if (info.state().getValue(DriveAdapterBlock.FACING) == d) adapters.add(n);
                     continue;
                 }
+                if (d == Direction.DOWN && info.state().getBlock() instanceof org.overengineer.bettacraft.equipment.CabinetBlock) cabinets.add(n);
                 if (info.nbt() == null || info.nbt().isEmpty()) continue;
                 String ns = BuiltInRegistries.BLOCK.getKey(info.state().getBlock()).getNamespace();
                 if (BettaCraft.MOD_ID.equals(ns)) {
@@ -183,7 +186,38 @@ public final class CreateTravel {
                 }
             }
         }
+        cabinetAdapters(blocks, members, cabinets, adapters); // M69.5 point 14
         return new Around(hosts, adapters, batteries);
+    }
+
+    /**
+     * M69.5 point 14: the drive adapters with their plate on a cabinet under the tank or on another block of its joined row (the
+     * cabinets side by side along the row, facing the same way), as at home ({@code TankEquipment}).
+     */
+    private static void cabinetAdapters(Map<BlockPos, StructureBlockInfo> blocks, Set<BlockPos> members, List<BlockPos> cabinets, List<BlockPos> adapters) {
+        Set<BlockPos> row = new HashSet<>(cabinets);
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>(cabinets);
+        while (!todo.isEmpty() && row.size() < 256) {
+            BlockPos x = todo.poll();
+            BlockState xs = blocks.get(x).state();
+            Direction along = org.overengineer.bettacraft.equipment.CabinetBlock.left(xs.getValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING));
+            for (Direction h : new Direction[]{along, along.getOpposite()}) {
+                BlockPos y = x.relative(h);
+                StructureBlockInfo info = blocks.get(y);
+                if (info == null || row.contains(y) || !(info.state().getBlock() instanceof org.overengineer.bettacraft.equipment.CabinetBlock)
+                        || info.state().getValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING) != xs.getValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING)) continue;
+                row.add(y);
+                todo.add(y);
+            }
+        }
+        for (BlockPos x : row) {
+            for (Direction d : Direction.values()) {
+                BlockPos n = x.relative(d);
+                StructureBlockInfo info = blocks.get(n);
+                if (info == null || members.contains(n) || adapters.contains(n) || !(info.state().getBlock() instanceof DriveAdapterBlock)) continue;
+                if (info.state().getValue(DriveAdapterBlock.FACING) == d) adapters.add(n);
+            }
+        }
     }
 
     /** A copy of a block entity of the contraption from its data (never in the world), at its old world position. */

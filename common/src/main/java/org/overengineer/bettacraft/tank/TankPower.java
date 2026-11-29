@@ -154,6 +154,12 @@ public final class TankPower {
             }
         }
         if (wasLight != c.lightPowered) updateLights(level, c.getTank());
+        // M69.5 point 13: the clients draw the filters' jets, bubbles and sounds by the same state
+        int off = PowerLook.mask(c);
+        if (off != c.sentPowerOff) {
+            c.sentPowerOff = off;
+            c.markTankChanged();
+        }
     }
 
     /** Whether this filter cleans now: the tank's filters have FE (or need none). M67: the springs of the filters are gone. */

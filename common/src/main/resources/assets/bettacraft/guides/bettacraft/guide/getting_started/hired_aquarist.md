@@ -61,6 +61,13 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 | Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks) | 2 / 4 / 8 per trip |
 | Warnings | tells you in the chat what is wrong (with a map mod also as a waypoint at the tank, when your waypoint switch is on there) | sick animals and too little water / also temperature, water, hunger, crowding / also the breeding warnings |
 
+He keeps quiet about what he puts right himself: hungry animals while his feeding is on for the tank and there is food in
+his bag or chest, bad water while his water change is on and there is water at the basin. He tells you only when he cannot
+solve it (no food, no water, the task switched off for the tank, a tank he does not get to) or when it is still not solved
+after a day, and the same warning of a tank at most once a day. Each message names the tank by its name and coordinates,
+without a name by its coordinates only: `Tank "Team 3" (120, 64, -30): the animals are hungry`,
+`I can't get to the tank (120, 64, -30).`
+
 He looks after up to **16 tanks within 32 blocks** of his basin (the nearest first) and only tanks that are **loaded**.
 Each round he fetches what he needs at the basin, walks from tank to tank and brings the cuttings and the unused food back.
 Everything he carries goes back when he leaves; the young go back into their tank when the rearing tank does not take

@@ -24,7 +24,7 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
 import org.overengineer.bettacraft.registry.ModTags;
 
 /** M25: the CO2 filling station ({@link Co2StationBlock}): one cylinder slot, the FE of the compressor, CO2 gas of other mods. */
-public class Co2StationBlockEntity extends BlockEntity {
+public class Co2StationBlockEntity extends BlockEntity implements org.overengineer.bettacraft.equipment.PowerState {
     public static final int STEP = 20;
     private final ItemStackHandler items = new ItemStackHandler(1) {
         @Override
@@ -233,6 +233,12 @@ public class Co2StationBlockEntity extends BlockEntity {
     }
 
     public boolean lastNoPower() {
+        return noPower;
+    }
+
+    /** M69.5 point 13: stands still for lack of FE (the "No power" of the overlays; the look is its block state). */
+    @Override
+    public boolean lacksPower() {
         return noPower;
     }
 

@@ -1,5 +1,6 @@
 package org.overengineer.bettacraft.compat.info;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.overengineer.bettacraft.entity.betta.BettaCare;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;
 import org.overengineer.bettacraft.entity.betta.BettaHealth;
+import org.overengineer.bettacraft.equipment.CabinetBlock;
 import org.overengineer.bettacraft.equipment.CabinetBlockEntity;
 import org.overengineer.bettacraft.equipment.FilterHost;
 import org.overengineer.bettacraft.tank.BubbleNest;
@@ -143,6 +145,12 @@ public final class InfoData {
             out.putString("quality_state", TankWater.state(t).name().toLowerCase(java.util.Locale.ROOT));
         }
         out.putDouble("evaporation", TankWater.evaporationPerDay(level, t));
+        // M69.5: the tank's energy store (shown while sneaking, also when no device needs power; the other mods' bars are hidden)
+        long storeCap = TankPower.capacity(c);
+        if (storeCap > 0) {
+            out.putLong("store_fe", t.powerBuffer());
+            out.putLong("store_cap", storeCap);
+        }
         if (TankPower.anyRequired()) {
             out.putLong("power", t.powerBuffer());
             out.putLong("power_cap", TankPower.capacity(c));
@@ -152,8 +160,7 @@ public final class InfoData {
                 out.putInt("drive_inputs", c.driveInputs());
                 out.putBoolean("drive_overstressed", c.driveOverstressed());
             }
-            out.putBoolean("unpowered", (TankPower.heaterRequired() && !c.heatPowered()) || (TankPower.filterRequired() && !c.filterPowered())
-                    || (TankPower.lightRequired() && !c.lightPowered()));
+            out.putBoolean("unpowered", org.overengineer.bettacraft.tank.PowerLook.mask(c) != 0); // M69.5: every group (also air and misters)
         }
         return out;
     }
@@ -175,13 +182,30 @@ public final class InfoData {
 
     /** External filter block or cabinet: heaters, attached tank, storage; null for other block entities. */
     public static CompoundTag filter(ServerLevel level, BlockEntity be) {
-        if (!(be instanceof FilterHost f)) return null;
+        if (!(be instanceof FilterHost host)) return null;
+        // M69.5: a row of joined cabinets is one cabinet: every block of it shows the content of the whole row
+        List<CabinetBlockEntity> row = be instanceof CabinetBlockEntity first ? cabinetRow(level, first) : List.of();
+        FilterHost f = host;
+        for (CabinetBlockEntity x : row) {
+            if (x.hasFilter()) {
+                f = x; // the block whose filter pumps into the tank (the first of the row with one)
+                break;
+            }
+        }
         CompoundTag out = new CompoundTag();
         out.putBoolean("has_filter", f.hasFilter());
-        out.putInt("heaters", f.heaterCount() - f.coolerCount());
-        out.putInt("heat", f.heaterBlocks());
-        out.putInt("coolers", f.coolerCount());
-        out.putInt("cool", f.coolerBlocks());
+        int heaters = 0, heat = 0, coolers = 0, cool = 0;
+        for (FilterHost x : row.isEmpty() ? List.of(host) : List.<FilterHost>copyOf(row)) {
+            heaters += x.heaterCount() - x.coolerCount();
+            heat += x.heaterBlocks();
+            coolers += x.coolerCount();
+            cool += x.coolerBlocks();
+        }
+        out.putInt("heaters", heaters);
+        out.putInt("heat", heat);
+        out.putInt("coolers", coolers);
+        out.putInt("cool", cool);
+        if (row.size() > 1) out.putInt("row", row.size());
         TankBlockEntity c = FilterHost.tankOf(level, f.tankBlockPos());
         boolean attached = c != null && TankEquipment.filters(level, c).contains(f);
         out.putBoolean("attached", attached);
@@ -194,7 +218,14 @@ public final class InfoData {
             if (TankPower.filterRequired()) out.putBoolean("unpowered", !c.filterPowered());
         }
         if (f instanceof org.overengineer.bettacraft.winding.Windable w) putSpring(out, w); // M37
-        if (f instanceof CabinetBlockEntity cab) {
+        if (be instanceof CabinetBlockEntity) {
+            CabinetBlockEntity cab = (CabinetBlockEntity) f;
+            for (CabinetBlockEntity x : row) {
+                if (x.driveSide() != org.overengineer.bettacraft.equipment.DriveSide.NONE) {
+                    cab = x; // the block with the Create shaft
+                    break;
+                }
+            }
             // M41: the Create shaft on its drive side
             org.overengineer.bettacraft.tank.TankDrive.Bridge drive = org.overengineer.bettacraft.tank.TankDrive.BRIDGE;
             if (drive != null && cab.driveSide() != org.overengineer.bettacraft.equipment.DriveSide.NONE) {
@@ -204,8 +235,14 @@ public final class InfoData {
                 out.putBoolean("drive_overstressed", drive.cabinetOverstressed(cab));
             }
             int n = 0;
-            for (int i = 0; i < cab.storage().getSlots(); i++) n += cab.storage().getStackInSlot(i).getCount();
+            for (CabinetBlockEntity x : row) for (int i = 0; i < x.storage().getSlots(); i++) n += x.storage().getStackInSlot(i).getCount();
             out.putInt("storage", n);
+            for (CabinetBlockEntity x : row) {
+                if (x.hasSump()) {
+                    cab = x; // the block with the sump
+                    break;
+                }
+            }
             if (cab.hasSump() && org.overengineer.bettacraft.equipment.Sump.enabled()) { // M49: the sump and its chambers
                 var ch = org.overengineer.bettacraft.equipment.Sump.read(cab.sumpItem());
                 int h = 0;
@@ -214,6 +251,167 @@ public final class InfoData {
                 for (int i = 0; i < 2; i++) if (!ch.get(org.overengineer.bettacraft.equipment.Sump.MEDIA0 + i).isEmpty()) m++;
                 out.putIntArray("sump", new int[]{h, ch.get(org.overengineer.bettacraft.equipment.Sump.SKIMMER).isEmpty() ? 0 : 1, m,
                         ch.get(org.overengineer.bettacraft.equipment.Sump.ALGAE).getCount(), ch.get(org.overengineer.bettacraft.equipment.Sump.LIGHT).isEmpty() ? 0 : 1});
+            }
+        }
+        return out;
+    }
+
+    /**
+     * M69.5: the row of joined cabinets {@code cab} belongs to (side by side, facing the same way: {@link CabinetBlock#LEFT} /
+     * {@link CabinetBlock#RIGHT}), from the left; at most {@link org.overengineer.bettacraft.equipment.CabinetFront#MAX_ROW} blocks.
+     */
+    public static List<CabinetBlockEntity> cabinetRow(net.minecraft.world.level.Level level, CabinetBlockEntity cab) {
+        net.minecraft.world.level.block.state.BlockState s = cab.getBlockState();
+        if (!(s.getBlock() instanceof CabinetBlock)) return List.of(cab);
+        net.minecraft.core.Direction left = CabinetBlock.left(s.getValue(CabinetBlock.FACING));
+        net.minecraft.core.BlockPos start = cab.getBlockPos();
+        int max = org.overengineer.bettacraft.equipment.CabinetFront.MAX_ROW;
+        for (int i = 0; i < max && level.getBlockState(start).getBlock() instanceof CabinetBlock && level.getBlockState(start).getValue(CabinetBlock.LEFT)
+                && level.isLoaded(start.relative(left)); i++) start = start.relative(left);
+        List<CabinetBlockEntity> out = new ArrayList<>();
+        net.minecraft.core.BlockPos p = start;
+        for (int i = 0; i < max; i++) {
+            if (!level.isLoaded(p) || !(level.getBlockEntity(p) instanceof CabinetBlockEntity x)) break;
+            out.add(x);
+            if (!level.getBlockState(p).getValue(CabinetBlock.RIGHT)) break;
+            p = p.relative(left.getOpposite());
+        }
+        if (!out.contains(cab)) return List.of(cab);
+        return out;
+    }
+
+    /**
+     * M69.5: the one entry point of every overlay for a block of ours that is no tank (Jade, WTHIT and The One Probe ask the same,
+     * so every block shows the same in all three): the cabinet or external filter, the culture tub, the spring of a device or of the
+     * multiblock filter it belongs to, the water devices, the pipes and the energy and fluid stores of the device
+     * ({@link #device}). Null for blocks of other mods, for the tank ({@link #tank}) and when there is nothing to show.
+     */
+    public static CompoundTag block(ServerLevel level, BlockPos pos) {
+        if (level == null || pos == null || !level.isLoaded(pos)) return null;
+        net.minecraft.world.level.block.state.BlockState s = level.getBlockState(pos);
+        if (!ours(s) || s.getBlock() instanceof org.overengineer.bettacraft.tank.TankBlock) return null;
+        BlockEntity be = level.getBlockEntity(pos);
+        CompoundTag out = new CompoundTag();
+        CompoundTag f = filter(level, be);
+        if (f != null) out.merge(f);
+        else {
+            CompoundTag c = culture(level, be);
+            if (c != null) out.merge(c);
+            CompoundTag sp = spring(level, pos, be);
+            if (sp != null) out.merge(sp);
+        }
+        CompoundTag p = pipe(level, pos);
+        if (p != null) out.merge(p);
+        device(out, level, pos, s, be);
+        // M69.5 point 14: the drive adapter (Create): what Create's goggles show (no tank, idle, charging, overstressed)
+        org.overengineer.bettacraft.tank.TankDrive.Bridge drive = org.overengineer.bettacraft.tank.TankDrive.BRIDGE;
+        int[] adapter = drive == null ? null : drive.adapterState(level, pos);
+        if (adapter != null) {
+            out.putInt("adapter_state", adapter[0]);
+            out.putInt("adapter_fe", adapter[1]);
+        }
+        // M69.5 point 13: a device that stands still for lack of power says so (an attached filter's own line is "unpowered")
+        if (!out.getBoolean("unpowered") && org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, be)) out.putBoolean("no_power", true);
+        return out.isEmpty() ? null : out;
+    }
+
+    /**
+     * M69.5: the client's share of {@link #block} for an overlay whose server data only reaches block entities (WTHIT): a device of
+     * ours without a block entity (a light on a tank, a heat mat) gets its "no power" from the client's tank state (the power-group
+     * mask the tank syncs, {@link org.overengineer.bettacraft.tank.PowerLook}), the same rule as on the server. {@code d} (the
+     * server's tag or null) is returned as it is for every other block.
+     */
+    @javax.annotation.Nullable
+    public static CompoundTag clientBlock(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s,
+                                          @javax.annotation.Nullable CompoundTag d) {
+        if (level == null || pos == null || !ours(s) || level.getBlockEntity(pos) != null) return d;
+        if (d != null && (d.getBoolean("no_power") || d.getBoolean("unpowered"))) return d;
+        if (!org.overengineer.bettacraft.tank.PowerLook.lacksPower(level, pos, s, null)) return d;
+        CompoundTag out = d == null ? new CompoundTag() : d.copy();
+        out.putBoolean("no_power", true);
+        return out;
+    }
+
+    /** M69.5: a block of this mod. */
+    public static boolean ours(net.minecraft.world.level.block.state.BlockState s) {
+        return org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace());
+    }
+
+    /**
+     * M69.5: the energy and fluid stores a device offers other mods (their own bars are hidden on our blocks, so the amounts are our
+     * lines, shown while sneaking): {@code dev_fe} / {@code dev_fe_cap} and {@code dev_fluids} (fluid, amount, capacity per tank).
+     * Not for the blocks that show a store of their own (a cabinet or external filter: the tank's store; the culture tub: its
+     * water), not for pipes (they carry water, they store none) and not for blocks without a block entity (a light's energy is
+     * the tank's store). A part of the multiblock filter shows the stores of its pump head.
+     */
+    private static void device(CompoundTag out, ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s, BlockEntity be) {
+        if (be == null && !(s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock)) return;
+        if (be instanceof FilterHost || be instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity || org.overengineer.bettacraft.plumbing.Pipes.isPipe(s)) return;
+        BlockPos at = pos;
+        if (s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock) {
+            BlockPos head = org.overengineer.bettacraft.filter.MultiblockFilter.headNear(level, pos);
+            if (head == null) return;
+            at = head;
+        }
+        var platform = org.overengineer.bettacraft.platform.Platform.get();
+        var energy = platform.energyStorage(level, at, null);
+        if (energy != null && energy.getMaxEnergyStored() > 0) {
+            out.putLong("dev_fe", energy.getEnergyStored());
+            out.putLong("dev_fe_cap", energy.getMaxEnergyStored());
+        }
+        var fluids = platform.fluidHandler(level, at, null);
+        if (fluids != null) {
+            ListTag l = new ListTag();
+            for (int i = 0; i < fluids.getTanks() && l.size() < 4; i++) {
+                int cap = fluids.getTankCapacity(i);
+                if (cap <= 0) continue;
+                var st = fluids.getFluidInTank(i);
+                CompoundTag t = new CompoundTag();
+                t.putString("fluid", st.isEmpty() ? "" : st.getDescriptionId());
+                t.putLong("n", st.isEmpty() ? 0 : st.getAmount());
+                t.putLong("cap", cap);
+                l.add(t);
+            }
+            if (!l.isEmpty()) out.put("dev_fluids", l);
+        }
+    }
+
+    /**
+     * M69.5: an animal or mob that is no betta and no aquarist: one of ours (tankmates, frogs, terrarium animals, wild critters) or
+     * any mob living in a tank (mobs in glass, animals of other mods): sex, life stage, health and the tank it lives in. Null for
+     * other entities.
+     */
+    public static CompoundTag animal(Entity e) {
+        if (e == null || e instanceof BettaEntity || e instanceof org.overengineer.bettacraft.aquarist.AquaristEntity) return null;
+        boolean inTank = TankInhabitants.hasTankRef(e);
+        boolean own = org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace());
+        if (!own && !inTank) return null;
+        if (!(e instanceof LivingEntity le)) return null;
+        CompoundTag out = new CompoundTag();
+        out.putBoolean("in_tank", inTank);
+        float health = le.getHealth() / Math.max(1F, le.getMaxHealth());
+        if (e instanceof org.overengineer.bettacraft.entity.tankmate.TankmateEntity m) {
+            out.putString("sex", m.isFemale() ? "female" : "male");
+            out.putString("stage", m.lifeStage().id());
+            health = Math.min(m.health().healthFraction(BettaCare.params()), health);
+            out.putBoolean("sick", m.health().isSick());
+            var lb = m.livebearerGenome();
+            if (lb != null) {
+                out.put("lb", lb.save());
+                out.putBoolean("endler", m.species() == org.overengineer.bettacraft.tankmates.TankmateSpecies.ENDLER_GUPPY);
+            }
+        } else {
+            if (e instanceof org.overengineer.bettacraft.terrarium.HerpEntity h) out.putString("sex", h.isFemale() ? "female" : "male");
+            else if (e instanceof org.overengineer.bettacraft.entity.frog.DwarfFrogEntity f) out.putString("sex", f.isFemale() ? "female" : "male");
+            out.putString("stage", le.isBaby() ? org.overengineer.bettacraft.entity.betta.LifeStage.JUVENILE.id() : org.overengineer.bettacraft.entity.betta.LifeStage.ADULT.id());
+        }
+        out.putFloat("health", health);
+        if (inTank && e.level() instanceof ServerLevel level) {
+            var ref = org.overengineer.bettacraft.registry.ModAttachments.TANK_REF.get(e);
+            TankBlockEntity c = level.isLoaded(ref.controller()) ? TankMultiblock.getController(level, ref.controller()) : null;
+            if (c != null) {
+                out.putString("tank", c.getTank().name());
+                out.putString("kind", c.getTank().terrariumMode().id());
             }
         }
         return out;
@@ -276,8 +474,13 @@ public final class InfoData {
     }
 
     public static CompoundTag spring(ServerLevel level, BlockEntity be) {
+        return spring(level, be == null ? null : be.getBlockPos(), be);
+    }
+
+    /** M69.5: also for a block without a block entity (the inlet and outlet of the multiblock filter: their pump head's spring). */
+    public static CompoundTag spring(ServerLevel level, BlockPos pos, BlockEntity be) {
         org.overengineer.bettacraft.winding.Windable w = be instanceof org.overengineer.bettacraft.winding.Windable x ? x
-                : level == null || be == null ? null : org.overengineer.bettacraft.winding.Winding.find(level, be.getBlockPos());
+                : level == null || pos == null ? null : org.overengineer.bettacraft.winding.Winding.find(level, pos);
         CompoundTag out = new CompoundTag();
         if (w != null) putSpring(out, w);
         if (be != null) putWaterDevice(out, be); // M68 part B

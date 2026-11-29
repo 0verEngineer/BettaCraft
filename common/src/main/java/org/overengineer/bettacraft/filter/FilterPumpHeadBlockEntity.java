@@ -41,7 +41,16 @@ import org.overengineer.bettacraft.tank.TankNitrate;
  * nothing and a warning. A pump head from before M40 is marked {@code retrofit} by its schema migration: its warnings say
  * that the update asks for the guards now (D2), until every tank of it is guarded.
  */
-public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.Device, org.overengineer.bettacraft.winding.Windable {
+public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.Device, org.overengineer.bettacraft.winding.Windable,
+        org.overengineer.bettacraft.equipment.PowerState {
+    /** M69.5: the last batch stood still for lack of FE (server; the look is {@link FilterPartBlock#ACTIVE}). */
+    private boolean noPower;
+
+    @Override
+    public boolean lacksPower() {
+        return noPower;
+    }
+
     private int power = 10;
     private final DeviceEnergy energy = new DeviceEnergy(20000, this::setChanged);
     // synced state
@@ -173,10 +182,12 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         double clean = 0;
         BlockPos served = null;
         double share = Regulator.share(power);
+        noPower = false;
         if (s.formed() && Features.enabled(Feature.MULTIBLOCK_FILTER) && share > 0 && !working.isEmpty() && !level.hasNeighborSignal(worldPosition)) {
             int fe = (int) Math.ceil(DeviceEnergy.pumpFe() * PipeNetwork.WINDOW * share);
             if (DeviceEnergy.required()) energy.drive(level, worldPosition, fe); // M32 part c: Create's rotation
-            if (!DeviceEnergy.required() || org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe())) {
+            noPower = DeviceEnergy.required() && !org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe());
+            if (!noPower) {
                 int max = maxBatch(ch, share);
                 // M68: each line carries at most what its weakest pipe carries; several lines add up
                 if (lineFlow != null && lineFlow.limit() < org.overengineer.bettacraft.plumbing.PipePorts.UNLIMITED)
@@ -277,8 +288,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     private void tellShort(ServerLevel level) {
         for (var p : level.players()) {
             if (p.distanceToSqr(worldPosition.getCenter()) > 32 * 32 || !toldShort.add(p.getUUID())) continue;
-            p.sendSystemMessage(Component.translatable("message.bettacraft.mb_filter.short_circuit", worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())
-                    .withStyle(net.minecraft.ChatFormatting.RED));
+            p.sendSystemMessage(placeMessage("message.bettacraft.mb_filter.short_circuit").withStyle(net.minecraft.ChatFormatting.RED));
         }
     }
 
@@ -288,9 +298,24 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     private void tellRetrofit(ServerLevel level) {
         for (var p : level.players()) {
             if (p.distanceToSqr(worldPosition.getCenter()) > 32 * 32 || !told.add(p.getUUID())) continue;
-            p.sendSystemMessage(Component.translatable("message.bettacraft.mb_filter.retrofit", worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())
-                    .withStyle(net.minecraft.ChatFormatting.RED));
+            p.sendSystemMessage(placeMessage("message.bettacraft.mb_filter.retrofit").withStyle(net.minecraft.ChatFormatting.RED));
         }
+    }
+
+    /**
+     * M69.5: a message about this filter names its tanks ({@code "Riff" (12, 64, 8)}, several in a row) when one of them has a
+     * name, else the filter's own coordinates ({@code (x, y, z)}); {@link org.overengineer.bettacraft.util.Places}.
+     */
+    public net.minecraft.network.chat.MutableComponent placeMessage(String key) {
+        List<org.overengineer.bettacraft.tank.TankBlockEntity> served = new ArrayList<>();
+        boolean named = false;
+        for (MultiblockFilter.Link l : links) {
+            if (l.tank().isRemoved() || served.contains(l.tank())) continue;
+            served.add(l.tank());
+            named |= !l.tank().getTank().name().isBlank();
+        }
+        return named ? Component.translatable(key + ".tanks", org.overengineer.bettacraft.util.Places.tanks(served))
+                : Component.translatable(key, org.overengineer.bettacraft.util.Places.of(worldPosition));
     }
 
     /** The filter as before M40 ({@code features.pipes.filterLines} off): one tank, no guards. */
@@ -299,10 +324,12 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         double clean = 0;
         BlockPos served = null;
         double share = Regulator.share(power);
+        noPower = false;
         if (s.formed() && Features.enabled(Feature.MULTIBLOCK_FILTER) && share > 0 && !level.hasNeighborSignal(worldPosition)) {
             int fe = (int) Math.ceil(DeviceEnergy.pumpFe() * PipeNetwork.WINDOW * share);
             if (DeviceEnergy.required()) energy.drive(level, worldPosition, fe); // M32 part c: Create's rotation
-            if (!DeviceEnergy.required() || org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe())) {
+            noPower = DeviceEnergy.required() && !org.overengineer.bettacraft.winding.Winding.canPay(energy, this, fe, DeviceEnergy.pumpFe());
+            if (!noPower) {
                 moved = pump(level, s, maxBatch(ch, share));
                 if (moved > 0) {
                     if (DeviceEnergy.required()) org.overengineer.bettacraft.winding.Winding.pay(energy, this, fe, DeviceEnergy.pumpFe()); // M37: FE, else the spring

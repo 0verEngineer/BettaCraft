@@ -270,7 +270,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   automatic and clip-on feeders, air pumps with air stones (bubble columns), light bar (also lying directly on a lid), LED panel and high-power LED in 16
   colours with dimmer and daylight timer.
 - **One pipe system:** two pipes for everything, glass (50 mB/t) and stainless steel (250 mB/t), carry water with all its
-  values. A pipe joins every neighbour that fits, on every side, so lines branch by themselves; the **pipe wrench** closes
+  values. A pipe joins every neighbour that fits, on every side, so lines branch by themselves; the **pipe pliers** closes
   single sides, so lines side by side stay apart. A line takes its **role from the port it reaches** (filter inlet: intake
   line, blue rings; outlet: return line, orange; the controller's fresh water ports green, its waste water ports brown; no
   port: a plain water line), and a line at ports of two roles is a **short circuit** (red) that stops the filter or the
@@ -296,7 +296,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Fabric) at any tank block, filter, cabinet or light; it grows with the tank's water blocks and the cabinets under it. A
   power regulator, own procedural sounds. No generator? The **crank** at a cabinet or the external filter charges the
   tank's store (about 20 seconds for a day of a medium tank on EASY), and it winds the springs of the water devices and
-  machines. With **Create** a drive adapter on the tank (or a shaft on its cabinet) charges the store from rotation,
+  machines. A device without power looks switched off (no jet, bubbles, glow or running sound) and the overlays say "No power". With **Create** a drive adapter on the tank or on its cabinet (or a shaft in the cabinet) charges the store from rotation,
   with real stress.
 - **Tanks on the road** (Create, NeoForge 1.21.1): on Create contraptions, carts and trains the care goes on with the
   tank's data (hunger, temperature, water quality, the filters and heaters that travel along, powered by the tank's buffer,

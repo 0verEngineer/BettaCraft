@@ -41,7 +41,7 @@ final class DevSmokeM8 {
         List<Component> betta = InfoLines.betta(b, InfoData.betta(b), true);
         // a betta whose genes are still unknown (M22.3 magnifier) shows one line instead of its genes: 4 lines are enough
         if (betta.size() < 4) throw new IllegalStateException("M8: betta info " + betta);
-        LOGGER.info("[smoketest] M8 info lines: tank {}, filter {}, betta {} ({})", lines.size(), InfoLines.filter(filter).size(), betta.size(),
+        LOGGER.info("[smoketest] M8 info lines: tank {}, filter {}, betta {} ({})", lines.size(), InfoLines.filter(filter, true).size(), betta.size(),
                 betta.getFirst().getString());
         List<String> mods = new ArrayList<>();
         for (String m : List.of("jade", "theoneprobe", "wthit")) if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded(m)) mods.add(m);

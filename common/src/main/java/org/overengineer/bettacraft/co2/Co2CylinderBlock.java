@@ -122,4 +122,13 @@ public class Co2CylinderBlock extends BaseEntityBlock implements Co2SourceBlock 
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide ? createTickerHelper(type, ModBlockEntities.CO2_CYLINDER.get(), Co2CylinderBlockEntity::clientTick) : null;
     }
+
+    /**
+     * M69.5: no mob walks through it on land (vanilla counts every block that is not a full cube as passable unless it says
+     * otherwise: the hired aquarist walked into the breeding basin and stood wedged on its foot).
+     */
+    @Override
+    protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return type != net.minecraft.world.level.pathfinder.PathComputationType.LAND && super.isPathfindable(state, type);
+    }
 }

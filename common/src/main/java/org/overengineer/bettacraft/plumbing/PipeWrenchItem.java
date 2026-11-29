@@ -22,7 +22,7 @@ import org.overengineer.bettacraft.config.Features;
 
 /**
  * M68: the pipe wrench ({@code features.pipes.pipeWrench}). Right-click a side of a pipe: that side is closed (the pipe no longer
- * joins what is there; a cap shows it) or opened again. The side is the one the click points at from the middle of the block
+ * joins what is there; a small stub shows it) or opened again. The side is the one the click points at from the middle of the block
  * (an arm, or the face of the core where a closed side is). So two lines run side by side without joining, and joints are moved.
  * On a bundle it works on the pipe clicked; sneaking with the wrench on a bundle moves that pipe to the next spot of the
  * bundle ({@link PipeBundleBlock#reslot}), to line it up with the next bundle. Not used up.

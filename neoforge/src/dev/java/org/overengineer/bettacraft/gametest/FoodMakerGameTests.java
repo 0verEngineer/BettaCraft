@@ -136,6 +136,9 @@ public final class FoodMakerGameTests {
             m.items().setStackInSlot(1, new ItemStack(Items.WHEAT));
             run(level, m, 1);
             h.assertTrue(m.status() == (winding ? FoodMakerBlockEntity.FE_OR_WIND : FoodMakerBlockEntity.NO_POWER), "needs FE: " + m.status());
+            // M69.5 point 13: it looks off (no WORKING, no particles) and the overlay says No power
+            h.assertTrue(!m.getBlockState().getValue(org.overengineer.bettacraft.food.FoodMakerBlock.WORKING) && m.lacksPower()
+                    && org.overengineer.bettacraft.compat.info.InfoData.block(level, m.getBlockPos()).getBoolean("no_power"), "looks off without power");
             int fe = ServerConfig.getOr(ServerConfig.FOOD_MAKER_FE, 10);
             int batch = FoodMakerBlockEntity.batchTicks();
             m.energy().receiveEnergy(fe * batch, false);

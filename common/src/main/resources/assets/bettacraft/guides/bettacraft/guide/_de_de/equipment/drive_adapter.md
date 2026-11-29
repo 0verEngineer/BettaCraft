@@ -26,6 +26,12 @@ Futtermaschine, Düngermaschine) behalten wie bisher ihre eigene Welle (siehe [C
 
 * An eine **Beckenwand** oder **unter ein Becken** setzen: die Messingplatte kommt ans Glas, die Welle zeigt vom Becken
   weg. Neben ein Becken gesetzt dreht er sich von selbst dorthin (zuerst zum Becken darüber).
+* Oder **an den Schrank** unter dem Becken setzen: die Platte an eine Seite eines [Schranks](cabinet.md) (auch eines
+  Steinschranks) oder eines Blocks einer verbundenen Schrankreihe, auch eines Blocks, der neben dem Becken übersteht. Er
+  lädt den Speicher des Beckens auf dem Schrank, mit derselben Leistung und derselben Grenze wie am Becken, und zählt nur
+  einmal. Steht kein Becken auf dem Schrank, zeigt die Brille „kein Becken“.
+
+![Ein Antriebsadapter am Schrank unter einem Becken und einer am verbundenen Schrank daneben](../images/drive_adapter_cabinet.png)
 * Eine Create-**Welle, ein Zahnrad, ein Getriebe oder einen Motor** an seine Welle anschließen. Der Adapter gehört zum
   Netz von Create: der Wellenstummel dreht sich mit, und die Ingenieursbrille zeigt seinen Stress und was er dem Becken
   gibt.

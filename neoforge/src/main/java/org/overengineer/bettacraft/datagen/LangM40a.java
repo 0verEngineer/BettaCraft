@@ -18,7 +18,9 @@ final class LangM40a {
         a.accept("message.bettacraft.guard.already", "This connection is guarded already");
         a.accept("message.bettacraft.guard.installed", "Guard fitted: it sits behind the pipe dock in the interior");
         a.accept("message.bettacraft.plumbing.pass_through", "No: this pipe would lead into the tank and out again");
-        a.accept("message.bettacraft.mb_filter.retrofit", "Bettacraft update: the multiblock filter at %s %s %s stopped filtering. Every pipe that docks on a tank now needs a guard inside (intake guard or intake strainer on the inlet line, outlet guard or an outlet on the return line). Use the guard on the glass where the pipe docks.");
+        a.accept("message.bettacraft.mb_filter.retrofit", "Bettacraft update: the multiblock filter at %s stopped filtering. Every pipe that docks on a tank now needs a guard inside (intake guard or intake strainer on the inlet line, outlet guard or an outlet on the return line). Use the guard on the glass where the pipe docks.");
+        // M69.5: the same, naming the tanks of the filter when one of them has a name
+        a.accept("message.bettacraft.mb_filter.retrofit.tanks", "Bettacraft update: the multiblock filter of %s stopped filtering. Every pipe that docks on a tank now needs a guard inside (intake guard or intake strainer on the inlet line, outlet guard or an outlet on the return line). Use the guard on the glass where the pipe docks.");
         a.accept("gui.bettacraft.water.filter_warning.no_intake_guard", "Filter at %s: no intake guard in the tank, not filtering!");
         a.accept("gui.bettacraft.water.filter_warning.no_outlet_guard", "Filter at %s: no outlet guard in the tank, not filtering!");
         a.accept("gui.bettacraft.water.filter_warning.pass_through", "Filter at %s: a pipe leads through the tank, not filtering!");
