@@ -214,8 +214,8 @@ final class DevClientSmokeM72 {
             int lane = i;
             String name = "step_" + LANES[i].id();
             double x = laneX(i), y0 = base.getY(), face = base.getZ() + FACE;
-            // the camera from the west side of the lane, a little above the top of the step
-            then(1, () -> look(x - 2.4, y0 + 1.35, face + 0.1, 270F, 14F));
+            // the camera from the west side of the lane, a little below the top of the step
+            then(1, () -> look(x - 3.2, y0 + 0.85, face - 0.3, 270F, 6F));
             then(1, () -> {
                 UUID id = ids[lane];
                 double off = LANES[lane] == HerpSpecies.CORN_SNAKE ? 0.25 : 0.25;
@@ -315,15 +315,13 @@ final class DevClientSmokeM72 {
         then(1, () -> server(p -> {
             ServerLevel level = p.level();
             TankmateEntity a = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
-            a.snapTo(px, surface - 0.4, pz, 0F, 0F);
+            a.snapTo(px, surface - 0.3, pz, 0F, 0F);
             a.setPersistenceRequired();
-            a.setNoAi(true);
             level.addFreshEntity(a);
             fish[0] = a.getUUID();
             TankmateEntity b = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             b.snapTo(px - 4.0, surface + 0.05, base.getZ() + 11.5, 90F, 0F);
             b.setPersistenceRequired();
-            b.setNoAi(true);
             level.addFreshEntity(b);
             fish[1] = b.getUUID();
             made.add(a.getUUID());
@@ -331,12 +329,12 @@ final class DevClientSmokeM72 {
         }));
         then(40, () -> look(px - 2.6, surface + 0.45, pz, 270F, 4F));
         then(5, () -> shot("jump_f00"));
-        // the leap (as the old vertical push gave it): up and forward out of the water
+        // the leap (as the old vertical push gave it): from just over the surface up and forward (no goal: nothing steers it)
         then(1, () -> server(p -> {
             Entity e = p.level().getEntity(fish[0]);
             if (e != null) {
-                e.setNoGravity(false);
-                e.setDeltaMovement(0, 0.42, 0.06);
+                e.snapTo(px, surface + 0.05, pz, 0F, 0F);
+                e.setDeltaMovement(0, 0.36, 0.07);
                 e.hurtMarked = true;
             }
         }));
