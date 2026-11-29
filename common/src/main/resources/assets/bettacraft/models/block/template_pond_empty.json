@@ -1,0 +1,8 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#particle"
+  },
+  "elements": []
+}
