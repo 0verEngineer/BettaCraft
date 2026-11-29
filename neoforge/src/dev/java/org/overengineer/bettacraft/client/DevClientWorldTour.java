@@ -692,7 +692,17 @@ final class DevClientWorldTour {
     }
 
     private void openTopGuard() {
-        boolean ok = topsWithGlass == 0 && topsMissing.isEmpty() && (frontsChecked == 0 || frontsWithGlass > 0);
+        // the tops are looked at with the first view of every tank: a tour whose first view is none of the ordinary ones
+        // (break, perf, stroll, jitter ...) looks at no top, the guard does not apply (skipped with the reason, never a pass)
+        String firstView = VIEWS.split(",")[0].trim();
+        if (tanksTopChecked == 0 && topsMissing.isEmpty() && !List.of("front", "side", "top", "below").contains(firstView)) {
+            String l = "SKIP open tops: the first view '" + firstView + "' of -PtourViews " + VIEWS + " is no ordinary view, no top was looked at";
+            summary.add(l);
+            LOGGER.info("[smoketest] world tour guard {}", l);
+            return;
+        }
+        // otherwise nothing checked is no pass: at least one top block, and a front face to show that the check sees glass at all
+        boolean ok = topBlocks > 0 && frontsChecked > 0 && topsWithGlass == 0 && topsMissing.isEmpty() && frontsWithGlass > 0;
         guard(ok, String.format(Locale.ROOT, "open tops: %d top blocks of %d tanks (%d not loaded %s), %d with glass on top %s; front faces with glass %d of %d",
                 topBlocks, tanksTopChecked, tanks.size() - tanksTopChecked, topsMissing, topsWithGlass, topsBad, frontsWithGlass, frontsChecked));
     }
