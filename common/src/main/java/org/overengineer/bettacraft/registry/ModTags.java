@@ -103,6 +103,10 @@ public final class ModTags {
     public static final TagKey<Biome> CORAL_REEF_BIOMES = TagKey.create(Registries.BIOME, BettaCraft.id("coral_reef_biomes"));
 
     /** M31 part b: Hermann's tortoise lives wild here (savannas, dry shrubland). */
+    /** M71: water in these biomes is open water (sea, rivers): a pond connected to it is "open", not a pond. */
+    public static final TagKey<Biome> OPEN_WATERS = TagKey.create(Registries.BIOME, BettaCraft.id("open_waters"));
+    /** M71: plants that count as plants of a pond (nitrate, oxygen, cover for the young), in its water or on its bank. */
+    public static final TagKey<Block> POND_PLANTS = TagKey.create(Registries.BLOCK, BettaCraft.id("pond_plants"));
     public static final TagKey<Biome> TORTOISE_LANDS = TagKey.create(Registries.BIOME, BettaCraft.id("tortoise_lands"));
     /** M31 part b: turtles lay their eggs into these blocks on the land of a tank (sand and soil). */
     public static final TagKey<Block> TURTLE_NEST_GROUND = TagKey.create(Registries.BLOCK, BettaCraft.id("turtle_nest_ground"));
