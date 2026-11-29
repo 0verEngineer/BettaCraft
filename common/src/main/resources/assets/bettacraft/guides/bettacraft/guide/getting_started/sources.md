@@ -374,6 +374,36 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 * [Prickly Pear](../terrarium/plants/prickly_pear.md): shears on a wild plant in savannas and dry shrublands (always).
 * [American Agave](../terrarium/plants/agave.md): shears on a wild plant in savannas and dry shrublands (always).
 * [Stonecrop](../terrarium/plants/sedum.md): shears on a wild plant in savannas and dry shrublands (always).
+* [Sacred Lotus](../plants/pond/sacred_lotus.md): breaking wild pond plants in jungle water (always).
+* [Pink Water Lily](../plants/pond/water_lily.md): breaking wild pond plants in jungle water (always).
+* [Red Water Lily](../plants/pond/water_lily.md): breaking wild pond plants in jungle water (always).
+* [Pickerelweed](../plants/pond/pickerelweed.md): breaking wild pond plants in jungle water (always).
+* [White Water Lily](../plants/pond/water_lily.md): breaking wild pond plants in swamps (always).
+* [Yellow Pond Lily](../plants/pond/yellow_pond_lily.md): breaking wild pond plants in swamps (always).
+* [Cattail](../plants/pond/cattail.md): breaking wild pond plants in swamps (always).
+* [Common Reed](../plants/pond/common_reed.md): breaking wild pond plants in swamps (always).
+* [Flowering Rush](../plants/pond/flowering_rush.md): breaking wild pond plants in swamps (always).
+* [Pickerelweed](../plants/pond/pickerelweed.md): breaking wild pond plants in swamps (always).
+* [Yellow Flag Iris](../plants/pond/yellow_flag_iris.md): breaking wild pond plants in swamps (always).
+* [Marsh Marigold](../plants/pond/marsh_marigold.md): breaking wild pond plants in swamps (always).
+* [Arrowhead](../plants/pond/arrowhead.md): breaking wild pond plants in swamps (always).
+* [Water Soldier](../plants/pond/water_soldier.md): breaking wild pond plants in swamps (always).
+* [Water Violet](../plants/pond/water_violet.md): breaking wild pond plants in swamps (always).
+* [Mare's Tail](../plants/pond/mares_tail.md): breaking wild pond plants in swamps (always).
+* [Common Reed](../plants/pond/common_reed.md): breaking wild pond plants in rivers (always).
+* [Cattail](../plants/pond/cattail.md): breaking wild pond plants in rivers (always).
+* [Yellow Flag Iris](../plants/pond/yellow_flag_iris.md): breaking wild pond plants in rivers (always).
+* [Flowering Rush](../plants/pond/flowering_rush.md): breaking wild pond plants in rivers (always).
+* [Arrowhead](../plants/pond/arrowhead.md): breaking wild pond plants in rivers (always).
+* [Yellow Pond Lily](../plants/pond/yellow_pond_lily.md): breaking wild pond plants in rivers (always).
+* [Marsh Marigold](../plants/pond/marsh_marigold.md): breaking wild pond plants in rivers (always).
+* [Mare's Tail](../plants/pond/mares_tail.md): breaking wild pond plants in rivers (always).
+* [Common Reed](../plants/pond/common_reed.md): breaking wild pond plants in mangrove swamps (always).
+* [Sacred Lotus](../plants/pond/sacred_lotus.md): breaking wild pond plants in mangrove swamps (always).
+* [Common Reed](../plants/pond/common_reed.md): breaking wild pond plants in cold lakes and frozen rivers (always).
+* [Mare's Tail](../plants/pond/mares_tail.md): breaking wild pond plants in cold lakes and frozen rivers (always).
+* [Marsh Marigold](../plants/pond/marsh_marigold.md): breaking wild pond plants in cold lakes and frozen rivers (always).
+* [Yellow Pond Lily](../plants/pond/yellow_pond_lily.md): breaking wild pond plants in cold lakes and frozen rivers (always).
 
 ## Wandering trader: usual offers
 
@@ -441,6 +471,15 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 | [Cushion Moss](../terrarium/plants/cushion_moss.md) | 2 | 2 |
 | [Amazon Frogbit](../plants/amazon_frogbit.md) | 2 | 1 |
 | [Salvinia](../plants/salvinia.md) | 3 | 1 |
+| [White Water Lily](../plants/pond/water_lily.md) | 2 | 2 |
+| [Yellow Pond Lily](../plants/pond/yellow_pond_lily.md) | 2 | 2 |
+| [Cattail](../plants/pond/cattail.md) | 2 | 2 |
+| [Common Reed](../plants/pond/common_reed.md) | 2 | 2 |
+| [Marsh Marigold](../plants/pond/marsh_marigold.md) | 2 | 2 |
+| [Yellow Flag Iris](../plants/pond/yellow_flag_iris.md) | 2 | 2 |
+| [Flowering Rush](../plants/pond/flowering_rush.md) | 2 | 2 |
+| [Arrowhead](../plants/pond/arrowhead.md) | 2 | 2 |
+| [Water Soldier](../plants/pond/water_soldier.md) | 2 | 2 |
 | [Sea Salt](../saltwater/water.md) | 8 | 2 |
 | [Ocellaris Clownfish](../saltwater/ocellaris_clownfish.md) | 2 | 4 |
 | [Yellow Watchman Goby](../saltwater/yellow_watchman_goby.md) | 2 | 3 |
@@ -493,6 +532,13 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 | [Vriesea (Flaming Sword)](../terrarium/plants/vriesea.md) | 1 | 4 |
 | [Rex Begonia](../terrarium/plants/begonia_rex.md) | 1 | 4 |
 | [Red Root Floater](../plants/red_root_floater.md) | 2 | 3 |
+| [Pink Water Lily](../plants/pond/water_lily.md) | 1 | 4 |
+| [Red Water Lily](../plants/pond/water_lily.md) | 1 | 4 |
+| [Yellow Water Lily](../plants/pond/water_lily.md) | 1 | 4 |
+| [Sacred Lotus](../plants/pond/sacred_lotus.md) | 1 | 4 |
+| [Pickerelweed](../plants/pond/pickerelweed.md) | 1 | 4 |
+| [Water Violet](../plants/pond/water_violet.md) | 1 | 4 |
+| [Mare's Tail](../plants/pond/mares_tail.md) | 1 | 4 |
 | [Yellow Tang](../saltwater/yellow_tang.md) | 2 | 9 |
 | [Lined Seahorse](../saltwater/lined_seahorse.md) | 2 | 7 |
 | [Dwarf Seahorse](../saltwater/dwarf_seahorse.md) | 2 | 5 |
