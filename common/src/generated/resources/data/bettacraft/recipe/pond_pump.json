@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "item": "bettacraft:glass_pipe"
-    },
-    "K": {
-      "item": "minecraft:kelp"
-    },
-    "P": {
-      "item": "bettacraft:water_pump"
-    },
-    "S": {
-      "tag": "c:ingots/stainless_steel"
-    }
+    "G": "bettacraft:glass_pipe",
+    "K": "minecraft:kelp",
+    "P": "bettacraft:water_pump",
+    "S": "#c:ingots/stainless_steel"
   },
   "pattern": [
     " G ",
