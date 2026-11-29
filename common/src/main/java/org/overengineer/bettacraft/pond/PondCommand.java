@@ -21,7 +21,7 @@ public final class PondCommand {
         ServerLevel level = src.getLevel();
         int n = 0;
         for (Ponds.PondView v : Ponds.all(level)) {
-            if (!(v instanceof PondPumpBlockEntity be) || be.getBlockPos().getCenter().distanceToSqr(src.getPosition()) > 64 * 64) continue;
+            if (!(v instanceof PondPumpBlockEntity be) || net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos()).distanceToSqr(src.getPosition()) > 64 * 64) continue;
             n++;
             PondSnapshot s = PondSnapshot.of(be);
             src.sendSuccess(() -> Component.translatable("command.bettacraft.pond.pump", be.getBlockPos().toShortString(), s.scanMicros()), false);

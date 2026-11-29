@@ -47,7 +47,7 @@ final class DataGenM71 {
         p.withExistingParent("pond_pump", p.modLoc("block/pond_pump"));
     }
 
-    static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasPump) {
+    static void recipes(RecipeOutput out, net.minecraft.advancements.triggers.Criterion<?> hasPump) {
         ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.MISC, ModItems.POND_PUMP.get())
                 .pattern(" G ").pattern("KPK").pattern(" S ")
                 .define('G', ModItems.GLASS_PIPE.get()).define('K', Items.KELP).define('P', ModItems.WATER_PUMP.get())
@@ -55,11 +55,11 @@ final class DataGenM71 {
                 .unlockedBy("has_water_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("pond_pump")));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, ObjTags.Appender<Block>> tag) {
         tag.apply(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.POND_PUMP.get());
     }
 
-    static void biomeTags(Function<TagKey<Biome>, net.minecraft.data.tags.TagAppender<net.minecraft.resources.ResourceKey<Biome>, Biome>> tag) {
+    static void biomeTags(Function<TagKey<Biome>, net.minecraft.data.tags.TagAppender<Biome>> tag) {
         tag.apply(ModTags.OPEN_WATERS).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_DEEP_OCEAN).addTag(BiomeTags.IS_RIVER).addTag(BiomeTags.IS_BEACH);
     }
 }

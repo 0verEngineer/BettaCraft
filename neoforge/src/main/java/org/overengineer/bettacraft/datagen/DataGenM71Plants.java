@@ -81,7 +81,7 @@ final class DataGenM71Plants {
         for (PondPlant pp : PondPlant.values()) p.withExistingParent(pp.id(), p.mcLoc("item/generated")).texture("layer0", p.modLoc("item/" + pp.id()));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, ObjTags.Appender<Block>> tag) {
         tag.apply(ModTags.POND_PLANT_SOIL).addTag(ModTags.PLANT_SUBSTRATE).addTag(BlockTags.DIRT).addTag(BlockTags.SAND).addTag(Tags.Blocks.GRAVELS)
                 .add(Blocks.GRAVEL, Blocks.CLAY, Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.PACKED_MUD);
         var pond = tag.apply(ModTags.POND_PLANTS);

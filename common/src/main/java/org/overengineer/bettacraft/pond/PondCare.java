@@ -120,7 +120,7 @@ public final class PondCare {
         for (Entity e : live) {
             if (!(e instanceof TankmateEntity m) || m.species() != org.overengineer.bettacraft.tankmates.TankmateSpecies.KOI) continue;
             for (var p : level.players()) {
-                if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 32 * 32) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_KOI);
+                if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) <= 32 * 32) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_KOI);
             }
             break;
         }
@@ -459,7 +459,7 @@ public final class PondCare {
                 be.data.formed = true;
                 log(level, be, "log.bettacraft.pond.formed", String.valueOf(be.waterBlocks()));
                 for (ServerPlayer p : level.players()) {
-                    if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_FORMED);
+                    if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.POND_FORMED);
                 }
             } else if (before != PondStatus.UNKNOWN) {
                 log(level, be, "log.bettacraft.pond.working", String.valueOf(be.waterBlocks()));

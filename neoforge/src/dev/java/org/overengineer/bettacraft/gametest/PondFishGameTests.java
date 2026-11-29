@@ -124,7 +124,7 @@ public final class PondFishGameTests {
         h.assertTrue(BigTankGameTests.says(e, "message.bettacraft.big.too_small"), "the koi refused by 9 x 3 x 5: " + (e == null ? "accepted" : e.getString()));
         h.assertTrue(mates(h, small, koi).isEmpty(), "no koi in the small tank");
         // the trader sells koi of bred colours in a transport tub
-        var trader = EntityType.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        var trader = net.minecraft.world.entity.EntityTypes.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         var offer = TankmateTrades.koi(h.getLevel(), trader, RandomSource.create(71));
         h.assertTrue(offer != null && !offer.getResult().isEmpty(), "a koi offer");
         h.succeed();
@@ -187,7 +187,7 @@ public final class PondFishGameTests {
                     }
                 }
             }
-            var trader = EntityType.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            var trader = net.minecraft.world.entity.EntityTypes.WANDERING_TRADER.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             h.assertTrue(TankmateTrades.koi(h.getLevel(), trader, RandomSource.create(1)) == null, "no koi offer");
             h.assertTrue(Features.enabled(Feature.TANKMATES), "the other tankmates stay");
         } finally {

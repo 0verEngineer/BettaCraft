@@ -178,7 +178,7 @@ public final class PondBreeding {
 
     private static void notifyBreeding(ServerLevel level, PondPumpBlockEntity be) {
         for (var p : level.players()) {
-            if (p.distanceToSqr(be.getBlockPos().getCenter()) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.FRY_FREE);
+            if (p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) <= 48 * 48) org.overengineer.bettacraft.progression.Progress.award(p, org.overengineer.bettacraft.progression.Progress.FRY_FREE);
         }
     }
 }

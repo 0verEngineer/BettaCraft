@@ -91,7 +91,7 @@ public class PondMenu extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         if (pump == null) return true;
         if (pump.isRemoved() || player.level() != pump.getLevel()) return false;
-        if (player.distanceToSqr(pumpPos.getCenter()) <= REACH * REACH) return true;
+        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pumpPos)) <= REACH * REACH) return true;
         PondScan.Result r = pump.scan;
         if (r == null || r.min() == null) return false;
         return new net.minecraft.world.phys.AABB(r.min().getX(), r.min().getY(), r.min().getZ(), r.max().getX() + 1, r.max().getY() + 1, r.max().getZ() + 1)
