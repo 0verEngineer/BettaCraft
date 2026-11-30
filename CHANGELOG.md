@@ -43,6 +43,14 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   looked at since the start) kept tens of thousands of interior chunks loaded while their fish and small animals swam; these
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
+<!-- M72 Iris -->
+
+### Minecraft 26.2
+- The heater menu and the filter screen's new lines are drawn through the GUI extractor; the corn snake's ground line is
+  sampled while the render state is extracted (26.x draws the animals later from their states); the new GameTests run on
+  the data-driven GameTest system.
+- The interior chunks of the old showcase copy (about 68 000 loaded in 1.59 with one player) were the regions without a
+  miniature described above; the same fix applies.
 
 ## [1.60.0-beta.1] - 2026-11-29
 
