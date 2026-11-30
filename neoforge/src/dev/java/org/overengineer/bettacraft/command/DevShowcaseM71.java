@@ -67,7 +67,7 @@ public final class DevShowcaseM71 {
                 PondPlant.PICKERELWEED, PondPlant.YELLOW_FLAG_IRIS, PondPlant.ARROWHEAD, PondPlant.MARSH_MARIGOLD};
         for (int i = 0; i < tall.length; i++) {
             BlockPos q = garden.top(i % 2, 1 + i);
-            if (!DevPonds.plant(level, q, tall[i], i % 3 == 1 ? 1 : 2)) PROBLEMS.add("garden: " + tall[i] + " not placed at " + q);
+            if (!DevPonds.plant(level, q, tall[i], 2)) PROBLEMS.add("garden: " + tall[i] + " not placed at " + q);
             out.put("plant_" + tall[i].id(), q);
         }
         // the young and grown ones of the cattail beside the flowering one (all ages), and bank plants on the north bank
