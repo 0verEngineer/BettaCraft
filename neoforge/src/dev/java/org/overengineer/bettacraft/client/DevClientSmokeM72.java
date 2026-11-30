@@ -73,7 +73,8 @@ final class DevClientSmokeM72 {
     private final String tag;
     private int wait, problems;
     private BlockPos base;
-    private final Map<UUID, Hold> holds = new HashMap<>();
+    /** Written by the client thread (the scene), read every tick by the server thread: concurrent (a HashMap threw on the server). */
+    private final Map<UUID, Hold> holds = new java.util.concurrent.ConcurrentHashMap<>();
     private final List<UUID> made = new ArrayList<>();
     private TankBlockEntity terrarium, sharkTank;
 
