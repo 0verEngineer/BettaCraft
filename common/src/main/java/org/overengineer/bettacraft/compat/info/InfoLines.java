@@ -496,22 +496,22 @@ public final class InfoLines {
         List<Component> out = new ArrayList<>();
         if (d == null || !d.contains("mbf_chambers")) return out;
         String k = "jade.bettacraft.mb_filter.";
-        String problem = d.getString("mbf_problem");
+        String problem = d.getStringOr("mbf_problem", "");
         if (!problem.equals("none")) out.add(Component.translatable("gui.bettacraft.mb_filter.problem." + problem,
                 org.overengineer.bettacraft.filter.MultiblockFilter.maxChambers()).withStyle(ChatFormatting.GOLD));
-        else out.add(Component.translatable(k + "size", d.getInt("mbf_chambers"), d.getLong("mbf_clean")).withStyle(d.getInt("mbf_flow") > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
-        if (d.getInt("mbf_heaters") + d.getInt("mbf_coolers") > 0)
+        else out.add(Component.translatable(k + "size", d.getIntOr("mbf_chambers", 0), d.getLongOr("mbf_clean", 0L)).withStyle(d.getIntOr("mbf_flow", 0) > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+        if (d.getIntOr("mbf_heaters", 0) + d.getIntOr("mbf_coolers", 0) > 0)
             out.add(Component.translatable(k + "heaters", d.getInt("mbf_heaters"), d.getInt("mbf_heat"), d.getInt("mbf_coolers"), d.getInt("mbf_cool")));
         else out.add(Component.translatable(k + "no_heaters").withStyle(ChatFormatting.GRAY));
-        if (d.getBoolean("mbf_heat_no_power")) out.add(Component.translatable(k + "heat_no_power").withStyle(ChatFormatting.RED));
-        ListTag ponds = d.getList("mbf_ponds", Tag.TAG_COMPOUND);
+        if (d.getBooleanOr("mbf_heat_no_power", false)) out.add(Component.translatable(k + "heat_no_power").withStyle(ChatFormatting.RED));
+        ListTag ponds = d.getListOrEmpty("mbf_ponds");
         if (!details) {
             if (!ponds.isEmpty()) out.add(Component.translatable(k + "ponds", ponds.size()).withStyle(ChatFormatting.AQUA));
             return out;
         }
         for (int i = 0; i < ponds.size(); i++) {
-            CompoundTag e = ponds.getCompound(i);
-            out.add(Component.translatable(e.getBoolean("cooling") ? k + "pond_cool" : k + "pond", e.getString("at"), e.getInt("pct"), e.getLong("clean"), e.getLong("heat"))
+            CompoundTag e = ponds.getCompoundOrEmpty(i);
+            out.add(Component.translatable(e.getBooleanOr("cooling", false) ? k + "pond_cool" : k + "pond", e.getStringOr("at", ""), e.getIntOr("pct", 0), e.getLongOr("clean", 0L), e.getLongOr("heat", 0L))
                     .withStyle(ChatFormatting.AQUA));
         }
         out.add(Component.translatable(k + "tanks", d.getInt("mbf_tanks")).withStyle(ChatFormatting.GRAY));

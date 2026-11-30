@@ -249,7 +249,7 @@ public final class DevSmokeUpgrade {
         int count = 0;
         String which = "-";
         for (ChunkPos cp : forced) {
-            for (var be : level.getChunk(cp.x, cp.z).getBlockEntities().values()) {
+            for (var be : level.getChunk(cp.x(), cp.z()).getBlockEntities().values()) {
                 var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
                 if (id == null || !id.getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID)) continue;
                 long t = System.nanoTime();

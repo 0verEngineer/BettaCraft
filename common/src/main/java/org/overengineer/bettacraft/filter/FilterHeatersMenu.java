@@ -93,13 +93,13 @@ public class FilterHeatersMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return head == null || (!head.isRemoved() && player.distanceToSqr(head.getBlockPos().getCenter()) <= 64.0);
+        return head == null || (!head.isRemoved() && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(head.getBlockPos())) <= 64.0);
     }
 
     /** Opens the menu of the filter whose part is at {@code pos} for {@code player} (server; within 8 blocks). */
     public static void open(net.minecraft.server.level.ServerPlayer player, BlockPos pos) {
-        var level = player.serverLevel();
-        if (!level.isLoaded(pos) || player.distanceToSqr(pos.getCenter()) > 100) return;
+        var level = player.level();
+        if (!level.isLoaded(pos) || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 100) return;
         BlockPos h = MultiblockFilter.headNear(level, pos);
         if (h == null || !(level.getBlockEntity(h) instanceof FilterPumpHeadBlockEntity head)) return;
         org.overengineer.bettacraft.platform.Platform.get().openMenu(player, new net.minecraft.world.SimpleMenuProvider(
