@@ -801,6 +801,15 @@ tasks.register('prodFabricClient', net.fabricmc.loom.task.prod.ClientProductionR
     minecraftVersion = prodMinecraft
     runDir = rootProject.layout.projectDirectory.dir("${fabricRunRoot}/prod-client")
     jvmArgs.addAll(prodProps(true))
+    // M72 (as M63 on 1.21.1): -Pshaders: the shader mods of the manifest (<fabricRunRoot>/shader-mods, filled by runFabricClient
+    // -Pshaders) and its packs, so the Iris mixins run in a production runtime too
+    if (project.hasProperty('shaders')) {
+        mods.from(rootProject.fileTree("${fabricRunRoot}/shader-mods") { include '*.jar' })
+        doFirst {
+            def packs = rootProject.file("${fabricRunRoot}/prod-client/shaderpacks"); packs.mkdirs()
+            rootProject.fileTree("${fabricRunRoot}/shaderpacks") { include '*.zip' }.each { java.nio.file.Files.copy(it.toPath(), new File(packs, it.name).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+        }
+    }
     programArgs.addAll(['--width', '1280', '--height', '760'])
 }
 
