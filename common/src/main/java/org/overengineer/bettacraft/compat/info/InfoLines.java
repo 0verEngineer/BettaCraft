@@ -470,7 +470,12 @@ public final class InfoLines {
             out.addAll(spring(t, details));
         }
         if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) out.addAll(pipe(level, pos, state, d));
-        out.addAll(multiblockFilter(t, details)); // M72
+        CompoundTag mbf = t;
+        if (!t.contains("mbf_chambers") && level instanceof net.minecraft.world.level.Level lv) { // M72: no server data (WTHIT at an inlet): the client's copy
+            CompoundTag c = InfoData.multiblockFilter(lv, pos, state);
+            if (c != null) mbf = c;
+        }
+        out.addAll(multiblockFilter(mbf, details)); // M72
         out.addAll(pond(t, details)); // M71 part D
         if (!t.contains("pp_pond") && level instanceof net.minecraft.world.level.Level lv) { // no server data (WTHIT): the client's guess
             CompoundTag guess = InfoData.pondPlant(lv, pos, state, false);
