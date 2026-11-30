@@ -43,7 +43,7 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   looked at since the start) kept tens of thousands of interior chunks loaded while their fish and small animals swam; these
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
-<!-- M72 Iris -->
+- With an Iris shader pack (Fabric), the plants of the tank miniatures cast shadows on this Minecraft version too (before only on 1.21.1); `render.miniaturePlantSwayingShadows` works here as well. A miniature draw outside the main level pass binds the frame's default uniforms (it crashed the shadow pass with Iris).
 
 ### Minecraft 26.3
 - FTB Quests has no 26.3 build: the quest "A Warm Pond" is in the chapter of `modpack/` for the other versions only.
