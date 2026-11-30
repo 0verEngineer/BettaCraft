@@ -4,9 +4,9 @@ A squat garden pond pump: a moss green housing with a darker frame, brushed stee
 (dark slots, a steel ring; the active front shows water blue behind the grille), the top a steel cap with a pipe socket in the
 middle, the sides vertical cooling ribs, the bottom plain steel. Deterministic and procedural, no vanilla pixels.
 
-M72: the pond heater and the pond cooler (items for the heater slots of the multiblock filter, drawn as a squat device): a
-brushed steel housing with a moss green foot band, a tall window on every side with the thick orange heating coil (the cooler:
-ice-blue fins round a dark core), and a dark cap with the lamp (orange or blue) between two rows of vents.
+M72: the pond heater and the pond cooler (segment blocks of the multiblock filter): brushed steel like the filter chambers with a
+large window on every side behind which the thick orange heating coil glows (the cooler: ice-blue fins round a dark core), a moss
+green foot band and a lamp; the top and bottom a steel cap with vents round the lamp (orange or blue).
 
 Run from the repo root:  py tools/assetgen/ponds.py
 """
@@ -80,46 +80,51 @@ def top():
     return _img(px)
 
 
-def pond_device(part, cooling):
-    """M72: the pond heater (``cooling`` False) or cooler: ``part`` middle (the window), anchor (the foot) or top (the cap)."""
-    housing = steel(7201 if not cooling else 7202, "#8f99a3")
+def segment_side(cooling):
+    """M72: the side of a pond heater (``cooling`` False) or cooler segment of the multiblock filter: brushed steel like the
+    filter chambers with a large window (the dark frame of the chambers) behind which the thick orange heating coil glows (the
+    cooler: ice-blue fins round a dark core), a moss green foot band and a small lamp in the corner."""
+    img = steel(7201 if not cooling else 7202, "#b7bec6")
+    lamp = _rgb("#4fb3ff") if cooling else _rgb("#ff7a1f")
+    for y in range(2, 12):
+        for x in range(3, 13):
+            if x in (3, 12) or y in (2, 11):
+                c = _rgb("#464c54")  # the window frame
+            elif cooling:
+                c = _rgb("#1f3e5c") if 7 <= x <= 8 else (_rgb("#9fd8f5") if y % 2 == 0 else _rgb("#d6eef5"))
+            else:
+                coil = (y % 3) != 1
+                c = _rgb("#f08a2a") * (1.0 - 0.15 * (x in (4, 11))) if coil and 4 <= x <= 11 else _rgb("#5a2a12")
+            img[y, x, :3] = np.clip(c, 0, 255).astype(np.uint8)
+    for y in (13, 14):  # the foot band
+        for x in range(1, 15):
+            img[y, x, :3] = np.clip(_rgb(GREEN) * (0.9 + 0.06 * ((x + y) % 2)), 0, 255).astype(np.uint8)
+    img[1:3, 13:15, :3] = lamp.astype(np.uint8)
+    return img
+
+
+def segment_top(cooling):
+    """M72: the top and bottom of a pond heater or cooler segment: a steel cap with two rows of vents and the round lamp."""
+    cap = steel(7203 if not cooling else 7204, "#aeb6bf")
     lamp = _rgb("#4fb3ff") if cooling else _rgb("#ff7a1f")
 
     def px(x, y):
-        if part == "top":
-            d = math.hypot(x - 7.5, y - 4.5)
-            if d < 1.8:
-                return lamp
-            if 8 <= y <= 12 and 3 <= x <= 12 and x % 2 == 1:
-                return _rgb("#0c0e10")
-            if x in (0, 15) or y in (0, 15):
-                return _rgb("#2a2f34")
-            return _rgb("#1b1f23") * (1.0 + 0.06 * ((x * 5 + y * 3) % 3))
-        edge = x in (0, 15)
-        if edge:
-            return _rgb("#5c656e")
-        if part == "anchor" and y >= 11:
-            return _rgb(GREEN) * (0.9 + 0.05 * ((x + y) % 2)) if y < 15 else _rgb(GREEN_DARK)
-        if 3 <= x <= 12 and 2 <= y <= (13 if part == "middle" else 9):
-            if x in (3, 12) or y == 2 or y == (13 if part == "middle" else 9):
-                return _rgb("#3a4148")  # the window frame
-            if cooling:
-                if 6 <= x <= 9:
-                    return _rgb("#1f3e5c")
-                return _rgb("#9fd8f5") if y % 3 == 0 else _rgb("#cfe7ef")
-            coil = (y % 3) != 2
-            if coil and 4 <= x <= 11:
-                return _rgb("#f08a2a") * (1.0 - 0.12 * (x in (4, 11)))
-            return _rgb("#5a2a12")
-        return housing[y, x, :3].astype(np.float64)
+        d = math.hypot(x - 7.5, y - 7.5)
+        if d < 2.0:
+            return lamp
+        if d < 3.0:
+            return _rgb("#2a2f34")
+        if y in (3, 12) and 3 <= x <= 12 and x % 2 == 1:
+            return _rgb("#0c0e10")
+        return cap[y, x, :3].astype(np.float64)
     return _img(px)
 
 
 def write_all():
     out = []
-    for cooling, name in ((False, "pond_heater"), (True, "pond_cooler")):  # M72
-        for part in ("middle", "anchor", "top"):
-            out.append(save_png(pond_device(part, cooling), BLOCK_TEX / f"{name}_{part}.png"))
+    for cooling, name in ((False, "pond_heater"), (True, "pond_cooler")):  # M72: the segments of the multiblock filter
+        out.append(save_png(segment_side(cooling), BLOCK_TEX / f"{name}_side.png"))
+        out.append(save_png(segment_top(cooling), BLOCK_TEX / f"{name}_top.png"))
     blocks = {
         "pond_pump_front": front(False), "pond_pump_front_active": front(True), "pond_pump_side": side(),
         "pond_pump_top": top(), "pond_pump_bottom": steel(7104, "#9aa4ae"),

@@ -476,6 +476,8 @@ public final class InfoLines {
             if (c != null) mbf = c;
         }
         out.addAll(multiblockFilter(mbf, details)); // M72
+        if (!mbf.contains("mbf_chambers") && org.overengineer.bettacraft.filter.MultiblockFilter.isSegment(state)) // M72: a segment on no filter
+            out.add(Component.translatable("jade.bettacraft.mb_filter.segment_alone").withStyle(ChatFormatting.GOLD));
         out.addAll(pond(t, details)); // M71 part D
         if (!t.contains("pp_pond") && level instanceof net.minecraft.world.level.Level lv) { // no server data (WTHIT): the client's guess
             CompoundTag guess = InfoData.pondPlant(lv, pos, state, false);
@@ -489,13 +491,22 @@ public final class InfoLines {
     }
 
     /**
-     * M72: a part of the multiblock filter: its size and cleaning (or its problem), the heaters and coolers of its six slots; with
+     * M72: a part of the multiblock filter: at a pond heater or cooler segment what it does (or that it is not counted); the
+     * filter's size and cleaning (or its problem), its pond heater and cooler segments (and the ignored ones beyond six); with
      * {@code details} (sneaking) every pond it runs for (its share, cleaning and heating) and the number of tanks.
      */
     public static List<Component> multiblockFilter(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
         if (d == null || !d.contains("mbf_chambers")) return out;
         String k = "jade.bettacraft.mb_filter.";
+        if (d.contains("mbf_segment")) {
+            String seg = d.getStringOr("mbf_segment", "");
+            if (!d.getBooleanOr("mbf_seg_counted", false)) out.add(Component.translatable(k + "segment_ignored", org.overengineer.bettacraft.filter.MultiblockFilter.MAX_SEGMENTS)
+                    .withStyle(ChatFormatting.RED));
+            else if (d.getBooleanOr("mbf_seg_off", false)) out.add(Component.translatable(k + "segment_off").withStyle(ChatFormatting.GRAY));
+            else out.add(Component.translatable(k + "segment_" + seg, org.overengineer.bettacraft.filter.MultiblockFilter.SEGMENT_BLOCKS)
+                    .withStyle(seg.equals("cooler") ? ChatFormatting.AQUA : ChatFormatting.GOLD));
+        }
         String problem = d.getStringOr("mbf_problem", "");
         if (!problem.equals("none")) out.add(Component.translatable("gui.bettacraft.mb_filter.problem." + problem,
                 org.overengineer.bettacraft.filter.MultiblockFilter.maxChambers()).withStyle(ChatFormatting.GOLD));
@@ -503,6 +514,8 @@ public final class InfoLines {
         if (d.getIntOr("mbf_heaters", 0) + d.getIntOr("mbf_coolers", 0) > 0)
             out.add(Component.translatable(k + "heaters", d.getIntOr("mbf_heaters", 0), d.getIntOr("mbf_heat", 0), d.getIntOr("mbf_coolers", 0), d.getIntOr("mbf_cool", 0)));
         else out.add(Component.translatable(k + "no_heaters").withStyle(ChatFormatting.GRAY));
+        if (d.getIntOr("mbf_ignored", 0) > 0)
+            out.add(Component.translatable(k + "ignored", d.getIntOr("mbf_ignored", 0), org.overengineer.bettacraft.filter.MultiblockFilter.MAX_SEGMENTS).withStyle(ChatFormatting.RED));
         if (d.getBooleanOr("mbf_heat_no_power", false)) out.add(Component.translatable(k + "heat_no_power").withStyle(ChatFormatting.RED));
         ListTag ponds = d.getListOrEmpty("mbf_ponds");
         if (!details) {

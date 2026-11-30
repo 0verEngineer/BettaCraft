@@ -43,11 +43,6 @@ public class MultiblockFilterScreen extends Screen {
                 .bounds(left + W - 90, top + 6, 20, 14).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> PacketDistributor.sendToServer(new RegulatorPayload(pos, 1, true)))
                 .bounds(left + W - 26, top + 6, 20, 14).build());
-        // M72: the six heater slots open in their own menu (with the inventory)
-        addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.mb_filter.heaters_button"),
-                        b -> PacketDistributor.sendToServer(new org.overengineer.bettacraft.network.FilterHeatersPayload(pos)))
-                .bounds(left + W - 176, top + 6, 80, 14)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.bettacraft.mb_filter.heaters_button_tooltip"))).build());
     }
 
     @Override
@@ -78,11 +73,24 @@ public class MultiblockFilterScreen extends Screen {
         }
         g.text(font, Component.translatable("gui.bettacraft.mb_filter.size", h.chambers(), h.inlets(), h.outlets()), x, y, 0xFFE0E0E0);
         y += 12;
-        // M72: the heater slots, and the ponds the filter runs for
+        // M72: the pond heater and cooler segments (a seventh is not counted), and the ponds the filter runs for
         Component heat = h.heaterCount() + h.coolerCount() == 0 ? Component.translatable("gui.bettacraft.mb_filter.heaters_none").withStyle(ChatFormatting.GRAY)
-                : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks()).withStyle(ChatFormatting.GOLD);
+                : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks())
+                .withStyle(h.segmentsOff() ? ChatFormatting.GRAY : ChatFormatting.GOLD);
         g.text(font, heat, x, y, 0xFFFFFFFF);
         y += 12;
+        if (h.segmentsOff() && h.heaterCount() + h.coolerCount() > 0) {
+            g.text(font, Component.translatable("gui.bettacraft.mb_filter.segments_off").withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFFFF);
+            y += 12;
+        }
+        if (!h.ignoredSegments().isEmpty()) {
+            for (var line : font.split(Component.translatable("gui.bettacraft.mb_filter.segments_ignored", h.ignoredSegments().size(), MultiblockFilter.MAX_SEGMENTS)
+                    .withStyle(ChatFormatting.RED), W - 20)) {
+                g.text(font, line, x, y, 0xFFFFFFFF);
+                y += 10;
+            }
+            y += 2;
+        }
         if (h.heatNoPower()) {
             g.text(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, 0xFFFFFFFF);
             y += 12;

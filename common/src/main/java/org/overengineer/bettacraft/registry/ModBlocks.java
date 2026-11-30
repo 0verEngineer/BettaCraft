@@ -348,6 +348,9 @@ public final class ModBlocks {
     public static final DeferredBlock<org.overengineer.bettacraft.filter.FilterPartBlock> FILTER_PUMP_HEAD = filterPart("filter_pump_head", org.overengineer.bettacraft.filter.FilterPartBlock.Part.PUMP_HEAD);
     public static final DeferredBlock<org.overengineer.bettacraft.filter.FilterPartBlock> FILTER_INLET = filterPart("filter_inlet", org.overengineer.bettacraft.filter.FilterPartBlock.Part.INLET);
     public static final DeferredBlock<org.overengineer.bettacraft.filter.FilterPartBlock> FILTER_OUTLET = filterPart("filter_outlet", org.overengineer.bettacraft.filter.FilterPartBlock.Part.OUTLET);
+    /** M72: the pond heater and cooler: segments of the multiblock filter (256 water blocks each, at most six per filter). */
+    public static final DeferredBlock<org.overengineer.bettacraft.filter.FilterPartBlock> POND_HEATER = filterPart("pond_heater", org.overengineer.bettacraft.filter.FilterPartBlock.Part.POND_HEATER);
+    public static final DeferredBlock<org.overengineer.bettacraft.filter.FilterPartBlock> POND_COOLER = filterPart("pond_cooler", org.overengineer.bettacraft.filter.FilterPartBlock.Part.POND_COOLER);
     // M40 part b: the pipe bundle (2 to 4 pipes in one block, no item); M68: any glass and steel pipes, the id stays
     public static final DeferredBlock<org.overengineer.bettacraft.plumbing.PipeBundleBlock> FILTER_PIPE_BUNDLE = BLOCKS.register("filter_pipe_bundle",
             () -> new org.overengineer.bettacraft.plumbing.PipeBundleBlock(BlockBehaviour.Properties.of()

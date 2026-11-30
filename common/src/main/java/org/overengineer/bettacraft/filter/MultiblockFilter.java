@@ -42,12 +42,28 @@ public final class MultiblockFilter {
     /** M68: SHORT_CIRCUIT: a line of the filter also touches a port of another role (set by the pump head, not by {@link #scan}). */
     public enum Problem { NONE, NO_HEAD, TWO_HEADS, NO_CHAMBER, TOO_MANY, NO_INLET, NO_OUTLET, SHORT_CIRCUIT }
 
-    /** The parts of one filter (M68: the fresh and waste water ports of M40 part b are gone). */
-    public record Structure(BlockPos head, List<BlockPos> chambers, List<BlockPos> inlets, List<BlockPos> outlets, Problem problem) {
+    /**
+     * The parts of one filter (M68: the fresh and waste water ports of M40 part b are gone). M72: {@code heaters} / {@code coolers}:
+     * the pond heater and cooler segments that count (at most {@link #MAX_SEGMENTS} together, nearest to the pump head first);
+     * {@code ignored}: the segments beyond that limit (they do nothing).
+     */
+    public record Structure(BlockPos head, List<BlockPos> chambers, List<BlockPos> inlets, List<BlockPos> outlets, Problem problem,
+                            List<BlockPos> heaters, List<BlockPos> coolers, List<BlockPos> ignored) {
+        public Structure(BlockPos head, List<BlockPos> chambers, List<BlockPos> inlets, List<BlockPos> outlets, Problem problem) {
+            this(head, chambers, inlets, outlets, problem, List.of(), List.of(), List.of());
+        }
+
         public boolean formed() {
             return problem == Problem.NONE;
         }
     }
+
+    /** M72: pond heater and cooler segments a filter counts at most (mixed); more are ignored and reported. */
+    public static final int MAX_SEGMENTS = 6;
+    /** M72: water blocks one pond heater or cooler segment heats or cools. */
+    public static final int SEGMENT_BLOCKS = 256;
+    /** M72: segments the scan walks through at most (beyond the counted ones it only notes them as ignored). */
+    private static final int SEGMENT_SCAN_LIMIT = 32;
 
     public static int maxChambers() {
         return ServerConfig.getOr(ServerConfig.MULTIBLOCK_FILTER_MAX_CHAMBERS, 16);
@@ -57,9 +73,19 @@ public final class MultiblockFilter {
         return s.getBlock() instanceof FilterPartBlock f && f.part() == p;
     }
 
-    /** Scans the filter around the pump head at {@code head}. */
+    /** M72: a pond heater or cooler segment. */
+    public static boolean isSegment(BlockState s) {
+        return s.getBlock() instanceof FilterPartBlock f && f.part().segment();
+    }
+
+    /**
+     * Scans the filter around the pump head at {@code head}. M72: the pond heater and cooler segments are parts of the body like
+     * the chambers (the scan goes on through them); the first {@link #MAX_SEGMENTS} found from the pump head count.
+     */
     public static Structure scan(Level level, BlockPos head) {
         List<BlockPos> chambers = new ArrayList<>(), inlets = new ArrayList<>(), outlets = new ArrayList<>();
+        List<BlockPos> heaters = new ArrayList<>(), coolers = new ArrayList<>(), ignored = new ArrayList<>();
+        int segments = 0;
         int heads = 0;
         int limit = maxChambers();
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
@@ -72,12 +98,21 @@ public final class MultiblockFilter {
             BlockState s = level.getBlockState(p);
             if (is(s, FilterPartBlock.Part.PUMP_HEAD)) heads++;
             else if (is(s, FilterPartBlock.Part.CHAMBER)) chambers.add(p);
+            else if (isSegment(s)) {
+                if (heaters.size() + coolers.size() >= MAX_SEGMENTS) ignored.add(p);
+                else (is(s, FilterPartBlock.Part.POND_COOLER) ? coolers : heaters).add(p);
+            }
             for (Direction d : Direction.values()) {
                 BlockPos n = p.relative(d);
                 if (seen.contains(n) || !level.isLoaded(n)) continue;
                 BlockState ns = level.getBlockState(n);
-                if (is(ns, FilterPartBlock.Part.CHAMBER) || is(ns, FilterPartBlock.Part.PUMP_HEAD)) {
-                    if (seen.size() > limit + 4) {
+                if (isSegment(ns)) { // M72
+                    if (segments >= SEGMENT_SCAN_LIMIT) continue;
+                    segments++;
+                    seen.add(n.immutable());
+                    queue.add(n.immutable());
+                } else if (is(ns, FilterPartBlock.Part.CHAMBER) || is(ns, FilterPartBlock.Part.PUMP_HEAD)) {
+                    if (seen.size() - segments > limit + 4) {
                         tooMany = true;
                         continue;
                     }
@@ -91,7 +126,7 @@ public final class MultiblockFilter {
         }
         Problem pr = heads > 1 ? Problem.TWO_HEADS : chambers.isEmpty() ? Problem.NO_CHAMBER : tooMany || chambers.size() > limit ? Problem.TOO_MANY
                 : inlets.isEmpty() ? Problem.NO_INLET : outlets.isEmpty() ? Problem.NO_OUTLET : Problem.NONE;
-        return new Structure(head.immutable(), chambers, inlets, outlets, pr);
+        return new Structure(head.immutable(), chambers, inlets, outlets, pr, List.copyOf(heaters), List.copyOf(coolers), List.copyOf(ignored));
     }
 
     /** The pump head of the filter the part at {@code pos} belongs to, or null. */
@@ -151,7 +186,7 @@ public final class MultiblockFilter {
     }
 
     /**
-     * M72: also the heating and cooling capacity (water blocks) of the filter's heater slots for this tank or pond
+     * M72: also the heating and cooling capacity (water blocks) of the filter's pond heater and cooler segments for this tank or pond
      * ({@code controller}: the tank's controller or the pond's pump).
      */
     static void serve(Level level, BlockPos controller, BlockPos head, double blocks, double peat, double heat, double cool) {
@@ -184,7 +219,7 @@ public final class MultiblockFilter {
         }
     }
 
-    /** M72: {heating, cooling} capacity (water blocks) of the heater slots of the multiblock filters running for this tank now. */
+    /** M72: {heating, cooling} capacity (water blocks) of the pond heater and cooler segments of the multiblock filters running for this tank now. */
     public static double[] heating(Level level, TankBlockEntity c) {
         double[] s = servingAt(level, c.getBlockPos());
         return new double[]{s[2], s[3]};
