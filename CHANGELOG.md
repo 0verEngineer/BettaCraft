@@ -19,8 +19,6 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   edge (head on top, a piece on the face, the rest on the floor; the bend moves as it climbs, and down in reverse), in the
   world and in terraria.
 
-<!-- M72 Iris -->
-
 ### Changed
 - **Ponds are filtered by the multiblock filter** (any part touching the pond pump or its pipes). In a pond it cleans
   `ponds.multiblockFilterFactor` (3) times its media's water blocks; its screen and overlays show the ponds it runs for.
@@ -45,6 +43,8 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   looked at since the start) kept tens of thousands of interior chunks loaded while their fish and small animals swam; these
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
+- With an Iris shader pack, the plants of the tank miniatures cast shadows on this Minecraft version too (before only on
+  1.21.1); `render.miniaturePlantSwayingShadows` works here as well.
 
 ## [1.60.0-beta.1] - 2026-11-29
 
