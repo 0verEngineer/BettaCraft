@@ -40,12 +40,13 @@ import org.overengineer.bettacraft.terrarium.HerpEntity;
 import org.overengineer.bettacraft.terrarium.HerpSpecies;
 import org.overengineer.bettacraft.terrarium.LandWalker;
 import org.overengineer.bettacraft.terrarium.TankClimate;
+import org.overengineer.bettacraft.terrarium.WorldClimbing;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * M72 client smoke ({@code -Psmoketestm72}, NeoForge and Fabric, background window; parts by
- * {@code -Pm72parts=snake,herps,tank,jump,bigfish}, default all; {@code -Pm72tag=before|after} names the pictures):
+ * {@code -Pm72parts=snake,herps,tank,jump,bigfish,climb}, default all; {@code -Pm72tag=before|after} names the pictures):
  * frame sequences of the movement fixed in M72.
  * <ul>
  *     <li>snake: a corn snake goes up a one-block step in the world and down again (scripted path: along the floor, up the face,
@@ -56,6 +57,9 @@ import org.slf4j.LoggerFactory;
  *     <li>jump: a goldfish leaps out of a pond (upright in the air, along its path) and one lies on the bank (on its side);</li>
  *     <li>bigfish: three koi in a pond from above and a bamboo shark in a big sea water tank (at night), the distance per second
  *     and the tail beats per second of each in the log.</li>
+ *     <li>climb (point 11): every animal that climbs in the world walks into its face by its own AI (a one-block step of stone
+ *     for the step climbers, a three-block wall of stone for the crested gecko, of logs for the mudskipper) and is frozen half
+ *     way up; shot from the side, from the front corner and from above, the gap between its hitbox and the face in the log.</li>
  * </ul>
  * Screenshots {@code bettacraft_m72_<tag>_*.png}; log lines "[smoketest] M72 ...".
  */
@@ -84,7 +88,7 @@ final class DevClientSmokeM72 {
             HerpSpecies.HORNED_FROG, HerpSpecies.SLIDER};
 
     DevClientSmokeM72() {
-        String p = System.getProperty("bettacraft.smoketest.m72parts", "snake,herps,tank,jump,bigfish");
+        String p = System.getProperty("bettacraft.smoketest.m72parts", "snake,herps,tank,jump,bigfish,climb");
         parts = Set.of(p.toLowerCase(Locale.ROOT).split(","));
         tag = System.getProperty("bettacraft.smoketest.m72tag", "after");
         LOGGER.info("[smoketest] M72 parts {} tag {}", parts, tag);
@@ -99,6 +103,7 @@ final class DevClientSmokeM72 {
         if (parts.contains("tank")) then(1, this::tank);
         if (parts.contains("jump")) then(1, this::jump);
         if (parts.contains("bigfish")) then(1, this::bigFish);
+        if (parts.contains("climb")) then(1, this::climb);
         then(1, () -> mc.options.hideGui = false);
         then(5, () -> LOGGER.info("[smoketest] M72 done ({} problems)", problems));
     }
@@ -127,6 +132,19 @@ final class DevClientSmokeM72 {
             level.setBlock(base.offset(x, -1, z), Blocks.WATER.defaultBlockState(), 2);
         }
         // a terrarium 6 x 3 x 3 with a rock, and a sea water tank 12 x 3 x 6 for the shark
+        // point 11: the climbing lanes (x -18 .. 18, z 40 .. 52): a step or a wall from z 46 on
+        BlockPos cb = base.offset(0, 0, CLIMB_Z);
+        for (int x = -18; x <= 18; x++) for (int z = 0; z <= 12; z++) {
+            level.setBlock(cb.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (int y = 0; y < 7; y++) level.setBlock(cb.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < CLIMBERS.length; i++) {
+            WorldClimbing.Style st = WorldClimbing.style(CLIMBERS[i]);
+            int h = st == WorldClimbing.Style.STEP ? 1 : 3;
+            BlockState wall = st == WorldClimbing.Style.ROOTS ? Blocks.OAK_LOG.defaultBlockState() : Blocks.STONE.defaultBlockState();
+            int lx = -16 + 4 * i;
+            for (int x = lx - 1; x <= lx + 1; x++) for (int z = 6; z <= 8; z++) for (int y = 0; y < h; y++) level.setBlock(cb.offset(x, y, z), wall, 2);
+        }
         terrarium = tank(level, base.offset(-12, 0, 13), 6, 3, 3);
         sharkTank = tank(level, base.offset(-12, 0, 22), 12, 3, 6);
         LOGGER.info("[smoketest] M72 base {}, terrarium {}, shark tank {}", base, terrarium.getBlockPos(), sharkTank.getBlockPos());
@@ -236,6 +254,80 @@ final class DevClientSmokeM72 {
             then(1, () -> {}); // the frames of the path are queued above
         }
         // (the paths are queued when the lambdas above run; see then())
+    }
+
+    // ------------------------------------------------------------------ point 11: climbing a face in the world
+
+    /** The climbing lanes: z of their area from the base, the face 6 blocks further. */
+    private static final int CLIMB_Z = 40;
+    private static final HerpSpecies[] CLIMBERS = {HerpSpecies.MUSK, HerpSpecies.SLIDER, HerpSpecies.HERMANN, HerpSpecies.REEVES,
+            HerpSpecies.LEOPARD_GECKO, HerpSpecies.CRESTED_GECKO, HerpSpecies.CORN_SNAKE, HerpSpecies.MUDSKIPPER};
+    /** Climbers walking to their face by their own AI (server): id -> {x of the lane, z of the face, height to freeze at}. */
+    private final Map<UUID, double[]> drives = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> frozen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void climb() {
+        for (int i = 0; i < CLIMBERS.length; i++) {
+            HerpSpecies s = CLIMBERS[i];
+            double lx = base.getX() - 16 + 4 * i + 0.5, y0 = base.getY(), face = base.getZ() + CLIMB_Z + 6;
+            double stop = WorldClimbing.style(s) == WorldClimbing.Style.STEP ? 0.45 : 1.4;
+            UUID[] id = new UUID[1];
+            then(1, () -> server(p -> {
+                HerpEntity e = ModEntities.herp(s).create(p.serverLevel());
+                e.moveTo(lx, y0, face - 2.2, 0F, 0F);
+                e.setPersistenceRequired();
+                p.serverLevel().addFreshEntity(e);
+                e.stopGoalsForTest();
+                made.add(e.getUUID());
+                id[0] = e.getUUID();
+                drives.put(e.getUUID(), new double[] {lx, face, y0 + stop});
+            }));
+            then(2, () -> look(lx - 1.75, y0 + stop + 0.15, face - 0.4, 270F, 4F));
+            waitFor(() -> id[0] != null && frozen.contains(id[0]), 600, "climb " + s.id());
+            then(15, () -> shot("climb_" + s.id() + "_side"));
+            then(1, () -> look(lx - 1.3, y0 + stop + 0.6, face - 1.5, 320F, 18F));
+            then(8, () -> shot("climb_" + s.id() + "_corner"));
+            then(1, () -> look(lx, y0 + stop + 1.9, face - 0.45, 0F, 90F));
+            then(8, () -> shot("climb_" + s.id() + "_top"));
+            then(1, () -> server(p -> {
+                Entity e = p.serverLevel().getEntity(id[0]);
+                if (e != null) e.discard();
+            }));
+        }
+    }
+
+    private void applyDrives(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        for (var en : drives.entrySet()) {
+            if (!(level.getEntity(en.getKey()) instanceof HerpEntity e)) continue;
+            double[] d = en.getValue();
+            if (e.climbingInWorld() && e.getY() >= d[2]) {
+                SmokeFreeze.freeze(e, true);
+                e.setDeltaMovement(Vec3.ZERO);
+                var bb = e.getBoundingBox();
+                LOGGER.info(String.format(Locale.ROOT, "[smoketest] M72 climb %s: hitbox gap to the face %.3f (z max %.3f, face %.3f), y %.2f, pose %s, health %.1f/%.1f",
+                        e.species().id(), d[1] - bb.maxZ, bb.maxZ, d[1], e.getY() - base.getY(), e.herpPose(), e.getHealth(), e.getMaxHealth()));
+                drives.remove(en.getKey());
+                frozen.add(en.getKey());
+            } else if (!e.climbingInWorld()) {
+                e.getMoveControl().setWantedPosition(d[0], e.getY(), d[1] + 0.5, 1.0);
+            }
+        }
+    }
+
+    /** Waits (at most {@code max} ticks) until the condition holds; a problem when it never does. */
+    private void waitFor(java.util.function.BooleanSupplier c, int max, String what) {
+        int[] n = {0};
+        Runnable[] r = new Runnable[1];
+        r[0] = () -> {
+            if (c.getAsBoolean()) return;
+            if (++n[0] < max) then(1, r[0]);
+            else {
+                problems++;
+                LOGGER.info("[smoketest] M72 PROBLEM: {} never happened", what);
+            }
+        };
+        then(1, r[0]);
     }
 
     // ------------------------------------------------------------------ a rock in a terrarium
@@ -445,6 +537,7 @@ final class DevClientSmokeM72 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (!holds.isEmpty()) server(this::applyHolds);
+        if (!drives.isEmpty()) server(this::applyDrives);
         if (steps.isEmpty()) {
             if (!made.isEmpty()) {
                 List<UUID> gone = new ArrayList<>(made);
