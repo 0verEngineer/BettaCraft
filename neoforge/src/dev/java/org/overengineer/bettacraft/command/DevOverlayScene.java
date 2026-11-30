@@ -332,18 +332,18 @@ public final class DevOverlayScene {
                 .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$"));
         out.add(new Target("pond_filter_inlet", "pond_mb_filter", p.pumpPos().above(), null).from(Direction.NORTH));
         // M72: the pond heater segment on the pond's filter, and the filter with seven segments (its head, a counted one, the ignored one)
-        out.add(new Target("pond_heater_segment", "pond_mb_filter", mbHead.getBlockPos().east(), null).from(Direction.UP)
+        out.add(new Target("pond_heater_segment", "", mbHead.getBlockPos().east(), null).from(Direction.UP)
                 .plain("^This segment heats 256 water blocks$", "^Multiblock filter: 2 chambers, cleans \\d+ water blocks$",
                         "^Pond heaters 1 \\(256 blocks\\), pond coolers 0 \\(0 blocks\\)$"));
         if (seven.ignoredSegments().size() != 1) LOGGER.warn("[smoketest] overlays: the seven-segment filter ignores {}", seven.ignoredSegments());
         String sevenSum = "^Pond heaters \\d \\(\\d+ blocks\\), pond coolers \\d \\(\\d+ blocks\\)$", sevenIgnored = "^1 segment\\(s\\) not counted \\(at most 6\\)$";
-        out.add(new Target("seven_segments_head", "seven_segments", seven.getBlockPos(), null).from(Direction.SOUTH)
+        out.add(new Target("seven_segments_head", "", seven.getBlockPos(), null).from(Direction.SOUTH)
                 .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$", sevenSum, sevenIgnored));
         BlockPos counted = DevPonds.segmentSpots(g.offset(1, 0, 7), Direction.EAST, 2, 1).get(0);
-        out.add(new Target("seven_segments_counted", "seven_segments", counted, null).from(Direction.SOUTH)
+        out.add(new Target("seven_segments_counted", "", counted, null).from(Direction.SOUTH)
                 .plain("^This segment (heats|cools) 256 water blocks$", sevenSum, sevenIgnored));
-        if (!seven.ignoredSegments().isEmpty()) out.add(new Target("seven_segments_ignored", "seven_segments", seven.ignoredSegments().get(0), null)
-                .from(Direction.SOUTH).plain("^Not counted: the filter already has 6 pond heaters and coolers$", sevenSum, sevenIgnored));
+        if (!seven.ignoredSegments().isEmpty()) out.add(new Target("seven_segments_ignored", "", seven.ignoredSegments().get(0), null)
+                .from(Direction.SOUTH).plain("^Not counted: more than 6 segments$", sevenSum, sevenIgnored));
         out.add(new Target("pond_external_filter", "", ext, null).from(Direction.UP).plain("^No effect on the pond: ponds need a multiblock filter$"));
         out.add(new Target("pond_plant_floating", "", lily, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Nymphaea alba$", "^Floating leaves.*"));
         out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
