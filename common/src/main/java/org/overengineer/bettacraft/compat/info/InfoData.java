@@ -182,10 +182,11 @@ public final class InfoData {
 
     /**
      * M72: a part of a multiblock filter: its pump head's state ({@code mbf_*}): chambers, cleaning, problem, the heaters and
-     * coolers of its slots, the ponds and tanks it runs for. Null for other blocks or without a pump head.
+     * coolers of its slots, the ponds and tanks it runs for. Null for other blocks or without a pump head. Also on the client (the
+     * pump head syncs all of it): WTHIT has no server data for the inlet and outlet, which have no block entity.
      */
     @javax.annotation.Nullable
-    public static CompoundTag multiblockFilter(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s) {
+    public static CompoundTag multiblockFilter(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s) {
         if (!(s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock)) return null;
         BlockPos head = org.overengineer.bettacraft.filter.MultiblockFilter.headNear(level, pos);
         if (head == null || !(level.getBlockEntity(head) instanceof org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity h)) return null;
