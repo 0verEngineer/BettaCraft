@@ -210,6 +210,70 @@ public final class InteriorSync {
         STATES.clear();
         LAST_VERSION.clear();
         JOBS.clear(); // the tickets went with the level
+        stopping = false;
+    }
+
+    /** M72: the server is stopping: no background encoding is started or continued any more. */
+    private static volatile boolean stopping;
+
+    /**
+     * M72: the server stops (before it saves the worlds and drops every chunk ticket). The interior chunks still loading
+     * (a background encoding's window, a preparation, a scan's ticket) are waited for, then the encodings are dropped with
+     * their tickets. Minecraft 1.21.1 hangs otherwise: its stop removes the tickets, a chunk holder that a load or generation
+     * under way still references goes to the unload queue, and {@code ChunkMap.scheduleUnload} queues it again at once as long
+     * as it is not ready for saving; the stop loop ({@code processUnloads(() -> true)}) runs that queue until it is empty, on
+     * the server thread the load needs to finish: forever (the upgrade smoke of an old world, whose regions had no miniature
+     * and were encoded in the background when its fish scanned them). Later versions wait for the holder's save future instead.
+     */
+    public static void onServerStopping(MinecraftServer server) {
+        stopping = true;
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        if (in == null) {
+            JOBS.clear();
+            return;
+        }
+        long t0 = System.nanoTime();
+        int[] waited = awaitChunkWork(server, 30_000);
+        for (Job job : JOBS.values()) releaseAll(job, in);
+        JOBS.clear();
+        if (waited[0] > 0 || waited[1] > 0) {
+            LOGGER.info("[m72] server stopping: waited {} ms for {} interior chunks still loading{}", (System.nanoTime() - t0) / 1_000_000, waited[0],
+                    waited[1] > 0 ? " (" + waited[1] + " not ready after the limit)" : "");
+        }
+    }
+
+    /**
+     * M72: runs the interior level's chunk tasks on this (the server) thread until every chunk holder around the regions is
+     * ready for saving (no load or generation under way that references it), at most {@code limitMs}. Returns the holders
+     * that were not ready at first and those still not ready at the end.
+     */
+    public static int[] awaitChunkWork(MinecraftServer server, long limitMs) {
+        ServerLevel in = InteriorManager.interiorLevel(server);
+        if (in == null) return new int[]{0, 0};
+        var map = in.getChunkSource().chunkMap;
+        int reach = net.minecraft.server.level.ChunkLevel.RADIUS_AROUND_FULL_CHUNK + 1;
+        LongOpenHashSet seen = new LongOpenHashSet();
+        List<net.minecraft.server.level.ChunkHolder> waiting = new ArrayList<>();
+        for (InteriorRegion r : InteriorRegions.get(server).all()) {
+            int x0 = ((r.originX() - 1) >> 4) - reach, x1 = ((r.originX() + r.sizeX()) >> 4) + reach;
+            int z0 = ((r.originZ() - 1) >> 4) - reach, z1 = ((r.originZ() + r.sizeZ()) >> 4) + reach;
+            for (int cx = x0; cx <= x1; cx++) {
+                for (int cz = z0; cz <= z1; cz++) {
+                    long c = ChunkPos.asLong(cx, cz);
+                    if (!seen.add(c)) continue;
+                    var holder = map.getVisibleChunkIfPresent(c);
+                    if (holder != null && !holder.isReadyForSaving()) waiting.add(holder);
+                }
+            }
+        }
+        int first = waiting.size();
+        long deadline = System.nanoTime() + limitMs * 1_000_000L;
+        while (!waiting.isEmpty() && System.nanoTime() < deadline) {
+            if (!in.getChunkSource().pollTask()) java.util.concurrent.locks.LockSupport.parkNanos(200_000L);
+            waiting.removeIf(net.minecraft.server.level.ChunkHolder::isReadyForSaving);
+        }
+        if (!waiting.isEmpty()) LOGGER.warn("[m72] {} interior chunk holders still not ready for saving after {} ms (first {})", waiting.size(), limitMs, waiting.get(0).getPos());
+        return new int[]{first, waiting.size()};
     }
 
     /** M17: a player logged out: forget their request times. */
@@ -539,6 +603,7 @@ public final class InteriorSync {
 
     /** M70: every tick: the background encodings (S1-C) and the re-encodings of changed regions for their snapshots. */
     public static void tick(MinecraftServer server) {
+        if (stopping) return;
         if (server.getTickCount() % 20 == 0 && InteriorSnapshots.enabled() && JOBS.size() < REFRESH_JOBS) refresh(server);
         if (!JOBS.isEmpty()) tickJobs(server);
     }
@@ -749,6 +814,7 @@ public final class InteriorSync {
     public static boolean viewComing(MinecraftServer server, InteriorRegion r) {
         if (!InteriorSnapshots.enabled() || !r.built() || !r.fullBox()) return false;
         if (JOBS.containsKey(r.id())) return true;
+        if (stopping) return true; // M72: nothing is loaded or encoded any more, the scan waits
         State st = state(server, r);
         if (st.cache != null) return false;
         enqueue(r, st);

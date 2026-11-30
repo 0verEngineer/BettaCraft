@@ -189,6 +189,12 @@ public final class InteriorEventsHandlers {
         }
     }
 
+    /** M72: before the worlds are saved: the interior chunks still loading are waited for (Minecraft 1.21.1 hung on stop otherwise). */
+    @SubscribeEvent
+    public static void onServerStopping(org.overengineer.bettacraft.platform.event.ServerStoppingEvent event) {
+        InteriorSync.onServerStopping(event.getServer());
+    }
+
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         InteriorSnapshots.close(event.getServer()); // M70: after the last save: the session ended cleanly

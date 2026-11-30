@@ -54,6 +54,7 @@ public final class FabricGameEvents {
         ServerTickEvents.END_WORLD_TICK.register(l -> post(new LevelTickEvent.Post(l)));
         ServerLifecycleEvents.SERVER_STARTING.register(s -> post(new ServerAboutToStartEvent(s)));
         ServerLifecycleEvents.SERVER_STARTED.register(s -> post(new ServerStartedEvent(s)));
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> post(new ServerStoppingEvent(s)));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> post(new ServerStoppedEvent(s)));
         ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((p, joined) -> post(new OnDatapackSyncEvent(Stream.of(p))));
         ServerPlayConnectionEvents.JOIN.register((h, sender, s) -> post(new PlayerEvent.PlayerLoggedInEvent(h.player)));

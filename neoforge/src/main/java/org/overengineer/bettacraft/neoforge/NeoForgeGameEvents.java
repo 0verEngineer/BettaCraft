@@ -34,6 +34,12 @@ final class NeoForgeGameEvents {
                 fire(e, s, p);
             });
         }
+        for (EventPriority p : types.getOrDefault(ServerStoppingEvent.class, Set.of())) {
+            NeoForge.EVENT_BUS.addListener(prio(p), true, net.neoforged.neoforge.event.server.ServerStoppingEvent.class, e -> {
+                var s = new ServerStoppingEvent(e.getServer());
+                fire(e, s, p);
+            });
+        }
         for (EventPriority p : types.getOrDefault(ServerAboutToStartEvent.class, Set.of())) {
             NeoForge.EVENT_BUS.addListener(prio(p), true, net.neoforged.neoforge.event.server.ServerAboutToStartEvent.class, e -> {
                 var s = new ServerAboutToStartEvent(e.getServer());
@@ -266,7 +272,7 @@ final class NeoForgeGameEvents {
         }
     }
 
-    private static final Set<Class<?>> KNOWN = Set.of(ServerTickEvent.Post.class, ServerStartedEvent.class, ServerStoppedEvent.class, ServerAboutToStartEvent.class, LevelTickEvent.Post.class, PlayerTickEvent.Post.class, EntityTickEvent.Post.class, PlayerEvent.PlayerLoggedInEvent.class, PlayerEvent.PlayerLoggedOutEvent.class, PlayerEvent.ItemCraftedEvent.class, PlayerEvent.ItemSmeltedEvent.class, PlayerInteractEvent.EntityInteract.class, PlayerInteractEvent.RightClickBlock.class, PlayerInteractEvent.RightClickItem.class, PlayerInteractEvent.LeftClickBlock.class, EntityJoinLevelEvent.class, EntityLeaveLevelEvent.class, BlockEvent.BreakEvent.class, BlockEvent.EntityPlaceEvent.class, LivingDeathEvent.class, LivingDropsEvent.class, LivingExperienceDropEvent.class, LivingConversionEvent.Pre.class, LivingConversionEvent.Post.class, LivingDamageEvent.Pre.class, LivingChangeTargetEvent.class, MobDespawnEvent.class, BabyEntitySpawnEvent.class, ItemFishedEvent.class, ItemEntityPickupEvent.Pre.class, TradeWithVillagerEvent.class, ExplosionEvent.Detonate.class, PistonEvent.Pre.class, TagsUpdatedEvent.class, OnDatapackSyncEvent.class, RegisterCommandsEvent.class, AddReloadListenerEvent.class, VillagerTradesEvent.class, WandererTradesEvent.class);
+    private static final Set<Class<?>> KNOWN = Set.of(ServerTickEvent.Post.class, ServerStartedEvent.class, ServerStoppingEvent.class, ServerStoppedEvent.class, ServerAboutToStartEvent.class, LevelTickEvent.Post.class, PlayerTickEvent.Post.class, EntityTickEvent.Post.class, PlayerEvent.PlayerLoggedInEvent.class, PlayerEvent.PlayerLoggedOutEvent.class, PlayerEvent.ItemCraftedEvent.class, PlayerEvent.ItemSmeltedEvent.class, PlayerInteractEvent.EntityInteract.class, PlayerInteractEvent.RightClickBlock.class, PlayerInteractEvent.RightClickItem.class, PlayerInteractEvent.LeftClickBlock.class, EntityJoinLevelEvent.class, EntityLeaveLevelEvent.class, BlockEvent.BreakEvent.class, BlockEvent.EntityPlaceEvent.class, LivingDeathEvent.class, LivingDropsEvent.class, LivingExperienceDropEvent.class, LivingConversionEvent.Pre.class, LivingConversionEvent.Post.class, LivingDamageEvent.Pre.class, LivingChangeTargetEvent.class, MobDespawnEvent.class, BabyEntitySpawnEvent.class, ItemFishedEvent.class, ItemEntityPickupEvent.Pre.class, TradeWithVillagerEvent.class, ExplosionEvent.Detonate.class, PistonEvent.Pre.class, TagsUpdatedEvent.class, OnDatapackSyncEvent.class, RegisterCommandsEvent.class, AddReloadListenerEvent.class, VillagerTradesEvent.class, WandererTradesEvent.class);
 
     private static void fire(net.neoforged.bus.api.Event e, GameEvent s, EventPriority p) {
         boolean cancellable = e instanceof ICancellableEvent && s.isCancelable();
