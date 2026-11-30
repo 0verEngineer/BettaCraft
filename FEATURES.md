@@ -201,9 +201,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   tops the level up and dilutes, the sun lets it evaporate, frost **freezes the surface** over (real ice, no oxygen through
   it). Tropical fish need a heater in a cold pond.
 - **Technology on pipes:** a **multiblock filter** touching the pump or its pipes filters the pond (three times its media's
-  blocks) and heats or cools it with the six heater slots of its pump head (any heater or cooler, and the **pond heater** and
-  **pond cooler** for 256 water blocks each); external filters do nothing for a pond (the log, the menu and the overlays say
-  so). Air pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
+  blocks) and heats or cools it with its **pond heater** and **pond cooler** segments (blocks placed against the filter, 256
+  water blocks each, at most six per filter; the small, medium and large heaters do nothing for a pond); external filters do
+  nothing for a pond (the log, the menu and the overlays say so). Air pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
   corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.

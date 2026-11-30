@@ -87,7 +87,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Ponds:** water you dig and fill in the world becomes a **pond** with the care of a tank, 1:1 with real fish and real
   plants: a pond pump at its edge finds it (up to 1024 water blocks; joined to a river or the sea it is open water), its
   temperature follows the biome, the day and the seasons, rain fills it up, the sun lets it evaporate and frost freezes it
-  over; a multiblock filter with six heater slots (pond heaters and coolers for 256 blocks each), air pumps and the water
+  over; a multiblock filter with up to six pond heater and cooler segments (256 blocks each), air pumps and the water
   change controller on pipes, salt water ponds, breeding, a pond menu at
   the pump; **koi** in nine colour varieties, goldfish, shubunkin and six more pond fish, **13 pond plants** (water lilies,
   lotus, cattail, reed, iris ...) that grow at the water, and our aquarium plants and corals planted in a pond.
