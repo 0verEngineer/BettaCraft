@@ -341,4 +341,59 @@ public final class TurtleGameTests {
                 "the tortoise only on dry land");
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ M72: unhurt in their tanks
+
+    /**
+     * M72 point 11: a Reeves' turtle, a musk turtle and a slider in paludaria (water and a land step) and a Hermann's tortoise in
+     * a dry terrarium with a rock walk about for two minutes: none of them takes any damage (no suffocation in the tank's blocks,
+     * no fall off the land, no bump into the glass).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m72_turtle_wander", timeoutTicks = 2600)
+    public static void turtlesWanderTheirTanksUnhurt(GameTestHelper h) {
+        List<HerpEntity> all = new ArrayList<>();
+        HerpSpecies[] water = {HerpSpecies.REEVES, HerpSpecies.MUSK, HerpSpecies.SLIDER};
+        for (int i = 0; i < water.length; i++) {
+            TankBlockEntity c = paludarium(h, 2 + i * 7, Blocks.SAND.defaultBlockState());
+            all.add(put(h, c, water[i], i % 2 == 0));
+        }
+        TankBlockEntity dry = terrarium(h, 23);
+        InteriorRegion r = InteriorManager.ensureRegion(h.getLevel(), dry);
+        ServerLevel in = interiorLevel(h);
+        for (int x = 16; x < 32; x++) for (int z = 16; z < 32; z++) for (int y = 0; y < 8; y++) in.setBlock(r.toWorld(x, y, z), Blocks.STONE.defaultBlockState(), 3);
+        climate(dry.getTank(), 26, 26);
+        all.add(put(h, dry, HerpSpecies.HERMANN, false));
+        for (int i = 0; i < all.size(); i++) all.get(i).getRandom().setSeed(7240L + i);
+        String[] hurt = new String[all.size()];
+        float[] last = new float[all.size()];
+        double[] path = new double[all.size()];
+        net.minecraft.world.phys.Vec3[] was = new net.minecraft.world.phys.Vec3[all.size()];
+        for (int i = 0; i < all.size(); i++) {
+            last[i] = all.get(i).getHealth();
+            was[i] = all.get(i).position();
+        }
+        h.onEachTick(() -> {
+            for (int i = 0; i < all.size(); i++) {
+                HerpEntity e = all.get(i);
+                path[i] += e.position().distanceTo(was[i]);
+                was[i] = e.position();
+                if (e.getHealth() < last[i] && hurt[i] == null) {
+                    var src = e.getLastDamageSource();
+                    hurt[i] = e.species().id() + " hurt by " + (src == null ? "?" : src.getMsgId()) + " at " + e.position() + " (" + (last[i] - e.getHealth()) + " hp)";
+                }
+                last[i] = e.getHealth();
+            }
+        });
+        h.runAfterDelay(2400, () -> {
+            for (int i = 0; i < all.size(); i++) {
+                HerpEntity e = all.get(i);
+                org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[turtlewander] {}: path {} blocks, hurt {}", e.species().id(),
+                        String.format(java.util.Locale.ROOT, "%.1f", path[i]), hurt[i]);
+                h.assertTrue(path[i] > 1.0, e.species().id() + " walks about: " + path[i]);
+                h.assertTrue(e.isAlive() && hurt[i] == null && e.getHealth() >= e.getMaxHealth() - 1e-3,
+                        hurt[i] != null ? hurt[i] : e.species().id() + " health " + e.getHealth() + " / " + e.getMaxHealth());
+            }
+            h.succeed();
+        });
+    }
 }
