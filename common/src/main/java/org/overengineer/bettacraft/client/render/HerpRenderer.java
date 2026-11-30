@@ -164,7 +164,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
             // M62: in the world the animal stands half its width off the face it climbs: the belly onto the face
             // (M72: by the reach of the model, so that its feet lie on the side of the hitbox, which the server keeps on the face)
             if (!e.inTank()) {
-                float off = climb.offset(e.getBbWidth(), scale * e.getAgeScale());
+                float off = climb.offset(e.getBbWidth(), this.scale * e.getAgeScale());
                 pose.translate(wall.getStepX() * off, 0, wall.getStepZ() * off);
             }
             // M72: near the top of the face the front would stick up into the air over the edge: the animal tips over the edge
