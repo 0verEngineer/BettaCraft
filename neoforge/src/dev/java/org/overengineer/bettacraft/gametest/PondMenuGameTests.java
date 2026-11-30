@@ -38,7 +38,7 @@ public final class PondMenuGameTests {
     public static void pondMenuShowsThePond(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         PondGameTests.Basin b = PondGameTests.basin(h, 4, 4, 5, 5, 2);
-        var head = PondGameTests.mbFilter(h, b, org.overengineer.bettacraft.registry.ModItems.HEATER_LARGE.get(), org.overengineer.bettacraft.registry.ModItems.POND_HEATER.get());
+        var head = PondGameTests.mbFilter(h, b, org.overengineer.bettacraft.registry.ModBlocks.POND_HEATER.get());
         PondGameTests.externalFilter(h, b); // M72: it does nothing; the devices tab says so
         PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
         be.rescan(level);

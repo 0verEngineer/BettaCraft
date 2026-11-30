@@ -77,6 +77,8 @@ final class DevClientSmokeM71 {
                 if (p == null) problem("no position " + k);
                 else if (k.contains("lily")) lookAt(p, 0.4, 1.6, -1.9);
                 else if (k.contains("soldier") || k.contains("violet")) lookAt(p, 0.3, 0.9, -1.5);
+                // M72: the marsh marigold on the north bank, from above the pond's water south of it (the plant on its bank, above the water)
+                else if (k.equals("plant_marsh_marigold")) eyeAt(Vec3.atCenterOf(p).add(0.35, 0.75, 1.45), Vec3.atCenterOf(p).add(0, -0.1, 0));
                 // M72: close, from the east along the plant's row and a little above it, looking down onto its upper half: the plant
                 // alone (from 2.8 blocks away the plants of the other shelf row stood in front of it, the mare's tail, young then,
                 // showed nothing above the water), the feet clear of the water
@@ -93,6 +95,9 @@ final class DevClientSmokeM71 {
         }
         then(1, () -> lookAt(at.get("plant_cattail"), 2.6, 1.2, -1.2));
         then(20, () -> shot("plant_cattail_ages"));
+        // M72: the tropical pond's multiblock filter with its two pond heater segments (from the land side, a little above)
+        then(1, () -> lookAt(at.get("tropic_filter"), -2.2, 1.4, -3.0));
+        then(25, () -> shot("filter_segments"));
         for (String k : List.of("aquatic_amazon_sword", "aquatic_cryptocoryne_flamingo", "aquatic_rotala_rotundifolia", "coral_zoanthus", "coral_acropora")) {
             then(1, () -> {
                 BlockPos p = at.get(k);
@@ -141,7 +146,8 @@ final class DevClientSmokeM71 {
             });
             then(6, () -> shot(code + "_menu_tropic_water"));
             closeAll();
-            // M72: the tropical pond's multiblock filter: its screen (the heater slots, the pond it runs for) and its heater menu
+            // M72: the tropical pond's multiblock filter: its screen (its pond heater segments, the pond it runs for); then a filter
+            // with seven segments above it (the seventh is not counted: the screen says so), taken down again
             then(1, () -> server(p -> {
                 BlockPos head = at.get("tropic_filter");
                 if (head != null) p.teleportTo(p.level(), head.getX() - 1.5, head.getY() - 1, head.getZ() + 0.5, java.util.Set.of(), -90F, 20F, false);
@@ -153,11 +159,25 @@ final class DevClientSmokeM71 {
             });
             then(8, () -> shot(code + "_filter_screen"));
             then(1, () -> mc.setScreen(null));
-            then(1, () -> server(p -> org.overengineer.bettacraft.filter.FilterHeatersMenu.open(p, at.get("tropic_filter"))));
-            then(10, () -> {
-                if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.FilterHeatersScreen)) problem("the filter's heater menu did not open: " + mc.screen);
-                shot(code + "_filter_heaters");
+            then(1, () -> server(p -> {
+                BlockPos base = at.get("tropic_filter").above(5);
+                var seven = org.overengineer.bettacraft.command.DevPonds.multiblockFilter(p.level(), base, net.minecraft.core.Direction.EAST, 2,
+                        org.overengineer.bettacraft.registry.ModItems.FILTER_FOAM.get(), org.overengineer.bettacraft.command.DevOverlayScene.sevenSegments());
+                if (seven.ignoredSegments().size() != 1 || seven.heaterCount() + seven.coolerCount() != 6)
+                    problem("seven segments: " + seven.heaterCount() + " heaters, " + seven.coolerCount() + " coolers, ignored " + seven.ignoredSegments());
+                p.teleportTo(p.level(), base.getX() - 1.5, base.getY() + 2, base.getZ() + 0.5, java.util.Set.of(), -90F, 20F, false);
+            }));
+            then(3, () -> {
+                BlockPos head = at.get("tropic_filter");
+                if (head != null) mc.setScreen(new org.overengineer.bettacraft.client.screen.MultiblockFilterScreen(head.above(8)));
             });
+            then(8, () -> shot(code + "_filter_screen_seven"));
+            then(1, () -> mc.setScreen(null));
+            then(1, () -> server(p -> {
+                BlockPos base = at.get("tropic_filter").above(5);
+                for (BlockPos q : BlockPos.betweenClosed(base.above(), base.offset(1, 10, 0)))
+                    p.level().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }));
             closeAll();
             for (String k : List.of("open_pump", "big_pump", "cold_pump")) {
                 menu(k);

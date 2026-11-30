@@ -1,5 +1,7 @@
 package org.overengineer.bettacraft.command;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -178,16 +180,33 @@ public final class DevPonds {
     /**
      * M72: a multiblock filter on the pump: the inlet right on top of the pump (facing down into it), a row of {@code chambers}
      * (at least 2) above it reaching over the water with {@code media} in each, the outlet under the last one (facing down into the
-     * pond's water) and the pump head on the first; {@code heaters} go into its six slots. Returns the pump head.
+     * pond's water) and the pump head on the first; the {@code segments} (pond heater and cooler blocks) on top of the chambers
+     * ({@link #segmentSpots}). Returns the pump head.
      */
     public static org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity multiblockFilter(ServerLevel level, Pond p, int chambers,
-                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.item.Item... heaters) {
-        return multiblockFilter(level, p.pumpPos(), Direction.EAST, chambers, media, heaters);
+                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.level.block.Block... segments) {
+        return multiblockFilter(level, p.pumpPos(), Direction.EAST, chambers, media, segments);
+    }
+
+    /**
+     * M72: where the segments of {@link #multiblockFilter} go, in order: on the chambers beside the pump head, then a layer above
+     * the head and those, and so on (each touches the filter below it).
+     */
+    public static List<BlockPos> segmentSpots(BlockPos pump, Direction toWater, int chambers, int count) {
+        int n = Math.max(2, chambers);
+        List<BlockPos> out = new ArrayList<>();
+        for (int layer = 3; out.size() < count; layer++) {
+            for (int i = 0; i < n && out.size() < count; i++) {
+                if (layer == 3 && i == 0) continue; // the pump head
+                out.add(pump.above(layer).relative(toWater, i));
+            }
+        }
+        return out;
     }
 
     /** M72: the same at a pump at {@code pump} with its water towards {@code toWater} (also used by the GameTests). */
     public static org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity multiblockFilter(ServerLevel level, BlockPos pump, Direction toWater, int chambers,
-                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.item.Item... heaters) {
+                                                                                                net.minecraft.world.item.Item media, net.minecraft.world.level.block.Block... segments) {
         int n = Math.max(2, chambers);
         set(level, pump.above(), ModBlocks.FILTER_INLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, Direction.DOWN));
         for (int i = 0; i < n; i++) {
@@ -200,7 +219,8 @@ public final class DevPonds {
         BlockPos h = pump.above(3);
         set(level, h, ModBlocks.FILTER_PUMP_HEAD.get().defaultBlockState());
         if (!(level.getBlockEntity(h) instanceof org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity head)) throw new IllegalStateException("no pump head at " + h);
-        for (net.minecraft.world.item.Item it : heaters) head.insertHeater(new ItemStack(it));
+        List<BlockPos> spots = segmentSpots(pump, toWater, n, segments.length);
+        for (int i = 0; i < segments.length; i++) set(level, spots.get(i), segments[i].defaultBlockState());
         org.overengineer.bettacraft.plumbing.PipeUpdates.flush(level);
         org.overengineer.bettacraft.plumbing.PipeNetwork.invalidate(level);
         head.run(level, true);
