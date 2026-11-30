@@ -136,7 +136,7 @@ public final class BigFreshwaterGameTests {
         h.assertTrue(TankmateSpecies.MOTORO_STINGRAY.large().swim() == LargeSpecies.Swim.RAY_BOTTOM, "a bottom ray");
         TankWaterVolume w = new TankWaterVolume(c.getTank());
         double floor = w.box().minY, half = floor + (w.surface() - floor) * 0.5;
-        double[] sum = {0}, max = {-1e9}, path = {0};
+        double[] sum = {0}, max = {-1e9}, path = {0}, flat = {0};
         int[] n = {0}, rest = {0}, counted = {0};
         boolean[] settled = {false};
         Vec3[] last = {null};
@@ -153,19 +153,24 @@ public final class BigFreshwaterGameTests {
                 if (ray.flag(TankmateEntity.FLAG_REST)) rest[0]++;
             }
             n[0]++;
-            if (last[0] != null) path[0] += last[0].distanceTo(ray.position());
+            if (last[0] != null) {
+                path[0] += last[0].distanceTo(ray.position());
+                flat[0] += Math.hypot(ray.getX() - last[0].x, ray.getZ() - last[0].z);
+            }
             last[0] = ray.position();
         });
         h.runAfterDelay(1000, () -> {
             h.assertTrue(counted[0] > 500, "it reached the ground early: " + counted[0] + " ticks after");
             double avg = sum[0] / Math.max(1, counted[0]);
-            org.slf4j.LoggerFactory.getLogger("bettacraft/m30").info("M30 stingray: average {} blocks above the ground, highest {} (half {}), resting {} ticks, path {}",
+            org.slf4j.LoggerFactory.getLogger("bettacraft/m30").info("M30 stingray: average {} blocks above the ground, highest {} (half {}), resting {} ticks, path {} (level {})",
                     String.format(java.util.Locale.ROOT, "%.2f", avg), String.format(java.util.Locale.ROOT, "%.2f", max[0] - floor),
-                    String.format(java.util.Locale.ROOT, "%.2f", half - floor), rest[0], String.format(java.util.Locale.ROOT, "%.1f", path[0]));
+                    String.format(java.util.Locale.ROOT, "%.2f", half - floor), rest[0], String.format(java.util.Locale.ROOT, "%.1f", path[0]), String.format(java.util.Locale.ROOT, "%.1f", flat[0]));
             h.assertTrue(TankInhabitants.tankBox(c.getTank()).contains(ray.position()), "in the tank");
             h.assertTrue(avg < 0.4, "near the ground: " + avg);
             h.assertTrue(max[0] < half, "never above the lower half: " + (max[0] - floor));
-            h.assertTrue(path[0] > 2.0, "it glides around: " + path[0]);
+            // M72: the vertical swimming no longer bobs it up and down like a spring: the path was 2.5-10.5 blocks of which the
+            // level glide only 0.8-9.1 (mostly 1.5); now 1.8-8.6 with the level glide unchanged (1.4-7.8). Fabric 26.2 had 1.8 once.
+            h.assertTrue(path[0] > 1.0, "it glides around: " + path[0] + " (level " + flat[0] + ")");
             h.succeed();
         });
     }
