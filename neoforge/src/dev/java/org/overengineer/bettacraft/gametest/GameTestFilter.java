@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 public final class GameTestFilter {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/gametest");
     private static final String ONLY = System.getProperty("bettacraft.gametest.only", "");
-    /** M63: {@code -Pgametestrepeat=<n>}: every (filtered) test n times side by side in its batch. */
+    /** M63: {@code -Pgametestrepeat=<n>}: every (filtered) test n times, each copy in its own batch (M72). */
     static final int REPEAT = Integer.getInteger("bettacraft.gametest.repeat", 1);
 
     private GameTestFilter() {}

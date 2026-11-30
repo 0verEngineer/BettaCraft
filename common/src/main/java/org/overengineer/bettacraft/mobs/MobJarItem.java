@@ -107,9 +107,9 @@ public class MobJarItem extends Item {
         TankInhabitants.release(m);
         GlassMobs.prepare(m); // the mark: it never drops anything again
         ItemStack filled = fillWith(m);
-        org.overengineer.bettacraft.containers.CatchGuard.caught(player); // M62 part 7
         m.playSound(SoundEvents.BOTTLE_FILL_DRAGONBREATH, 0.8F, 1.3F);
-        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled, false));
+        // M62 part 7 catch guard inside; M72: the last empty jar is swapped, not used up (Player#interactOn emptied the hand)
+        org.overengineer.bettacraft.containers.AnimalContainers.fillInHand(player, hand, stack, filled);
         player.getCooldowns().addCooldown(this, COOLDOWN);
         if (m.level() instanceof ServerLevel server) {
             var c = org.overengineer.bettacraft.tank.TankMultiblock.getController(server, m.blockPosition());
