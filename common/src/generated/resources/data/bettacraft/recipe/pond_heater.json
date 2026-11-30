@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "H": {
-      "item": "bettacraft:heater_large"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone_block"
-    }
+    "H": "bettacraft:heater_large",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone_block"
   },
   "pattern": [
     "HIH",
