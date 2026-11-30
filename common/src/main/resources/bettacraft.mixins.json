@@ -49,6 +49,7 @@
     "client.FogCaptureMixin",
     "client.CreativeModeTabsAccessor",
     "client.IrisBlockIdsMixin",
+    "client.IrisShadowPassMixin",
     "client.LevelRendererAccessor",
     "client.LevelRendererFrustumMixin",
     "client.LivingEntityRendererGlassMixin",

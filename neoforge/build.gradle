@@ -125,6 +125,10 @@ neoForge {
             if (project.hasProperty('background') || project.properties.keySet().any { it.startsWith('smoketest') || it == 'showcasetour' || it == 'showcasebench' }) {
                 systemProperty 'bettacraft.background', 'true'
             }
+            // M72: the dev runtime validates every draw (NeoForge 21.11); on a fresh run directory Iris 1.10.8 casts the GPU
+            // device to the OpenGL one at start and crashes on the validating wrapper, production has no validation: off for
+            // shader runs (as on 26.x)
+            if (project.hasProperty('shaders')) systemProperty 'neoforge.disableGlValidation', 'true'
             // M54: every dev client is silent (BackgroundSoundMixin; the saved options stay as they are); -Psound to hear it
             if (!project.hasProperty('sound')) systemProperty 'bettacraft.silent', 'true'
             // M67.5: no dev client waits for VSync (BackgroundVsyncMixin; the saved option stays as it is); -Pvsync to keep it
@@ -444,7 +448,7 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.worldtour', 'true'
                 // M66 v4: -PtourJfr=<file.jfr>: a Java Flight Recording of the whole run (profile settings), for frame time hunts
                 if (project.hasProperty('tourJfr')) jvmArgument "-XX:StartFlightRecording=filename=${project.property('tourJfr')},settings=profile"
-                ['tourPacks': 'packs', 'tourViews': 'views', 'tourTag': 'tag', 'tourRadius': 'radius', 'tourLimit': 'limit', 'tourSettle': 'settle', 'tourNames': 'names', 'tourAlgae': 'algae', 'tourMinVolume': 'minvolume', 'tourFreeze': 'freeze', 'tourAlgaeWalls': 'algaewalls', 'tourAlgaeMode': 'algaemode', 'tourStrollSpeed': 'strollspeed', 'tourCounters': 'counters'].each { k, v ->
+                ['tourPacks': 'packs', 'tourViews': 'views', 'tourTag': 'tag', 'tourRadius': 'radius', 'tourLimit': 'limit', 'tourSettle': 'settle', 'tourNames': 'names', 'tourAlgae': 'algae', 'tourMinVolume': 'minvolume', 'tourFreeze': 'freeze', 'tourAlgaeWalls': 'algaewalls', 'tourAlgaeMode': 'algaemode', 'tourStrollSpeed': 'strollspeed', 'tourCounters': 'counters', 'tourShadows': 'shadows'].each { k, v ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.tour.${v}", project.property(k).toString()
                 }
                 if (project.hasProperty('tourBaseline')) systemProperty 'bettacraft.tour.baseline', 'true'

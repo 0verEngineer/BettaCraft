@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.client.interior.IrisCompat;
+import org.overengineer.bettacraft.client.interior.IrisShadowStage;
 import org.overengineer.bettacraft.client.interior.MiniaturePlants;
 import org.overengineer.bettacraft.client.interior.MiniatureRenderer;
 import org.overengineer.bettacraft.client.interior.MiniatureStats;
@@ -58,9 +59,6 @@ final class DevClientSmokeM70 {
     private final int savedSway = ClientConfig.plantSwayDistance(), savedBudget = ClientConfig.plantVertexBudget(), savedMesh = ClientConfig.plantMeshDistance();
     private final boolean savedShadows = ClientConfig.plantSwayingShadows();
     private BlockPos room;
-
-    /** Set in the shadow step: the shader pack's shadow pass never reaches the miniatures (Minecraft 26.x). */
-    private boolean noShadowPass;
 
     DevClientSmokeM70() {
         then(1, () -> server(this::build));
@@ -151,17 +149,17 @@ final class DevClientSmokeM70 {
             if (!IrisCompat.shaderPackInUse()) return;
             log("shadow off");
             check(MiniatureStats.cpuPlantVerticesShadow == 0, "shadow: no CPU plant vertices in the shadow pass");
-            // Minecraft 26.x: Iris' shadow pass fires none of our render stages, the miniatures cast no shadows there (a known gap)
-            noShadowPass = PlantMeshRenderer.shadowPasses == 0 && MiniatureStats.opaqueStagesInShadow == 0;
-            if (noShadowPass) LOGGER.warn("[smoketest] M70 the shader pack's shadow pass draws no miniatures on this version (known gap): shadow checks skipped");
-            else check(MiniatureStats.staticPlantDrawsShadow > 0, "shadow: the static leaves cast shadows");
+            // M72: since Minecraft 1.21.9 Iris' shadow pass reaches our stage through IrisShadowPassMixin (before: no shadows at all)
+            check(IrisShadowStage.fired > 0, "shadow: Iris' shadow pass reaches our render stage");
+            check(PlantMeshRenderer.shadowPasses > 0, "shadow: the plant meshes are drawn in the shadow pass");
+            check(MiniatureStats.staticPlantDrawsShadow > 0, "shadow: the static leaves cast shadows");
             shot("near_stems_shaders");
             ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(true);
         });
         then(60, () -> {
             if (!IrisCompat.shaderPackInUse()) return;
             log("shadow on");
-            if (!noShadowPass) check(MiniatureStats.cpuPlantVerticesShadow > 0, "swaying shadows: CPU plant vertices in the shadow pass");
+            check(MiniatureStats.cpuPlantVerticesShadow > 0, "swaying shadows: CPU plant vertices in the shadow pass");
             ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(false);
         });
         then(1, () -> back(20));
