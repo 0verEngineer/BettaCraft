@@ -4,6 +4,51 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [1.61.0-beta.1] - 2026-11-30
+
+Ponds are filtered by the multiblock filter, which gets six heater slots and the new pond heater and pond cooler. Calmer fish,
+a corn snake that lies over the edge of a step, and fixes for lost fish bags and loaded interior chunks.
+
+### Added
+- **Pond heater and pond cooler** (256 water blocks each, switch `features.ponds.pondHeaters`): only for the heater slots of
+  the multiblock filter; recipe from four large heaters or coolers; quest "A Warm Pond", handbook page.
+- **Heater slots in the multiblock filter:** six slots for any heater or cooler, for every pond and tank the filter runs
+  for, shared by water volume. "Heaters..." button in the filter screen; right-click a filter part with a heater; hoppers
+  and pipes can fill them. They work while the filter's pump runs.
+- **Corn snakes on steps** (switch `features.visuals.snakeOnSteps`): a snake climbing a step or a rock lays its body over the
+  edge (head on top, a piece on the face, the rest on the floor; the bend moves as it climbs, and down in reverse), in the
+  world and in terraria.
+
+### Changed
+- **Ponds are filtered by the multiblock filter** (any part touching the pond pump or its pipes). In a pond it cleans
+  `ponds.multiblockFilterFactor` (3) times its media's water blocks; its screen and overlays show the ponds it runs for.
+- **External filters on a pond pump's lines no longer work for the pond** (no cleaning, heating or cooling). The pond log,
+  the pump's chat line, the devices tab and the overlays of the pump and the filter say so. Filters placed in 1.60 stay.
+- The multiblock filter pump head stores 200 000 FE (was 20 000).
+- Big fish (koi, sharks, goldfish ...) beat their tail in step with their speed, about one beat per 0.6 body lengths, calmer
+  at rest and with a smaller swing: a koi beats about 0.7 times a second instead of 4.
+- Geckos and frogs tip over the top edge of a face instead of standing up into the air above it (switch
+  `features.visuals.snakeOnSteps`).
+- Handbook pictures of the mare's tail (now with its shoots above the water), sacred lotus, flowering rush, yellow flag iris
+  and arrowhead.
+
+### Fixed
+- Catching a fish (or a mob in a jar) with your last empty fish bag or jar lost the filled bag and the animal.
+- With a full inventory in creative, a filled bag, bucket or tub from the pond or tank menu, the large net or the aquarium net
+  was deleted; it is dropped now.
+- Fish no longer shoot up through the water and leap out of ponds (their vertical swimming overshot like a spring; golden
+  orfes and goldfish leapt up to 8 times a minute). A fish that leaps out of the water stays upright along its path and lies
+  on its side only on land.
+- Tanks whose interior never had a miniature (worlds from before 1.59, showcases built on a server, regions no player had
+  looked at since the start) kept tens of thousands of interior chunks loaded while their fish and small animals swam; these
+  regions now build their miniature in the background and the animals read it.
+- A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
+<!-- M72 Iris -->
+
+### Minecraft 26.3
+- FTB Quests has no 26.3 build: the quest "A Warm Pond" is in the chapter of `modpack/` for the other versions only.
+- NeoForge 26.3 still has no Iris (as before).
+
 ## [1.60.0-beta.1] - 2026-11-29
 
 Ponds: water you dig and fill yourself in the world becomes a pond with the care of a tank, 1:1 with real fish, real plants and
