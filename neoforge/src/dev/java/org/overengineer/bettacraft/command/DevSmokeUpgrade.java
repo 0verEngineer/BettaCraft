@@ -226,6 +226,10 @@ public final class DevSmokeUpgrade {
                 if (pipesRef != null) LOGGER.info("[smoketest] upgrade: M68 {} old pipe blocks are new pipes with their connections ({} of them in their old role), "
                         + "{} filters filter their tanks, {} shared docks split into a dock per line with its guard, {} containers hold the new items 1:1",
                         m68Pipes, m68Roles, m68Filters, m68Docks, m68Containers);
+                // M72: background encodings still running here (the old world's regions have no miniature) load interior chunks while
+                // the server stops; 1.21.1 hung in its stop loop then (InteriorSync.onServerStopping waits for those loads)
+                LOGGER.info("[smoketest] upgrade stage {}: {} interior regions encoding in the background at the stop", STAGE,
+                        org.overengineer.bettacraft.tank.interior.InteriorSync.pendingJobs());
                 LOGGER.info("[smoketest] UPGRADE STAGE {} PASSED", STAGE);
                 haltAt = ticks + 10;
             } else if (ticks == haltAt) {

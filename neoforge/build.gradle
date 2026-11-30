@@ -1555,9 +1555,20 @@ tasks.register('smoketestUpgrade') {
                 def log = new File(logs, "stage${stage}.log")
                 def p = new ProcessBuilder(command).directory(dir).redirectErrorStream(true).redirectOutput(log).start()
                 logger.lifecycle("upgrade stage ${stage}: server started (pid ${p.pid()}), log ${log}")
-                if (!p.waitFor(15, java.util.concurrent.TimeUnit.MINUTES)) {
-                    p.destroyForcibly()
-                    throw new GradleException("smoketestUpgrade: stage ${stage} did not finish in 15 minutes, see ${log}")
+                // M72: a stage that passed must also stop: 1.21.1 hung in its stop loop (ChunkMap.processUnloads) while interior
+                // chunks were still loading; three minutes after the stage passed the server counts as hung
+                long startedAt = System.currentTimeMillis(), passedAt = -1
+                while (!p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                    long now = System.currentTimeMillis()
+                    if (passedAt < 0 && log.exists() && log.getText('UTF-8').contains("UPGRADE STAGE ${stage} PASSED")) passedAt = now
+                    if (passedAt >= 0 && now - passedAt > 180_000) {
+                        p.destroyForcibly()
+                        throw new GradleException("smoketestUpgrade: stage ${stage} passed but the server did not stop within 3 minutes (stop hang), see ${log}")
+                    }
+                    if (now - startedAt > 15 * 60_000) {
+                        p.destroyForcibly()
+                        throw new GradleException("smoketestUpgrade: stage ${stage} did not finish in 15 minutes, see ${log}")
+                    }
                 }
                 def text = log.getText('UTF-8')
                 text.readLines().findAll { it.contains('[smoketest] upgrade') || it.contains('UPGRADE STAGE') }.each { logger.lifecycle("  ${it}") }
