@@ -31,8 +31,8 @@ item_ids:
   sein unterster Block **unter der Wasseroberfläche** liegt; der Tooltip des Innenraum-Knopfs im Menü zeigt trockene Heizstäbe an.
 * **Im Außenfilter:** Ein [Außenfilter](filters.md) hat zwei Plätze für Heizstäbe beliebiger Größe, zum Beispiel zwei
   große. Sie zählen voll, solange der Filter am Aquarium angeschlossen ist.
-* **Im Multiblock-Filter:** seine [sechs Heizerplätze](multiblock_filter.md) wirken für jedes Becken und jeden Teich des
-  Filters, geteilt nach dem Wasser. Für Teiche gibt es den größeren [Teichheizer](../ponds/pond_heater.md) (256 Wasserblöcke).
+* **Nicht für Teiche:** Heizstäbe tun für einen Teich nichts. Einen Teich heizen [Teichheizer](../ponds/pond_heater.md) (je 256
+  Wasserblöcke), Segmente eines [Multiblock-Filters](multiblock_filter.md).
 
 Mehrere Heizstäbe addieren sich. Das Aquarium-Menü zeigt, ob sie ausreichen („128 Blöcke für 36 Wasserblöcke“), und
 stellt die Zieltemperatur ein (20 bis 32 °C, Standard 27 °C). Siehe [Temperatur](../aquarium/temperature.md).
