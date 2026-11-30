@@ -47,7 +47,8 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
 - Climbing animals in the world (turtles, tortoise, geckos, corn snake, mudskipper) no longer hang in the air off the face they
   climb: an animal that bumped into one face could climb another up to 0.6 blocks away; now it climbs only a face it touches, the
   lizards lie with their feet on the face and the turtles lean their front on it (it went into the stone). Coming down a high
-  face is no longer a fall (a crested gecko or mudskipper took 2-3 hearts of fall damage at the foot of the wall).
+  face is no longer a fall (a crested gecko or mudskipper took 2-3 hearts of fall damage at the foot of the wall), and after a
+  long hold high up a wall it no longer lets go before it is down.
 
 ### Minecraft 1.21.11
 - Everything above as on 1.21.1, on both loaders.
