@@ -200,8 +200,10 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - **Weather and seasons:** the water follows the air of the biome, the time of day and the seasons of Serene Seasons; rain
   tops the level up and dilutes, the sun lets it evaporate, frost **freezes the surface** over (real ice, no oxygen through
   it). Tropical fish need a heater in a cold pond.
-- **Technology on pipes:** external filters with heaters and coolers, air pumps, water pumps and reservoirs, the water change
-  controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
+- **Technology on pipes:** a **multiblock filter** touching the pump or its pipes filters the pond (three times its media's
+  blocks) and heats or cools it with the six heater slots of its pump head (any heater or cooler, and the **pond heater** and
+  **pond cooler** for 256 water blocks each); external filters do nothing for a pond (the log, the menu and the overlays say
+  so). Air pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
   corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.
@@ -261,7 +263,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   does things while it sits still: the snake raises its head, flicks its tongue and lies coiled, lizards look around and
   wave the tail tip, frogs call with a pumping throat, turtles stretch their necks. In the world they bask in the sun and
   run from a player who comes close. **Climbing in the world:** turtles, the tortoise, the leopard gecko and the corn
-  snake climb one-block steps instead of jumping, the crested gecko climbs whole walls (to the top and over, or part of
+  snake climb one-block steps instead of jumping (the snake lays its body over the edge: head on top, a piece on the face,
+  the rest on the floor), the crested gecko climbs whole walls (to the top and over, or part of
   the way to hold on), the mudskipper climbs logs and mangrove roots; snails and shrimp climb walls under water.
 
 ![A desert terrarium in motion: the leopard geckos walk and look around, the corn snake crawls](docs/images/bettacraft-desert-terrarium-walking.gif)

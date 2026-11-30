@@ -87,13 +87,14 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Ponds:** water you dig and fill in the world becomes a **pond** with the care of a tank, 1:1 with real fish and real
   plants: a pond pump at its edge finds it (up to 1024 water blocks; joined to a river or the sea it is open water), its
   temperature follows the biome, the day and the seasons, rain fills it up, the sun lets it evaporate and frost freezes it
-  over; filters, heaters, air pumps and the water change controller on pipes, salt water ponds, breeding, a pond menu at
+  over; a multiblock filter with six heater slots (pond heaters and coolers for 256 blocks each), air pumps and the water
+  change controller on pipes, salt water ponds, breeding, a pond menu at
   the pump; **koi** in nine colour varieties, goldfish, shubunkin and six more pond fish, **13 pond plants** (water lilies,
   lotus, cattail, reed, iris ...) that grow at the water, and our aquarium plants and corals planted in a pond.
 - **Terraria and paludaria:** air temperature, humidity and UV, 36 terrarium plants (rainforest, swamp, desert) that grow
   by the climate; turtles with temperature-dependent sex, dart frogs that raise tadpoles in bromeliads, geckos, the corn
   snake and sea turtles, all **moving like the real animals** with their own hours (in the world they climb steps, the
-  crested gecko whole walls); Minecraft pets, land animals of other mods and harmless mobs in glass.
+  corn snake lays its body over the edge, the crested gecko climbs whole walls); Minecraft pets, land animals of other mods and harmless mobs in glass.
 - **Technology:** filters (the external one also up to two blocks below its tank), cabinets under the whole tank,
   feeders, air pumps and lights; one pipe system (glass and steel pipes whose lines take their role from the port they
   reach, pipe pliers, bundles inside and outside the tank), a multiblock filter for many tanks and a water change
