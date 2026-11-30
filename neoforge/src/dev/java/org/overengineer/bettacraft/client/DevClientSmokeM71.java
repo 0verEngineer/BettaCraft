@@ -77,9 +77,19 @@ final class DevClientSmokeM71 {
                 if (p == null) problem("no position " + k);
                 else if (k.contains("lily")) lookAt(p, 0.4, 1.6, -1.9);
                 else if (k.contains("soldier") || k.contains("violet")) lookAt(p, 0.3, 0.9, -1.5);
-                else lookAt(p.above(), 2.8, 0.4, 0.3); // from the open water east of the shelf
+                // M72: close, from the east along the plant's row and a little above it, looking down onto its upper half: the plant
+                // alone (from 2.8 blocks away the plants of the other shelf row stood in front of it, the mare's tail, young then,
+                // showed nothing above the water), the feet clear of the water
+                else eyeAt(Vec3.atCenterOf(p.above()).add(1.2, 1.1, 0.25), Vec3.atCenterOf(p.above()).add(0, -0.15, 0));
             });
-            then(20, () -> shot(k));
+            then(20, () -> {
+                if (mc.player != null) {
+                    LOGGER.info("[smoketest] M71 {}: eye {} in water {}, pose {}", k, mc.player.getEyePosition(),
+                            mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER), mc.player.getPose());
+                    if (!k.contains("soldier") && !k.contains("violet") && mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) problem(k + ": the camera is under water");
+                }
+                shot(k);
+            });
         }
         then(1, () -> lookAt(at.get("plant_cattail"), 2.6, 1.2, -1.2));
         then(20, () -> shot("plant_cattail_ages"));
