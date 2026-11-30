@@ -77,8 +77,11 @@ public class MultiblockFilterScreen extends Screen {
         Component heat = h.heaterCount() + h.coolerCount() == 0 ? Component.translatable("gui.bettacraft.mb_filter.heaters_none").withStyle(ChatFormatting.GRAY)
                 : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks())
                 .withStyle(h.segmentsOff() ? ChatFormatting.GRAY : ChatFormatting.GOLD);
-        g.drawString(font, heat, x, y, 0xFFFFFF);
-        y += 12;
+        for (var line : font.split(heat, W - 20)) {
+            g.drawString(font, line, x, y, 0xFFFFFF);
+            y += 10;
+        }
+        y += 2;
         if (h.segmentsOff() && h.heaterCount() + h.coolerCount() > 0) {
             g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.segments_off").withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFF);
             y += 12;
