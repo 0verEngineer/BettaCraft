@@ -308,17 +308,12 @@ public abstract class TerrariumAnimalEntity extends Animal implements TerrariumA
     /** In a tank the air above the water is abstracted: it does not drown there. */
     @Override
     protected int decreaseAirSupply(int air) {
-        return inTank() ? air : super.decreaseAirSupply(air);
+        return inTank() || breathesUnderwater() ? air : super.decreaseAirSupply(air);
     }
 
     /** M72: breathes under water out of a tank too (the water turtles: a wild one in a river does not drown). */
     protected boolean breathesUnderwater() {
         return false;
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return breathesUnderwater() || super.canBreatheUnderwater();
     }
 
     @Override

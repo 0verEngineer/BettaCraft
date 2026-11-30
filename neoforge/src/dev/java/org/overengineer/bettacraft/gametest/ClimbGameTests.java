@@ -400,9 +400,9 @@ public final class ClimbGameTests {
                 x = 2 + r.nextInt(28);
                 z = 2 + r.nextInt(28);
             } while (!h.getBlockState(new BlockPos(x, 2, z)).isAir() || !h.getBlockState(new BlockPos(x, 3, z)).isAir() || !h.getBlockState(new BlockPos(x, 1, z)).is(Blocks.GRASS_BLOCK));
-            HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            HerpEntity e = ModEntities.herp(s).create(h.getLevel());
             BlockPos p = h.absolutePos(new BlockPos(x, 2, z));
-            e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, r.nextFloat() * 360, 0);
+            e.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, r.nextFloat() * 360, 0);
             e.getRandom().setSeed(7400L + n++);
             e.setPersistenceRequired();
             h.getLevel().addFreshEntity(e);
@@ -456,9 +456,9 @@ public final class ClimbGameTests {
         for (HerpSpecies s : HerpSpecies.ALL) if (!s.turtle()) sp.add(s);
         int n = 0;
         for (HerpSpecies s : sp) {
-            HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            HerpEntity e = ModEntities.herp(s).create(h.getLevel());
             BlockPos p = h.absolutePos(new BlockPos(6 + 3 * (n % 5), 2, 6 + 3 * (n / 5)));
-            e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, n * 40F, 0);
+            e.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, n * 40F, 0);
             e.getRandom().setSeed(7500L + n++);
             e.setPersistenceRequired();
             h.getLevel().addFreshEntity(e);
