@@ -325,6 +325,7 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
      * the face: up at its climbing speed, over the edge at the top (or holding on and down again), with no gravity on the way.
      */
     private void climbTick() {
+        if (isNoAi()) return; // M72: an animal without AI (a frozen smoke animal, a map maker's) stays where it is, on a face too
         WorldClimbing.Style style = worldClimb();
         if (style == WorldClimbing.Style.NONE || inTank() || isInWater() || isBrumating() || isPassenger() || !isAlive()) {
             if (climbPhase != 0) endClimb(0);
@@ -333,8 +334,12 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         if (climbRest > 0) climbRest--;
         if (climbPhase == 0) {
             if (climbRest > 0 || !horizontalCollision || !onGround()) return;
-            Direction d = aim();
             BlockPos feet = BlockPos.containing(getX(), getY() + 0.05, getZ());
+            // M72: the face it climbs is one its hitbox touches (the renderer lays the belly on the hitbox's side): the face towards
+            // its aim, else the touching face most along its aim (it used to climb towards its aim with the face up to 0.6 off when
+            // it bumped into another face, and hung in the air beside the face it climbed)
+            Direction d = WorldClimbing.touchedFace(level(), getBoundingBox(), feet, aim(), style);
+            if (d == null) return;
             int h = WorldClimbing.climbable(level(), feet, d, style);
             if (h <= 0) return;
             BlockPos front = feet.relative(d);
@@ -361,6 +366,9 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         yBodyRot = getYRot();
         yHeadRot = getYRot();
         climbTicks++;
+        // M72: on the face it holds on: going down along it is no fall (a crested gecko took 2-3 hearts of fall damage at the
+        // foot of a five-block wall); a real fall starts where it lets go
+        resetFallDistance();
         switch (climbPhase) {
             case 1 -> {
                 if (getY() >= climbTop - 1e-4) {

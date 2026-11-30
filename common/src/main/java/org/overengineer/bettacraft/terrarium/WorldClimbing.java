@@ -8,6 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -91,6 +92,33 @@ public final class WorldClimbing {
         // over the top: room on it
         if (!free(level, front.above(k)) || !free(level, feet.above(k))) return k == MAX_WALL ? k : 0;
         return k;
+    }
+
+    /** M72: how close (blocks) the hitbox must be to a face to climb it. */
+    public static final double TOUCH = 0.01;
+
+    /** M72: the distance from the hitbox to the next block boundary in direction {@code d} (0 when its side lies on it). */
+    public static double gap(AABB bb, Direction d) {
+        return switch (d) {
+            case EAST -> Mth.floor(bb.maxX - 1e-7) + 1 - bb.maxX;
+            case WEST -> bb.minX - (Mth.ceil(bb.minX + 1e-7) - 1);
+            case SOUTH -> Mth.floor(bb.maxZ - 1e-7) + 1 - bb.maxZ;
+            case NORTH -> bb.minZ - (Mth.ceil(bb.minZ + 1e-7) - 1);
+            default -> Double.MAX_VALUE;
+        };
+    }
+
+    /**
+     * M72: the climbable face the hitbox touches when it bumps into something: the one towards {@code aim} if it touches that, else
+     * the touching one most along the aim (never one behind it), or null.
+     */
+    @Nullable
+    public static Direction touchedFace(Level level, AABB bb, BlockPos feet, Direction aim, Style style) {
+        if (gap(bb, aim) <= TOUCH && climbable(level, feet, aim, style) > 0) return aim;
+        for (Direction d : new Direction[] {aim.getClockWise(), aim.getCounterClockWise()}) {
+            if (gap(bb, d) <= TOUCH && climbable(level, feet, d, style) > 0) return d;
+        }
+        return null;
     }
 
     /** The direction of the face it walks into (from its motion, else its heading). */
