@@ -48,7 +48,7 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
 - Everything above as on 1.21.1, on both loaders.
 - Known gap (as before): The One Probe has no Fabric build for Minecraft 1.21.11, so the lines of the multiblock filter,
   its heater slots and the pond pump are checked with The One Probe on NeoForge only here (Jade and WTHIT on both loaders).
-<!-- M72 Iris -->
+- Fixed: with an Iris shader pack, the plants of the tank miniatures cast shadows on this Minecraft version too (before only on 1.21.1); `render.miniaturePlantSwayingShadows` works here as well.
 
 ## [1.60.0-beta.1] - 2026-11-29
 
