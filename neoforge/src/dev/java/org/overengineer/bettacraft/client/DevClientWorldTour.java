@@ -1220,6 +1220,7 @@ final class DevClientWorldTour {
     }
 
     private long strollLastClientTick = System.nanoTime();
+    private int strollSamples;
 
     /**
      * M70 (X1): the counters of the miniature renderer read by reflection (an old release lacks most of them: "-"), the
@@ -1313,31 +1314,9 @@ final class DevClientWorldTour {
         });
     }
 
-    /** M66.5: the chunk tickets of a level by type (by reflection: the distance manager keeps them private). */
+    /** M66.5: the chunk tickets of a level by type (M72: through DevChunkStats, the 26.x ticket storage; before it read nothing). */
     private static String tickets(ServerLevel l) {
-        try {
-            Object dm = null;
-            for (var f : net.minecraft.server.level.ChunkMap.class.getDeclaredFields()) {
-                if (!net.minecraft.server.level.DistanceManager.class.isAssignableFrom(f.getType())) continue;
-                f.setAccessible(true);
-                dm = f.get(l.getChunkSource().chunkMap);
-            }
-            if (dm == null) return "?";
-            java.util.Map<String, Integer> byType = new java.util.TreeMap<>();
-            for (var f : net.minecraft.server.level.DistanceManager.class.getDeclaredFields()) {
-                if (!it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap.class.isAssignableFrom(f.getType())) continue;
-                f.setAccessible(true);
-                Object map = f.get(dm);
-                for (Object set : ((it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<?>) map).values()) {
-                    if (!(set instanceof Iterable<?> it)) continue;
-                    for (Object t : it) if (t instanceof net.minecraft.server.level.Ticket tk) byType.merge(tk.getType().toString(), 1, Integer::sum);
-                }
-                if (!byType.isEmpty()) break;
-            }
-            return byType.toString();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return e.toString();
-        }
+        return org.overengineer.bettacraft.command.DevChunkStats.tickets(l) + ", holders " + org.overengineer.bettacraft.command.DevChunkStats.holders(l);
     }
 
     private void strollSample(String pn, int row, double x, double z) {
@@ -1351,6 +1330,12 @@ final class DevClientWorldTour {
         double wall = (now - strollLastClientTick) / 1e6 / 20.0; // ms per client tick over the last 20 ticks (50 = on time)
         strollLastClientTick = now;
         String line = String.format(Locale.ROOT, "%s\t%d\t%.1f\t%.1f\t%d\t%s\t%.2f\t%.1f", pn, row, x, z, fps, frameStats(last), mspt, wall) + counters(server);
+        if (server != null && strollSamples++ % 15 == 0) { // M72: what holds the interior chunks, every 15 s on the server thread
+            server.execute(() -> {
+                for (ServerLevel l : server.getAllLevels()) if (l.dimension().identifier().getPath().contains("interior"))
+                    LOGGER.info("[smoketest] world tour stroll: row {} interior tickets {}", row, tickets(l));
+            });
+        }
         try {
             out.mkdirs();
             Files.writeString(new File(out, "stroll.tsv").toPath(), line + "\n", StandardCharsets.UTF_8,
