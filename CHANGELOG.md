@@ -45,6 +45,9 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
 - Fixed: with an Iris shader pack, the plants of the tank miniatures cast shadows on this Minecraft version too (before only on 1.21.1); `render.miniaturePlantSwayingShadows` works here as well.
+- NeoForge: a server or world start now and then lost the wild plants and corals of the world generation (log: "Failed to
+  parse bettacraft:wild_land_plants"): the registries of this Minecraft version load on several threads and NeoForge's tag
+  listeners were not safe for that.
 
 ### Minecraft 26.2
 - The heater menu and the filter screen's new lines are drawn through the GUI extractor; the corn snake's ground line is
