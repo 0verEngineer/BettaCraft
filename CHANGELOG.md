@@ -34,6 +34,7 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   and arrowhead.
 
 ### Fixed
+- Wild musk turtles, sliders and Reeves' turtles no longer drown in deep water (they sank to the bottom of rivers and ponds and took damage); the other terrarium animals swim up instead of sinking.
 - Catching a fish (or a mob in a jar) with your last empty fish bag or jar lost the filled bag and the animal.
 - With a full inventory in creative, a filled bag, bucket or tub from the pond or tank menu, the large net or the aquarium net
   was deleted; it is dropped now.
