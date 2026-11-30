@@ -6,15 +6,15 @@ version as release notes.
 
 ## [1.61.0-beta.1] - 2026-11-30
 
-Ponds are filtered by the multiblock filter, which gets six heater slots and the new pond heater and pond cooler. Calmer fish,
+Ponds are filtered by the multiblock filter, heated and cooled by the new pond heater and pond cooler segments. Calmer fish,
 a corn snake that lies over the edge of a step, and fixes for lost fish bags and loaded interior chunks.
 
 ### Added
-- **Pond heater and pond cooler** (256 water blocks each, switch `features.ponds.pondHeaters`): only for the heater slots of
-  the multiblock filter; recipe from four large heaters or coolers; quest "A Warm Pond", handbook page.
-- **Heater slots in the multiblock filter:** six slots for any heater or cooler, for every pond and tank the filter runs
-  for, shared by water volume. "Heaters..." button in the filter screen; right-click a filter part with a heater; hoppers
-  and pipes can fill them. They work while the filter's pump runs.
+- **Pond heater and pond cooler** (256 water blocks each, switch `features.ponds.pondHeaters`): segment blocks of the
+  multiblock filter, placed against it like a chamber. At most six per filter (mixed); a seventh is not counted and the filter
+  screen and the overlays say so. They heat or cool every pond and tank the filter runs for, shared by water volume, while its
+  pump runs (a pond's share takes its FE from the pump head). Recipe from four large heaters or coolers; quest "A Warm Pond",
+  handbook page.
 - **Corn snakes on steps** (switch `features.visuals.snakeOnSteps`): a snake climbing a step or a rock lays its body over the
   edge (head on top, a piece on the face, the rest on the floor; the bend moves as it climbs, and down in reverse), in the
   world and in terraria.
@@ -25,6 +25,7 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
 - **External filters on a pond pump's lines no longer work for the pond** (no cleaning, heating or cooling). The pond log,
   the pump's chat line, the devices tab and the overlays of the pump and the filter say so. Filters placed in 1.60 stay.
 - The multiblock filter pump head stores 200 000 FE (was 20 000).
+- Small, medium and large heaters and coolers do nothing for a pond (only the pond heater and cooler segments heat a pond).
 - Big fish (koi, sharks, goldfish ...) beat their tail in step with their speed, about one beat per 0.6 body lengths, calmer
   at rest and with a smaller swing: a koi beats about 0.7 times a second instead of 4.
 - Geckos and frogs tip over the top edge of a face instead of standing up into the air above it (switch
