@@ -395,4 +395,156 @@ public final class ClimbGameTests {
     public static void climbDartFrogHops(GameTestHelper h) {
         climbs(h, HerpSpecies.DART_FROG, 7210L);
     }
+
+    // ------------------------------------------------------------------ the turtles over a long time (M72 port, 26.1.2)
+
+    /** The turtles: they took damage in the user's 26.1.2 client. */
+    private static final HerpSpecies[] TURTLES = {HerpSpecies.MUSK, HerpSpecies.SLIDER, HerpSpecies.HERMANN, HerpSpecies.REEVES};
+
+    /** Every hurt of the animals watched: what, where, climbing, in a wall, air (logged and returned for the failure). */
+    private static final class Hurts {
+        final java.util.List<HerpEntity> es = new java.util.ArrayList<>();
+        final java.util.Map<HerpEntity, Float> last = new java.util.HashMap<>();
+        final java.util.List<String> hurts = new java.util.ArrayList<>();
+        int inWall, climbTicks, minAir = Integer.MAX_VALUE;
+
+        void add(HerpEntity e) {
+            es.add(e);
+            last.put(e, e.getHealth());
+        }
+
+        void tick() {
+            for (HerpEntity e : es) {
+                if (e.isInWall()) inWall++;
+                if (e.climbingInWorld()) climbTicks++;
+                minAir = Math.min(minAir, e.getAirSupply());
+                float before = last.get(e);
+                if (!e.isRemoved() && e.getHealth() < before) {
+                    var src = e.getLastDamageSource();
+                    String s = String.format(Locale.ROOT, "%s %.2f hp by %s at %s (climbing %s, in wall %s, in water %s, air %d, fall %.2f, pose %s)", e.species().id(),
+                            before - e.getHealth(), src == null ? "?" : src.getMsgId(), e.position(), e.climbingInWorld(), e.isInWall(), e.isInWater(),
+                            e.getAirSupply(), e.fallDistance, e.herpPose());
+                    hurts.add(s);
+                    LOGGER.info("[turtles] HURT {}", s);
+                }
+                last.put(e, e.getHealth());
+            }
+        }
+
+        String numbers() {
+            return String.format(Locale.ROOT, "%d animals, climb ticks %d, ticks in a wall %d, min air %d, hurts %d %s", es.size(), climbTicks, inWall, minAir,
+                    hurts.size(), hurts.size() > 3 ? hurts.subList(0, 3) : hurts);
+        }
+    }
+
+    /**
+     * Three of each turtle wander five minutes with their own goals over a fenced course of steps, two- and three-block walls,
+     * slabs, stairs, a two-block ledge, gravel, a hole and a shallow pool: none gets hurt (fall, suffocation in a wall, a wall bump,
+     * drowning), none stands in a wall.
+     */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 6200)
+    public static void climbTurtlesWanderTheWorldUnhurt(GameTestHelper h) {
+        java.util.Random r = new java.util.Random(7272);
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.defaultBlockState());
+        for (int i = 0; i < 32; i++) for (int y = 2; y <= 3; y++) for (BlockPos b : new BlockPos[] {new BlockPos(i, y, 0), new BlockPos(i, y, 31), new BlockPos(0, y, i), new BlockPos(31, y, i)})
+            h.setBlock(b, Blocks.IRON_BARS.defaultBlockState());
+        // a raised plateau (two blocks, its edge a ledge to step down from in two one-block steps or to drop off)
+        for (int x = 22; x < 31; x++) for (int z = 22; z < 31; z++) for (int y = 2; y <= 3; y++) h.setBlock(new BlockPos(x, y, z), stone);
+        for (int z = 22; z < 31; z++) h.setBlock(new BlockPos(21, 2, z), stone);
+        // a shallow pool (one deep) and a hole (one deep, dry)
+        for (int x = 3; x < 8; x++) for (int z = 22; z < 28; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.WATER.defaultBlockState());
+        for (int x = 12; x < 14; x++) for (int z = 24; z < 26; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.AIR.defaultBlockState());
+        // random obstacles: steps, walls, slabs, stairs, gravel
+        for (int i = 0; i < 45; i++) {
+            int x = 2 + r.nextInt(18), z = 2 + r.nextInt(18), w = 1 + r.nextInt(3), d = 1 + r.nextInt(3), k = r.nextInt(6);
+            BlockState b = switch (k) {
+                case 0 -> Blocks.STONE_SLAB.defaultBlockState();
+                case 1 -> Blocks.STONE_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.from2DDataValue(r.nextInt(4)));
+                case 2 -> Blocks.GRAVEL.defaultBlockState();
+                default -> stone;
+            };
+            int ht = k >= 3 ? (r.nextInt(3) == 0 ? 3 : r.nextInt(2) == 0 ? 2 : 1) : 1;
+            for (int a2 = x; a2 < Math.min(31, x + w); a2++) for (int c = z; c < Math.min(31, z + d); c++) for (int y = 2; y < 2 + ht; y++)
+                h.setBlock(new BlockPos(a2, y, c), b);
+        }
+        Hurts hs = new Hurts();
+        int n = 0;
+        for (HerpSpecies s : TURTLES) for (int k = 0; k < 3; k++) {
+            int x, z;
+            do {
+                x = 2 + r.nextInt(28);
+                z = 2 + r.nextInt(28);
+            } while (!h.getBlockState(new BlockPos(x, 2, z)).isAir() || !h.getBlockState(new BlockPos(x, 3, z)).isAir() || !h.getBlockState(new BlockPos(x, 1, z)).is(Blocks.GRASS_BLOCK));
+            HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            BlockPos p = h.absolutePos(new BlockPos(x, 2, z));
+            e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, r.nextFloat() * 360, 0);
+            e.getRandom().setSeed(7400L + n++);
+            e.setPersistenceRequired();
+            h.getLevel().addFreshEntity(e);
+            hs.add(e);
+        }
+        h.onEachTick(hs::tick);
+        h.runAtTickTime(6000, () -> {
+            LOGGER.info("[turtles] world: {}", hs.numbers());
+            check(hs.hurts.isEmpty(), "unhurt: " + hs.numbers());
+            check(hs.inWall == 0, "never in a wall: " + hs.numbers());
+            h.succeed();
+        });
+    }
+
+    /** Each turtle in its tank (the tortoise in a dry terrarium, the others in paludaria) for three minutes: no hurt at all. */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 3800)
+    public static void climbTurtlesInTheirTanksUnhurt(GameTestHelper h) {
+        Hurts hs = new Hurts();
+        int x = 2;
+        for (HerpSpecies s : TURTLES) {
+            var c = s == HerpSpecies.HERMANN ? TurtleGameTests.terrarium(h, x) : TurtleGameTests.paludarium(h, x, Blocks.SAND.defaultBlockState());
+            HerpEntity e = TurtleGameTests.put(h, c, s, (x & 1) == 0);
+            e.setLastFedForTest(h.getLevel().getGameTime());
+            hs.add(e);
+            x += 6;
+        }
+        h.onEachTick(hs::tick);
+        h.runAtTickTime(3600, () -> {
+            LOGGER.info("[turtles] tanks: {}", hs.numbers());
+            check(hs.hurts.isEmpty(), "unhurt: " + hs.numbers());
+            h.succeed();
+        });
+    }
+
+    /**
+     * Three of each turtle and one of every other animal of the world put into a pond three blocks deep (grass banks one block
+     * above the water) for two minutes: nobody drowns (they sank to the bottom and drowned: the water turtles now breathe under
+     * water, the others swim up).
+     */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 2600)
+    public static void climbTurtlesInADeepPondDoNotDrown(GameTestHelper h) {
+        for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) {
+            h.setBlock(new BlockPos(x, 1, z), Blocks.STONE.defaultBlockState());
+            boolean pond = x >= 4 && x < 20 && z >= 4 && z < 20;
+            for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, z), pond ? Blocks.WATER.defaultBlockState() : y < 4 ? Blocks.STONE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState());
+            if (x == 0 || x == 31 || z == 0 || z == 31) for (int y = 5; y <= 6; y++) h.setBlock(new BlockPos(x, y, z), Blocks.IRON_BARS.defaultBlockState());
+        }
+        Hurts hs = new Hurts();
+        java.util.List<HerpSpecies> sp = new java.util.ArrayList<>();
+        for (HerpSpecies s : TURTLES) for (int k = 0; k < 3; k++) sp.add(s);
+        for (HerpSpecies s : HerpSpecies.ALL) if (!s.turtle()) sp.add(s);
+        int n = 0;
+        for (HerpSpecies s : sp) {
+            HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            BlockPos p = h.absolutePos(new BlockPos(6 + 3 * (n % 5), 2, 6 + 3 * (n / 5)));
+            e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, n * 40F, 0);
+            e.getRandom().setSeed(7500L + n++);
+            e.setPersistenceRequired();
+            h.getLevel().addFreshEntity(e);
+            hs.add(e);
+        }
+        h.onEachTick(hs::tick);
+        h.runAtTickTime(2400, () -> {
+            LOGGER.info("[turtles] deep pond: {}", hs.numbers());
+            check(hs.hurts.isEmpty(), "nobody drowned: " + hs.numbers());
+            h.succeed();
+        });
+    }
 }
