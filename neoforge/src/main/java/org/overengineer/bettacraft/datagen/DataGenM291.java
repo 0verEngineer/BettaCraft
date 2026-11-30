@@ -126,7 +126,7 @@ final class DataGenM291 {
      * a wide dark cap with the lamp.
      */
     static void pondTube(ItemModelProvider p, String item) {
-        ItemModelBuilder b = p.getBuilder(item).parent(new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile("minecraft:block/block"))
+        ItemModelBuilder b = p.getBuilder(item).parent(new org.overengineer.bettacraft.datagen.model.ModelFile.UncheckedModelFile("minecraft:block/block"))
                 .texture("body", p.modLoc("block/" + item + "_middle")).texture("foot", p.modLoc("block/" + item + "_anchor"))
                 .texture("cap", p.modLoc("block/" + item + "_top")).texture("particle", p.modLoc("block/" + item + "_middle"));
         sides(box(b, 3, 1, 3, 13, 12, 13), "#body", new float[]{0, 0, 16, 16}, null, "#foot");

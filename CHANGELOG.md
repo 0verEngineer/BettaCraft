@@ -44,6 +44,12 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
 
+### Minecraft 1.21.11
+- Everything above as on 1.21.1, on both loaders.
+- Known gap (as before): The One Probe has no Fabric build for Minecraft 1.21.11, so the lines of the multiblock filter,
+  its heater slots and the pond pump are checked with The One Probe on NeoForge only here (Jade and WTHIT on both loaders).
+<!-- M72 Iris -->
+
 ## [1.60.0-beta.1] - 2026-11-29
 
 Ponds: water you dig and fill yourself in the world becomes a pond with the care of a tank, 1:1 with real fish, real plants and

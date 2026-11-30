@@ -109,7 +109,7 @@ final class DevClientSmokeM72 {
     // ------------------------------------------------------------------ set-up
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         level.setDayTime(6000);
         level.setWeatherParameters(6000, 0, false, false);
         base = p.blockPosition().offset(0, 0, 10);
@@ -148,8 +148,8 @@ final class DevClientSmokeM72 {
     // ------------------------------------------------------------------ the scripted animals
 
     private HerpEntity spawn(ServerLevel level, HerpSpecies s, Vec3 at, float yaw) {
-        HerpEntity e = ModEntities.herp(s).create(level);
-        e.moveTo(at.x, at.y, at.z, yaw, 0F);
+        HerpEntity e = ModEntities.herp(s).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        e.snapTo(at.x, at.y, at.z, yaw, 0F);
         e.setNoAi(true);
         e.setNoGravity(true);
         e.setPersistenceRequired();
@@ -164,14 +164,14 @@ final class DevClientSmokeM72 {
     }
 
     private void applyHolds(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         for (var en : holds.entrySet()) {
             Entity e = level.getEntity(en.getKey());
             if (e == null) continue;
             Hold h = en.getValue();
             e.setNoGravity(true);
             e.setDeltaMovement(Vec3.ZERO);
-            e.moveTo(h.pos().x, h.pos().y, h.pos().z, h.yaw(), 0F);
+            e.snapTo(h.pos().x, h.pos().y, h.pos().z, h.yaw(), 0F);
             e.setYHeadRot(h.yaw());
             e.setYBodyRot(h.yaw());
             if (e instanceof HerpEntity herp) herp.setPoseForTest(h.pose());
@@ -204,7 +204,7 @@ final class DevClientSmokeM72 {
         then(1, () -> server(p -> {
             for (int i = 0; i < LANES.length; i++) {
                 if (i == 0 ? !parts.contains("snake") : !parts.contains("herps")) continue;
-                HerpEntity e = spawn(p.serverLevel(), LANES[i], new Vec3(laneX(i), base.getY(), base.getZ() + FACE - 1.5), 0F);
+                HerpEntity e = spawn(p.level(), LANES[i], new Vec3(laneX(i), base.getY(), base.getZ() + FACE - 1.5), 0F);
                 ids[i] = e.getUUID();
             }
         }));
@@ -243,7 +243,7 @@ final class DevClientSmokeM72 {
         UUID[] snake = new UUID[1], gecko = new UUID[1];
         double[] geo = new double[4]; // x of the rock's west face, top y, floor y, z of the middle
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             ServerLevel in = InteriorManager.interiorLevel(level.getServer());
             InteriorRegion r = InteriorManager.ensureRegion(level, terrarium);
             for (int x = 0; x < r.sizeX(); x++) for (int z = 0; z < r.sizeZ(); z++) {
@@ -291,7 +291,7 @@ final class DevClientSmokeM72 {
 
     /** A herp into the terrarium by its bucket (as a player does); its id. */
     private UUID put(ServerLevel level, HerpSpecies s) {
-        HerpEntity e = ModEntities.herp(s).create(level);
+        HerpEntity e = ModEntities.herp(s).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         var stack = e.getBucketItemStack();
         e.saveToBucketTag(stack);
         e.discard();
@@ -313,14 +313,14 @@ final class DevClientSmokeM72 {
         UUID[] fish = new UUID[2];
         double px = base.getX() + 5.5, pz = base.getZ() + 15.5, surface = base.getY();
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
-            TankmateEntity a = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level);
-            a.moveTo(px, surface - 0.3, pz, 0F, 0F);
+            ServerLevel level = p.level();
+            TankmateEntity a = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            a.snapTo(px, surface - 0.3, pz, 0F, 0F);
             a.setPersistenceRequired();
             level.addFreshEntity(a);
             fish[0] = a.getUUID();
-            TankmateEntity b = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level);
-            b.moveTo(px - 4.0, surface + 0.05, base.getZ() + 11.5, 90F, 0F);
+            TankmateEntity b = ModEntities.TANKMATES.get(TankmateSpecies.GOLDFISH).get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            b.snapTo(px - 4.0, surface + 0.05, base.getZ() + 11.5, 90F, 0F);
             b.setPersistenceRequired();
             level.addFreshEntity(b);
             fish[1] = b.getUUID();
@@ -331,9 +331,9 @@ final class DevClientSmokeM72 {
         then(5, () -> shot("jump_f00"));
         // the leap (as the old vertical push gave it): from just over the surface up and forward (no goal: nothing steers it)
         then(1, () -> server(p -> {
-            Entity e = p.serverLevel().getEntity(fish[0]);
+            Entity e = p.level().getEntity(fish[0]);
             if (e != null) {
-                e.moveTo(px, surface + 0.05, pz, 0F, 0F);
+                e.snapTo(px, surface + 0.05, pz, 0F, 0F);
                 e.setDeltaMovement(0, 0.36, 0.07);
                 e.hurtMarked = true;
             }
@@ -353,10 +353,10 @@ final class DevClientSmokeM72 {
         UUID[] shark = new UUID[1];
         double cx = base.getX() + 7.0, cz = base.getZ() + 16.5, surface = base.getY();
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             for (int i = 0; i < 3; i++) {
-                TankmateEntity k = ModEntities.TANKMATES.get(TankmateSpecies.KOI).get().create(level);
-                k.moveTo(cx - 2.5 + i * 2.0, surface - 1.0, cz - 1.0 + i, i * 120F, 0F);
+                TankmateEntity k = ModEntities.TANKMATES.get(TankmateSpecies.KOI).get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                k.snapTo(cx - 2.5 + i * 2.0, surface - 1.0, cz - 1.0 + i, i * 120F, 0F);
                 k.setPersistenceRequired();
                 level.addFreshEntity(k);
                 koi.add(k.getUUID());
@@ -385,7 +385,7 @@ final class DevClientSmokeM72 {
             int n = f;
             then(5, () -> shot("bigfish_shark_f" + two(n)));
         }
-        then(1, () -> server(p -> p.serverLevel().setDayTime(6000)));
+        then(1, () -> server(p -> p.level().setDayTime(6000)));
     }
 
     /** Logs the distance per second and the tail beats per second (client) of the fish over {@code ticks} ticks. */
@@ -426,7 +426,7 @@ final class DevClientSmokeM72 {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     /** Queues a step; a step queued while another runs goes right after it (the paths queue their frames this way). */
@@ -451,7 +451,7 @@ final class DevClientSmokeM72 {
                 holds.clear();
                 server(p -> {
                     for (UUID id : gone) {
-                        Entity e = p.serverLevel().getEntity(id);
+                        Entity e = p.level().getEntity(id);
                         if (e != null) e.discard();
                     }
                 });
@@ -480,7 +480,7 @@ final class DevClientSmokeM72 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m72_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m72_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

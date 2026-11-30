@@ -144,7 +144,7 @@ final class DevClientSmokeM71 {
             // M72: the tropical pond's multiblock filter: its screen (the heater slots, the pond it runs for) and its heater menu
             then(1, () -> server(p -> {
                 BlockPos head = at.get("tropic_filter");
-                if (head != null) p.teleportTo(p.serverLevel(), head.getX() - 1.5, head.getY() - 1, head.getZ() + 0.5, -90F, 20F);
+                if (head != null) p.teleportTo(p.level(), head.getX() - 1.5, head.getY() - 1, head.getZ() + 0.5, java.util.Set.of(), -90F, 20F, false);
             }));
             then(3, () -> {
                 BlockPos head = at.get("tropic_filter");

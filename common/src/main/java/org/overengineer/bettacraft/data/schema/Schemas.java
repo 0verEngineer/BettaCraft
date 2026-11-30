@@ -69,7 +69,7 @@ public final class Schemas {
 
     /** Pump head v1 -> v2 (M72): the six empty heater slots of the multiblock filter. */
     static CompoundTag pumpHeadV1toV2(CompoundTag data) {
-        if (!data.contains("heaters", Tag.TAG_COMPOUND)) {
+        if (!data.contains("heaters")) {
             CompoundTag h = new CompoundTag();
             h.put("Items", new net.minecraft.nbt.ListTag());
             h.putInt("Size", 6);

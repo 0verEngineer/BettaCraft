@@ -63,7 +63,7 @@ public class HeaterItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (pond) { // M72: too big for a tank: it goes into a multiblock filter
-            if (context.getPlayer() != null && !context.getLevel().isClientSide)
+            if (context.getPlayer() != null && !context.getLevel().isClientSide())
                 context.getPlayer().displayClientMessage(Component.translatable("message.bettacraft.pond_heater.slots_only").withStyle(ChatFormatting.GOLD), true);
             return InteractionResult.PASS;
         }

@@ -494,15 +494,15 @@ public final class PondGameTests {
         h.assertTrue(told == 1, "the log says so once: " + told);
         h.assertTrue(org.overengineer.bettacraft.pond.PondSnapshot.of(be).chatLines().stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
                 && t.getKey().equals("message.bettacraft.pond.external_off")), "the chat line");
-        h.assertTrue(org.overengineer.bettacraft.compat.info.InfoData.pond(level, be).getInt("pond_ext_off") == 1, "the pump's overlay");
-        h.assertTrue(org.overengineer.bettacraft.compat.info.InfoData.block(level, ef.getBlockPos()).getBoolean("pond_ext"), "the filter's overlay");
+        h.assertTrue(org.overengineer.bettacraft.compat.info.InfoData.pond(level, be).getIntOr("pond_ext_off", -1) == 1, "the pump's overlay");
+        h.assertTrue(org.overengineer.bettacraft.compat.info.InfoData.block(level, ef.getBlockPos()).getBooleanOr("pond_ext", false), "the filter's overlay");
         h.assertTrue(level.getBlockState(ef.getBlockPos()).is(ModBlocks.EXTERNAL_FILTER.get()), "the filter stays");
         // gone: told again when one comes back
         level.removeBlock(ef.getBlockPos(), false);
         be.rescan(level);
         org.overengineer.bettacraft.plumbing.PipeNetwork.invalidate(level);
         care(h, be, 0.1);
-        h.assertTrue(be.devices().externalFilters().isEmpty() && org.overengineer.bettacraft.compat.info.InfoData.pond(level, be).getInt("pond_ext_off") == 0, "no external filter now");
+        h.assertTrue(be.devices().externalFilters().isEmpty() && org.overengineer.bettacraft.compat.info.InfoData.pond(level, be).getIntOr("pond_ext_off", -1) == 0, "no external filter now");
         h.succeed();
     }
 
@@ -520,7 +520,7 @@ public final class PondGameTests {
         // the pump as M71 saved it: data version 1, a heated pond (26 C) whose heaters were the external filter's
         net.minecraft.nbt.CompoundTag pond = new net.minecraft.nbt.CompoundTag();
         pond.putInt("v", 1);
-        pond.putUUID("id", java.util.UUID.nameUUIDFromBytes("m71 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        org.overengineer.bettacraft.util.NbtCompat.putUUID(pond, "id", java.util.UUID.nameUUIDFromBytes("m71 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         pond.putFloat("temp", 26.0F);
         pond.putFloat("target", 26.0F);
         pond.putFloat("quality", 0.9F);
@@ -529,7 +529,7 @@ public final class PondGameTests {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         tag.put("pond", pond);
         tag.putString("status", "pond");
-        be.loadCustomOnly(tag, level.registryAccess());
+        be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
         h.assertTrue(be.data().log().isEmpty() && Math.abs(be.data().waterTemp() - 26) < 1e-4, "the M71 pond loaded");
         be.rescan(level);
         care(h, be, 3.0);
@@ -538,8 +538,8 @@ public final class PondGameTests {
         h.assertTrue(level.getBlockState(ef.getBlockPos()).is(ModBlocks.EXTERNAL_FILTER.get()) && ef.heaterBlocks() == 128, "the filter stays with its heaters");
         // saved by M72 (version 2, told): loaded again, not told twice
         net.minecraft.nbt.CompoundTag saved = be.saveCustomOnly(level.registryAccess());
-        h.assertTrue(saved.getCompound("pond").getInt("v") == 2 && saved.getCompound("pond").getBoolean("ext_told"), "saved as version 2, told: " + saved.getCompound("pond"));
-        be.loadCustomOnly(saved, level.registryAccess());
+        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == 2 && saved.getCompoundOrEmpty("pond").getBooleanOr("ext_told", false), "saved as version 2, told: " + saved.getCompoundOrEmpty("pond"));
+        be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), saved));
         be.rescan(level);
         care(h, be, 1.0);
         long told = be.data().log().stream().filter(e -> e.key().equals("log.bettacraft.pond.external_filter")).count();

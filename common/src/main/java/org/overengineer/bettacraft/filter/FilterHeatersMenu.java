@@ -98,7 +98,7 @@ public class FilterHeatersMenu extends AbstractContainerMenu {
 
     /** Opens the menu of the filter whose part is at {@code pos} for {@code player} (server; within 8 blocks). */
     public static void open(net.minecraft.server.level.ServerPlayer player, BlockPos pos) {
-        var level = player.serverLevel();
+        var level = player.level();
         if (!level.isLoaded(pos) || player.distanceToSqr(pos.getCenter()) > 100) return;
         BlockPos h = MultiblockFilter.headNear(level, pos);
         if (h == null || !(level.getBlockEntity(h) instanceof FilterPumpHeadBlockEntity head)) return;
