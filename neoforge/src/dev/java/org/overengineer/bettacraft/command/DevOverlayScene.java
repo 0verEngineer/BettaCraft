@@ -328,7 +328,7 @@ public final class DevOverlayScene {
         out.add(new Target("pond_filter_chamber", "pond_mb_filter", mbHead.getBlockPos().below(), null).from(Direction.NORTH)
                 .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$"));
         out.add(new Target("pond_filter_inlet", "pond_mb_filter", p.pumpPos().above(), null).from(Direction.NORTH));
-        out.add(new Target("pond_external_filter", "", ext, null).from(Direction.NORTH).plain("^No effect on the pond: ponds need a multiblock filter$"));
+        out.add(new Target("pond_external_filter", "", ext, null).from(Direction.UP).plain("^No effect on the pond: ponds need a multiblock filter$"));
         out.add(new Target("pond_plant_floating", "", lily, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Nymphaea alba$", "^Floating leaves.*"));
         out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
         out.add(new Target("pond_plant_tall_upper", "pond_cattail", cattail.above(), null).from(Direction.NORTH).plain("^Flowering$", grows));
