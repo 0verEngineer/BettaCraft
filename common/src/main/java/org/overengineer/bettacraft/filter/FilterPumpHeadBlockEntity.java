@@ -77,7 +77,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
                 @Override
                 protected void onContentsChanged(int slot) {
                     setChanged();
-                    if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+                    if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
                 }
             };
 
@@ -661,7 +661,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         net.minecraft.nbt.ListTag pl = new net.minecraft.nbt.ListTag(); // M72
         for (PondLink k : pondLinks) {
             CompoundTag e = new CompoundTag();
-            e.put("pos", NbtUtils.writeBlockPos(k.pump()));
+            e.put("pos", org.overengineer.bettacraft.util.NbtCompat.writeBlockPos(k.pump()));
             e.putInt("percent", k.percent());
             e.putDouble("clean", k.clean());
             e.putDouble("heat", k.heat());

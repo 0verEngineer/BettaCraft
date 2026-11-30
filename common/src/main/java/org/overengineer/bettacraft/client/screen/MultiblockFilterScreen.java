@@ -81,15 +81,15 @@ public class MultiblockFilterScreen extends Screen {
         // M72: the heater slots, and the ponds the filter runs for
         Component heat = h.heaterCount() + h.coolerCount() == 0 ? Component.translatable("gui.bettacraft.mb_filter.heaters_none").withStyle(ChatFormatting.GRAY)
                 : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks()).withStyle(ChatFormatting.GOLD);
-        g.drawString(font, heat, x, y, 0xFFFFFF);
+        g.text(font, heat, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         y += 12;
         if (h.heatNoPower()) {
-            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, 0xFFFFFF);
+            g.text(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 12;
         }
         for (var pl : h.pondLinks()) {
             String at = pl.pump().getX() + " " + pl.pump().getY() + " " + pl.pump().getZ();
-            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
+            g.text(font, Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
                     .withStyle(ChatFormatting.GREEN), x, y, 0xFFFFFF);
             y += 10;
         }

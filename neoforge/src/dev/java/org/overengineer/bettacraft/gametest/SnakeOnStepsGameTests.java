@@ -2,13 +2,13 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.client.render.SnakeProfile;
 import org.overengineer.bettacraft.config.Feature;
@@ -53,7 +53,7 @@ public final class SnakeOnStepsGameTests {
         Vec3 a = h.absoluteVec(at);
         SnakeProfile p = new SnakeProfile();
         boolean ok = p.build((x, y, z) -> SnakeProfile.worldFloorAt(h.getLevel(), x, y, z), a.x, a.y, a.z, yaw, BPP, 19.5F, 22.5F);
-        if (!ok) throw new GameTestAssertException("no ground line at " + at);
+        if (!ok) throw new GameTestFailure("no ground line at " + at);
         return p;
     }
 
@@ -62,10 +62,10 @@ public final class SnakeOnStepsGameTests {
         step(h);
         // flat ground away from the step: nothing bends
         SnakeProfile flat = build(h, new Vec3(4.5, 2.0, 3.0), 180F);
-        if (flat.bent()) throw new GameTestAssertException("bent on flat ground");
+        if (flat.bent()) throw new GameTestFailure("bent on flat ground");
         // halfway up the face (facing south, +z; the face at z 8, the snake 0.25 off it)
         SnakeProfile up = build(h, new Vec3(4.5, 2.5, 7.75), 0F);
-        if (!up.bent() || up.weight() < 0.99F) throw new GameTestAssertException("not laid on the step: weight " + up.weight());
+        if (!up.bent() || up.weight() < 0.99F) throw new GameTestFailure("not laid on the step: weight " + up.weight());
         double[] head = part(up, HEAD, 0.9F), mid = part(up, MID, 1.0F), tail = part(up, TAIL, 0.4F);
         h.assertTrue(Math.abs(head[1] - 0.5) < 0.1 && Math.abs(head[2]) < 15, "the head flat on top: " + f(head));
         h.assertTrue(Math.abs(mid[2] + 90) < 20 && Math.abs(mid[0] - 0.25) < 0.1, "the middle down the face: " + f(mid));
