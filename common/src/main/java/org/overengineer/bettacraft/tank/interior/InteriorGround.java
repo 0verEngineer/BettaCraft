@@ -163,6 +163,8 @@ public final class InteriorGround {
                 InteriorSync.viewReads++;
                 return compute(view, r, lx, lz);
             }
+            // M72: a region never encoded gets its miniature in the background (no chunk loaded for it); unknown until then
+            if (InteriorSync.viewComing(interior.getServer(), r)) return UNKNOWN;
             long key = ChunkPos.pack(x >> 4, z >> 4);
             long now = interior.getGameTime();
             if (now - m.ticketTime.getOrDefault(key, -1000L) > 200) {
