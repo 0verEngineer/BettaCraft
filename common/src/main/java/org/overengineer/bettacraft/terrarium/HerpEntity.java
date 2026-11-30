@@ -95,6 +95,12 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         return species;
     }
 
+    /** M72: the water turtles (musk, slider, Reeves') and the tadpoles do not drown (they sat on the bottom of a river and drowned). */
+    @Override
+    protected boolean breathesUnderwater() {
+        return species != null && (species.turtle() && species.needs().habitat() == TerrariumNeeds.Habitat.PALUDARIUM || isTadpole());
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
