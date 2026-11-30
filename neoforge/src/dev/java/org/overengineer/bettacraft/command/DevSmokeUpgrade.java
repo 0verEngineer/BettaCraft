@@ -241,7 +241,7 @@ public final class DevSmokeUpgrade {
      * M72: what our save costs in this world. A dev-only stall watchdog (MINT Lib, 15 s without a server tick) once fired in
      * this smoke on 26.1.2; its thread dump caught a cabinet being saved, but the tick was the smoke's own: the comparison
      * reads every tank in one tick (45 s there, with chunk loads). Measured here: every block entity of the mod saved once
-     * (the slowest one named), and the whole world saved and flushed; a world save of more than 10 s is a problem.
+     * (the slowest one named), and the whole world saved and flushed; a world save of more than 10 s is a problem (1.21.11: see below).
      */
     private static void saveTimes(MinecraftServer server, ServerLevel level) {
         long slowest = 0, total = 0;
@@ -267,7 +267,11 @@ public final class DevSmokeUpgrade {
         long save = (System.nanoTime() - t0) / 1_000_000;
         LOGGER.info("[smoketest] upgrade stage {}: {} block entities of the mod saved in {} ms (slowest {} ms: {}); the world saved and flushed in {} ms",
                 STAGE, count, total / 1_000_000, String.format(java.util.Locale.ROOT, "%.2f", slowest / 1e6), which, save);
-        if (save > 10_000) problems.add("the world took " + save + " ms to save");
+        // 1.21.11: the world save of an upgraded old world (every chunk the comparison loaded was converted by the data fixers and
+        // is written again) took 6-11 s here while other builds used the disk, our block entities about 0.1 s of it: our share is
+        // checked (more than 2 s is a problem), the whole save only against a real stall (more than 30 s)
+        if (total / 1_000_000 > 2_000) problems.add("our block entities took " + total / 1_000_000 + " ms to save");
+        if (save > 30_000) problems.add("the world took " + save + " ms to save");
     }
 
     // ------------------------------------------------------------------ M40 old multiblock filters
