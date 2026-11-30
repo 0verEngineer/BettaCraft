@@ -79,8 +79,8 @@ public final class ItemHints {
             "large_net", "transport_tub", "steel_leader",
             // M47: the workplace of the aquarist villager
             "breeding_basin",
-            // M71: the pond pump
-            "pond_pump");
+            // M71: the pond pump; M72: the pond heater and cooler (segments of the multiblock filter)
+            "pond_pump", "pond_heater", "pond_cooler");
 
     private ItemHints() {}
 

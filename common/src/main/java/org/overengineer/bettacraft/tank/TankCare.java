@@ -199,7 +199,7 @@ public final class TankCare {
         double sum = interiorCoolerBlocks(level, tank);
         TankBlockEntity c = controllerOf(level, tank);
         if (c != null) for (var f : TankEquipment.filters(level, c)) sum += f.coolerBlocks();
-        if (c != null) sum += org.overengineer.bettacraft.filter.MultiblockFilter.heating(level, c)[1]; // M72: the coolers in a multiblock filter's slots
+        if (c != null) sum += org.overengineer.bettacraft.filter.MultiblockFilter.heating(level, c)[1]; // M72: the pond cooler segments of a multiblock filter
         return sum;
     }
 
@@ -212,7 +212,7 @@ public final class TankCare {
     }
 
     /**
-     * Heating capacity of the heaters in the attached external filters (M72: and the tank's share of the heaters in the slots of
+     * Heating capacity of the heaters in the attached external filters (M72: and the tank's share of the pond heater segments of
      * the multiblock filters running for it).
      */
     public static double filterHeaterBlocks(ServerLevel level, TankData tank) {

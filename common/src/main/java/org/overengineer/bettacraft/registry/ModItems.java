@@ -202,11 +202,11 @@ public final class ModItems {
     public static final DeferredItem<HeaterItem> COOLER_LARGE = ITEMS.register("cooler_large",
             () -> new HeaterItem(64, org.overengineer.bettacraft.equipment.SegmentBlock.Size.LARGE, true, new Item.Properties().stacksTo(16)));
 
-    /** M72: the pond heater and cooler (256 water blocks each), only for the heater slots of a multiblock filter. */
-    public static final DeferredItem<HeaterItem> POND_HEATER = ITEMS.register("pond_heater",
-            () -> new HeaterItem(256, org.overengineer.bettacraft.equipment.SegmentBlock.Size.LARGE, false, true, new Item.Properties().stacksTo(16)));
-    public static final DeferredItem<HeaterItem> POND_COOLER = ITEMS.register("pond_cooler",
-            () -> new HeaterItem(256, org.overengineer.bettacraft.equipment.SegmentBlock.Size.LARGE, true, true, new Item.Properties().stacksTo(16)));
+    /** M72: the pond heater and cooler (256 water blocks each): segment blocks of the multiblock filter. */
+    public static final DeferredItem<org.overengineer.bettacraft.filter.PondSegmentItem> POND_HEATER = ITEMS.register("pond_heater",
+            () -> new org.overengineer.bettacraft.filter.PondSegmentItem(ModBlocks.POND_HEATER.get(), new Item.Properties()));
+    public static final DeferredItem<org.overengineer.bettacraft.filter.PondSegmentItem> POND_COOLER = ITEMS.register("pond_cooler",
+            () -> new org.overengineer.bettacraft.filter.PondSegmentItem(ModBlocks.POND_COOLER.get(), new Item.Properties()));
 
     /** Lid (M9) and the live food breeders (M9). */
     public static final DeferredItem<BlockItem> TANK_LID = ITEMS.registerSimpleBlockItem(ModBlocks.TANK_LID);

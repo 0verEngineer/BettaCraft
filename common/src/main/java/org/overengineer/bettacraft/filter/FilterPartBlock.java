@@ -39,10 +39,21 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
  * and put them side by side: 1 to {@code multiblockFilter.maxChambers}), one pump head on the chambers, and inlet and
  * outlet connectors on the outside (their open side joins the pipes). Right-click a chamber with a medium to put it in,
  * with an empty hand to take it out; the pump head shows the filter.
+ * <p>
+ * M72: the pond heater and the pond cooler are segments of the filter too ({@link Part#POND_HEATER}, {@link Part#POND_COOLER}):
+ * placed face to face against its other parts they heat or cool 256 water blocks each of the ponds and tanks the filter runs for
+ * (at most {@link MultiblockFilter#MAX_SEGMENTS} per filter; more are not counted).
  */
 public class FilterPartBlock extends BaseEntityBlock implements BlockRemoval, PipeConnectable, org.overengineer.bettacraft.plumbing.PipePort {
     /** M68: the fresh and waste water ports of M40 part b are gone (they load as stainless steel pipes). */
-    public enum Part { CHAMBER, PUMP_HEAD, INLET, OUTLET }
+    public enum Part {
+        CHAMBER, PUMP_HEAD, INLET, OUTLET, POND_HEATER, POND_COOLER;
+
+        /** M72: a pond heater or cooler segment. */
+        public boolean segment() {
+            return this == POND_HEATER || this == POND_COOLER;
+        }
+    }
 
     public static final MapCodec<FilterPartBlock> CODEC = simpleCodec(p -> new FilterPartBlock(Part.CHAMBER, p));
     /** Inlet / outlet: the side the pipe joins (pointing away from the filter). */
@@ -104,21 +115,6 @@ public class FilterPartBlock extends BaseEntityBlock implements BlockRemoval, Pi
         // the connectors of a filter under it, pipes at an inlet, more chambers), like against any other block
         if (stack.getItem() instanceof net.minecraft.world.item.BlockItem && !(stack.getItem() instanceof FilterMediaItem))
             return InteractionResult.PASS;
-        // M72: a heater or cooler into a free slot of the filter's pump head
-        if (org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack)) {
-            BlockPos head = MultiblockFilter.headNear(level, pos);
-            if (head == null || !(level.getBlockEntity(head) instanceof FilterPumpHeadBlockEntity h)) return InteractionResult.TRY_WITH_EMPTY_HAND;
-            if (!level.isClientSide()) {
-                if (h.insertHeater(stack)) {
-                    if (!player.getAbilities().instabuild) stack.shrink(1);
-                    level.playSound(null, pos, net.minecraft.sounds.SoundEvents.ITEM_FRAME_ADD_ITEM, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
-                    player.sendOverlayMessage(Component.translatable("message.bettacraft.mb_filter.heater_in", h.heatBlocks(), h.coolBlocks()).withStyle(ChatFormatting.AQUA));
-                } else {
-                    player.sendOverlayMessage(Component.translatable("message.bettacraft.mb_filter.heaters_full").withStyle(ChatFormatting.GOLD));
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
         if (part != Part.CHAMBER || !(stack.getItem() instanceof FilterMediaItem)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!(level.getBlockEntity(pos) instanceof FilterChamberBlockEntity ch)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!ch.medium().isEmpty()) {
@@ -154,7 +150,8 @@ public class FilterPartBlock extends BaseEntityBlock implements BlockRemoval, Pi
         if (!newState.is(this) && level.getBlockEntity(pos) instanceof FilterChamberBlockEntity ch && !ch.medium().isEmpty()) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), ch.medium().copy());
         }
-        if (!newState.is(this) && level.getBlockEntity(pos) instanceof FilterPumpHeadBlockEntity h) h.dropHeaters(level, pos); // M72
+        // M72: a broken pump head stops working for its ponds and tanks at once (its cleaning, its pond heater and cooler segments)
+        if (!newState.is(this) && part == Part.PUMP_HEAD && !level.isClientSide()) MultiblockFilter.stop(level, pos);
         PipeNetwork.invalidate(level, pos); // M68: the lines at it look again (their role)
         org.overengineer.bettacraft.plumbing.PipeUpdates.schedule(level, pos, false);
     }
