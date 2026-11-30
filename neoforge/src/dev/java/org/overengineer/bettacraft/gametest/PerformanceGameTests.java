@@ -186,6 +186,36 @@ public final class PerformanceGameTests {
         });
     }
 
+    /**
+     * M72: a region never encoded (a world from before M70) gets its miniature in the background when a fish or small animal
+     * scans an unloaded column of it, instead of holding the chunk with a ticket (an old showcase on 26.2 kept ~60 000 interior
+     * chunks loaded with one player); with an encoding or the switch off the scans load the chunk as before.
+     */
+    @GameTest(template = EMPTY, batch = SNAPSHOTS, timeoutTicks = 200)
+    public static void scansOfARegionNeverEncodedWaitForItsMiniature(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        TankBlockEntity c = InteriorGameTests.tank(h, 2, 1, 2, 2, 1, 2, 0);
+        InteriorRegion r = filled(h, c);
+        int blocks = InteriorSync.syncedBlocks(r.id());
+        h.assertTrue(!InteriorSync.viewComing(server, r) && !InteriorSync.encoding(r.id()), "encoded: the scans read the miniature or load the chunk, no job");
+        InteriorSync.forgetForTest(r.id()); // no state, and no file: never saved
+        int started = InteriorSync.viewEncodes;
+        h.assertTrue(InteriorSync.viewComing(server, r) && InteriorSync.encoding(r.id()), "never encoded: a background job, the scan waits for it");
+        h.assertTrue(InteriorSync.viewComing(server, r) && InteriorSync.viewEncodes == started + 1, "asked again: the same job");
+        boolean saved = ServerConfig.PERFORMANCE_INTERIOR_SNAPSHOTS.get();
+        try {
+            ServerConfig.PERFORMANCE_INTERIOR_SNAPSHOTS.set(false);
+            h.assertTrue(!InteriorSync.viewComing(server, r), "switch off: no miniature for the scans, they load the chunk");
+        } finally {
+            ServerConfig.PERFORMANCE_INTERIOR_SNAPSHOTS.set(saved);
+        }
+        h.succeedWhen(() -> {
+            h.assertTrue(!InteriorSync.encoding(r.id()) && InteriorSync.encoded(r.id()), "encoded in the background");
+            h.assertTrue(InteriorSync.syncedBlocks(r.id()) == blocks, "the same blocks: " + InteriorSync.syncedBlocks(r.id()) + " / " + blocks);
+            h.assertTrue(InteriorSync.view(server, r) != null && !InteriorSync.viewComing(server, r), "the scans read the miniature now");
+        });
+    }
+
     /** Switch {@code performance.interiorSnapshots} off: encoded on the spot as before, nothing is written. */
     @GameTest(template = EMPTY, batch = SNAPSHOTS)
     public static void snapshotSwitchOff(GameTestHelper h) {
