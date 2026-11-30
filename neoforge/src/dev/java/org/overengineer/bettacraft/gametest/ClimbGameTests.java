@@ -270,6 +270,82 @@ public final class ClimbGameTests {
         });
     }
 
+    /**
+     * M72 point 11 (ports): the user saw a turtle take damage in a 26.x client. Two of every turtle walk four minutes over a fenced
+     * course of one-block steps (they climb them) and two- and three-block blocks and the fence (they bump into them), always to
+     * a new target (fixed random): none takes any damage (fall, wall, suffocation), none dies.
+     */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 5000)
+    public static void climbTurtlesWanderUnhurt(GameTestHelper h) {
+        java.util.Random r = new java.util.Random(7272);
+        for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) {
+            h.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            if (x == 0 || z == 0 || x == 31 || z == 31) for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
+        }
+        for (int i = 0; i < 36; i++) {
+            int x = 3 + r.nextInt(25), z = 3 + r.nextInt(25), w = 1 + r.nextInt(4), d = 1 + r.nextInt(4), ht = i % 4 == 0 ? 3 : i % 4 == 1 ? 2 : 1;
+            for (int a = x; a < Math.min(30, x + w); a++) for (int b = z; b < Math.min(30, z + d); b++) for (int y = 2; y < 2 + ht; y++)
+                h.setBlock(new BlockPos(a, y, b), Blocks.STONE.defaultBlockState());
+        }
+        BlockPos base = h.absolutePos(BlockPos.ZERO);
+        double ground = base.getY() + 2;
+        java.util.List<Watch> ws = new java.util.ArrayList<>();
+        int n = 0;
+        for (HerpSpecies s : HerpSpecies.TURTLES) for (int k = 0; k < 2; k++) {
+            int x, z;
+            do {
+                x = 2 + r.nextInt(28);
+                z = 2 + r.nextInt(28);
+            } while (!h.getBlockState(new BlockPos(x, 2, z)).isAir() || !h.getBlockState(new BlockPos(x, 3, z)).isAir());
+            ws.add(new Watch(herp(h, s, x + 0.5, 2, z + 0.5, 7400L + n++)));
+        }
+        java.util.Random targets = new java.util.Random(7373);
+        int[] climbs = new int[1];
+        h.onEachTick(() -> {
+            for (Watch w : ws) {
+                boolean was = w.climbed;
+                w.tick(ground);
+                if (w.climbed && !was) climbs[0]++;
+                if (!w.e.climbingInWorld() && w.e.getNavigation().isDone())
+                    w.e.getNavigation().moveTo(base.getX() + 1.5 + targets.nextInt(29), base.getY() + 2, base.getZ() + 1.5 + targets.nextInt(29), 1.0);
+            }
+        });
+        h.runAtTickTime(4800, () -> {
+            for (Watch w : ws) {
+                LOGGER.info("[turtlewander] {}, health {}/{}", w.numbers(), w.e.getHealth(), w.e.getMaxHealth());
+                check(w.e.isAlive(), "alive: " + w.numbers());
+                check(w.hurt == null && w.e.getHealth() >= w.e.getMaxHealth() - 1e-3, "unhurt: " + w.numbers());
+            }
+            check(climbs[0] >= 2, "some of them climbed a step: " + climbs[0]);
+            h.succeed();
+        });
+    }
+
+    /**
+     * M72 point 11 (ports): turtles in their tanks (slider, Reeves' and musk turtle in a paludarium, the tortoise in a dry
+     * terrarium) for two minutes: no damage (suffocation, walls, falls; the care's slow harm needs days).
+     */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 2600)
+    public static void climbTurtlesInTanksUnhurt(GameTestHelper h) {
+        var palu = TurtleGameTests.paludarium(h, 2, Blocks.MOSS_BLOCK.defaultBlockState());
+        var dry = TurtleGameTests.terrarium(h, 14);
+        java.util.List<Watch> ws = new java.util.ArrayList<>();
+        for (HerpSpecies s : new HerpSpecies[] {HerpSpecies.SLIDER, HerpSpecies.REEVES, HerpSpecies.MUSK}) ws.add(new Watch(TurtleGameTests.put(h, palu, s, true)));
+        ws.add(new Watch(TurtleGameTests.put(h, dry, HerpSpecies.HERMANN, true)));
+        ws.add(new Watch(TurtleGameTests.put(h, dry, HerpSpecies.HERMANN, false)));
+        h.onEachTick(() -> {
+            for (Watch w : ws) w.tick(0);
+        });
+        h.runAtTickTime(2400, () -> {
+            for (Watch w : ws) {
+                LOGGER.info("[turtletank] {}, health {}/{}, in tank {}", w.numbers(), w.e.getHealth(), w.e.getMaxHealth(), w.e.inTank());
+                check(w.e.isAlive() && w.e.inTank(), "alive in its tank: " + w.numbers());
+                check(w.hurt == null && w.e.getHealth() >= w.e.getMaxHealth() - 1e-3, "unhurt: " + w.numbers());
+            }
+            h.succeed();
+        });
+    }
+
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 1200)
     public static void climbMuskTurtle(GameTestHelper h) {
         climbs(h, HerpSpecies.MUSK, 7201L);
