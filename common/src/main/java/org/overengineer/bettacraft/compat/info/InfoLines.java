@@ -501,7 +501,7 @@ public final class InfoLines {
                 org.overengineer.bettacraft.filter.MultiblockFilter.maxChambers()).withStyle(ChatFormatting.GOLD));
         else out.add(Component.translatable(k + "size", d.getIntOr("mbf_chambers", 0), d.getLongOr("mbf_clean", 0L)).withStyle(d.getIntOr("mbf_flow", 0) > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
         if (d.getIntOr("mbf_heaters", 0) + d.getIntOr("mbf_coolers", 0) > 0)
-            out.add(Component.translatable(k + "heaters", d.getInt("mbf_heaters"), d.getInt("mbf_heat"), d.getInt("mbf_coolers"), d.getInt("mbf_cool")));
+            out.add(Component.translatable(k + "heaters", d.getIntOr("mbf_heaters", 0), d.getIntOr("mbf_heat", 0), d.getIntOr("mbf_coolers", 0), d.getIntOr("mbf_cool", 0)));
         else out.add(Component.translatable(k + "no_heaters").withStyle(ChatFormatting.GRAY));
         if (d.getBooleanOr("mbf_heat_no_power", false)) out.add(Component.translatable(k + "heat_no_power").withStyle(ChatFormatting.RED));
         ListTag ponds = d.getListOrEmpty("mbf_ponds");
@@ -514,7 +514,7 @@ public final class InfoLines {
             out.add(Component.translatable(e.getBooleanOr("cooling", false) ? k + "pond_cool" : k + "pond", e.getStringOr("at", ""), e.getIntOr("pct", 0), e.getLongOr("clean", 0L), e.getLongOr("heat", 0L))
                     .withStyle(ChatFormatting.AQUA));
         }
-        out.add(Component.translatable(k + "tanks", d.getInt("mbf_tanks")).withStyle(ChatFormatting.GRAY));
+        out.add(Component.translatable(k + "tanks", d.getIntOr("mbf_tanks", 0)).withStyle(ChatFormatting.GRAY));
         return out;
     }
 
