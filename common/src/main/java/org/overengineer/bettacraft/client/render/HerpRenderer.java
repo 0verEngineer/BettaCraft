@@ -40,6 +40,8 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
     /** M72: the ground line under the snake being drawn (render thread). */
     private final SnakeProfile profile = new SnakeProfile();
     private boolean laid;
+    /** M72: how the model lies on a face it climbs in the world (its feet on the side of the hitbox). */
+    private final ClimbPose climb;
 
     public HerpRenderer(EntityRendererProvider.Context ctx, HerpSpecies species, float scale, float shadow, float buryDepth) {
         super(ctx, model(ctx, species), shadow);
@@ -48,6 +50,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
         this.tadpole = species.tadpoles() ? new TadpoleModel(ctx.bakeLayer(TerrariumAnimalRenderer.layer(species.id() + "_tadpole"))) : null;
         this.scale = scale;
         this.buryDepth = buryDepth;
+        this.climb = ClimbPose.of(ctx.bakeLayer(TerrariumAnimalRenderer.layer(species.id())), 90F);
     }
 
     private static EntityModel<TerrariumAnimalEntity> model(EntityRendererProvider.Context ctx, HerpSpecies s) {
@@ -159,8 +162,9 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
         if (wall != null) {
             // clinging: head towards the wall, then turned nose up, so the belly lies on the glass
             // M62: in the world the animal stands half its width off the face it climbs: the belly onto the face
+            // (M72: by the reach of the model, so that its feet lie on the side of the hitbox, which the server keeps on the face)
             if (!e.inTank()) {
-                float off = e.getBbWidth() * 0.5F - 0.02F;
+                float off = climb.offset(e.getBbWidth(), scale * e.getAgeScale());
                 pose.translate(wall.getStepX() * off, 0, wall.getStepZ() * off);
             }
             // M72: near the top of the face the front would stick up into the air over the edge: the animal tips over the edge

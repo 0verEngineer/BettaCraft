@@ -5,7 +5,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.client.model.TerrariumAnimalModel;
 import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
@@ -17,11 +16,14 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
 public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, TerrariumAnimalModel> {
     private final ResourceLocation texture;
     private final float scale;
+    /** M72: how the turtle lies on a step it climbs (its front on the side of the hitbox, its rear on the ground). */
+    private final ClimbPose climb;
 
     public TerrariumAnimalRenderer(EntityRendererProvider.Context ctx, String model, float scale, float shadow) {
         super(ctx, new TerrariumAnimalModel(ctx.bakeLayer(layer(model))), shadow);
         this.texture = BettaCraft.id("textures/entity/terrarium/" + model + ".png");
         this.scale = scale;
+        this.climb = ClimbPose.of(ctx.bakeLayer(layer(model)), CLIMB);
     }
 
     public static ModelLayerLocation layer(String model) {
@@ -47,7 +49,8 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
 
     /**
      * M62: a turtle climbing a step in the world (wall pose) scrambles up it nose first: turned to the face, its front raised
-     * (about 60 degrees), lifted so that its rear stays on the ground.
+     * (about 60 degrees), lifted so that its rear stays on the ground. M72: its front on the face (it was drawn a quarter of its
+     * length into the stone, the rear far off the face).
      */
     @Override
     protected void setupRotations(TerrariumAnimalEntity e, PoseStack pose, float bob, float bodyRot, float partialTick, float scale) {
@@ -56,9 +59,9 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
             super.setupRotations(e, pose, bob, bodyRot, partialTick, scale);
             return;
         }
-        float len = this.scale * e.getAgeScale();
-        float off = e.getBbWidth() * 0.5F - 0.02F;
-        pose.translate(wall.getStepX() * off, len * 0.5F * Mth.sin(CLIMB * Mth.DEG_TO_RAD), wall.getStepZ() * off);
+        float s = this.scale * e.getAgeScale();
+        float off = climb.offset(e.getBbWidth(), s);
+        pose.translate(wall.getStepX() * off, climb.below() * s, wall.getStepZ() * off);
         super.setupRotations(e, pose, bob, wall.toYRot(), partialTick, scale);
         pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(CLIMB));
     }
