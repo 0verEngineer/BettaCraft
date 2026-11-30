@@ -44,6 +44,10 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
   looked at since the start) kept tens of thousands of interior chunks loaded while their fish and small animals swam; these
   regions now build their miniature in the background and the animals read it.
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
+- Climbing animals in the world (turtles, tortoise, geckos, corn snake, mudskipper) no longer hang in the air off the face they
+  climb: an animal that bumped into one face could climb another up to 0.6 blocks away; now it climbs only a face it touches, the
+  lizards lie with their feet on the face and the turtles lean their front on it (it went into the stone). Coming down a high
+  face is no longer a fall (a crested gecko or mudskipper took 2-3 hearts of fall damage at the foot of the wall).
 
 ## [1.60.0-beta.1] - 2026-11-29
 
