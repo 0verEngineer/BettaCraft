@@ -105,6 +105,8 @@ public final class ModCreativeTabs {
                         ModItems.FILTER_FOAM, ModItems.CERAMIC_RINGS, ModItems.ACTIVATED_CARBON, ModItems.FILTER_PEAT, ModItems.RESERVOIR,
                         ModItems.LEVEL_SENSOR, ModItems.WATER_CHANGE_CONTROLLER, ModItems.DRAIN)) out.accept(it.get()); // M68 part B: the drain
                 out.accept(ModItems.POND_PUMP.get()); // M71
+                out.accept(ModItems.POND_HEATER.get()); // M72
+                out.accept(ModItems.POND_COOLER.get());
                 // M40: the pipe cover and the guards (M68: the filter pipes, the T-piece and the water ports are gone)
                 for (var it : java.util.List.of(ModItems.PIPE_COVER, ModItems.INTAKE_GUARD, ModItems.OUTLET_GUARD)) out.accept(it.get());
                 // M25: water chemistry

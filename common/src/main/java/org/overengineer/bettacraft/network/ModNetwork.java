@@ -23,6 +23,9 @@ public final class ModNetwork {
         r.playToClient(TankViewPayload.TYPE, TankViewPayload.STREAM_CODEC, ModNetwork::onTankView);
         r.playToServer(TankActionPayload.TYPE, TankActionPayload.STREAM_CODEC, ModNetwork::onTankAction);
         r.playToServer(RegulatorPayload.TYPE, RegulatorPayload.STREAM_CODEC, ModNetwork::onRegulator); // M23
+        r.playToServer(FilterHeatersPayload.TYPE, FilterHeatersPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.filter.FilterHeatersMenu.open(sp, p.pos());
+        })); // M72
         r.playToServer(WaterChangerPayload.TYPE, WaterChangerPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) WaterChangerPayload.apply(sp, p);
         })); // M24

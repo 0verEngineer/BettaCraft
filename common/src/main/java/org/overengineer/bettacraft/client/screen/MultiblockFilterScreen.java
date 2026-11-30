@@ -43,6 +43,11 @@ public class MultiblockFilterScreen extends Screen {
                 .bounds(left + W - 90, top + 6, 20, 14).build());
         addRenderableWidget(Button.builder(Component.literal("+"), b -> PacketDistributor.sendToServer(new RegulatorPayload(pos, 1, true)))
                 .bounds(left + W - 26, top + 6, 20, 14).build());
+        // M72: the six heater slots open in their own menu (with the inventory)
+        addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.mb_filter.heaters_button"),
+                        b -> PacketDistributor.sendToServer(new org.overengineer.bettacraft.network.FilterHeatersPayload(pos)))
+                .bounds(left + W - 176, top + 6, 80, 14)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.bettacraft.mb_filter.heaters_button_tooltip"))).build());
     }
 
     @Override
@@ -73,12 +78,30 @@ public class MultiblockFilterScreen extends Screen {
         }
         g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.size", h.chambers(), h.inlets(), h.outlets()), x, y, 0xFFE0E0E0);
         y += 12;
+        // M72: the heater slots, and the ponds the filter runs for
+        Component heat = h.heaterCount() + h.coolerCount() == 0 ? Component.translatable("gui.bettacraft.mb_filter.heaters_none").withStyle(ChatFormatting.GRAY)
+                : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks()).withStyle(ChatFormatting.GOLD);
+        g.drawString(font, heat, x, y, 0xFFFFFF);
+        y += 12;
+        if (h.heatNoPower()) {
+            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, 0xFFFFFF);
+            y += 12;
+        }
+        for (var pl : h.pondLinks()) {
+            String at = pl.pump().getX() + " " + pl.pump().getY() + " " + pl.pump().getZ();
+            for (var line : font.split(Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
+                    .withStyle(ChatFormatting.GREEN), W - 20)) {
+                g.drawString(font, line, x, y, 0xFFFFFF);
+                y += 10;
+            }
+        }
+        if (!h.pondLinks().isEmpty()) y += 2;
         // M66: with several tanks listed below, say how many (the single tank line only for the old one-tank filter)
         var tanks = h.tanks();
         if (tanks.size() > 1) {
             g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.tanks_header", tanks.size()).withStyle(ChatFormatting.GREEN), x, y, 0xFFFFFF);
             y += 12;
-        } else if (tanks.isEmpty()) {
+        } else if (tanks.isEmpty() && h.pondLinks().isEmpty()) {
             Component tank = h.servedTank() == null ? Component.translatable("gui.bettacraft.mb_filter.no_tank").withStyle(ChatFormatting.GOLD)
                     : Component.translatable("gui.bettacraft.mb_filter.tank", org.overengineer.bettacraft.util.Places.of(h.servedTank())).withStyle(ChatFormatting.GREEN);
             for (var line : font.split(tank, W - 20)) {

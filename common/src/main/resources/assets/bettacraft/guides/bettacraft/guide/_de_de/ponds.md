@@ -48,14 +48,17 @@ Was die Pumpe finden kann:
 
 * Die **Temperatur** folgt der Luft: dem Biom, der Tageszeit und mit Serene Seasons der Jahreszeit. Viel Wasser ändert seine
   Temperatur langsam (`ponds.temperatureTauDays`). Tropische Fische wie Bettas brauchen in einem kalten Teich einen **Heizer**:
-  Außenfilter mit Heizern an den Rohren der Pumpe heizen den Teich auf seine Zieltemperatur.
+  die Heizer und Kühler in den sechs Plätzen eines **Multiblock-Filters** an der Pumpe heizen oder kühlen den Teich auf seine
+  Zieltemperatur; für einen großen Teich gibt es den [Teichheizer und Teichkühler](ponds/pond_heater.md) (je 256 Wasserblöcke).
 * **Regen und Sonne:** Regen auf die offene Oberfläche füllt den **Wasserstand** auf und verdünnt Salz, Abfall und Nitrat; Sonne
   und Wärme lassen ihn verdunsten (was gelöst ist, bleibt zurück). Der Wasserstand ist ein Anteil des gegrabenen Wassers; es
   kommen keine Wasserblöcke dazu und keine weg. Unter `ponds.lowLevelBelow` % ist das Wasser schlecht für die Tiere.
 * **Frost:** unter 0 °C **friert** die offene Oberfläche **zu** (echtes Eis auf dem Wasser); unter dem Eis bleibt das Wasser
   flüssig, aber es kommt kein Sauerstoff hinein. Ein beheizter Teich taut wieder auf.
-* **Wasserqualität und Nitrat:** die Tiere verschmutzen das Wasser; die Pumpe selbst, Außenfilter, die offene Oberfläche und
-  die **Pflanzen** reinigen es. Eine Wasserwechsel-Steuerung an den Leitungen der Pumpe wechselt Wasser in ihrem Abstand.
+* **Wasserqualität und Nitrat:** die Tiere verschmutzen das Wasser; die Pumpe selbst, ein Multiblock-Filter, die offene
+  Oberfläche und die **Pflanzen** reinigen es. Ein kleiner Teich mit wenigen Fischen kommt eine Weile ohne Filter aus: ein Teich
+  von 6 x 6 x 2 mit vier kleinen Fischen hält ohne Filter etwa sieben Wochen gutes Wasser (mit einem Multiblock-Filter aus zwei
+  Kammern fast viermal so lange); Regen und Wasserwechsel frischen es auf. Eine Wasserwechsel-Steuerung an den Leitungen der Pumpe wechselt Wasser in ihrem Abstand.
 * **Sauerstoff:** von der offenen Oberfläche, Luftpumpen und Filtern; warmes Wasser und viele Tiere verbrauchen mehr. Pflanzen
   machen in der Sonne Sauerstoff.
 * **Salz:** ein Rechtsklick auf die Pumpe mit **Meersalz** (beim Schleichen: der ganze Stapel) oder einer Salzwasserflasche
@@ -66,7 +69,7 @@ Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält `po
 
 ![Zwei Winterteiche: der ohne Heizer ist zugefroren, der beheizte bleibt offen](images/pond_winter.png)
 
-![Ein tropischer Teich, beheizt von einem Heizfilter an den Rohren: Bettas, Danios und Guppys zwischen Aquarienpflanzen und einem Lotos](images/pond_tropical.png)
+![Ein tropischer Teich, beheizt von einem Teichheizer in seinem Multiblock-Filter: Bettas, Danios und Guppys zwischen Aquarienpflanzen und einem Lotos](images/pond_tropical.png)
 
 ![Ein Salzwasserteich: Garibaldis und Clownfische zwischen Korallen](images/pond_salt.png)
 
@@ -85,10 +88,24 @@ Sauerstoff, Salz und Platz (`ponds.blocksPerFish` Wasserblöcke je erwachsenem F
 ## Technik über Rohre
 
 Mit `features.ponds.devices` arbeiten die Geräte an den Rohren der Pumpe für den Teich (ein Gerät, das die Pumpe oder ein Rohr
-ihrer Leitungen berührt): **Außenfilter** (Reinigung, Heizer, Kühler, Ansaugschutz), **Luftpumpen**, Wasserquellen am Ende einer
+ihrer Leitungen berührt): ein **[Multiblock-Filter](equipment/multiblock_filter.md)** (irgendein Teil von ihm: seine Reinigung
+und die Heizer und Kühler in seinen sechs Plätzen), **Luftpumpen**, Wasserquellen am Ende einer
 Leitung (Reservoirs, Tanks anderer Mods; Wasserpumpen drücken Wasser hinein), die den Wasserstand auffüllen, die
 **Wasserwechsel-Steuerung** und ein **Niveausensor** direkt an der Pumpe, der sein Redstone-Signal gibt, solange der Teich unter
 seinem Ziel steht. Siehe [Rohre](equipment/pipes.md) und das [Wassersystem](equipment/water_system.md).
+
+**Teiche filtert der Multiblock-Filter.** Ein Außenfilter ist für ein Becken gemacht: an den Leitungen einer Teichpumpe tut er
+**nichts** (keine Reinigung, seine Heizer und Kühler wirken nicht). Das Logbuch des Teichs sagt es einmal, der Reiter Technik des
+Teichmenüs und die Overlays der Pumpe und des Filters sagen es ebenfalls; ein so gebauter Filter von früher (Bettacraft 1.60)
+bleibt stehen.
+
+* Ein Multiblock-Filter reinigt in einem Teich `ponds.multiblockFilterFactor`-mal (Vorgabe 3) die Wasserblöcke seiner Medien
+  (ein Teich ist dünner besetzt als ein Becken, seine Oberfläche und Pflanzen helfen mit): zwei Keramikkammern halten 144
+  Wasserblöcke sauber, ein voller Filter mit 16 Keramikkammern 1152, genug für den größten Teich. Ein Filter kann zugleich Becken
+  versorgen: seine Reinigung und seine Heizer werden nach dem Wasser geteilt.
+* Sein Pumpenkopf zeigt in seinem Fenster die Teiche, für die er läuft (Anteil, Reinigung, Heizung).
+
+![Der Multiblock-Filter des Tropenteichs auf seiner Pumpe: Einlass auf der Pumpe, Kammern über dem Wasser, der Auslass in den Teich](images/pond_filter_screen.png)
 
 ## In diesem Kapitel
 

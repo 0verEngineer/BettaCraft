@@ -180,6 +180,41 @@ public final class InfoData {
         return out;
     }
 
+    /**
+     * M72: a part of a multiblock filter: its pump head's state ({@code mbf_*}): chambers, cleaning, problem, the heaters and
+     * coolers of its slots, the ponds and tanks it runs for. Null for other blocks or without a pump head. Also on the client (the
+     * pump head syncs all of it): WTHIT has no server data for the inlet and outlet, which have no block entity.
+     */
+    @javax.annotation.Nullable
+    public static CompoundTag multiblockFilter(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s) {
+        if (!(s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock)) return null;
+        BlockPos head = org.overengineer.bettacraft.filter.MultiblockFilter.headNear(level, pos);
+        if (head == null || !(level.getBlockEntity(head) instanceof org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity h)) return null;
+        CompoundTag out = new CompoundTag();
+        out.putString("mbf_problem", h.problem().name().toLowerCase(java.util.Locale.ROOT));
+        out.putInt("mbf_chambers", h.chambers());
+        out.putLong("mbf_clean", Math.round(h.cleanBlocks()));
+        out.putInt("mbf_flow", h.flow());
+        out.putInt("mbf_heaters", h.heaterCount());
+        out.putInt("mbf_heat", h.heatBlocks());
+        out.putInt("mbf_coolers", h.coolerCount());
+        out.putInt("mbf_cool", h.coolBlocks());
+        out.putInt("mbf_tanks", h.tanks().size());
+        out.putBoolean("mbf_heat_no_power", h.heatNoPower());
+        ListTag ponds = new ListTag();
+        for (var l : h.pondLinks()) {
+            CompoundTag e = new CompoundTag();
+            e.putString("at", l.pump().getX() + " " + l.pump().getY() + " " + l.pump().getZ());
+            e.putInt("pct", l.percent());
+            e.putLong("clean", Math.round(l.clean()));
+            e.putLong("heat", Math.round(l.heat() + l.cool()));
+            e.putBoolean("cooling", l.cool() > 0);
+            ponds.add(e);
+        }
+        out.put("mbf_ponds", ponds);
+        return out;
+    }
+
     /** External filter block or cabinet: heaters, attached tank, storage; null for other block entities. */
     public static CompoundTag filter(ServerLevel level, BlockEntity be) {
         if (!(be instanceof FilterHost host)) return null;
@@ -212,6 +247,8 @@ public final class InfoData {
         if (be instanceof org.overengineer.bettacraft.equipment.ExternalFilterBlockEntity ef) {
             out.putBoolean("filter_block", true); // M62: a filter block that feeds no tank explains the sneak-click
             if (attached && ef.below() > 0) out.putInt("below", ef.below());
+            // M72: on the lines of a pond pump it does nothing (ponds need a multiblock filter)
+            if (!attached && org.overengineer.bettacraft.pond.PondDevices.pondOfExternalFilter(level, be.getBlockPos()) != null) out.putBoolean("pond_ext", true);
         }
         if (attached) {
             out.putString("tank", c.getTank().name());
@@ -302,6 +339,8 @@ public final class InfoData {
         }
         CompoundTag p = pipe(level, pos);
         if (p != null) out.merge(p);
+        CompoundTag mb = multiblockFilter(level, pos, s); // M72
+        if (mb != null) out.merge(mb);
         if (be instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity pump) out.merge(pond(level, pump)); // M71 part D
         CompoundTag plant = pondPlant(level, pos, s, true);
         if (plant != null) out.merge(plant);
@@ -365,6 +404,7 @@ public final class InfoData {
         out.putBoolean("pond_crowded", snap.crowded());
         out.putBoolean("pond_bad", org.overengineer.bettacraft.pond.PondCare.waterBad(be));
         out.putInt("pond_filters", snap.filters());
+        out.putInt("pond_ext_off", snap.externalFilters()); // M72: external filters do nothing for a pond
         out.putInt("pond_heaters", snap.heaters());
         out.putInt("pond_air_pumps", snap.airPumps());
         out.putInt("pond_lines", snap.lines());

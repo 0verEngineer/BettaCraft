@@ -47,15 +47,18 @@ What the pump can find:
 ## The water of a pond
 
 * **Temperature** follows the air: the biome, the time of day and, with Serene Seasons, the season. Much water changes its
-  temperature slowly (`ponds.temperatureTauDays`). Tropical fish such as bettas need a **heater** in a cold pond: external
-  filters with heaters on the pump's pipes heat the pond to its target temperature.
+  temperature slowly (`ponds.temperatureTauDays`). Tropical fish such as bettas need a **heater** in a cold pond: the heaters
+  and coolers in the six slots of a **multiblock filter** on the pump heat or cool the pond to its target temperature; for a big
+  pond there are the [pond heater and pond cooler](ponds/pond_heater.md) (256 water blocks each).
 * **Rain and sun:** rain on the open surface tops the **level** up and dilutes salt, waste and nitrate; sun and warmth let it
   evaporate (what is dissolved stays behind). The level is a share of the dug water; no water blocks are added or removed.
   Below `ponds.lowLevelBelow` % the water is bad for the animals.
 * **Frost:** below 0 °C the open surface **freezes over** (real ice on the water); under the ice the water stays liquid, but
   no oxygen comes in. A heated pond thaws again.
-* **Water quality and nitrate:** the animals foul the water; the pump itself, external filters, the open surface and the
-  **plants** clean it. A water change controller on the pump's lines changes water at its interval.
+* **Water quality and nitrate:** the animals foul the water; the pump itself, a multiblock filter, the open surface and the
+  **plants** clean it. A small pond with few fish does without a filter for a while: a 6 x 6 x 2 pond with four small fish
+  keeps good water for about seven weeks without one (with a two-chamber multiblock filter almost four times as long); rain and
+  water changes freshen it. A water change controller on the pump's lines changes water at its interval.
 * **Oxygen:** from the open surface, air pumps and filters; warm water and many animals use more. Plants make oxygen in the sun.
 * **Salt:** right-click the pump with **sea salt** (sneaking: the whole stack) or a salt water bottle for a salt water pond.
   Rain dilutes it, evaporation concentrates it. Fresh water fish get a salt shock in it, sea fish need it.
@@ -64,7 +67,7 @@ With `features.ponds.nature = false` there is no weather: every pond keeps `pond
 
 ![Two winter ponds: the one without a heater froze over, the heated one stays open](images/pond_winter.png)
 
-![A tropical pond heated by a heater filter on the pipes: bettas, danios and guppies between aquarium plants and a lotus](images/pond_tropical.png)
+![A tropical pond heated by a pond heater in its multiblock filter: bettas, danios and guppies between aquarium plants and a lotus](images/pond_tropical.png)
 
 ![A salt water pond: garibaldi and clownfish between corals](images/pond_salt.png)
 
@@ -83,10 +86,23 @@ oxygen, salt and space (`ponds.blocksPerFish` water blocks per adult fish). Anim
 ## Technology through pipes
 
 With `features.ponds.devices` the devices on the pump's pipes work for the pond (a device touching the pump or a pipe of its
-lines): **external filters** (cleaning, heaters, coolers, intake sponge), **air pumps**, water sources at the end of a line
+lines): a **[multiblock filter](equipment/multiblock_filter.md)** (any part of it: its cleaning and the heaters and coolers in
+its six slots), **air pumps**, water sources at the end of a line
 (reservoirs, other mods' tanks; water pumps push water in) that top the level up, the **water change controller** and a
 **level sensor** right at the pump, which gives its redstone signal while the pond is below its target. See
 [pipes](equipment/pipes.md) and the [water system](equipment/water_system.md).
+
+**Ponds are filtered by the multiblock filter.** An external filter is made for one tank: on a pond pump's lines it does
+**nothing** (no cleaning, its heaters and coolers do not work). The pond's log says so once, the devices tab of the pond menu
+and the overlays of the pump and of the filter say so too; a filter built that way before (Bettacraft 1.60) stays where it is.
+
+* A multiblock filter in a pond cleans `ponds.multiblockFilterFactor` times (3 by default) the water blocks of its media (a
+  pond is stocked thinner than a tank and its surface and plants help): two ceramic chambers keep 144 water blocks clean, a
+  full filter of 16 ceramic chambers 1152, enough for the biggest pond. One filter may also serve tanks: its cleaning and its
+  heaters are shared by the water volumes.
+* Its pump head shows the ponds it runs for (share, cleaning, heating) in its screen.
+
+![The tropical pond's multiblock filter on its pump: inlet on the pump, chambers over the water, the outlet into the pond](images/pond_filter_screen.png)
 
 ## In this chapter
 

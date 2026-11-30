@@ -34,6 +34,8 @@ Kühler funktionieren überall dort, wo auch Heizer funktionieren:
   Wasser steht.
 * **Im Außenfilter** in einem der zwei Plätze, auch gemischt mit einem Heizer (zum Beispiel ein Heizer und ein Kühler).
 * Im Filter eines [Aquariumschranks](cabinet.md).
+* In einem der [sechs Heizerplätze eines Multiblock-Filters](multiblock_filter.md) (für seine Becken und Teiche); für Teiche
+  gibt es den [Teichkühler](../ponds/pond_heater.md) (256 Wasserblöcke).
 
 Bei zu wenig Kapazität kommt das Wasser nur einen passenden Teil des Wegs zur Zieltemperatur. Wenn der Server für Heizer
 Strom verlangt, brauchen ihn auch die Kühler (siehe [Strom](power.md)).

@@ -21,6 +21,10 @@ public final class ModMenus {
     public static final Supplier<MenuType<org.overengineer.bettacraft.equipment.CabinetMenu>> CABINET = MENUS.register("cabinet",
             () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.equipment.CabinetMenu::new));
 
+    /** M72: the six heater slots of the multiblock filter. */
+    public static final Supplier<MenuType<org.overengineer.bettacraft.filter.FilterHeatersMenu>> FILTER_HEATERS = MENUS.register("filter_heaters",
+            () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.filter.FilterHeatersMenu::new));
+
     /** M24: the crucible. */
     public static final Supplier<MenuType<org.overengineer.bettacraft.crucible.CrucibleMenu>> CRUCIBLE = MENUS.register("crucible",
             () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.crucible.CrucibleMenu::new));

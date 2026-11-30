@@ -798,6 +798,19 @@
 			y: -6.5d
 		},
 		{
+			dependencies: ["4D1E5B0E3AE333CE", "510CECC79FBBC892"],
+			description: ["{\"translate\":\"quest.bettacraft.pond_heater.desc\"}"],
+			id: "1B004FEFA76DB842",
+			rewards: [{ id: "13BB11657F5F9908", type: "xp", xp: 100 }],
+			tags: ["bettacraft_feature:ponds.pondHeaters"],
+			tasks: [
+				{ id: "08F02C8820FA0934", item: { count: 1, id: "bettacraft:pond_heater" }, type: "item" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.pond_heater.title\"}",
+			x: 2.5d,
+			y: -2.8d
+		},
+		{
 			dependencies: ["510CECC79FBBC892"],
 			description: ["{\"translate\":\"quest.bettacraft.filter_lines.desc\"}"],
 			id: "1A4B85F432B08214",

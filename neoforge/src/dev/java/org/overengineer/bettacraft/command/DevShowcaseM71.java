@@ -12,16 +12,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.plants.PlantSpecies;
 import org.overengineer.bettacraft.pond.PondStatus;
 import org.overengineer.bettacraft.pond.plants.PondPlant;
+import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.tankmates.TankmateSpecies;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * M71 part D: the showcase row "Teiche" (built by {@link DevShowcase} and by the M71 client smoke, which takes its pictures of
- * these ponds): a garden pond of fresh water (every pond fish and every pond plant, a substrate of vanilla blocks, a filter and an
- * air pump on pipes), a tropical pond heated by a heater filter (bettas, tankmates, aquarium plants planted in it, a lotus), a
- * salt pond (sea salt, corals, garibaldi and clownfish), a pond joined to a river ("open"), one too big for a pond, and two winter
- * ponds in a frozen biome (one freezes over, the one with a heater filter stays open). Every pond is checked after building;
+ * these ponds): a garden pond of fresh water (every pond fish and every pond plant, a substrate of vanilla blocks, a multiblock
+ * filter on the pump and an air pump on pipes), a tropical pond heated by a pond heater in the slots of its multiblock filter
+ * (M72; bettas, tankmates, aquarium plants planted in it, a lotus), a salt pond (sea salt, corals, garibaldi and clownfish), a pond
+ * joined to a river ("open"), one too big for a pond, and two winter ponds in a frozen biome (one freezes over, the one with a
+ * heater in its multiblock filter stays open). Every pond is checked after building;
  * what is wrong goes to {@link #PROBLEMS} and the log ({@code [showcase] M71 ...}). {@code at}: the row start at tank height (the
  * ground two below).
  */
@@ -58,7 +60,9 @@ public final class DevShowcaseM71 {
         // 1: the garden pond (fresh water): 17 x 11, 2 deep, a shallow shelf in the west for the marsh plants
         DevPonds.Pond garden = DevPonds.pond(level, g0.offset(x + 1, 0, 1), 17, 11, 2, DevShowcaseM71::substrate, b(Blocks.DIRT), b(Blocks.GRASS_BLOCK));
         for (int dz = 0; dz < 11; dz++) for (int dx = 0; dx < 2; dx++) DevPonds.shelf(level, garden, dx, dz, b(Blocks.MUD));
-        DevPonds.devices(level, garden, 0, true);
+        DevPonds.airPump(level, garden);
+        // M72: ponds are filtered by a multiblock filter (four chambers: the outlet over the open water past the shelf's plants)
+        DevPonds.multiblockFilter(level, garden, 4, ModItems.FILTER_FOAM.get());
         PondPlant[] tall = {PondPlant.SACRED_LOTUS, PondPlant.MARES_TAIL, PondPlant.CATTAIL, PondPlant.COMMON_REED, PondPlant.FLOWERING_RUSH,
                 PondPlant.PICKERELWEED, PondPlant.YELLOW_FLAG_IRIS, PondPlant.ARROWHEAD, PondPlant.MARSH_MARIGOLD};
         for (int i = 0; i < tall.length; i++) {
@@ -102,14 +106,17 @@ public final class DevShowcaseM71 {
         }
         DevPonds.settle(level, garden, 3);
         expect(garden, PondStatus.POND, "garden pond");
+        if (garden.pump().multiblockFilters() != 1) PROBLEMS.add("garden pond: its multiblock filter does not run for it"); // M72
         out.put("garden", garden.center());
         out.put("garden_pump", garden.pumpPos());
         x += 17 + 2 + GAP;
 
-        // 2: the tropical pond, heated by a heater filter on the pipes (27 °C): bettas, tankmates, aquarium plants and a lotus
+        // 2: the tropical pond, heated by a pond heater in the slots of its multiblock filter (27 °C, M72): bettas, tankmates,
+        // aquarium plants and a lotus
         DevPonds.Pond tropic = DevPonds.pond(level, g0.offset(x + 1, 0, 1), 9, 7, 2, (dx, dz) -> b(Blocks.SAND), b(Blocks.DIRT), b(Blocks.STONE_BRICKS));
         DevPonds.shelf(level, tropic, 0, 0, b(Blocks.MUD));
-        DevPonds.devices(level, tropic, 2, true);
+        DevPonds.airPump(level, tropic);
+        var tropicFilter = DevPonds.multiblockFilter(level, tropic, 3, ModItems.CERAMIC_RINGS.get(), ModItems.POND_HEATER.get());
         tropic.pump().data().setTargetTemp(27F);
         PlantSpecies[] aq = {PlantSpecies.AMAZON_SWORD, PlantSpecies.CRYPT_GREEN, PlantSpecies.CRYPT_FLAMINGO, PlantSpecies.ROTALA};
         for (int i = 0; i < aq.length; i++) {
@@ -124,14 +131,18 @@ public final class DevShowcaseM71 {
         for (int i = 0; i < 3; i++) DevPonds.fish(level, tropic.bottom(6, 1 + i), TankmateSpecies.GUPPY, null, i % 2 == 0, i * 50F);
         DevPonds.settle(level, tropic, 3);
         expect(tropic, PondStatus.POND, "tropical pond");
+        if (tropic.pump().multiblockFilters() != 1 || tropicFilter.heatBlocks() < 256) PROBLEMS.add("tropical pond: its multiblock filter with the pond heater does not run for it ("
+                + tropic.pump().multiblockFilters() + " filters, " + tropic.pump().heatBlocks() + " blocks, problem " + tropicFilter.problem() + ")");
         out.put("tropic", tropic.center());
         out.put("tropic_pump", tropic.pumpPos());
+        out.put("tropic_filter", tropicFilter.getBlockPos()); // M72
         x += 9 + 2 + GAP;
 
-        // 3: the salt pond (sea water, a heater filter for the corals' warmth): corals, garibaldi and clownfish
+        // 3: the salt pond (sea water, a large heater in its multiblock filter for the corals' warmth): corals, garibaldi and clownfish
         DevPonds.Pond salt = DevPonds.pond(level, g0.offset(x + 1, 0, 1), 8, 6, 2, (dx, dz) -> b(Blocks.SAND), b(Blocks.STONE), b(Blocks.SMOOTH_SANDSTONE));
         salt.pump().data().setSalinity(35F);
-        DevPonds.devices(level, salt, 1, true);
+        DevPonds.airPump(level, salt);
+        DevPonds.multiblockFilter(level, salt, 2, ModItems.CERAMIC_RINGS.get(), ModItems.HEATER_LARGE.get());
         salt.pump().data().setTargetTemp(24F);
         PlantSpecies[] corals = {PlantSpecies.ZOANTHUS, PlantSpecies.MUSHROOM_CORAL, PlantSpecies.LEATHER_CORAL, PlantSpecies.HAMMER_CORAL, PlantSpecies.ACROPORA};
         for (int i = 0; i < corals.length; i++) {
@@ -170,18 +181,20 @@ public final class DevShowcaseM71 {
         out.put("big_pump", big.pumpPos());
         x += 22 + 2 + GAP;
 
-        // 6: two winter ponds in a frozen biome: the one without a heater freezes over, the one with a heater filter stays open
+        // 6: two winter ponds in a frozen biome: the one without a heater freezes over, the one with a heater in its multiblock filter
+        // stays open
         BlockPos wnw = g0.offset(x + 1, 0, 1);
         DevPonds.biome(level, wnw.offset(-6, -3, -2), wnw.offset(18, 4, 7), "minecraft:frozen_peaks");
         DevPonds.Pond cold = DevPonds.pond(level, wnw, 5, 4, 2, (dx, dz) -> b(Blocks.GRAVEL), b(Blocks.DIRT), b(Blocks.SNOW_BLOCK));
         DevPonds.fish(level, cold.bottom(2, 1), TankmateSpecies.GOLDFISH, "red", true, 0F);
         DevPonds.Pond warm = DevPonds.pond(level, wnw.offset(10, 0, 0), 5, 4, 2, (dx, dz) -> b(Blocks.GRAVEL), b(Blocks.DIRT), b(Blocks.SNOW_BLOCK));
-        DevPonds.devices(level, warm, 2, false);
+        var warmFilter = DevPonds.multiblockFilter(level, warm, 2, ModItems.FILTER_FOAM.get(), ModItems.HEATER_LARGE.get());
         warm.pump().data().setTargetTemp(12F);
         DevPonds.fish(level, warm.bottom(2, 1), TankmateSpecies.GOLDFISH, "red_white", false, 0F);
         for (int i = 0; i < 40; i++) {
             org.overengineer.bettacraft.pond.PondCare.care(level, cold.pump(), 200);
             org.overengineer.bettacraft.pond.PondCare.care(level, warm.pump(), 200);
+            warmFilter.run(level, false);
         }
         cold.pump().rescan(level);
         warm.pump().rescan(level);
