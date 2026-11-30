@@ -41,9 +41,9 @@ final class LangM72Pond {
         a.accept("jade.bettacraft.mb_filter.ignored", "%s segment(s) not counted (at most %s)");
         a.accept("jade.bettacraft.mb_filter.segment_heater", "This segment heats %s water blocks");
         a.accept("jade.bettacraft.mb_filter.segment_cooler", "This segment cools %s water blocks");
-        a.accept("jade.bettacraft.mb_filter.segment_ignored", "Not counted: the filter already has %s pond heaters and coolers");
+        a.accept("jade.bettacraft.mb_filter.segment_ignored", "Not counted: more than %s segments");
         a.accept("jade.bettacraft.mb_filter.segment_off", "Switched off (features.ponds.pondHeaters)");
-        a.accept("jade.bettacraft.mb_filter.segment_alone", "Not on a multiblock filter: place it against a chamber or the pump head");
+        a.accept("jade.bettacraft.mb_filter.segment_alone", "Not on a multiblock filter");
         a.accept("jade.bettacraft.mb_filter.heat_no_power", "Pond heaters: not enough FE");
         a.accept("jade.bettacraft.mb_filter.ponds", "Runs for %s pond(s)");
         a.accept("jade.bettacraft.mb_filter.pond", "Pond at %s: %s %%, cleans %s, heats %s blocks");
