@@ -9,6 +9,8 @@ item_ids:
   - bettacraft:filter_pump_head
   - bettacraft:filter_inlet
   - bettacraft:filter_outlet
+  - bettacraft:pond_heater
+  - bettacraft:pond_cooler
 ---
 
 # Multiblock external filter
@@ -47,23 +49,23 @@ places the block instead of opening the screen, so you can build the aquarium on
 
 The old one-block [external filter](filters.md) stays the small variant.
 
-## Heaters and coolers
+## Pond heaters and coolers
 
-The pump head has **six heater slots**: right-click a part of the filter with a heater or cooler (it goes into a free slot), or
-open them with the **Heaters...** button of the filter's screen. They take every [heater](heaters.md) and [cooler](coolers.md),
-and the [pond heater and pond cooler](../ponds/pond_heater.md) (256 water blocks each), which fit only here. Hoppers, pipes and
-other mods' item transport can fill them too. They work for **every tank and pond the filter runs for**, shared by their water
-volume like the cleaning, and only while its pump runs. A tank pays their FE from its store like any heater; a pond's share
-comes from the filter's own store. Breaking the pump head drops them.
+The [pond heater and pond cooler](../ponds/pond_heater.md) (256 water blocks each) are **segments** of the filter: blocks placed
+against it like a chamber (touching a chamber, the pump head or another segment). A filter counts **at most six** of them
+together, mixed as you like; a seventh does nothing and the screen and the overlays say so in red. They work for **every tank
+and pond the filter runs for**, shared by their water volume like the cleaning, and only while its pump runs. A tank pays their
+FE from its store like any heater; a pond's share comes from the pump head's store. The small, medium and large heaters and
+coolers have no place on the filter (put them into the tank or an external filter; for a pond they do nothing).
 
-![The filter's heater slots](../images/pond_filter_heaters.png)
+![The tropical pond's filter with two pond heaters](../images/pond_filter_segments.png)
 
 ## Ponds
 
 A multiblock filter is the filter of a [pond](../ponds.md): any part of it that touches the [pond pump](../ponds/pond_pump.md)
 or a pipe of its lines makes it work for that pond (no guards needed). For example the inlet right on the pump, the chambers
 beside it and the outlet facing into the pond's water. In a pond it cleans `ponds.multiblockFilterFactor` times (3) the water
-blocks of its media, and the heaters and coolers of its slots warm or cool the pond. Its screen lists the ponds it runs for.
+blocks of its media, and its pond heater and cooler segments warm or cool the pond. Its screen lists the ponds it runs for.
 External filters do nothing for a pond.
 
 

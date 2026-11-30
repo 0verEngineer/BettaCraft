@@ -31,8 +31,8 @@ item_ids:
   block is **under the water surface**; the tooltip of the interior button in the menu shows heaters that are dry.
 * **In an external filter:** an [external filter](filters.md) has two heater slots for heaters of any size, for example
   two large ones. They count fully while the filter is attached to the aquarium.
-* **In a multiblock filter:** its [six heater slots](multiblock_filter.md) work for every tank and pond the filter runs for,
-  shared by water volume. For ponds there is the bigger [pond heater](../ponds/pond_heater.md) (256 water blocks).
+* **Not for ponds:** heaters do nothing for a pond. A pond is heated by [pond heaters](../ponds/pond_heater.md) (256 water
+  blocks each), segments of a [multiblock filter](multiblock_filter.md).
 
 Several heaters add up. The tank menu says whether they are enough ("128 blocks for 36 water blocks") and sets the
 target temperature (20 to 32 °C, default 27 °C). See [Temperature](../aquarium/temperature.md).

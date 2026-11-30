@@ -47,9 +47,10 @@ What the pump can find:
 ## The water of a pond
 
 * **Temperature** follows the air: the biome, the time of day and, with Serene Seasons, the season. Much water changes its
-  temperature slowly (`ponds.temperatureTauDays`). Tropical fish such as bettas need a **heater** in a cold pond: the heaters
-  and coolers in the six slots of a **multiblock filter** on the pump heat or cool the pond to its target temperature; for a big
-  pond there are the [pond heater and pond cooler](ponds/pond_heater.md) (256 water blocks each).
+  temperature slowly (`ponds.temperatureTauDays`). Tropical fish such as bettas need a **heater** in a cold pond: the
+  [pond heaters and pond coolers](ponds/pond_heater.md) (256 water blocks each), segments of a **multiblock filter** on the pump,
+  heat or cool the pond to its target temperature (at most six per filter; the small, medium and large heaters do nothing for a
+  pond).
 * **Rain and sun:** rain on the open surface tops the **level** up and dilutes salt, waste and nitrate; sun and warmth let it
   evaporate (what is dissolved stays behind). The level is a share of the dug water; no water blocks are added or removed.
   Below `ponds.lowLevelBelow` % the water is bad for the animals.
@@ -67,7 +68,7 @@ With `features.ponds.nature = false` there is no weather: every pond keeps `pond
 
 ![Two winter ponds: the one without a heater froze over, the heated one stays open](images/pond_winter.png)
 
-![A tropical pond heated by a pond heater in its multiblock filter: bettas, danios and guppies between aquarium plants and a lotus](images/pond_tropical.png)
+![A tropical pond heated by the pond heaters of its multiblock filter: bettas, danios and guppies between aquarium plants and a lotus](images/pond_tropical.png)
 
 ![A salt water pond: garibaldi and clownfish between corals](images/pond_salt.png)
 
@@ -86,8 +87,8 @@ oxygen, salt and space (`ponds.blocksPerFish` water blocks per adult fish). Anim
 ## Technology through pipes
 
 With `features.ponds.devices` the devices on the pump's pipes work for the pond (a device touching the pump or a pipe of its
-lines): a **[multiblock filter](equipment/multiblock_filter.md)** (any part of it: its cleaning and the heaters and coolers in
-its six slots), **air pumps**, water sources at the end of a line
+lines): a **[multiblock filter](equipment/multiblock_filter.md)** (any part of it: its cleaning and its pond heater and cooler
+segments), **air pumps**, water sources at the end of a line
 (reservoirs, other mods' tanks; water pumps push water in) that top the level up, the **water change controller** and a
 **level sensor** right at the pump, which gives its redstone signal while the pond is below its target. See
 [pipes](equipment/pipes.md) and the [water system](equipment/water_system.md).
@@ -99,7 +100,7 @@ and the overlays of the pump and of the filter say so too; a filter built that w
 * A multiblock filter in a pond cleans `ponds.multiblockFilterFactor` times (3 by default) the water blocks of its media (a
   pond is stocked thinner than a tank and its surface and plants help): two ceramic chambers keep 144 water blocks clean, a
   full filter of 16 ceramic chambers 1152, enough for the biggest pond. One filter may also serve tanks: its cleaning and its
-  heaters are shared by the water volumes.
+  pond heaters are shared by the water volumes.
 * Its pump head shows the ponds it runs for (share, cleaning, heating) in its screen.
 
 ![The tropical pond's multiblock filter on its pump: inlet on the pump, chambers over the water, the outlet into the pond](images/pond_filter_screen.png)
