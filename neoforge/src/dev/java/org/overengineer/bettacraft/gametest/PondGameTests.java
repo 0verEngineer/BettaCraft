@@ -520,7 +520,7 @@ public final class PondGameTests {
         // the pump as M71 saved it: data version 1, a heated pond (26 C) whose heaters were the external filter's
         net.minecraft.nbt.CompoundTag pond = new net.minecraft.nbt.CompoundTag();
         pond.putInt("v", 1);
-        pond.putUUID("id", java.util.UUID.nameUUIDFromBytes("m71 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        org.overengineer.bettacraft.util.NbtCompat.putUUID(pond, "id", java.util.UUID.nameUUIDFromBytes("m71 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         pond.putFloat("temp", 26.0F);
         pond.putFloat("target", 26.0F);
         pond.putFloat("quality", 0.9F);
@@ -529,7 +529,7 @@ public final class PondGameTests {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
         tag.put("pond", pond);
         tag.putString("status", "pond");
-        be.loadCustomOnly(tag, level.registryAccess());
+        be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
         h.assertTrue(be.data().log().isEmpty() && Math.abs(be.data().waterTemp() - 26) < 1e-4, "the M71 pond loaded");
         be.rescan(level);
         care(h, be, 3.0);
@@ -539,7 +539,7 @@ public final class PondGameTests {
         // saved by M72 (version 2, told): loaded again, not told twice
         net.minecraft.nbt.CompoundTag saved = be.saveCustomOnly(level.registryAccess());
         h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == 2 && saved.getCompoundOrEmpty("pond").getBooleanOr("ext_told", false), "saved as version 2, told: " + saved.getCompoundOrEmpty("pond"));
-        be.loadCustomOnly(saved, level.registryAccess());
+        be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), saved));
         be.rescan(level);
         care(h, be, 1.0);
         long told = be.data().log().stream().filter(e -> e.key().equals("log.bettacraft.pond.external_filter")).count();
