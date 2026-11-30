@@ -239,6 +239,10 @@
   "quest.510CECC79FBBC892.quest_desc": [
     "{\"translate\":\"quest.bettacraft.multiblock_filter.desc\"}"
   ],
+  "quest.1B004FEFA76DB842.title": "{\"translate\":\"quest.bettacraft.pond_heater.title\"}",
+  "quest.1B004FEFA76DB842.quest_desc": [
+    "{\"translate\":\"quest.bettacraft.pond_heater.desc\"}"
+  ],
   "quest.1A4B85F432B08214.title": "{\"translate\":\"quest.bettacraft.filter_lines.title\"}",
   "quest.1A4B85F432B08214.quest_desc": [
     "{\"translate\":\"quest.bettacraft.filter_lines.desc\"}"
