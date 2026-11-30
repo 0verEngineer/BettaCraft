@@ -160,23 +160,27 @@ public final class ClimbGameTests {
      * face: the way down is no fall (no fall damage when it reaches the ground).
      */
     private static void comesDown(GameTestHelper h, HerpSpecies s, BlockState face, long seed) {
+        comesDown(h, s, face, seed, 6, 5, 20);
+    }
+
+    private static void comesDown(GameTestHelper h, HerpSpecies s, BlockState face, long seed, int wall, int up, int hold) {
         for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) {
             h.setBlock(new BlockPos(x, 1, z), Blocks.STONE.defaultBlockState());
-            if (x == 12) for (int y = 2; y <= 7; y++) h.setBlock(new BlockPos(x, y, z), face);
+            if (x == 12) for (int y = 2; y < 2 + wall; y++) h.setBlock(new BlockPos(x, y, z), face);
         }
         BlockPos base = h.absolutePos(BlockPos.ZERO);
         double ground = base.getY() + 2;
         HerpEntity e = herp(h, s, 9.5, 2, 16.5, seed);
-        e.climbPart(5, 20);
+        e.climbPart(up, hold);
         Watch w = new Watch(e);
         boolean[] down = {false};
         h.onEachTick(() -> {
             w.tick(ground);
-            if (w.maxY > 4.9 && !e.climbingInWorld() && e.onGround()) down[0] = true;
+            if (w.maxY > up - 0.1 && !e.climbingInWorld() && e.onGround()) down[0] = true;
             if (!e.climbingInWorld() && w.maxY < 1) e.getMoveControl().setWantedPosition(base.getX() + 12.5, e.getY(), base.getZ() + 16.5, 1.0);
         });
         h.succeedWhen(() -> {
-            check(w.maxY > 4.9, "five blocks up: " + w.numbers());
+            check(w.maxY > up - 0.1, up + " blocks up: " + w.numbers());
             check(down[0] && e.getY() < ground + 0.1, "down again: " + e.position() + " / " + w.numbers());
             check(w.hurt == null && e.getHealth() >= e.getMaxHealth() - 1e-3, "unhurt: " + w.numbers());
             check(w.maxGap <= MAX_GAP, "hitbox on the face: " + w.numbers());
@@ -187,6 +191,12 @@ public final class ClimbGameTests {
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 1600)
     public static void climbCrestedGeckoComesDownUnhurt(GameTestHelper h) {
         comesDown(h, HerpSpecies.CRESTED_GECKO, Blocks.STONE.defaultBlockState(), 7211L);
+    }
+
+    /** Seven blocks up an eight-block wall and a long hold there: the way down still reaches the ground (it let go high up). */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 1600)
+    public static void climbCrestedGeckoLongHoldComesDownUnhurt(GameTestHelper h) {
+        comesDown(h, HerpSpecies.CRESTED_GECKO, Blocks.STONE.defaultBlockState(), 7213L, 8, 7, 500);
     }
 
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 1600)
@@ -203,6 +213,9 @@ public final class ClimbGameTests {
     public static void climbRoamingAnimalsStayOnTheFace(GameTestHelper h) {
         java.util.Random r = new java.util.Random(72);
         for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.GRASS_BLOCK.defaultBlockState());
+        // a fence of iron bars round the field (no face to climb, too high to step over): nobody walks off to the next test
+        for (int i = 0; i < 32; i++) for (int y = 2; y <= 3; y++) for (BlockPos b : new BlockPos[] {new BlockPos(i, y, 0), new BlockPos(i, y, 31), new BlockPos(0, y, i), new BlockPos(31, y, i)})
+            h.setBlock(b, Blocks.IRON_BARS.defaultBlockState());
         for (int i = 0; i < 40; i++) {
             int x = 2 + r.nextInt(27), z = 2 + r.nextInt(27), w = 1 + r.nextInt(4), d = 1 + r.nextInt(4), ht = r.nextInt(3) == 0 ? 3 : 1;
             for (int a2 = x; a2 < Math.min(31, x + w); a2++) for (int b = z; b < Math.min(31, z + d); b++) for (int y = 2; y < 2 + ht; y++)
