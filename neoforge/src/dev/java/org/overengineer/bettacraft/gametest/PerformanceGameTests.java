@@ -298,7 +298,7 @@ public final class PerformanceGameTests {
         }
         if (waited >= 400) {
             FishAiThrottle.forTests(null);
-            throw new GameTestAssertException("decisions were put off: " + (FishAiThrottle.skipped - before) + " in " + (100 + waited) + " ticks");
+            throw new GameTestFailure("decisions were put off: " + (FishAiThrottle.skipped - before) + " in " + (100 + waited) + " ticks");
         }
         h.runAfterDelay(10, () -> putOff(h, before, waited + 10));
     }

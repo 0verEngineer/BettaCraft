@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -12,16 +12,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.big.BigAnimals;
 import org.overengineer.bettacraft.big.TransportTubItem;
@@ -84,7 +84,7 @@ public final class CatchingGameTests {
             new Way("creative, one, main hand, full inventory", true, 1, InteractionHand.MAIN_HAND, true));
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure(what);
     }
 
     private static ServerPlayer player(GameTestHelper h) {
@@ -96,12 +96,12 @@ public final class CatchingGameTests {
     private static void prepare(GameTestHelper h, ServerPlayer sp, Way w, ItemStack container, BlockPos at) {
         sp.gameMode.changeGameModeForPlayer(w.creative() ? GameType.CREATIVE : GameType.SURVIVAL);
         sp.getInventory().clearContent();
-        sp.getInventory().selected = 0;
+        sp.getInventory().setSelectedSlot(0);
         CatchGuard.reset(sp);
-        sp.getCooldowns().removeCooldown(container.getItem());
-        sp.getCooldowns().removeCooldown(ModItems.LARGE_NET.get());
+        sp.getCooldowns().removeCooldown(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(container.getItem()));
+        sp.getCooldowns().removeCooldown(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ModItems.LARGE_NET.get()));
         BlockPos p = h.absolutePos(at);
-        sp.teleportTo(h.getLevel(), p.getX() + 0.5, p.getY() + 2, p.getZ() + 0.5, 0F, 0F);
+        sp.teleportTo(h.getLevel(), p.getX() + 0.5, p.getY() + 2, p.getZ() + 0.5, java.util.Set.of(), 0F, 0F, true);
         if (w.full()) for (int i = 0; i < sp.getInventory().getContainerSize(); i++) sp.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
         sp.setItemInHand(w.hand(), container.copyWithCount(w.count()));
         clearDrops(h);
@@ -112,7 +112,7 @@ public final class CatchingGameTests {
     }
 
     private static AABB area(GameTestHelper h) {
-        return new AABB(h.absolutePos(new BlockPos(-4, -2, -4)).getCenter(), h.absolutePos(new BlockPos(36, 14, 36)).getCenter());
+        return new AABB(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(new BlockPos(-4, -2, -4))), net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(new BlockPos(36, 14, 36))));
     }
 
     /** Every stack the player has (inventory, both hands, armour) and every item dropped near the test. */
@@ -198,7 +198,7 @@ public final class CatchingGameTests {
         List<ItemStack> before = everything(h, sp);
         int e0 = count(before, empty), f0 = count(before, s -> TankInhabitants.containedType(s) == fish.getType());
         if (w.hand() == InteractionHand.OFF_HAND) sp.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        sp.interactOn(fish, w.hand());
+        sp.interactOn(fish, w.hand(), net.minecraft.world.phys.Vec3.ZERO);
         return caughtSafely(h, sp, fish, fish.getType(), empty, e0, f0, w.creative(), what);
     }
 
@@ -243,7 +243,7 @@ public final class CatchingGameTests {
             }
             org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("M72: the fish bag caught {} fish, nothing lost", caught);
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -256,7 +256,7 @@ public final class CatchingGameTests {
             Predicate<ItemStack> emptyJar = st -> st.getItem() instanceof org.overengineer.bettacraft.mobs.MobJarItem
                     && org.overengineer.bettacraft.mobs.MobJarItem.containedType(st) == null;
             for (Way w : WAYS) {
-                var z = h.spawn(EntityType.ZOMBIE, new BlockPos(12, 2, 12));
+                var z = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(12, 2, 12));
                 z.setNoAi(true);
                 z.setHealth(4F);
                 prepare(h, sp, w, new ItemStack(ModItems.MOB_JAR.get()), new BlockPos(12, 2, 12));
@@ -264,7 +264,7 @@ public final class CatchingGameTests {
                 done(h, z);
             }
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -297,13 +297,13 @@ public final class CatchingGameTests {
             // a vanilla cod into a vanilla bucket, both hands
             for (Way w : WAYS) {
                 if (w.count() > 1 || w.creative() && w.full()) continue;
-                Entity cod = EntityType.COD.spawn(h.getLevel(), h.absolutePos(new BlockPos(4, 3, 4)), MobSpawnType.SPAWN_EGG);
+                Entity cod = net.minecraft.world.entity.EntityTypes.COD.spawn(h.getLevel(), h.absolutePos(new BlockPos(4, 3, 4)), EntitySpawnReason.SPAWN_ITEM_USE);
                 prepare(h, sp, w, new ItemStack(Items.WATER_BUCKET), new BlockPos(4, 3, 4));
                 check(click(h, sp, cod, w, new ItemStack(Items.WATER_BUCKET), WATER_BUCKET, "cod " + w.name()), "cod " + w.name() + ": not caught");
                 done(h, cod);
             }
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -331,7 +331,7 @@ public final class CatchingGameTests {
                 }
             }
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -364,7 +364,7 @@ public final class CatchingGameTests {
                     "a wild koi went into the tub without the net");
             done(h, wild);
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -399,7 +399,7 @@ public final class CatchingGameTests {
                 }
             }
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -432,7 +432,7 @@ public final class CatchingGameTests {
                     Component.literal("orfe"));
             check(count(everything(h, sp), st -> TankmateItems.bagSpecies(st) != null) == 0, "no bag, no catch");
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }

@@ -6,13 +6,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.entity.SwimPose;
 import org.overengineer.bettacraft.entity.betta.LifeStage;
@@ -204,7 +204,7 @@ public final class FishMotionGameTests {
         double fx = 0.2 + 0.6 * ((i * 37) % 10) / 10.0, fz = 0.2 + 0.6 * ((i * 53) % 10) / 10.0;
         Vec3 p = w.clamp(new Vec3(b.minX + (b.maxX - b.minX) * fx, b.minY + 0.4, b.minZ + (b.maxZ - b.minZ) * fz), 0.4, 0.1, 0.2);
         TankmateEntity e = TankmateBreeding.spawn(h.getLevel(), c, s, TankmateGenes.wild(s), i % 2 == 0, LifeStage.ADULT, 0, p);
-        if (e == null) throw new GameTestAssertException("could not spawn " + s.id());
+        if (e == null) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("could not spawn " + s.id());
         e.getRandom().setSeed(7200L + i);
         e.health().feed();
         return e;
@@ -212,10 +212,10 @@ public final class FishMotionGameTests {
 
     /** A wild fish in the water of the world at (x, y, z) of the test. */
     private static TankmateEntity wild(GameTestHelper h, TankmateSpecies s, double x, double y, double z, int i) {
-        TankmateEntity e = ModEntities.TANKMATES.get(s).get().create(h.getLevel());
-        if (e == null) throw new GameTestAssertException("no " + s.id());
+        TankmateEntity e = ModEntities.TANKMATES.get(s).get().create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (e == null) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("no " + s.id());
         Vec3 p = h.absoluteVec(new Vec3(x, y, z));
-        e.moveTo(p.x, p.y, p.z, i * 47F, 0F);
+        e.snapTo(p.x, p.y, p.z, i * 47F, 0F);
         e.getRandom().setSeed(7300L + i);
         e.setPersistenceRequired();
         h.getLevel().addFreshEntity(e);
@@ -249,8 +249,8 @@ public final class FishMotionGameTests {
         }
         measure(h, "tank", tracks, s -> {
             for (Sum x : s.values()) {
-                if (x.rushes() > 0.5) throw new GameTestAssertException("rushes up through the water: " + x);
-                if (x.leaps() > 0.01) throw new GameTestAssertException("out of a tank's water: " + x);
+                if (x.rushes() > 0.5) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("rushes up through the water: " + x);
+                if (x.leaps() > 0.01) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("out of a tank's water: " + x);
             }
         });
     }
@@ -269,8 +269,8 @@ public final class FishMotionGameTests {
         }
         measure(h, "pond", tracks, s -> {
             for (Sum x : s.values()) {
-                if (x.rushes() > 0.5) throw new GameTestAssertException("rushes up through the water: " + x);
-                if (x.leaps() > 0.5) throw new GameTestAssertException("leaps out of the pond: " + x);
+                if (x.rushes() > 0.5) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("rushes up through the water: " + x);
+                if (x.leaps() > 0.5) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("leaps out of the pond: " + x);
             }
         });
     }
@@ -310,9 +310,9 @@ public final class FishMotionGameTests {
      * second; a koi (it never rests) gets on at 0.15 blocks a second at least.
      */
     private static void check(Sum x) {
-        if (x.species().equals("koi") && x.speed() < 0.15) throw new GameTestAssertException("hardly gets on: " + x);
-        if (Double.isFinite(x.movingHz()) && x.movingHz() > 2.5) throw new GameTestAssertException("beats too fast: " + x);
-        if (Double.isFinite(x.stride()) && x.stride() < 0.3) throw new GameTestAssertException("beats much for the way: " + x);
-        if (Double.isFinite(x.restHz()) && x.restHz() > 1.0) throw new GameTestAssertException("beats fast at rest: " + x);
+        if (x.species().equals("koi") && x.speed() < 0.15) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("hardly gets on: " + x);
+        if (Double.isFinite(x.movingHz()) && x.movingHz() > 2.5) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("beats too fast: " + x);
+        if (Double.isFinite(x.stride()) && x.stride() < 0.3) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("beats much for the way: " + x);
+        if (Double.isFinite(x.restHz()) && x.restHz() > 1.0) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("beats fast at rest: " + x);
     }
 }
