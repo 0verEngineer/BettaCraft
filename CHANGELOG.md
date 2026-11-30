@@ -46,6 +46,9 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
 - A block placed into a multiblock filter's inlet or outlet (for example a pond plant) could crash the filter's tick.
 - With an Iris shader pack, the plants of the tank miniatures cast shadows on this Minecraft version too (before only on
   1.21.1); `render.miniaturePlantSwayingShadows` works here as well.
+- NeoForge: a server or world start now and then lost the wild plants and corals of the world generation (log: "Failed to
+  parse bettacraft:wild_land_plants"): the registries of this Minecraft version load on several threads and NeoForge's tag
+  listeners were not safe for that.
 
 ## [1.60.0-beta.1] - 2026-11-29
 
