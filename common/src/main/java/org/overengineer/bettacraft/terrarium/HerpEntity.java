@@ -394,7 +394,10 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
             case 2 -> {
                 setDeltaMovement(px * 0.01, 0, pz * 0.01);
                 getNavigation().stop();
-                if (--climbHold <= 0) climbPhase = 3;
+                if (--climbHold <= 0) {
+                    climbPhase = 3;
+                    climbTicks = 0; // M72: the way down has its own time limit (it let go high up after a long hold and fell)
+                }
             }
             default -> {
                 if (onGround() || climbTicks > 600) {
