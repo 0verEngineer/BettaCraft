@@ -262,7 +262,7 @@ class SchemaMigrationTest {
         assertEquals(3, Schemas.CABINET.currentVersion());
         assertEquals(1, Schemas.GUIDE_BOOK.currentVersion());
         assertEquals(1, Schemas.CULTURE_TUB.currentVersion());
-        assertEquals(2, Schemas.FILTER_PUMP_HEAD.currentVersion());
+        assertEquals(1, Schemas.FILTER_PUMP_HEAD.currentVersion());
     }
 
     /** Frozen M24..M39 (v0, no schema) pump head: kept as it was and marked retrofit (M40, D2: it needs guards now). */
@@ -271,29 +271,13 @@ class SchemaMigrationTest {
         CompoundTag v0 = snbt("{power:7,problem:\"NONE\",chambers:2,inlets:1,outlets:1,flow:70,clean:36.0d,tank:{X:1,Y:64,Z:2},"
                 + "media:[I;1000,2050],energy:500,spring:0L}");
         CompoundTag v1 = Schemas.FILTER_PUMP_HEAD.migrate(v0);
-        assertEquals(2, Schema.read(v1));
+        assertEquals(1, Schema.read(v1));
         assertTrue(v1.getBoolean("retrofit"), "a filter from before M40 needs its guards");
         assertEquals(7, v1.getInt("power"), "the regulator is kept");
         assertEquals(2050, v1.getIntArray("media")[1], "the media are kept");
         // a pump head saved by M40 keeps its own value
         CompoundTag now = Schemas.FILTER_PUMP_HEAD.stamp(snbt("{power:10,retrofit:0b}"));
         assertFalse(Schemas.FILTER_PUMP_HEAD.migrate(now).getBoolean("retrofit"));
-    }
-
-    /** Frozen M40 (v1) pump head: M72 adds the six empty heater slots; everything else stays. */
-    @Test
-    void pumpHeadV1GetsSixHeaterSlots() {
-        CompoundTag v1 = snbt("{schema:1,power:9,problem:\"NONE\",chambers:3,inlets:1,outlets:1,flow:90,clean:60.0d,media:[I;2000,2010,1000],"
-                + "retrofit:0b,tanks:[],line_limit:-1,energy:100,spring:0L}");
-        CompoundTag v2 = Schemas.FILTER_PUMP_HEAD.migrate(v1);
-        assertEquals(2, Schema.read(v2));
-        assertEquals(6, v2.getCompound("heaters").getInt("Size"), "six heater slots");
-        assertTrue(v2.getCompound("heaters").getList("Items", 10).isEmpty(), "all empty");
-        assertEquals(9, v2.getInt("power"), "the regulator is kept");
-        assertFalse(v2.getBoolean("retrofit"), "no guards asked again");
-        // a pump head of M72 keeps its heaters
-        CompoundTag now = Schemas.FILTER_PUMP_HEAD.stamp(snbt("{power:10,heaters:{Size:6,Items:[{Slot:0,id:\"bettacraft:pond_heater\",count:1}]}}"));
-        assertEquals(1, Schemas.FILTER_PUMP_HEAD.migrate(now).getCompound("heaters").getList("Items", 10).size());
     }
 
     /** Frozen M8 (v4) controller: the evaporation placeholder goes, water quality and power stay or get defaults. */

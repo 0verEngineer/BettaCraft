@@ -59,23 +59,10 @@ public final class Schemas {
     /**
      * Pump head of the multiblock filter (M24; versioned from M40). v0 -> v1 (M40, D2): a pump head from before M40 is
      * marked {@code retrofit}: its filter now needs guards on every connection in the tanks, and its warnings say so.
-     * v1 -> v2 (M72): the six heater slots ({@code heaters}, an empty item handler of 6 slots for a pump head from before).
      */
     public static final MigrationChain FILTER_PUMP_HEAD = MigrationChain.builder("filter_pump_head")
             .step(0, Schemas::pumpHeadV0toV1)
-            .step(1, Schemas::pumpHeadV1toV2)
             .build();
-
-    /** Pump head v1 -> v2 (M72): the six empty heater slots of the multiblock filter. */
-    static CompoundTag pumpHeadV1toV2(CompoundTag data) {
-        if (!data.contains("heaters", Tag.TAG_COMPOUND)) {
-            CompoundTag h = new CompoundTag();
-            h.put("Items", new net.minecraft.nbt.ListTag());
-            h.putInt("Size", 6);
-            data.put("heaters", h);
-        }
-        return data;
-    }
 
     /** Larva tub and artemia hatchery (M9): water, slots and progress. */
     public static final MigrationChain CULTURE_TUB = MigrationChain.builder("culture_tub")

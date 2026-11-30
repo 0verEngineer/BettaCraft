@@ -120,19 +120,6 @@ final class DataGenM291 {
         block(b, 0.8F, 0, 0, 30);
     }
 
-    /**
-     * M72: the pond heater / cooler: a squat steel housing (twice as wide as a heater rod) with the coil window on all sides and
-     * a wide dark cap with the lamp.
-     */
-    static void pondTube(ItemModelProvider p, String item) {
-        ItemModelBuilder b = p.getBuilder(item).parent(new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile("minecraft:block/block"))
-                .texture("body", p.modLoc("block/" + item + "_middle")).texture("foot", p.modLoc("block/" + item + "_anchor"))
-                .texture("cap", p.modLoc("block/" + item + "_top")).texture("particle", p.modLoc("block/" + item + "_middle"));
-        sides(box(b, 3, 1, 3, 13, 12, 13), "#body", new float[]{0, 0, 16, 16}, null, "#foot");
-        sides(box(b, 2.5F, 12, 2.5F, 13.5F, 15, 13.5F), "#cap", new float[]{0, 2, 16, 8}, "#cap", "#cap");
-        block(b, 0.8F, 0, 0, 30);
-    }
-
     /** Internal / corner filter: a box with the intake slots, the cap on top and the outlet towards the front. */
     static void filter(ItemModelProvider p, String item, String body, String foot, String cap, String outlet) {
         ItemModelBuilder b = p.getBuilder(item).parent(new net.neoforged.neoforge.client.model.generators.ModelFile.UncheckedModelFile("minecraft:block/block"))

@@ -46,7 +46,6 @@ final class NeoForgeCapabilities {
         items(event, ModBlockEntities.RO_UNIT.get(), (be, side) -> be.parts());
         items(event, ModBlockEntities.DOSING_PUMP.get(), (be, side) -> be.automation()); // M25c
         items(event, ModBlockEntities.CALCIUM_REACTOR.get(), (be, side) -> be.items()); // M49
-        items(event, ModBlockEntities.FILTER_PUMP_HEAD.get(), (be, side) -> be.heaters()); // M72: the heater slots
         energy(event, ModBlockEntities.RO_UNIT.get(),
                 (be, side) -> org.overengineer.bettacraft.crucible.CrucibleBlockEntity.energyOffered() ? be.energy() : null);
         items(event, ModBlockEntities.CO2_STATION.get(), (be, side) -> be.automation());

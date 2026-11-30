@@ -333,6 +333,7 @@ public final class ModDataGen {
             DataGenM40.blockStates(this); // M40 part a
             DataGenM68.blockStates(this); // M68 part C: the interior bundles
             DataGenM71.blockStates(this); // M71: the pond pump
+            DataGenM72.blockStates(this); // M72: the pond heater and cooler segments
             DataGenM40b.blockStates(this); // M40 part b
             DataGenM25b.blockStates(this); // M25 part b
             DataGenM25c.blockStates(this); // M25 part c
@@ -716,6 +717,7 @@ public final class ModDataGen {
             DataGenM40c.itemModels(this); // M40 part c
             DataGenM68.itemModels(this); // M68
             DataGenM71.itemModels(this); // M71
+            DataGenM72.itemModels(this); // M72
             DataGenM71Plants.itemModels(this); // M71 part C
             DataGenM25.itemModels(this); // M25
             DataGenM25b.itemModels(this);
@@ -770,8 +772,6 @@ public final class ModDataGen {
             DataGenM291.tube(this, "cooler_small", "cooler_segment", 7);
             DataGenM291.tube(this, "cooler_medium", "cooler_segment", 9.5F);
             DataGenM291.tube(this, "cooler_large", "cooler_segment", 12);
-            DataGenM291.pondTube(this, "pond_heater"); // M72
-            DataGenM291.pondTube(this, "pond_cooler");
             DataGenM291.filter(this, "internal_filter", "filter_segment_middle", "filter_segment_anchor", "filter_segment_top", "filter_segment_outlet");
             for (var d : ModItems.DECOR.values()) basicItem(d.get());
             // M19: tankmates (M55: the bucket with the species' own sprite), spawn eggs, breeding items
@@ -1016,7 +1016,7 @@ public final class ModDataGen {
                     .requires(ModItems.COOLER_MEDIUM.get(), 2).requires(Tags.Items.DUSTS_REDSTONE)
                     .unlockedBy("has_cooler", has(ModItems.COOLER_MEDIUM.get()))
                     .save(output, BettaCraft.id("cooler_large"));
-            // M72: the pond heater and cooler: four large ones in an iron housing around a block of redstone
+            // M72: the pond heater and cooler (segments of the multiblock filter): four large ones in an iron housing around a block of redstone
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.POND_HEATER.get())
                     .pattern("HIH").pattern("IRI").pattern("HIH")
                     .define('H', ModItems.HEATER_LARGE.get()).define('I', Tags.Items.INGOTS_IRON).define('R', Items.REDSTONE_BLOCK)
@@ -1359,6 +1359,7 @@ public final class ModDataGen {
             for (Block b : m24Blocks()) dropSelf(b); // M24
             dropSelf(ModBlocks.DRAIN.get()); // M68 part B
             dropSelf(ModBlocks.POND_PUMP.get()); // M71
+            for (Block b : DataGenM72.blocks()) dropSelf(b); // M72: the pond heater and cooler
             // M25: the cylinder keeps its gas and its solenoid valve
             dropSelf(ModBlocks.BIO_CO2.get());
             dropSelf(ModBlocks.CO2_STATION.get());
@@ -1427,6 +1428,7 @@ public final class ModDataGen {
                         l.addAll(m24Blocks());
                         l.add(ModBlocks.DRAIN.get()); // M68 part B
                         l.add(ModBlocks.POND_PUMP.get()); // M71
+                        l.addAll(DataGenM72.blocks()); // M72
                         l.addAll(DataGenM25b.blocks()); // M25
                         l.addAll(DataGenM25c.blocks());
                         l.addAll(DataGenM31.blocks()); // M31 part a
@@ -1578,6 +1580,7 @@ public final class ModDataGen {
             for (var b : ModBlocks.AQUATIC_PLANTS.values()) plantBlocks.add(b.get());
             DataGenM56.blockTags(this::tag); // M56: the soil and the plants in the world
             DataGenM71.blockTags(this::tag); // M71: the pond pump
+            DataGenM72.blockTags(this::tag); // M72: the pond heater and cooler
             DataGenM71Plants.blockTags(this::tag); // M71 part C: the pond plants, their soil, the plants a pond counts
             // M25: water chemistry
             tag(ModTags.ACID_SUBSTRATE).addTag(BlockTags.DIRT).add(net.minecraft.world.level.block.Blocks.SOUL_SOIL);
