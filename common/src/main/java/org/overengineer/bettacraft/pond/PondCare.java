@@ -47,8 +47,9 @@ import org.overengineer.bettacraft.tank.WaterValues;
  * <li><b>Animals:</b> the living water animals in its water (ours, axolotls, the fish of Minecraft and other mods; never one that
  * belongs to a tank) are its inhabitants: they stay (no despawning), count for the stocking ({@code ponds.blocksPerFish}) and the
  * waste. Bettas and tankmates run their needs with the pump as their {@link CareHost} ({@code BettaCare}, {@code TankmateCare}).</li>
- * <li><b>Temperature:</b> towards the air ({@link PondClimate}: biome, day, Serene Seasons) and the heaters and coolers in the
- * slots of the multiblock filters on its lines (M72; external filters do nothing for a pond), slowly ({@code ponds.temperatureTauDays}); never below 0.5 C (the water under the ice). Without
+ * <li><b>Temperature:</b> towards the air ({@link PondClimate}: biome, day, Serene Seasons) and the pond heater and cooler
+ * segments of the multiblock filters on its lines (M72; external filters and the small, medium and large heaters do nothing for a
+ * pond), slowly ({@code ponds.temperatureTauDays}); never below 0.5 C (the water under the ice). Without
  * {@code features.ponds.nature} a constant {@code ponds.mildTemperature}.</li>
  * <li><b>Weather</b> ({@code features.ponds.nature}): rain on the open surface raises the virtual level and dilutes salt, waste and
  * nitrate; sun and warmth evaporate it (what is dissolved stays). Below 0 C air the open surface freezes over (vanilla ice on the

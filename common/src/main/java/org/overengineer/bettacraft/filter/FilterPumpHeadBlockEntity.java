@@ -59,27 +59,13 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     private final DeviceEnergy energy = new DeviceEnergy(200000, this::setChanged);
 
     /**
-     * M72: the six shared heater slots (any heater or cooler, the pond heater and cooler too). Their capacity works for every
-     * pond and tank the filter runs for, shared by their water volumes like the cleaning ({@link MultiblockFilter#serve}).
+     * M72 synced: the pond heater and cooler segments of the filter that count (at most {@link MultiblockFilter#MAX_SEGMENTS}), the
+     * ignored ones beyond that and whether {@code features.ponds.pondHeaters} is off (they do nothing then). Their capacity works for
+     * every pond and tank the filter runs for, shared by their water volumes like the cleaning ({@link MultiblockFilter#serve}).
      */
-    private final org.overengineer.bettacraft.platform.item.ItemStackHandler heaters =
-            new org.overengineer.bettacraft.platform.item.ItemStackHandler(org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS) {
-                @Override
-                public boolean isItemValid(int slot, net.minecraft.world.item.ItemStack stack) {
-                    return org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack);
-                }
-
-                @Override
-                public int getSlotLimit(int slot) {
-                    return 1;
-                }
-
-                @Override
-                protected void onContentsChanged(int slot) {
-                    setChanged();
-                    if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-                }
-            };
+    private int segHeaters, segCoolers;
+    private List<BlockPos> ignoredSegments = List.of();
+    private boolean segmentsOff;
 
     /** M72: a pond whose pump found this filter on its lines (refreshed by every care step of the pond, see {@link #claimPond}). */
     public record PondClaim(BlockPos pump, long waterMb, int blocks, @Nullable Boolean heating, double load, long time) {}
@@ -128,47 +114,46 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
 
     public DeviceEnergy energy() { return energy; }
 
-    /** M72: the six heater slots (menu, automation). */
-    public org.overengineer.bettacraft.platform.item.ItemStackHandler heaters() { return heaters; }
-
-    /** M72: heating capacity in the slots (water blocks). */
+    /** M72: heating capacity of the counted pond heater segments (water blocks; 0 while the switch is off). */
     public int heatBlocks() {
-        int n = 0;
-        for (int i = 0; i < heaters.getSlots(); i++) n += org.overengineer.bettacraft.equipment.FilterHeaters.slotCapacity(heaters.getStackInSlot(i), false);
-        return n;
+        return segmentsOff ? 0 : segHeaters * MultiblockFilter.SEGMENT_BLOCKS;
     }
 
-    /** M72: cooling capacity in the slots (water blocks). */
+    /** M72: cooling capacity of the counted pond cooler segments (water blocks). */
     public int coolBlocks() {
-        int n = 0;
-        for (int i = 0; i < heaters.getSlots(); i++) n += org.overengineer.bettacraft.equipment.FilterHeaters.slotCapacity(heaters.getStackInSlot(i), true);
-        return n;
+        return segmentsOff ? 0 : segCoolers * MultiblockFilter.SEGMENT_BLOCKS;
     }
 
-    /** M72: heaters (not coolers) in the slots. */
+    /** M72: counted pond heater segments. */
     public int heaterCount() {
-        int n = 0;
-        for (int i = 0; i < heaters.getSlots(); i++) if (heaters.getStackInSlot(i).getItem() instanceof org.overengineer.bettacraft.equipment.HeaterItem h && !h.cooling()) n++;
-        return n;
+        return segHeaters;
     }
 
-    /** M72: coolers in the slots. */
+    /** M72: counted pond cooler segments. */
     public int coolerCount() {
-        int n = 0;
-        for (int i = 0; i < heaters.getSlots(); i++) if (org.overengineer.bettacraft.equipment.FilterHeaters.isCooler(heaters.getStackInSlot(i))) n++;
-        return n;
+        return segCoolers;
     }
 
-    /** M72: puts a heater or cooler into a free slot (right-click with it); false: no free slot or not one. */
-    public boolean insertHeater(net.minecraft.world.item.ItemStack stack) {
-        if (!org.overengineer.bettacraft.equipment.FilterHeaters.fitsMultiblock(stack)) return false;
-        for (int i = 0; i < heaters.getSlots(); i++) {
-            if (heaters.getStackInSlot(i).isEmpty()) {
-                heaters.setStackInSlot(i, stack.copyWithCount(1));
-                return true;
-            }
-        }
-        return false;
+    /** M72: the segments beyond {@link MultiblockFilter#MAX_SEGMENTS} (not counted; the screen and the overlays say so). */
+    public List<BlockPos> ignoredSegments() {
+        return ignoredSegments;
+    }
+
+    /** M72: {@code features.ponds.pondHeaters} is off: the segments do nothing. */
+    public boolean segmentsOff() {
+        return segmentsOff;
+    }
+
+    /** M72: takes the segments of the scanned structure (and the switch); true when that changed what the client shows. */
+    private boolean segments(MultiblockFilter.Structure s) {
+        int h = s.heaters().size(), c = s.coolers().size();
+        boolean off = !Features.enabled(Feature.POND_HEATERS);
+        boolean changed = h != segHeaters || c != segCoolers || off != segmentsOff || !s.ignored().equals(ignoredSegments);
+        segHeaters = h;
+        segCoolers = c;
+        segmentsOff = off;
+        ignoredSegments = List.copyOf(s.ignored());
+        return changed;
     }
 
     /** M72: the ponds of the last batch (synced). */
@@ -245,6 +230,9 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         for (List<BlockPos> l : List.of(s.inlets(), s.outlets())) {
             for (BlockPos p : l) if (!(level.getBlockState(p).getBlock() instanceof FilterPartBlock)) return false;
         }
+        for (List<BlockPos> l : List.of(s.heaters(), s.coolers())) { // M72: a broken segment stops counting at once
+            for (BlockPos p : l) if (!MultiblockFilter.isSegment(level.getBlockState(p))) return false;
+        }
         return true;
     }
 
@@ -275,6 +263,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         long now = level.getGameTime();
         if (force) rescan();
         MultiblockFilter.Structure s = structure(level);
+        if (segments(s)) changedLinks = true; // M72: the pond heater and cooler segments
         List<FilterChamberBlockEntity> ch = new ArrayList<>();
         for (BlockPos p : s.chambers()) if (level.getBlockEntity(p) instanceof FilterChamberBlockEntity c) ch.add(c);
         if (!Features.enabled(Feature.FILTER_LINES)) {
@@ -335,7 +324,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
                     clean *= share;
                     peat *= share;
                     int heat = heatBlocks(), cool = coolBlocks();
-                    // A1: and so is the cleaning (M72: and the heaters and coolers of the slots)
+                    // A1: and so is the cleaning (M72: and the pond heater and cooler segments)
                     for (int i = 0; i < nt; i++) {
                         MultiblockFilter.Link l = working.get(i);
                         cleans[i] = clean * part[i];
@@ -513,7 +502,9 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
             }
         }
         if (served == null) MultiblockFilter.stop(level, worldPosition);
-        update(level, s, ch, moved / PipeNetwork.WINDOW, clean, served, false, false);
+        boolean seg = changedLinks; // M72: the segments changed (they heat only with the filter lines on, but the screen shows them)
+        changedLinks = false;
+        update(level, s, ch, moved / PipeNetwork.WINDOW, clean, served, seg, false);
         return moved;
     }
 
@@ -681,6 +672,12 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         }
         t.put("ponds", pl);
         t.putBoolean("heat_no_power", heatNoPower);
+        t.putInt("seg_heaters", segHeaters); // M72: the pond heater and cooler segments
+        t.putInt("seg_coolers", segCoolers);
+        t.putBoolean("seg_off", segmentsOff);
+        net.minecraft.nbt.ListTag ig = new net.minecraft.nbt.ListTag();
+        for (BlockPos p : ignoredSegments) ig.add(NbtCompat.writeBlockPos(p));
+        t.put("seg_ignored", ig);
     }
 
     private void read(CompoundTag t) {
@@ -722,27 +719,16 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         }
         pondLinks = List.copyOf(pl);
         heatNoPower = t.getBooleanOr("heat_no_power", false);
-    }
-
-    /** M72: the heater slots (saved and synced: the screen and the overlays show them). */
-    private void readHeaters(CompoundTag t, HolderLookup.Provider registries) {
-        if (t.contains("heaters")) {
-            heaters.deserializeNBT(registries, t.getCompoundOrEmpty("heaters"));
-            if (heaters.getSlots() != org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS)
-                heaters.setSize(org.overengineer.bettacraft.equipment.FilterHeaters.MULTIBLOCK_SLOTS);
-        } else {
-            for (int i = 0; i < heaters.getSlots(); i++) heaters.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+        segHeaters = t.getIntOr("seg_heaters", 0); // M72
+        segCoolers = t.getIntOr("seg_coolers", 0);
+        segmentsOff = t.getBooleanOr("seg_off", false);
+        List<BlockPos> ig = new ArrayList<>();
+        var ilist = t.getListOrEmpty("seg_ignored");
+        for (int i = 0; i < ilist.size(); i++) {
+            int[] a = ilist.getIntArray(i).orElse(new int[0]);
+            if (a.length == 3) ig.add(new BlockPos(a[0], a[1], a[2]));
         }
-    }
-
-    /** M72: the heaters fall out when the pump head is broken. */
-    public void dropHeaters(Level level, BlockPos pos) {
-        for (int i = 0; i < heaters.getSlots(); i++) {
-            net.minecraft.world.item.ItemStack s = heaters.getStackInSlot(i);
-            if (s.isEmpty()) continue;
-            net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s.copy());
-            heaters.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
-        }
+        ignoredSegments = List.copyOf(ig);
     }
 
     @Override
@@ -752,7 +738,6 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         super.saveAdditional(output);
         org.overengineer.bettacraft.data.schema.Schemas.FILTER_PUMP_HEAD.stamp(tag);
         write(tag);
-        tag.put("heaters", heaters.serializeNBT(registries)); // M72
         energy.save(tag);
         spring.save(tag, "spring");
         NbtCompat.write(output, tag);
@@ -766,7 +751,6 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         // M40: the schema stamp is only on the saved block entity, not on the sync tag (which carries "retrofit" itself)
         CompoundTag tag = level != null && level.isClientSide() ? raw : org.overengineer.bettacraft.data.schema.Schemas.FILTER_PUMP_HEAD.migrate(raw);
         read(tag);
-        readHeaters(tag, registries); // M72
         energy.load(tag);
         spring.load(tag, "spring");
     }
@@ -775,7 +759,6 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag t = new CompoundTag();
         write(t);
-        t.put("heaters", heaters.serializeNBT(registries)); // M72
         return t;
     }
 

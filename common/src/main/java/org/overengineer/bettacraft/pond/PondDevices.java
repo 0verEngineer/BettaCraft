@@ -23,7 +23,7 @@ import org.overengineer.bettacraft.plumbing.WaterPumpBlockEntity;
 /**
  * M71 ({@code features.ponds.devices}): the devices that work for a pond. A device counts when it touches the pond pump, or a
  * pipe of a network that joins the pump (the pump's lines: glass or steel pipes, bundles; the devices beside such a pipe, the
- * fluid handlers at its ends): multiblock filters (any part of one: its cleaning and the heaters and coolers in its six slots,
+ * fluid handlers at its ends): multiblock filters (any part of one: its cleaning and its pond heater and cooler segments,
  * M72), air pumps, water pumps and the water sources at the ends of the lines (reservoirs, other mods' tanks: they top the level
  * up), the water change controller (its interval and share) and level sensors (only at the pump: they give their redstone signal
  * below their target). Found again when a pipe changes ({@link PipeNetwork#version()}) or every 5 seconds.
@@ -39,7 +39,7 @@ public final class PondDevices {
                           List<WaterPumpBlockEntity> waterPumps, @Nullable WaterChangerBlockEntity changer, List<LevelSensorBlockEntity> sensors) {
         public static final Devices NONE = new Devices(List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of());
 
-        /** M72: heating capacity in the slots of the multiblock filters (water blocks, before the share of their other tanks). */
+        /** M72: heating capacity of the pond heater segments of the multiblock filters (water blocks, before the share of their other tanks). */
         public int heaterBlocks() {
             int n = 0;
             for (FilterPumpHeadBlockEntity f : filters) n += f.heatBlocks();
@@ -52,7 +52,7 @@ public final class PondDevices {
             return n;
         }
 
-        /** Heaters and coolers in the slots of the multiblock filters. */
+        /** Pond heater and cooler segments of the multiblock filters (counted ones). */
         public int heaters() {
             int n = 0;
             for (FilterPumpHeadBlockEntity f : filters) n += f.heaterCount() + f.coolerCount();
