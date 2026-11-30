@@ -122,10 +122,20 @@ public final class PondGameTests {
 
     /**
      * M72: a multiblock filter on the pump (inlet on the pump, two ceramic chambers over the wall and the water, the outlet into
-     * the water, the pump head on top) with these heaters in its slots.
+     * the water, the pump head on top) with these pond heater and cooler segments on it ({@link DevPonds#segmentSpots}).
      */
-    static FilterPumpHeadBlockEntity mbFilter(GameTestHelper h, Basin b, net.minecraft.world.item.Item... heaters) {
-        return DevPonds.multiblockFilter(h.getLevel(), h.absolutePos(b.pump()), net.minecraft.core.Direction.EAST, 2, ModItems.CERAMIC_RINGS.get(), heaters);
+    static FilterPumpHeadBlockEntity mbFilter(GameTestHelper h, Basin b, net.minecraft.world.level.block.Block... segments) {
+        return mbFilter(h, b, 2, segments);
+    }
+
+    /** M72: the same with {@code chambers} ceramic chambers in a row (more room for segments on top). */
+    static FilterPumpHeadBlockEntity mbFilter(GameTestHelper h, Basin b, int chambers, net.minecraft.world.level.block.Block... segments) {
+        return DevPonds.multiblockFilter(h.getLevel(), h.absolutePos(b.pump()), net.minecraft.core.Direction.EAST, chambers, ModItems.CERAMIC_RINGS.get(), segments);
+    }
+
+    /** M72: the absolute position of segment {@code i} of {@link #mbFilter} with {@code chambers} chambers. */
+    static BlockPos segmentAt(GameTestHelper h, Basin b, int chambers, int i) {
+        return DevPonds.segmentSpots(h.absolutePos(b.pump()), net.minecraft.core.Direction.EAST, chambers, i + 1).get(i);
     }
 
     /** {@code days} of care in 20 steps, the multiblock filter running after each (it serves the pond in its next batch). */
@@ -234,10 +244,10 @@ public final class PondGameTests {
             BettaCare.advance(level, be, fish, 1.0);
         }
         h.assertTrue(fish.health().isSick(), "eight cold days: the betta is sick");
-        // M72: a multiblock filter with two large heaters on the pump: the pond warms up to its target
-        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModItems.HEATER_LARGE.get(), ModItems.HEATER_LARGE.get());
+        // M72: a multiblock filter with a pond heater segment on the pump: the pond warms up to its target
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModBlocks.POND_HEATER.get());
         PondDevices.Devices dev = PondDevices.find(level, h.absolutePos(b.pump()));
-        h.assertTrue(dev.filters().size() == 1 && dev.heaterBlocks() == 128, "the multiblock filter on the pump works for the pond: " + dev.filters().size() + " " + dev.heaterBlocks());
+        h.assertTrue(dev.filters().size() == 1 && dev.heaterBlocks() == 256, "the multiblock filter on the pump works for the pond: " + dev.filters().size() + " " + dev.heaterBlocks());
         be.data().setTargetTemp(26);
         care(h, be, head, 10.0);
         h.assertTrue(be.waterTemp() > 24.5, "heated: " + be.waterTemp());
@@ -265,7 +275,7 @@ public final class PondGameTests {
         PondCare.care(level, be, 20);
         h.assertTrue(be.oxygenExchange() < open * 0.5, "the ice stops the oxygen exchange: " + open + " -> " + be.oxygenExchange());
         h.assertTrue(be.waterTemp() >= 0.5F, "the water stays liquid: " + be.waterTemp());
-        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModItems.HEATER_LARGE.get(), ModItems.HEATER_LARGE.get());
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModBlocks.POND_HEATER.get());
         be.data().setTargetTemp(26);
         care(h, be, head, 10.0);
         for (int i = 0; i < 10; i++) {
@@ -374,7 +384,7 @@ public final class PondGameTests {
             be.rescan(level);
             BettaEntity fish = betta(h, new BlockPos(5, 3, 5), false, 5);
             // devices off: the multiblock filter does not count
-            mbFilter(h, b, ModItems.HEATER_LARGE.get());
+            mbFilter(h, b, ModBlocks.POND_HEATER.get());
             Features.set(Feature.POND_DEVICES, false);
             h.assertTrue(PondDevices.find(level, h.absolutePos(b.pump())).filters().isEmpty(), "devices off: no filter");
             Features.set(Feature.POND_DEVICES, true);
@@ -415,32 +425,105 @@ public final class PondGameTests {
     // ------------------------------------------------------------------ M72: the multiblock filter, the pond heaters
 
     /**
-     * M72: the pond heater and cooler hold 256 water blocks each and fit only the six slots of a multiblock filter (not an
-     * external filter, a cabinet or a sump); the small, medium and large ones fit there too; a seventh is refused.
+     * M72: the pond heater and cooler are segment blocks of the multiblock filter: 256 water blocks each, counted while they touch
+     * the filter; the items are blocks (they do not fit an external filter, a cabinet or a sump); a broken segment stops counting at
+     * once, one away from the filter counts nothing; the small, medium and large heaters have no place on the filter.
      */
     @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 100)
     public static void pondHeaterCapacity(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
         ItemStack heater = new ItemStack(ModItems.POND_HEATER.get()), cooler = new ItemStack(ModItems.POND_COOLER.get());
-        h.assertTrue(FilterHeaters.slotCapacity(heater, false) == 256 && FilterHeaters.slotCapacity(heater, true) == 0, "the pond heater heats 256 blocks");
-        h.assertTrue(FilterHeaters.slotCapacity(cooler, true) == 256 && FilterHeaters.slotCapacity(cooler, false) == 0, "the pond cooler cools 256 blocks");
+        h.assertTrue(heater.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() == ModBlocks.POND_HEATER.get(), "the pond heater is a block");
         h.assertTrue(!FilterHeaters.isHeater(heater) && !FilterHeaters.isHeater(cooler), "not for the two-slot filters");
-        h.assertTrue(FilterHeaters.fitsMultiblock(heater) && FilterHeaters.fitsMultiblock(new ItemStack(ModItems.HEATER_SMALL.get())), "every heater fits the multiblock filter");
         Basin b = basin(h, 3, 3, 5, 5, 2);
-        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModItems.POND_HEATER.get(), ModItems.POND_HEATER.get(), ModItems.HEATER_LARGE.get(), ModItems.POND_COOLER.get(),
-                ModItems.HEATER_SMALL.get(), ModItems.COOLER_MEDIUM.get());
-        h.assertTrue(head.heatBlocks() == 256 + 256 + 64 + 16 && head.coolBlocks() == 256 + 32, "6 slots: " + head.heatBlocks() + " heating, " + head.coolBlocks() + " cooling");
-        h.assertTrue(head.heaterCount() == 4 && head.coolerCount() == 2, "4 heaters, 2 coolers");
-        h.assertTrue(!head.insertHeater(new ItemStack(ModItems.POND_HEATER.get())), "a seventh does not fit");
-        h.assertTrue(!head.heaters().isItemValid(0, new ItemStack(Items.STONE)), "automation: only heaters and coolers");
-        // the external filter refuses the pond heater by the hand (its block) and by automation (its slots)
-        ExternalFilterBlockEntity ef = externalFilter(h, b);
-        h.assertTrue(!ef.heaters().isItemValid(0, heater), "the external filter's slots refuse the pond heater");
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModBlocks.POND_HEATER.get(), ModBlocks.POND_HEATER.get(), ModBlocks.POND_COOLER.get());
+        h.assertTrue(head.problem() == MultiblockFilter.Problem.NONE, "formed: " + head.problem());
+        h.assertTrue(head.heatBlocks() == 2 * MultiblockFilter.SEGMENT_BLOCKS && head.coolBlocks() == MultiblockFilter.SEGMENT_BLOCKS && MultiblockFilter.SEGMENT_BLOCKS == 256,
+                "3 segments: " + head.heatBlocks() + " heating, " + head.coolBlocks() + " cooling");
+        h.assertTrue(head.heaterCount() == 2 && head.coolerCount() == 1 && head.ignoredSegments().isEmpty(), "2 heaters, 1 cooler, none ignored");
+        // a segment away from the filter is on no filter; one broken stops counting at once
+        BlockPos alone = h.absolutePos(new BlockPos(20, 2, 20));
+        level.setBlockAndUpdate(alone, ModBlocks.POND_HEATER.get().defaultBlockState());
+        var dAlone = org.overengineer.bettacraft.compat.info.InfoData.block(level, alone);
+        h.assertTrue(MultiblockFilter.headNear(level, alone) == null && (dAlone == null || !dAlone.contains("mbf_chambers")), "a segment alone is on no filter");
+        level.removeBlock(segmentAt(h, b, 2, 0), false);
+        head.run(level, false);
+        h.assertTrue(head.heaterCount() == 1 && head.heatBlocks() == 256 && head.coolBlocks() == 256, "a broken segment stops counting: " + head.heaterCount() + " " + head.heatBlocks());
+        // the overlay of a segment: what it does
+        var d = org.overengineer.bettacraft.compat.info.InfoData.block(level, segmentAt(h, b, 2, 1));
+        h.assertTrue(d != null && "heater".equals(d.getString("mbf_segment")) && d.getBoolean("mbf_seg_counted"), "the segment's overlay data: " + d);
         h.succeed();
     }
 
     /**
-     * M72: a pond of 1024 water blocks at 0 C air: four pond heaters in the slots of a multiblock filter on the pump bring it from
-     * 0.5 C to its target of 26 C (ten days of care with the filter running); three are too few (19.5 C at most).
+     * M72: a multiblock filter takes at most six pond heater and cooler segments (mixed): a seventh is not counted; the pump head
+     * syncs which one, the overlays of the head and of the seventh say so (the screen shows the same line, M71 smoke).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 100)
+    public static void pondSeventhSegmentIgnored(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Basin b = basin(h, 3, 3, 5, 5, 2);
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, org.overengineer.bettacraft.command.DevOverlayScene.sevenSegments());
+        h.assertTrue(head.heaterCount() + head.coolerCount() == MultiblockFilter.MAX_SEGMENTS && MultiblockFilter.MAX_SEGMENTS == 6,
+                "six count: " + head.heaterCount() + " heaters, " + head.coolerCount() + " coolers");
+        h.assertTrue(head.heatBlocks() + head.coolBlocks() == 6 * 256, "6 x 256 blocks: " + head.heatBlocks() + " + " + head.coolBlocks());
+        h.assertTrue(head.ignoredSegments().size() == 1, "the seventh is ignored: " + head.ignoredSegments());
+        BlockPos seventh = head.ignoredSegments().get(0);
+        h.assertTrue(MultiblockFilter.isSegment(level.getBlockState(seventh)), "it is a segment");
+        var atHead = org.overengineer.bettacraft.compat.info.InfoData.block(level, head.getBlockPos());
+        h.assertTrue(atHead.getInt("mbf_ignored") == 1, "the head's overlay: " + atHead);
+        var at7 = org.overengineer.bettacraft.compat.info.InfoData.block(level, seventh);
+        h.assertTrue(!at7.getBoolean("mbf_seg_counted"), "the seventh's overlay: " + at7);
+        var lines = org.overengineer.bettacraft.compat.info.InfoLines.multiblockFilter(at7, false);
+        h.assertTrue(lines.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().equals("jade.bettacraft.mb_filter.segment_ignored")) && lines.stream().anyMatch(c -> c.getContents()
+                instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("jade.bettacraft.mb_filter.ignored")), "the lines: " + lines);
+        // the sync tag carries it to the client (the screen)
+        var sync = head.getUpdateTag(level.registryAccess());
+        h.assertTrue(sync.getList("seg_ignored", net.minecraft.nbt.Tag.TAG_INT_ARRAY).size() == 1 && sync.getInt("seg_heaters") + sync.getInt("seg_coolers") == 6, "synced: " + sync);
+        // a counted one broken: the seventh counts now
+        level.removeBlock(segmentAt(h, b, 2, 0), false);
+        head.run(level, true);
+        h.assertTrue(head.heaterCount() + head.coolerCount() == 6 && head.ignoredSegments().isEmpty(), "one broken: the seventh counts: " + head.ignoredSegments());
+        h.succeed();
+    }
+
+    /**
+     * M72: the segments drop out when the filter breaks: a broken chamber (the filter is no longer formed) and a broken pump head
+     * stop its heating of the pond at once.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 100)
+    public static void pondSegmentsStopWhenTheFilterBreaks(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Basin b = basin(h, 3, 3, 5, 5, 2);
+        PondPumpBlockEntity be = pump(h, b.pump());
+        be.overrides.air = 10.0F;
+        be.rescan(level);
+        be.data().setTargetTemp(26);
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModBlocks.POND_HEATER.get());
+        care(h, be, head, 0.2);
+        h.assertTrue(be.heatBlocks() > 255 && be.multiblockFilters() == 1, "heated by the segment: " + be.heatBlocks());
+        // the outlet broken: the filter is no longer formed
+        BlockPos outlet = h.absolutePos(b.pump()).above().east();
+        level.removeBlock(outlet, false);
+        head.run(level, true);
+        PondCare.care(level, be, 20);
+        h.assertTrue(head.problem() != MultiblockFilter.Problem.NONE && be.heatBlocks() == 0 && be.multiblockFilters() == 0,
+                "no outlet: no heating: " + head.problem() + " " + be.heatBlocks());
+        level.setBlockAndUpdate(outlet, ModBlocks.FILTER_OUTLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, net.minecraft.core.Direction.DOWN));
+        head.rescan(); // (a running filter scans its parts again every 2 seconds)
+        care(h, be, head, 0.1);
+        h.assertTrue(be.heatBlocks() > 255, "rebuilt: heated again: " + be.heatBlocks());
+        // the pump head broken
+        level.removeBlock(head.getBlockPos(), false);
+        PondCare.care(level, be, 20);
+        h.assertTrue(be.heatBlocks() == 0 && be.multiblockFilters() == 0, "no pump head: no heating: " + be.heatBlocks());
+        h.succeed();
+    }
+
+    /**
+     * M72: a pond of 1024 water blocks at 0 C air: four pond heater segments on a multiblock filter on the pump bring it from 0.5 C
+     * to its target of 26 C (ten days of care with the filter running); three are too few (19.5 C at most).
      */
     @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 400)
     public static void pondHeatersWarm1024Blocks(GameTestHelper h) {
@@ -452,11 +535,13 @@ public final class PondGameTests {
         h.assertTrue(be.rescan(level).waterBlocks() == 1024, "1024 water blocks");
         be.data().setWaterTemp(0.5F);
         be.data().setTargetTemp(26);
-        FilterPumpHeadBlockEntity head = mbFilter(h, b, ModItems.POND_HEATER.get(), ModItems.POND_HEATER.get(), ModItems.POND_HEATER.get());
+        FilterPumpHeadBlockEntity head = mbFilter(h, b, 3, ModBlocks.POND_HEATER.get(), ModBlocks.POND_HEATER.get(), ModBlocks.POND_HEATER.get());
         care(h, be, head, 10.0);
         float three = be.waterTemp();
         h.assertTrue(three > 18.5 && three < 20.0, "three pond heaters (768 of 1024 blocks): about 19.5 C: " + three);
-        head.insertHeater(new ItemStack(ModItems.POND_HEATER.get()));
+        level.setBlockAndUpdate(segmentAt(h, b, 3, 3), ModBlocks.POND_HEATER.get().defaultBlockState()); // the fourth segment
+        head.run(level, true);
+        h.assertTrue(head.heaterCount() == 4, "four segments: " + head.heaterCount());
         care(h, be, head, 10.0);
         float four = be.waterTemp();
         String msg = String.format(java.util.Locale.ROOT, "M72 pond heaters: 1024 blocks at 0 C air: 3 heaters %.2f C, 4 heaters %.2f C (heat %s blocks, clean %s)",
@@ -465,8 +550,8 @@ public final class PondGameTests {
         h.assertTrue(four >= 25.5F && four <= 26.01F, "four pond heaters keep 1024 blocks at 26 C: " + msg);
         h.assertTrue(be.heatBlocks() >= 1023.9 && be.multiblockFilters() == 1, "the filter runs for the pond with all its heaters: " + msg);
         h.assertTrue(head.pondLinks().size() == 1 && head.pondLinks().get(0).percent() == 100, "the filter shows the pond: " + head.pondLinks());
-        // two ceramic chambers (48 blocks) count three times in a pond: 144 of the pump's 16 + the surface
-        h.assertTrue(Math.abs(be.multiblockClean() - 144) < 0.5, "the cleaning in the pond: " + be.multiblockClean());
+        // three ceramic chambers (72 blocks) count three times in a pond: 216 of the pump's 16 + the surface
+        h.assertTrue(Math.abs(be.multiblockClean() - 216) < 0.5, "the cleaning in the pond: " + be.multiblockClean());
         h.succeed();
     }
 
@@ -590,17 +675,28 @@ public final class PondGameTests {
         return new int[]{poor < 0 ? 400 : poor, bad < 0 ? 400 : bad};
     }
 
-    /** features.ponds.pondHeaters off: a pond heater in the slots does nothing (the large heater still heats). */
+    /** features.ponds.pondHeaters off: the pond heater and cooler segments do nothing (the pond is not heated), their recipes go. */
     @GameTest(template = EMPTY, batch = "bettacraft_pond_switches", timeoutTicks = 100)
     public static void pondHeatersSwitchOff(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
         boolean saved = Features.own(Feature.POND_HEATERS);
         try {
             Basin b = basin(h, 3, 3, 5, 5, 2);
-            FilterPumpHeadBlockEntity head = mbFilter(h, b, ModItems.POND_HEATER.get(), ModItems.HEATER_LARGE.get(), ModItems.POND_COOLER.get());
-            h.assertTrue(head.heatBlocks() == 320 && head.coolBlocks() == 256, "on: " + head.heatBlocks() + " " + head.coolBlocks());
+            PondPumpBlockEntity be = pump(h, b.pump());
+            be.overrides.air = 10.0F;
+            be.rescan(level);
+            be.data().setTargetTemp(26);
+            FilterPumpHeadBlockEntity head = mbFilter(h, b, ModBlocks.POND_HEATER.get(), ModBlocks.POND_COOLER.get());
+            h.assertTrue(head.heatBlocks() == 256 && head.coolBlocks() == 256, "on: " + head.heatBlocks() + " " + head.coolBlocks());
+            care(h, be, head, 0.1);
+            h.assertTrue(be.heatBlocks() > 255, "on: the pond is heated: " + be.heatBlocks());
             Features.set(Feature.POND_HEATERS, false);
-            h.assertTrue(head.heatBlocks() == 64 && head.coolBlocks() == 0, "off: only the large heater: " + head.heatBlocks() + " " + head.coolBlocks());
-            h.assertTrue(org.overengineer.bettacraft.config.FeatureContent.ofItem("pond_heater").contains(Feature.POND_HEATERS), "its recipe goes with the switch");
+            head.run(level, false);
+            h.assertTrue(head.heatBlocks() == 0 && head.coolBlocks() == 0 && head.segmentsOff(), "off: nothing: " + head.heatBlocks() + " " + head.coolBlocks());
+            care(h, be, head, 0.1);
+            h.assertTrue(be.heatBlocks() == 0, "off: the pond is not heated: " + be.heatBlocks());
+            h.assertTrue(org.overengineer.bettacraft.config.FeatureContent.ofItem("pond_heater").contains(Feature.POND_HEATERS)
+                    && org.overengineer.bettacraft.config.FeatureContent.ofItem("pond_cooler").contains(Feature.POND_HEATERS), "their recipes go with the switch");
         } finally {
             Features.set(Feature.POND_HEATERS, saved);
         }
@@ -608,8 +704,8 @@ public final class PondGameTests {
     }
 
     /**
-     * M72 decision: the heaters in the slots of a multiblock filter also heat the tanks the filter runs for (their share by water
-     * volume, paid from the tank's store like the heaters of an external filter).
+     * M72 decision: the pond heater and cooler segments of a multiblock filter also heat and cool the tanks the filter runs for
+     * (their share by water volume, paid from the tank's store like the heaters of an external filter).
      */
     @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 100)
     public static void multiblockFilterHeatersWarmItsTank(GameTestHelper h) {
@@ -620,15 +716,15 @@ public final class PondGameTests {
         h.setBlock(new BlockPos(3, 4, 0), ModBlocks.FILTER_PUMP_HEAD.get().defaultBlockState());
         h.setBlock(new BlockPos(2, 2, 0), ModBlocks.FILTER_INLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, net.minecraft.core.Direction.WEST));
         h.setBlock(new BlockPos(2, 3, 0), ModBlocks.FILTER_OUTLET.get().defaultBlockState().setValue(org.overengineer.bettacraft.filter.FilterPartBlock.FACING, net.minecraft.core.Direction.WEST));
+        h.setBlock(new BlockPos(4, 2, 0), ModBlocks.POND_HEATER.get().defaultBlockState()); // M72: the segments beside the chambers
+        h.setBlock(new BlockPos(4, 3, 0), ModBlocks.POND_COOLER.get().defaultBlockState());
         FilterPumpHeadBlockEntity head = (FilterPumpHeadBlockEntity) level.getBlockEntity(h.absolutePos(new BlockPos(3, 4, 0)));
         FilterLinesGameTests.guardAll(level, head.getBlockPos());
         double before = org.overengineer.bettacraft.tank.TankCare.rawHeaterBlocks(level, c.getTank());
-        head.insertHeater(new ItemStack(ModItems.HEATER_LARGE.get()));
-        head.insertHeater(new ItemStack(ModItems.COOLER_SMALL.get()));
         h.assertTrue(head.run(level, true) > 0, "the filter runs for its tank");
         double heat = org.overengineer.bettacraft.tank.TankCare.rawHeaterBlocks(level, c.getTank()) - before;
         double cool = MultiblockFilter.heating(level, c)[1];
-        h.assertTrue(Math.abs(heat - 64) < 0.01 && Math.abs(cool - 16) < 0.01, "the tank gets the slots' heating and cooling: " + heat + " " + cool);
+        h.assertTrue(Math.abs(heat - 256) < 0.01 && Math.abs(cool - 256) < 0.01, "the tank gets the segments' heating and cooling: " + heat + " " + cool);
         h.succeed();
     }
 

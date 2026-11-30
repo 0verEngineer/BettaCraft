@@ -302,7 +302,10 @@ public final class DevOverlayScene {
         for (int dz = 0; dz < 5; dz++) DevPonds.shelf(level, p, 0, dz, Blocks.DIRT.defaultBlockState());
         BlockPos ext = DevPonds.devices(level, p, 1, true); // M72: an external filter on the lines does nothing for the pond
         var mbHead = DevPonds.multiblockFilter(level, p, 2, org.overengineer.bettacraft.registry.ModItems.CERAMIC_RINGS.get(),
-                org.overengineer.bettacraft.registry.ModItems.POND_HEATER.get()); // M72: the pond's filter with a pond heater
+                org.overengineer.bettacraft.registry.ModBlocks.POND_HEATER.get()); // M72: the pond's filter with a pond heater segment
+        // M72: a filter of its own (no pond) with seven segments: six count, the seventh is ignored (screen and overlays say so)
+        var seven = DevPonds.multiblockFilter(level, g.offset(1, 0, 7), Direction.EAST, 2, org.overengineer.bettacraft.registry.ModItems.FILTER_FOAM.get(),
+                sevenSegments());
         // the plants of a working pond grow and spread on random ticks: their stages must stay as set while the overlays are read
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_RANDOMTICKING).set(0, level.getServer());
         BlockPos lily = p.top(4, 1).above(), cattail = p.top(0, 1), marigold = p.top(0, 3), soldier = p.bottom(5, 3), sword = p.bottom(3, 3);
@@ -323,11 +326,24 @@ public final class DevOverlayScene {
                 .sneak("^Depth \\d+, surface \\d+, plants \\d+$", "^Air .* °C, nitrate .*", "^Filters 1, heaters 1, air pumps 1, lines \\d+$", "^Keeps \\d+ water blocks clean$"));
         // M72: the pond's multiblock filter (pump head, a chamber, the inlet on the pump) and the external filter that does nothing
         out.add(new Target("pond_filter_head", "pond_mb_filter", mbHead.getBlockPos(), null).from(Direction.UP)
-                .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$", "^Heaters 1 \\(256 blocks\\), coolers 0 \\(0 blocks\\)$", "^Runs for 1 pond\\(s\\)$")
+                .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$", "^Pond heaters 1 \\(256 blocks\\), pond coolers 0 \\(0 blocks\\)$", "^Runs for 1 pond\\(s\\)$")
                 .sneak("^Pond at .*: 100 %, cleans \\d+, (heats|cools) \\d+ blocks$", "^Tanks: 0$"));
         out.add(new Target("pond_filter_chamber", "pond_mb_filter", mbHead.getBlockPos().below(), null).from(Direction.NORTH)
                 .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$"));
         out.add(new Target("pond_filter_inlet", "pond_mb_filter", p.pumpPos().above(), null).from(Direction.NORTH));
+        // M72: the pond heater segment on the pond's filter, and the filter with seven segments (its head, a counted one, the ignored one)
+        out.add(new Target("pond_heater_segment", "pond_mb_filter", mbHead.getBlockPos().east(), null).from(Direction.UP)
+                .plain("^This segment heats 256 water blocks$", "^Multiblock filter: 2 chambers, cleans \\d+ water blocks$",
+                        "^Pond heaters 1 \\(256 blocks\\), pond coolers 0 \\(0 blocks\\)$"));
+        if (seven.ignoredSegments().size() != 1) LOGGER.warn("[smoketest] overlays: the seven-segment filter ignores {}", seven.ignoredSegments());
+        String sevenSum = "^Pond heaters \\d \\(\\d+ blocks\\), pond coolers \\d \\(\\d+ blocks\\)$", sevenIgnored = "^1 segment\\(s\\) not counted \\(at most 6\\)$";
+        out.add(new Target("seven_segments_head", "seven_segments", seven.getBlockPos(), null).from(Direction.SOUTH)
+                .plain("^Multiblock filter: 2 chambers, cleans \\d+ water blocks$", sevenSum, sevenIgnored));
+        BlockPos counted = DevPonds.segmentSpots(g.offset(1, 0, 7), Direction.EAST, 2, 1).get(0);
+        out.add(new Target("seven_segments_counted", "seven_segments", counted, null).from(Direction.SOUTH)
+                .plain("^This segment (heats|cools) 256 water blocks$", sevenSum, sevenIgnored));
+        if (!seven.ignoredSegments().isEmpty()) out.add(new Target("seven_segments_ignored", "seven_segments", seven.ignoredSegments().get(0), null)
+                .from(Direction.SOUTH).plain("^Not counted: the filter already has 6 pond heaters and coolers$", sevenSum, sevenIgnored));
         out.add(new Target("pond_external_filter", "", ext, null).from(Direction.UP).plain("^No effect on the pond: ponds need a multiblock filter$"));
         out.add(new Target("pond_plant_floating", "", lily, null).from(Direction.UP).plain("^Flowering$", grows).sneak("^Nymphaea alba$", "^Floating leaves.*"));
         out.add(new Target("pond_plant_tall_lower", "pond_cattail", cattail, null).from(Direction.EAST).plain("^Flowering$", grows).sneak("^Typha latifolia$"));
@@ -352,6 +368,12 @@ public final class DevOverlayScene {
         }
         out.add(new Target("pond_pump_salt", "", salt.pumpPos(), null).from(Direction.UP).plain("^Pond: 18 water blocks, .*").sneak("^Air .*salt 35.0 ppt.*"));
         return 16;
+    }
+
+    /** M72: four pond heaters and three pond coolers (seven segments: one more than a filter counts). */
+    public static Block[] sevenSegments() {
+        Block h = org.overengineer.bettacraft.registry.ModBlocks.POND_HEATER.get(), c = org.overengineer.bettacraft.registry.ModBlocks.POND_COOLER.get();
+        return new Block[]{h, c, h, c, h, c, h};
     }
 
     /** The other blocks of ours: every one with a block entity but the stations' and the interior's, and the lights. */
