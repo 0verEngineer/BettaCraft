@@ -78,31 +78,31 @@ public class MultiblockFilterScreen extends Screen {
                 : Component.translatable("gui.bettacraft.mb_filter.heaters", h.heaterCount(), h.heatBlocks(), h.coolerCount(), h.coolBlocks())
                 .withStyle(h.segmentsOff() ? ChatFormatting.GRAY : ChatFormatting.GOLD);
         for (var line : font.split(heat, W - 20)) {
-            g.drawString(font, line, x, y, 0xFFFFFF);
+            g.drawString(font, line, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 10;
         }
         y += 2;
         if (h.segmentsOff() && h.heaterCount() + h.coolerCount() > 0) {
-            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.segments_off").withStyle(ChatFormatting.GRAY), x, y, 0xFFFFFF);
+            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.segments_off").withStyle(ChatFormatting.GRAY), x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 12;
         }
         if (!h.ignoredSegments().isEmpty()) {
             for (var line : font.split(Component.translatable("gui.bettacraft.mb_filter.segments_ignored", h.ignoredSegments().size(), MultiblockFilter.MAX_SEGMENTS)
                     .withStyle(ChatFormatting.RED), W - 20)) {
-                g.drawString(font, line, x, y, 0xFFFFFF);
+                g.drawString(font, line, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 y += 10;
             }
             y += 2;
         }
         if (h.heatNoPower()) {
-            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, 0xFFFFFF);
+            g.drawString(font, Component.translatable("gui.bettacraft.mb_filter.heat_no_power").withStyle(ChatFormatting.RED), x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 12;
         }
         for (var pl : h.pondLinks()) {
             String at = pl.pump().getX() + " " + pl.pump().getY() + " " + pl.pump().getZ();
             for (var line : font.split(Component.translatable("gui.bettacraft.mb_filter.pond", at, pl.percent(), Math.round(pl.clean()), Math.round(pl.heat() + pl.cool()))
                     .withStyle(ChatFormatting.GREEN), W - 20)) {
-                g.drawString(font, line, x, y, 0xFFFFFF);
+                g.drawString(font, line, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 y += 10;
             }
         }
