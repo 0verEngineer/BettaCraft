@@ -9,6 +9,8 @@ item_ids:
   - bettacraft:filter_pump_head
   - bettacraft:filter_inlet
   - bettacraft:filter_outlet
+  - bettacraft:pond_heater
+  - bettacraft:pond_cooler
 ---
 
 # Multiblock-Außenfilter
@@ -47,25 +49,25 @@ Block, statt den Bildschirm zu öffnen, so kannst du das Aquarium obendrauf baue
 
 Der alte Ein-Block-[Außenfilter](filters.md) bleibt die kleine Variante.
 
-## Heizer und Kühler
+## Teichheizer und -kühler
 
-Der Pumpenkopf hat **sechs Heizerplätze**: ein Rechtsklick mit einem Heizer oder Kühler auf ein Teil des Filters legt ihn in einen
-freien Platz, oder der Knopf **Heizer …** im Fenster des Filters öffnet sie. Sie nehmen jeden [Heizstab](heaters.md) und
-[Kühler](coolers.md) und den [Teichheizer und Teichkühler](../ponds/pond_heater.md) (je 256 Wasserblöcke), die nur hier passen.
-Trichter, Rohre und der Gegenstandstransport anderer Mods können sie auch füllen. Sie wirken für **jedes Becken und jeden Teich,
-für den der Filter läuft**, geteilt nach ihrem Wasser wie die Reinigung, und nur solange seine Pumpe läuft. Ein Becken zahlt ihr
-FE aus seinem Speicher wie bei jedem Heizer; der Anteil eines Teichs kommt aus dem eigenen Speicher des Filters. Wird der
-Pumpenkopf abgebaut, fallen sie heraus.
+Der [Teichheizer und Teichkühler](../ponds/pond_heater.md) (je 256 Wasserblöcke) sind **Segmente** des Filters: Blöcke, die wie
+eine Kammer an ihn gesetzt werden (an eine Kammer, den Pumpenkopf oder ein anderes Segment). Ein Filter zählt **höchstens sechs**
+davon zusammen, beliebig gemischt; ein siebter tut nichts, das Fenster und die Overlays sagen es in Rot. Sie wirken für **jedes
+Becken und jeden Teich des Filters**, geteilt nach ihrem Wasser wie die Reinigung, und nur, solange seine Pumpe läuft. Ein Becken
+zahlt ihr FE aus seinem Speicher wie bei jedem Heizer; der Anteil eines Teichs kommt aus dem Speicher des Pumpenkopfs. Die
+kleinen, mittleren und großen Heizstäbe und Kühler haben am Filter keinen Platz (sie gehören ins Becken oder in einen Außenfilter;
+für einen Teich tun sie nichts).
 
-![Die Heizerplätze des Filters](../images/pond_filter_heaters.png)
+![Der Filter des Tropenteichs mit zwei Teichheizern](../images/pond_filter_segments.png)
 
 ## Teiche
 
 Ein Multiblock-Filter ist der Filter eines [Teichs](../ponds.md): berührt irgendein Teil von ihm die
 [Teichpumpe](../ponds/pond_pump.md) oder ein Rohr ihrer Leitungen, arbeitet er für diesen Teich (ohne Schutzgitter). Zum Beispiel
 der Einlass direkt auf der Pumpe, die Kammern daneben und der Auslass ins Wasser des Teichs gerichtet. Im Teich reinigt er
-`ponds.multiblockFilterFactor`-mal (3) die Wasserblöcke seiner Medien, und die Heizer und Kühler seiner Plätze wärmen oder kühlen
-den Teich. Sein Fenster listet die Teiche, für die er läuft. Außenfilter tun für einen Teich nichts.
+`ponds.multiblockFilterFactor`-mal (3) die Wasserblöcke seiner Medien, und seine Teichheizer- und Teichkühler-Segmente wärmen
+oder kühlen den Teich. Sein Fenster listet die Teiche, für die er läuft. Außenfilter tun für einen Teich nichts.
 
 
 ## Mehrere Aquarien, Rohre und Wasserwechsel

@@ -42,20 +42,20 @@ Six tabs, like the menu of a tank:
 * **Overview:** the status (a pond, open water, too big, no water, a second pump) and why; size, depth, the surface and how much
   of it is under the open sky, the temperature of the water and the air, the level and how it changes (rain, evaporation), the
   animals and the stocking, the plants, the ground and the ice.
-* **Water:** quality, nitrate, oxygen and its exchange, salt, temperature; with heaters on the lines their **target
+* **Water:** quality, nitrate, oxygen and its exchange, salt, temperature; with pond heaters on the lines their **target
   temperature** (the -/+ buttons, sneak: 2 °C steps), rain and the share the filters keep clean.
 * **Animals:** every animal in the pond with its health and food; **take one out** into an empty bucket, fish bag (or net) or,
   for a big one such as a koi, a transport tub.
 * **Breeding:** whether the water and the room allow young, the share of the young that survive (more with plants), each
   species' fit males and females, its breeding temperature and how ready it is, and the last young.
-* **Devices:** the pump itself, every multiblock filter (its share of the pond, its cleaning, the heaters and coolers of its
-  slots), air pump, water pump, water change controller and level sensor on its lines, and what they give together; external
+* **Devices:** the pump itself, every multiblock filter (its share of the pond, its cleaning, its pond heater and cooler
+  segments), air pump, water pump, water change controller and level sensor on its lines, and what they give together; external
   filters on the lines in red (they do nothing for a pond).
 * **Log:** what happened in the pond, the newest first.
 
 ![The overview of the pond menu](../images/pond_menu_overview.png)
 
-![The devices tab: a multiblock filter with its heaters and an air pump](../images/pond_menu_devices.png)
+![The devices tab: a multiblock filter and an air pump](../images/pond_menu_devices.png)
 
 Jade, WTHIT and The One Probe show the pond's status and main values at the pump (sneaking: more).
 
