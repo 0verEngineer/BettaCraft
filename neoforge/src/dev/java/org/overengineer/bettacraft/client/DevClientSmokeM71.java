@@ -161,11 +161,11 @@ final class DevClientSmokeM71 {
             then(1, () -> mc.setScreen(null));
             then(1, () -> server(p -> {
                 BlockPos base = at.get("tropic_filter").above(5);
-                var seven = org.overengineer.bettacraft.command.DevPonds.multiblockFilter(p.serverLevel(), base, net.minecraft.core.Direction.EAST, 2,
+                var seven = org.overengineer.bettacraft.command.DevPonds.multiblockFilter(p.level(), base, net.minecraft.core.Direction.EAST, 2,
                         org.overengineer.bettacraft.registry.ModItems.FILTER_FOAM.get(), org.overengineer.bettacraft.command.DevOverlayScene.sevenSegments());
                 if (seven.ignoredSegments().size() != 1 || seven.heaterCount() + seven.coolerCount() != 6)
                     problem("seven segments: " + seven.heaterCount() + " heaters, " + seven.coolerCount() + " coolers, ignored " + seven.ignoredSegments());
-                p.teleportTo(p.serverLevel(), base.getX() - 1.5, base.getY() + 2, base.getZ() + 0.5, -90F, 20F);
+                p.teleportTo(p.level(), base.getX() - 1.5, base.getY() + 2, base.getZ() + 0.5, java.util.Set.of(), -90F, 20F, false);
             }));
             then(3, () -> {
                 BlockPos head = at.get("tropic_filter");
@@ -176,7 +176,7 @@ final class DevClientSmokeM71 {
             then(1, () -> server(p -> {
                 BlockPos base = at.get("tropic_filter").above(5);
                 for (BlockPos q : BlockPos.betweenClosed(base.above(), base.offset(1, 10, 0)))
-                    p.serverLevel().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                    p.level().setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             }));
             closeAll();
             for (String k : List.of("open_pump", "big_pump", "cold_pump")) {
