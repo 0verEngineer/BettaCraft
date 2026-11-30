@@ -9,8 +9,6 @@ item_ids:
   - bettacraft:filter_pump_head
   - bettacraft:filter_inlet
   - bettacraft:filter_outlet
-  - bettacraft:pond_heater
-  - bettacraft:pond_cooler
 ---
 
 # Multiblock-Außenfilter
