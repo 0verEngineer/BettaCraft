@@ -168,6 +168,13 @@ public abstract class TerrariumAnimalEntity extends Animal implements TerrariumA
     @Override
     protected void registerGoals() {
         // only outside a tank (in the tank the walker moves it); M54: the habits of the species in the world
+        // M72: out of a tank an animal that cannot breathe under water swims up (it sank to the bottom of a pond and drowned)
+        goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !inTank() && !canBreatheUnderwater() && super.canUse();
+            }
+        });
         HerpWorldGoals.register(this, goalSelector);
         goalSelector.addGoal(5, new HerpWorldGoals.Stroll(this));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 4.0F));
@@ -305,6 +312,16 @@ public abstract class TerrariumAnimalEntity extends Animal implements TerrariumA
     @Override
     protected int decreaseAirSupply(int air) {
         return inTank() ? air : super.decreaseAirSupply(air);
+    }
+
+    /** M72: breathes under water out of a tank too (the water turtles: a wild one in a river does not drown). */
+    protected boolean breathesUnderwater() {
+        return false;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return breathesUnderwater() || super.canBreatheUnderwater();
     }
 
     @Override
