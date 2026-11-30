@@ -331,7 +331,7 @@ public final class PondMenuView {
             return out;
         }
         out.add(new Line(k + "lines", List.of(String.valueOf(dev.lines().size())), dev.lines().isEmpty() ? DIM : INFO));
-        // M72: the multiblock filters (their share of the pond, the cleaning and the heaters and coolers of their slots)
+        // M72: the multiblock filters (their share of the pond, the cleaning and their pond heater and cooler segments)
         for (org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity f : dev.filters()) {
             org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.PondLink link = null;
             for (var l : f.pondLinks()) if (l.pump().equals(be.getBlockPos())) link = l;

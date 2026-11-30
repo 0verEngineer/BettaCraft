@@ -181,9 +181,10 @@ public final class InfoData {
     }
 
     /**
-     * M72: a part of a multiblock filter: its pump head's state ({@code mbf_*}): chambers, cleaning, problem, the heaters and
-     * coolers of its slots, the ponds and tanks it runs for. Null for other blocks or without a pump head. Also on the client (the
-     * pump head syncs all of it): WTHIT has no server data for the inlet and outlet, which have no block entity.
+     * M72: a part of a multiblock filter: its pump head's state ({@code mbf_*}): chambers, cleaning, problem, its pond heater and
+     * cooler segments (and the ignored ones beyond six), the ponds and tanks it runs for; at a segment whether that one counts. Null
+     * for other blocks or without a pump head. Also on the client (the pump head syncs all of it): WTHIT has no server data for the
+     * inlet, the outlet and the segments, which have no block entity.
      */
     @javax.annotation.Nullable
     public static CompoundTag multiblockFilter(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState s) {
@@ -201,6 +202,12 @@ public final class InfoData {
         out.putInt("mbf_cool", h.coolBlocks());
         out.putInt("mbf_tanks", h.tanks().size());
         out.putBoolean("mbf_heat_no_power", h.heatNoPower());
+        out.putInt("mbf_ignored", h.ignoredSegments().size());
+        out.putBoolean("mbf_seg_off", h.segmentsOff());
+        if (s.getBlock() instanceof org.overengineer.bettacraft.filter.FilterPartBlock f && f.part().segment()) {
+            out.putString("mbf_segment", f.part() == org.overengineer.bettacraft.filter.FilterPartBlock.Part.POND_COOLER ? "cooler" : "heater");
+            out.putBoolean("mbf_seg_counted", !h.ignoredSegments().contains(pos));
+        }
         ListTag ponds = new ListTag();
         for (var l : h.pondLinks()) {
             CompoundTag e = new CompoundTag();

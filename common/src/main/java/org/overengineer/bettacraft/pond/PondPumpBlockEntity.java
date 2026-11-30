@@ -126,7 +126,7 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
         return mbClean;
     }
 
-    /** M72: heating capacity (water blocks) that works for the pond now (its share of the filters' heater slots, powered). */
+    /** M72: heating capacity (water blocks) that works for the pond now (its share of the filters' pond heater segments, powered). */
     public double heatBlocks() {
         return heatBlocks;
     }

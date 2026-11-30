@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bettacraft:block/pond_heater_top",
+    "side": "bettacraft:block/pond_heater_side"
+  }
+}
