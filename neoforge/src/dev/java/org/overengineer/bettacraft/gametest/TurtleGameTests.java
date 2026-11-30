@@ -90,7 +90,7 @@ public final class TurtleGameTests {
     }
 
     /** A 3x3x3 paludarium: land of {@code surface} over the half x >= 24 up to 24 blocks, a third of water, the climate set. */
-    private static TankBlockEntity paludarium(GameTestHelper h, int x, BlockState surface) {
+    static TankBlockEntity paludarium(GameTestHelper h, int x, BlockState surface) {
         TankBlockEntity c = CritterGameTests.tank(h, x, 2, 2, 3, 3, 3, 0);
         InteriorRegion r = interior(h, c);
         land(h, r, 24, r.sizeX() - 1, 24, Blocks.DIRT.defaultBlockState(), surface);
@@ -104,7 +104,7 @@ public final class TurtleGameTests {
     }
 
     /** A dry terrarium with a sand floor. */
-    private static TankBlockEntity terrarium(GameTestHelper h, int x) {
+    static TankBlockEntity terrarium(GameTestHelper h, int x) {
         TankBlockEntity c = CritterGameTests.tank(h, x, 2, 2, 3, 3, 3, 0);
         interior(h, c);
         TankClimate.step(h.getLevel(), c, 0.01);
@@ -132,7 +132,7 @@ public final class TurtleGameTests {
         return stack;
     }
 
-    private static HerpEntity put(GameTestHelper h, TankBlockEntity c, HerpSpecies s, boolean female) {
+    static HerpEntity put(GameTestHelper h, TankBlockEntity c, HerpSpecies s, boolean female) {
         List<Entity> before = TankInhabitants.liveInhabitants(h.getLevel(), c.getTank());
         var err = TankInhabitants.insert(h.getLevel(), c, container(h, s, female), ModEntities.herp(s), null, 0L);
         if (err != null) throw new GameTestFailure(s.id() + " in: " + err.getString());
