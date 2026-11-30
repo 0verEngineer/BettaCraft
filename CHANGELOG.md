@@ -49,6 +49,10 @@ a corn snake that lies over the edge of a step, and fixes for lost fish bags and
 - NeoForge: a server or world start now and then lost the wild plants and corals of the world generation (log: "Failed to
   parse bettacraft:wild_land_plants"): the registries of this Minecraft version load on several threads and NeoForge's tag
   listeners were not safe for that.
+- Climbing animals in the world (turtles, tortoise, geckos, corn snake, mudskipper) no longer hang in the air off the face they
+  climb: an animal that bumped into one face could climb another up to 0.6 blocks away; now it climbs only a face it touches, the
+  lizards lie with their feet on the face and the turtles lean their front on it (it went into the stone). Coming down a high
+  face is no longer a fall (a crested gecko or mudskipper took 2-3 hearts of fall damage at the foot of the wall).
 
 ## [1.60.0-beta.1] - 2026-11-29
 
