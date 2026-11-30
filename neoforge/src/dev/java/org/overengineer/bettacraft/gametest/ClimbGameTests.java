@@ -3,14 +3,14 @@ package org.overengineer.bettacraft.gametest;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.registry.ModEntities;
 import org.overengineer.bettacraft.terrarium.HerpEntity;
@@ -36,7 +36,7 @@ public final class ClimbGameTests {
     private ClimbGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** Distance from the hitbox to the next block face in direction {@code d} (0 when it touches it). */
@@ -70,10 +70,10 @@ public final class ClimbGameTests {
     }
 
     private static HerpEntity herp(GameTestHelper h, HerpSpecies s, double x, double y, double z, long seed) {
-        HerpEntity e = ModEntities.herp(s).create(h.getLevel());
-        if (e == null) throw new GameTestAssertException("no " + s.id());
+        HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (e == null) throw new GameTestFailure("no " + s.id());
         BlockPos p = h.absolutePos(BlockPos.ZERO);
-        e.moveTo(p.getX() + x, p.getY() + y, p.getZ() + z, 0, 0);
+        e.snapTo(p.getX() + x, p.getY() + y, p.getZ() + z, 0, 0);
         e.getRandom().setSeed(seed);
         e.setPersistenceRequired();
         h.getLevel().addFreshEntity(e);
@@ -231,9 +231,9 @@ public final class ClimbGameTests {
                 x = 1 + r.nextInt(30);
                 z = 1 + r.nextInt(30);
             } while (!h.getBlockState(new BlockPos(x, 2, z)).isAir() || !h.getBlockState(new BlockPos(x, 3, z)).isAir());
-            HerpEntity e = ModEntities.herp(s).create(h.getLevel());
+            HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             BlockPos p = h.absolutePos(new BlockPos(x, 2, z));
-            e.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, r.nextFloat() * 360, 0);
+            e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, r.nextFloat() * 360, 0);
             e.getRandom().setSeed(7300L + n++);
             e.setPersistenceRequired();
             h.getLevel().addFreshEntity(e);

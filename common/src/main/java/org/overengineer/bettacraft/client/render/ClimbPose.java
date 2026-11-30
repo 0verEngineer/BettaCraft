@@ -56,6 +56,11 @@ public record ClimbPose(float toFace, float below) {
         }
 
         @Override
+        public VertexConsumer setColor(int argb) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
             return this;
         }
@@ -72,6 +77,11 @@ public record ClimbPose(float toFace, float below) {
 
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
             return this;
         }
     }

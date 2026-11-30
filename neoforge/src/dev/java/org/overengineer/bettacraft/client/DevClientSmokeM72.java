@@ -273,10 +273,10 @@ final class DevClientSmokeM72 {
             double stop = WorldClimbing.style(s) == WorldClimbing.Style.STEP ? 0.45 : 1.4;
             UUID[] id = new UUID[1];
             then(1, () -> server(p -> {
-                HerpEntity e = ModEntities.herp(s).create(p.serverLevel());
-                e.moveTo(lx, y0, face - 2.2, 0F, 0F);
+                HerpEntity e = ModEntities.herp(s).create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                e.snapTo(lx, y0, face - 2.2, 0F, 0F);
                 e.setPersistenceRequired();
-                p.serverLevel().addFreshEntity(e);
+                p.level().addFreshEntity(e);
                 e.stopGoalsForTest();
                 made.add(e.getUUID());
                 id[0] = e.getUUID();
@@ -290,14 +290,14 @@ final class DevClientSmokeM72 {
             then(1, () -> look(lx, y0 + stop + 1.9, face - 0.45, 0F, 90F));
             then(8, () -> shot("climb_" + s.id() + "_top"));
             then(1, () -> server(p -> {
-                Entity e = p.serverLevel().getEntity(id[0]);
+                Entity e = p.level().getEntity(id[0]);
                 if (e != null) e.discard();
             }));
         }
     }
 
     private void applyDrives(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         for (var en : drives.entrySet()) {
             if (!(level.getEntity(en.getKey()) instanceof HerpEntity e)) continue;
             double[] d = en.getValue();
