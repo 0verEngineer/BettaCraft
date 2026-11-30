@@ -154,7 +154,8 @@ public class TankmateModel extends HierarchicalModel<TankmateEntity> {
             ray(fish, ageInTicks, swim, rest);
             return;
         }
-        float amp = rest ? 0.06F : 0.12F + 0.35F * swim;
+        float calm = org.overengineer.bettacraft.entity.tankmate.TankmateExtents.calm(fish); // M72: a big fish beats through a smaller angle
+        float amp = (rest ? 0.06F : 0.12F + 0.35F * swim) * calm;
         if (tail != null) tail.yRot = Mth.sin(phase) * amp;
         if (dorsal != null) dorsal.xRot = rest ? -0.1F : 0.05F * Mth.sin(phase * 0.5F);
         float flutter = Mth.sin(ageInTicks * 0.9F + fish.getId()) * (rest ? 0.12F : 0.3F);
@@ -163,14 +164,14 @@ public class TankmateModel extends HierarchicalModel<TankmateEntity> {
         if (smooth && !segments.isEmpty()) {
             // M21.5: an eel's body wave: slow, long, travelling from the head to the tail; small bends per segment
             // (the segments are nested, the bends add up along the body)
-            float segAmp = rest ? 0.035F : 0.07F + 0.06F * swim;
+            float segAmp = (rest ? 0.035F : 0.07F + 0.06F * swim) * calm;
             for (int i = 0; i < segments.size(); i++) {
                 segments.get(i).yRot = Mth.sin(phase - (i + 1) * 0.75F) * segAmp * (0.6F + 0.4F * i / Math.max(1, segments.size() - 1));
             }
-            if (tail != null) tail.yRot = Mth.sin(phase - (segments.size() + 1) * 0.75F) * (rest ? 0.05F : 0.12F + 0.1F * swim);
+            if (tail != null) tail.yRot = Mth.sin(phase - (segments.size() + 1) * 0.75F) * (rest ? 0.05F : 0.12F + 0.1F * swim) * calm;
         } else {
             for (int i = 0; i < segments.size(); i++) {
-                segments.get(i).yRot = Mth.sin(phase * 0.8F - (i + 1) * 0.9F) * (rest ? 0.08F : 0.18F + 0.15F * swim);
+                segments.get(i).yRot = Mth.sin(phase * 0.8F - (i + 1) * 0.9F) * (rest ? 0.08F : 0.18F + 0.15F * swim) * calm;
             }
         }
         if (filaments != null) filaments.xRot = 0.15F * Mth.sin(ageInTicks * 0.12F + fish.getId());

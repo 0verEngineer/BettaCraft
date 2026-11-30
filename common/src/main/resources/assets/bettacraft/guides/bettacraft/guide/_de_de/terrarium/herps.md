@@ -63,6 +63,11 @@ Schlange liegen flach an der Wand), der **Kronengecko** klettert ganze Wände ho
 darüber, ab und zu nur ein Stück, hält sich dort eine Weile fest und kommt wieder herunter, und der **Schlammspringer** klettert
 genauso an Wurzeln und Stämmen (Holz, Mangrovenwurzeln). Die Frösche hüpfen weiter hinauf.
 
+**Über die Kante** (Schalter `features.visuals.snakeOnSteps`): eine **Kornnatter** auf einer Stufe oder einem Felsen legt den
+Körper über die Kante: Kopf und Vorderkörper liegen schon flach oben, ein Stück hängt an der Wand, der Rest liegt noch am Boden,
+und der Knick wandert beim Klettern am Körper entlang (hinunter umgekehrt), in der Welt wie im Terrarium. Geckos und Frösche
+kippen an der Oberkante einer Wand über die Kante, statt über sie hinaus in die Luft zu ragen.
+
 ![Eine Schmuckschildkröte und ein Leopardgecko an einer Stufe, ein Kronengecko hoch an einer Wand, eine Garnele an einem Stein unter Wasser](../images/world_climbing.png)
 
 ## Zucht

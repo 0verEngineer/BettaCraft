@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.client.model.FrogModel;
 import org.overengineer.bettacraft.client.model.GeckoModel;
@@ -36,6 +37,9 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
     @Nullable
     private final EntityModel<TerrariumAnimalEntity> tadpole;
     private final float scale, buryDepth;
+    /** M72: the ground line under the snake being drawn (render thread). */
+    private final SnakeProfile profile = new SnakeProfile();
+    private boolean laid;
 
     public HerpRenderer(EntityRendererProvider.Context ctx, HerpSpecies species, float scale, float shadow, float buryDepth) {
         super(ctx, model(ctx, species), shadow);
@@ -64,7 +68,70 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
     public void render(TerrariumAnimalEntity e, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         model = tadpole != null && tadpole(e) ? tadpole : main;
         AnimationLod.apply(model, e);
+        laid = false;
+        if (model instanceof SnakeModel snake) {
+            laid = layOnGround(e, partialTick);
+            snake.setProfile(laid ? profile : null);
+        }
         super.render(e, yaw, partialTick, pose, buffers, light);
+    }
+
+    /** M72: the snake's body length in model pixels in front of and behind its position (the head and the tail tip). */
+    private static final float AHEAD_PX = 19.5F, BEHIND_PX = 22.5F;
+
+    /**
+     * M72: samples the ground under the snake along its heading (the world's blocks, or the interior of its tank from the
+     * miniature); true when its body lies on a line that is not flat (a step, an edge, a face it climbs).
+     */
+    private boolean layOnGround(TerrariumAnimalEntity e, float partialTick) {
+        if (!SnakeProfile.enabled()) return false;
+        if (AnimationLod.far(e) || e.isInWater() || e.isPassenger() || e.level() == null) return false;
+        Direction wall = e.herpPose().wall();
+        float yaw = wall != null ? wall.toYRot() : Mth.rotLerp(partialTick, e.yBodyRotO, e.yBodyRot);
+        double x = Mth.lerp(partialTick, e.xo, e.getX()), y = Mth.lerp(partialTick, e.yo, e.getY()), z = Mth.lerp(partialTick, e.zo, e.getZ());
+        SnakeProfile.Ground ground;
+        if (e.inTank()) {
+            org.overengineer.bettacraft.tank.TankData t = org.overengineer.bettacraft.client.interior.ClientGround.tankAt(x, y + 0.01, z);
+            if (t == null) return false;
+            ground = (gx, gy, gz) -> org.overengineer.bettacraft.client.interior.ClientGround.tankFloorAt(t, gx, gy, gz);
+        } else {
+            var level = e.level();
+            ground = (gx, gy, gz) -> SnakeProfile.worldFloorAt(level, gx, gy, gz);
+        }
+        float s = scale * e.getAgeScale();
+        return profile.build(ground, x, y, z, yaw, s / 16F, AHEAD_PX, BEHIND_PX) && profile.bent();
+    }
+
+    /** M72: how far the head reaches in front of the position (model pixels) by body plan. */
+    private float frontPx() {
+        return switch (species.body()) {
+            case GECKO -> 8.6F;
+            case FROG -> 7F;
+            default -> 8F;
+        };
+    }
+
+    /**
+     * M72: an animal clinging to a face whose top edge is within its front half: {how far its position is below the edge,
+     * how far its head reaches} (blocks), else null (the top far above, or no top found: the glass of a tank).
+     */
+    @Nullable
+    private double[] overEdge(TerrariumAnimalEntity e, Direction wall, float partialTick) {
+        if (!SnakeProfile.enabled() || e.level() == null || tadpole != null && tadpole(e)) return null;
+        double front = frontPx() * scale * e.getAgeScale() / 16.0;
+        double x = Mth.lerp(partialTick, e.xo, e.getX()), y = Mth.lerp(partialTick, e.yo, e.getY()), z = Mth.lerp(partialTick, e.zo, e.getZ());
+        double in = Math.max(0.25, e.getBbWidth() * 0.5) + 0.1; // past the face (a small frog may hold on further off it)
+        double px = x + wall.getStepX() * in, pz = z + wall.getStepZ() * in;
+        double g;
+        if (e.inTank()) {
+            org.overengineer.bettacraft.tank.TankData t = org.overengineer.bettacraft.client.interior.ClientGround.tankAt(x, y + 0.01, z);
+            if (t == null) return null;
+            g = org.overengineer.bettacraft.client.interior.ClientGround.tankFloorAt(t, px, y + front + 0.05, pz);
+        } else {
+            g = SnakeProfile.worldFloorAt(e.level(), px, y + front + 0.05, pz);
+        }
+        if (!Double.isFinite(g) || g < y - 0.02 || g > y + front) return null;
+        return new double[] {Math.max(0, g - y), front};
     }
 
     @Override
@@ -84,6 +151,11 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
     protected void setupRotations(TerrariumAnimalEntity e, PoseStack pose, float bob, float bodyRot, float partialTick, float scale) {
         LandWalker.Pose p = e.herpPose();
         Direction wall = p.wall();
+        if (wall != null && laid) {
+            // M72: a snake on a step lies along the ground line (SnakeModel): only turned to the face, not stood up
+            super.setupRotations(e, pose, bob, wall.toYRot(), partialTick, scale);
+            return;
+        }
         if (wall != null) {
             // clinging: head towards the wall, then turned nose up, so the belly lies on the glass
             // M62: in the world the animal stands half its width off the face it climbs: the belly onto the face
@@ -91,8 +163,19 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, EntityModel
                 float off = e.getBbWidth() * 0.5F - 0.02F;
                 pose.translate(wall.getStepX() * off, 0, wall.getStepZ() * off);
             }
+            // M72: near the top of the face the front would stick up into the air over the edge: the animal tips over the edge
+            // instead (turned about the edge, from upright to flat on top as it comes up the last bit)
+            float tilt = 0;
+            double[] edge = overEdge(e, wall, partialTick);
+            if (edge != null) {
+                double below = edge[0], front = edge[1];
+                tilt = (float) Mth.clamp(1 - below / front, 0, 1) * 90F;
+                double t = tilt * Mth.DEG_TO_RAD;
+                double back = below * Math.sin(t), up = below * (1 - Math.cos(t));
+                pose.translate(-wall.getStepX() * back, up, -wall.getStepZ() * back);
+            }
             super.setupRotations(e, pose, bob, wall.toYRot(), partialTick, scale);
-            pose.mulPose(Axis.XP.rotationDegrees(90F));
+            pose.mulPose(Axis.XP.rotationDegrees(90F - tilt));
             return;
         }
         super.setupRotations(e, pose, bob, bodyRot, partialTick, scale);
