@@ -59,6 +59,16 @@ class ClimbPoseTest {
         public VertexConsumer setNormal(float x, float y, float z) {
             return this;
         }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int argb) {
+            return this;
+        }
     }
 
     /** The model drawn on a face to the south as the renderer does it, positions relative to the animal's position (blocks). */
