@@ -341,6 +341,11 @@ the aquarist ...; on NeoForge 26.3 `config/bettacraft-server.toml` for every wor
 (render distances, connected glass, effects). The files and keys are the same on every loader and version. Every option
 can also be changed in game: Mods > Bettacraft > Config (on Fabric through Mod Menu).
 
+**Does the mod go online?** Only once per game start on the client: it asks GitHub's release list whether a newer version
+for your loader and Minecraft version is out and, if so, says so in the chat with links to CurseForge, the jar and the
+release page. Nothing about you or your computer is sent. `checkForUpdates = false` in `config/bettacraft-client.toml`
+switches it off; a dedicated server never asks.
+
 **Do I need power?** No. By default no device needs energy; with the power options on they take Forge Energy (Team Reborn
 Energy on Fabric), a crank or Create rotation.
 

@@ -65,10 +65,15 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
   species tables are generated from the game data: sources in `sources/` (`WildTables`, `TraderOffers`, `Sources`),
   page catalogue in `common/src/test/.../guide/GuideGen`, then `gradlew updateGuide`.
 - **Debug log** (M57) `debug/`: areas `LogArea` (`care`, `breeding`, `tank`, `interior`, `network`, `compat`, `render`,
-  `aquarist`, `world`); a debug line is always `if (LogArea.X.debug) LogArea.X.debug(...)` (no cost when off), repeating
+  `aquarist`, `world`, `update`); a debug line is always `if (LogArea.X.debug) LogArea.X.debug(...)` (no cost when off), repeating
   warnings `LogArea.X.warnThrottled(kind, ...)`. Common config `debug.logLevel` / `debug.areas`, `/bettacraft debug`, file
   `logs/bettacraft-debug.log` (`DebugLogFile`, background thread, 10 MB); `/bettacraft report` (`BugReport`); issue forms
   in `.github/ISSUE_TEMPLATE`.
+- **Update check** (M73): `update/` (`SemVer`, `UpdateCheck`, `BuildInfo`; no Minecraft classes, `UpdateCheckTest`) asks
+  GitHub's release list once per client start, `client/UpdateNotifier` writes the chat message (chat / ClickEvent API per
+  Minecraft version). Version, Minecraft version and CurseForge page come from `assets/bettacraft/build.json`, expanded by
+  `processResources` from `gradle.properties` (`curseforge_url`). Dev clients never ask GitHub (`DevUpdateCheck.early`, canned
+  answers); `runClient -Psmoketestm73` checks every case, `-PrealUpdateCheck=<lower version>` asks the real API once.
 - IDs must never contain `aquarium`, `fishtank`, `fish_tank`, `fishbowl`, `fish_bowl` (`CompatIdsTest`).
 
 ## Build and test
