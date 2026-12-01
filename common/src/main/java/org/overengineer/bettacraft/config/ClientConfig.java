@@ -49,9 +49,15 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue MAP_JOURNEYMAP, MAP_XAERO, MAP_FTB_CHUNKS;
     /** M44: the walk animation of mobs in tanks: "auto", a factor, 0 = vanilla ({@code terrarium.WalkAnimation}). */
     public static final ModConfigSpec.ConfigValue<String> WALK_ANIMATION_BOOST;
+    /** M73: once per game start ask GitHub's release list for a newer Bettacraft of this loader and Minecraft version. */
+    public static final ModConfigSpec.BooleanValue CHECK_FOR_UPDATES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        CHECK_FOR_UPDATES = b.comment("Once per game start, ask GitHub (api.github.com, the release list of Bettacraft) whether a newer version for this",
+                        "loader and Minecraft version is out, and say so in the chat with links to CurseForge, the jar and the release page.",
+                        "Nothing about you or your computer is sent. Off: no request and no message")
+                .define("checkForUpdates", true);
         b.comment("Rendering of tanks, fish and interior miniatures").push("render");
         ANIMATION_DISTANCE = b.comment("Fish further away than this (blocks) are not animated").defineInRange("animationDistance", 48, 8, 256);
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
