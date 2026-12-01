@@ -4,7 +4,21 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [1.61.0-beta.1] - 2026-11-30
+## [1.62.0-beta.1] - 2026-12-01
+
+An update notice: the client tells you once per game start when a newer Bettacraft for its loader and Minecraft version is out.
+
+### Added
+- **Update check** (client option `checkForUpdates`, on by default): once per game start the client asks GitHub's release list
+  (`api.github.com`, in the background with short timeouts; nothing about the player or the computer is sent) for the
+  releases of its own loader and Minecraft version (tag `v<version>+<loader>-<mc>`, exactly: 1.21.1 is not 1.21.11) and
+  takes the highest version, not the newest entry. A beta install hears of newer betas and full releases, a full release
+  install only of newer full releases; drafts are ignored. One chat message when the player is in a world: "Bettacraft
+  <new> is available (installed: <old>): [CurseForge] [Direct] [GitHub]" (the project page, the jar of exactly this loader
+  and version if the release has one, never the checksum or the modpack zip, and the release page). Errors (no network,
+  rate limit, a broken answer) show nothing and write one line to the debug log (new area `update`). Off: no request and
+  no message. A dedicated server never asks. Handbook (Settings), README, mod page.
+
 
 Ponds are filtered by the multiblock filter, heated and cooled by the new pond heater and pond cooler segments. Calmer fish,
 a corn snake that lies over the edge of a step, and fixes for lost fish bags and loaded interior chunks.

@@ -127,6 +127,16 @@ stark farbige Lichter das Wasser tönen (`render.lightTint`, 0 bis 1, Standard 0
 Lampe), die Beinbewegung der Mobs und Haustiere, die im Becken gehen (`render.walkAnimationBoost`: `auto` passt sie an
 ihre Größe an, ein Faktor von 0,1 bis 10, 0 = Vanilla), den Verlassen-Hinweis im Innenraum (`hud.interiorLeaveHint`) und die Alarm-Wegpunkte aller Becken auf der eigenen Karte (`map.showAlarmWaypoints`, je Karten-Mod `map.journeyMap`, `map.xaerosMinimap`, `map.ftbChunks`; auch hinter dem Zahnrad im Becken-Menü).
 
+## Update-Hinweis
+
+Einmal pro Spielstart fragt Bettacraft die Release-Liste auf GitHub, ob es eine neuere Version für deinen Loader und deine
+Minecraft-Version gibt. Gibt es eine, meldet der Chat das einmal, sobald du in einer Welt bist: „Bettacraft 1.63.0-beta.1
+ist verfügbar (installiert: 1.62.0-beta.1)“ mit drei Links: **[CurseForge]** (die Projektseite), **[Direkt]** (das Jar genau
+deines Loaders und deiner Minecraft-Version, nur wenn das Release eines hat) und **[GitHub]** (die Release-Seite). Eine
+Beta erfährt von neueren Betas und Vollversionen, eine Vollversion nur von neueren Vollversionen. Es wird nichts über dich
+oder deinen Rechner gesendet; ohne Netz oder wenn GitHub ablehnt, erscheint nichts (der Debug-Log-Bereich `update` sagt,
+warum). Die Client-Option `checkForUpdates` schaltet es ab (dann keine Anfrage); ein dedizierter Server fragt nie.
+
 ## Feature-Schalter
 
 Jeder Teil von Bettacraft lässt sich in der **Common-Config** unter `features` abschalten (auch in den Mod-Einstellungen),

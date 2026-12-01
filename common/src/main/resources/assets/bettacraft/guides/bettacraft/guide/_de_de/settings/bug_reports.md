@@ -26,6 +26,7 @@ Neustart des Spiels schreibt Bettacraft in `logs/bettacraft-debug.log`, was pass
 * `render`: die Miniaturen auf deinem Bildschirm
 * `aquarist`: die Arbeiten des angestellten Aquaristen
 * `world`: wilde Spawns
+* `update`: die Update-Prüfung (was GitHub geantwortet hat, warum kein Update-Hinweis kam)
 
 `/bettacraft debug care on` schaltet einen Bereich, `... off` schaltet ihn aus, `... trace` schreibt noch mehr (jeden
 Pflegeschritt, jedes Paket). `/bettacraft debug` zeigt, was an ist, `/bettacraft debug reset` geht zurück zur Config.
