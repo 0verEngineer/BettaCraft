@@ -638,6 +638,18 @@ tasks.named('processResources', ProcessResources).configure {
     exclude('assets/bettacraft/guides/**', 'assets/bettacraft/guideme_guides/**')
 }
 
+// M73: the build constants of the update check (assets/bettacraft/build.json of common): the mod version, the Minecraft version
+// of the release tags and the CurseForge page (curseforge_url; empty: the update message has no CurseForge link)
+def buildInfoProperties = [
+        mod_version      : mod_version,
+        minecraft_version: minecraft_version,
+        curseforge_url   : project.findProperty('curseforge_url') ?: '',
+]
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties buildInfoProperties
+    filesMatching('assets/bettacraft/build.json') { expand buildInfoProperties }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '100000']

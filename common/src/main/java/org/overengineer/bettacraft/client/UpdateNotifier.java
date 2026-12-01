@@ -126,7 +126,7 @@ public final class UpdateNotifier {
 
     /** Puts a message into the chat (the chat API differs per Minecraft version). */
     public static void addToChat(Minecraft mc, Component message) {
-        mc.gui.getChat().addMessage(message);
+        mc.gui.hud.getChat().addClientSystemMessage(message);
     }
 
     /**
@@ -149,11 +149,17 @@ public final class UpdateNotifier {
     /** "[label]", aqua and underlined, opens {@code url} on click and shows it on hover (null if the URL is not usable). */
     @Nullable
     private static MutableComponent link(String key, String url) {
+        java.net.URI uri;
+        try {
+            uri = java.net.URI.create(url); // since 1.21.5 the click event takes a URI
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
         return Component.literal("[").append(Component.translatable(key)).append("]").withStyle(s -> s
                 .withColor(ChatFormatting.AQUA)
                 .withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable(KEY_LINK_TOOLTIP, url))));
+                .withClickEvent(new ClickEvent.OpenUrl(uri))
+                .withHoverEvent(new HoverEvent.ShowText(Component.translatable(KEY_LINK_TOOLTIP, url))));
     }
 
     /** The click URLs of a message, in order (client smoke). */
@@ -165,8 +171,8 @@ public final class UpdateNotifier {
 
     private static void collect(Component c, List<String> out) {
         ClickEvent e = c.getStyle().getClickEvent();
-        if (e != null && e.getAction() == ClickEvent.Action.OPEN_URL) {
-            out.add(e.getValue());
+        if (e instanceof ClickEvent.OpenUrl open) {
+            out.add(open.uri().toString());
         }
         for (Component sibling : c.getSiblings()) {
             collect(sibling, out);
