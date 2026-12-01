@@ -294,6 +294,7 @@ public final class DevSmokeTest {
                 DevSmokeM18.check(level, base);
                 DevSmokeM19.check(level, base);
                 DevSmokeM20.check(level, base);
+                DevSmokeM73.check(); // M73: no update request on the dedicated server
                 // M25.1: -Pbiomes, the biomes of biome mods map to their waters
                 if (DevBiomeMods.present()) {
                     var problems = DevBiomeMods.problems(server.registryAccess());

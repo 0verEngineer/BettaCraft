@@ -74,6 +74,12 @@ public final class FabricDevSmoke implements ModInitializer {
             LOGGER.error("[smoketest] fabric: building a tank failed", t);
             ok = false;
         }
+        try {
+            org.overengineer.bettacraft.command.DevSmokeM73.check(); // M73: no update request on the dedicated server
+        } catch (IllegalStateException e) {
+            LOGGER.error("[smoketest] fabric: {}", e.getMessage());
+            ok = false;
+        }
         LOGGER.info(ok ? "[smoketest] PASSED" : "[smoketest] FAILED");
         server.halt(false);
     }
