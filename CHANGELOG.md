@@ -19,6 +19,7 @@ An update notice: the client tells you once per game start when a newer Bettacra
   rate limit, a broken answer) show nothing and write one line to the debug log (new area `update`). Off: no request and
   no message. A dedicated server never asks. Handbook (Settings), README, mod page.
 
+## [1.61.0-beta.1] - 2026-11-30
 
 Ponds are filtered by the multiblock filter, heated and cooled by the new pond heater and pond cooler segments. Calmer fish,
 a corn snake that lies over the edge of a step, and fixes for lost fish bags and loaded interior chunks.
