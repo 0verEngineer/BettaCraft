@@ -205,11 +205,17 @@ The handbook (GuideME, Patchouli or Modonomicon) and the JEI / REI / EMI pages e
 | `<world>/serverconfig/bettacraft-server.toml` (NeoForge 26.3: `config/bettacraft-server.toml` for every world, a world's own copy in `<world>/syncedconfig/`) | game rules per world: tank size, shapes and limits, which animals aquariums take, health timers, temperature and tolerated range, breeding, fights, betta size (`sizes.betta`), food, life stages, interior, drops, water quality, floating plants, aquarium plants, small animals, frogs, tankmates (breeding, getting along, food), stocking, algae, salt water and reef tanks, evaporation, power, food breeding, handbook, time in unloaded chunks, the hired aquarist (`hiredAquarist.*`), sump, brackish water, Create travel (`createTravel.*`), server performance (`performance.*`), ponds (`ponds.*`: largest pond, scan interval, thermal inertia, rain, evaporation, low level, the cleaning of pump, surface and plants, water per fish, most animals) |
 | `config/bettacraft-common.toml` | spawn weight and group size of wild bettas, fish bag recipe (kelp or plastic), which overlay mod shows the Bettacraft lines (`compat.overlayProvider`), feature switches (`features.*`, a tree per feature group; old 1.25 keys are migrated automatically, backup
 `bettacraft-common.toml.pre-m33`), presets (`preset`, `presetKeep`), the debug log (`debug.logLevel`, `debug.areas`, see Reporting bugs) |
-| `config/bettacraft-client.toml` | animation, miniature and tank detail distances, the plant leaves of the miniature (mesh and sway distance, vertex budget, swaying shadows), water surface animation, connected glass, edge width, name sign size, water tint of coloured lights, interior leave hint, filter sound, device volumes, air pump and flow pump sounds (off by default) |
+| `config/bettacraft-client.toml` | animation, miniature and tank detail distances, the plant leaves of the miniature (mesh and sway distance, vertex budget, swaying shadows), water surface animation, connected glass, edge width, name sign size, water tint of coloured lights, interior leave hint, filter sound, device volumes, air pump and flow pump sounds (off by default), the update check (`checkForUpdates`) |
 
 Every option has a comment in the file and can also be changed in the in-game config screen (Mods > Bettacraft >
 Config; on Fabric through Mod Menu). The files and keys are the same on every loader and Minecraft version. By default, time stands still for aquariums in unloaded chunks (`simulateUnloadedTime = false`), water quality
 and evaporation are on but gentle, and no equipment needs power (`power.costs = OFF`).
+
+**Update check:** once per game start the client asks GitHub's release list (`api.github.com`, nothing about the player or
+the computer is sent) whether a newer Bettacraft for its loader and Minecraft version is out (a beta install also gets newer
+betas, a full release install only full releases) and says so once in the chat, with links to CurseForge, the jar and the
+release page. Errors stay quiet (debug log area `update`). `checkForUpdates = false` in `config/bettacraft-client.toml`
+switches it off (no request at all); a dedicated server never asks.
 
 ### For pack makers
 
@@ -390,7 +396,7 @@ with the diagnosis:
    reason, breeding results, refused animals with the reason, the tank log, packet sizes, the jobs of the hired aquarist,
    wild spawns and the errors of integrations. The normal log stays clean (info and warnings only; warnings that repeat
    come at most once a minute with a count). Areas: `care`, `breeding`, `tank`, `interior`, `network`, `compat`,
-   `render`, `aquarist`, `world`; `trace` instead of `on` adds every care step and every packet. `/bettacraft debug`
+   `render`, `aquarist`, `world`, `update`; `trace` instead of `on` adds every care step and every packet. `/bettacraft debug`
    shows what is on, `/bettacraft debug reset` goes back to the config. For good: `debug.logLevel = DEBUG` (or `TRACE`)
    and `debug.areas` in `config/bettacraft-common.toml` (also in the config screen). The file has at most 10 MB plus
    the previous one (`bettacraft-debug.1.log`).
