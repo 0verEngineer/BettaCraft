@@ -398,11 +398,20 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
 
+## Update check
+
+- Once per game start the client asks GitHub's release list whether a newer Bettacraft for its loader and Minecraft version
+  is out and says so once in the chat: "Bettacraft 1.63.0-beta.1 is available (installed: 1.62.0-beta.1): [CurseForge]
+  [Direct] [GitHub]" (the project page, the jar of exactly this loader and version, the release page). A beta install also
+  hears of newer betas, a full release install only of full releases. Nothing about the player or the computer is sent;
+  errors (no network, rate limit) stay quiet. Client option `checkForUpdates` (off: no request at all); a dedicated server
+  never asks.
+
 ## Debug log and bug reports
 
 - `/bettacraft debug all on` (operators, and the owner of a single player world) writes what happens and why to
   `logs/bettacraft-debug.log`: deaths with their reason, breeding results, refused animals, the tank log, packet sizes,
-  the jobs of the hired aquarist, wild spawns and the errors of integrations, in nine areas that can be switched one by
+  the jobs of the hired aquarist, wild spawns and the errors of integrations, in ten areas that can be switched one by
   one (also for good in the common config: `debug.logLevel`, `debug.areas`). The normal log stays clean; warnings that
   repeat come at most once a minute. Switched off (the default) a debug line costs nothing.
 - `/bettacraft report` writes `logs/bettacraft-report-<date>.txt` with the versions, the integrations and every loaded

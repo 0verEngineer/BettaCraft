@@ -25,6 +25,7 @@ the game restarts, Bettacraft writes what happens and why into `logs/bettacraft-
 * `render`: the miniatures on your screen
 * `aquarist`: the jobs of the hired aquarist
 * `world`: wild spawns
+* `update`: the update check (what GitHub answered, why there is no update notice)
 
 `/bettacraft debug care on` switches one area, `... off` switches it off, `... trace` writes even more (every care step,
 every packet). `/bettacraft debug` shows what is on, `/bettacraft debug reset` goes back to the config.
