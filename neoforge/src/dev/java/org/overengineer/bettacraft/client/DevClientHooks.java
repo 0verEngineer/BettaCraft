@@ -8,6 +8,7 @@ public final class DevClientHooks {
     private DevClientHooks() {}
 
     public static void init() {
+        DevUpdateCheck.early(); // M73: no dev client asks GitHub (canned answers before the first tick)
         // M56: a fresh run dir opens the accessibility onboarding (narrator) first and no hook below would ever see the title
         // screen: skip it like FabricClientSmoke does (the option is saved, the title screen opens and the hooks fire)
         org.overengineer.bettacraft.platform.client.ClientEvents.SCREEN_OPENING.add(screen -> {
