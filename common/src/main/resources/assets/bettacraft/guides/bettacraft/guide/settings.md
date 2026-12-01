@@ -127,6 +127,16 @@ the water (`render.lightTint`, 0 to 1, default 0.6; 0 = the colour only shows at
 walking in tanks (`render.walkAnimationBoost`: `auto` matches it to their size, a factor from 0.1 to 10, 0 = vanilla), the leave hint in the
 interior (`hud.interiorLeaveHint`) and the alarm waypoints of all tanks on your own map (`map.showAlarmWaypoints`, per map mod `map.journeyMap`, `map.xaerosMinimap`, `map.ftbChunks`; also behind the gear in the tank menu).
 
+## Update notice
+
+Once per game start Bettacraft asks GitHub's release list whether a newer version for your loader and Minecraft version
+is out. If there is one, the chat says so once, when you are in a world: "Bettacraft 1.63.0-beta.1 is available (installed:
+1.62.0-beta.1)" with three links: **[CurseForge]** (the project page), **[Direct]** (the jar of exactly your loader and
+Minecraft version, only if the release has one) and **[GitHub]** (the release page). A beta hears of newer betas and full
+releases, a full release only of newer full releases. Nothing about you or your computer is sent; without a network or
+when GitHub refuses, nothing is shown (the debug log area `update` says why). The client config
+`checkForUpdates` switches it off (no request at all); a dedicated server never asks.
+
 ## Feature switches
 
 Every part of Bettacraft can be switched off in the **common config** under `features` (also in the Mod settings), so a
