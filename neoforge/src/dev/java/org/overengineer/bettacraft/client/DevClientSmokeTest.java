@@ -193,6 +193,9 @@ final class DevClientSmokeTest {
     /** M72: -Psmoketestm72 [-Pm72parts=snake,herps,tank,jump,bigfish] [-Pm72tag=before|after] (the movement fixes as frame sequences). */
     private static final boolean M72_ONLY = Boolean.getBoolean("bettacraft.smoketest.m72only");
     private static DevClientSmokeM72 m72;
+    /** M73: -Psmoketestm73 (the update check with canned answers; -PrealUpdateCheck=<version>: against GitHub). */
+    private static final boolean M73_ONLY = Boolean.getBoolean("bettacraft.smoketest.m73only");
+    private static DevClientSmokeM73 m73;
     private static DevClientSmokeM71 m71;
     private static DevClientSmokeM70 m70;
     private static final boolean OVERLAYS_ONLY = Boolean.getBoolean("bettacraft.smoketest.overlaysonly"); // M69.5
@@ -564,6 +567,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (overlays only)");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     overlays = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M73_ONLY) {
+                if (ticks == 60) m73 = new DevClientSmokeM73();
+                if (m73 != null && m73.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M73 only)");
+                    LOGGER.info(m73.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M73 (" + m73.problems() + " problems)");
+                    m73 = null;
                     mc.stop();
                 }
                 return;

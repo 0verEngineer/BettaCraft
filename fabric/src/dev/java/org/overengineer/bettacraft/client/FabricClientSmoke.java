@@ -48,6 +48,7 @@ public final class FabricClientSmoke implements ClientModInitializer {
     private static DevClientSmokeM70 m70;
     private static DevClientSmokeM71 m71;
     private static DevClientSmokeM72 m72;
+    private static DevClientSmokeM73 m73;
     private static DevClientSmokeOverlays overlays; // M69.5
     private static DevClientSmokePowerLook powerLook; // M69.5 point 13
     private static DevClientSmokeM66 m66;
@@ -134,6 +135,7 @@ public final class FabricClientSmoke implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        DevUpdateCheck.early(); // M73: no dev client asks GitHub (canned answers before the first tick)
         if (Boolean.getBoolean("bettacraft.smoketest.worldtour")) {
             // M63b: -Psmoketestworldtour: every tank of a copy of the showcase (DevClientWorldTour)
             ClientEvents.SCREEN_OPENING.add(screen -> {
@@ -315,6 +317,20 @@ public final class FabricClientSmoke implements ClientModInitializer {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
+                    mc.stop();
+                }
+                return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m73only")) {
+                LOGGER.info("[smoketest] fabric client in world: M73 scene");
+                m73 = new DevClientSmokeM73();
+                stage = 73;
+            }
+            if (stage == 73) {
+                if (m73.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(m73.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M73 (" + m73.problems() + " problems)");
                     mc.stop();
                 }
                 return;
