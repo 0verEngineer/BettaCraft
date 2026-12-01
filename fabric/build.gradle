@@ -73,7 +73,7 @@ ext.fabricDevSkip = [
     // need Create (no Create for Fabric 1.21.1)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
 ] as Set
-ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
 ext.devExcluded = { File f ->
     if (!f.canonicalPath.startsWith(neoDev) || !f.name.endsWith('.java')) return false
@@ -108,6 +108,9 @@ loom {
             if (!project.hasProperty('sound')) property 'bettacraft.silent', 'true'
             // M67.5: no dev client waits for VSync (BackgroundVsyncMixin; the saved option stays as it is); -Pvsync to keep it
             if (!project.hasProperty('vsync')) property 'bettacraft.novsync', 'true'
+            // M73: -PrealUpdateCheck=<lower version>: the start-up update check asks the real GitHub API as if that version were
+            // installed (DevUpdateCheck, dev source set only; without it no dev client ever asks GitHub)
+            if (project.hasProperty('realUpdateCheck')) property 'bettacraft.devtest.realUpdateCheck', project.property('realUpdateCheck').toString()
             // M53: a mod resolution error of the Fabric Loader goes to the log, not into a dialog that keeps a background client open
             if (project.properties.keySet().any { it.startsWith('smoketest') }) vmArg '-Djava.awt.headless=true'
             if (project.hasProperty('smoketest')) property 'bettacraft.smoketest', 'true'
@@ -181,6 +184,12 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.overlaysonly', 'true'
                 property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
+            }
+            // M73: -Psmoketestm73 [-PrealUpdateCheck=<lower version>]: the update check with canned answers (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm73')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m73only', 'true'
             }
             // M72: -Psmoketestm72 [-Pm72parts=snake,herps,tank,jump,bigfish,climb] [-Pm72tag=before|after]: the movement fixes as frame sequences
             if (project.hasProperty('smoketestm72')) {
@@ -680,6 +689,18 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// M73: the build constants of the update check (assets/bettacraft/build.json of common): the mod version, the Minecraft version
+// of the release tags and the CurseForge page (curseforge_url; empty: the update message has no CurseForge link)
+def buildInfoProperties = [
+        mod_version      : mod_version,
+        minecraft_version: minecraft_version,
+        curseforge_url   : project.findProperty('curseforge_url') ?: '',
+]
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties buildInfoProperties
+    filesMatching('assets/bettacraft/build.json') { expand buildInfoProperties }
+}
+
 tasks.named('jar', Jar).configure {
     archiveClassifier = 'dev'
 }
@@ -725,6 +746,14 @@ tasks.register('verifyFabricJar') {
             if (!names.contains(need)) problems << "missing ${need}"
         }
         if (names.any { it.startsWith('assets/bettacraft/guides/') }) problems << 'GuideME pages in the Fabric jar'
+        // M73: the build constants of the update check, expanded
+        def buildEntry = zip.getEntry('assets/bettacraft/build.json')
+        if (buildEntry == null) problems << 'missing assets/bettacraft/build.json (the update check)'
+        else {
+            def bt = zip.getInputStream(buildEntry).getText('UTF-8')
+            if (bt.contains('${')) problems << 'assets/bettacraft/build.json has an unexpanded placeholder'
+            else if (new groovy.json.JsonSlurper().parseText(bt).version != version) problems << "build.json version is not ${version}"
+        }
         def modJson = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
         if (modJson.version != version) problems << "fabric.mod.json version ${modJson.version}, expected ${version}"
         if (expected != null && modJson.version != expected) problems << "fabric.mod.json version ${modJson.version}, tag ${expected}"
@@ -810,6 +839,9 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm71')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m71only=true']
+        }
+        if (project.hasProperty('smoketestm73')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m73only=true']
         }
         if (project.hasProperty('smoketestm72')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m72only=true']

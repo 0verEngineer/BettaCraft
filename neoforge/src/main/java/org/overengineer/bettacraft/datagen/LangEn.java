@@ -86,6 +86,7 @@ final class LangEn {
         LangM71Plants.addAll(a); // M71 part C: pond plants
         LangM71Menu.addAll(a); // M71 part D: the pond menu, overlays
         LangM72Pond.addAll(a); // M72 point 10: ponds on the multiblock filter, the pond heater and cooler segments
+        LangM73.addAll(a); // M73: the update check
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
@@ -641,7 +642,7 @@ final class LangEn {
         a.accept("bettacraft.configuration.logLevel", "Debug log level");
         a.accept("bettacraft.configuration.logLevel.tooltip", "INFO = no debug lines (no cost); DEBUG = what happens and why (deaths with their reason, breeding results, refused animals, packet sizes, errors of integrations) in logs/bettacraft-debug.log; TRACE = also every care step and every packet (large)");
         a.accept("bettacraft.configuration.areas", "Debug log areas");
-        a.accept("bettacraft.configuration.areas.tooltip", "Areas the debug log level applies to: all, or some of care, breeding, tank, interior, network, compat, render, aquarist, world");
+        a.accept("bettacraft.configuration.areas.tooltip", "Areas the debug log level applies to: all, or some of care, breeding, tank, interior, network, compat, render, aquarist, world, update");
         a.accept("command.bettacraft.debug.header", "Debug log %s (config debug.logLevel = %s):");
         a.accept("command.bettacraft.debug.area", "  %s: %s");
         a.accept("command.bettacraft.debug.area_command", "  %s: %s (by command until the restart; /bettacraft debug reset)");

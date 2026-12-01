@@ -31,7 +31,9 @@ public enum LogArea {
     /** The hired aquarist: his plan and jobs. */
     AQUARIST("aquarist"),
     /** Wild spawns and the world. */
-    WORLD("world");
+    WORLD("world"),
+    /** M73: the update check (client): what GitHub answered, why there is no message (no network, rate limit ...). */
+    UPDATE("update");
 
     public final String id;
     public final Logger logger;
