@@ -134,6 +134,9 @@ neoForge {
             if (!project.hasProperty('sound')) systemProperty 'bettacraft.silent', 'true'
             // M67.5: no dev client waits for VSync (BackgroundVsyncMixin; the saved option stays as it is); -Pvsync to keep it
             if (!project.hasProperty('vsync')) systemProperty 'bettacraft.novsync', 'true'
+            // M73: -PrealUpdateCheck=<lower version>: the start-up update check asks the real GitHub API as if that version were
+            // installed (DevUpdateCheck, dev source set only; without it no dev client ever asks GitHub)
+            if (project.hasProperty('realUpdateCheck')) systemProperty 'bettacraft.devtest.realUpdateCheck', project.property('realUpdateCheck').toString()
             // gradlew runClient -Psmoketest : quits automatically once the title screen is reached
             if (project.hasProperty('smoketest')) systemProperty 'bettacraft.smoketest', 'true'
             // gradlew runClient -Psmoketestworld : flat world with two tanks, screenshots to run/screenshots, then quits
@@ -482,6 +485,13 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
+            }
+            if (project.hasProperty('smoketestm73')) {
+                // gradlew runClient -Psmoketestm73 [-PrealUpdateCheck=<lower version>]: the M73 scene (the update check with canned answers,
+                // never the network: the start-up message and its links en and de, every case without a message, the option off;
+                // run/screenshots/bettacraft_m73_<lang>_update.png). -PrealUpdateCheck asks the real GitHub API once, as if that version were installed
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m73only', 'true'
             }
             if (project.hasProperty('smoketestm72')) {
                 // gradlew runClient -Psmoketestm72 [-Pm72parts=snake,herps,tank,jump,bigfish,climb] [-Pm72tag=before|after]: the M72 scene (the
@@ -1024,6 +1034,18 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
+
+// M73: the build constants of the update check (assets/bettacraft/build.json of common): the mod version, the Minecraft version
+// of the release tags and the CurseForge page (curseforge_url; empty: the update message has no CurseForge link)
+def buildInfoProperties = [
+        mod_version      : mod_version,
+        minecraft_version: minecraft_version,
+        curseforge_url   : project.findProperty('curseforge_url') ?: '',
+]
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties buildInfoProperties
+    filesMatching('assets/bettacraft/build.json') { expand buildInfoProperties }
+}
 neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
@@ -1806,6 +1828,7 @@ tasks.register('verifyReleaseJar') {
                 (~/\.(bbmodel|py|pyc|blend|psd|xcf|kra|java|sh|bat|jar|zip)$/)          : 'source or archive file',
         ]
         def toml = null
+        def buildJson = null // M73: the build constants of the update check
         def mixinConfigs = [:]
         def classes = [] as Set
         def count = 0
@@ -1820,6 +1843,7 @@ tasks.register('verifyReleaseJar') {
                 if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
                 if (e.size > 2L * 1024 * 1024) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
                 if (n == 'META-INF/neoforge.mods.toml') toml = zip.getInputStream(e).getText('UTF-8')
+                if (n == 'assets/bettacraft/build.json') buildJson = zip.getInputStream(e).getText('UTF-8')
                 if (n ==~ /bettacraft(\.neoforge)?\.mixins\.json/) mixinConfigs[n] = zip.getInputStream(e).getText('UTF-8')
             }
         }
@@ -1829,6 +1853,13 @@ tasks.register('verifyReleaseJar') {
             def inJar = m.find() ? m.group(1) : null
             if (inJar != verifyVersion) problems << "neoforge.mods.toml has version ${inJar}, mod_version is ${verifyVersion}".toString()
             if (toml.contains('${')) problems << 'neoforge.mods.toml has an unexpanded placeholder'
+        }
+        if (buildJson == null) problems << 'assets/bettacraft/build.json missing (the update check)'
+        else {
+            if (buildJson.contains('${')) problems << 'assets/bettacraft/build.json has an unexpanded placeholder'
+            def bj = new groovy.json.JsonSlurper().parseText(buildJson)
+            if (bj.version != verifyVersion) problems << "build.json has version ${bj.version}, mod_version is ${verifyVersion}".toString()
+            if (bj.minecraft != verifyMinecraft) problems << "build.json has Minecraft ${bj.minecraft}, expected ${verifyMinecraft}".toString()
         }
         def expected = verifyExpected.getOrElse('')
         if (!expected.isEmpty() && expected != verifyVersion) {
