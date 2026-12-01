@@ -204,7 +204,7 @@ final class DevClientSmokeM73 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m73_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m73_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }
