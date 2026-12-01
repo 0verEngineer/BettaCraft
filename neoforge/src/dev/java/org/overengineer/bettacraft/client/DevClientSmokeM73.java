@@ -67,7 +67,7 @@ final class DevClientSmokeM73 {
         // the message in English and German (once more: the first one may have faded while the world loaded)
         for (String lang : new String[]{"en_us", "de_de"}) {
             then(1, () -> language(lang));
-            until("language " + lang, 20 * 60, m -> reloaded, () -> {});
+            until("language " + lang, 20 * 60, m -> reloaded && m.getOverlay() == null, () -> {}); // the loading screen gone
             then(10, () -> {
                 clearChat();
                 if (startMessage != null) UpdateNotifier.addToChat(mc, startMessage);
@@ -78,7 +78,7 @@ final class DevClientSmokeM73 {
             });
         }
         then(1, () -> language("en_us"));
-        until("language en_us", 20 * 60, m -> reloaded, () -> {});
+        until("language en_us", 20 * 60, m -> reloaded && m.getOverlay() == null, () -> {});
 
         String newer = "99.0.0-beta.1";
         expect("a newer release of the own combination, no CurseForge page", canned(release(newer, own, true, false, true)), installed, "",
