@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.pond.feature;
 
-import com.mojang.serialization.MapCodec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -48,24 +47,17 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private final WaterFeatureKind kind;
-    private final MapCodec<WaterFeatureBlock> codec;
     private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
     public WaterFeatureBlock(WaterFeatureKind kind, Properties properties) {
         super(properties);
         this.kind = kind;
-        this.codec = simpleCodec(p -> new WaterFeatureBlock(kind, p));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
         for (Direction d : Direction.Plane.HORIZONTAL) shapes.put(d, shape(kind, d));
     }
 
     public WaterFeatureKind kind() {
         return kind;
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return codec;
     }
 
     /** The boxes of a north-facing feature (sixteenths), turned to {@code d}. */

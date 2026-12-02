@@ -3,8 +3,6 @@ package org.overengineer.bettacraft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -58,16 +56,16 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         switch (be.kind()) {
             case SPOUT -> {
                 List<Vec3> arc = WaterFeatureLook.spoutArc(be, 10);
-                int l = LevelRenderer.getLightCoords(level, BlockPos.containing(arc.get(arc.size() / 2)));
+                int l = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(arc.get(arc.size() / 2)));
                 FlowRenderer.jet(ps, buffers.getBuffer(FlowRenderer.jetType()), arc, WaterFeatureLook.facing(be), origin, l, time, (float) (0.045 + 0.03 * s), 1F);
                 Vec3 end = arc.getLast();
-                foam(ps, buffers.getBuffer(foamType()), end.subtract(origin), 0.22 + 0.12 * s, time, LevelRenderer.getLightCoords(level, BlockPos.containing(end.add(0, 0.2, 0))));
+                foam(ps, buffers.getBuffer(foamType()), end.subtract(origin), 0.22 + 0.12 * s, time, net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(end.add(0, 0.2, 0))));
             }
             case WATERFALL -> sheet(be, level, ps, buffers, origin, time, s);
             case FOUNTAIN -> {
                 Vec3 foot = WaterFeatureLook.fountainFoot(be);
                 double h = WaterFeatureLook.fountainHeight(be);
-                int l = LevelRenderer.getLightCoords(level, BlockPos.containing(foot.add(0, h * 0.5 + 0.2, 0)));
+                int l = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(foot.add(0, h * 0.5 + 0.2, 0)));
                 VertexConsumer vc = buffers.getBuffer(FlowRenderer.jetType());
                 // from the nozzle (under water a short rising current) up through the surface
                 Vec3 nozzle = Vec3.atLowerCornerOf(pos).add(0.5, 13 / 16.0, 0.5);
@@ -95,7 +93,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         Vec3 p1 = lip.subtract(origin).add(out.scale(push * 0.6)).add(0, -0.08, 0);
         Vec3 p2 = lip.subtract(origin).add(out.scale(push)).add(0, -0.22, 0);
         Vec3 p3 = new Vec3(p2.x, bottom - origin.y, p2.z);
-        int light = LevelRenderer.getLightCoords(level, be.getBlockPos().relative(f));
+        int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, be.getBlockPos().relative(f));
         VertexConsumer vc = buffers.getBuffer(sheetType());
         Matrix4f m = ps.last().pose();
         float scroll = -time * (float) (1.4 + 1.2 * s);
