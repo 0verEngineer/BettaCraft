@@ -141,7 +141,7 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   tops the level up and dilutes, the sun lets it evaporate, frost **freezes the surface** over (real ice, no oxygen through
   it). Tropical fish need a heater in a cold pond.
 - **Technology on pipes:** a multiblock filter with up to six pond heater and cooler segments (256 water blocks each), air
-  pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
+  pumps, water pumps and reservoirs, water features (spout, waterfall stone, garden fountain) that add oxygen, pump sides with roles so the filter can stand away on pipes, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
   corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.

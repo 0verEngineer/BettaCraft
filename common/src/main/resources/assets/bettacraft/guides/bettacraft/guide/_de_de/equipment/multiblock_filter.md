@@ -67,6 +67,12 @@ der Einlass direkt auf der Pumpe, die Kammern daneben und der Auslass ins Wasser
 `ponds.multiblockFilterFactor`-mal (3) die Wasserblöcke seiner Medien, und seine Teichheizer- und Teichkühler-Segmente wärmen
 oder kühlen den Teich. Sein Fenster listet die Teiche, für die er läuft. Außenfilter tun für einen Teich nichts.
 
+Der Filter muss nicht am Teich stehen: sind die Seiten der Pumpe auf **zum Filter** und **vom Filter** gestellt (oder ein Rohrbündel
+mit beiden Bahnen), kann er abseits an Rohren stehen, solange sein Zulauf und sein Rücklauf beide zum Teich gehören (siehe
+[Teichpumpe](../ponds/pond_pump.md)).
+
+![Ein Multiblock-Filter abseits des Teichs an Rohren](../images/pond_filter_pipes.png)
+
 
 ## Mehrere Aquarien, Rohre und Wasserwechsel
 

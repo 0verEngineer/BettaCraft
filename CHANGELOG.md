@@ -4,6 +4,37 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [1.63.0-beta.1] - 2026-12-02
+
+Water features for ponds, and the pond's multiblock filter on pipes: it can stand away from the pond or hidden, joined to the pond
+pump by two pipes or one pipe bundle.
+
+### Added
+- **Water features** (switch `features.ponds.waterFeatures`): the **water spout** (a stone head on the pond's wall, a jet arcs into
+  the pond), the **waterfall stone** (water runs over its lip and foams where it lands; steps of them make a cascade) and the
+  **garden fountain** (stands in the pond, sprays upwards and falls back in four arcs). They are fed by a pond pump side with the
+  role "water feature" or by the outlet of the pond's multiblock filter (its return then comes back into the pond through them),
+  splash, sound and add a little oxygen to the pond by their flow (`ponds.waterFeatureOxygen`, `ponds.waterFeatureFlow`). With
+  `power.costs` the pump needs `ponds.waterFeatureFe` FE per tick for each feature it feeds (it takes FE now); without power or
+  water they stand dry. Recipes, handbook pages, quest "Splashing Water", JEI/REI/EMI info, overlays.
+- **Pond pump sides:** each side has a role: off (a plain line as before), to filter, from filter or water feature. A click with
+  the pipe wrench on a side gives it the next role (sneaking: the one before); the pump's menu has six side buttons on its devices
+  tab; the overlays show the roles. A pipe bundle at the pump joins it with every lane, so one side carries the supply to a
+  multiblock filter's inlet and the return from its outlet.
+
+### Changed
+- A multiblock filter works for a pond when its supply and its return both belong to the pond: an inlet or outlet on the pump or
+  in the pond's water, a line to a "to filter" / "from filter" side, or a return through a water feature of the pond. A filter
+  standing at the bank with its inlet and outlet in the water now works without the pump; one on the pump works as before. The
+  menu and the overlays name a filter with only one of its ways.
+- Pond pumps of older worlds take their side roles from the lines they find and keep their filters (the 1.61 rule: a filter on any
+  of its lines counts) until a role is set.
+
+### Fixed
+- Flowing water no longer washes away pipes and pipe bundles (a pipe at a pond's edge vanished as soon as the pond's water flowed).
+- Turtles and other land animals of a paludarium or terrarium no longer end up inside the substrate when the interior's ground was
+  not known yet after loading (after an update or a crash); animals already inside it come out at their first tick.
+
 ## [1.62.0-beta.1] - 2026-12-01
 
 An update notice: the client tells you once per game start when a newer Bettacraft for its loader and Minecraft version is out.
@@ -18,6 +49,8 @@ An update notice: the client tells you once per game start when a newer Bettacra
   and version if the release has one, never the checksum or the modpack zip, and the release page). Errors (no network,
   rate limit, a broken answer) show nothing and write one line to the debug log (new area `update`). Off: no request and
   no message. A dedicated server never asks. Handbook (Settings), README, mod page.
+
+## [1.61.0-beta.1] - 2026-11-30
 
 ## [1.61.0-beta.1] - 2026-11-30
 

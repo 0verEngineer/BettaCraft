@@ -30,6 +30,34 @@ Wassers**, sodass sie es berührt. Ihre Ansaugung leuchtet blau, solange sie ein
 * Ein **Niveausensor** direkt neben der Pumpe misst den Wasserstand des Teichs und gibt unter seinem Ziel sein Redstone-Signal.
 * Nur eine Pumpe betreibt einen Teich: eine zweite am selben Wasser sagt, welche Pumpe ihn steuert.
 
+## Seiten mit Rollen
+
+Jede Seite der Pumpe hat eine **Rolle** für die Rohre an ihr:
+
+| Rolle | Bedeutung |
+|---|---|
+| **Aus (einfache Leitung)** | wie bisher: Luftpumpen, Wasserpumpen, die Wasserwechsel-Steuerung und Filter an den Rohren arbeiten für den Teich |
+| **Zum Filter** | der Zulauf zum Einlass eines Multiblock-Filters |
+| **Vom Filter** | der Rücklauf vom Auslass eines Multiblock-Filters |
+| **Wasserspiel** | speist die [Wasserspiele](water_features.md) an ihren Rohren |
+
+Eine Rolle stellst du mit der **Rohrzange** ein (eine Seite anklicken; beim Schleichen zurück) oder mit den sechs Seitenknöpfen
+(N, O, S, W, oben, unten) im **Reiter Geräte** des Teichmenüs (Klick: nächste Rolle, Umschalt-Klick: die davor). Ein
+**Rohrbündel** an der Pumpe trägt beide Filterbahnen (Zulauf und Rücklauf) an einer Seite.
+
+![Der Reiter Geräte mit den sechs Seitenknöpfen](../images/pond_menu_sides.png)
+
+**Ein Filter abseits des Teichs:** ein [Multiblock-Filter](../equipment/multiblock_filter.md) arbeitet für einen Teich, wenn sein
+Zulauf **und** sein Rücklauf zum Teich gehören: Ein- und Auslass an der Pumpe oder im Teichwasser, eine Leitung zu einer Seite
+„Zum Filter“ oder „Vom Filter“, oder der Rücklauf über ein [Wasserspiel](water_features.md). Ein Filter direkt am Teich (an der
+Pumpe, oder Ein- und Auslass im Wasser am Ufer) braucht keine Rollen. Sonst sagen der Reiter Geräte und die Overlays, welcher der
+beiden Wege fehlt, und eine Filterleitung an einer Seite mit der falschen Rolle.
+
+![Ein Multiblock-Filter abseits des Teichs an Rohren: Zulauf und Rücklauf zu den Seiten der Pumpe](../images/pond_filter_pipes.png)
+
+**Alte Teiche** arbeiten weiter: ihre Rollen werden aus ihren Leitungen gesetzt, und die alte Regel (ein Filter, der die Pumpe
+oder ihre Rohre berührt) gilt, bis du an einer Seite eine Rolle einstellst.
+
 Die Pumpe selbst hält `ponds.pumpFilterBlocks` Wasserblöcke sauber (Vorgabe 16); für einen größeren oder dichter besetzten Teich
 kommt ein [Multiblock-Filter](../equipment/multiblock_filter.md) an die Pumpe oder ihre Rohre (ein Außenfilter tut für einen Teich
 nichts).
@@ -49,7 +77,7 @@ Sechs Reiter, wie im Menü eines Beckens:
   Kescher) oder, bei einem großen wie dem Koi, eine Transportwanne.
 * **Zucht:** ob Wasser und Platz Jungtiere erlauben, der Anteil der Jungen, die überleben (mehr mit Pflanzen), die fitten
   Männchen und Weibchen jeder Art, ihre Zuchttemperatur und wie bereit sie ist, und die letzten Jungtiere.
-* **Technik:** die Pumpe selbst, jeder Multiblock-Filter (sein Anteil am Teich, seine Reinigung, seine Teichheizer- und
+* **Technik:** die sechs Seitenknöpfe (Rollen), die Pumpe selbst, jeder Multiblock-Filter (sein Anteil am Teich, seine Reinigung, seine Teichheizer- und
   Teichkühler-Segmente), jede Luftpumpe, Wasserpumpe, Wasserwechsel-Steuerung und jeder Niveausensor an ihren Leitungen und was sie zusammen
   bringen; Außenfilter an den Leitungen in Rot (sie tun für einen Teich nichts).
 * **Logbuch:** was im Teich geschah, das Neueste zuerst.
