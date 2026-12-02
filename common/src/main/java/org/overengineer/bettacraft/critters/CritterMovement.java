@@ -60,6 +60,15 @@ public final class CritterMovement {
             return ground(x, z);
         }
 
+        /**
+         * M74: whether the ground at (x, z) is known. After a start the interior's columns are unknown until their chunk is
+         * loaded or the region's miniature is built (M72: in the background, seconds); {@link #ground} then gives the bare
+         * floor. Nothing moves onto a column that is not known.
+         */
+        default boolean known(double x, double z) {
+            return true;
+        }
+
         /** M21: a walking way on the floor to (tx, ty, tz) as waypoints {x, y, z} (null: none, or no path finding). */
         @javax.annotation.Nullable
         default java.util.List<double[]> walkPath(double x, double y, double z, double tx, double ty, double tz) {
@@ -201,6 +210,7 @@ public final class CritterMovement {
 
     /** One second of movement. */
     public static void step(Critter c, Terrain t, RandomGenerator rnd) {
+        if (!t.known(c.x, c.z)) return; // M74: the ground is not known yet (after a start): it waits where it is
         if (!c.alive()) {
             // the body sinks to the floor
             c.face = Critter.FLOOR;
@@ -263,6 +273,10 @@ public final class CritterMovement {
         }
         double v = speed(c), step = Math.min(d, v);
         double nx = c.x + dx / d * step, nz = c.z + dz / d * step;
+        if (!t.known(nx, nz)) { // M74: not onto ground that is not known yet
+            c.idle = 1;
+            return;
+        }
         // where it stands now is too close to the glass (it came off it, or the water went down): it may walk out of there
         boolean stuck = !Double.isFinite(groundFor(t, c.species, c.x, c.y, c.z));
         double g = stuck ? t.groundAt(nx, c.y + climb(c.species), nz) : groundFor(t, c.species, nx, c.y, nz);
