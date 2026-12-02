@@ -623,7 +623,7 @@ public final class PondGameTests {
         h.assertTrue(level.getBlockState(ef.getBlockPos()).is(ModBlocks.EXTERNAL_FILTER.get()) && ef.heaterBlocks() == 128, "the filter stays with its heaters");
         // saved by M72 (version 2, told): loaded again, not told twice
         net.minecraft.nbt.CompoundTag saved = be.saveCustomOnly(level.registryAccess());
-        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == 2 && saved.getCompoundOrEmpty("pond").getBooleanOr("ext_told", false), "saved as version 2, told: " + saved.getCompoundOrEmpty("pond"));
+        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == org.overengineer.bettacraft.pond.PondData.VERSION && saved.getCompoundOrEmpty("pond").getBooleanOr("ext_told", false), "saved as the current version, told: " + saved.getCompoundOrEmpty("pond"));
         be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), saved));
         be.rescan(level);
         care(h, be, 1.0);
