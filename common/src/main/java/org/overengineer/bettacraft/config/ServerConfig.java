@@ -317,6 +317,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue POND_LOW_LEVEL_BELOW;
     public static final ModConfigSpec.IntValue POND_PUMP_FILTER_BLOCKS;
     public static final ModConfigSpec.DoubleValue POND_MULTIBLOCK_FILTER_FACTOR;
+    /** M74: the water features of a pond. */
+    public static final ModConfigSpec.DoubleValue POND_WATER_FEATURE_OXYGEN;
+    public static final ModConfigSpec.IntValue POND_WATER_FEATURE_FLOW;
+    public static final ModConfigSpec.IntValue POND_WATER_FEATURE_FE;
     public static final ModConfigSpec.DoubleValue POND_NATURAL_CLEANING;
     public static final ModConfigSpec.DoubleValue POND_PLANT_CLEANING;
     public static final ModConfigSpec.DoubleValue POND_BLOCKS_PER_FISH;
@@ -1308,6 +1312,14 @@ public final class ServerConfig {
         POND_MULTIBLOCK_FILTER_FACTOR = b.comment("A multiblock filter on the lines of a pond pump keeps this many times its media's water blocks of the pond",
                 "clean (a pond is stocked thinner than a tank and its surface and plants help; 3: one full filter of 16 ceramic chambers",
                 "covers a pond of the most water blocks, 1152 of 1024)").defineInRange("multiblockFilterFactor", 3.0, 0.0, 100.0);
+        POND_WATER_FEATURE_OXYGEN = b.comment("Oxygen exchange a running water feature adds to its pond at full flow (a spout; a fountain 1.5 times,",
+                "each further stone of a waterfall cascade half of it; for comparison the pond pump itself adds 6, an air stone 30)")
+                .defineInRange("waterFeatureOxygen", 5.0, 0.0, 1000.0);
+        POND_WATER_FEATURE_FLOW = b.comment("mB per tick a water feature needs for its full effect (a pump line shares its pipe's rate among its features)")
+                .defineInRange("waterFeatureFlow", 40, 1, 100000);
+        POND_WATER_FEATURE_FE = b.comment("FE per tick the pond pump needs for each water feature it feeds (only with power.costs on; scaled like the",
+                "other devices). Features fed by a multiblock filter run on the filter's own pump")
+                .defineInRange("waterFeatureFe", 4, 0, 100000);
         POND_NATURAL_CLEANING = b.comment("Water blocks each open surface block of a pond keeps clean by itself (its natural self-cleaning)")
                 .defineInRange("naturalCleaning", 0.25, 0.0, 100.0);
         POND_PLANT_CLEANING = b.comment("Water blocks each plant in or at a pond keeps clean").defineInRange("plantCleaning", 2.0, 0.0, 1000.0);

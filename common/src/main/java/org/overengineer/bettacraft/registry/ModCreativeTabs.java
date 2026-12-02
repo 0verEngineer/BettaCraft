@@ -107,6 +107,9 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.POND_PUMP.get()); // M71
                 out.accept(ModItems.POND_HEATER.get()); // M72
                 out.accept(ModItems.POND_COOLER.get());
+                out.accept(ModItems.WATER_SPOUT.get()); // M74
+                out.accept(ModItems.WATERFALL_STONE.get());
+                out.accept(ModItems.GARDEN_FOUNTAIN.get());
                 // M40: the pipe cover and the guards (M68: the filter pipes, the T-piece and the water ports are gone)
                 for (var it : java.util.List.of(ModItems.PIPE_COVER, ModItems.INTAKE_GUARD, ModItems.OUTLET_GUARD)) out.accept(it.get());
                 // M25: water chemistry

@@ -1,0 +1,143 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            3.0,
+            10.0,
+            13.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            10.0,
+            2.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        3,
+        2,
+        10
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4.0,
+            4.0,
+            10.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "to": [
+        12,
+        12,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#nozzle",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#nozzle",
+          "uv": [
+            1.0,
+            7.0,
+            4.0,
+            11.0
+          ]
+        },
+        "north": {
+          "texture": "#nozzle"
+        },
+        "south": {
+          "texture": "#nozzle"
+        },
+        "up": {
+          "texture": "#nozzle"
+        },
+        "west": {
+          "texture": "#nozzle"
+        }
+      },
+      "from": [
+        6,
+        5,
+        1
+      ],
+      "to": [
+        10,
+        9,
+        4
+      ]
+    }
+  ],
+  "textures": {
+    "front": "bettacraft:block/water_spout_front",
+    "nozzle": "bettacraft:block/water_spout_nozzle",
+    "particle": "bettacraft:block/water_spout_side",
+    "side": "bettacraft:block/water_spout_side"
+  }
+}

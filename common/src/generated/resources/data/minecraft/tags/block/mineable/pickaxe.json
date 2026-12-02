@@ -54,6 +54,9 @@
     "bettacraft:flow_pump_segment",
     "bettacraft:pond_heater",
     "bettacraft:pond_cooler",
-    "bettacraft:pond_pump"
+    "bettacraft:pond_pump",
+    "bettacraft:water_spout",
+    "bettacraft:waterfall_stone",
+    "bettacraft:garden_fountain"
   ]
 }

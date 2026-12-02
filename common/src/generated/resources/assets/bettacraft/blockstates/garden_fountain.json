@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=north": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=south": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=west": {
+      "model": "bettacraft:block/garden_fountain"
+    }
+  }
+}

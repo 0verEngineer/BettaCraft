@@ -264,6 +264,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
         if (force) rescan();
         MultiblockFilter.Structure s = structure(level);
         if (segments(s)) changedLinks = true; // M72: the pond heater and cooler segments
+        if (s.formed()) notePonds(level, s, now); // M74: an inlet or outlet in a pond's water
         List<FilterChamberBlockEntity> ch = new ArrayList<>();
         for (BlockPos p : s.chambers()) if (level.getBlockEntity(p) instanceof FilterChamberBlockEntity c) ch.add(c);
         if (!Features.enabled(Feature.FILTER_LINES)) {
@@ -358,7 +359,7 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
                         cools[i] = k;
                         if (flows[i] <= 0) continue;
                         any = true;
-                        MultiblockFilter.serve(level, c.pump(), worldPosition, cleans[i], 0, h, k);
+                        MultiblockFilter.serve(level, c.pump(), worldPosition, cleans[i], 0, h, k, flows[i] / (double) PipeNetwork.WINDOW); // M74: the flow feeds its water features
                     }
                     clog(level, working, pondsNow, part, ch, PipeNetwork.WINDOW / 24000.0);
                     int servedTanks = 0; // M45: one filter for two or more tanks
@@ -414,6 +415,23 @@ public class FilterPumpHeadBlockEntity extends BlockEntity implements Regulator.
     }
 
     private boolean changedLinks;
+
+    /**
+     * M74: a pond whose water an inlet or outlet of the filter faces directly hears of the filter (it checks whether the filter's
+     * supply and return both belong to it, {@code PondDevices}); so a filter standing at the bank works without a pipe to the pump.
+     */
+    private void notePonds(ServerLevel level, MultiblockFilter.Structure s, long now) {
+        if (!Features.enabled(Feature.PONDS) || !Features.enabled(Feature.POND_DEVICES)) return;
+        for (List<BlockPos> l : List.of(s.inlets(), s.outlets())) {
+            for (BlockPos p : l) {
+                BlockState cs = level.getBlockState(p);
+                if (!(cs.getBlock() instanceof FilterPartBlock)) continue;
+                BlockPos n = p.relative(cs.getValue(FilterPartBlock.FACING));
+                if (!level.isLoaded(n) || !org.overengineer.bettacraft.pond.PondScan.isWater(level.getFluidState(n))) continue;
+                if (org.overengineer.bettacraft.pond.Ponds.at(level, n) instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity pump) pump.noteDirectFilter(this, now);
+            }
+        }
+    }
 
     /** M68: {@code mbPerTick} through these lines, each by its share of their throughput. */
     private static void reportFlow(ServerLevel level, List<PipeNetwork> nets, int mbPerTick) {

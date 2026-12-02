@@ -37,6 +37,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FOOD_MAKER_WIND = register("block.food_maker.wind");
     public static final Supplier<SoundEvent> FOOD_MAKER_WIND_VANILLA = register("block.food_maker.wind_vanilla");
 
+    /** M74: the water features of a pond (spout, waterfall stone, garden fountain), procedural; their Minecraft twins. */
+    public static final Supplier<SoundEvent> WATER_SPOUT_SPLASH = register("block.water_spout.splash");
+    public static final Supplier<SoundEvent> WATER_SPOUT_SPLASH_VANILLA = register("block.water_spout.splash_vanilla");
+    public static final Supplier<SoundEvent> WATERFALL_RUSH = register("block.waterfall_stone.rush");
+    public static final Supplier<SoundEvent> WATERFALL_RUSH_VANILLA = register("block.waterfall_stone.rush_vanilla");
+    public static final Supplier<SoundEvent> FOUNTAIN_SPLASH = register("block.garden_fountain.splash");
+    public static final Supplier<SoundEvent> FOUNTAIN_SPLASH_VANILLA = register("block.garden_fountain.splash_vanilla");
+
     /** M33 part b: the devices make their sounds ({@code features.sounds.enabled}; on a client: the server's switch). */
     public static boolean devices() {
         return org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.SOUNDS);
