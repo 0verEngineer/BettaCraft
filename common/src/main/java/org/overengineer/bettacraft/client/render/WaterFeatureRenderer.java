@@ -34,6 +34,8 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     /** Render time and calls of the features that drew (the M74 smoke reads and resets them). */
     public static volatile long nanos;
     public static volatile int draws;
+    /** Second draws of a feature in the same level frame, skipped (Fabric's global list; the smoke logs it). */
+    public static volatile int repeats;
 
     public WaterFeatureRenderer(BlockEntityRendererProvider.Context ctx) {}
 
@@ -50,6 +52,10 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         Level level = be.getLevel();
         if (level == null || !be.running() || IrisCompat.renderingShadowPass()) return;
         if (BlockEntityCull.outside(getRenderBoundingBox(be))) return;
+        if (!BlockEntityCull.firstDrawThisFrame(be)) { // M74: Fabric draws an off-screen block entity twice a frame
+            repeats++;
+            return;
+        }
         long t0 = System.nanoTime();
         float time = (level.getGameTime() + partialTick) / 20F;
         BlockPos pos = be.getBlockPos();
