@@ -1,0 +1,271 @@
+package org.overengineer.bettacraft.client;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.overengineer.bettacraft.client.render.WaterFeatureRenderer;
+import org.overengineer.bettacraft.client.screen.PondScreen;
+import org.overengineer.bettacraft.command.DevShowcaseM74;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
+import org.overengineer.bettacraft.pond.PondCare;
+import org.overengineer.bettacraft.pond.PondMenu;
+import org.overengineer.bettacraft.pond.PondPumpBlockEntity;
+import org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * M74 client smoke ({@code -Psmoketestm74}, NeoForge and Fabric, background window): the showcase pond of the water features
+ * ({@link DevShowcaseM74}): the pond from above, the spout, the cascade and the fountain close, the filter standing away with its
+ * pipes, the pond with the features switched off (dry), the devices tab of the pond menu with the six side buttons (en and de, text
+ * fit checked) and the overlays at the pump and a feature. Checks: the scene's problems, every feature runs on the client (synced),
+ * none runs with the switch off, and the render cost of the features ({@link WaterFeatureRenderer#nanos}; a problem above 0.25 ms a
+ * frame). Screenshots {@code run/screenshots/bettacraft_m74_<shot>.png}.
+ */
+final class DevClientSmokeM74 {
+    private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
+
+    private record Step(int delay, Runnable action) {}
+
+    private final Minecraft mc = Minecraft.getInstance();
+    private final Deque<Step> steps = new ArrayDeque<>();
+    private final Map<String, BlockPos> at = new java.util.concurrent.ConcurrentHashMap<>();
+    private int wait;
+    private int problems;
+    private String lang;
+    private int guiScale;
+    private long frames0;
+
+    DevClientSmokeM74() {
+        then(1, () -> {
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            lang = mc.options.languageCode;
+            guiScale = mc.options.guiScale().get();
+            mc.options.hideGui = true;
+            server(this::build);
+        });
+        then(100, () -> {
+            if (at.isEmpty()) problem("the scene was not built");
+            for (String k : List.of("spout", "fall1", "fall2", "fountain")) {
+                BlockPos p = at.get(k);
+                if (p == null || !(mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f) || !f.running())
+                    problem(k + " does not run on the client: " + (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f ? f.state() : "none"));
+            }
+        });
+        then(1, () -> lookFrom("pond", 3.5, 7.5, 9.5));
+        then(30, () -> {
+            shot("pond");
+            WaterFeatureRenderer.nanos = 0;
+            WaterFeatureRenderer.draws = 0;
+            frames0 = frames();
+        });
+        // the render cost over 5 seconds with all four in view
+        then(100, () -> {
+            long ticks = Math.max(1, frames() - frames0);
+            long frames = Math.max(ticks, Math.round(mc.getFps() * ticks / 20.0)); // the frames of those ticks at the current rate
+            double perFrameMs = WaterFeatureRenderer.nanos / 1e6 / frames, perDrawUs = WaterFeatureRenderer.draws == 0 ? 0 : WaterFeatureRenderer.nanos / 1e3 / WaterFeatureRenderer.draws;
+            LOGGER.info("[smoketest] M74 render cost: {} frames, {} feature draws, {} ms per frame, {} us per draw, {} fps", frames, WaterFeatureRenderer.draws,
+                    String.format(java.util.Locale.ROOT, "%.4f", perFrameMs), String.format(java.util.Locale.ROOT, "%.1f", perDrawUs), mc.getFps());
+            if (WaterFeatureRenderer.draws == 0) problem("no feature was drawn");
+            if (perFrameMs > 0.25) problem("the water features cost " + perFrameMs + " ms a frame");
+        });
+        then(1, () -> lookFrom("spout", 1.6, 1.2, 2.6));
+        then(25, () -> shot("spout"));
+        then(1, () -> lookFrom("fall2", 2.4, 1.3, 3.2));
+        then(25, () -> shot("cascade"));
+        then(1, () -> lookFrom("fountain", 2.0, 3.0, 3.0));
+        then(25, () -> shot("fountain"));
+        then(1, () -> lookFrom("filter", 3.5, 3.5, 4.5));
+        then(25, () -> shot("filter"));
+        // the features switched off: dry
+        then(1, () -> server(p -> Features.set(Feature.POND_WATER_FEATURES, false)));
+        then(60, () -> {
+            for (String k : List.of("spout", "fall1", "fall2", "fountain")) {
+                if (mc.level.getBlockEntity(at.get(k)) instanceof WaterFeatureBlockEntity f && f.running()) problem(k + " runs with the switch off");
+            }
+        });
+        then(1, () -> lookFrom("pond", 3.5, 7.5, 9.5));
+        then(25, () -> shot("pond_off"));
+        then(1, () -> server(p -> Features.set(Feature.POND_WATER_FEATURES, true)));
+        then(60, () -> {});
+        // the menu's devices tab, en and de
+        for (String code : List.of("en_us", "de_de")) {
+            then(1, () -> {
+                language(code);
+                scale(4);
+                mc.options.hideGui = false;
+            });
+            then(5, () -> {});
+            menu();
+            then(1, () -> {
+                if (mc.screen instanceof PondScreen s) s.selectTabForTest(4);
+            });
+            then(6, () -> {
+                shot(code + "_menu_devices");
+                if (mc.screen instanceof PondScreen s) {
+                    for (String f : s.textFitForTest()) problem(code + " devices tab: text too small: " + f);
+                    for (String f : s.overflowForTest()) problem(code + " devices tab: " + f);
+                }
+            });
+            closeAll();
+        }
+        then(1, () -> {
+            language(lang);
+            scale(guiScale);
+        });
+        // the overlays (the overlay mod of the run, if any)
+        then(1, () -> lookFrom("pump", 1.6, 1.1, 1.2));
+        then(30, () -> shot("overlay_pump"));
+        then(1, () -> lookFrom("spout", 0.5, 1.4, 1.6));
+        then(30, () -> shot("overlay_spout"));
+        then(5, () -> {
+            mc.options.hideGui = false;
+            LOGGER.info("[smoketest] M74 done: {} problem(s)", problems);
+        });
+    }
+
+    int problems() {
+        return problems;
+    }
+
+    private long frames() {
+        return mc.levelRenderer == null ? 0 : FRAMES.get();
+    }
+
+    /** Client ticks of the scene (the frames are worked out from them and the frame rate). */
+    private static final java.util.concurrent.atomic.AtomicLong FRAMES = new java.util.concurrent.atomic.AtomicLong();
+
+    // ------------------------------------------------------------------ the scene
+
+    private void build(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        DevClientWorldTour.clearWeather(level);
+        level.setDayTime(6000);
+        p.getAbilities().flying = true;
+        BlockPos base = p.blockPosition().offset(6, 1, 18);
+        clear(level, base.offset(-4, 0, -6), 40, 24);
+        Map<String, BlockPos> scene = DevShowcaseM74.pond(level, base);
+        for (String problem : DevShowcaseM74.PROBLEMS) problem("scene: " + problem);
+        for (Entity e : level.getEntities((Entity) null, new AABB(base.offset(-4, -6, -6).getCenter(), base.offset(40, 8, 24).getCenter()), e -> e instanceof Mob)) {
+            if (e instanceof Mob m) SmokeFreeze.freeze(m, true);
+        }
+        at.putAll(scene);
+        LOGGER.info("[smoketest] M74 scene at {}: {}", base, scene.keySet());
+    }
+
+    /** Air from y-1 up, the ground (grass over dirt) at y-2 and below, over x 0..sx, z 0..sz from {@code min}. */
+    private static void clear(ServerLevel level, BlockPos min, int sx, int sz) {
+        for (int x = 0; x < sx; x++)
+            for (int z = 0; z < sz; z++) {
+                level.setBlock(min.offset(x, -2, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int y = -6; y < -2; y++) level.setBlock(min.offset(x, y, z), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int y = -1; y < 12; y++) {
+                    BlockPos q = min.offset(x, y, z);
+                    if (!level.getBlockState(q).isAir()) level.setBlock(q, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+    }
+
+    private void menu() {
+        then(1, () -> server(p -> {
+            BlockPos pos = at.get("pump");
+            if (pos == null || !(p.serverLevel().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
+                problem("no pump");
+                return;
+            }
+            p.teleportTo(p.serverLevel(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, -90F, 30F);
+            p.setShiftKeyDown(false);
+            PondCare.use(p, be);
+            if (!(p.containerMenu instanceof PondMenu)) problem("the pond menu did not open");
+        }));
+        then(20, () -> {
+            if (!(mc.screen instanceof PondScreen s)) problem("no pond screen: " + mc.screen);
+            else if (s.getMenu().view() == null) problem("the pond menu has no view");
+        });
+    }
+
+    private void closeAll() {
+        then(1, () -> server(ServerPlayer::closeContainer));
+        then(3, () -> mc.setScreen(null));
+    }
+
+    private void language(String code) {
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+    }
+
+    private void scale(int s) {
+        mc.options.guiScale().set(s);
+        mc.resizeDisplay();
+    }
+
+    private void problem(String what) {
+        problems++;
+        LOGGER.error("[smoketest] M74 FAIL: {}", what);
+    }
+
+    /** The eye {@code (dx, dy, dz)} from the block {@code key}, looking at it. */
+    private void lookFrom(String key, double dx, double dy, double dz) {
+        BlockPos target = at.get(key);
+        if (target == null) {
+            problem("no position " + key);
+            return;
+        }
+        Vec3 c = Vec3.atCenterOf(target);
+        Vec3 eye = c.add(dx, dy, dz);
+        Vec3 d = c.subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        server(p -> p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch));
+    }
+
+    private void then(int delay, Runnable action) {
+        steps.add(new Step(delay, action));
+    }
+
+    boolean tick() {
+        FRAMES.incrementAndGet();
+        if (mc.player != null && !steps.isEmpty()) {
+            mc.player.getAbilities().flying = true;
+            mc.player.setDeltaMovement(Vec3.ZERO);
+        }
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        mc.getToasts().clear();
+        if (steps.isEmpty()) return true;
+        Step st = steps.peek();
+        if (wait < st.delay()) {
+            wait++;
+            return false;
+        }
+        steps.poll();
+        wait = 0;
+        st.action().run();
+        return steps.isEmpty();
+    }
+
+    private void server(Consumer<ServerPlayer> action) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    private void shot(String name) {
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m74_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+    }
+}

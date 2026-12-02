@@ -565,7 +565,10 @@ public final class DevShowcase {
                 TankmateSpecies.HONEYCOMB_MORAY}, "Riesen des Meeres");
         // M71 part D: the ponds, after the big tanks (8 blocks further back: the big tanks are deeper than a row)
         at = startRow(level, "Teiche");
-        LOGGER.info("[showcase] M71 pond row: {}", DevShowcaseM71.row(level, at.offset(0, 0, 8)));
+        java.util.Map<String, BlockPos> ponds = DevShowcaseM71.row(level, at.offset(0, 0, 8));
+        LOGGER.info("[showcase] M71 pond row: {}", ponds);
+        // M74: the pond with the water features and its filter on pipes, at the end of the pond row
+        LOGGER.info("[showcase] M74 water features: {}", DevShowcaseM74.pond(level, ponds.get("end")));
     }
 
     /**
