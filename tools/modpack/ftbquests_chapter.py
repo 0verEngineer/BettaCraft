@@ -159,6 +159,7 @@ QUESTS = [
     ("multiblock_filter", [item("filter_chamber"), item("filter_pump_head"), item("filter_inlet"), item("filter_outlet")],
      ["cabinet"], 7.25, -6.50, 100, None),
     ("pond_heater", [item("pond_heater")], ["pond", "multiblock_filter"], 2.50, -2.75, 100, None),  # M72: a pond heater for the multiblock filter
+    ("water_features", [item("water_spout")], ["pond", "pond_heater"], 4.00, -4.00, 75, None),  # M74: a water spout (or waterfall stone / garden fountain)
     ("filter_lines", [item("stainless_steel_pipe"), item("intake_guard"), item("outlet_guard")],
      ["multiblock_filter"], 8.75, -7.50, 75, None),
     ("shared_filter", [adv("shared_filter")], ["filter_lines"], 10.75, -7.75, 150, "hexagon"),
@@ -259,7 +260,7 @@ OWN_FEATURES = {
     "aeration": ["AERATION"], "sponge_filter": ["MORE_INTERNAL_FILTERS"], "led_lights": ["LED_TIERS"],
     "light_timer": ["LIGHT_TIMER"], "regulator": ["POWER_REGULATOR"], "powered": ["POWER"], "wound_up": ["WINDING"], "tank_cranked": ["TANK_CRANK"],
     "stainless_steel": ["STAINLESS_STEEL"], "pipes": ["PIPES"], "interior_pipes": ["INTERIOR_PIPES"],
-    "auto_water_change": ["AUTO_WATER_CHANGE"], "top_off": ["TOP_OFF"], "drain": ["DRAIN"], "pond": ["PONDS"], "pond_koi": ["POND_FISH"], "pond_plants": ["POND_PLANTS"], "pond_heater": ["POND_HEATERS"], "multiblock_filter": ["MULTIBLOCK_FILTER"],
+    "auto_water_change": ["AUTO_WATER_CHANGE"], "top_off": ["TOP_OFF"], "drain": ["DRAIN"], "pond": ["PONDS"], "pond_koi": ["POND_FISH"], "pond_plants": ["POND_PLANTS"], "pond_heater": ["POND_HEATERS"], "water_features": ["POND_WATER_FEATURES"], "multiblock_filter": ["MULTIBLOCK_FILTER"],
     "filter_lines": ["FILTER_LINES"], "pipe_wrench": ["PIPE_WRENCH"], "pipe_covers": ["PIPE_COVERS"],
     "decor": ["DECOR"], "floating_plants": ["FLOATING_PLANTS"], "algae": ["ALGAE"], "fertilizer": ["FERTILIZER"],
     "fertilizer_dosing": ["FERTILIZER_DOSING"],

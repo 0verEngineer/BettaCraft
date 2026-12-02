@@ -205,6 +205,15 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   water blocks each, at most six per filter; the small, medium and large heaters do nothing for a pond); external filters do
   nothing for a pond (the log, the menu and the overlays say so). Air pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
   corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
+- **Pump sides with roles:** every side of the pond pump is a plain line, **to filter**, **from filter** or **water feature**
+  (pipe wrench, or the six side buttons in the devices tab of the pond menu; a pipe bundle carries both filter lanes). A
+  multiblock filter works for a pond when its supply and its return both belong to it, so it can stand **away from the pond**
+  on pipes; filters right at the pond need no roles, old ponds keep working.
+- **Water features:** the **water spout** (on the pond wall), the **waterfall stone** (as steps a cascade) and the **garden
+  fountain** (in the water) are fed by a pump side with the role water feature (`ponds.waterFeatureFlow` mB/t each) or a filter's
+  outlet and add oxygen by their flow (`ponds.waterFeatureOxygen`, more for a fountain and a longer cascade); with power costs the
+  pump needs `ponds.waterFeatureFe` FE/t for each. Dry without power, water or when the water misses the pond; the overlays say
+  why. Switch `features.ponds.waterFeatures`.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.
 - **Nine pond fish:** koi in nine colour varieties (Kohaku, Taisho Sanke, Showa, Ogon, Asagi, Chagoi, Shusui, Tancho and the

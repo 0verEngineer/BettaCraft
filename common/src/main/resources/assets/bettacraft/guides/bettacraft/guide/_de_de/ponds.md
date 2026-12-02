@@ -95,6 +95,10 @@ Leitung (Reservoirs, Tanks anderer Mods; Wasserpumpen drücken Wasser hinein), d
 **Wasserwechsel-Steuerung** und ein **Niveausensor** direkt an der Pumpe, der sein Redstone-Signal gibt, solange der Teich unter
 seinem Ziel steht. Siehe [Rohre](equipment/pipes.md) und das [Wassersystem](equipment/water_system.md).
 
+Die Seiten der Pumpe haben **Rollen** (einfache Leitung, zum Filter, vom Filter, Wasserspiel): damit kann der Multiblock-Filter
+**abseits des Teichs** an Rohren stehen (siehe [Teichpumpe](ponds/pond_pump.md)). Die [Wasserspiele](ponds/water_features.md)
+(Wasserspeier, Wasserfallstein, Springbrunnen) plätschern in den Teich und bringen etwas Sauerstoff.
+
 **Teiche filtert der Multiblock-Filter.** Ein Außenfilter ist für ein Becken gemacht: an den Leitungen einer Teichpumpe tut er
 **nichts** (keine Reinigung, seine Heizer und Kühler wirken nicht). Das Logbuch des Teichs sagt es einmal, der Reiter Technik des
 Teichmenüs und die Overlays der Pumpe und des Filters sagen es ebenfalls; ein so gebauter Filter von früher (Bettacraft 1.60)
