@@ -174,7 +174,7 @@ public final class MultiblockFilter {
     // ------------------------------------------------------------------ which filters serve which tank
 
     /** M72: {@code heat} / {@code cool}: the water blocks the filter's heaters and coolers handle for this tank or pond now. */
-    private record Serving(double blocks, double peat, double heat, double cool, long time) {}
+    private record Serving(double blocks, double peat, double heat, double cool, double flow, long time) {}
 
     private static final Map<Level, Map<BlockPos, Map<BlockPos, Serving>>> SERVING = new WeakHashMap<>();
     /** A filter counts for its tank this long after its last run. */
@@ -190,9 +190,27 @@ public final class MultiblockFilter {
      * ({@code controller}: the tank's controller or the pond's pump).
      */
     static void serve(Level level, BlockPos controller, BlockPos head, double blocks, double peat, double heat, double cool) {
+        serve(level, controller, head, blocks, peat, heat, cool, 0);
+    }
+
+    /** M74: also the flow (mB per tick) the filter moves for this tank or pond (a pond's water features run on it). */
+    static void serve(Level level, BlockPos controller, BlockPos head, double blocks, double peat, double heat, double cool, double flow) {
         synchronized (SERVING) {
             SERVING.computeIfAbsent(level, k -> new HashMap<>()).computeIfAbsent(controller.immutable(), k -> new HashMap<>())
-                    .put(head.immutable(), new Serving(blocks, peat, heat, cool, level.getGameTime()));
+                    .put(head.immutable(), new Serving(blocks, peat, heat, cool, flow, level.getGameTime()));
+        }
+    }
+
+    /** M74: mB per tick the filter with its pump head at {@code head} moves for the pond (or tank) at {@code at} now (0: none). */
+    public static double pondFlow(Level level, BlockPos at, BlockPos head) {
+        if (!Features.enabled(Feature.MULTIBLOCK_FILTER)) return 0;
+        synchronized (SERVING) {
+            var m = SERVING.get(level);
+            var e = m == null ? null : m.get(at);
+            Serving s = e == null ? null : e.get(head);
+            long now = level.getGameTime();
+            if (s == null || now - s.time > SERVE_TICKS || now < s.time) return 0;
+            return s.flow;
         }
     }
 

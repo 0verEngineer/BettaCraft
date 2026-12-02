@@ -349,6 +349,7 @@ public final class InfoData {
         CompoundTag mb = multiblockFilter(level, pos, s); // M72
         if (mb != null) out.merge(mb);
         if (be instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity pump) out.merge(pond(level, pump)); // M71 part D
+        if (be instanceof org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity wf) out.merge(waterFeature(wf)); // M74
         CompoundTag plant = pondPlant(level, pos, s, true);
         if (plant != null) out.merge(plant);
         device(out, level, pos, s, be);
@@ -394,6 +395,25 @@ public final class InfoData {
         out.putString("pond_status", snap.status().key());
         if (snap.primary() != null) out.putLong("pond_primary", snap.primary().asLong());
         out.putInt("pond_max", org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.POND_MAX_WATER_BLOCKS, 1024));
+        // M74: the roles of the pump's sides and the lines at them, the filters with only one way, the water features
+        if (org.overengineer.bettacraft.pond.PondDevices.enabled()) {
+            int[] faces = new int[6], lanes = new int[6];
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) faces[dir.get3DDataValue()] = be.role(dir).ordinal();
+            int wrong = 0;
+            for (org.overengineer.bettacraft.pond.PondLines.Lane l : be.devices().lanes()) {
+                lanes[l.face().get3DDataValue()]++;
+                if (l.use() == org.overengineer.bettacraft.pond.PondLines.Use.WRONG || l.use() == org.overengineer.bettacraft.pond.PondLines.Use.UNSET) wrong++;
+            }
+            out.putIntArray("pond_faces", faces);
+            out.putIntArray("pond_face_lanes", lanes);
+            out.putInt("pond_lanes_wrong", wrong);
+            out.putInt("pond_filter_issues", be.devices().issues().size());
+            var wf = be.waterFeatures();
+            out.putInt("pond_features", be.devices().features().size());
+            out.putInt("pond_features_running", wf.running());
+            out.putFloat("pond_features_o2", Math.round(wf.oxygen() * 10) / 10F);
+            out.putBoolean("pond_features_no_power", wf.noPower());
+        }
         if (snap.status() != org.overengineer.bettacraft.pond.PondStatus.POND) return out;
         out.putInt("pond_water", snap.waterBlocks());
         out.putInt("pond_depth", snap.depth());
@@ -416,6 +436,18 @@ public final class InfoData {
         out.putInt("pond_air_pumps", snap.airPumps());
         out.putInt("pond_lines", snap.lines());
         out.putLong("pond_clean", Math.round(snap.filterBlocks()));
+        return out;
+    }
+
+    /** M74: a water feature: its kind, state, flow, where its water comes from and its pond's pump ({@code wf_*}). */
+    public static CompoundTag waterFeature(org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity be) {
+        CompoundTag out = new CompoundTag();
+        out.putString("wf_kind", be.kind().key());
+        out.putString("wf_state", be.state().key());
+        out.putInt("wf_flow", be.flow());
+        out.putString("wf_source", be.source().name().toLowerCase(java.util.Locale.ROOT));
+        if (be.pump() != null) out.putLong("wf_pump", be.pump().asLong());
+        out.putInt("wf_cascade", be.cascade());
         return out;
     }
 

@@ -39,6 +39,10 @@ public final class PondActions {
                 be.data.setTargetTemp(p.value() / 2.0F);
                 be.setChanged();
             }
+            case TankActions.POND_FACE_ROLE -> { // M74
+                if (!PondDevices.enabled()) error = Component.translatable("message.bettacraft.feature_off");
+                else be.setRole(net.minecraft.core.Direction.from3DDataValue(Math.floorMod(p.value() / 4, 6)), PondFaceRole.byIndex(Math.floorMod(p.value(), 4)));
+            }
             case TankActions.TAKE_OUT -> {
                 if (p.target().isPresent()) error = takeOut(player, be, p.target().get(), p.value() == 1);
             }

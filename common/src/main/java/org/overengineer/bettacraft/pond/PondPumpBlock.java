@@ -71,6 +71,8 @@ public class PondPumpBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // M74: the pipe wrench sets the role of the side it clicks (its own useOn), not the menu
+        if (stack.getItem() instanceof org.overengineer.bettacraft.plumbing.PipeWrenchItem) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (!PondCare.usable(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof PondPumpBlockEntity be) PondCare.useItem(player, hand, stack, be);

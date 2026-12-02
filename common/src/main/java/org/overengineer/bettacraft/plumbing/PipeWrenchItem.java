@@ -37,6 +37,7 @@ public class PipeWrenchItem extends Item {
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
         BlockState s = level.getBlockState(pos);
+        if (s.getBlock() instanceof org.overengineer.bettacraft.pond.PondPumpBlock) return pumpSide(ctx); // M74: the role of a pump side
         if (!Pipes.isPipe(s)) return InteractionResult.PASS;
         Player player = ctx.getPlayer();
         if (!Features.enabled(Feature.PIPE_WRENCH)) {
@@ -62,6 +63,27 @@ public class PipeWrenchItem extends Item {
         Direction d = side(pos, hit);
         boolean closed = toggle(level, pos, -1, d);
         tell(player, closed, d);
+        return InteractionResult.CONSUME;
+    }
+
+    /**
+     * M74: a click on a side of the pond pump gives that side the next role (off, to filter, from filter, water feature; sneaking: the
+     * one before) and says it in the action bar.
+     */
+    private static InteractionResult pumpSide(UseOnContext ctx) {
+        Level level = ctx.getLevel();
+        Player player = ctx.getPlayer();
+        if (!Features.enabled(Feature.PIPE_WRENCH) || !org.overengineer.bettacraft.pond.PondDevices.enabled()) {
+            if (!level.isClientSide && player != null) player.displayClientMessage(Component.translatable("message.bettacraft.feature_off").withStyle(ChatFormatting.GOLD), true);
+            return InteractionResult.FAIL;
+        }
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(ctx.getClickedPos()) instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity be)) return InteractionResult.PASS;
+        Direction d = ctx.getClickedFace();
+        org.overengineer.bettacraft.pond.PondFaceRole r = be.cycleRole(d, ctx.isSecondaryUseActive());
+        click(level, ctx.getClickedPos(), 0.9F + 0.15F * r.ordinal());
+        if (player != null) player.displayClientMessage(Component.translatable("message.bettacraft.pond.face_role",
+                Component.translatable("direction.bettacraft." + d.getSerializedName()), Component.translatable(r.nameKey())).withStyle(ChatFormatting.AQUA), true);
         return InteractionResult.CONSUME;
     }
 

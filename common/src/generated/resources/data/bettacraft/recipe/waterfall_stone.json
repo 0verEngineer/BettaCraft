@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "ponds.waterFeatures"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "bettacraft:glass_pipe"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "pattern": [
+    "S S",
+    "SPS",
+    "SSS"
+  ],
+  "result": {
+    "count": 3,
+    "id": "bettacraft:waterfall_stone"
+  }
+}

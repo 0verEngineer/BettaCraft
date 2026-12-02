@@ -50,6 +50,12 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private UUID selected;
     private final List<Button> tabs = new ArrayList<>();
     private Button targetDown, targetUp, bucketButton, bagButton;
+    /** M74: the six side buttons of the devices tab (north, east, south, west, up, down): a click gives the side its next role. */
+    private final List<Button> faceButtons = new ArrayList<>();
+    private static final net.minecraft.core.Direction[] FACE_ORDER = {net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+            net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.UP, net.minecraft.core.Direction.DOWN};
+    /** Rows of the panel the side buttons take on the devices tab. */
+    private static final int FACE_ROWS_PX = 30;
     /** The rows of the last frame of a text tab (for the scroll limits). */
     private int rowsDrawn;
     private final List<String> fitProblems = new ArrayList<>();
@@ -102,6 +108,13 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
                 b -> takeOut(true)));
         bucketButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
         bagButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
+        faceButtons.clear();
+        int fw = (CW - 8 - 4) / 3;
+        for (int i = 0; i < FACE_ORDER.length; i++) {
+            net.minecraft.core.Direction d = FACE_ORDER[i];
+            int fx = x + 4 + (i % 3) * (fw + 2), fy = y + CH - FACE_ROWS_PX + 1 + (i / 3) * 14;
+            faceButtons.add(addRenderableWidget(new TankScreen.FitButton(fx, fy, fw, 13, Component.empty(), b -> faceRole(d))));
+        }
         updateWidgets();
     }
 
@@ -122,6 +135,14 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         float step = hasShiftDown() ? 2.0F : 0.5F;
         float t = TankTemperature.clampTarget(v.targetTemp + dir * step);
         send(TankActions.SET_TARGET, Math.round(t * 2), null);
+    }
+
+    /** M74: the next role of a pump side (shift: the one before). */
+    private void faceRole(net.minecraft.core.Direction d) {
+        PondMenuView v = view();
+        if (v == null) return;
+        org.overengineer.bettacraft.pond.PondFaceRole r = org.overengineer.bettacraft.pond.PondFaceRole.byIndex(v.faces[d.get3DDataValue()]).next(hasShiftDown());
+        send(TankActions.POND_FACE_ROLE, d.get3DDataValue() * 4 + r.ordinal(), null);
     }
 
     private void takeOut(boolean bag) {
@@ -145,6 +166,21 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         if (anchorY >= 0) {
             targetDown.setY(topPos + anchorY - 2);
             targetUp.setY(topPos + anchorY - 2);
+        }
+        boolean faces = tab == Tab.DEVICES && v != null && v.devicesOn;
+        for (int i = 0; i < faceButtons.size(); i++) {
+            Button b = faceButtons.get(i);
+            b.visible = faces;
+            if (!faces) continue;
+            net.minecraft.core.Direction d = FACE_ORDER[i];
+            org.overengineer.bettacraft.pond.PondFaceRole r = org.overengineer.bettacraft.pond.PondFaceRole.byIndex(v.faces[d.get3DDataValue()]);
+            int lanes = v.faceLanes[d.get3DDataValue()];
+            Component dir = Component.translatable("direction.bettacraft." + d.getSerializedName());
+            b.setMessage(Component.translatable("gui.bettacraft.pond.face_button", Component.translatable("gui.bettacraft.pond.face_dir." + d.getSerializedName()),
+                    Component.translatable("gui.bettacraft.pond.face_short." + r.key()))
+                    .withStyle(lanes > 0 ? net.minecraft.ChatFormatting.AQUA : net.minecraft.ChatFormatting.WHITE));
+            b.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.face_tooltip", dir, Component.translatable(r.nameKey()), lanes)
+                    .append(Component.literal("\n")).append(Component.translatable("gui.bettacraft.pond.face_role." + r.key() + ".tooltip"))));
         }
         boolean animals = tab == Tab.INHABITANTS && pond && !v.inhabitants.isEmpty();
         bucketButton.visible = bagButton.visible = animals;
@@ -228,7 +264,11 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             case WATER -> drawRows(g, waterRows(v));
             case INHABITANTS -> drawAnimals(g, v, mx, my);
             case BREEDING -> drawRows(g, lineRows(v.breeding));
-            case DEVICES -> drawRows(g, lineRows(v.devices));
+            case DEVICES -> {
+                bottomReserve = v.devicesOn ? FACE_ROWS_PX : 0; // M74: the side buttons below the lines
+                drawRows(g, lineRows(v.devices));
+                bottomReserve = 0;
+            }
             case LOG -> drawRows(g, logRows(v));
         }
         if (anchorY != before) updateWidgets();
@@ -248,6 +288,9 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     /** The y (in the panel) of the row that carries the target buttons in the last frame, or -1 when it is not visible. */
     private int anchorY = -1;
 
+    /** M74: pixels at the bottom of the panel the rows leave free (the side buttons of the devices tab). */
+    private int bottomReserve;
+
     private void drawRows(GuiGraphics g, List<Row> rows) {
         int width = CW - 12;
         List<FormattedCharSequence> wrapped = new ArrayList<>();
@@ -264,7 +307,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
                 indents.add(ind + (i > 0 ? 6 : 0));
             }
         }
-        int visible = (CH - 6) / ROW;
+        int visible = (CH - 6 - bottomReserve) / ROW;
         rowsDrawn = wrapped.size();
         scroll = Mth.clamp(scroll, 0, Math.max(0, wrapped.size() - visible));
         int x = CX + 5, y = CY + 4;

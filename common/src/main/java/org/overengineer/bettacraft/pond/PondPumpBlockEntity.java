@@ -62,6 +62,12 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     PondDevices.Devices devices = PondDevices.Devices.NONE;
     long devicesAt = Long.MIN_VALUE;
     int devicesVersion = -1;
+    /** M74: what the water features did in the last care step. */
+    org.overengineer.bettacraft.pond.feature.PondWaterFeatures.Result features = org.overengineer.bettacraft.pond.feature.PondWaterFeatures.Result.NONE;
+    /** M74: multiblock filters whose inlet or outlet faces the pond's water (they tell the pump every batch), with the time. */
+    private final java.util.Map<org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity, Long> direct = new java.util.LinkedHashMap<>();
+    /** M74: the FE store for the water features the pump feeds ({@code power.costs} on; a capability then). */
+    private final org.overengineer.bettacraft.plumbing.DeviceEnergy energy = new org.overengineer.bettacraft.plumbing.DeviceEnergy(20000, this::setChanged);
 
     public PondPumpBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.POND_PUMP.get(), pos, state);
@@ -99,6 +105,52 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
 
     public PondDevices.Devices devices() {
         return devices;
+    }
+
+    /** M74: the FE store of the pump (its water features). */
+    public org.overengineer.bettacraft.plumbing.DeviceEnergy energy() {
+        return energy;
+    }
+
+    /** M74: what the water features did in the last care step. */
+    public org.overengineer.bettacraft.pond.feature.PondWaterFeatures.Result waterFeatures() {
+        return features;
+    }
+
+    /** M74: a multiblock filter with an inlet or outlet in the pond's water (a candidate for the pond, checked by {@link PondDevices}). */
+    public void noteDirectFilter(org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity head, long now) {
+        if (direct.put(head, now) == null) devicesAt = Long.MIN_VALUE; // a new one: look at the devices again
+    }
+
+    /** M74: the filters that told the pump within the last {@link org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity#POND_CLAIM_TICKS}. */
+    List<org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity> directFilters(long now) {
+        direct.entrySet().removeIf(e -> e.getKey().isRemoved() || now - e.getValue() > org.overengineer.bettacraft.filter.FilterPumpHeadBlockEntity.POND_CLAIM_TICKS || now < e.getValue());
+        return List.copyOf(direct.keySet());
+    }
+
+    /** M74: the role of the side {@code d}. */
+    public PondFaceRole role(net.minecraft.core.Direction d) {
+        return data.role(d);
+    }
+
+    /**
+     * M74: sets the role of side {@code d} (the wrench, the menu); the player's choice ends the M72 rule of a pump from an older world.
+     * The devices are looked for again at once.
+     */
+    public void setRole(net.minecraft.core.Direction d, PondFaceRole r) {
+        data.setRole(d, r);
+        data.legacyLines = false;
+        data.rolesPending = false;
+        devicesAt = Long.MIN_VALUE;
+        setChanged();
+        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+    }
+
+    /** M74: the next role of side {@code d} ({@code back}: the one before); returns it. */
+    public PondFaceRole cycleRole(net.minecraft.core.Direction d, boolean back) {
+        PondFaceRole r = data.role(d).next(back);
+        setRole(d, r);
+        return r;
     }
 
     /** The oxygen exchange per day of the last care step (surface without ice, devices). */
@@ -218,7 +270,7 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
         long now = level.getGameTime();
         int v = org.overengineer.bettacraft.plumbing.PipeNetwork.version();
         if (devicesAt == Long.MIN_VALUE || v != devicesVersion || now - devicesAt >= 100 || now < devicesAt) {
-            devices = PondDevices.find(level, worldPosition);
+            devices = PondDevices.find(level, this);
             devicesAt = now;
             devicesVersion = v;
         }
@@ -405,6 +457,7 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("pond", data.save());
+        energy.save(tag); // M74
         tag.putString("status", status.key());
         if (primary != null) tag.put("primary", NbtUtils.writeBlockPos(primary));
     }
@@ -413,6 +466,8 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("pond")) data = PondData.load(tag.getCompound("pond"));
+        energy.load(tag); // M74
+        devicesAt = Long.MIN_VALUE;
         status = PondStatus.byKey(tag.getString("status"));
         if (status == PondStatus.POND) status = PondStatus.UNKNOWN; // scanned again before it works
         primary = NbtUtils.readBlockPos(tag, "primary").orElse(null);

@@ -19,6 +19,7 @@ import plant_icons
 import aeration
 import plumbing
 import ponds
+import water_features
 import filter_lines
 import water_change
 import chemistry
@@ -79,6 +80,7 @@ def main() -> int:
     written += filter_lines.write_all()  # M40
     written += water_change.write_all()  # M68 part B
     written += ponds.write_all()  # M71 part A: the pond pump
+    written += water_features.write_all()  # M74: spout, waterfall stone, garden fountain, water sheets
     written += create_drive.write_all()  # M41
     written += chemistry.write_all()  # M25
     written += co2_osmosis.write_all()  # M25 part b
