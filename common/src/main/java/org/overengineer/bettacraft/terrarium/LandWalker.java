@@ -269,6 +269,10 @@ public final class LandWalker {
         double surface = ter.surface();
         boolean water = Double.isFinite(surface);
         Vec3 pos = mob.position().subtract(0, lift, 0); // the hop's lift is no part of where it stands
+        // M74: the ground under it is not known yet (after a start, while the interior's miniature is rebuilt): it waits where
+        // it is. Before, the floor of the tank counted as the ground then: the animals walked down into the land and stayed.
+        if (!ter.known(pos.x, pos.z)) return;
+        if (keepOut(mob, ter, pos, gait)) return;
         RandomSource r = mob.getRandom();
         if (goal == null || --goalTicks <= 0) pick(mob, level, t, ter, gait, cold, r);
         if (goal == null) return;
@@ -342,6 +346,7 @@ public final class LandWalker {
             nx += dx / flat * step;
             nz += dz / flat * step;
         }
+        if (!ter.known(nx, nz)) return; // M74: not onto ground that is not known yet
         double ny = pos.y;
         double g = ter.groundAt(nx, pos.y + maxStep + 0.05, nz);
         if (habits != null && Double.isFinite(g) && g - pos.y > maxStep) {
@@ -429,6 +434,32 @@ public final class LandWalker {
         highest = Math.max(highest, (int) Math.round((ny - t.min().getY()) * 16));
         ground(mob, ny <= g + GROUND_EPS); // M44: a flier only on its perch
         move(mob, pos, nx, ny, nz, 0);
+    }
+
+    /**
+     * M74: an animal inside the ground (deeper than a step it is just taking: in the substrate, a rock) is put onto its top at
+     * once. Worlds of older versions have animals in the land (the floor counted as the ground while the interior was not
+     * known after a start), and one put in or hatched while the ground was not known lands on the floor. Not while it clings
+     * to a wall. Returns whether it was moved.
+     */
+    private boolean keepOut(Mob mob, TankTerrain ter, Vec3 pos, Gait gait) {
+        if (wall != null) return false;
+        double top = ter.buriedTop(pos.x, pos.y, pos.z, Math.min(gait.maxStep(), 0.3) + 0.02);
+        if (!Double.isFinite(top)) return false;
+        path = null;
+        hopTick = -1;
+        pose = Pose.NONE;
+        ground(mob, true);
+        move(mob, pos, pos.x, top, pos.z, 0);
+        if (org.overengineer.bettacraft.debug.LogArea.CARE.debug) org.overengineer.bettacraft.debug.LogArea.CARE.debug("{} was in the ground of its tank at y {}: put onto it at {}", mob.getType().getDescriptionId(), pos.y, top);
+        return true;
+    }
+
+    /** M74: in a tank but standing still (resting, brumating): still out of the ground, as {@link #tick} does. */
+    public void keepOut(Mob mob, ServerLevel level, TankData t, Gait gait) {
+        TankTerrain ter = terrain(level, t);
+        Vec3 pos = mob.position().subtract(0, lift, 0);
+        if (ter.known(pos.x, pos.z)) keepOut(mob, ter, pos, gait);
     }
 
     /** M35 part b: the highest a flier goes at this column (under the lid, its body below it). */
