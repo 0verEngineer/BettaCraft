@@ -131,8 +131,8 @@ public final class ModBlockEntities {
     /** M74: the water features of a pond (spout, waterfall stone, garden fountain). */
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity>> WATER_FEATURE = BLOCK_ENTITIES.register("water_feature",
-            () -> BlockEntityType.Builder.of(org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity::new,
-                    ModBlocks.WATER_SPOUT.get(), ModBlocks.WATERFALL_STONE.get(), ModBlocks.GARDEN_FOUNTAIN.get()).build(null));
+            () -> new BlockEntityType<>(org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity::new,
+                    java.util.Set.of(ModBlocks.WATER_SPOUT.get(), ModBlocks.WATERFALL_STONE.get(), ModBlocks.GARDEN_FOUNTAIN.get())));
 
     public static void register() {
         BLOCK_ENTITIES.addAlias("filter_port", "filter_pipe"); // M68: the filter's water ports are steel pipes now

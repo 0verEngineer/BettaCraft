@@ -5,13 +5,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,9 +28,9 @@ import org.overengineer.bettacraft.pond.feature.WaterFeatureKind;
  * pass (translucent water casts no shadow), nothing beyond the tank detail distance. A handful of quads per feature: the time is
  * counted for the smoke's measurement ({@link #nanos}, {@link #draws}).
  */
-public class WaterFeatureRenderer implements BlockEntityRenderer<WaterFeatureBlockEntity> {
-    public static final ResourceLocation SHEET = BettaCraft.id("textures/entity/pond/waterfall_sheet.png");
-    public static final ResourceLocation FOAM = BettaCraft.id("textures/entity/pond/foam.png");
+public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeatureBlockEntity> {
+    public static final Identifier SHEET = BettaCraft.id("textures/entity/pond/waterfall_sheet.png");
+    public static final Identifier FOAM = BettaCraft.id("textures/entity/pond/foam.png");
     /** Render time and calls of the features that drew (the M74 smoke reads and resets them). */
     public static volatile long nanos;
     public static volatile int draws;
@@ -38,11 +38,11 @@ public class WaterFeatureRenderer implements BlockEntityRenderer<WaterFeatureBlo
     public WaterFeatureRenderer(BlockEntityRendererProvider.Context ctx) {}
 
     public static RenderType sheetType() {
-        return RenderType.entityTranslucent(SHEET);
+        return RenderTypes.entityTranslucent(SHEET);
     }
 
     public static RenderType foamType() {
-        return RenderType.entityTranslucent(FOAM);
+        return RenderTypes.entityTranslucent(FOAM);
     }
 
     @Override
@@ -135,7 +135,7 @@ public class WaterFeatureRenderer implements BlockEntityRenderer<WaterFeatureBlo
     }
 
     @Override
-    public boolean shouldRenderOffScreen(WaterFeatureBlockEntity be) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

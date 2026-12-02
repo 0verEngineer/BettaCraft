@@ -129,7 +129,7 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
 
     private void sync() {
         setChanged();
-        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     // ------------------------------------------------------------------ client
@@ -137,7 +137,7 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     @Override
     public void onLoad() {
         org.overengineer.bettacraft.platform.Platform.get().requestModelDataUpdate(this);
-        if (level != null && level.isClientSide) CLIENT_LOADED.add(this);
+        if (level != null && level.isClientSide()) CLIENT_LOADED.add(this);
     }
 
     @Override
@@ -164,25 +164,28 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     }
 
     private void read(CompoundTag t) {
-        state = State.byIndex(t.getInt("state"));
-        int s = t.getInt("source");
+        state = State.byIndex(t.getIntOr("state", 0));
+        int s = t.getIntOr("source", 0);
         source = s >= 0 && s < Source.values().length ? Source.values()[s] : Source.NONE;
-        flow = t.getInt("flow");
-        pump = t.contains("pump") ? BlockPos.of(t.getLong("pump")) : null;
-        filter = t.contains("filter") ? BlockPos.of(t.getLong("filter")) : null;
-        surfaceY = t.contains("surface") ? t.getDouble("surface") : Double.NaN;
-        cascade = t.getInt("cascade");
+        flow = t.getIntOr("flow", 0);
+        pump = t.contains("pump") ? BlockPos.of(t.getLongOr("pump", 0L)) : null;
+        filter = t.contains("filter") ? BlockPos.of(t.getLongOr("filter", 0L)) : null;
+        surfaceY = t.contains("surface") ? t.getDoubleOr("surface", 0.0) : Double.NaN;
+        cascade = t.getIntOr("cascade", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag tag = new CompoundTag();
         write(tag);
+        org.overengineer.bettacraft.util.NbtCompat.write(output, tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        CompoundTag tag = org.overengineer.bettacraft.util.NbtCompat.read(input);
+        super.loadAdditional(input);
         read(tag);
     }
 

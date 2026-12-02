@@ -601,7 +601,7 @@ public final class InfoLines {
         String st = d.getStringOr("pond_status", "");
         String k = "jade.bettacraft.pond.";
         // M74: the roles of the pump's sides (those not "off" or with a line at them)
-        int[] faces = d.getIntArray("pond_faces"), lanes = d.getIntArray("pond_face_lanes");
+        int[] faces = d.getIntArray("pond_faces").orElse(new int[0]), lanes = d.getIntArray("pond_face_lanes").orElse(new int[0]);
         if (faces.length == 6 && lanes.length == 6 && !st.equals("disabled")) {
             MutableComponent sides = null;
             for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
@@ -613,12 +613,12 @@ public final class InfoLines {
                 sides = sides == null ? Component.translatable(k + "sides", one) : sides.append(", ").append(one);
             }
             if (sides != null) out.add(sides.withStyle(ChatFormatting.GRAY));
-            if (d.getInt("pond_lanes_wrong") > 0) out.add(Component.translatable(k + "lanes_wrong", d.getInt("pond_lanes_wrong")).withStyle(ChatFormatting.GOLD));
-            if (d.getInt("pond_filter_issues") > 0) out.add(Component.translatable(k + "filter_issues", d.getInt("pond_filter_issues")).withStyle(ChatFormatting.GOLD));
-            if (d.getInt("pond_features") > 0) {
-                out.add(Component.translatable(k + "features", d.getInt("pond_features_running"), d.getInt("pond_features"), f1(d.getFloat("pond_features_o2")))
-                        .withStyle(d.getBoolean("pond_features_no_power") ? ChatFormatting.RED : ChatFormatting.AQUA));
-                if (d.getBoolean("pond_features_no_power")) out.add(Component.translatable(k + "features_no_power").withStyle(ChatFormatting.RED));
+            if (d.getIntOr("pond_lanes_wrong", 0) > 0) out.add(Component.translatable(k + "lanes_wrong", d.getIntOr("pond_lanes_wrong", 0)).withStyle(ChatFormatting.GOLD));
+            if (d.getIntOr("pond_filter_issues", 0) > 0) out.add(Component.translatable(k + "filter_issues", d.getIntOr("pond_filter_issues", 0)).withStyle(ChatFormatting.GOLD));
+            if (d.getIntOr("pond_features", 0) > 0) {
+                out.add(Component.translatable(k + "features", d.getIntOr("pond_features_running", 0), d.getIntOr("pond_features", 0), f1(d.getFloatOr("pond_features_o2", 0f)))
+                        .withStyle(d.getBooleanOr("pond_features_no_power", false) ? ChatFormatting.RED : ChatFormatting.AQUA));
+                if (d.getBooleanOr("pond_features_no_power", false)) out.add(Component.translatable(k + "features_no_power").withStyle(ChatFormatting.RED));
             }
         }
         switch (st) {
@@ -660,15 +660,15 @@ public final class InfoLines {
         List<Component> out = new ArrayList<>();
         if (d == null || !d.contains("wf_state")) return out;
         String k = "jade.bettacraft.water_feature.";
-        String st = d.getString("wf_state");
-        Component src = Component.translatable(k + "source." + d.getString("wf_source"));
-        if (st.equals("running")) out.add(Component.translatable(k + "running", d.getInt("wf_flow"), src).withStyle(ChatFormatting.AQUA));
+        String st = d.getStringOr("wf_state", "");
+        Component src = Component.translatable(k + "source." + d.getStringOr("wf_source", ""));
+        if (st.equals("running")) out.add(Component.translatable(k + "running", d.getIntOr("wf_flow", 0), src).withStyle(ChatFormatting.AQUA));
         else out.add(Component.translatable(k + st).withStyle(st.equals("idle") || st.equals("off") ? ChatFormatting.GRAY : ChatFormatting.GOLD));
         if (details && d.contains("wf_pump")) {
-            net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLong("wf_pump"));
+            net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLongOr("wf_pump", 0L));
             out.add(Component.translatable(k + "pump", p.getX() + " " + p.getY() + " " + p.getZ()).withStyle(ChatFormatting.GRAY));
         }
-        if (d.getInt("wf_cascade") > 0) out.add(Component.translatable(k + "cascade", d.getInt("wf_cascade") + 1).withStyle(ChatFormatting.GRAY));
+        if (d.getIntOr("wf_cascade", 0) > 0) out.add(Component.translatable(k + "cascade", d.getIntOr("wf_cascade", 0) + 1).withStyle(ChatFormatting.GRAY));
         return out;
     }
 

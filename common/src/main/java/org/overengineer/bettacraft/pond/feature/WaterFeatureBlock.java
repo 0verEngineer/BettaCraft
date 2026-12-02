@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -43,8 +43,8 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
  * feature", or a multiblock filter of the pond through its outlet ({@link PondWaterFeatures}). Waterloggable (the fountain stands
  * in the pond). Shows its water only while it runs (its block entity, synced).
  */
-public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectable, SimpleWaterloggedBlock {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectable, SimpleWaterloggedBlock, org.overengineer.bettacraft.util.BlockRemoval, org.overengineer.bettacraft.util.BlockTooltip {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     private final WaterFeatureKind kind;
@@ -109,9 +109,10 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        return super.updateShape(state, dir, neighbor, level, pos, neighborPos);
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos,
+                                     Direction dir, BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
+        if (state.getValue(WATERLOGGED)) tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        return super.updateShape(state, level, tickAccess, pos, dir, neighborPos, neighbor, random);
     }
 
     @Override
@@ -141,14 +142,14 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!state.is(newState.getBlock())) PipeNetwork.invalidate(level, pos);
-        super.onRemove(state, level, pos, newState, moving);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.bettacraft." + id() + ".usage").withStyle(ChatFormatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext ctx, net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.bettacraft." + id() + ".usage").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     /** The registry name ({@code water_spout}, {@code waterfall_stone}, {@code garden_fountain}). */
@@ -173,6 +174,6 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.WATER_FEATURE.get(), WaterFeatureBlockEntity::serverTick);
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.WATER_FEATURE.get(), WaterFeatureBlockEntity::serverTick);
     }
 }

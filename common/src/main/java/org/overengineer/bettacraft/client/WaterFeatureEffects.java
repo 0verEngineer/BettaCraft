@@ -24,7 +24,7 @@ final class WaterFeatureEffects {
 
     static void tick(Minecraft mc, RandomSource rand, boolean sound) {
         if (WaterFeatureBlockEntity.CLIENT_LOADED.isEmpty()) return;
-        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cam = mc.gameRenderer.getMainCamera().position();
         float volume = (float) DeviceEffects.volume(org.overengineer.bettacraft.equipment.Regulator.Sound.FILTER);
         for (WaterFeatureBlockEntity be : WaterFeatureBlockEntity.CLIENT_LOADED) {
             if (be.getLevel() != mc.level || be.isRemoved() || !be.running()) continue;

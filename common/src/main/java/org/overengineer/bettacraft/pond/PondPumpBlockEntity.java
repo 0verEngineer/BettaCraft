@@ -143,7 +143,7 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
         data.rolesPending = false;
         devicesAt = Long.MIN_VALUE;
         setChanged();
-        if (level != null && !level.isClientSide) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        if (level != null && !level.isClientSide()) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     /** M74: the next role of side {@code d} ({@code back}: the one before); returns it. */

@@ -74,10 +74,10 @@ public class PipeWrenchItem extends Item {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
         if (!Features.enabled(Feature.PIPE_WRENCH) || !org.overengineer.bettacraft.pond.PondDevices.enabled()) {
-            if (!level.isClientSide && player != null) player.displayClientMessage(Component.translatable("message.bettacraft.feature_off").withStyle(ChatFormatting.GOLD), true);
+            if (!level.isClientSide() && player != null) player.displayClientMessage(Component.translatable("message.bettacraft.feature_off").withStyle(ChatFormatting.GOLD), true);
             return InteractionResult.FAIL;
         }
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(ctx.getClickedPos()) instanceof org.overengineer.bettacraft.pond.PondPumpBlockEntity be)) return InteractionResult.PASS;
         Direction d = ctx.getClickedFace();
         org.overengineer.bettacraft.pond.PondFaceRole r = be.cycleRole(d, ctx.isSecondaryUseActive());

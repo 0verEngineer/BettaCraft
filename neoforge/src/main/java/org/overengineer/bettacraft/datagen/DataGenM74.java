@@ -10,11 +10,11 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
+import org.overengineer.bettacraft.datagen.model.BlockModelBuilder;
+import org.overengineer.bettacraft.datagen.model.BlockStateProvider;
+import org.overengineer.bettacraft.datagen.model.ConfiguredModel;
+import org.overengineer.bettacraft.datagen.model.ItemModelProvider;
+import org.overengineer.bettacraft.datagen.model.ModelFile;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.pond.feature.WaterFeatureBlock;
 import org.overengineer.bettacraft.registry.ModBlocks;
@@ -80,21 +80,21 @@ final class DataGenM74 {
 
     /** Stone and a glass pipe; the spout and the fountain with a copper nozzle. */
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasPump) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.WATER_SPOUT.get(), 2)
+        ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.WATER_SPOUT.get(), 2)
                 .pattern("SSS").pattern("CPS").pattern("SSS")
                 .define('S', Items.MOSSY_STONE_BRICKS).define('C', Items.COPPER_INGOT).define('P', ModItems.GLASS_PIPE.get())
-                .unlockedBy("has_pond_pump", hasPump).save(out, BettaCraft.id("water_spout"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.WATERFALL_STONE.get(), 3)
+                .unlockedBy("has_pond_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("water_spout")));
+        ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.WATERFALL_STONE.get(), 3)
                 .pattern("S S").pattern("SPS").pattern("SSS")
                 .define('S', Items.SMOOTH_STONE).define('P', ModItems.GLASS_PIPE.get())
-                .unlockedBy("has_pond_pump", hasPump).save(out, BettaCraft.id("waterfall_stone"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.GARDEN_FOUNTAIN.get())
+                .unlockedBy("has_pond_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("waterfall_stone")));
+        ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.GARDEN_FOUNTAIN.get())
                 .pattern(" C ").pattern(" P ").pattern("SSS")
                 .define('S', Items.SANDSTONE_SLAB).define('C', Items.COPPER_INGOT).define('P', ModItems.GLASS_PIPE.get())
-                .unlockedBy("has_pond_pump", hasPump).save(out, BettaCraft.id("garden_fountain"));
+                .unlockedBy("has_pond_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("garden_fountain")));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
         tag.apply(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.WATER_SPOUT.get(), ModBlocks.WATERFALL_STONE.get(), ModBlocks.GARDEN_FOUNTAIN.get());
     }
 }

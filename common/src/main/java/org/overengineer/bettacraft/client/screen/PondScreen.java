@@ -141,7 +141,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private void faceRole(net.minecraft.core.Direction d) {
         PondMenuView v = view();
         if (v == null) return;
-        org.overengineer.bettacraft.pond.PondFaceRole r = org.overengineer.bettacraft.pond.PondFaceRole.byIndex(v.faces[d.get3DDataValue()]).next(hasShiftDown());
+        org.overengineer.bettacraft.pond.PondFaceRole r = org.overengineer.bettacraft.pond.PondFaceRole.byIndex(v.faces[d.get3DDataValue()]).next(net.minecraft.client.Minecraft.getInstance().hasShiftDown());
         send(TankActions.POND_FACE_ROLE, d.get3DDataValue() * 4 + r.ordinal(), null);
     }
 
