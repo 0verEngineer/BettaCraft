@@ -21,11 +21,30 @@ public final class BlockEntityCull {
     private static volatile long takenAt;
     /** Tests: switch the culling off to compare. */
     public static volatile boolean disabledForTest;
+    /** M74: level frames drawn (the end of the level stage outside the shadow pass; the smokes divide their counters by it). */
+    public static volatile long levelFrames;
+    private static volatile long levelFrameAt;
+    private static final java.util.Map<Object, Long> DRAWN = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /**
+     * M74: whether {@code be} is drawn for the first time in this level frame. On Fabric (vanilla) a block entity whose renderer
+     * draws off screen is drawn twice a frame, once with its section and once from the global list; a translucent jet drawn twice
+     * looks thicker and costs twice. Only while the frame counter runs (it moved within the last 100 ms): without it every draw counts.
+     */
+    public static boolean firstDrawThisFrame(Object be) {
+        if (System.nanoTime() - levelFrameAt > 100_000_000L) return true;
+        Long last = DRAWN.put(be, levelFrames);
+        return last == null || last != levelFrames;
+    }
 
     private BlockEntityCull() {}
 
     public static void onRenderStage(RenderLevelStageEvent e) {
         RenderLevelStageEvent.Stage s = e.getStage();
+        if (s == RenderLevelStageEvent.Stage.AFTER_LEVEL && !IrisCompat.renderingShadowPass()) { // M74 (both loaders fire it once a frame)
+            levelFrames++;
+            levelFrameAt = System.nanoTime();
+        }
         if (s != RenderLevelStageEvent.Stage.AFTER_SKY && s != RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS && s != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         if (e.getFrustum() == null || IrisCompat.renderingShadowPass()) return;
         frustum = e.getFrustum();
