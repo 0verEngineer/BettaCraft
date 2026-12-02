@@ -448,6 +448,13 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            if (project.hasProperty('smoketestm74')) {
+                // gradlew runClient -Psmoketestm74: the M74 scene (the showcase pond of the water features: spout, cascade, fountain, the
+                // filter on pipes through one bundle, the render cost, the features switched off, the devices tab with the side buttons en
+                // and de, the overlays; run/screenshots/bettacraft_m74_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m74only', 'true'
+            }
             if (project.hasProperty('smoketestm73')) {
                 // gradlew runClient -Psmoketestm73 [-PrealUpdateCheck=<lower version>]: the M73 scene (the update check with canned answers,
                 // never the network: the start-up message and its links en and de, every case without a message, the option off;
