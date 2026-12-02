@@ -114,6 +114,8 @@ final class FabricCapabilities {
                 ModBlocks.GLASS_PIPE.get(), ModBlocks.STAINLESS_STEEL_PIPE.get(), ModBlocks.FILTER_PIPE_BUNDLE.get()); // M68: and the bundle
         fluids(ModBlockEntities.POND_PUMP.get(),
                 (be, side) -> be.fluidHandler()); // M71: water from the pipes tops the pond up
+        energy(ModBlockEntities.POND_PUMP.get(),
+                (be, side) -> org.overengineer.bettacraft.plumbing.DeviceEnergy.required() ? be.energy() : null); // M74: its water features
         fluids(ModBlockEntities.RESERVOIR.get(),
                 (be, side) -> be.water());
         items(ModBlockEntities.CRUCIBLE.get(),

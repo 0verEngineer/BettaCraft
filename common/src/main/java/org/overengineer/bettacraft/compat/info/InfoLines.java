@@ -479,6 +479,7 @@ public final class InfoLines {
         if (!mbf.contains("mbf_chambers") && org.overengineer.bettacraft.filter.MultiblockFilter.isSegment(state)) // M72: a segment on no filter
             out.add(Component.translatable("jade.bettacraft.mb_filter.segment_alone").withStyle(ChatFormatting.GOLD));
         out.addAll(pond(t, details)); // M71 part D
+        out.addAll(waterFeature(t, details)); // M74
         if (!t.contains("pp_pond") && level instanceof net.minecraft.world.level.Level lv) { // no server data (WTHIT): the client's guess
             CompoundTag guess = InfoData.pondPlant(lv, pos, state, false);
             if (guess != null) t = guess;
@@ -613,6 +614,27 @@ public final class InfoLines {
         if (d == null || !d.contains("pond_status")) return out;
         String st = d.getStringOr("pond_status", "");
         String k = "jade.bettacraft.pond.";
+        // M74: the roles of the pump's sides (those not "off" or with a line at them)
+        int[] faces = d.getIntArray("pond_faces").orElse(new int[0]), lanes = d.getIntArray("pond_face_lanes").orElse(new int[0]);
+        if (faces.length == 6 && lanes.length == 6 && !st.equals("disabled")) {
+            MutableComponent sides = null;
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
+                int i = dir.get3DDataValue();
+                if (faces[i] == 0 && lanes[i] == 0) continue;
+                org.overengineer.bettacraft.pond.PondFaceRole r = org.overengineer.bettacraft.pond.PondFaceRole.byIndex(faces[i]);
+                Component one = Component.translatable(k + "side", Component.translatable("direction.bettacraft." + dir.getSerializedName()),
+                        Component.translatable(r.nameKey()), lanes[i]);
+                sides = sides == null ? Component.translatable(k + "sides", one) : sides.append(", ").append(one);
+            }
+            if (sides != null) out.add(sides.withStyle(ChatFormatting.GRAY));
+            if (d.getIntOr("pond_lanes_wrong", 0) > 0) out.add(Component.translatable(k + "lanes_wrong", d.getIntOr("pond_lanes_wrong", 0)).withStyle(ChatFormatting.GOLD));
+            if (d.getIntOr("pond_filter_issues", 0) > 0) out.add(Component.translatable(k + "filter_issues", d.getIntOr("pond_filter_issues", 0)).withStyle(ChatFormatting.GOLD));
+            if (d.getIntOr("pond_features", 0) > 0) {
+                out.add(Component.translatable(k + "features", d.getIntOr("pond_features_running", 0), d.getIntOr("pond_features", 0), f1(d.getFloatOr("pond_features_o2", 0f)))
+                        .withStyle(d.getBooleanOr("pond_features_no_power", false) ? ChatFormatting.RED : ChatFormatting.AQUA));
+                if (d.getBooleanOr("pond_features_no_power", false)) out.add(Component.translatable(k + "features_no_power").withStyle(ChatFormatting.RED));
+            }
+        }
         switch (st) {
             case "pond" -> {
                 out.add(Component.translatable(k + "pond", d.getIntOr("pond_water", 0), f1(d.getFloatOr("pond_temp", 0f)), d.getIntOr("pond_animals", 0))
@@ -641,6 +663,26 @@ public final class InfoLines {
             default -> out.add(Component.translatable("gui.bettacraft.pond.status." + st).withStyle(ChatFormatting.GOLD));
         }
         if (!st.equals("pond") && !st.equals("disabled") && details) out.add(Component.translatable(k + "hint").withStyle(ChatFormatting.GRAY));
+        return out;
+    }
+
+    /**
+     * M74: a water feature: whether it runs (its flow and where the water comes from) or why not; with {@code details} its pond's
+     * pump and its place in a cascade.
+     */
+    public static List<Component> waterFeature(CompoundTag d, boolean details) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || !d.contains("wf_state")) return out;
+        String k = "jade.bettacraft.water_feature.";
+        String st = d.getStringOr("wf_state", "");
+        Component src = Component.translatable(k + "source." + d.getStringOr("wf_source", ""));
+        if (st.equals("running")) out.add(Component.translatable(k + "running", d.getIntOr("wf_flow", 0), src).withStyle(ChatFormatting.AQUA));
+        else out.add(Component.translatable(k + st).withStyle(st.equals("idle") || st.equals("off") ? ChatFormatting.GRAY : ChatFormatting.GOLD));
+        if (details && d.contains("wf_pump")) {
+            net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.of(d.getLongOr("wf_pump", 0L));
+            out.add(Component.translatable(k + "pump", p.getX() + " " + p.getY() + " " + p.getZ()).withStyle(ChatFormatting.GRAY));
+        }
+        if (d.getIntOr("wf_cascade", 0) > 0) out.add(Component.translatable(k + "cascade", d.getIntOr("wf_cascade", 0) + 1).withStyle(ChatFormatting.GRAY));
         return out;
     }
 

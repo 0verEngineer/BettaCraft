@@ -64,6 +64,8 @@ public final class TankActions {
     public static final int WAYPOINT_OWN = 24;
     /** M53: the alarm waypoints of this tank for all of its users (value 1 on, 0 off); owner, caretakers or OP. */
     public static final int WAYPOINT_ALL = 25;
+    /** M74: the pond menu sets the role of a pump side: value = side ({@code Direction.get3DDataValue()}) * 4 + role ({@code PondFaceRole}). */
+    public static final int POND_FACE_ROLE = 26;
 
     /** M22.3: bits of the value of {@link #TAKE_CRITTER}: 0-1 how many (one best, one worst, a full container), 2-3 the sex, 4 a bucket. */
     public static int critterValue(int mode, int sex, boolean bucket) {
