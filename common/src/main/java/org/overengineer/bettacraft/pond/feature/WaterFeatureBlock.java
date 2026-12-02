@@ -114,6 +114,12 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
         return super.updateShape(state, dir, neighbor, level, pos, neighborPos);
     }
 
+    /** Not a path for mobs on land (it is no full block; they would try to walk through it). */
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return type != net.minecraft.world.level.pathfinder.PathComputationType.LAND && super.isPathfindable(state, type);
+    }
+
     @Override
     protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
