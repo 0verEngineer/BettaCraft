@@ -48,7 +48,7 @@ final class DevClientSmokeM74 {
     private int problems;
     private String lang;
     private int guiScale;
-    private long frames0;
+    private long frames0, levelFrames0;
 
     DevClientSmokeM74() {
         then(1, () -> {
@@ -71,15 +71,17 @@ final class DevClientSmokeM74 {
             shot("pond");
             WaterFeatureRenderer.nanos = 0;
             WaterFeatureRenderer.draws = 0;
+            WaterFeatureRenderer.repeats = 0;
             frames0 = frames();
+            levelFrames0 = org.overengineer.bettacraft.client.render.BlockEntityCull.levelFrames;
         });
         // the render cost over 5 seconds with all four in view
         then(100, () -> {
             long ticks = Math.max(1, frames() - frames0);
-            long frames = Math.max(ticks, Math.round(mc.getFps() * ticks / 20.0)); // the frames of those ticks at the current rate
+            long frames = Math.max(1, org.overengineer.bettacraft.client.render.BlockEntityCull.levelFrames - levelFrames0); // the level frames drawn
             double perFrameMs = WaterFeatureRenderer.nanos / 1e6 / frames, perDrawUs = WaterFeatureRenderer.draws == 0 ? 0 : WaterFeatureRenderer.nanos / 1e3 / WaterFeatureRenderer.draws;
-            LOGGER.info("[smoketest] M74 render cost: {} frames, {} feature draws, {} ms per frame, {} us per draw, {} fps", frames, WaterFeatureRenderer.draws,
-                    String.format(java.util.Locale.ROOT, "%.4f", perFrameMs), String.format(java.util.Locale.ROOT, "%.1f", perDrawUs), mc.getFps());
+            LOGGER.info("[smoketest] M74 render cost: {} ticks, {} frames, {} feature draws, {} ms per frame, {} us per draw, {} fps, {} repeated draws in one frame", ticks, frames, WaterFeatureRenderer.draws,
+                    String.format(java.util.Locale.ROOT, "%.4f", perFrameMs), String.format(java.util.Locale.ROOT, "%.1f", perDrawUs), mc.getFps(), WaterFeatureRenderer.repeats);
             if (WaterFeatureRenderer.draws == 0) problem("no feature was drawn");
             if (perFrameMs > 0.25) problem("the water features cost " + perFrameMs + " ms a frame");
         });
