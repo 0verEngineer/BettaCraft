@@ -88,7 +88,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   plants: a pond pump at its edge finds it (up to 1024 water blocks; joined to a river or the sea it is open water), its
   temperature follows the biome, the day and the seasons, rain fills it up, the sun lets it evaporate and frost freezes it
   over; a multiblock filter with up to six pond heater and cooler segments (256 blocks each), air pumps and the water
-  change controller on pipes, salt water ponds, breeding, a pond menu at
+  change controller on pipes (pump sides with roles let the filter stand away from the pond), water features (spout, waterfall
+  stone, garden fountain) that add oxygen, salt water ponds, breeding, a pond menu at
   the pump; **koi** in nine colour varieties, goldfish, shubunkin and six more pond fish, **13 pond plants** (water lilies,
   lotus, cattail, reed, iris ...) that grow at the water, and our aquarium plants and corals planted in a pond.
 - **Terraria and paludaria:** air temperature, humidity and UV, 36 terrarium plants (rainforest, swamp, desert) that grow
@@ -335,6 +336,8 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.ponds.pondFish` | Koi Pond |
 | `features.ponds.pondHeaters` | A Warm Pond |
 | `features.ponds.pondPlants` | Water Lilies |
+| `features.ponds.waterFeatures` | Splashing Water |
+| `features.ponds.waterFeatures` | Splashing Water |
 | `features.power.enabled` | Plugged In (needs a power option; optional) |
 | `features.power.regulator` | Turn It Down |
 | `features.power.tankCrank` | Muscle Power (needs a power option; optional) |

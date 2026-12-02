@@ -93,6 +93,10 @@ segments), **air pumps**, water sources at the end of a line
 **level sensor** right at the pump, which gives its redstone signal while the pond is below its target. See
 [pipes](equipment/pipes.md) and the [water system](equipment/water_system.md).
 
+The pump's sides have **roles** (plain line, to filter, from filter, water feature): so the multiblock filter can stand **away from
+the pond** on pipes (see the [pond pump](ponds/pond_pump.md)). The [water features](ponds/water_features.md) (water spout, waterfall
+stone, garden fountain) splash into the pond and add a little oxygen.
+
 **Ponds are filtered by the multiblock filter.** An external filter is made for one tank: on a pond pump's lines it does
 **nothing** (no cleaning, its heaters and coolers do not work). The pond's log says so once, the devices tab of the pond menu
 and the overlays of the pump and of the filter say so too; a filter built that way before (Bettacraft 1.60) stays where it is.

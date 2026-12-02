@@ -1301,6 +1301,8 @@ M71_WORLD = {"pond_garden": "pond_garden_above", "pond_tropical": "pond_tropic_a
              "pond_too_big": "pond_big_above", "pond_aquatic_plants": "aquatic_amazon_sword", "pond_corals": "coral_zoanthus",
              "pond_filter_segments": "filter_segments"}
 M72_FILTER = (76, 48, 1204, 912)  # the 280 x 214 multiblock filter screen at GUI scale 4
+M74_WORLD = {"pond_water_features": "pond", "water_spout": "spout", "waterfall_cascade": "cascade", "garden_fountain": "fountain",
+             "pond_filter_pipes": "filter"}
 M71_MENUS = {"pond_menu_overview": "menu_0", "pond_menu_water": "menu_1", "pond_menu_animals": "menu_2", "pond_menu_breeding": "menu_tropic_breeding",
              "pond_menu_devices": "menu_4", "pond_menu_log": "menu_5", "pond_menu_open": "menu_open_pump"}
 
@@ -1335,6 +1337,19 @@ def m71(out_en: Path, out_de: Path) -> None:
                 save(Image.open(src).convert("RGB").crop(box), out / f"{name}.png")
             else:
                 print("missing", src)
+    # M74 (DevClientSmokeM74, -Psmoketestm74): the water features, the filter away from the pond on pipes, the pond menu's side buttons
+    for name, shot in M74_WORLD.items():
+        src = SHOTS / f"bettacraft_m74_{shot}.png"
+        if src.exists():
+            save(Image.open(src).convert("RGB").crop(M71_BOX).resize((720, 480), Image.LANCZOS), out_en / f"{name}.png")
+        else:
+            print("missing", src)
+    for lang, out in (("en_us", out_en), ("de_de", out_de)):
+        src = SHOTS / f"bettacraft_m74_{lang}_menu_devices.png"
+        if src.exists():
+            save(Image.open(src).convert("RGB").crop(M71_MENU), out / "pond_menu_sides.png")
+        else:
+            print("missing", src)
 
 
 def save(im: Image.Image, path: Path) -> None:
