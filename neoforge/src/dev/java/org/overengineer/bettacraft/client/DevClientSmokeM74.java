@@ -55,7 +55,7 @@ final class DevClientSmokeM74 {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             lang = mc.options.languageCode;
             guiScale = mc.options.guiScale().get();
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             server(this::build);
         });
         then(100, () -> {
@@ -107,16 +107,16 @@ final class DevClientSmokeM74 {
             then(1, () -> {
                 language(code);
                 scale(4);
-                mc.options.hideGui = false;
+                org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             });
             then(5, () -> {});
             menu();
             then(1, () -> {
-                if (mc.screen instanceof PondScreen s) s.selectTabForTest(4);
+                if (mc.gui.screen() instanceof PondScreen s) s.selectTabForTest(4);
             });
             then(6, () -> {
                 shot(code + "_menu_devices");
-                if (mc.screen instanceof PondScreen s) {
+                if (mc.gui.screen() instanceof PondScreen s) {
                     for (String f : s.textFitForTest()) problem(code + " devices tab: text too small: " + f);
                     for (String f : s.overflowForTest()) problem(code + " devices tab: " + f);
                 }
@@ -133,7 +133,7 @@ final class DevClientSmokeM74 {
         then(1, () -> lookFrom("spout", 0.5, 1.4, 1.6));
         then(30, () -> shot("overlay_spout"));
         then(5, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             LOGGER.info("[smoketest] M74 done: {} problem(s)", problems);
         });
     }
@@ -161,7 +161,7 @@ final class DevClientSmokeM74 {
         clear(level, base.offset(-4, 0, -6), 40, 24);
         Map<String, BlockPos> scene = DevShowcaseM74.pond(level, base);
         for (String problem : DevShowcaseM74.PROBLEMS) problem("scene: " + problem);
-        for (Entity e : level.getEntities((Entity) null, new AABB(base.offset(-4, -6, -6).getCenter(), base.offset(40, 8, 24).getCenter()), e -> e instanceof Mob)) {
+        for (Entity e : level.getEntities((Entity) null, new AABB(net.minecraft.world.phys.Vec3.atCenterOf(base.offset(-4, -6, -6)), net.minecraft.world.phys.Vec3.atCenterOf(base.offset(40, 8, 24))), e -> e instanceof Mob)) {
             if (e instanceof Mob m) SmokeFreeze.freeze(m, true);
         }
         at.putAll(scene);
@@ -188,27 +188,27 @@ final class DevClientSmokeM74 {
                 problem("no pump");
                 return;
             }
-            p.teleportTo(p.level(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, java.util.Set.of(), -90F, 30F, false);
+            p.teleportTo(p.level(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, java.util.Set.of(), -90F, 30F, true);
             p.setShiftKeyDown(false);
             PondCare.use(p, be);
             if (!(p.containerMenu instanceof PondMenu)) problem("the pond menu did not open");
         }));
         then(20, () -> {
-            if (!(mc.screen instanceof PondScreen s)) problem("no pond screen: " + mc.screen);
+            if (!(mc.gui.screen() instanceof PondScreen s)) problem("no pond screen: " + mc.gui.screen());
             else if (s.getMenu().view() == null) problem("the pond menu has no view");
         });
     }
 
     private void closeAll() {
         then(1, () -> server(ServerPlayer::closeContainer));
-        then(3, () -> mc.setScreen(null));
+        then(3, () -> mc.gui.setScreen(null));
     }
 
     private void language(String code) {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.gui.screen() != null) mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void scale(int s) {
@@ -233,7 +233,7 @@ final class DevClientSmokeM74 {
         Vec3 d = c.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
+        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, true));
     }
 
     private void then(int delay, Runnable action) {
@@ -246,8 +246,8 @@ final class DevClientSmokeM74 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -266,6 +266,6 @@ final class DevClientSmokeM74 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m74_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m74_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }
