@@ -79,7 +79,7 @@ final class DataGenM74 {
     }
 
     /** Stone and a glass pipe; the spout and the fountain with a copper nozzle. */
-    static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasPump) {
+    static void recipes(RecipeOutput out, net.minecraft.advancements.triggers.Criterion<?> hasPump) {
         ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.WATER_SPOUT.get(), 2)
                 .pattern("SSS").pattern("CPS").pattern("SSS")
                 .define('S', Items.MOSSY_STONE_BRICKS).define('C', Items.COPPER_INGOT).define('P', ModItems.GLASS_PIPE.get())
@@ -94,7 +94,7 @@ final class DataGenM74 {
                 .unlockedBy("has_pond_pump", hasPump).save(out, RecipeCompat.key(BettaCraft.id("garden_fountain")));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, ObjTags.Appender<Block>> tag) {
         tag.apply(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.WATER_SPOUT.get(), ModBlocks.WATERFALL_STONE.get(), ModBlocks.GARDEN_FOUNTAIN.get());
     }
 }
