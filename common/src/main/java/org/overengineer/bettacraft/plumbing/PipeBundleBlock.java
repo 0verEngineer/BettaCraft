@@ -53,7 +53,21 @@ import org.overengineer.bettacraft.registry.ModItems;
  * side whose neighbour is no bundle (a single pipe, a port, a tank) its arm leaves the manifold in the middle of the face
  * ({@link #centredSides}). A cover ({@link PipeCovers}) draws it as a full block.
  */
-public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer.bettacraft.util.BlockRemoval, org.overengineer.bettacraft.platform.PickableBlock, org.overengineer.bettacraft.platform.PositionalBlock.Sound {
+public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer.bettacraft.util.BlockRemoval, org.overengineer.bettacraft.platform.PickableBlock, org.overengineer.bettacraft.platform.PositionalBlock.Sound, net.minecraft.world.level.block.LiquidBlockContainer {
+    // M74: water does not wash a pipe away (a thin block that does not block motion is replaced by flowing water: the pipes and bundles
+    // at a pond's edge vanished as soon as its water flowed)
+    @Override
+    public boolean canPlaceLiquid(@javax.annotation.Nullable net.minecraft.world.entity.LivingEntity user, net.minecraft.world.level.BlockGetter level,
+                                  net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+                               net.minecraft.world.level.material.FluidState fluid) {
+        return false;
+    }
+
     public static final MapCodec<PipeBundleBlock> CODEC = simpleCodec(PipeBundleBlock::new);
     /** The manifold in the middle (in pixels). */
     public static final float HUB_MIN = 4.625F, HUB_MAX = 11.375F;

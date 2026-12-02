@@ -48,7 +48,21 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * pipe puts both into one block (a bundle, {@link PipeBundleBlock}); placed in a tank interior a pipe is an interior pipe
  * ({@link PipeItem}). A cover (M40 part c, {@link PipeCovers}) draws it as a full block.
  */
-public class PipeBlock extends BaseEntityBlock implements BlockRemoval, org.overengineer.bettacraft.platform.PositionalBlock.Sound {
+public class PipeBlock extends BaseEntityBlock implements BlockRemoval, org.overengineer.bettacraft.platform.PositionalBlock.Sound, net.minecraft.world.level.block.LiquidBlockContainer {
+    // M74: water does not wash a pipe away (a thin block that does not block motion is replaced by flowing water: the pipes and bundles
+    // at a pond's edge vanished as soon as its water flowed)
+    @Override
+    public boolean canPlaceLiquid(@javax.annotation.Nullable net.minecraft.world.entity.LivingEntity user, net.minecraft.world.level.BlockGetter level,
+                                  net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.material.Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+                               net.minecraft.world.level.material.FluidState fluid) {
+        return false;
+    }
+
     public static final MapCodec<PipeBlock> CODEC = simpleCodec(p -> new PipeBlock(false, p));
     public static final Map<Direction, BooleanProperty> SIDES = new EnumMap<>(Map.of(
             Direction.NORTH, BlockStateProperties.NORTH, Direction.SOUTH, BlockStateProperties.SOUTH, Direction.EAST, BlockStateProperties.EAST,
