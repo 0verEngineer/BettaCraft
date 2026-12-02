@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
-    "P": {
-      "item": "bettacraft:glass_pipe"
-    },
-    "S": {
-      "item": "minecraft:sandstone_slab"
-    }
+    "C": "minecraft:copper_ingot",
+    "P": "bettacraft:glass_pipe",
+    "S": "minecraft:sandstone_slab"
   },
   "pattern": [
     " C ",

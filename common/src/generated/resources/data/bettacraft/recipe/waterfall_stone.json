@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "bettacraft:glass_pipe"
-    },
-    "S": {
-      "item": "minecraft:smooth_stone"
-    }
+    "P": "bettacraft:glass_pipe",
+    "S": "minecraft:smooth_stone"
   },
   "pattern": [
     "S S",
