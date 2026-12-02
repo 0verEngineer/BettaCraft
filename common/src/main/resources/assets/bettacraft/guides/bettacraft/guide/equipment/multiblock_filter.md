@@ -66,6 +66,12 @@ beside it and the outlet facing into the pond's water. In a pond it cleans `pond
 blocks of its media, and its pond heater and cooler segments warm or cool the pond. Its screen lists the ponds it runs for.
 External filters do nothing for a pond.
 
+The filter need not stand at the pond: with the sides of the pump set to **to filter** and **from filter** (or one pipe bundle
+with both lanes) it can stand away on pipes, as long as its supply and its return both belong to the pond (see the
+[pond pump](../ponds/pond_pump.md)).
+
+![A multiblock filter away from the pond on pipes](../images/pond_filter_pipes.png)
+
 
 ## Several aquariums, pipes and water changes
 
