@@ -815,13 +815,13 @@
 			description: ["{\"translate\":\"quest.bettacraft.water_features.desc\"}"],
 			id: "06464EDDA746B130",
 			rewards: [{ id: "448EB13D92058C76", type: "xp", xp: 75 }],
-			tags: ["bettacraft_feature:ponds.waterFeatures", "bettacraft_feature:ponds.pondHeaters"],
+			tags: ["bettacraft_feature_ponds__waterfeatures", "bettacraft_feature_ponds__pondheaters"],
 			tasks: [
 				{ id: "77C39048992AF674", item: { count: 1, id: "bettacraft:water_spout" }, type: "item" }
 			],
 			title: "{\"translate\":\"quest.bettacraft.water_features.title\"}",
-			x: 4.0d,
-			y: -4.0d
+			x: 4.0,
+			y: -4.0
 		},
 		{
 			dependencies: ["510CECC79FBBC892"],
