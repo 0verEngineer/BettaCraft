@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.critters.TankTerrain;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
@@ -52,7 +52,7 @@ public final class SubstrateGameTests {
 
     private static ServerLevel interiorLevel(GameTestHelper h) {
         ServerLevel in = InteriorManager.interiorLevel(h.getLevel().getServer());
-        if (in == null) throw new GameTestAssertException("no interior dimension");
+        if (in == null) throw new GameTestFailure("no interior dimension");
         return in;
     }
 
@@ -70,7 +70,7 @@ public final class SubstrateGameTests {
         if (water > 0) TankInteractions.changeWater(h.getLevel(), c, water);
         TankClimate.step(h.getLevel(), c, 0.01);
         TankData t = c.getTank();
-        if (t.terrariumMode() != want) throw new GameTestAssertException("no " + want + ": " + t.terrariumMode() + " land " + t.landShare());
+        if (t.terrariumMode() != want) throw new GameTestFailure("no " + want + ": " + t.terrariumMode() + " land " + t.landShare());
         t.setClimate(new Climate.State(25, 25, 37, 60, 5, 0));
         t.setWaterTemp(25F);
         return c;
@@ -122,11 +122,13 @@ public final class SubstrateGameTests {
     /** Saves the animal and loads it again (as a chunk unloaded and loaded); returns the loaded one. */
     static Entity reload(GameTestHelper h, Entity e) {
         ServerLevel level = h.getLevel();
-        CompoundTag tag = new CompoundTag();
-        h.assertTrue(e.save(tag), "the animal saves");
+        EntityType<?> type = e.getType();
+        CompoundTag tag = org.overengineer.bettacraft.util.NbtCompat.saveEntityWithoutId(e);
         e.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-        Entity again = EntityType.loadEntityRecursive(tag, level, x -> x);
-        h.assertTrue(again != null && level.addFreshEntity(again), "the animal comes back from its data");
+        Entity again = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        h.assertTrue(again != null, "the animal comes back from its data");
+        again.load(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
+        h.assertTrue(level.addFreshEntity(again), "the animal is added again");
         return again;
     }
 
@@ -152,7 +154,7 @@ public final class SubstrateGameTests {
         double[][] spots = {{2.3, 0.8}, {2.6, 2.1}, {0.8, 1.5}}; // land, land, water
         for (int i = 0; i < 3; i++) {
             double x = t.min().getX() + spots[i][0], z = t.min().getZ() + spots[i][1];
-            put.get(i).moveTo(x, ter.ground(x, z) + 0.001, z, 0F, 0F);
+            put.get(i).snapTo(x, ter.ground(x, z) + 0.001, z, 0F, 0F);
         }
         List<Entity> back = new ArrayList<>();
         double[] lowest = new double[3], at = new double[3];
@@ -205,7 +207,7 @@ public final class SubstrateGameTests {
             TankData t = c.getTank();
             HerpEntity e = TurtleGameTests.put(h, c, s, true);
             // on the floor of the tank under the land (x of the land half in a paludarium)
-            e.moveTo(t.min().getX() + (palu ? 2.3 : 1.5), t.min().getY() + TankTerrain.MARGIN, t.min().getZ() + 1.5, 0F, 0F);
+            e.snapTo(t.min().getX() + (palu ? 2.3 : 1.5), t.min().getY() + TankTerrain.MARGIN, t.min().getZ() + 1.5, 0F, 0F);
             animals.add(e);
             tanks.add(t);
         }
