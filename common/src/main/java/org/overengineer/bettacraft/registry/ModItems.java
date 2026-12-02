@@ -208,6 +208,11 @@ public final class ModItems {
     public static final DeferredItem<org.overengineer.bettacraft.filter.FilterSegmentItem> POND_COOLER = ITEMS.register("pond_cooler",
             () -> new org.overengineer.bettacraft.filter.FilterSegmentItem(ModBlocks.POND_COOLER.get(), new Item.Properties()));
 
+    /** M74: the water features of a pond. */
+    public static final DeferredItem<BlockItem> WATER_SPOUT = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_SPOUT);
+    public static final DeferredItem<BlockItem> WATERFALL_STONE = ITEMS.registerSimpleBlockItem(ModBlocks.WATERFALL_STONE);
+    public static final DeferredItem<BlockItem> GARDEN_FOUNTAIN = ITEMS.registerSimpleBlockItem(ModBlocks.GARDEN_FOUNTAIN);
+
     /** Lid (M9) and the live food breeders (M9). */
     public static final DeferredItem<BlockItem> TANK_LID = ITEMS.registerSimpleBlockItem(ModBlocks.TANK_LID);
     public static final DeferredItem<BlockItem> LARVA_TUB = ITEMS.registerSimpleBlockItem(ModBlocks.LARVA_TUB);

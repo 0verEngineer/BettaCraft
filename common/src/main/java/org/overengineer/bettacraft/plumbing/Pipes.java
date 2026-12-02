@@ -16,7 +16,7 @@ import org.overengineer.bettacraft.tank.TankBlock;
  * <ul>
  * <li>another pipe: a single pipe joins the bundle's slot that faces it (the first slot not closed on that side,
  * {@link PipeSlots#facing}); two bundles join slot to slot (the same spot of the face);</li>
- * <li>a tank: every pipe and every slot of a bundle (a bundle docks its lines side by side);</li>
+ * <li>a tank: every pipe and every slot of a bundle (a bundle docks its lines side by side); M74: the pond pump the same;</li>
  * <li>a port ({@link PipePort}), a device of ours ({@link PipeConnectable}) or a block with a fluid handler on that face (a
  * reservoir, another mod's tank or pipe): a single pipe, of a bundle only the slot that faces it.</li>
  * </ul>
@@ -74,6 +74,8 @@ public final class Pipes {
             return PipeSlots.facing(ns, back) >= 0;
         }
         if (n.getBlock() instanceof TankBlock) return true;
+        // M74: the pond pump is a hub like a tank: every lane of a bundle joins it (the supply to a filter and its return at one side)
+        if (n.getBlock() instanceof org.overengineer.bettacraft.pond.PondPumpBlock) return true;
         // everything else meets one pipe of a bundle: the slot that faces it
         if (bundle && PipeSlots.facing(slotsAt(level, pos), d) != slot) return false;
         if (n.getBlock() instanceof PipeBlock) return (closedAt(level, q) & PipeSlots.bit(back)) == 0;

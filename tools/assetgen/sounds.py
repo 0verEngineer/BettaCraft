@@ -326,6 +326,46 @@ def feeder_click(seed: int, variant: int) -> np.ndarray:
     return finish(y * w, peak_db=-4, highpass=False, one_shot=False)
 
 
+def _splashes(rng, n, dur, rate, lo, hi, amp, cluster=0.5):
+    """Small water drops landing on a pond: bubbles (r lo..hi mm) at a wandering rate."""
+    buf = np.zeros(n)
+    times = poisson_times(rng, dur, rate, cluster=cluster, cluster_hz=3.0)
+    for t, r in zip(times, log_uniform(rng, lo, hi, len(times))):
+        add_bubble(buf, t, r, amp * (r / 3.0) ** 0.5 * rng.uniform(0.35, 1.0), xi=rng.uniform(0.08, 0.3))
+    return buf
+
+
+def water_spout_splash(seed: int, dur: float) -> np.ndarray:
+    """M74: a thin stream of water splashing into a pond: continuous light splashing, a faint thin hiss."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    drops = _splashes(rng, n, dur, 55.0, 1.5, 5.0, 0.07)
+    hiss = band_noise(rng, n, 1800, 5500, order=2) * smooth_env(rng, n, 2.0, 0.3) * 0.012
+    body = band_noise(rng, n, 90, 500, order=3) * smooth_env(rng, n, 1.2, 0.3) * 0.012
+    return finish(fft_filter(drops, hi=4200, order=4) + hiss + body, rms_db=-24)
+
+
+def waterfall_rush(seed: int, dur: float) -> np.ndarray:
+    """M74: a small waterfall into a pond: soft rushing (band-limited noise) with splashes and a few deeper plunges."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    rush = band_noise(rng, n, 350, 3200, order=2) * smooth_env(rng, n, 1.5, 0.25) * 0.05
+    low = band_noise(rng, n, 80, 380, order=3) * smooth_env(rng, n, 1.0, 0.3) * 0.03
+    drops = _splashes(rng, n, dur, 38.0, 2.0, 7.0, 0.08)
+    plunge = _splashes(rng, n, dur, 3.0, 7.0, 12.0, 0.08, cluster=0.4)
+    return finish(rush + low + fft_filter(drops + plunge, hi=3200, order=4), rms_db=-24)
+
+
+def fountain_splash(seed: int, dur: float) -> np.ndarray:
+    """M74: a garden fountain: the hiss of the jet plus drops falling back on the water (small bubbles, in showers)."""
+    rng = np.random.default_rng(seed)
+    n = int(dur * SR)
+    jet = band_noise(rng, n, 2500, 8000, order=2) * smooth_env(rng, n, 2.5, 0.25) * 0.02
+    drops = _splashes(rng, n, dur, 45.0, 1.5, 4.5, 0.08, cluster=0.8)
+    body = band_noise(rng, n, 100, 600, order=3) * smooth_env(rng, n, 1.2, 0.3) * 0.012
+    return finish(jet + fft_filter(drops, hi=4500, order=4) + body, rms_db=-24)
+
+
 SOUNDS = {
     "filter/running1": lambda: filter_running(2301, 2.6),
     "filter/running2": lambda: filter_running(2302, 2.4),
@@ -339,6 +379,15 @@ SOUNDS = {
     "flow_pump/whir": lambda: flow_pump_whir(2341),
     "feeder/click1": lambda: feeder_click(2351, 1),
     "feeder/click2": lambda: feeder_click(2352, 2),
+    "water_spout/splash1": lambda: water_spout_splash(2401, 2.6),
+    "water_spout/splash2": lambda: water_spout_splash(2402, 2.4),
+    "water_spout/splash3": lambda: water_spout_splash(2403, 2.8),
+    "waterfall_stone/rush1": lambda: waterfall_rush(2411, 2.8),
+    "waterfall_stone/rush2": lambda: waterfall_rush(2412, 3.0),
+    "waterfall_stone/rush3": lambda: waterfall_rush(2413, 2.6),
+    "garden_fountain/splash1": lambda: fountain_splash(2421, 2.6),
+    "garden_fountain/splash2": lambda: fountain_splash(2422, 2.4),
+    "garden_fountain/splash3": lambda: fountain_splash(2423, 2.8),
 }
 LOOPS = {"air_pump/hum", "flow_pump/whir"}
 

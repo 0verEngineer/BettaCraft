@@ -120,6 +120,8 @@ final class NeoForgeCapabilities {
                 (be, side) -> be.water());
         fluids(event, ModBlockEntities.POND_PUMP.get(),
                 (be, side) -> be.fluidHandler()); // M71: water from the pipes tops the pond up
+        energy(event, ModBlockEntities.POND_PUMP.get(),
+                (be, side) -> org.overengineer.bettacraft.plumbing.DeviceEnergy.required() ? be.energy() : null); // M74: its water features
         items(event, ModBlockEntities.CRUCIBLE.get(),
                 (be, side) -> be.automation(side));
         energy(event, ModBlockEntities.CRUCIBLE.get(),

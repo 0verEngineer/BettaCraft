@@ -138,6 +138,9 @@ public final class PondCare {
         be.airTemp = air;
         // M72: the multiblock filters on the lines run for this pond (their next batch); what they did in their last one counts now
         multiblockFilters(level, be, dev, live, air, volume, wb);
+        // M74: the water features on the pump's lines and the filters' returns (with water in the pond)
+        boolean wet = d.levelPct >= ServerConfig.getOr(ServerConfig.POND_LOW_LEVEL_BELOW, 40);
+        be.features = org.overengineer.bettacraft.pond.feature.PondWaterFeatures.step(level, be, dev.features(), wet, (int) Math.max(1, Math.min(dt, 100)));
         float eq = TankTemperature.equilibrium(air, d.targetTemp, be.heatBlocks, be.coolBlocks, volume);
         eq = Math.max(0.5F, eq);
         if (Float.isNaN(d.waterTemp)) d.waterTemp = eq;
@@ -416,6 +419,7 @@ public final class PondCare {
         }
         double motors = 1 + be.mbFilters; // the pump moves the water (M72: and the multiblock filters running for the pond)
         devices += motors * ServerConfig.getOr(ServerConfig.OXYGEN_FILTER, 6.0);
+        devices += be.features.oxygen(); // M74: the water features splash air into the water
         k += devices / wb;
         be.oxygenExchange = k;
         double animals = TankWater.animals(live);

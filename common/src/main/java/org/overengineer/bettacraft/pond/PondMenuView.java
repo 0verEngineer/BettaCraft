@@ -95,6 +95,10 @@ public final class PondMenuView {
     public List<Line> breeding = List.of();
     public List<Line> devices = List.of();
     public List<TankData.LogEntry> log = List.of();
+    /** M74: the role of each pump side ({@link PondFaceRole} ordinal, by {@code Direction.get3DDataValue()}) and the lines at it. */
+    public int[] faces = new int[6], faceLanes = new int[6];
+    /** M74: the M72 rule still holds for this pump (an older world, no role set yet). */
+    public boolean legacyLines;
 
     // ------------------------------------------------------------------ server
 
@@ -172,6 +176,12 @@ public final class PondMenuView {
         out.put("inhabitants", inh);
         out.put("breeding", lines(breedingLines(be, live)));
         out.put("devices", lines(deviceLines(be, dev)));
+        int[] faces = new int[6], lanes = new int[6];
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) faces[dir.get3DDataValue()] = d.role(dir).ordinal();
+        for (PondLines.Lane l : dev.lanes()) lanes[l.face().get3DDataValue()]++;
+        out.putIntArray("faces", faces); // M74
+        out.putIntArray("face_lanes", lanes);
+        out.putBoolean("legacy_lines", d.legacyLines());
 
         ListTag lg = new ListTag();
         List<TankData.LogEntry> entries = d.log;
@@ -363,7 +373,29 @@ public final class PondMenuView {
             out.add(new Line(k + (c.enabled() ? "changer" : "changer_off"), List.of(String.valueOf(c.share()), String.valueOf(c.intervalDays())), c.enabled() ? INFO : DIM));
         }
         for (var s : dev.sensors()) out.add(new Line(k + "sensor", List.of(String.valueOf(s.target())), INFO));
-        if (dev.filters().isEmpty() && dev.externalFilters().isEmpty() && dev.airPumps().isEmpty() && dev.waterPumps().isEmpty() && c == null && dev.sensors().isEmpty()) {
+        // M74: filters that reach the pond with only one of their ways, the water features
+        for (PondDevices.Issue i : dev.issues()) {
+            out.add(new Line(k + "mb_filter_" + i.key(), List.of(i.head().getX() + ", " + i.head().getY() + ", " + i.head().getZ()), WARN));
+        }
+        for (PondLines.Lane l : dev.lanes()) {
+            if (l.use() == PondLines.Use.WRONG || l.use() == PondLines.Use.UNSET) {
+                out.add(new Line(k + "lane_" + l.use().key(), List.of("@direction.bettacraft." + l.face().getSerializedName(), "@" + be.data.role(l.face()).nameKey()), WARN));
+            }
+        }
+        var fr = be.waterFeatures();
+        for (org.overengineer.bettacraft.pond.feature.PondWaterFeatures.Feed f : dev.features()) {
+            var x = f.first();
+            String name = "@" + x.getBlockState().getBlock().getDescriptionId();
+            String src = f.source() == org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity.Source.PUMP ? "@gui.bettacraft.pond.dev.feature_by_pump" : "@gui.bettacraft.pond.dev.feature_by_filter";
+            boolean run = x.running();
+            out.add(new Line(k + "feature_" + x.state().key(), List.of(name, src, String.valueOf(x.flow()), String.valueOf(f.chain().size())), run ? AQUA : WARN));
+        }
+        if (!dev.features().isEmpty()) {
+            out.add(new Line(k + "features_total", List.of(String.valueOf(fr.running()), String.valueOf(fr.total()), f1(fr.oxygen()), String.valueOf(fr.fePerTick())),
+                    fr.noPower() ? WARN : INFO));
+        }
+        if (dev.filters().isEmpty() && dev.externalFilters().isEmpty() && dev.airPumps().isEmpty() && dev.waterPumps().isEmpty() && c == null && dev.sensors().isEmpty()
+                && dev.features().isEmpty() && dev.issues().isEmpty()) {
             out.add(new Line(k + "none", List.of(), DIM));
         }
         out.add(new Line(k + "total_filter", List.of(String.valueOf(Math.round(be.filterBlocks)), String.valueOf(be.scan == null ? 0 : be.scan.waterBlocks())),
@@ -436,6 +468,10 @@ public final class PondMenuView {
         v.inhabitants = List.copyOf(inh);
         v.breeding = readLines(t.getListOrEmpty("breeding"));
         v.devices = readLines(t.getListOrEmpty("devices"));
+        int[] faces = t.getIntArray("faces").orElse(new int[0]), lanes = t.getIntArray("face_lanes").orElse(new int[0]); // M74
+        if (faces.length == 6) v.faces = faces;
+        if (lanes.length == 6) v.faceLanes = lanes;
+        v.legacyLines = t.getBooleanOr("legacy_lines", false);
         List<TankData.LogEntry> log = new ArrayList<>();
         ListTag lg = t.getListOrEmpty("log");
         for (int i = 0; i < lg.size(); i++) {

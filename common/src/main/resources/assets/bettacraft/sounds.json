@@ -110,5 +110,53 @@
       "minecraft:item/bucket/fill2",
       "minecraft:item/bucket/fill3"
     ]
+  },
+  "block.water_spout.splash": {
+    "subtitle": "subtitles.bettacraft.block.water_spout.splash",
+    "sounds": [
+      {"name": "bettacraft:block/water_spout/splash1", "volume": 0.5},
+      {"name": "bettacraft:block/water_spout/splash2", "volume": 0.5},
+      {"name": "bettacraft:block/water_spout/splash3", "volume": 0.5}
+    ]
+  },
+  "block.water_spout.splash_vanilla": {
+    "subtitle": "subtitles.bettacraft.block.water_spout.splash",
+    "sounds": [
+      {"name": "minecraft:block/water/ambient1", "volume": 0.3},
+      {"name": "minecraft:block/water/ambient2", "volume": 0.3},
+      {"name": "minecraft:liquid/splash", "volume": 0.12, "pitch": 1.6}
+    ]
+  },
+  "block.waterfall_stone.rush": {
+    "subtitle": "subtitles.bettacraft.block.waterfall_stone.rush",
+    "sounds": [
+      {"name": "bettacraft:block/waterfall_stone/rush1", "volume": 0.6},
+      {"name": "bettacraft:block/waterfall_stone/rush2", "volume": 0.6},
+      {"name": "bettacraft:block/waterfall_stone/rush3", "volume": 0.6}
+    ]
+  },
+  "block.waterfall_stone.rush_vanilla": {
+    "subtitle": "subtitles.bettacraft.block.waterfall_stone.rush",
+    "sounds": [
+      {"name": "minecraft:block/water/ambient3", "volume": 0.4},
+      {"name": "minecraft:block/water/ambient4", "volume": 0.4},
+      {"name": "minecraft:block/water/ambient5", "volume": 0.4}
+    ]
+  },
+  "block.garden_fountain.splash": {
+    "subtitle": "subtitles.bettacraft.block.garden_fountain.splash",
+    "sounds": [
+      {"name": "bettacraft:block/garden_fountain/splash1", "volume": 0.5},
+      {"name": "bettacraft:block/garden_fountain/splash2", "volume": 0.5},
+      {"name": "bettacraft:block/garden_fountain/splash3", "volume": 0.5}
+    ]
+  },
+  "block.garden_fountain.splash_vanilla": {
+    "subtitle": "subtitles.bettacraft.block.garden_fountain.splash",
+    "sounds": [
+      {"name": "minecraft:block/water/ambient1", "volume": 0.3},
+      {"name": "minecraft:block/water/ambient6", "volume": 0.3},
+      {"name": "minecraft:liquid/splash", "volume": 0.15, "pitch": 1.4}
+    ]
   }
 }
