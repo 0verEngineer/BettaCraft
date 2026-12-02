@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:garden_fountain"
+        "recipes": "bettacraft:garden_fountain"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
