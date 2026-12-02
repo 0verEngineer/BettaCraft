@@ -65,6 +65,8 @@ public class PondPumpBlock extends BaseEntityBlock implements BlockRemoval {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // M74: the pipe wrench sets the role of the side it clicks (its own useOn), not the menu
+        if (stack.getItem() instanceof org.overengineer.bettacraft.plumbing.PipeWrenchItem) return InteractionResult.PASS;
         if (!PondCare.usable(stack)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof PondPumpBlockEntity be) PondCare.useItem(player, hand, stack, be);

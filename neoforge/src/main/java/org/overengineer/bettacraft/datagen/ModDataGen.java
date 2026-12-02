@@ -351,6 +351,7 @@ public final class ModDataGen {
             DataGenM40.blockStates(this); // M40 part a
             DataGenM68.blockStates(this); // M68 part C: the interior bundles
             DataGenM71.blockStates(this); // M71: the pond pump
+            DataGenM74.blockStates(this); // M74: the water features
             DataGenM72.blockStates(this); // M72: the pond heater and cooler segments
             DataGenM40b.blockStates(this); // M40 part b
             DataGenM25b.blockStates(this); // M25 part b
@@ -737,6 +738,7 @@ public final class ModDataGen {
             DataGenM72.itemModels(this); // M72
             DataGenM71Plants.itemModels(this); // M71 part C
             DataGenM71.itemModels(this); // M71
+            DataGenM74.itemModels(this); // M74
             DataGenM25.itemModels(this); // M25
             DataGenM25b.itemModels(this);
             DataGenM25c.itemModels(this);
@@ -1232,6 +1234,7 @@ public final class ModDataGen {
             DataGenM40c.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M40 part c
             DataGenM68.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M68: the pipe pliers
             DataGenM71.recipes(output, hasIt(ModItems.WATER_PUMP.get())); // M71: the pond pump
+            DataGenM74.recipes(output, hasIt(ModItems.POND_PUMP.get())); // M74: the water features
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1429,6 +1432,7 @@ public final class ModDataGen {
             dropSelf(ModBlocks.DRAIN.get()); // M68 part B
             dropSelf(ModBlocks.POND_PUMP.get()); // M71
             for (Block b : DataGenM72.blocks()) dropSelf(b); // M72: the pond heater and cooler
+            for (Block b : DataGenM74.blocks()) dropSelf(b); // M74: the water features
             // M25: the cylinder keeps its gas and its solenoid valve
             dropSelf(ModBlocks.BIO_CO2.get());
             dropSelf(ModBlocks.CO2_STATION.get());
@@ -1498,6 +1502,7 @@ public final class ModDataGen {
                         l.add(ModBlocks.DRAIN.get()); // M68 part B
                         l.add(ModBlocks.POND_PUMP.get()); // M71
                         l.addAll(DataGenM72.blocks()); // M72
+                        l.addAll(DataGenM74.blocks()); // M74
                         l.addAll(DataGenM25b.blocks()); // M25
                         l.addAll(DataGenM25c.blocks());
                         l.addAll(DataGenM31.blocks()); // M31 part a
@@ -1659,6 +1664,7 @@ public final class ModDataGen {
             DataGenM56.blockTags(this::obj); // M56: the soil and the plants in the world
             DataGenM71Plants.blockTags(this::obj); // M71 part C: the pond plants, their soil, the plants a pond counts
             DataGenM71.blockTags(this::obj); // M71: the pond pump
+            DataGenM74.blockTags(this::obj); // M74
             DataGenM72.blockTags(this::obj); // M72: the pond heater and cooler
             // M25: water chemistry
             obj(ModTags.ACID_SUBSTRATE).addTag(BlockTags.SUBSTRATE_OVERWORLD).add(net.minecraft.world.level.block.Blocks.SOUL_SOIL);

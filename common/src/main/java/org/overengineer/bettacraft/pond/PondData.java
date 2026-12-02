@@ -18,8 +18,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * (a newer version keeps what it knows).
  */
 public final class PondData {
-    /** Version of the saved compound (1: M71; 2: M72, {@code ext_told}). */
-    public static final int VERSION = 2;
+    /** Version of the saved compound (1: M71; 2: M72, {@code ext_told}; 3: M74, the roles of the pump's sides). */
+    public static final int VERSION = 3;
     public static final int MAX_LOG = TankData.MAX_LOG;
 
     UUID id = UUID.randomUUID();
@@ -46,6 +46,15 @@ public final class PondData {
      */
     boolean externalTold;
     final List<TankData.LogEntry> log = new ArrayList<>();
+    /** M74: the role of each side of the pump ({@link PondFaceRole}, by {@code Direction.get3DDataValue()}). */
+    final byte[] faces = new byte[6];
+    /**
+     * M74: a pump saved before M74 (version below 3) sets its roles once from the lines it finds ({@link PondLines#migrate}); until
+     * then, and until the player changes a role, {@link #legacyLines} keeps the M72 rule that every multiblock filter on any of its
+     * lines works for the pond.
+     */
+    boolean rolesPending;
+    boolean legacyLines;
 
     public UUID id() {
         return id;
@@ -111,6 +120,21 @@ public final class PondData {
         return intakeSponge;
     }
 
+    /** M74: the role of the side {@code d} of the pump. */
+    public PondFaceRole role(net.minecraft.core.Direction d) {
+        return PondFaceRole.byIndex(faces[d.get3DDataValue()]);
+    }
+
+    /** M74: sets the role of a side (the player's choice ends the M72 rule of a migrated pump). */
+    public void setRole(net.minecraft.core.Direction d, PondFaceRole r) {
+        faces[d.get3DDataValue()] = (byte) r.ordinal();
+    }
+
+    /** M74: whether a pump from before M74 still uses the M72 rule for its filters (see {@link #legacyLines}). */
+    public boolean legacyLines() {
+        return legacyLines;
+    }
+
     public List<TankData.LogEntry> log() {
         return log;
     }
@@ -136,6 +160,9 @@ public final class PondData {
         t.putDouble("betta_ready", bettaReady);
         t.putBoolean("formed", formed);
         t.putBoolean("ext_told", externalTold); // M72
+        t.putByteArray("faces", faces.clone()); // M74
+        if (rolesPending) t.putBoolean("roles_pending", true);
+        if (legacyLines) t.putBoolean("legacy_lines", true);
         ListTag lg = new ListTag();
         for (TankData.LogEntry e : log) {
             CompoundTag x = new CompoundTag();
@@ -165,6 +192,15 @@ public final class PondData {
         d.bettaReady = t.getDoubleOr("betta_ready", 0d);
         d.formed = t.getBooleanOr("formed", false);
         d.externalTold = t.getIntOr("v", 0) >= 2 && t.getBooleanOr("ext_told", false); // M72: an M71 pond (v1) is told once
+        if (t.getIntOr("v", 0) >= 3) { // M74: the roles of the sides
+            byte[] f = t.getByteArray("faces").orElse(new byte[0]);
+            for (int i = 0; i < Math.min(6, f.length); i++) d.faces[i] = (byte) PondFaceRole.byIndex(f[i]).ordinal();
+            d.rolesPending = t.getBooleanOr("roles_pending", false);
+            d.legacyLines = t.getBooleanOr("legacy_lines", false);
+        } else {
+            d.rolesPending = true; // an M71 or M72 pump: roles from its lines, the M72 filter rule until the player sets one
+            d.legacyLines = true;
+        }
         ListTag lg = t.getListOrEmpty("log");
         for (int i = Math.max(0, lg.size() - MAX_LOG); i < lg.size(); i++) {
             CompoundTag x = lg.getCompoundOrEmpty(i);

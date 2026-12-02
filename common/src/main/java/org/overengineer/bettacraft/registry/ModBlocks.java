@@ -330,6 +330,17 @@ public final class ModBlocks {
     /** M71: the pond pump at the edge of a dug water body: the water becomes a pond with the care of a tank. */
     public static final DeferredBlock<org.overengineer.bettacraft.pond.PondPumpBlock> POND_PUMP = BLOCKS.register("pond_pump",
             () -> new org.overengineer.bettacraft.pond.PondPumpBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5F, 6.0F).sound(SoundType.METAL)));
+    /** M74: the water features of a pond: the spout, the waterfall stone and the garden fountain. */
+    public static final DeferredBlock<org.overengineer.bettacraft.pond.feature.WaterFeatureBlock> WATER_SPOUT = waterFeature(org.overengineer.bettacraft.pond.feature.WaterFeatureKind.SPOUT);
+    public static final DeferredBlock<org.overengineer.bettacraft.pond.feature.WaterFeatureBlock> WATERFALL_STONE = waterFeature(org.overengineer.bettacraft.pond.feature.WaterFeatureKind.WATERFALL);
+    public static final DeferredBlock<org.overengineer.bettacraft.pond.feature.WaterFeatureBlock> GARDEN_FOUNTAIN = waterFeature(org.overengineer.bettacraft.pond.feature.WaterFeatureKind.FOUNTAIN);
+
+    private static DeferredBlock<org.overengineer.bettacraft.pond.feature.WaterFeatureBlock> waterFeature(org.overengineer.bettacraft.pond.feature.WaterFeatureKind kind) {
+        return BLOCKS.register(org.overengineer.bettacraft.pond.feature.WaterFeatureBlock.id(kind),
+                () -> new org.overengineer.bettacraft.pond.feature.WaterFeatureBlock(kind, BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                        .strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    }
+
     /** M68 part B: the drain: discards the water of the pipe that ends at it. */
     public static final DeferredBlock<org.overengineer.bettacraft.plumbing.DrainBlock> DRAIN = BLOCKS.register("drain",
             () -> new org.overengineer.bettacraft.plumbing.DrainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL)));

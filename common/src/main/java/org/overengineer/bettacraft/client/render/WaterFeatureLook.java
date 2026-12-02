@@ -1,0 +1,135 @@
+package org.overengineer.bettacraft.client.render;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
+import org.overengineer.bettacraft.pond.feature.WaterFeatureBlock;
+import org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity;
+import org.overengineer.bettacraft.pond.feature.WaterFeatureKind;
+
+/**
+ * M74: the shape of a running water feature's water on the client, shared by its renderer ({@link WaterFeatureRenderer}) and its
+ * particles and sound ({@code WaterFeatureEffects}): the spout's arc, the waterfall's sheet from its lip down to the next stone or
+ * the water, the fountain's jet and its four falling arcs. The height the water falls to is looked up in the world once a second
+ * (cached per feature); the server's surface height is used when the column is not loaded.
+ */
+public final class WaterFeatureLook {
+    private WaterFeatureLook() {}
+
+    /** The full flow (mB per tick) of the look; the server's {@code ponds.waterFeatureFlow} default. */
+    public static final double FULL_FLOW = 40.0;
+
+    /** How strong the water runs: 0.35 at a trickle to 1 at the full flow. */
+    public static double strength(WaterFeatureBlockEntity be) {
+        return 0.35 + 0.65 * Math.min(1.0, be.flow() / FULL_FLOW);
+    }
+
+    public static Direction facing(WaterFeatureBlockEntity be) {
+        BlockState s = be.getBlockState();
+        return s.hasProperty(WaterFeatureBlock.FACING) ? s.getValue(WaterFeatureBlock.FACING) : Direction.NORTH;
+    }
+
+    private record Drop(long time, double y, boolean water) {}
+
+    private static final Map<WaterFeatureBlockEntity, Drop> DROPS = new WeakHashMap<>();
+
+    /**
+     * The world height the water of a spout or waterfall falls to in the column {@code dist} blocks in front of it (the top of the
+     * first water, of a waterfall stone's channel, or of a block), and whether it is water. Looked up once a second.
+     */
+    public static synchronized double[] dropTo(WaterFeatureBlockEntity be, int dist) {
+        Level level = be.getLevel();
+        long now = level == null ? 0 : level.getGameTime();
+        Drop d = DROPS.get(be);
+        if (d == null || now - d.time() >= 20 || now < d.time()) {
+            d = lookUp(be, dist, now);
+            DROPS.put(be, d);
+        }
+        return new double[]{d.y(), d.water() ? 1 : 0};
+    }
+
+    private static Drop lookUp(WaterFeatureBlockEntity be, int dist, long now) {
+        Level level = be.getLevel();
+        BlockPos col = be.getBlockPos().relative(facing(be), dist);
+        double fallback = Double.isNaN(be.surfaceY()) ? be.getBlockPos().getY() - 1.0 : be.surfaceY();
+        if (level == null) return new Drop(now, fallback, true);
+        for (int dy = 0; dy <= WaterFeatureKind.MAX_DROP + 2; dy++) {
+            BlockPos p = col.below(dy);
+            if (!level.isLoaded(p)) break;
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            FluidState f = s.getFluidState();
+            if (s.getBlock() instanceof WaterFeatureBlock b && b.kind() == WaterFeatureKind.WATERFALL) return new Drop(now, p.getY() + 10 / 16.0, false);
+            if (!f.isEmpty()) return new Drop(now, p.getY() + f.getHeight(level, p), true);
+            return new Drop(now, p.getY() + Math.max(0.05, s.getShape(level, p).max(Direction.Axis.Y)), false);
+        }
+        return new Drop(now, fallback, true);
+    }
+
+    /** The spout's nozzle (world). */
+    public static Vec3 nozzle(WaterFeatureBlockEntity be) {
+        BlockPos p = be.getBlockPos();
+        return Vec3.atLowerCornerOf(p).add(WaterFeatureKind.SPOUT.outlet(facing(be)));
+    }
+
+    /** The spout's arc from its nozzle to the water ({@code n + 1} points, world). */
+    public static List<Vec3> spoutArc(WaterFeatureBlockEntity be, int n) {
+        Vec3 noz = nozzle(be);
+        Direction f = facing(be);
+        double s = strength(be);
+        double reach = 0.45 + 0.85 * s;
+        int dist = reach > 1.2 ? 2 : 1;
+        double bottom = dropTo(be, dist)[0];
+        double drop = Math.max(0.1, noz.y - bottom);
+        List<Vec3> out = new ArrayList<>(n + 1);
+        // a short rise out of the nozzle, then the fall: y = h0 + a t - drop' t^2 with the end at the surface
+        double rise = 0.08 * s;
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            double y = rise * 4 * t * (1 - t) - drop * t * t;
+            out.add(noz.add(f.getStepX() * reach * t, y, f.getStepZ() * reach * t));
+        }
+        return out;
+    }
+
+    /** The waterfall's lip: the middle of its front edge (world) and the half width of the sheet. */
+    public static Vec3 lip(WaterFeatureBlockEntity be) {
+        return Vec3.atLowerCornerOf(be.getBlockPos()).add(WaterFeatureKind.WATERFALL.outlet(facing(be)));
+    }
+
+    public static final double SHEET_HALF = 6 / 16.0;
+
+    /** The fountain's jet: its foot (world), its height, and where its four arcs come down (their foot height). */
+    public static Vec3 fountainFoot(WaterFeatureBlockEntity be) {
+        BlockPos p = be.getBlockPos();
+        double top = p.getY() + 13 / 16.0;
+        double surface = be.surfaceY();
+        return new Vec3(p.getX() + 0.5, Double.isNaN(surface) ? top : Math.max(top, surface), p.getZ() + 0.5);
+    }
+
+    public static double fountainHeight(WaterFeatureBlockEntity be) {
+        return 0.5 + 1.3 * strength(be);
+    }
+
+    /** One of the fountain's four falling arcs (along {@code d}) from the top of the jet down to its foot height. */
+    public static List<Vec3> fountainArc(WaterFeatureBlockEntity be, Direction d, int n) {
+        Vec3 foot = fountainFoot(be);
+        double h = fountainHeight(be);
+        double r = 0.35 + 0.3 * strength(be);
+        List<Vec3> out = new ArrayList<>(n + 1);
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            // up a little further out of the top, then down to the surface
+            double y = foot.y + h + 0.12 * h * 4 * t * (1 - t) * 0.5 - h * t * t;
+            out.add(new Vec3(foot.x + d.getStepX() * r * t, y, foot.z + d.getStepZ() * r * t));
+        }
+        return out;
+    }
+}

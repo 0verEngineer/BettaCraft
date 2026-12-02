@@ -63,5 +63,6 @@ final class FilterEffects {
             }
         }
         org.overengineer.bettacraft.client.interior.MiniatureJets.tickParticles(mc, RAND, sound);
+        WaterFeatureEffects.tick(mc, RAND, sound); // M74: the water features of the ponds
     }
 }
