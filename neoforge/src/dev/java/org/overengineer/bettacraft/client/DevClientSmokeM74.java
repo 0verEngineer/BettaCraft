@@ -152,8 +152,8 @@ final class DevClientSmokeM74 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         DevClientWorldTour.clearWeather(level);
         level.setDayTime(6000);
         p.getAbilities().flying = true;
@@ -184,11 +184,11 @@ final class DevClientSmokeM74 {
     private void menu() {
         then(1, () -> server(p -> {
             BlockPos pos = at.get("pump");
-            if (pos == null || !(p.serverLevel().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
+            if (pos == null || !(p.level().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
                 problem("no pump");
                 return;
             }
-            p.teleportTo(p.serverLevel(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, -90F, 30F);
+            p.teleportTo(p.level(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, java.util.Set.of(), -90F, 30F, false);
             p.setShiftKeyDown(false);
             PondCare.use(p, be);
             if (!(p.containerMenu instanceof PondMenu)) problem("the pond menu did not open");
@@ -208,7 +208,7 @@ final class DevClientSmokeM74 {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void scale(int s) {
@@ -233,7 +233,7 @@ final class DevClientSmokeM74 {
         Vec3 d = c.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        server(p -> p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -247,7 +247,7 @@ final class DevClientSmokeM74 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -266,6 +266,6 @@ final class DevClientSmokeM74 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m74_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m74_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

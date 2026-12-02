@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -188,12 +188,12 @@ public final class PondLinesGameTests {
         PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         BlockPos at = h.absolutePos(b.pump());
-        sp.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
+        sp.snapTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
         ItemStack wrench = new ItemStack(ModItems.PIPE_WRENCH.get());
         sp.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false);
         BlockState s = level.getBlockState(at);
-        h.assertTrue(s.useItemOn(wrench, level, sp, InteractionHand.MAIN_HAND, hit) == net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION,
+        h.assertTrue(s.useItemOn(wrench, level, sp, InteractionHand.MAIN_HAND, hit) == net.minecraft.world.InteractionResult.PASS,
                 "the pump leaves the wrench to its own use (no menu)");
         PondFaceRole[] expect = {PondFaceRole.TO_FILTER, PondFaceRole.FROM_FILTER, PondFaceRole.FEATURE, PondFaceRole.OFF};
         for (PondFaceRole r : expect) {
@@ -220,7 +220,7 @@ public final class PondLinesGameTests {
         be.rescan(level);
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         BlockPos at = h.absolutePos(b.pump());
-        sp.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
+        sp.snapTo(at.getX() + 0.5, at.getY() + 1, at.getZ() - 1.5);
         PondMenu menu = new PondMenu(9, sp.getInventory(), be);
         sp.containerMenu = menu;
         Direction[] all = Direction.values();
@@ -292,7 +292,7 @@ public final class PondLinesGameTests {
 
     static WaterFeatureBlockEntity feature(GameTestHelper h, BlockPos rel) {
         if (h.getLevel().getBlockEntity(h.absolutePos(rel)) instanceof WaterFeatureBlockEntity f) return f;
-        throw new net.minecraft.gametest.framework.GameTestAssertException("no water feature at " + rel);
+        throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("no water feature at " + rel);
     }
 
     /** Features on "water feature" sides run (a cascade of two stones as one), share the pipe's rate and add oxygen to the pond. */
@@ -433,14 +433,14 @@ public final class PondLinesGameTests {
         PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
         CompoundTag pond = new CompoundTag();
         pond.putInt("v", 2);
-        pond.putUUID("id", java.util.UUID.nameUUIDFromBytes("m72 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        org.overengineer.bettacraft.util.NbtCompat.putUUID(pond, "id", java.util.UUID.nameUUIDFromBytes("m72 pond".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         pond.putFloat("temp", 20.0F);
         pond.putBoolean("formed", true);
         pond.putBoolean("ext_told", false);
         CompoundTag tag = new CompoundTag();
         tag.put("pond", pond);
         tag.putString("status", "pond");
-        be.loadCustomOnly(tag, level.registryAccess());
+        be.loadCustomOnly(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
         h.assertTrue(be.data().legacyLines(), "an M72 pump keeps the M72 rule");
         be.rescan(level);
         PondDevices.Devices d = devices(h, be);
@@ -448,7 +448,7 @@ public final class PondLinesGameTests {
                 "the roles from its lines: " + be.role(Direction.WEST) + " " + be.role(Direction.UP));
         h.assertTrue(d.filters().contains(head), "its filter works: " + d.filters());
         CompoundTag saved = be.saveCustomOnly(level.registryAccess());
-        h.assertTrue(saved.getCompound("pond").getInt("v") == 3 && saved.getCompound("pond").getByteArray("faces").length == 6, "saved as version 3: " + saved.getCompound("pond"));
+        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == 3 && saved.getCompoundOrEmpty("pond").getByteArray("faces").orElse(new byte[0]).length == 6, "saved as version 3: " + saved.getCompoundOrEmpty("pond"));
         // the return cut off: still counted by the M72 rule (the supply line touches the filter) until a role is set
         level.setBlock(h.absolutePos(new BlockPos(9, 4, 3)), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         settle(h);
