@@ -64,9 +64,19 @@ public final class InteriorGround {
      * column is empty, the interior is not there or its chunk is not loaded yet.
      */
     public static int top16(MinecraftServer server, InteriorRegion r, int lx, int lz) {
+        return Math.max(0, top16Known(server, r, lx, lz));
+    }
+
+    /**
+     * M74: as {@link #top16}, but -1 while the column is not known yet (its chunk is not loaded and the region's miniature is
+     * still being built after a start, M72 {@link InteriorSync#viewComing}). The animals must not take the floor for the ground
+     * then: they walked down into the substrate and stayed there.
+     */
+    public static int top16Known(MinecraftServer server, InteriorRegion r, int lx, int lz) {
         if (lx < 0 || lz < 0 || lx >= r.sizeX() || lz >= r.sizeZ()) return 0;
         ServerLevel interior = InteriorManager.interiorLevel(server);
         if (interior == null || !r.built()) return 0;
+        if (unknownForTest(server, r.id())) return -1;
         Map m = MAPS.get(r.id());
         if (m == null || m.sx != r.sizeX() || m.sz != r.sizeZ() || m.sy != r.sizeY()) {
             m = new Map(r);
@@ -75,7 +85,7 @@ public final class InteriorGround {
         int i = lz * m.sx + lx;
         if (m.top[i] == UNKNOWN) {
             int v = compute(interior, r, m, lx, lz);
-            if (v == UNKNOWN) return 0;
+            if (v == UNKNOWN) return -1;
             m.top[i] = (short) v;
         }
         return m.top[i];
@@ -84,27 +94,31 @@ public final class InteriorGround {
     /**
      * M21: the walkable surface of the column (lx, lz) at or below the interior height {@code from16} (1/16 interior
      * block above the floor): under an overhang or in a cave the floor there, not the top of the rock above. Not cached
-     * (a short scan of one column); -1 when the chunk is not loaded.
+     * (a short scan of one column); -1 when the column is not known. M74: a column whose chunk is not loaded is read from
+     * the region's miniature (as {@link #top16}) instead of giving up.
      */
     public static int floor16(MinecraftServer server, InteriorRegion r, int lx, int lz, int from16) {
         if (lx < 0 || lz < 0 || lx >= r.sizeX() || lz >= r.sizeZ()) return 0;
         ServerLevel interior = InteriorManager.interiorLevel(server);
         if (interior == null || !r.built()) return 0;
+        if (unknownForTest(server, r.id())) return -1;
         int x = r.originX() + lx, z = r.originZ() + lz;
         LevelChunk chunk = interior.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        if (chunk == null) return -1;
+        InteriorSync.View view = null;
+        if (chunk == null) {
+            view = InteriorSync.pendingAt(r, lx, lz) ? null : InteriorSync.view(server, r);
+            if (view == null) return -1;
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         int start = Math.min(r.sizeY() - 1, Math.max(0, Math.floorDiv(from16, 16)));
         for (int ly = start; ly >= 0; ly--) {
-            p.set(x, InteriorRegion.BASE_Y + ly, z);
-            int top = surface(interior, chunk, p, ly);
+            int top = surface(interior, chunk, view, p, x, z, lx, lz, ly);
             if (top < 0) continue;
             // M22.5: the height lies inside a solid block: the ground is the top of the whole solid stack, not of the
             // block it was found in (a crayfish beside a pillar under a table stood inside the pillar's next block)
             if (ly == start && top > from16) {
                 for (int up = ly + 1; up < r.sizeY(); up++) {
-                    p.set(x, InteriorRegion.BASE_Y + up, z);
-                    int above = surface(interior, chunk, p, up);
+                    int above = surface(interior, chunk, view, p, x, z, lx, lz, up);
                     if (above < 0 || above <= top) break;
                     top = above;
                 }
@@ -114,9 +128,34 @@ public final class InteriorGround {
         return 0;
     }
 
-    /** Top of the walkable surface of one block in 1/16 above the interior floor, -1 when it is passable. */
-    private static int surface(ServerLevel interior, LevelChunk chunk, BlockPos.MutableBlockPos p, int ly) {
-        BlockState s = chunk.getBlockState(p);
+    /**
+     * M74 tests: the ground of these regions counts as not known (as after a start while their miniature is rebuilt) until the
+     * server tick given (it expires by itself, also when a test fails).
+     */
+    private static final it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap UNKNOWN_FOR_TEST = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
+
+    public static void unknownForTest(MinecraftServer server, int regionId, int ticks) {
+        if (ticks > 0) UNKNOWN_FOR_TEST.put(regionId, server.getTickCount() + ticks);
+        else UNKNOWN_FOR_TEST.remove(regionId);
+    }
+
+    private static boolean unknownForTest(MinecraftServer server, int regionId) {
+        if (UNKNOWN_FOR_TEST.isEmpty()) return false;
+        int until = UNKNOWN_FOR_TEST.getOrDefault(regionId, Integer.MIN_VALUE);
+        if (until == Integer.MIN_VALUE) return false;
+        if (server.getTickCount() < until) return true;
+        UNKNOWN_FOR_TEST.remove(regionId);
+        return false;
+    }
+
+    /**
+     * Top of the walkable surface of one block in 1/16 above the interior floor, -1 when it is passable; from the loaded
+     * chunk or (M74, {@code chunk} null) from the region's miniature.
+     */
+    private static int surface(ServerLevel interior, @javax.annotation.Nullable LevelChunk chunk, @javax.annotation.Nullable InteriorSync.View view,
+                               BlockPos.MutableBlockPos p, int x, int z, int lx, int lz, int ly) {
+        p.set(x, InteriorRegion.BASE_Y + ly, z);
+        BlockState s = chunk != null ? chunk.getBlockState(p) : view.get(lx, ly, lz);
         if (s.isAir()) return -1;
         if (InteriorManager.isShellBlock(s)) return (ly + 1) * 16;
         if (s.getBlock() instanceof AquaticPlantBlock) {
@@ -124,7 +163,8 @@ public final class InteriorGround {
             if (part == PlantPart.CUTTING) return -1;
             return ly * 16 + (part == PlantPart.MAT ? 6 : 16);
         }
-        VoxelShape shape = s.getCollisionShape(interior, p);
+        VoxelShape shape = chunk != null ? s.getCollisionShape(interior, p)
+                : s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p);
         if (shape.isEmpty()) return -1;
         return ly * 16 + (int) Math.round(Math.max(1, Math.min(16, shape.max(Direction.Axis.Y) * 16)));
     }

@@ -99,6 +99,50 @@ public final class TankTerrain implements CritterMovement.Terrain {
         return Math.max(low + MARGIN * 0.5, g);
     }
 
+    /**
+     * M74: whether the ground of the column at (x, z) is known: always without an interior; with one, when its column's chunk
+     * is loaded or the region's miniature is there (after a start, while the miniature is rebuilt in the background, it is
+     * not, and {@link #ground} gives the bare floor of the tank).
+     */
+    @Override
+    public boolean known(double x, double z) {
+        if (region == null || server == null) return true;
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        if (bx < minX || bz < minZ || bx >= minX + sx || bz >= minZ + sz) return true;
+        double fx = (sx - 2 * MARGIN) / region.sizeX(), fz = (sz - 2 * MARGIN) / region.sizeZ();
+        int lx = Math.max(0, Math.min(region.sizeX() - 1, (int) Math.floor((x - minX - MARGIN) / fx)));
+        int lz = Math.max(0, Math.min(region.sizeZ() - 1, (int) Math.floor((z - minZ - MARGIN) / fz)));
+        return InteriorGround.top16Known(server, region, lx, lz) >= 0;
+    }
+
+    /**
+     * M74: when the point (x, y, z) lies inside the ground (in the substrate, a rock, more than {@code depth} below the top of
+     * the solid blocks it is in), that top; NaN when it is in free space or the ground there is not known. An animal that got
+     * into the land (worlds of older versions, put in while the ground was not known) comes out of it with this.
+     */
+    public double buriedTop(double x, double y, double z, double depth) {
+        if (!known(x, z)) return Double.NaN;
+        double g;
+        if (region == null || server == null || !Features.enabled(Feature.PATHFINDING)) {
+            g = ground(x, z);
+        } else {
+            int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+            int ix = bx - minX, iz = bz - minZ;
+            if (ix < 0 || iz < 0 || ix >= sx || iz >= sz) return Double.NaN;
+            int low = lowest[iz * sx + ix];
+            if (low == Integer.MAX_VALUE) return Double.NaN;
+            double fx = (sx - 2 * MARGIN) / region.sizeX(), fy = (t.sizeY() - 2 * MARGIN) / region.sizeY(), fz = (sz - 2 * MARGIN) / region.sizeZ();
+            int lx = Math.max(0, Math.min(region.sizeX() - 1, (int) Math.floor((x - minX - MARGIN) / fx)));
+            int lz = Math.max(0, Math.min(region.sizeZ() - 1, (int) Math.floor((z - minZ - MARGIN) / fz)));
+            // a hair above the feet: an animal standing on a top is not in the block under it
+            int from16 = (int) Math.floor((y + 1e-3 - t.min().getY() - MARGIN) / fy * 16);
+            int f16 = InteriorGround.floor16(server, region, lx, lz, from16);
+            if (f16 < 0) return Double.NaN;
+            g = Math.max(low + MARGIN * 0.5, t.min().getY() + MARGIN + f16 / 16.0 * fy);
+        }
+        return Double.isFinite(g) && g > y + depth ? g : Double.NaN;
+    }
+
     /** M21: a way on the floor around the decoration ({@link org.overengineer.bettacraft.tank.interior.InteriorPaths#walk}). */
     @Override
     public java.util.List<double[]> walkPath(double x, double y, double z, double tx, double ty, double tz) {
