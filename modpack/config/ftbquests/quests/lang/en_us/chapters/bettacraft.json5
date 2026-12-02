@@ -243,6 +243,10 @@
   "quest.1B004FEFA76DB842.quest_desc": [
     "{\"translate\":\"quest.bettacraft.pond_heater.desc\"}"
   ],
+  "quest.06464EDDA746B130.title": "{\"translate\":\"quest.bettacraft.water_features.title\"}",
+  "quest.06464EDDA746B130.quest_desc": [
+    "{\"translate\":\"quest.bettacraft.water_features.desc\"}"
+  ],
   "quest.1A4B85F432B08214.title": "{\"translate\":\"quest.bettacraft.filter_lines.title\"}",
   "quest.1A4B85F432B08214.quest_desc": [
     "{\"translate\":\"quest.bettacraft.filter_lines.desc\"}"

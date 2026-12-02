@@ -337,7 +337,6 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.ponds.pondHeaters` | A Warm Pond |
 | `features.ponds.pondPlants` | Water Lilies |
 | `features.ponds.waterFeatures` | Splashing Water |
-| `features.ponds.waterFeatures` | Splashing Water |
 | `features.power.enabled` | Plugged In (needs a power option; optional) |
 | `features.power.regulator` | Turn It Down |
 | `features.power.tankCrank` | Muscle Power (needs a power option; optional) |
