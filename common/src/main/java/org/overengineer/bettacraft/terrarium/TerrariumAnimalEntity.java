@@ -279,7 +279,7 @@ public abstract class TerrariumAnimalEntity extends Animal implements TerrariumA
     public void travel(Vec3 input) {
         // M74: also in the first ticks after it was loaded into a tank, before the tank is found (its saved motion moved it out
         // through the floor of the tank, and then it counted as outside)
-        if (tank != null || entityData.get(DATA_IN_TANK) || tickCount < 3 && !level().isClientSide
+        if (tank != null || entityData.get(DATA_IN_TANK) || tickCount < 3 && !level().isClientSide()
                 && org.overengineer.bettacraft.tank.TankInhabitants.hasTankRef(this)) {
             setDeltaMovement(Vec3.ZERO);
             // M44: the legs still move with the walker's steps (the client animates them; up a wall the climb counts too)
