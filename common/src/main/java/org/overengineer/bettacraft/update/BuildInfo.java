@@ -11,17 +11,17 @@ import java.nio.charset.StandardCharsets;
 /**
  * Build constants from {@code assets/bettacraft/build.json}, which Gradle fills in from
  * {@code gradle.properties} ({@code common/build.gradle}, processResources): the mod version, the
- * Minecraft version the jar is built for (the {@code <mc>} of the release tags) and the CurseForge
- * project page ({@code curseforge_url}; empty while there is none, then the update message has no
- * CurseForge link). No Minecraft classes.
+ * Minecraft version the jar is built for (the {@code <mc>} of the release tags), the CurseForge
+ * project page ({@code curseforge_url}) and the Modrinth project page ({@code modrinth_url}); a page
+ * that is empty has no link in the update message. No Minecraft classes.
  */
-public record BuildInfo(String version, String minecraft, String curseforge) {
+public record BuildInfo(String version, String minecraft, String curseforge, String modrinth) {
     public static final String RESOURCE = "/assets/bettacraft/build.json";
 
     /** Parses the file's text; a missing value is "". */
     public static BuildInfo parse(String json) {
         JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-        return new BuildInfo(string(o, "version"), string(o, "minecraft"), string(o, "curseforge"));
+        return new BuildInfo(string(o, "version"), string(o, "minecraft"), string(o, "curseforge"), string(o, "modrinth"));
     }
 
     /** The jar's own file. */
@@ -38,7 +38,16 @@ public record BuildInfo(String version, String minecraft, String curseforge) {
 
     /** The CurseForge link, or null while none is set (or it is not https). */
     public @javax.annotation.Nullable String curseforgeUrl() {
-        return curseforge.startsWith("https://") ? curseforge : null;
+        return https(curseforge);
+    }
+
+    /** The Modrinth link, or null while none is set (or it is not https). */
+    public @javax.annotation.Nullable String modrinthUrl() {
+        return https(modrinth);
+    }
+
+    private static @javax.annotation.Nullable String https(String url) {
+        return url.startsWith("https://") ? url : null;
     }
 
     private static String string(JsonObject o, String key) {
