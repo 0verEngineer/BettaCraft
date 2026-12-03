@@ -17,6 +17,9 @@
 #   dependencies  the CurseForge dependencies of the loader, one per line (tools/ci/curseforge-<loader>.txt of the branch)
 #   latest        true when this release becomes the latest GitHub release (release_make_latest=true in gradle.properties:
 #                 only master, the main target ATM10, and only its NeoForge releases that are no pre-release)
+#   modrinth_sync true for the one tag of a release that keeps the Modrinth project page in sync (M74: description, gallery,
+#                 icon, fields, AI disclosure; tools/ci/modrinth.py project): the NeoForge tag of master
+#                 (release_make_latest=true), pre-releases included. The other nine tags only upload their file.
 set -euo pipefail
 
 prop() { grep "^$1=" gradle.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
@@ -74,6 +77,8 @@ deps=$(grep -v '^\s*\(#\|$\)' "$deps_file" | tr -d '\r')
 
 latest=false
 if [ "$type" = release ] && [ "$loader" = neoforge ] && [ "$(prop release_make_latest)" = true ]; then latest=true; fi
+modrinth_sync=false
+if [ "$loader" = neoforge ] && [ "$(prop release_make_latest)" = true ]; then modrinth_sync=true; fi
 
 out=${GITHUB_OUTPUT:-/dev/stdout}
 {
@@ -87,6 +92,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
   echo "java=$java"
   echo "game_label=$game_label"
   echo "latest=$latest"
+  echo "modrinth_sync=$modrinth_sync"
   echo "game_versions<<EOF"
   echo "$games"
   echo "EOF"
