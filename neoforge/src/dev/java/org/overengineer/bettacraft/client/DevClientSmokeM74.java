@@ -91,6 +91,11 @@ final class DevClientSmokeM74 {
         then(25, () -> shot("cascade"));
         then(1, () -> lookFrom("fountain", 2.0, 3.0, 3.0));
         then(25, () -> shot("fountain"));
+        // close: the water in the stones' channels and over their lips, the foam and rings below; the fountain's rings
+        then(1, () -> lookFrom("fall2", 1.4, 1.9, 1.5));
+        then(25, () -> shot("cascade_close"));
+        then(1, () -> lookFrom("fountain", 0.9, 2.2, 1.3));
+        then(25, () -> shot("fountain_close"));
         then(1, () -> lookFrom("filter", 3.5, 3.5, 4.5));
         then(25, () -> shot("filter"));
         // the features switched off: dry
