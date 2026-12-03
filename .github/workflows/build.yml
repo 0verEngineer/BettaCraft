@@ -100,6 +100,13 @@ jobs:
       - name: CurseForge description cache test
         run: bash tools/ci/test_curseforge_description.sh
 
+      # M74: the Modrinth release payloads offline (version JSON of both loaders, dependency ids, gallery manifest, the
+      # pinned body the cache test above just built, both dry runs)
+      - name: Modrinth release script tests
+        env:
+          REQUIRE_DESCRIPTION: "1"
+        run: python3 tools/ci/test_modrinth.py
+
       - name: Generated resources are up to date (runData)
         run: |
           # shellcheck disable=SC2086 # GRADLE_ARGS (and the task list) are split into words on purpose
