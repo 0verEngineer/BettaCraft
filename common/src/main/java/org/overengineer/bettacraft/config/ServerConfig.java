@@ -320,6 +320,8 @@ public final class ServerConfig {
     /** M74: the water features of a pond. */
     public static final ModConfigSpec.DoubleValue POND_WATER_FEATURE_OXYGEN;
     public static final ModConfigSpec.IntValue POND_WATER_FEATURE_FLOW;
+    /** M74 follow-up: no natural spawns in the water of a working pond ({@code pond.PondSpawns}). */
+    public static final ModConfigSpec.BooleanValue POND_BLOCK_NATURAL_SPAWNS;
     public static final ModConfigSpec.IntValue POND_WATER_FEATURE_FE;
     public static final ModConfigSpec.DoubleValue POND_NATURAL_CLEANING;
     public static final ModConfigSpec.DoubleValue POND_PLANT_CLEANING;
@@ -1320,6 +1322,9 @@ public final class ServerConfig {
         POND_WATER_FEATURE_FE = b.comment("FE per tick the pond pump needs for each water feature it feeds (only with power.costs on; scaled like the",
                 "other devices). Features fed by a multiblock filter run on the filter's own pump")
                 .defineInRange("waterFeatureFe", 4, 0, 100000);
+        POND_BLOCK_NATURAL_SPAWNS = b.comment("No mob spawns by itself (natural spawning and world generation) in the water of a working pond or on its",
+                "surface, so no wild fish, squid, drowned or other mod's predator joins the pond. Spawn eggs, buckets, tubs, bags, breeding,",
+                "spawners and commands still work").define("blockNaturalSpawns", true);
         POND_NATURAL_CLEANING = b.comment("Water blocks each open surface block of a pond keeps clean by itself (its natural self-cleaning)")
                 .defineInRange("naturalCleaning", 0.25, 0.0, 100.0);
         POND_PLANT_CLEANING = b.comment("Water blocks each plant in or at a pond keeps clean").defineInRange("plantCleaning", 2.0, 0.0, 1000.0);

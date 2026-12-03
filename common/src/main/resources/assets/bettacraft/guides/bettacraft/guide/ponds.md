@@ -77,6 +77,8 @@ With `features.ponds.nature = false` there is no weather: every pond keeps `pond
 Bettas, tankmates, dwarf clawed frogs, axolotls and the fish of Minecraft and other mods in the pond's water are its
 inhabitants. They stay in the world (they do not despawn) and have their needs as in a tank: food, temperature, water,
 oxygen, salt and space (`ponds.blocksPerFish` water blocks per adult fish). Animals that belong to a tank stay the tank's.
+Nothing spawns by itself in the water of a working pond or on its surface (no wild cod, squid, drowned or other mod's
+predator; spawn eggs, buckets, tubs, bags, breeding and spawners still work; `ponds.blockNaturalSpawns`).
 
 * **Feeding:** throw food into the water: the fish that eat it take it, the hungriest first. A tank feeder on a block right
   above the open water feeds the pond at its feeding times.
