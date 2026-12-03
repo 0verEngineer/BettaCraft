@@ -72,7 +72,8 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         BlockPos pos = be.getBlockPos();
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         double s = WaterFeatureLook.strength(be);
-        int water = BiomeColors.getAverageWaterColor(level, pos);
+        // the biome's water colour like vanilla water (a level that gives no tint: vanilla's default blue)
+        int water = level instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tint ? BiomeColors.getAverageWaterColor(tint, pos) : 0x3F76E4;
         switch (be.kind()) {
             case SPOUT -> {
                 List<Vec3> arc = WaterFeatureLook.spoutArc(be, 10);
