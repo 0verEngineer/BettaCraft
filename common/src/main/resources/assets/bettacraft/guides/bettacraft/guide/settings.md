@@ -131,7 +131,7 @@ interior (`hud.interiorLeaveHint`) and the alarm waypoints of all tanks on your 
 
 Once per game start Bettacraft asks GitHub's release list whether a newer version for your loader and Minecraft version
 is out. If there is one, the chat says so once, when you are in a world: "Bettacraft 1.63.0-beta.1 is available (installed:
-1.62.0-beta.1)" with three links: **[CurseForge]** (the project page), **[Direct]** (the jar of exactly your loader and
+1.62.0-beta.1)" with four links: **[CurseForge]** and **[Modrinth]** (the project pages), **[Direct]** (the jar of exactly your loader and
 Minecraft version, only if the release has one) and **[GitHub]** (the release page). A beta hears of newer betas and full
 releases, a full release only of newer full releases. Nothing about you or your computer is sent; without a network or
 when GitHub refuses, nothing is shown (the debug log area `update` says why). The client config

@@ -29,6 +29,8 @@ pump by two pipes or one pipe bundle.
 - **No natural spawns in ponds** (`ponds.blockNaturalSpawns`, on by default): nothing spawns by itself (natural spawning, world
   generation) in the water of a working pond or on its surface, so no wild cod, squid, drowned or other mod's predator joins the
   pond and hunts its animals. Spawn eggs, buckets, tubs, bags, breeding, spawners and commands still work.
+- **Modrinth link in the update message:** the chat message of the update check links Modrinth too: [CurseForge] [Modrinth]
+  [Direct] [GitHub] (`modrinth_url` of the build; an empty one leaves the link out).
 
 ### Changed
 - A multiblock filter works for a pond when its supply and its return both belong to the pond: an inlet or outlet on the pump or

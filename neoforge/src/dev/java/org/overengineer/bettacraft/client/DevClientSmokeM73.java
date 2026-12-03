@@ -22,8 +22,8 @@ import static org.overengineer.bettacraft.client.DevUpdateCheck.*;
  * M73 client smoke ({@code -Psmoketestm73}, NeoForge and Fabric, background window): the update check without the network.
  * {@link DevUpdateCheck#early} gave the start-up check a canned answer (a newer release of the own combination); the scene
  * checks the start-up message (one check, one message at the world join, the new and the installed version, the links
- * CurseForge, jar, release page in that order), takes it in English and German, then runs the check again against canned
- * answers: a newer release without a CurseForge page, without its jar (only the checksum and the modpack zip), only for
+ * CurseForge, Modrinth, jar, release page in that order), takes it in English and German, then runs the check again against
+ * canned answers: a newer release without a CurseForge page, without a Modrinth page, without both, without its jar (only the checksum and the modpack zip), only for
  * another loader or Minecraft version, the same and an older version, a beta for a full release install, a draft, HTTP
  * 403 / 429, no network, a broken answer: no message or the right links; with {@code checkForUpdates} off nothing is asked.
  * With {@code -PrealUpdateCheck=<version>} the start-up check asked GitHub: the newest real release of the own combination
@@ -55,12 +55,13 @@ final class DevClientSmokeM73 {
             if (!REAL.isEmpty()) {
                 String v = o != null && o.update() != null ? o.update().version() : "?";
                 check(o != null && o.kind() == UpdateCheck.Kind.FOUND, "GitHub has a release above " + REAL + " for " + own + ": " + v);
-                check(m != null && UpdateNotifier.linkUrls(m).equals(List.of("https://www.curseforge.com/minecraft/mc-mods/bettacraft", jar(v, own), page(v, own))),
-                        "the message links CurseForge, the real jar " + jar(v, own) + " and the release page");
+                check(m != null && UpdateNotifier.linkUrls(m).equals(List.of("https://www.curseforge.com/minecraft/mc-mods/bettacraft",
+                                "https://modrinth.com/mod/bettacraft", jar(v, own), page(v, own))),
+                        "the message links CurseForge, Modrinth, the real jar " + jar(v, own) + " and the release page");
             } else {
                 check(m != null && m.getString().contains(START_NEWER) && m.getString().contains(START_INSTALLED), "the message names the new and the installed version");
-                check(m != null && UpdateNotifier.linkUrls(m).equals(List.of(CURSEFORGE, jar(START_NEWER, own), page(START_NEWER, own))),
-                        "the message links CurseForge, the jar and the release page");
+                check(m != null && UpdateNotifier.linkUrls(m).equals(List.of(CURSEFORGE, MODRINTH, jar(START_NEWER, own), page(START_NEWER, own))),
+                        "the message links CurseForge, Modrinth, the jar and the release page");
             }
             startMessage = m;
         });
@@ -82,25 +83,29 @@ final class DevClientSmokeM73 {
 
         String newer = "99.0.0-beta.1";
         expect("a newer release of the own combination, no CurseForge page", canned(release(newer, own, true, false, true)), installed, "",
-                List.of(jar(newer, own), page(newer, own)));
+                MODRINTH, List.of(MODRINTH, jar(newer, own), page(newer, own)));
+        expect("a newer release of the own combination, no Modrinth page", canned(release(newer, own, true, false, true)), installed,
+                CURSEFORGE, "", List.of(CURSEFORGE, jar(newer, own), page(newer, own)));
+        expect("a newer release of the own combination, neither CurseForge nor Modrinth page", canned(release(newer, own, true, false, true)),
+                installed, "", "", List.of(jar(newer, own), page(newer, own)));
         expect("a release without its jar (checksum and modpack zip only): no direct link", canned(release(newer, own, true, false, false)), installed,
-                CURSEFORGE, List.of(CURSEFORGE, page(newer, own)));
+                CURSEFORGE, MODRINTH, List.of(CURSEFORGE, MODRINTH, page(newer, own)));
         String loader = own.substring(0, own.indexOf('-'));
         String minecraft = own.substring(own.indexOf('-') + 1);
         String otherLoader = (loader.equals("fabric") ? "neoforge-" : "fabric-") + minecraft;
         expect("a newer release only for another loader or Minecraft version", canned(release(newer, otherLoader, true, false, true),
-                release(newer, loader + "-" + minecraft + "1", true, false, true), release(newer, loader + "-0.0.1", true, false, true)), installed, null, null);
-        expect("the same version", canned(release(installed, own, true, false, true)), installed, null, null);
-        expect("an older version", canned(release("0.0.1-beta.1", own, true, false, true), release("0.0.1", own, false, false, true)), installed, null, null);
+                release(newer, loader + "-" + minecraft + "1", true, false, true), release(newer, loader + "-0.0.1", true, false, true)), installed, null, null, null);
+        expect("the same version", canned(release(installed, own, true, false, true)), installed, null, null, null);
+        expect("an older version", canned(release("0.0.1-beta.1", own, true, false, true), release("0.0.1", own, false, false, true)), installed, null, null, null);
         expect("a newer beta for a full release install", canned(release("99.0.0-beta.1", own, true, false, true), release("99.0.0", own, true, false, true)),
-                "98.0.0", null, null);
-        expect("a newer draft", canned(release("99.0.0", own, false, true, true)), installed, null, null);
-        expect("rate limit (HTTP 403)", url -> new UpdateCheck.Response(403, "{\"message\":\"API rate limit exceeded\"}"), installed, null, null);
-        expect("HTTP 429", url -> new UpdateCheck.Response(429, ""), installed, null, null);
+                "98.0.0", null, null, null);
+        expect("a newer draft", canned(release("99.0.0", own, false, true, true)), installed, null, null, null);
+        expect("rate limit (HTTP 403)", url -> new UpdateCheck.Response(403, "{\"message\":\"API rate limit exceeded\"}"), installed, null, null, null);
+        expect("HTTP 429", url -> new UpdateCheck.Response(429, ""), installed, null, null, null);
         expect("no network", url -> {
             throw new IOException("devtest: no network");
-        }, installed, null, null);
-        expect("a broken answer", url -> new UpdateCheck.Response(200, "[{\"tag_name\": "), installed, null, null);
+        }, installed, null, null, null);
+        expect("a broken answer", url -> new UpdateCheck.Response(200, "[{\"tag_name\": "), installed, null, null, null);
 
         // option off: no request at all, no message
         AtomicInteger asked = new AtomicInteger();
@@ -112,12 +117,12 @@ final class DevClientSmokeM73 {
             UpdateNotifier.debugReset(url -> {
                 asked.incrementAndGet();
                 return new UpdateCheck.Response(200, "[" + release(newer, own, true, false, true) + "]");
-            }, installed, null);
+            }, installed, null, null);
         });
         then(40, () -> {
             check(asked.get() == 0 && UpdateNotifier.debugChecks() == before[0] && UpdateNotifier.debugMessages() == before[1],
                     "with checkForUpdates off nothing is asked and nothing is shown (" + asked.get() + " requests)");
-            UpdateNotifier.debugReset(canned(), installed, null); // the next check finds nothing
+            UpdateNotifier.debugReset(canned(), installed, null, null); // the next check finds nothing
             ClientConfig.CHECK_FOR_UPDATES.set(true);
         });
         until("option on again", 20 * 10, m -> UpdateNotifier.debugSettled(), () ->
@@ -134,14 +139,15 @@ final class DevClientSmokeM73 {
     }
 
     /**
-     * Runs the check once more against {@code source}; {@code links} null: no message expected, else the message's click URLs
-     * in order.
+     * Runs the check once more against {@code source} with these CurseForge and Modrinth pages (null or "": none); {@code links}
+     * null: no message expected, else the message's click URLs in order.
      */
-    private void expect(String what, UpdateCheck.Source source, String installed, @Nullable String curseforge, @Nullable List<String> links) {
+    private void expect(String what, UpdateCheck.Source source, String installed, @Nullable String curseforge, @Nullable String modrinth,
+            @Nullable List<String> links) {
         int[] before = new int[1];
         then(1, () -> {
             before[0] = UpdateNotifier.debugMessages();
-            UpdateNotifier.debugReset(source, installed, curseforge == null ? "" : curseforge);
+            UpdateNotifier.debugReset(source, installed, curseforge == null ? "" : curseforge, modrinth == null ? "" : modrinth);
         });
         until(what, 20 * 10, m -> UpdateNotifier.debugSettled(), () -> {
             UpdateCheck.Outcome o = UpdateNotifier.debugOutcome();

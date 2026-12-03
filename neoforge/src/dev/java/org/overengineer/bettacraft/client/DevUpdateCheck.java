@@ -19,6 +19,7 @@ public final class DevUpdateCheck {
     static final String START_INSTALLED = "0.0.1-beta.1";
     static final String START_NEWER = "0.0.2-beta.1";
     static final String CURSEFORGE = "https://www.curseforge.com/minecraft/mc-mods/bettacraft-devtest";
+    static final String MODRINTH = "https://modrinth.com/mod/bettacraft-devtest";
     static final String REPO = "https://github.com/0verEngineer/BettaCraft/releases/";
 
     private DevUpdateCheck() {}
@@ -26,12 +27,12 @@ public final class DevUpdateCheck {
     public static void early() {
         if (!REAL.isEmpty()) {
             LoggerFactory.getLogger("bettacraft/smoketest").info("[smoketest] M73 update check against the real GitHub API as if {} were installed", REAL);
-            UpdateNotifier.debugReset(null, REAL, null);
+            UpdateNotifier.debugReset(null, REAL, null, null);
         } else if (Boolean.getBoolean("bettacraft.smoketest.m73only")) {
             // built when asked (check thread): the combination needs the platform
-            UpdateNotifier.debugReset(url -> canned(release(START_NEWER, combination(), true, false, true)).fetch(url), START_INSTALLED, CURSEFORGE);
+            UpdateNotifier.debugReset(url -> canned(release(START_NEWER, combination(), true, false, true)).fetch(url), START_INSTALLED, CURSEFORGE, MODRINTH);
         } else {
-            UpdateNotifier.debugReset(canned(), null, null); // any other dev client: an empty list, no request
+            UpdateNotifier.debugReset(canned(), null, null, null); // any other dev client: an empty list, no request
         }
     }
 
