@@ -36,7 +36,7 @@ pump by two pipes or one pipe bundle.
   dependencies as on CurseForge), and the release keeps the Modrinth page (description, gallery, icon) in sync.
 
 ### Changed
-- The plants sway further back: the default of `render.miniaturePlantVertexBudget` is 200,000 swaying vertices per frame (was
+- The plants sway further back: the default of `render.miniaturePlantVertexBudget` is 500,000 swaying vertices per frame (was
   60,000, which left the back of a densely planted tank still). A config file that already holds 60,000 keeps it.
 - A multiblock filter works for a pond when its supply and its return both belong to the pond: an inlet or outlet on the pump or
   in the pond's water, a line to a "to filter" / "from filter" side, or a return through a water feature of the pond. A filter
