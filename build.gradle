@@ -59,9 +59,11 @@ tasks.register('modpackZip', Zip) {
     destinationDirectory = layout.buildDirectory.dir('distributions')
 }
 
-// gradlew curseforgeDescription [-PdescriptionRef=v1.2.3] : the CurseForge project description from docs/description.md.
-// CurseForge has no API for the project description (only file uploads), so this makes a ready-to-paste version:
-// build/curseforge/description.md (Markdown editor) and description.html (WYSIWYG editor, "Source" view). Relative image
+// gradlew curseforgeDescription [-PdescriptionRef=v1.2.3] : the CurseForge and Modrinth project descriptions from
+// docs/description.md. CurseForge has no API for the project description (only file uploads), so this makes a ready-to-paste
+// version: build/curseforge/description.md (Markdown editor) and description.html (WYSIWYG editor, "Source" view). The same
+// Markdown goes to build/modrinth/description.md, the body tools/ci/modrinth.py sets on Modrinth (gradlew modrinthDescription
+// is the same task; Modrinth renders the same Markdown and takes at most 65536 characters). Relative image
 // links (images/...) become raw.githubusercontent.com links pinned to descriptionRef (the release tag; default: the current
 // commit), other relative links become github.com/.../blob/<ref>/ links, so images of old descriptions never break. Fails on
 // a missing image, on a WebP image (use the GIF / PNG / JPG versions) and on a relative link left over.
@@ -84,7 +86,9 @@ tasks.register('curseforgeDescription') {
     inputs.property('ref', descRef)
     inputs.property('sha', descSha)
     def outDir = layout.buildDirectory.dir('curseforge')
+    def modrinthDir = layout.buildDirectory.dir('modrinth')
     outputs.dir(outDir)
+    outputs.dir(modrinthDir)
     doLast {
         String ref = descRef.get()
         // M64: the links are pinned to the commit of the ref, not to the ref itself: a release tag has a '+'
@@ -113,6 +117,8 @@ tasks.register('curseforgeDescription') {
             String url = match instanceof List ? match[0] : match
             if (url.contains('+') || url.toUpperCase().contains('%2B') || url.contains(' ')) problems << "link CurseForge would break ('+'): ${url}".toString()
         }
+        // M74: the Modrinth body limit (EditProject.body of Modrinth's API)
+        if (md.length() > 65536) problems << "the description has ${md.length()} characters, Modrinth takes at most 65536".toString()
         if (!problems.isEmpty()) throw new GradleException("curseforgeDescription: ${problems.size()} problem(s) in docs/description.md:\n  " + problems.join('\n  '))
 
         // a small Markdown -> HTML converter for what description.md uses: headings, paragraphs, lists, tables, images,
@@ -177,10 +183,19 @@ tasks.register('curseforgeDescription') {
         dir.mkdirs()
         new File(dir, 'description.md').write(md, 'UTF-8')
         new File(dir, 'description.html').write(html.toString(), 'UTF-8')
+        def mdir = modrinthDir.get().asFile
+        mdir.mkdirs()
+        new File(mdir, 'description.md').write(md, 'UTF-8')
         int images = (md =~ /raw\.githubusercontent\.com/).size()
         logger.lifecycle("curseforgeDescription: ${images} image(s) pinned to ${ref} (commit ${urlRef} in the links) -> ${dir}/description.md and description.html " +
-                '(paste by hand; the images load only from a public repository)')
+                '(paste by hand; the images load only from a public repository); the same Markdown for Modrinth -> ' + "${mdir}/description.md")
     }
+}
+// M74: the Modrinth body (build/modrinth/description.md) comes from the same task
+tasks.register('modrinthDescription') {
+    group = 'build'
+    description = 'Builds the Modrinth project body (build/modrinth/description.md, absolute links) from docs/description.md'
+    dependsOn 'curseforgeDescription'
 }
 
 // M59: the optional dev mod groups (-Ppower ... integrationTests, zooTests, the Fabric groups) are downloaded from their

@@ -10,17 +10,34 @@
 #      are the top section of CHANGELOG.md (releaseNotes; it must be the section of this version)
 #   3. GitHub release named with version, loader and Minecraft version, with the jar and its SHA-256 (prerelease for
 #      -alpha / -beta / -rc)
-#   4. CurseForge upload of that one file (mc-publish), only if the token secret AND the project id variable are set
+#   4. M74: Modrinth upload of that one file (tools/ci/modrinth.py version: Modrinth API v2 from Python's standard library, no
+#      third-party action), only if the token secret AND the project id variable are set: version number = the tag without
+#      its "v" (1.63.0-beta.1+neoforge-1.21.1), channel alpha / beta / release from the version, the loader, the same game
+#      versions as CurseForge, the CurseForge dependencies of the loader mapped to Modrinth ids
+#      (tools/ci/modrinth-projects.txt), the CHANGELOG section as changelog. A version number that is already on Modrinth
+#      is not uploaded twice (same jar: notice, another jar: error).
+#   5. M74: the Modrinth project page, once per release on the NeoForge tag of master (modrinth_sync of release_tag.sh):
+#      tools/ci/modrinth.py project sets the body from docs/description.md (pinned links, modrinthDescription), the
+#      fields of tools/ci/modrinth-project.json (source / issues links, MIT, client and server, categories), the
+#      "Contains AI-generated content" disclosure Modrinth's content rules require, the icon and the gallery of
+#      docs/modrinth-gallery.json; only what differs is written.
+#   6. CurseForge upload of that one file (mc-publish), only if the token secret AND the project id variable are set
 #      (channel alpha / beta / release from the version): the loader tag, the Minecraft versions and the dependencies of
-#      that loader. CurseForge is the only mod site, one project for every loader and version.
-#   5. the CurseForge project description from docs/description.md with absolute image links pinned to the tag
+#      that loader. One CurseForge project and one Modrinth project for every loader and version.
+#   7. the CurseForge project description from docs/description.md with absolute image links pinned to the tag
 #      (curseforgeDescription), as a workflow artifact: CurseForge has no API for the description, paste it by hand.
 # Started by hand (Actions > Release > Run workflow, choose the loader) it is a dry run: tests, jar check, release notes and
-# the description, the jar as a workflow artifact, no GitHub release and no upload.
+# the description, the jar as a workflow artifact, the Modrinth payloads printed (version JSON, description length, gallery
+# plan; with the token set it reads the project to plan against it, GET only), no GitHub release and no upload.
 #
 # Repository settings (Settings > Secrets and variables > Actions):
-#   Secret:    CURSEFORGE_TOKEN        CurseForge API token (https://legacy.curseforge.com/account/api-tokens)
-#   Variable:  CURSEFORGE_PROJECT_ID   numeric id of the CurseForge project
+#   Secrets:   CURSEFORGE_TOKEN        CurseForge API token (https://legacy.curseforge.com/account/api-tokens)
+#              MODRINTH_TOKEN          Modrinth personal access token (https://modrinth.com/settings/pats), scopes
+#                                      PROJECT_READ, PROJECT_WRITE, VERSION_READ, VERSION_CREATE ("Read projects",
+#                                      "Write projects", "Read versions", "Create versions")
+#   Variables: CURSEFORGE_PROJECT_ID   numeric id of the CurseForge project
+#              MODRINTH_PROJECT_ID     id of the Modrinth project (8 characters, project page > ... > Copy ID; the slug
+#                                      bettacraft works too)
 name: Release
 # M65: the run is named after the tag (GitHub names it after the commit message of the tagged commit otherwise)
 run-name: "${{ github.event_name == 'workflow_dispatch' && format('Release dry run {0} ({1})', inputs.loader, github.ref_name) || format('Release {0}', github.ref_name) }}"
@@ -66,6 +83,7 @@ jobs:
       game_label: ${{ steps.tag.outputs.game_label }}
       dependencies: ${{ steps.tag.outputs.dependencies }}
       latest: ${{ steps.tag.outputs.latest }}
+      modrinth_sync: ${{ steps.tag.outputs.modrinth_sync }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -97,6 +115,8 @@ jobs:
       GRADLE_ARGS: --no-configuration-cache --stacktrace --console=plain
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
       IS_TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
       VERSION: ${{ needs.tag.outputs.version }}
       LOADER: ${{ needs.tag.outputs.loader }}
@@ -122,7 +142,7 @@ jobs:
         with:
           cache-read-only: true
 
-      - name: Build and check the jar of the loader, release notes, CurseForge description
+      - name: Build and check the jar of the loader, release notes, CurseForge and Modrinth description
         env:
           # images of the description: pinned to the tag (its "+" encoded in the links), in a dry run to the commit
           DESCRIPTION_REF: ${{ env.IS_TAG == 'true' && github.ref_name || github.sha }}
@@ -137,15 +157,15 @@ jobs:
           fi
           # the tests ran in the checks job; here only the jar of the tag, its check and the notes
           # shellcheck disable=SC2086 # GRADLE_ARGS (and the task list) are split into words on purpose
-          ./gradlew $tasks releaseNotes curseforgeDescription modpackZip $expected -PdescriptionRef="$DESCRIPTION_REF" $GRADLE_ARGS
+          ./gradlew $tasks releaseNotes curseforgeDescription modrinthDescription modpackZip $expected -PdescriptionRef="$DESCRIPTION_REF" $GRADLE_ARGS
           cat "$report"
           test -f "$JAR"
           (cd build/libs && sha256sum "$(basename "$JAR")" > "$(basename "$JAR").sha256")
           cat "$JAR.sha256"
           echo "----- release notes -----"
           cat build/release-notes.md
-          echo "----- CurseForge description (build/curseforge/) -----"
-          ls -l build/curseforge
+          echo "----- CurseForge description (build/curseforge/) and Modrinth body (build/modrinth/) -----"
+          ls -l build/curseforge build/modrinth
 
       - name: Upload jar
         uses: actions/upload-artifact@v7
@@ -162,10 +182,22 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: curseforge-description-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
-          path: build/curseforge/
+          path: |
+            build/curseforge/
+            build/modrinth/
           if-no-files-found: error
 
+      # M74: a manual run prints what a tag would send to Modrinth (nothing is sent)
+      - name: Modrinth payloads (dry run)
+        if: env.IS_TAG != 'true'
+        env:
+          INPUT_LOADER: ${{ needs.tag.outputs.loader }}
+        run: |
+          python3 tools/ci/modrinth.py version --jar "$JAR" --changelog build/release-notes.md --dry-run
+          python3 tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
+
       - name: GitHub release
+        id: github_release
         if: env.IS_TAG == 'true'
         uses: softprops/action-gh-release@v3
         with:
@@ -185,10 +217,27 @@ jobs:
           # assets replaced by name
           overwrite_files: true
 
+      - name: Modrinth not configured
+        if: env.IS_TAG == 'true' && (env.MODRINTH_TOKEN == '' || env.MODRINTH_PROJECT_ID == '')
+        run: |
+          echo "::notice::Modrinth upload skipped, the secret MODRINTH_TOKEN or the variable MODRINTH_PROJECT_ID is not set"
+
+      # M74: the version of this tag (tools/ci/modrinth.py version; the facts come from tools/ci/release_tag.sh like above).
+      # Runs and fails on its own: a failed Modrinth upload does not stop the CurseForge upload, nor the other way round.
+      - name: Publish to Modrinth (${{ needs.tag.outputs.loader_name }})
+        id: modrinth
+        if: ${{ !cancelled() && steps.github_release.outcome == 'success' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        run: python3 tools/ci/modrinth.py version --jar "$JAR" --changelog build/release-notes.md
+
+      # M74: description, fields, AI disclosure, icon and gallery, once per release (the NeoForge tag of master)
+      - name: Modrinth project page
+        if: ${{ !cancelled() && steps.modrinth.outcome == 'success' && needs.tag.outputs.modrinth_sync == 'true' }}
+        run: python3 tools/ci/modrinth.py project --description build/modrinth/description.md
+
       # The dependencies of the loader on this branch: tools/ci/curseforge-<loader>.txt (slugs checked on their project pages,
       # a wrong slug fails the upload). Required on Fabric: Fabric API and Forge Config API Port.
       - name: Publish to CurseForge (${{ needs.tag.outputs.loader_name }})
-        if: env.IS_TAG == 'true' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != ''
+        if: ${{ !cancelled() && steps.github_release.outcome == 'success' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
