@@ -11,7 +11,8 @@ pump by two pipes or one pipe bundle.
 
 ### Added
 - **Water features** (switch `features.ponds.waterFeatures`): the **water spout** (a stone head on the pond's wall, a jet arcs into
-  the pond), the **waterfall stone** (water runs over its lip and foams where it lands; steps of them make a cascade) and the
+  the pond), the **waterfall stone** (water runs over its lip; steps of them make a cascade, the lower stone of each step gets a
+  notch in its back rim by itself so the upper sheet falls into its channel) and the
   **garden fountain** (stands in the pond, sprays upwards and falls back in four arcs). They are fed by a pond pump side with the
   role "water feature" or by the outlet of the pond's multiblock filter (its return then comes back into the pond through them),
   splash, sound and add a little oxygen to the pond by their flow (`ponds.waterFeatureOxygen`, `ponds.waterFeatureFlow`). With
@@ -21,6 +22,13 @@ pump by two pipes or one pipe bundle.
   the pipe wrench on a side gives it the next role (sneaking: the one before); the pump's menu has six side buttons on its devices
   tab; the overlays show the roles. A pipe bundle at the pump joins it with every lane, so one side carries the supply to a
   multiblock filter's inlet and the return from its outlet.
+- **Disguising water features** (switch `features.ponds.waterFeatureDisguise`): a right-click with a full, opaque block (any stone,
+  planks, bricks, logs, also of other mods) gives a water spout or waterfall stone that block's look, face by face; one block is
+  used up (not in creative), another block swaps it, the pipe wrench or a sneak-click with an empty hand takes it off, breaking
+  drops it.
+- **No natural spawns in ponds** (`ponds.blockNaturalSpawns`, on by default): nothing spawns by itself (natural spawning, world
+  generation) in the water of a working pond or on its surface, so no wild cod, squid, drowned or other mod's predator joins the
+  pond and hunts its animals. Spawn eggs, buckets, tubs, bags, breeding, spawners and commands still work.
 
 ### Changed
 - A multiblock filter works for a pond when its supply and its return both belong to the pond: an inlet or outlet on the pump or

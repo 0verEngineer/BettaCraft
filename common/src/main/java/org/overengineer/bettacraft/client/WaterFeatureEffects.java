@@ -47,7 +47,13 @@ final class WaterFeatureEffects {
                     double off = 0.06 + 0.1 * s;
                     Vec3 across = new Vec3(-f.getStepZ(), 0, f.getStepX());
                     at = new Vec3(lip.x + f.getStepX() * off, drop[0], lip.z + f.getStepZ() * off);
-                    if (drop[1] > 0) {
+                    if (drop[1] == WaterFeatureLook.CHANNEL) {
+                        // M74: a cascade: a few small drops where the sheet falls into the channel of the notched stone below
+                        if (rand.nextFloat() < 0.3F + 0.3F * s) {
+                            Vec3 p = at.add(across.scale((rand.nextDouble() - 0.5) * 1.6 * WaterFeatureLook.SHEET_HALF)).add(f.getStepX() * 0.12, 0, f.getStepZ() * 0.12);
+                            mc.level.addParticle(ParticleTypes.SPLASH, p.x, p.y + 0.02, p.z, f.getStepX() * 0.03, 0.04, f.getStepZ() * 0.03);
+                        }
+                    } else if (drop[1] == WaterFeatureLook.WATER) {
                         for (int i = 0; i < 2; i++) {
                             if (rand.nextFloat() > 0.45F + 0.4F * s) continue;
                             Vec3 p = at.add(across.scale((rand.nextDouble() - 0.5) * 2 * WaterFeatureLook.SHEET_HALF));

@@ -46,17 +46,25 @@ import org.overengineer.bettacraft.registry.ModBlockEntities;
 public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectable, SimpleWaterloggedBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    /**
+     * M74: a waterfall stone that another one feeds from behind and above (a cascade) has a notch in its back rim, so the upper sheet
+     * falls through into its channel. A connection state like a fence's, set from the neighbours ({@link #notchFor}).
+     */
+    public static final BooleanProperty NOTCH = BooleanProperty.create("notch");
 
     private final WaterFeatureKind kind;
     private final MapCodec<WaterFeatureBlock> codec;
-    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class), notched = new EnumMap<>(Direction.class);
 
     public WaterFeatureBlock(WaterFeatureKind kind, Properties properties) {
         super(properties);
         this.kind = kind;
         this.codec = simpleCodec(p -> new WaterFeatureBlock(kind, p));
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
-        for (Direction d : Direction.Plane.HORIZONTAL) shapes.put(d, shape(kind, d));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false).setValue(NOTCH, false));
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            shapes.put(d, shape(kind, d, false));
+            notched.put(d, shape(kind, d, true));
+        }
     }
 
     public WaterFeatureKind kind() {
@@ -68,11 +76,13 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
         return codec;
     }
 
-    /** The boxes of a north-facing feature (sixteenths), turned to {@code d}. */
-    static VoxelShape shape(WaterFeatureKind kind, Direction d) {
+    /** The boxes of a north-facing feature (sixteenths), turned to {@code d}; {@code notch}: a waterfall stone with its back rim cut. */
+    static VoxelShape shape(WaterFeatureKind kind, Direction d, boolean notch) {
         double[][] boxes = switch (kind) {
             case SPOUT -> new double[][]{{3, 2, 10, 13, 14, 16}, {4, 3, 4, 12, 12, 10}, {6, 5, 1, 10, 9, 4}};
-            case WATERFALL -> new double[][]{{0, 0, 0, 16, 10, 16}, {0, 10, 11, 16, 14, 16}, {0, 10, 0, 2, 13, 11}, {14, 10, 0, 16, 13, 11}};
+            case WATERFALL -> notch
+                    ? new double[][]{{0, 0, 0, 16, 10, 16}, {0, 10, 11, 3, 14, 16}, {13, 10, 11, 16, 14, 16}, {0, 10, 0, 2, 13, 11}, {14, 10, 0, 16, 13, 11}}
+                    : new double[][]{{0, 0, 0, 16, 10, 16}, {0, 10, 11, 16, 14, 16}, {0, 10, 0, 2, 13, 11}, {14, 10, 0, 16, 13, 11}};
             case FOUNTAIN -> new double[][]{{2, 0, 2, 14, 4, 14}, {6, 4, 6, 10, 11, 10}, {7, 11, 7, 9, 13, 9}};
         };
         VoxelShape out = Shapes.empty();
@@ -86,12 +96,12 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return shapes.get(state.getValue(FACING));
+        return (state.getValue(NOTCH) ? notched : shapes).get(state.getValue(FACING));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(FACING, WATERLOGGED);
+        b.add(FACING, WATERLOGGED, NOTCH);
     }
 
     @Override
@@ -100,7 +110,45 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
         // a spout set against a wall faces out of the wall
         if (kind == WaterFeatureKind.SPOUT && ctx.getClickedFace().getAxis().isHorizontal()) f = ctx.getClickedFace();
         boolean water = ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER;
-        return defaultBlockState().setValue(FACING, f).setValue(WATERLOGGED, water);
+        BlockState s = defaultBlockState().setValue(FACING, f).setValue(WATERLOGGED, water);
+        return s.setValue(NOTCH, notchFor(ctx.getLevel(), ctx.getClickedPos(), s));
+    }
+
+    /**
+     * M74: whether the waterfall stone {@code state} at {@code pos} gets a notch: a waterfall stone facing the same way stands behind it
+     * and up to {@link WaterFeatureKind#CASCADE_DROP} higher, with only air between its lip and this stone (its water falls here).
+     */
+    public static boolean notchFor(net.minecraft.world.level.LevelReader level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof WaterFeatureBlock b) || b.kind != WaterFeatureKind.WATERFALL) return false;
+        Direction f = state.getValue(FACING);
+        for (int k = 1; k <= WaterFeatureKind.CASCADE_DROP; k++) {
+            BlockPos above = pos.above(k);
+            if (!level.hasChunkAt(above) || !level.getBlockState(above).isAir()) return false; // the water would stop on that block
+            BlockState u = level.getBlockState(above.relative(f.getOpposite()));
+            if (u.getBlock() instanceof WaterFeatureBlock ub && ub.kind == WaterFeatureKind.WATERFALL && u.getValue(FACING) == f) return true;
+        }
+        return false;
+    }
+
+    /** M74: sets the notch of the waterfall stone at {@code pos} as its neighbours want it (no update of other neighbours). */
+    static void refreshNotch(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (!(s.getBlock() instanceof WaterFeatureBlock)) return;
+        boolean n = notchFor(level, pos, s);
+        if (s.getValue(NOTCH) != n) level.setBlock(pos, s.setValue(NOTCH, n), Block.UPDATE_CLIENTS);
+    }
+
+    /** M74: after a waterfall stone came or went at {@code pos} (facing {@code f}): the stone its water falls on looks at its notch again. */
+    static void refreshBelowFront(Level level, BlockPos pos, Direction f) {
+        BlockPos col = pos.relative(f);
+        for (int dy = 0; dy <= WaterFeatureKind.CASCADE_DROP; dy++) {
+            BlockPos q = col.below(dy);
+            if (!level.hasChunkAt(q)) return;
+            BlockState s = level.getBlockState(q);
+            if (s.isAir()) continue;
+            if (s.getBlock() instanceof WaterFeatureBlock) refreshNotch(level, q);
+            return;
+        }
     }
 
     @Override
@@ -111,6 +159,8 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        // M74: the block above came or went (air between this stone and the one above it decides the notch)
+        if (dir == Direction.UP && kind == WaterFeatureKind.WATERFALL) state = state.setValue(NOTCH, notchFor(level, pos, state));
         return super.updateShape(state, dir, neighbor, level, pos, neighborPos);
     }
 
@@ -144,12 +194,45 @@ public class WaterFeatureBlock extends BaseEntityBlock implements PipeConnectabl
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         super.onPlace(state, level, pos, old, moving);
         if (!old.is(state.getBlock())) PipeNetwork.invalidate(level, pos);
+        if (!level.isClientSide && kind == WaterFeatureKind.WATERFALL && (!old.is(state.getBlock()) || old.getValue(FACING) != state.getValue(FACING))) {
+            refreshNotch(level, pos); // M74: placed in front of and below a stone: notched
+            refreshBelowFront(level, pos, state.getValue(FACING)); // and the stone its water falls on
+            if (old.is(state.getBlock())) refreshBelowFront(level, pos, old.getValue(FACING)); // turned: the stone it fed before
+        }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        if (!state.is(newState.getBlock())) PipeNetwork.invalidate(level, pos);
+        if (!state.is(newState.getBlock())) {
+            PipeNetwork.invalidate(level, pos);
+            if (!level.isClientSide && kind == WaterFeatureKind.WATERFALL) refreshBelowFront(level, pos, state.getValue(FACING)); // M74: its notch closes
+        }
         super.onRemove(state, level, pos, newState, moving);
+    }
+
+    /** M74 follow-up: a block item disguises a spout or waterfall stone, the wrench takes the disguise off ({@link WaterFeatureDisguise}). */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        net.minecraft.world.ItemInteractionResult r = WaterFeatureDisguise.use(stack, state, level, pos, player);
+        return r != null ? r : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    /** M74 follow-up: a sneak-click with an empty hand takes the disguise off. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.phys.BlockHitResult hit) {
+        if (player.isSecondaryUseActive() && WaterFeatureDisguise.supports(state) && WaterFeatureDisguise.takeOff(level, pos, player))
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
+
+    /** Itself from the loot table, and the block its disguise came from. */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        List<ItemStack> out = new java.util.ArrayList<>(super.getDrops(state, params));
+        WaterFeatureDisguise.addDrops(out, params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY));
+        return out;
     }
 
     @Override

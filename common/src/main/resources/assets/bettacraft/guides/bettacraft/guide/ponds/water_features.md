@@ -38,11 +38,24 @@ They are fed with water through pipes, from a side of the [pond pump](pond_pump.
   ![A water spout on the pond wall](../images/water_spout.png)
 * **Waterfall stone:** join a pipe to its **back or bottom**. Water runs over its front edge. Set further stones as **steps**,
   each one block lower and one block further out (the next one may be up to four blocks lower in the column in front of the
-  one above): a cascade. The water of the last stone must reach the pond.
+  one above): a cascade. The water of the last stone must reach the pond. A stone that another one feeds from behind and above
+  gets a **notch** in its back rim by itself, so the water of the upper stone falls through it into its channel (it closes again
+  when the upper stone goes or a block stands on the lower one).
   ![A cascade of three waterfall stones](../images/waterfall_cascade.png)
+  ![The notch of a cascade's lower stone](../images/waterfall_notch.png)
 * **Garden fountain:** set it into the pond water (it is waterlogged); in a deep pond on a pillar of stone. Feed it with a
   pipe **from below or from the side**. Its jet rises above the surface and falls back in four arcs.
   ![A garden fountain in the pond](../images/garden_fountain.png)
+
+## Disguising
+
+A water spout or waterfall stone can take the look of a block: **right-click it with a full, opaque block** (any stone, planks,
+bricks, logs, also of other mods). One block is used up (not in creative); its shape stays, drawn with that block's textures.
+Another block swaps it and gives the old one back; the **pipe wrench** or a **sneak-click with an empty hand** takes it off,
+and breaking the feature drops it. Glass, leaves, slabs, blocks with a block entity and Bettacraft's own blocks are refused
+(they are placed as usual; sneak to place a block against a feature). Switch: `features.ponds.waterFeatureDisguise`.
+
+![A cascade in andesite, deepslate bricks and oak planks next to the plain one, and a disguised spout](../images/water_features_disguised.png)
 
 ## Feeding
 

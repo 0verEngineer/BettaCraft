@@ -58,6 +58,15 @@ final class DataGenM74 {
         box(fall, 0, 10, 11, 16, 14, 16, "#side", "#side", "#side");
         box(fall, 0, 10, 0, 2, 13, 11, "#side", "#side", "#side");
         box(fall, 14, 10, 0, 16, 13, 11, "#side", "#side", "#side");
+        // M74: the notched stone of a cascade (another stone feeds it from behind): the back rim cut down to the channel floor
+        BlockModelBuilder notched = p.models().getBuilder("waterfall_stone_notched").parent(p.models().getExistingFile(p.mcLoc("block/block")))
+                .texture("side", p.modLoc("block/waterfall_stone_side")).texture("top", p.modLoc("block/waterfall_stone_top"))
+                .texture("particle", p.modLoc("block/waterfall_stone_side"));
+        box(notched, 0, 0, 0, 16, 10, 16, "#side", "#top", "#side");
+        box(notched, 0, 10, 11, 3, 14, 16, "#side", "#side", "#side");
+        box(notched, 13, 10, 11, 16, 14, 16, "#side", "#side", "#side");
+        box(notched, 0, 10, 0, 2, 13, 11, "#side", "#side", "#side");
+        box(notched, 14, 10, 0, 16, 13, 11, "#side", "#side", "#side");
         BlockModelBuilder fountain = p.models().getBuilder("garden_fountain").parent(p.models().getExistingFile(p.mcLoc("block/block")))
                 .texture("side", p.modLoc("block/garden_fountain_side")).texture("top", p.modLoc("block/garden_fountain_top"))
                 .texture("nozzle", p.modLoc("block/garden_fountain_nozzle")).texture("particle", p.modLoc("block/garden_fountain_side"));
@@ -69,7 +78,8 @@ final class DataGenM74 {
             boolean turn = e.getKey() != ModBlocks.GARDEN_FOUNTAIN.get();
             p.getVariantBuilder(e.getKey()).forAllStatesExcept(s -> {
                 Direction f = s.getValue(WaterFeatureBlock.FACING);
-                return ConfiguredModel.builder().modelFile(e.getValue()).rotationY(turn ? ((int) f.toYRot() + 180) % 360 : 0).build();
+                ModelFile m = s.getValue(WaterFeatureBlock.NOTCH) && e.getKey() == ModBlocks.WATERFALL_STONE.get() ? notched : e.getValue();
+                return ConfiguredModel.builder().modelFile(m).rotationY(turn ? ((int) f.toYRot() + 180) % 360 : 0).build();
             }, WaterFeatureBlock.WATERLOGGED);
         }
     }
