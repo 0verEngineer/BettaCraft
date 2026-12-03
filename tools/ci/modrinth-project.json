@@ -1,0 +1,19 @@
+{
+  "_comment": "The Modrinth project fields that tools/ci/modrinth.py project keeps in sync (release.yml, on the NeoForge release of master). The title, the summary, the slug and the visibility stay as set on the website. disclosure: the 'Contains AI-generated content' disclosure Modrinth's content rules (section 6) require, set through PATCH /v3/project/<id>/disclosures; uses: code, text and/or assets. Bettacraft's textures, models, sounds, logo and pictures come from its own procedural generator and real in-game captures, no AI image or sound generator.",
+  "fields": {
+    "source_url": "https://github.com/0verEngineer/BettaCraft",
+    "issues_url": "https://github.com/0verEngineer/BettaCraft/issues",
+    "license_id": "MIT",
+    "license_url": "https://github.com/0verEngineer/BettaCraft/blob/master/LICENSE",
+    "client_side": "required",
+    "server_side": "required",
+    "categories": ["mobs", "decoration", "technology"],
+    "additional_categories": ["adventure"]
+  },
+  "disclosure": {
+    "type": "ai_content",
+    "uses": ["code", "text"],
+    "note": "Developed with the help of AI coding tools (code and texts). No image or sound comes from an AI generator: textures, models, sounds and the logo are made by the mod's own procedural generator, and the pictures and animations are real in-game captures of the mod."
+  },
+  "icon": "common/src/main/resources/bettacraft.png"
+}
