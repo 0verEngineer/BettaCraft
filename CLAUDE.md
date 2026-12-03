@@ -19,14 +19,15 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 | `neoforge/src/dev` | development-only source set, merged into the mod in every `gradlew run*` task but never in the jar: smoke scenes `DevSmoke*` / `DevClientSmoke*`, the showcase world (`command/DevShowcase`), GameTests (`gametest/`) and their template |
 | `tools/assetgen` | procedural textures, models, sounds, logo, handbook image crops, README media (Python, `py` launcher with PIL + numpy); outputs are committed |
 | `modpack/` | files for modpack makers, not in the jar: FTB Quests chapter (made by `tools/modpack/ftbquests_chapter.py`), KubeJS example; `gradlew modpackZip` |
-| `tools/ci` | `release_tag.sh` (tag parsing of `release.yml`), `branch.sh` (the branch facts of the workflows), `curseforge-<loader>.txt` (the CurseForge dependencies of this branch) |
+| `tools/ci` | `release_tag.sh` (tag parsing of `release.yml`), `branch.sh` (the branch facts of the workflows), `curseforge-<loader>.txt` (the CurseForge dependencies of this branch), M74: `modrinth.py` (Modrinth version upload and project sync, `test_modrinth.py`), `modrinth-projects.txt` (CurseForge slug -> Modrinth id), `modrinth-project.json` (project fields, AI disclosure, icon) |
 | `tools/test-matrix.sh`, `tools/test-matrix.txt` | M69: the test matrix of the branch (see Build and test) |
 | `gradle/dev-mods.json`, `gradle/dev-mods.gradle`, `tools/devmods` | M59: the manifest of every foreign test mod of this branch (per loader and group folder: Modrinth / CurseMaven / FTB Maven coordinate, size, SHA-1, SHA-256), the Gradle script that downloads and checks them into the group folders, `update_manifest.py` that rewrites the manifest from the folders |
 | `tools/upgrade/references.json` | M59: the commit each upgrade reference world of this branch is built from (`smoketestUpgrade` builds a missing one) |
 | `tools/upgrade` | builds the reference world of an old version for `smoketestUpgrade` |
-| `docs/description.md` | the CurseForge mod page (English only); `gradlew curseforgeDescription` makes the paste-ready version with pinned image links |
+| `docs/description.md` | the CurseForge and Modrinth mod page (English only); `gradlew curseforgeDescription` makes the paste-ready CurseForge version with pinned image links and the Modrinth body (`build/modrinth/`, also `modrinthDescription`) |
+| `docs/modrinth-gallery.json` | M74: the Modrinth gallery (files of `docs/images`, titles, captions, order, featured), synced by the release |
 | `FEATURES.md` | every feature in detail with its pictures (the README has the short, folded list and links to it); same on every branch |
-| `docs/images` | README / CurseForge media (made by `tools/assetgen/readme_media.py`; banner by `preview.py`) |
+| `docs/images` | README / CurseForge / Modrinth media (made by `tools/assetgen/readme_media.py`; banner by `preview.py`) |
 | `.github/workflows` | `build.yml` (push to a release branch, PRs; manual *full* run), `release.yml` (tag `v<mod_version>+<loader>-<mc>`), `integration.yml` (manual only); M69: the same files on every branch, the branch facts come from `gradle.properties` (`java_version`, `fabric_game_versions`, `release_make_latest`) and `tools/ci` (`branch.sh`, `release_tag.sh`, `curseforge-<loader>.txt`) |
 
 ## Key systems (where to look)
@@ -71,8 +72,8 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
   in `.github/ISSUE_TEMPLATE`.
 - **Update check** (M73): `update/` (`SemVer`, `UpdateCheck`, `BuildInfo`; no Minecraft classes, `UpdateCheckTest`) asks
   GitHub's release list once per client start, `client/UpdateNotifier` writes the chat message (chat / ClickEvent API per
-  Minecraft version). Version, Minecraft version and CurseForge page come from `assets/bettacraft/build.json`, expanded by
-  `processResources` from `gradle.properties` (`curseforge_url`). Dev clients never ask GitHub (`DevUpdateCheck.early`, canned
+  Minecraft version). Version, Minecraft version, CurseForge and Modrinth page come from `assets/bettacraft/build.json`, expanded by
+  `processResources` from `gradle.properties` (`curseforge_url`, `modrinth_url`; empty: no such link). Dev clients never ask GitHub (`DevUpdateCheck.early`, canned
   answers); `runClient -Psmoketestm73` checks every case, `-PrealUpdateCheck=<lower version>` asks the real API once.
 - IDs must never contain `aquarium`, `fishtank`, `fish_tank`, `fishbowl`, `fish_bowl` (`CompatIdsTest`).
 
@@ -102,6 +103,8 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
 ./gradlew verifyReleaseJar                        # jar has no dev/GameTest code, no foreign assets, right version
 ./gradlew releaseNotes                            # build/release-notes.md from the top CHANGELOG section
 ./gradlew curseforgeDescription                   # build/curseforge/ description (md + html) from docs/description.md
+                                                  # (+ the Modrinth body build/modrinth/description.md, modrinthDescription)
+py tools/ci/test_modrinth.py                      # M74: Modrinth release payloads offline (CI build.yml runs it too)
 ```
 
 - **Test matrix** (M69, rule): `bash tools/test-matrix.sh [--parallel] ["<client task + flags>" ...]` runs everything that must
@@ -207,7 +210,7 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
   Every GameTest run deletes its old world first (it used to grow by every run and filled the disk) and after a pass.
 - CI (`build.yml`): build, changelog section, `runData` must not change `common/src/generated`, GameTests, server smoke; the
   manual *full* run adds smokes without optional mods / with TOP + WTHIT and GameTests with `-Ppower`. `release.yml`
-  on a `v<mod_version>+<loader>-<mc>` tag (see Ports): full tests of that loader, GitHub release, CurseForge upload (the only mod site; no Modrinth). The local release checklist is
+  on a `v<mod_version>+<loader>-<mc>` tag (see Ports): full tests of that loader, GitHub release, Modrinth upload (`tools/ci/modrinth.py`; the NeoForge tag of `master` also syncs the Modrinth page: body, gallery, icon, fields, AI disclosure) and CurseForge upload; a manual run prints the Modrinth payloads. The local release checklist is
   `RELEASING.md` (not committed).
 
 ## Ports (M52)
@@ -215,7 +218,7 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
 Since 1.42.0 the mod is multiloader: `common/` (all game code, vanilla only), `neoforge/` and `fabric/` (thin glue).
 Build: ModDevGradle (common in NeoForm mode, neoforge) + Fabric Loom (fabric), the layout of the MultiLoader-Template
 (no Architectury, no runtime API mod). Both jars land in `build/libs/` (`bettacraft-neoforge-<mc>-<v>.jar`,
-`bettacraft-fabric-<mc>-<v>.jar`), one CurseForge project, one file per loader and version.
+`bettacraft-fabric-<mc>-<v>.jar`), one CurseForge and one Modrinth project, one file per loader and version.
 
 | Branch | MC | Loaders | Java | Maintenance |
 |---|---|---|---|---|
@@ -280,8 +283,9 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   `v1.42.0-beta.1+fabric-26.1.2`; one tag per loader, on the branch of that Minecraft version. `release.yml` (parsing in
   `tools/ci/release_tag.sh`) fails at once when the mod version is not `mod_version` or the Minecraft version is not
   `minecraft_version` of the tagged commit, runs the full tests of that loader (`build.yml` input `loader`), builds only
-  that loader's jar and uploads that one file to CurseForge (loader, Minecraft versions incl. widened ranges such as Fabric
-  26.1-26.1.2, that loader's dependency slugs). A manual run (choose the loader) is a dry run.
+  that loader's jar and uploads that one file to Modrinth and CurseForge (loader, Minecraft versions incl. widened ranges such as Fabric
+  26.1-26.1.2, that loader's dependency slugs, on Modrinth mapped to ids by `tools/ci/modrinth-projects.txt`). A manual run
+  (choose the loader) is a dry run.
 
 ## Working rules
 

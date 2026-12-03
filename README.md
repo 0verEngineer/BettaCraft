@@ -113,7 +113,9 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 
 ## Requirements
 
-One CurseForge project, one file per loader and Minecraft version: `bettacraft-<loader>-<minecraft>-<version>.jar`.
+Download from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bettacraft) or [Modrinth](https://modrinth.com/mod/bettacraft) (also attached to the
+[GitHub releases](https://github.com/0verEngineer/BettaCraft/releases)): one project on each site, one file per loader and
+Minecraft version, `bettacraft-<loader>-<minecraft>-<version>.jar`.
 Install it on client and dedicated server. Every version has the same content, ids, data, configs and handbook pages, and
 every branch gets every new feature and fix. Worlds load within their Minecraft version (old Bettacraft versions are
 migrated); they do not move between Minecraft versions.
@@ -214,8 +216,8 @@ and evaporation are on but gentle, and no equipment needs power (`power.costs = 
 
 **Update check:** once per game start the client asks GitHub's release list (`api.github.com`, nothing about the player or
 the computer is sent) whether a newer Bettacraft for its loader and Minecraft version is out (a beta install also gets newer
-betas, a full release install only full releases) and says so once in the chat, with links to CurseForge, the jar and the
-release page. Errors stay quiet (debug log area `update`). `checkForUpdates = false` in `config/bettacraft-client.toml`
+betas, a full release install only full releases) and says so once in the chat, with links to CurseForge, Modrinth, the jar
+and the release page. Errors stay quiet (debug log area `update`). `checkForUpdates = false` in `config/bettacraft-client.toml`
 switches it off (no request at all); a dedicated server never asks.
 
 ### For pack makers
@@ -583,8 +585,12 @@ lost or doubled, a refused animal left in the tank, an inhabited tank that can b
   `v1.42.0-beta.1+neoforge-1.21.1` or `v1.42.0-beta.1+fabric-26.1.2`, one tag per loader on the branch of that Minecraft
   version; it fails at once when the mod or Minecraft version does not match the tagged commit): the full tests of that
   loader, that loader's jar, `verifyReleaseJar`, the top section of `CHANGELOG.md` as release notes, a GitHub release (a prerelease for `-alpha`,
-  `-beta` and `-rc` versions) and, once the token and project id are set, the file upload to CurseForge (the only mod
-  site; the loader, the Minecraft versions and that loader's dependencies). A manual run is a dry run. It also builds the CurseForge project description (`curseforgeDescription`, see below) as a workflow artifact.
+  `-beta` and `-rc` versions) and, once the tokens and project ids are set, the file upload to Modrinth and to CurseForge
+  (the loader, the Minecraft versions and that loader's dependencies; on Modrinth by `tools/ci/modrinth.py`, version number =
+  the tag without its `v`). The NeoForge tag of `master` also keeps the Modrinth project page in sync: the body from
+  `docs/description.md`, the gallery of `docs/modrinth-gallery.json`, the icon, the links, licence, categories and the AI
+  disclosure (`tools/ci/modrinth-project.json`). A manual run is a dry run that prints the Modrinth payloads. It also builds
+  the CurseForge project description (`curseforgeDescription`, see below) as a workflow artifact.
 - **Integration tests** (`.github/workflows/integration.yml`, only started by hand; choose `all`, `integration`, `zoo` or
   `fabric`): `gradlew integrationTests`, `gradlew zooTests` and `gradlew runFabricGameTest -Pfabricintegration -Pquests`,
   with every mod of `gradle/dev-mods.json` downloaded from its official source like locally. Only logs are uploaded, never a mod.
@@ -594,11 +600,14 @@ lost or doubled, a refused animal left in the tank, an inhabited tank that can b
 ./gradlew verifyReleaseJar      # the jar holds only Bettacraft classes and namespaces, no dev / GameTest code, version ok
 ./gradlew releaseNotes          # build/release-notes.md from the top section of CHANGELOG.md (must be mod_version)
 ./gradlew curseforgeDescription # build/curseforge/description.md + .html from docs/description.md, image links pinned
-                                # to -PdescriptionRef=<tag> (default: the current commit), ready to paste on CurseForge
+                                # to -PdescriptionRef=<tag> (default: the current commit), ready to paste on CurseForge;
+                                # the same Markdown as build/modrinth/description.md (also gradlew modrinthDescription)
+py tools/ci/test_modrinth.py    # the Modrinth payloads offline (version JSON, dependency ids, gallery manifest, dry runs)
 ```
 
 The mod page text lives in [docs/description.md](docs/description.md) (relative image links, so it reads on GitHub too).
-CurseForge has no API for the project description, so it is pasted by hand after a release; its images come from
+CurseForge has no API for the project description, so it is pasted by hand after a release (Modrinth gets it from the
+release workflow); its images come from
 `raw.githubusercontent.com` and load only while the repository is public.
 
 Client smoke tests, the multiplayer test, `buildShowcase` and `smoketestUpgrade` only run locally (they need a window or
