@@ -89,7 +89,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   temperature follows the biome, the day and the seasons, rain fills it up, the sun lets it evaporate and frost freezes it
   over; a multiblock filter with up to six pond heater and cooler segments (256 blocks each), air pumps and the water
   change controller on pipes (pump sides with roles let the filter stand away from the pond), water features (spout, waterfall
-  stone, garden fountain) that add oxygen, salt water ponds, breeding, a pond menu at
+  stone cascades, garden fountain; spout and stone disguised as any block) that add oxygen, salt water ponds, breeding, a pond menu at
   the pump; **koi** in nine colour varieties, goldfish, shubunkin and six more pond fish, **13 pond plants** (water lilies,
   lotus, cattail, reed, iris ...) that grow at the water, and our aquarium plants and corals planted in a pond.
 - **Terraria and paludaria:** air temperature, humidity and UV, 36 terrarium plants (rainforest, swamp, desert) that grow
