@@ -141,7 +141,9 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   tops the level up and dilutes, the sun lets it evaporate, frost **freezes the surface** over (real ice, no oxygen through
   it). Tropical fish need a heater in a cold pond.
 - **Technology on pipes:** a multiblock filter with up to six pond heater and cooler segments (256 water blocks each), air
-  pumps, water pumps and reservoirs, water features (spout, waterfall stone, garden fountain) that add oxygen, pump sides with roles so the filter can stand away on pipes, the water change controller and level sensors on the pump's lines work for the pond; sea salt at the pump makes a **salt water pond** with
+  pumps, water pumps and reservoirs, the water change controller and level sensors on the pump's lines work for the pond. Every
+  side of the pump has a role (plain line, to filter, from filter, water feature; pipe wrench or the pond menu), so the
+  multiblock filter can stand **away from the pond** on pipes, joined by two pipes or one bundle. Sea salt at the pump makes a **salt water pond** with
   corals and sea fish. Bettas, tankmates, frogs and the fish of other mods breed in a pond with the genetics of a tank.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.
@@ -153,11 +155,34 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   soldier and water violet; young, grown and flowering, wild at swamps and rivers. Our **aquarium plants and corals** can be
   planted in a pond too and grow there.
 
-![A garden pond: koi, goldfish and shubunkin between water lilies, cattails, reeds and irises, a filter and an air pump on pipes](images/bettacraft-pond-garden.jpg)
+![A garden pond between cherry trees and flower beds: koi, goldfish and orfes, water lilies and marsh plants, a cascade in the rockery, two spouts in the garden wall and a fountain](images/bettacraft-pond-garden.jpg)
+
+![Koi in many colours and goldfish between water lilies, seen from above](images/bettacraft-pond-koi.jpg)
 
 ![Under water in the garden pond: koi and goldfish over a ground of sand, gravel and clay](images/bettacraft-pond-under-water.jpg)
 
-![Two winter ponds: the one without a heater froze over, the one with a heater filter stays open](images/bettacraft-pond-winter.jpg)
+![A salt water pond on the beach: corals, garibaldis, clownfish and a yellow tang, a fountain, the multiblock filter with a pond heater](images/bettacraft-pond-salt.jpg)
+
+![Two winter ponds between snowy spruces: the one without a heater froze over, the one with a pond heater on its filter stays open](images/bettacraft-pond-winter.jpg)
+
+## Water features
+
+- **Water spout:** a stone head on the wall of the pond; a jet arcs into the water and rings spread where it lands.
+- **Waterfall stone:** the water runs over its lip. Set them as steps and they make a **cascade**: the lower stone of each
+  step cuts a notch into its back rim by itself, so the sheet from above falls into its channel.
+- **Garden fountain:** stands in the pond, sprays upwards and falls back in four arcs.
+- They are fed through pipes by a pump side with the role "water feature" (or by the outlet of the pond's multiblock filter,
+  whose return then flows back through them), splash and sound, and their flow adds oxygen to the pond, more for a fountain
+  and a longer cascade. With power costs on the pump needs a little FE for each; without water or power they stand dry, and
+  the overlays say why.
+- **Disguise:** right-click a spout or a waterfall stone with any full block (stone, bricks, planks, logs, also of other mods)
+  and it takes that block's look, so it fits into a rockery or a garden wall.
+
+![A cascade of three waterfall stones in a rockery, disguised as mossy cobblestone; the water falls into the notch of each lower step](images/bettacraft-pond-cascade-flowing.gif)
+
+![The garden fountain sprays upwards and falls back in four arcs](images/bettacraft-pond-fountain-spraying.gif)
+
+![Two water spouts in a garden wall, disguised as stone bricks](images/bettacraft-pond-spouts.jpg)
 
 ## Terraria and paludaria
 
@@ -189,6 +214,8 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 
 ![A sea water paludarium with a beach: a sea turtle swims, a hatchling sits on the sand](images/bettacraft-sea-turtle.jpg)
 
+![A turtle paludarium: red-eared and yellow-bellied sliders bask on a log and on the bank under a basking lamp, a Reeves' turtle swims among frogbit](images/bettacraft-turtle-paludarium.jpg)
+
 ![A paludarium with sliders and a musk turtle under a basking lamp, and a leopard gecko terrarium](images/bettacraft-terraria.jpg)
 
 ![A terrarium with Minecraft pets: chickens, rabbits, a bee at its mini beehive and a cat](images/bettacraft-terrarium-pets.jpg)
@@ -201,7 +228,7 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   panels in 16 colours with dimmer and daylight timer.
 - **One pipe system and the multiblock filter:** two pipes for everything, glass and stainless steel, carry water with
   all its values; a line takes its role from the port it reaches (coloured rings, a red short circuit), pipe pliers keep
-  lines apart, and up to four lines run in one bundle, with a dock and a guard per line inside the tank. A multiblock filter
+  lines apart, a pipe wrench closes a side, and up to four lines run in one bundle, with a dock and a guard per line inside the tank. A multiblock filter
   of any size with media that clog serves several aquariums, and a pipe cover hides the pipes behind any block. A water
   change controller with four ports changes the water and tops it off by the level sensor; the old water goes to a drain.
 - **Water chemistry:** TDS, pH and hardness from the water, the substrate, driftwood, leaves and CO2, with a range for
@@ -229,8 +256,10 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 Keep a few tanks and breed something, and an aquarist comes by to offer his work. Hire him, give him a bed and a breeding
 basin with a chest next to it, and he walks to your tanks every day: he feeds from the chest, changes the water from the
 reservoir, scrapes the algae, trims the plants, moves the young into a rearing tank and tells you what is wrong, for an
-emerald (or some bread) a day. Each of his six tasks has its own level in his menu. In multiplayer every player has his
-own, and he only works at his employer's tanks, those of the team (FTB Teams) and those released for him.
+emerald (or some bread) a day. Each of his six tasks has its own level in his menu. When the work grows, he recommends a
+friend: a team of up to three aquarists per player, each tank looked after by exactly one of them, all shown in the Team tab
+of their menus. In multiplayer every player has his own, and they only work at their employer's tanks, those of the team
+(FTB Teams) and those released for them.
 
 ![The aquarist villager at his breeding basin, two betta tanks beside him](images/bettacraft-aquarist-villager.jpg)
 
@@ -240,7 +269,7 @@ own, and he only works at his employer's tanks, those of the team (FTB Teams) an
 
 An in-game handbook in English and German with a page for every animal, plant, coral and device and where to get it
 (GuideME on NeoForge; on Fabric a Patchouli book on 1.21.1 and a Modonomicon book on 1.21.11 and 26.x, made from the same
-pages), 73 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
+pages), 75 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
 item explains itself in its tooltip.
 
 ![The tank menu with the genes of a betta and the water values, and the handbook page on genetics](images/bettacraft-menus.png)
@@ -280,7 +309,7 @@ version; what is missing where is listed after them.
   the road (on airships the fish swim on live) and with sloshing water; rotation
   drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker, and the drive adapter powers a whole
   tank; Display Links show tank values. AE2 and Refined Storage autocrafting feeds the food maker and the crucible.
-- **For modpacks:** an FTB Quests chapter "Bettacraft" (118 quests, English and German; quests of switched-off features
+- **For modpacks:** an FTB Quests chapter "Bettacraft" (121 quests, English and German; quests of switched-off features
   hide themselves), KubeJS events (animal born, animal died, monitor alarm), waypoints at tanks with a monitor
   alarm (JourneyMap, Xaero's Minimap, FTB Chunks; for the owner and the listed users), FTB Teams for the hired aquarist, and `/bettacraft foreign list` to see which animals of other mods still need a
   profile.
@@ -330,7 +359,7 @@ another Minecraft version.
 Tags and datapacks control spawns, food, inhabitants and genetics, and the pack files (quest chapter, KubeJS example)
 come with every release.
 
-**Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`, 144
+**Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`, 158
 in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
@@ -348,6 +377,10 @@ switches it off; a dedicated server never asks.
 
 **Do I need power?** No. By default no device needs energy; with the power options on they take Forge Energy (Team Reborn
 Energy on Fabric), a crank or Create rotation.
+
+**Is it heavy on the frame rate?** Worlds with many and large tanks were tuned: only the tanks in view are drawn, plants
+and animals far away keep a simpler form and their rest pose, and on the server the interiors of unloaded tanks are read
+from a snapshot and fish far from every player think less often. The client options `render.*` trade detail for speed.
 
 **Will my fish die while I am away?** By default time stands still for aquariums in unloaded chunks, and water quality and
 evaporation are on but gentle.
