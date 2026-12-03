@@ -115,7 +115,7 @@ der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePla
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12; weiter weg stehen sie still und kosten fast nichts; das Wiegen
 klingt über die letzten zwei Blöcke aus), die höchste Zahl wiegender Pflanzen-Vertices je Bild
-(`render.miniaturePlantVertexBudget`, 0 bis 1.000.000, Vorgabe 200.000; die nächsten Becken zuerst, der Rest steht still;
+(`render.miniaturePlantVertexBudget`, 0 bis 1.000.000, Vorgabe 500.000; die nächsten Becken zuerst, der Rest steht still;
 auch im Becken), ob ihre Schatten mit einem Shaderpack mitwiegen (`render.miniaturePlantSwayingShadows`, Vorgabe aus: die
 Schatten kommen von den Pflanzen in Ruhelage; alle drei in den Mod-Einstellungen unter *Darstellung*), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
 `render.swayingPlants`; beide in den Mod-Einstellungen, auch auf einem Server), das
