@@ -426,7 +426,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Once per game start the client asks GitHub's release list whether a newer Bettacraft for its loader and Minecraft version
   is out and says so once in the chat: "Bettacraft 1.63.0-beta.1 is available (installed: 1.62.0-beta.1): [CurseForge]
-  [Direct] [GitHub]" (the project page, the jar of exactly this loader and version, the release page). A beta install also
+  [Modrinth] [Direct] [GitHub]" (the project pages, the jar of exactly this loader and version, the release page). A beta install also
   hears of newer betas, a full release install only of full releases. Nothing about the player or the computer is sent;
   errors (no network, rate limit) stay quiet. Client option `checkForUpdates` (off: no request at all); a dedicated server
   never asks.

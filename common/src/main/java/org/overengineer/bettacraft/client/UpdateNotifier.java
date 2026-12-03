@@ -19,14 +19,16 @@ import org.overengineer.bettacraft.update.UpdateCheck;
  * M73: the update check (client option {@code checkForUpdates}). Once per game start, on a background thread, asks GitHub's
  * release list for a newer release of this loader and Minecraft version ({@link UpdateCheck}) and, if there is one, writes
  * one chat message when the player is in a world (the first world join, or later if the answer comes later): the new and
- * the installed version and up to three links, [CurseForge] (the project page, {@code curseforge_url} of the build),
- * [Direct] (the release's jar of this loader and Minecraft version, only if it has one) and [GitHub] (the release page).
+ * the installed version and up to four links, [CurseForge] (the project page, {@code curseforge_url} of the build),
+ * [Modrinth] (the project page, {@code modrinth_url} of the build), [Direct] (the release's jar of this loader and Minecraft
+ * version, only if it has one) and [GitHub] (the release page).
  * Failures stay quiet: one DEBUG line in the debug log (area {@code update}), no message. Only the client registers it
  * ({@code ClientSetup}): a dedicated server never asks. Client thread except the check itself.
  */
 public final class UpdateNotifier {
     public static final String KEY_AVAILABLE = "bettacraft.update.available";
     public static final String KEY_CURSEFORGE = "bettacraft.update.curseforge";
+    public static final String KEY_MODRINTH = "bettacraft.update.modrinth";
     public static final String KEY_DIRECT = "bettacraft.update.direct";
     public static final String KEY_GITHUB = "bettacraft.update.github";
     public static final String KEY_LINK_TOOLTIP = "bettacraft.update.link.tooltip";
@@ -39,6 +41,8 @@ public final class UpdateNotifier {
     private static String installed = "?";
     @Nullable
     private static String curseforge;
+    @Nullable
+    private static String modrinth;
 
     // test hooks (only the dev source set sets them)
     @Nullable
@@ -47,6 +51,8 @@ public final class UpdateNotifier {
     private static String testInstalled;
     @Nullable
     private static String testCurseforge;
+    @Nullable
+    private static String testModrinth;
     private static int messages;
     @Nullable
     private static Component lastMessage;
@@ -84,6 +90,7 @@ public final class UpdateNotifier {
         }
         installed = testInstalled != null ? testInstalled : build.version();
         curseforge = testCurseforge != null ? (testCurseforge.isEmpty() ? null : testCurseforge) : build.curseforgeUrl();
+        modrinth = testModrinth != null ? (testModrinth.isEmpty() ? null : testModrinth) : build.modrinthUrl();
         String version = installed;
         String combination = combination(build);
         UpdateCheck.Source source = testSource != null ? testSource : UpdateCheck.github(build.version());
@@ -118,7 +125,7 @@ public final class UpdateNotifier {
     }
 
     private static void show(Minecraft mc, UpdateCheck.Update u) {
-        Component message = message(u, installed, curseforge);
+        Component message = message(u, installed, curseforge, modrinth);
         addToChat(mc, message);
         messages++;
         lastMessage = message;
@@ -130,12 +137,13 @@ public final class UpdateNotifier {
     }
 
     /**
-     * "Bettacraft 1.62.0-beta.1 is available (installed: 1.61.0-beta.1): [CurseForge] [Direct] [GitHub]"; a link without a
-     * URL is left out.
+     * "Bettacraft 1.62.0-beta.1 is available (installed: 1.61.0-beta.1): [CurseForge] [Modrinth] [Direct] [GitHub]"; a link
+     * without a URL is left out.
      */
-    static Component message(UpdateCheck.Update u, String installed, @Nullable String curseforge) {
+    static Component message(UpdateCheck.Update u, String installed, @Nullable String curseforge, @Nullable String modrinth) {
         MutableComponent m = Component.translatable(KEY_AVAILABLE, u.version(), installed).withStyle(ChatFormatting.YELLOW);
         appendLink(m, KEY_CURSEFORGE, curseforge);
+        appendLink(m, KEY_MODRINTH, modrinth);
         appendLink(m, KEY_DIRECT, u.jarUrl());
         appendLink(m, KEY_GITHUB, u.pageUrl());
         return m;
@@ -177,14 +185,17 @@ public final class UpdateNotifier {
 
     /**
      * Dev clients: checks against {@code source} instead of GitHub (null: GitHub), as if {@code installed} were the installed
-     * version (null: the real one) and {@code curseforge} the CurseForge page (null: the build's, "": none), and allows the
-     * check and the message once more. Called before the first tick it replaces the start-up check. Sets fields only (on
-     * Fabric the dev mod's entrypoint may run before Bettacraft's: nothing of the platform may be used here).
+     * version (null: the real one), {@code curseforge} the CurseForge page and {@code modrinth} the Modrinth page (null: the
+     * build's, "": none), and allows the check and the message once more. Called before the first tick it replaces the
+     * start-up check. Sets fields only (on Fabric the dev mod's entrypoint may run before Bettacraft's: nothing of the
+     * platform may be used here).
      */
-    public static void debugReset(@Nullable UpdateCheck.Source source, @Nullable String installed, @Nullable String curseforge) {
+    public static void debugReset(@Nullable UpdateCheck.Source source, @Nullable String installed, @Nullable String curseforge,
+            @Nullable String modrinth) {
         testSource = source;
         testInstalled = installed;
         testCurseforge = curseforge;
+        testModrinth = modrinth;
         generation++;
         started = false;
         shown = false;
