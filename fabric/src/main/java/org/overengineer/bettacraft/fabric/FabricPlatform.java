@@ -331,6 +331,8 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public boolean checkSpawnPosition(Mob mob, ServerLevelAccessor level, EntitySpawnReason type) {
+        // M74: like NeoForge's position check (our listener there refuses natural spawns in ponds)
+        if (org.overengineer.bettacraft.pond.PondSpawns.blocked(level, mob.blockPosition(), type, mob.getType())) return false;
         return mob.checkSpawnRules(level, type) && mob.checkSpawnObstruction(level);
     }
 
