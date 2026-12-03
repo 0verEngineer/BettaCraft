@@ -212,6 +212,7 @@ public final class HerpSpawns {
         for (int i = 0; i < count * 3 && made < count; i++) {
             BlockPos p = i == 0 ? at : at.offset(r.nextInt(5) - 2, 0, r.nextInt(5) - 2);
             if (i > 0) p = new BlockPos(p.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
+            if (org.overengineer.bettacraft.pond.PondSpawns.blocked(level, p, MobSpawnType.NATURAL, type)) continue; // M74: not in a pond
             if (!SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, p, r)) continue;
             if (!level.noCollision(type.getSpawnAABB(p.getX() + 0.5, p.getY(), p.getZ() + 0.5))) continue;
             HerpEntity t = type.create(level);

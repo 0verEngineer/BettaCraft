@@ -28,6 +28,7 @@
     "RegistryAliasMixin",
     "ResultSlotMixin",
     "ServerDestroyMixin",
+    "SpawnRulesMixin",
     "StepSoundMixin",
     "TadpoleAgeMixin",
     "VillagerTradeMixin"

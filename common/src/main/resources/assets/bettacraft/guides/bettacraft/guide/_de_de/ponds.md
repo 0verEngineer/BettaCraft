@@ -79,6 +79,9 @@ Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält `po
 Bettas, Beifische, Zwergkrallenfrösche, Axolotl und die Fische von Minecraft und anderen Mods im Wasser des Teichs sind seine
 Bewohner. Sie bleiben in der Welt (sie verschwinden nicht) und haben ihre Bedürfnisse wie im Becken: Futter, Temperatur, Wasser,
 Sauerstoff, Salz und Platz (`ponds.blocksPerFish` Wasserblöcke je erwachsenem Fisch). Tiere eines Beckens bleiben die des Beckens.
+Im Wasser eines laufenden Teichs und auf seiner Oberfläche spawnt nichts von selbst (kein wilder Kabeljau, Tintenfisch,
+Ertrunkener oder Räuber anderer Mods; Spawn-Eier, Eimer, Wannen, Beutel, Zucht und Spawner wirken weiter;
+`ponds.blockNaturalSpawns`).
 
 * **Füttern:** wirf Futter ins Wasser: die Fische, die es fressen, nehmen es, die hungrigsten zuerst. Ein Futterautomat auf
   einem Block direkt über dem offenen Wasser füttert den Teich zu seinen Futterzeiten.
