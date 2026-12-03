@@ -213,7 +213,10 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   fountain** (in the water) are fed by a pump side with the role water feature (`ponds.waterFeatureFlow` mB/t each) or a filter's
   outlet and add oxygen by their flow (`ponds.waterFeatureOxygen`, more for a fountain and a longer cascade); with power costs the
   pump needs `ponds.waterFeatureFe` FE/t for each. Dry without power, water or when the water misses the pond; the overlays say
-  why. Switch `features.ponds.waterFeatures`.
+  why. Switch `features.ponds.waterFeatures`. As steps, the lower waterfall stone of each step gets a notch in its back rim by
+  itself, so the upper sheet falls into its channel.
+- **Disguised water features:** a right-click with a full, opaque block (any stone, planks, bricks, logs, also of other mods)
+  gives a spout or a waterfall stone that block's look. Switch `features.ponds.waterFeatureDisguise`.
 - **The pond menu** at the pump (only there; clicking the water does what it always does): overview, water, animals with
   take-out, breeding, devices and log. Jade, WTHIT and The One Probe show the pond at the pump.
 - **Nine pond fish:** koi in nine colour varieties (Kohaku, Taisho Sanke, Showa, Ogon, Asagi, Chagoi, Shusui, Tancho and the
@@ -224,11 +227,21 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   soldier and water violet; young, grown and flowering, wild at swamps and rivers. Our **aquarium plants and corals** can be
   planted in a pond too and grow there.
 
-![A garden pond: koi, goldfish and shubunkin between water lilies, cattails, reeds and irises, a filter and an air pump on pipes](docs/images/bettacraft-pond-garden.jpg)
+![A garden pond between cherry trees and flower beds: koi, goldfish and orfes, water lilies and marsh plants, a cascade in the rockery, two spouts in the garden wall and a fountain](docs/images/bettacraft-pond-garden.jpg)
+
+![Koi in many colours and goldfish between water lilies, seen from above](docs/images/bettacraft-pond-koi.jpg)
 
 ![Under water in the garden pond: koi and goldfish over a ground of sand, gravel and clay](docs/images/bettacraft-pond-under-water.jpg)
 
-![Two winter ponds: the one without a heater froze over, the one with a heater filter stays open](docs/images/bettacraft-pond-winter.jpg)
+![A cascade of three waterfall stones in a rockery, disguised as mossy cobblestone; the water falls into the notch of each lower step](docs/images/bettacraft-pond-cascade-flowing.gif)
+
+![The garden fountain sprays upwards and falls back in four arcs](docs/images/bettacraft-pond-fountain-spraying.gif)
+
+![Two water spouts in a garden wall, disguised as stone bricks](docs/images/bettacraft-pond-spouts.jpg)
+
+![A salt water pond on the beach: corals, garibaldis, clownfish and a yellow tang, a fountain, the multiblock filter with a pond heater](docs/images/bettacraft-pond-salt.jpg)
+
+![Two winter ponds between snowy spruces: the one without a heater froze over, the one with a pond heater on its filter stays open](docs/images/bettacraft-pond-winter.jpg)
 
 ## Terraria, paludaria and their plants
 
@@ -279,6 +292,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 ![A desert terrarium in motion: the leopard geckos walk and look around, the corn snake crawls](docs/images/bettacraft-desert-terrarium-walking.gif)
 
 ![A sea water paludarium with a beach: a sea turtle swims, a hatchling sits on the sand](docs/images/bettacraft-sea-turtle.jpg)
+
+![A turtle paludarium: red-eared and yellow-bellied sliders bask on a log and on the bank under a basking lamp, a Reeves' turtle swims among frogbit](docs/images/bettacraft-turtle-paludarium.jpg)
 
 ![A paludarium with sliders and a musk turtle under a basking lamp, and a leopard gecko terrarium](docs/images/bettacraft-terraria.jpg)
 
