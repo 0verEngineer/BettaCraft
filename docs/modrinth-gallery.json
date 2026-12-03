@@ -1,0 +1,166 @@
+{
+  "_comment": "The Modrinth gallery (tools/ci/modrinth.py project, release.yml). Every file is in docs/images, at most 5 MiB, jpg/png/gif. Animations as GIF: Modrinth keeps a GIF as it is, an animated WebP becomes a still. The order here is the gallery order; one image may be featured (the picture of the search results). Items are matched by title: a new title or a changed file is uploaded again, an item whose title is not here any more is deleted.",
+  "images": [
+    {
+      "file": "bettacraft-pond-garden.jpg",
+      "title": "A garden pond",
+      "description": "Ponds of your own: koi, goldfish and orfes between water lilies and marsh plants, a cascade in the rockery, spouts in the garden wall and a fountain, with cherry trees, flower beds and stepping stones around.",
+      "featured": true
+    },
+    {
+      "file": "bettacraft-pond-cascade-flowing.gif",
+      "title": "Waterfall cascade",
+      "description": "Waterfall stones as steps make a cascade; each lower stone gets a notch so the water falls into its channel. Disguised here as mossy cobblestone."
+    },
+    {
+      "file": "bettacraft-planted-tank-swimming.gif",
+      "title": "A planted aquarium",
+      "description": "A Koi Galaxy betta, neon tetras, harlequin rasboras, corydoras and shrimp between swaying plants."
+    },
+    {
+      "file": "bettacraft-aquarium-room-shaders.jpg",
+      "title": "An aquarium room",
+      "description": "A reef tank, a planted show tank with LED panels, CO2 and a multiblock filter, and a betta nano tank (shaders)."
+    },
+    {
+      "file": "bettacraft-pond-koi.jpg",
+      "title": "Koi and goldfish",
+      "description": "Koi in many colour varieties, goldfish, shubunkin and golden orfes between water lilies, seen from above."
+    },
+    {
+      "file": "bettacraft-betta-flaring.gif",
+      "title": "Bettas with real genetics",
+      "description": "A Mustard Gas halfmoon male spreads its fins and flares. Nine loci, 43 colours, 16 named varieties."
+    },
+    {
+      "file": "bettacraft-pond-fountain-spraying.gif",
+      "title": "Garden fountain",
+      "description": "The garden fountain stands in the pond, sprays upwards and falls back in four arcs; its flow adds oxygen."
+    },
+    {
+      "file": "bettacraft-reef-tank-swimming.gif",
+      "title": "A reef tank",
+      "description": "Clownfish at their anemone, green chromis, a yellow tang, seahorses and corals that sway and close their polyps."
+    },
+    {
+      "file": "bettacraft-turtle-paludarium.jpg",
+      "title": "Turtle paludarium",
+      "description": "Red-eared and yellow-bellied sliders bask on a log and on the bank under a basking lamp; a Reeves' turtle swims among frogbit."
+    },
+    {
+      "file": "bettacraft-pond-winter.jpg",
+      "title": "Ponds in winter",
+      "description": "Frost freezes a pond over with real ice; the pond heater on its filter keeps the other one open."
+    },
+    {
+      "file": "bettacraft-betta-varieties.jpg",
+      "title": "Betta varieties",
+      "description": "Koi Galaxy, Black Orchid, Mustard Gas, Samurai, Avatar and Hellboy, bred with Mendel genetics."
+    },
+    {
+      "file": "bettacraft-pond-under-water.jpg",
+      "title": "Under water in the pond",
+      "description": "Everything stays 1:1 in the world: koi and goldfish swim in the real water over sand, gravel and clay."
+    },
+    {
+      "file": "bettacraft-paludarium-frogs.gif",
+      "title": "Rainforest paludarium",
+      "description": "Dart frogs hop over moss between bromeliads, ferns and orchids, Endler guppies in the water."
+    },
+    {
+      "file": "bettacraft-pond-spouts.jpg",
+      "title": "Water spouts",
+      "description": "Two water spouts in a garden wall, disguised as stone bricks: any full block gives a spout or waterfall stone its look."
+    },
+    {
+      "file": "bettacraft-giant-eagle-ray-shaders.jpg",
+      "title": "Spotted eagle ray",
+      "description": "Sea giants by their real length: a spotted eagle ray glides over the sand of a big sea water tank (shaders)."
+    },
+    {
+      "file": "bettacraft-pond-salt.jpg",
+      "title": "Salt water pond",
+      "description": "Sea salt at the pump makes a salt water pond: corals, garibaldis, clownfish and a yellow tang, kept warm by a pond heater."
+    },
+    {
+      "file": "bettacraft-tank-interior-swaying.gif",
+      "title": "Inside the tank",
+      "description": "Step inside: a pocket dimension at 16 blocks per tank block where you aquascape with any block, shown outside as a live miniature."
+    },
+    {
+      "file": "bettacraft-amazon-tank-swimming.gif",
+      "title": "An Amazon tank",
+      "description": "Discus, angelfish, rummy nose and cardinal tetras over sand and roots between sword plants and Vallisneria."
+    },
+    {
+      "file": "bettacraft-desert-terrarium-walking.gif",
+      "title": "Desert terrarium",
+      "description": "Leopard geckos and a corn snake between cacti, agave, aloe and living stones, moving like the real animals."
+    },
+    {
+      "file": "bettacraft-seahorse-tank-swimming.gif",
+      "title": "Seahorses",
+      "description": "Yellow, orange and wild lined seahorses and dwarf seahorses between seagrass, kelp and soft corals; the male gives birth."
+    },
+    {
+      "file": "bettacraft-shrimp-tank-crawling.gif",
+      "title": "Shrimp tank",
+      "description": "Neocaridina in every colour, bee shrimp, nerites and a dwarf crayfish on moss and wood."
+    },
+    {
+      "file": "bettacraft-mangrove-archerfish.gif",
+      "title": "Brackish mangrove",
+      "description": "Archerfish spit at the leaves of a mangrove grown over the water; mudskippers on the mud beach."
+    },
+    {
+      "file": "bettacraft-giant-dolphin-shaders.jpg",
+      "title": "Dolphins",
+      "description": "Vanilla dolphins live in very big sea water tanks (shaders)."
+    },
+    {
+      "file": "bettacraft-sea-giants-shaders.jpg",
+      "title": "Sea giants",
+      "description": "Big tanks up to 32 x 16 x 32 with sharks, eagle and cownose rays and a moray, sized by their real length (shaders)."
+    },
+    {
+      "file": "bettacraft-terrarium-plants-shaders.jpg",
+      "title": "Rainforest terrarium",
+      "description": "Bromeliads, Fittonia, ferns, Pothos, orchids and an air plant on a branch, crested geckos (shaders)."
+    },
+    {
+      "file": "bettacraft-swamp-frogs-shaders.jpg",
+      "title": "Swamp paludarium",
+      "description": "Minecraft frogs between pitcher plants, sundews and sedges; dwarf clawed frogs and a betta under the lily pads (shaders)."
+    },
+    {
+      "file": "bettacraft-terrarium-pets.jpg",
+      "title": "Minecraft pets",
+      "description": "Chickens, rabbits, a bee at its mini beehive and a cat live in a terrarium at their real size."
+    },
+    {
+      "file": "bettacraft-mobs-in-glass.jpg",
+      "title": "Mobs in glass",
+      "description": "Drowned, zombies, skeletons and spiders shrunk and harmless in tanks: decoration, not a farm."
+    },
+    {
+      "file": "bettacraft-monitors-shaders.jpg",
+      "title": "Monitors",
+      "description": "A monitor wall with status, a temperature graph, an alarm, animals, devices and the logbook (shaders)."
+    },
+    {
+      "file": "bettacraft-hired-aquarist.jpg",
+      "title": "A hired aquarist",
+      "description": "Hired aquarists feed, change water, scrape algae and move the young at their employer's tanks; a team of up to three."
+    },
+    {
+      "file": "bettacraft-filter-lines.jpg",
+      "title": "One filter for three tanks",
+      "description": "A multiblock filter serves three tanks: its blue intake line and orange return line branch to every tank."
+    },
+    {
+      "file": "bettacraft-plant-growth.gif",
+      "title": "Plants that grow",
+      "description": "A time lapse: cuttings grow into Vallisneria, Rotala, Ludwigia, a sword plant and a Monte Carlo carpet."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+# Modrinth project ids of the CurseForge dependency slugs (tools/ci/curseforge-<loader>.txt) for the Modrinth upload of
+# release.yml (tools/ci/modrinth.py): the Modrinth version gets the same dependencies as the CurseForge file, with the same
+# required / optional type. One line per CurseForge slug: <curseforge-slug>=<modrinth project id>, or =- for a mod that is
+# not on Modrinth (no dependency there). The same file on every branch (the union of all branches' slugs); a slug of a
+# curseforge-<loader>.txt without a line here fails the release (tools/ci/test_modrinth.py checks it).
+# Ids looked up with GET https://api.modrinth.com/v2/project/<modrinth slug> on 2026-12-03 (the slug in the comment).
+applied-energistics-2=XxWD5pD3      # ae2, Applied Energistics 2
+aquaculture=Vl1uNAuy                # aquaculture, Aquaculture 2
+better-fishtanks=Aokk3vZE           # better-fishtanks, Better Fishtanks
+biomes-o-plenty=HXF82T3G            # biomes-o-plenty, Biomes O' Plenty
+cable-facades=twipgzWx              # cable-facades, Cable Facades
+create=LNytGWDc                     # create, Create
+critters-and-companions=Yd4wb5wZ    # critters-and-companions, Critters and Companions
+emi=fRiHVvU7                        # emi, EMI
+ender-io=49ZofO4f                   # enderio, Ender IO
+fabric-api=P7dR8mSH                 # fabric-api, Fabric API
+fintastic=s91ifBqW                  # fintastic, Fintastic
+fish-of-thieves=BzOTnuqM            # fish-of-thieves, Fish of Thieves
+forge-config-api-port=ohNO6lps      # forge-config-api-port, Forge Config API Port
+ftb-quests-fabric=-                 # FTB Quests is not on Modrinth (CurseForge and the FTB Maven only)
+ftb-quests-forge=-                  # FTB Quests is not on Modrinth
+ftb-teams-fabric=-                  # FTB Teams is not on Modrinth
+ftb-teams-forge=-                   # FTB Teams is not on Modrinth
+guideme=Ck4E7v7R                    # guideme, GuideME
+irisshaders=YL57xq9U                # iris, Iris Shaders
+jade=nvQzSEkH                       # jade, Jade
+jei=u6dRKJwZ                        # jei, Just Enough Items
+journeymap=lfHFW1mp                 # journeymap, JourneyMap
+kubejs=umyGl7zF                     # kubejs, KubeJS
+living-things=UKDLi1GJ              # living-things, LivingThings
+mekanism=Ce6I4WUE                   # mekanism, Mekanism
+mekanism-covers=E3sGVcD8            # mekanism-covers, Mekanism Covers
+modmenu=mOgUt4GM                    # modmenu, Mod Menu
+modonomicon=692GClaE                # modonomicon, Modonomicon
+naturalist=F8BQNPWX                 # naturalist, Naturalist
+oh-the-biomes-weve-gone=NTi7d3Xc    # oh-the-biomes-weve-gone, Oh The Biomes We've Gone
+patchouli-fabric=nU0bVIaL           # patchouli, Patchouli
+refined-storage=KDvYkUg3            # refined-storage, Refined Storage
+regions-unexplored=Tkikq67H         # regions-unexplored, Regions Unexplored
+roughly-enough-items=nfn13YXA       # rei, Roughly Enough Items
+sodium=AANobbMI                     # sodium, Sodium
+the-one-probe=Eyw0UxEx              # the-one-probe, The One Probe
+the-twilight-forest=-               # The Twilight Forest is not on Modrinth (CurseForge only)
+wthit=6AQIaxuO                      # wthit, WTHIT (one project for every loader)
+wthit-forge=6AQIaxuO                # wthit, WTHIT
