@@ -656,7 +656,7 @@ neoForge {
                 // then py tools/assetgen/readme_media.py
                 systemProperty 'bettacraft.media', 'true'
                 // M58: -PmediaSource=<world> (default "Bettacraft Schaukasten"), -PmediaWorld=<copy> (default "Bettacraft Medien"),
-                // -Pmediaparts=room,extras,showcase,m58,create (default all but create; create needs -Pcreate)
+                // -Pmediaparts=room,extras,showcase,m58,create,ponds (default room,extras,showcase,m58; create needs -Pcreate)
                 if (project.hasProperty('mediaSource')) systemProperty 'bettacraft.media.source', project.property('mediaSource').toString()
                 if (project.hasProperty('mediaWorld')) systemProperty 'bettacraft.media.world', project.property('mediaWorld').toString()
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()

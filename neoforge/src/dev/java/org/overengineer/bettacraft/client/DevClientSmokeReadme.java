@@ -318,6 +318,11 @@ final class DevClientSmokeReadme {
             m58 = new DevClientMediaM58(this);
             m58.build(p);
         }
+        // 1.63: the ponds and water features in garden settings, the turtle paludarium
+        if (this.media && parts.contains("ponds")) {
+            ponds = new DevClientMediaPonds(this);
+            ponds.build(p);
+        }
         built = true;
         LOGGER.info("[smoketest] README scene at {}, varieties at {}", base, gallery);
     }
@@ -325,9 +330,10 @@ final class DevClientSmokeReadme {
     // ------------------------------------------------------------------ M43: media in the showcase world
 
     private final boolean media;
-    /** M58: which parts of the media run ({@code -Pmediaparts}): room, extras, showcase, m58, create. */
+    /** M58: which parts of the media run ({@code -Pmediaparts}): room, extras, showcase, m58, create; 1.63: ponds. */
     final java.util.Set<String> parts;
     private DevClientMediaM58 m58;
+    private DevClientMediaPonds ponds;
     /** The build runs on the server thread (after the showcase scan in the media run): the steps wait for it. */
     private volatile boolean building, built;
     /** The extra tanks of the media run: an Amazon tank, a flaring male, a growth time lapse (min corners). */
@@ -501,6 +507,9 @@ final class DevClientSmokeReadme {
         // M58: the new scenes (built with the room, so their steps are added once the build is done)
         if (parts.contains("m58") || parts.contains("create")) then(1, () -> {
             if (m58 != null) m58.scenes();
+        });
+        if (parts.contains("ponds")) then(1, () -> {
+            if (ponds != null) ponds.scenes();
         });
     }
 
@@ -868,6 +877,7 @@ final class DevClientSmokeReadme {
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (m58 != null) m58.tickHolds();
+        if (ponds != null) ponds.tickHolds();
         if (mc.getOverlay() != null) return false; // a resource reload (the language)
         if (seqLeft > 0) return false;
         if (building && !built) return false;

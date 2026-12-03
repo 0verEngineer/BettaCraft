@@ -64,6 +64,17 @@ STILLS = {
     # M68: the one pipe system (gradlew runClient -Psmoketestm68, a 1280x960 shot): one multiblock filter for three tanks, its
     # intake and return lines and the water change controller at the filter chamber (showcase row 22)
     'bettacraft_m68_changer_at_filter_back': ('bettacraft-filter-lines', (0.0, 0.15, 1.0, 0.9), 1280),
+    # 1.63: the ponds and water features in garden settings, the turtle paludarium (part ponds of the media run)
+    'readme_ponds_garden': ('bettacraft-pond-garden', None, 1280),
+    'readme_ponds_garden_low': ('bettacraft-pond-garden-flowers', None, 1280),
+    'readme_ponds_cascade': ('bettacraft-pond-cascade', None, 1280),
+    'readme_ponds_fountain': ('bettacraft-pond-fountain', None, 1280),
+    'readme_ponds_spouts': ('bettacraft-pond-spouts', None, 1280),
+    'readme_ponds_koi': ('bettacraft-pond-koi', None, 1280),
+    'readme_ponds_under_water': ('bettacraft-pond-under-water', None, 1280),
+    'readme_ponds_salt': ('bettacraft-pond-salt', None, 1280),
+    'readme_ponds_winter': ('bettacraft-pond-winter', None, 1280),
+    'readme_ponds_turtles': ('bettacraft-turtle-paludarium', None, 1280),
 }
 # M43: every still of the room and the showcase also with Complementary Reimagined (suffix _shaders)
 for _k, (_n, _b, _w) in list(STILLS.items()):
@@ -84,6 +95,9 @@ ANIMS = {
     'm58_mangrove': ('bettacraft-mangrove-archerfish', None, 600, 20, 0, 100),
     'm58_desert': ('bettacraft-desert-terrarium-walking', None, 600, 20, 0, 100),
     'm58_seahorses': ('bettacraft-seahorse-tank-swimming', None, 600, 20, 0, 100),
+    # 1.63
+    'ponds_cascade': ('bettacraft-pond-cascade-flowing', None, 600, 20, 0, 80),
+    'ponds_fountain': ('bettacraft-pond-fountain-spraying', None, 560, 20, 0, 60),
 }
 # M58: GUI pictures (PNG): the users tab of the tank menu (the window without the inventory), a chest of animal containers
 GUI = {
