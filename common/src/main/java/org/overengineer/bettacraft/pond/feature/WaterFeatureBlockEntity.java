@@ -7,21 +7,31 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.overengineer.bettacraft.platform.model.ModelKey;
+import org.overengineer.bettacraft.platform.model.ModelValues;
 import org.overengineer.bettacraft.registry.ModBlockEntities;
 
 /**
  * M74: the state of a water feature, set by the pond that feeds it ({@link PondWaterFeatures}, every care step of the pond) and
  * synced to the clients, which draw its water and play its sound only while it runs. Not fed for {@link #FEED_TICKS}: idle.
+ * M74 follow-up: also the block a spout or waterfall stone is disguised as ({@link WaterFeatureDisguise}) and the item it came
+ * from, saved, synced and handed to the model ({@link #DISGUISE}).
  */
-public class WaterFeatureBlockEntity extends BlockEntity implements org.overengineer.bettacraft.platform.BlockEntityLifecycle {
+public class WaterFeatureBlockEntity extends BlockEntity implements org.overengineer.bettacraft.platform.BlockEntityLifecycle,
+        org.overengineer.bettacraft.platform.model.ModelDataSource {
+    /** The block whose textures the model takes (a disguised spout or waterfall stone). */
+    public static final ModelKey<BlockState> DISGUISE = new ModelKey<>("water_feature_disguise");
     /** The features loaded on the client (their particles and sounds; never touched on the server). */
     public static final Set<WaterFeatureBlockEntity> CLIENT_LOADED = Collections.newSetFromMap(new ConcurrentHashMap<>());
     /** A feed counts this long after the pond's last care step (one a second). */
@@ -68,6 +78,10 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     /** Its place in a cascade (0: the first stone, fed by a line). */
     private int cascade;
     private long fedAt = Long.MIN_VALUE;
+    /** The disguise and the item it came from (given back), or null / empty. */
+    @Nullable
+    private BlockState disguise;
+    private ItemStack disguiseItem = ItemStack.EMPTY;
 
     public WaterFeatureBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.WATER_FEATURE.get(), pos, state);
@@ -84,6 +98,24 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     @Nullable public BlockPos filter() { return filter; }
     public double surfaceY() { return surfaceY; }
     public int cascade() { return cascade; }
+
+    @Nullable
+    public BlockState disguise() { return disguise; }
+
+    public ItemStack disguiseItem() { return disguiseItem; }
+
+    /** Sets the disguise and the item it came from (one of it is kept), or clears both ({@code null}); synced. */
+    public void setDisguise(@Nullable BlockState s, ItemStack from) {
+        disguise = s == null || s.isAir() ? null : s;
+        disguiseItem = disguise == null || from.isEmpty() ? ItemStack.EMPTY : from.copyWithCount(1);
+        sync();
+        if (level != null && level.isClientSide()) org.overengineer.bettacraft.platform.Platform.get().requestModelDataUpdate(this);
+    }
+
+    @Override
+    public ModelValues modelValues() {
+        return disguise == null ? ModelValues.EMPTY : ModelValues.builder().with(DISGUISE, disguise).build();
+    }
 
     /** Whether its water runs (the client draws it). */
     public boolean running() {
@@ -153,7 +185,9 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
 
     // ------------------------------------------------------------------ persistence and sync
 
-    private void write(CompoundTag t) {
+    private void write(CompoundTag t, HolderLookup.Provider registries) {
+        if (disguise != null) t.put("disguise", NbtUtils.writeBlockState(disguise));
+        if (disguise != null && !disguiseItem.isEmpty()) t.put("disguise_item", org.overengineer.bettacraft.util.NbtCompat.saveStack(registries, disguiseItem));
         t.putInt("state", state.ordinal());
         t.putInt("source", source.ordinal());
         t.putInt("flow", flow);
@@ -163,7 +197,16 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
         t.putInt("cascade", cascade);
     }
 
-    private void read(CompoundTag t) {
+    private void read(CompoundTag t, HolderLookup.Provider registries) {
+        BlockState was = disguise;
+        disguise = t.contains("disguise") ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), t.getCompoundOrEmpty("disguise")) : null;
+        if (disguise != null && disguise.isAir()) disguise = null;
+        disguiseItem = disguise != null && t.contains("disguise_item") ? org.overengineer.bettacraft.util.NbtCompat.parseOptionalStack(registries, t.getCompoundOrEmpty("disguise_item")) : ItemStack.EMPTY;
+        if (level != null && level.isClientSide() && !java.util.Objects.equals(was, disguise)) {
+            // a new look: the model data and the chunk mesh again (the feeds' syncs leave the mesh alone)
+            org.overengineer.bettacraft.platform.Platform.get().requestModelDataUpdate(this);
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL_IMMEDIATE);
+        }
         state = State.byIndex(t.getIntOr("state", 0));
         int s = t.getIntOr("source", 0);
         source = s >= 0 && s < Source.values().length ? Source.values()[s] : Source.NONE;
@@ -178,7 +221,7 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
         super.saveAdditional(output);
         CompoundTag tag = new CompoundTag();
-        write(tag);
+        write(tag, org.overengineer.bettacraft.util.NbtCompat.registries(this));
         org.overengineer.bettacraft.util.NbtCompat.write(output, tag);
     }
 
@@ -186,13 +229,13 @@ public class WaterFeatureBlockEntity extends BlockEntity implements org.overengi
     protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
         CompoundTag tag = org.overengineer.bettacraft.util.NbtCompat.read(input);
         super.loadAdditional(input);
-        read(tag);
+        read(tag, input.lookup());
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag t = new CompoundTag();
-        write(t);
+        write(t, registries);
         return t;
     }
 

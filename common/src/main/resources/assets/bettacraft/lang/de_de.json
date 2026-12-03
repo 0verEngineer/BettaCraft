@@ -5800,11 +5800,11 @@
   "block.bettacraft.water_spout": "Wasserspeier",
   "block.bettacraft.waterfall_stone": "Wasserfallstein",
   "block.bettacraft.garden_fountain": "Springbrunnen",
-  "tooltip.bettacraft.water_spout.usage": "An die Teichwand gesetzt: über ein Rohr gespeist, spritzt er einen Wasserbogen in den Teich",
-  "tooltip.bettacraft.waterfall_stone.usage": "Wasser läuft über seine vordere Kante in den Teich; als Stufen eine Kaskade",
+  "tooltip.bettacraft.water_spout.usage": "An die Teichwand gesetzt: über ein Rohr gespeist, spritzt er einen Wasserbogen in den Teich. Rechtsklick mit einem Block tarnt ihn",
+  "tooltip.bettacraft.waterfall_stone.usage": "Wasser läuft über seine vordere Kante in den Teich; als Stufen eine Kaskade. Rechtsklick mit einem Block tarnt ihn",
   "tooltip.bettacraft.garden_fountain.usage": "Steht im Teich: über ein Rohr von unten oder der Seite gespeist, sprüht er nach oben",
   "info.bettacraft.water_spout": "Ein Wasserspiel für einen Teich. An die Wand am Teichrand setzen (er schaut aus der angeklickten Wand heraus) und hinten, oben oder unten ein Rohr anschließen: von einer Teichpumpenseite mit der Rolle „Wasserspiel“ (Rohrzange oder Pumpenmenü) oder vom Auslass des Multiblock-Filters des Teichs. Sein Strahl fällt ein bis zwei Blöcke vor ihm in den Teich; solange er läuft, bringt er dem Teich etwas Sauerstoff (mehr bei mehr Durchfluss) und die Pumpe braucht etwas mehr FE. Ohne Wasser, Strom oder Teich davor bleibt er trocken.",
-  "info.bettacraft.waterfall_stone": "Ein Wasserspiel für einen Teich: Wasser läuft über seine vordere Kante und fällt in den Teich, mit Schaum, wo es aufkommt. Hinten oder unten ein Rohr anschließen (Teichpumpenseite „Wasserspiel“ oder Auslass eines Multiblock-Filters). Weitere als Stufen setzen, jeder eins tiefer und eins weiter vorn (der nächste bis zu vier Blöcke tiefer in der Spalte davor): eine Kaskade; jeder weitere Stein bringt die Hälfte des Sauerstoffs des ersten, bis zum Dreifachen. Am Ende muss das Wasser den Teich erreichen.",
+  "info.bettacraft.waterfall_stone": "Ein Wasserspiel für einen Teich: Wasser läuft über seine vordere Kante und fällt in den Teich. Hinten oder unten ein Rohr anschließen (Teichpumpenseite „Wasserspiel“ oder Auslass eines Multiblock-Filters). Weitere als Stufen setzen, jeder eins tiefer und eins weiter vorn (der nächste bis zu vier Blöcke tiefer in der Spalte davor): eine Kaskade; jeder weitere Stein bringt die Hälfte des Sauerstoffs des ersten, bis zum Dreifachen. Am Ende muss das Wasser den Teich erreichen. Ein Stein, den ein anderer von oben speist, bekommt eine Kerbe in seiner hinteren Kante, so fällt das Wasser in seine Rinne.",
   "info.bettacraft.garden_fountain": "Ein Wasserspiel, das im Teich steht: ins Teichwasser setzen (in einem tiefen Teich auf eine Säule) und mit einem Rohr von unten oder der Seite speisen: Teichpumpenseite „Wasserspiel“ oder Auslass eines Multiblock-Filters. Sein Strahl steigt über die Oberfläche, stärker bei mehr Durchfluss, und fällt in vier Bögen zurück; er bringt anderthalbmal so viel Sauerstoff wie ein Wasserspeier.",
   "subtitles.bettacraft.block.water_spout.splash": "Wasserspeier plätschert",
   "subtitles.bettacraft.block.waterfall_stone.rush": "Wasserfall rauscht",
@@ -5869,5 +5869,9 @@
   "gui.bettacraft.pond.face_dir.south": "S",
   "gui.bettacraft.pond.face_dir.west": "W",
   "gui.bettacraft.pond.face_dir.up": "Oben",
-  "gui.bettacraft.pond.face_dir.down": "Unten"
+  "gui.bettacraft.pond.face_dir.down": "Unten",
+  "bettacraft.configuration.features.ponds.waterFeatureDisguise": "Wasserspiele tarnen",
+  "bettacraft.configuration.features.ponds.waterFeatureDisguise.tooltip": "Ein Rechtsklick mit einem vollen, undurchsichtigen Block (Stein, Bretter, Ziegel, auch aus anderen Mods) gibt einem Wasserspeier oder Wasserfallstein das Aussehen dieses Blocks; ein anderer Block tauscht ihn, die Rohrzange oder ein Schleich-Klick mit leerer Hand nimmt ihn ab, Abbauen lässt ihn fallen (aus: keine neue Tarnung; getarnte behalten ihr Aussehen und lassen sich weiter abnehmen)",
+  "bettacraft.configuration.blockNaturalSpawns": "Keine natürlichen Spawns in Teichen",
+  "bettacraft.configuration.blockNaturalSpawns.tooltip": "Im Wasser eines laufenden Teichs und auf seiner Oberfläche spawnt kein Mob von selbst (natürliches Spawnen und Weltgenerierung), so kommen keine wilden Fische, Tintenfische, Ertrunkenen oder Räuber anderer Mods in den Teich. Spawn-Eier, Eimer, Wannen, Beutel, Zucht, Spawner und Befehle wirken weiter"
 }
