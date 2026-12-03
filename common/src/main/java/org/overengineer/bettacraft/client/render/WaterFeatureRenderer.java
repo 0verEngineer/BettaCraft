@@ -41,12 +41,19 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static volatile int repeats;
     /** Segments of a ripple ring. */
     private static final int RING_SEGMENTS = 16;
+    /** Segments of a ripple ring (round even a block wide; small rings take every second or third). */
+    private static final int RIPPLE_SEGMENTS = 36;
+    private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
     private static final float[] COS = new float[RING_SEGMENTS + 1], SIN = new float[RING_SEGMENTS + 1];
 
     static {
         for (int i = 0; i <= RING_SEGMENTS; i++) {
             COS[i] = (float) Math.cos(2 * Math.PI * i / RING_SEGMENTS);
             SIN[i] = (float) Math.sin(2 * Math.PI * i / RING_SEGMENTS);
+        }
+        for (int i = 0; i <= RIPPLE_SEGMENTS; i++) {
+            RCOS[i] = (float) Math.cos(2 * Math.PI * i / RIPPLE_SEGMENTS);
+            RSIN[i] = (float) Math.sin(2 * Math.PI * i / RIPPLE_SEGMENTS);
         }
     }
     /** Height of the water in a waterfall stone's channel (its floor is at 10/16). */
@@ -72,13 +79,12 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         BlockPos pos = be.getBlockPos();
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         double s = WaterFeatureLook.strength(be);
-        // the biome's water colour like vanilla water (a level that gives no tint: vanilla's default blue)
         int water = level instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tint ? BiomeColors.getAverageWaterColor(tint, pos) : 0x3F76E4;
         switch (be.kind()) {
             case SPOUT -> {
                 List<Vec3> arc = WaterFeatureLook.spoutArc(be, 10);
                 int l = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(arc.get(arc.size() / 2)));
-                FlowRenderer.jet(ps, buffers.getBuffer(FlowRenderer.jetType()), arc, WaterFeatureLook.facing(be), origin, l, time, (float) (0.045 + 0.03 * s), 1F);
+                queueJet(arc, WaterFeatureLook.facing(be), l, 1F, (float) (0.045 + 0.03 * s), 1F, water);
                 Vec3 end = arc.getLast().subtract(origin);
                 int ls = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(arc.getLast().add(0, 0.2, 0)));
                 queue(origin, end, new Surface(0.06, 0.42 + 0.15 * s, 3, 1.3F, 0, 0.13 + 0.06 * s, 0.13 + 0.06 * s, 0, ls, water));
@@ -88,15 +94,14 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                 Vec3 foot = WaterFeatureLook.fountainFoot(be);
                 double h = WaterFeatureLook.fountainHeight(be);
                 int l = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(foot.add(0, h * 0.5 + 0.2, 0)));
-                VertexConsumer vc = buffers.getBuffer(FlowRenderer.jetType());
                 // from the nozzle (under water a short rising current) up through the surface
                 Vec3 nozzle = Vec3.atLowerCornerOf(pos).add(0.5, 13 / 16.0, 0.5);
                 List<Vec3> up = nozzle.y < foot.y - 0.05 ? List.of(nozzle, foot, foot.add(0, h * 0.5, 0), foot.add(0, h, 0)) : List.of(foot, foot.add(0, h * 0.5, 0), foot.add(0, h, 0));
-                FlowRenderer.jet(ps, vc, up, Direction.NORTH, origin, l, -time, (float) (0.04 + 0.02 * s), 1F);
+                queueJet(up, Direction.NORTH, l, -1F, (float) (0.04 + 0.02 * s), 1F, water);
                 java.util.List<Vec3> landings = new java.util.ArrayList<>(4);
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     List<Vec3> a = WaterFeatureLook.fountainArc(be, d, 8);
-                    FlowRenderer.jet(ps, vc, a, d, origin, l, time, 0.03F, 0.85F);
+                    queueJet(a, d, l, 1F, 0.03F, 0.85F, water);
                     landings.add(a.getLast().subtract(origin));
                 }
                 // where each arc comes down: small rings, each arc out of step with the others; around the jet's foot larger ones
@@ -164,6 +169,17 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
 
     private record Queued(Vec3 at, Surface s) {}
 
+    /** A jet ribbon along {@code line} (world), its texture scrolling with {@code sign} x time, tinted towards the water colour. */
+    private record Jet(List<Vec3> line, Direction dir, int light, float sign, float width, float alpha, int rgb) {}
+
+    private static final List<Jet> JETS = new java.util.ArrayList<>();
+
+    private static void queueJet(List<Vec3> line, Direction dir, int light, float sign, float width, float alpha, int water) {
+        synchronized (SURFACES) {
+            if (JETS.size() < 512) JETS.add(new Jet(List.copyOf(line), dir, light, sign, width, alpha, mix(water, 0xFFFFFF, 0.7)));
+        }
+    }
+
     /** What lies on the water this frame: drawn after the translucent blocks (the water), see {@link #onRenderStage}. */
     private static final List<Queued> SURFACES = new java.util.ArrayList<>();
 
@@ -180,10 +196,13 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static void onRenderStage(org.overengineer.bettacraft.platform.client.RenderLevelStageEvent e) {
         if (e.getStage() != org.overengineer.bettacraft.platform.client.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         List<Queued> list;
+        List<Jet> jets;
         synchronized (SURFACES) {
-            if (SURFACES.isEmpty()) return;
+            if (SURFACES.isEmpty() && JETS.isEmpty()) return;
             list = List.copyOf(SURFACES);
+            jets = List.copyOf(JETS);
             SURFACES.clear();
+            JETS.clear();
         }
         if (IrisCompat.renderingShadowPass()) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -195,6 +214,10 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         org.overengineer.bettacraft.client.render.ImmediateBuffers buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
+        // the jets: drawn after the water too, else they blend with the floor of the pond behind them (rusty streaks)
+        VertexConsumer jv = buffers.getBuffer(FlowRenderer.jetType());
+        for (Jet j : jets) FlowRenderer.jet(ps, jv, j.line(), j.dir(), Vec3.ZERO, j.light(), time * j.sign(), j.width(), j.alpha(), j.rgb());
+        buffers.endBatch(FlowRenderer.jetType());
         VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
         for (Queued q : list) if (q.s().n() > 0) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
         buffers.endBatch(type(RIPPLE));
@@ -227,9 +250,10 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
             int a = (int) Math.round(200 * Math.pow(1 - t, 1.4) * Math.min(1, t * 8));
             if (a <= 2) continue;
             float ri = (float) Math.max(0, r - w), ro = (float) (r + w);
-            for (int i = 0; i < RING_SEGMENTS; i++) {
-                float c0 = COS[i], s0 = SIN[i], c1 = COS[i + 1], s1 = SIN[i + 1];
-                float u0 = i / (float) RING_SEGMENTS, u1 = (i + 1) / (float) RING_SEGMENTS;
+            int step = ro < 0.35F ? 3 : ro < 0.7F ? 2 : 1;
+            for (int i = 0; i < RIPPLE_SEGMENTS; i += step) {
+                float c0 = RCOS[i], s0 = RSIN[i], c1 = RCOS[i + step], s1 = RSIN[i + step];
+                float u0 = i / (float) RIPPLE_SEGMENTS, u1 = (i + step) / (float) RIPPLE_SEGMENTS;
                 vertex(m, vc, cx + c0 * ri, y, cz + s0 * ri, u0, 1, 0xFFFFFF, a, light);
                 vertex(m, vc, cx + c1 * ri, y, cz + s1 * ri, u1, 1, 0xFFFFFF, a, light);
                 vertex(m, vc, cx + c1 * ro, y, cz + s1 * ro, u1, 0, 0xFFFFFF, a, light);
