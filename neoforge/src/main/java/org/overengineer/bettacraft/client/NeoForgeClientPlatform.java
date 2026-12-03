@@ -188,9 +188,13 @@ public final class NeoForgeClientPlatform implements ClientPlatform {
         Minecraft mc = Minecraft.getInstance();
         PoseStack ps = e.getPoseStack() != null ? e.getPoseStack() : new PoseStack();
         boolean shadow = org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
+        // M74 follow-up: the pass the stage comes in (Iris draws the translucent part in a pass of its own, also with shaders off)
+        com.mojang.renderpearl.api.commands.RenderPass pass = e instanceof net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterTranslucentBlocks t ? t.getRenderPass()
+                : e instanceof net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterOpaqueBlocks o ? o.getRenderPass()
+                : e instanceof net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterOpaqueFeatures f ? f.getRenderPass() : null;
         for (RenderLevelStageEvent.Stage s : stages) {
             // M52e: the stages of the main pass ran before it; here their draws go into the pass (not in Iris' shadow pass)
-            if (!shadow && org.overengineer.bettacraft.client.render.LevelDraws.replay(s, null)) continue;
+            if (!shadow && org.overengineer.bettacraft.client.render.LevelDraws.replay(s, pass)) continue;
             org.overengineer.bettacraft.platform.client.ClientEvents.fireRenderLevel(new RenderLevelStageEvent(s, e.getLevelRenderer(), ps,
                     new org.joml.Matrix4f(e.getModelViewMatrix()), RenderFrame.projection(), (int) mc.level.getGameTime(), mc.getDeltaTracker(),
                     mc.gameRenderer.mainCamera(), RenderFrame.frustum()));

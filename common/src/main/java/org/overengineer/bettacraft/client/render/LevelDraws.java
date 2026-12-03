@@ -35,10 +35,15 @@ public final class LevelDraws {
     private static boolean recording;
     private static @Nullable Stage recordingStage;
     private static @Nullable RenderPass mainPass;
+    /** The render pass opened last ({@code RenderPassTrackMixin}). */
+    private static @Nullable RenderPass lastOpened;
     private static boolean warned;
     private static long frame;
 
     private LevelDraws() {}
+
+    /** Ops of a stage that its stage never drew before the next frame (diagnostics, the M74 smoke reads them). */
+    public static final java.util.Map<Stage, Integer> DROPPED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Whether our renderers are run ahead of the main pass now (their draws become ops). */
     public static boolean recording() {
@@ -51,7 +56,10 @@ public final class LevelDraws {
      */
     public static void prepare() {
         frame++;
-        for (List<Consumer<RenderPass>> l : OPS.values()) l.clear();
+        for (var e : OPS.entrySet()) {
+            if (!e.getValue().isEmpty()) DROPPED.merge(e.getKey(), e.getValue().size(), Integer::sum);
+            e.getValue().clear();
+        }
         mainPass = null;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -73,6 +81,20 @@ public final class LevelDraws {
     /** The number of the level frame (counted at {@link #prepare}). */
     public static long frame() {
         return frame;
+    }
+
+    /**
+     * A render pass was opened (any, {@code RenderPassTrackMixin}). M74 follow-up: Iris (26.3, also with shaders off) closes the
+     * main pass before the translucent part and opens one of its own; the loader's translucent stage then comes inside that one.
+     */
+    public static void opened(RenderPass pass) {
+        lastOpened = pass;
+    }
+
+    /** The pass open now, if it is the one opened last and not closed (else null). */
+    private static @Nullable RenderPass openNow() {
+        RenderPass p = lastOpened;
+        return p != null && inPass() && !closed(p) ? p : null;
     }
 
     /** The main pass of the level was opened (the solid part). */
@@ -118,8 +140,9 @@ public final class LevelDraws {
         // splits the level drawing): "Can't use a closed render pass" crashed the client (Fabric 26.3, also in 1.51). Then the
         // ops are drawn like a draw outside the pass (a pass of their own when none is open).
         if (p != null && closed(p)) {
-            p = null;
-            noteClosed("its flag");
+            // M74 follow-up: the pass that is open now (Iris' translucent pass); only without one a pass of their own
+            p = openNow();
+            noteClosed(p != null ? "its flag; the draws go into the pass open now" : "its flag; the draws get a pass of their own");
         }
         if (p == null) {
             for (Consumer<RenderPass> op : now) add(op);
@@ -132,9 +155,15 @@ public final class LevelDraws {
             } catch (IllegalStateException e) {
                 // the pass was closed after all (the check above reads a private flag, which a production run cannot name):
                 // this op and the rest like a draw outside the pass
-                p = null;
-                noteClosed("the exception");
-                add(op);
+                RenderPass failed = p;
+                p = openNow();
+                if (p == failed) p = null;
+                noteClosed(p != null ? "the exception; the draws go into the pass open now" : "the exception; the draws get a pass of their own");
+                if (p == null) add(op);
+                else {
+                    RenderSystem.bindDefaultUniforms(p);
+                    op.accept(p);
+                }
             }
             if (p == null) {
                 for (Consumer<RenderPass> rest : now.subList(now.indexOf(op) + 1, now.size())) add(rest);
@@ -148,7 +177,7 @@ public final class LevelDraws {
 
     /** M63c: once per way of finding it, that a closed main pass was met (the production run of 26.3 Fabric only sees the exception). */
     private static void noteClosed(String how) {
-        if (NOTED.add(how)) LOGGER.info("The main render pass was closed already (found by {}); the mod's draws of that stage get a pass of their own", how);
+        if (NOTED.add(how)) LOGGER.info("The main render pass was closed already (found by {})", how);
     }
 
     private static @Nullable java.lang.reflect.Field closedField;

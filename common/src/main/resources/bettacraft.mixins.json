@@ -55,6 +55,7 @@
     "client.LevelRendererAccessor",
     "client.LevelRendererFrustumMixin",
     "client.LevelRendererPassMixin",
+    "client.RenderPassTrackMixin",
     "client.LivingEntityRendererGlassMixin",
     "client.LivingEntityRenderStateMixin",
     "client.SodiumFluidRendererMixin",

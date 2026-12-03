@@ -49,6 +49,15 @@ pump by two pipes or one pipe bundle.
 - Flowing water no longer washes away pipes and pipe bundles (a pipe at a pond's edge vanished as soon as the pond's water flowed).
 - Turtles and other land animals of a paludarium or terrarium no longer end up inside the substrate when the interior's ground was
   not known yet after loading (after an update or a crash); animals already inside it come out at their first tick.
+- With Iris installed (also with shaders off), the jets of the water features and their ripple rings were invisible: Iris draws
+  the translucent part of the level in a render pass of its own, and these draws were left out. They go into that pass now.
+
+### Minecraft 26.3
+- Known issue (not caused by Bettacraft): on NeoForge 26.3, Iris 1.11.7 (the only Iris for 26.3) crashes the client as soon as a
+  shader pack is switched on ("Missing uniform InSampler" in Iris' own `CenterDepthSampler` pass), also on the first frame of a
+  new world before any Bettacraft block is placed and with no mods besides Sodium, Iris and Bettacraft; the same Iris 1.11.7 runs
+  the same packs on Fabric 26.3 without it. Sodium 0.9.3-beta.4 and later refuse Iris below 1.12.1, and 0.9.2 does not start on
+  NeoForge 26.3.0.113. With Iris and shaders off everything works.
 
 ## [1.62.0-beta.1] - 2026-12-01
 
