@@ -2,8 +2,9 @@
 
 Pixel-art block textures from small seeded noise and a few fixed palettes: weathered grey-green stone with moss (spout), slate
 layers (waterfall stone), light limestone with a carved band (fountain), bronze / verdigris pipe ends. Plus the two translucent
-entity textures of the renderer: the scrolling falling-water sheet (16 x 64, tiles vertically) and the foam blobs (16 x 16,
-tiles). Deterministic and procedural, no vanilla pixels.
+entity textures of the renderer (grey, tinted with the biome's water colour like vanilla water): the falling sheet with soft
+edges, the flowing surface of a waterfall stone's channel, the band of a ripple ring and the churned foam. Deterministic and
+procedural, no vanilla pixels.
 
 Run from the repo root:  py tools/assetgen/water_features.py
 """
@@ -159,46 +160,87 @@ def fountain_top():
     return _img(px)
 
 
-def waterfall_sheet():
-    """16 x 64 RGBA: a translucent sheet of falling water, light vertical streaks and foam highlights. Every column is periodic
-    in y (period 16, 32 or 64), highlights wrap, so the tile is seamless vertically."""
+def _wrap_blur(a, k=1):
+    """Box blur with wrap-around (keeps the tiles seamless)."""
+    out = np.zeros_like(a)
+    n = 0
+    for dy in range(-k, k + 1):
+        for dx in range(-k, k + 1):
+            out += np.roll(np.roll(a, dy, 0), dx, 1)
+            n += 1
+    return out / n
+
+
+def _grey_rgba(v, alpha):
+    """Grey (tinted with the biome's water colour by the renderer, like vanilla water) + alpha."""
+    g = np.clip(v * 255, 0, 255).astype(np.uint8)
+    a = np.clip(alpha, 0, 255).astype(np.uint8)
+    return np.dstack([g, g, g, a])
+
+
+def water_sheet():
+    """32 x 64 RGBA, grey (tinted with the water colour): a falling sheet of water. Vertical streaks of different lengths and
+    speeds (each column periodic in 64, so the tile is seamless vertically), a few bright glints; the alpha fades out over the
+    four outer columns on each side, so the sheet has soft edges."""
     r = np.random.default_rng(7409)
-    out = np.zeros((64, 16, 4), np.uint8)
-    base = np.array([150, 195, 235], np.float64)
-    light = np.array([225, 242, 252], np.float64)
-    for x in range(16):
+    v = np.zeros((64, 32))
+    for x in range(32):
         period = int(r.choice([16, 32, 64]))
-        phase = int(r.integers(0, period))
-        run = int(r.choice([4, 8]))  # streaks are runs of equal value along the fall
-        col = np.repeat(r.random(period // run), run)
-        dim = 0.92 if r.random() < 0.3 else 1.0
-        for y in range(64):
-            v = col[(y + phase) % period]
-            t, a = (0.6, 175) if v > 0.62 else (0.0, 135 + int(v * 30))
-            c = base * dim * (1 - t) + light * t
-            out[y, x] = [*np.clip(c, 0, 255).astype(np.uint8), a]
-    for _ in range(26):
-        x, y = int(r.integers(0, 16)), int(r.integers(0, 64))
-        for dy in range(int(r.integers(1, 4))):
-            out[(y + dy) % 64, x] = [245, 250, 255, 205]
+        col = np.interp(np.arange(64) % period, np.linspace(0, period, 6), r.uniform(0.70, 0.95, 6))
+        v[:, x] = np.roll(col, int(r.integers(0, 64)))
+    v = _wrap_blur(v, 1) * 0.6 + v * 0.4
+    for _ in range(18):  # bright glints, short vertical dashes
+        x, y = int(r.integers(2, 30)), int(r.integers(0, 64))
+        for dy in range(int(r.integers(2, 6))):
+            v[(y + dy) % 64, x] = 1.0
+    alpha = 150 + (v - 0.7) * 260
+    edge = np.minimum(np.arange(32), 31 - np.arange(32)).astype(np.float64)
+    alpha = alpha * np.clip((edge + 0.5) / 4.5, 0, 1)[None, :]
+    return _grey_rgba(v, alpha)
+
+
+def water_surface():
+    """32 x 32 RGBA, grey (tinted): the flowing water in a waterfall stone's channel, soft ripple bands across the flow (rows),
+    seamless both ways; scrolled towards the lip by the renderer."""
+    r = np.random.default_rng(7411)
+    yy, xx = np.mgrid[0:32, 0:32]
+    v = 0.78 + 0.08 * np.sin(2 * np.pi * (yy / 32 * 3 + 0.15 * np.sin(2 * np.pi * xx / 32 * 2)))
+    v += 0.06 * _wrap_blur(r.random((32, 32)), 2)
+    for _ in range(10):
+        x, y = int(r.integers(0, 32)), int(r.integers(0, 32))
+        for dx in range(int(r.integers(2, 5))):
+            v[y, (x + dx) % 32] = 1.0
+    return _grey_rgba(np.clip(v, 0, 1), 175 + (v - 0.78) * 200)
+
+
+def ripple():
+    """32 x 8 RGBA: the band of a ripple ring (u round the ring, v across it): white, its alpha a soft hump across the band with
+    a little unevenness along it."""
+    r = np.random.default_rng(7412)
+    out = np.zeros((8, 32, 4), np.uint8)
+    along = 0.8 + 0.2 * _wrap_blur(r.random((1, 32)), 0)[0]
+    for y in range(8):
+        hump = math.exp(-((y - 3.5) / 1.6) ** 2)
+        for x in range(32):
+            out[y, x] = [245, 250, 255, int(230 * hump * along[x])]
     return out
 
 
-def foam():
-    """16 x 16 RGBA: soft white foam blobs on transparent (tileable: distances wrap round the edges)."""
+def foam_band():
+    """32 x 16 RGBA: churned foam where falling water hits the pond: clusters of white bubbles of different sizes over a thin
+    milky veil, seamless both ways (its offset jumps a little every frame in the renderer, so the foam boils)."""
     r = np.random.default_rng(7410)
-    blobs = [(r.uniform(0, 16), r.uniform(0, 16), r.uniform(1.2, 2.8)) for _ in range(11)]
-    out = np.zeros((16, 16, 4), np.uint8)
-    for y in range(16):
-        for x in range(16):
-            v = 0.0
-            for bx, by, br in blobs:
-                dx = min(abs(x - bx), 16 - abs(x - bx))
+    v = np.zeros((16, 32))
+    for _ in range(46):
+        bx, by, br = r.uniform(0, 32), r.uniform(0, 16), r.uniform(0.8, 2.6)
+        for y in range(16):
+            for x in range(32):
+                dx = min(abs(x - bx), 32 - abs(x - bx))
                 dy = min(abs(y - by), 16 - abs(y - by))
-                v = max(v, 1.0 - math.hypot(dx, dy) / br)
-            if v > 0.0:
-                a = 235 if v > 0.45 else (170 if v > 0.2 else 90)
-                out[y, x] = [250, 253, 255, a] if v > 0.2 else [215, 235, 248, a]
+                v[y, x] = max(v[y, x], 1.0 - math.hypot(dx, dy) / br)
+    v = np.clip(v, 0, 1)
+    alpha = np.where(v > 0.5, 235, np.where(v > 0.15, 150 + v * 120, 55))
+    out = _grey_rgba(0.85 + 0.15 * v, alpha)
     return out
 
 
@@ -212,8 +254,10 @@ def write_all():
     }
     for name, img in blocks.items():
         out.append(save_png(img, BLOCK_TEX / f"{name}.png"))
-    out.append(save_png(waterfall_sheet(), POND_TEX / "waterfall_sheet.png"))
-    out.append(save_png(foam(), POND_TEX / "foam.png"))
+    out.append(save_png(water_sheet(), POND_TEX / "water_sheet.png"))
+    out.append(save_png(water_surface(), POND_TEX / "water_surface.png"))
+    out.append(save_png(ripple(), POND_TEX / "ripple.png"))
+    out.append(save_png(foam_band(), POND_TEX / "foam_band.png"))
     return out
 
 
