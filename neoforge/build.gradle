@@ -492,6 +492,9 @@ neoForge {
                 // and de, the overlays; run/screenshots/bettacraft_m74_*.png)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m74only', 'true'
+                // -Pm74parts=all,shaders, -Pm74packs=none,<pack.zip>,... (with -Pshaders: the jets, rings and sheets with every pack)
+                if (project.hasProperty('m74parts')) systemProperty 'bettacraft.smoketest.m74parts', project.property('m74parts').toString()
+                if (project.hasProperty('m74packs')) systemProperty 'bettacraft.smoketest.m74packs', project.property('m74packs').toString()
             }
             if (project.hasProperty('smoketestm73')) {
                 // gradlew runClient -Psmoketestm73 [-PrealUpdateCheck=<lower version>]: the M73 scene (the update check with canned answers,
