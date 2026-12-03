@@ -371,8 +371,8 @@ the aquarist ...; on NeoForge 26.3 `config/bettacraft-server.toml` for every wor
 can also be changed in game: Mods > Bettacraft > Config (on Fabric through Mod Menu).
 
 **Does the mod go online?** Only once per game start on the client: it asks GitHub's release list whether a newer version
-for your loader and Minecraft version is out and, if so, says so in the chat with links to CurseForge, the jar and the
-release page. Nothing about you or your computer is sent. `checkForUpdates = false` in `config/bettacraft-client.toml`
+for your loader and Minecraft version is out and, if so, says so in the chat with links to CurseForge, Modrinth, the jar
+and the release page. Nothing about you or your computer is sent. `checkForUpdates = false` in `config/bettacraft-client.toml`
 switches it off; a dedicated server never asks.
 
 **Do I need power?** No. By default no device needs energy; with the power options on they take Forge Energy (Team Reborn
@@ -401,4 +401,6 @@ changed config values, that tank with its animals and the end of the debug log, 
   and animations on this page are real in-game captures of the mod, taken automatically in its showcase world.
 - Inspired by real betta and aquarium keeping. Thanks to the authors of NeoForge, Fabric, GuideME, Patchouli,
   Modonomicon, JEI, REI, EMI, Jade, Sodium, Iris, Complementary Reimagined and the mods Bettacraft works with.
+- Downloads: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bettacraft) and [Modrinth](https://modrinth.com/mod/bettacraft) (one file per loader and Minecraft version), also on the
+  [GitHub releases](https://github.com/0verEngineer/BettaCraft/releases).
 - Source code, changelog and issues: [github.com/0verEngineer/BettaCraft](https://github.com/0verEngineer/BettaCraft).

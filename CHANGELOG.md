@@ -31,6 +31,9 @@ pump by two pipes or one pipe bundle.
   pond and hunts its animals. Spawn eggs, buckets, tubs, bags, breeding, spawners and commands still work.
 - **Modrinth link in the update message:** the chat message of the update check links Modrinth too: [CurseForge] [Modrinth]
   [Direct] [GitHub] (`modrinth_url` of the build; an empty one leaves the link out).
+- **Modrinth:** Bettacraft is published on Modrinth as well (https://modrinth.com/mod/bettacraft, marked "Contains
+  AI-generated content"). Every release tag uploads its jar there too (same version number, game versions and
+  dependencies as on CurseForge), and the release keeps the Modrinth page (description, gallery, icon) in sync.
 
 ### Changed
 - A multiblock filter works for a pond when its supply and its return both belong to the pond: an inlet or outlet on the pump or
