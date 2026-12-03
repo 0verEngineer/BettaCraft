@@ -213,6 +213,7 @@ public final class WildSpawnPass {
         if (room <= 0 || !Features.enabled(Feature.INVERTEBRATES_WILD)) return 0;
         var type = ModEntities.WILD_CRITTER.get();
         BlockPos start = new BlockPos(surface.getX(), level.getHeight(Heightmap.Types.OCEAN_FLOOR, surface.getX(), surface.getZ()), surface.getZ());
+        if (org.overengineer.bettacraft.pond.PondSpawns.blocked(level, start, EntitySpawnReason.NATURAL, null)) return 0; // M74: not in a pond
         var w = Wildlife.water(level.getBiome(start));
         var s = Wildlife.pickCritter(w, NetCatching.plantsNear(level, start), NetCatching.hardBottom(level, start), NetCatching.random(level));
         int[] g = s == null ? new int[]{2, 4} : Wildlife.critterGroup(s);
@@ -266,6 +267,7 @@ public final class WildSpawnPass {
             BlockPos at = i == 0 ? start : start.offset(r.nextInt(5) - 2, bottom ? 0 : r.nextInt(3) - 1, r.nextInt(5) - 2);
             if (bottom) at = new BlockPos(at.getX(), level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ()), at.getZ());
             if (!level.getFluidState(at).is(FluidTags.WATER) || !level.isPositionEntityTicking(at)) continue;
+            if (org.overengineer.bettacraft.pond.PondSpawns.blocked(level, at, EntitySpawnReason.NATURAL, type)) continue; // M74: not in a pond
             if (!SpawnPlacements.isSpawnPositionOk(type, level, at)) continue;
             if (!SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, at, r)) continue;
             double x = at.getX() + 0.5, z = at.getZ() + 0.5;

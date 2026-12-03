@@ -70,6 +70,15 @@ public final class BettaCraftNeoForge {
         // Create has no build for it (M52b), its classes are left out of this branch
         // M21.7: the slab table of the stone cabinets follows reloads of recipes and tags
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent e) -> BettaCraft.onTagsUpdated());
+        // M74: no natural spawns in a working pond (its spawn rules, and the position check of the natural spawner and our passes)
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck e) -> {
+            if (org.overengineer.bettacraft.pond.PondSpawns.blocked(e.getLevel(), e.getPos(), e.getSpawnType(), e.getEntityType()))
+                e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) -> {
+            if (org.overengineer.bettacraft.pond.PondSpawns.blocked(e.getLevel(), e.getEntity().blockPosition(), e.getSpawnType(), e.getEntity().getType()))
+                e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+        });
         // Better Fish Tanks (M7): release our bags and betta buckets into its tanks (reflection, only with the mod)
         if (ModList.get().isLoaded(org.overengineer.bettacraft.compat.betterfishtanks.BetterFishTanksCompat.MOD_ID)) {
             org.overengineer.bettacraft.compat.betterfishtanks.BetterFishTanksCompat.register();
