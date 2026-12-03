@@ -60,7 +60,7 @@ final class DevClientSmokeM74 {
         });
         then(100, () -> {
             if (at.isEmpty()) problem("the scene was not built");
-            for (String k : List.of("spout", "fall1", "fall2", "fountain")) {
+            for (String k : List.of("spout", "fall1", "fall2", "fountain", "spout2", "fallA", "fallB", "fallC")) {
                 BlockPos p = at.get(k);
                 if (p == null || !(mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f) || !f.running())
                     problem(k + " does not run on the client: " + (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f ? f.state() : "none"));
@@ -75,7 +75,7 @@ final class DevClientSmokeM74 {
             frames0 = frames();
             levelFrames0 = org.overengineer.bettacraft.client.render.BlockEntityCull.levelFrames;
         });
-        // the render cost over 5 seconds with all four in view
+        // the render cost over 5 seconds with all eight in view
         then(100, () -> {
             long ticks = Math.max(1, frames() - frames0);
             long frames = Math.max(1, org.overengineer.bettacraft.client.render.BlockEntityCull.levelFrames - levelFrames0); // the level frames drawn
@@ -83,7 +83,9 @@ final class DevClientSmokeM74 {
             LOGGER.info("[smoketest] M74 render cost: {} ticks, {} frames, {} feature draws, {} ms per frame, {} us per draw, {} fps, {} repeated draws in one frame", ticks, frames, WaterFeatureRenderer.draws,
                     String.format(java.util.Locale.ROOT, "%.4f", perFrameMs), String.format(java.util.Locale.ROOT, "%.1f", perDrawUs), mc.getFps(), WaterFeatureRenderer.repeats);
             if (WaterFeatureRenderer.draws == 0) problem("no feature was drawn");
-            if (perFrameMs > 0.5) problem("the water features cost " + perFrameMs + " ms a frame");
+            // M74 follow-up: eight features in view now (a second spout and cascade): the limit is per feature drawn, 0.1 ms each
+            double perFeature = perFrameMs / Math.max(1.0, WaterFeatureRenderer.draws / (double) frames);
+            if (perFeature > 0.1) problem("the water features cost " + perFrameMs + " ms a frame (" + perFeature + " ms per feature)");
         });
         then(1, () -> lookFrom("spout", 1.6, 1.2, 2.6));
         then(25, () -> shot("spout"));
@@ -96,6 +98,18 @@ final class DevClientSmokeM74 {
         then(25, () -> shot("cascade_close"));
         then(1, () -> lookFrom("fountain", 0.9, 2.2, 1.3));
         then(25, () -> shot("fountain_close"));
+        // M74 follow-up: the notch of the lower stone (the upper sheet falls through it into the channel), the landing in the pond
+        // without foam, the disguised cascade beside the plain one and the disguised spout
+        then(1, () -> lookFrom("fall2", 0.7, 1.7, 1.3));
+        then(25, () -> shot("notch_close"));
+        then(1, () -> lookFrom("fall2", 0.4, 2.0, 2.6));
+        then(25, () -> shot("landing"));
+        then(1, () -> lookFrom("fallB", -1.2, 1.5, 4.2));
+        then(25, () -> shot("disguised"));
+        then(1, () -> lookFrom("fallB", 0.9, 1.4, 1.6));
+        then(25, () -> shot("disguised_close"));
+        then(1, () -> lookFrom("spout2", 1.0, 1.0, 2.2));
+        then(25, () -> shot("spout_disguised"));
         then(1, () -> lookFrom("filter", 3.5, 3.5, 4.5));
         then(25, () -> shot("filter"));
         // the features switched off: dry
