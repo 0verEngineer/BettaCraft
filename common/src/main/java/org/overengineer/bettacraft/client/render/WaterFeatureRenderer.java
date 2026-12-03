@@ -41,10 +41,10 @@ public class WaterFeatureRenderer implements BlockEntityRenderer<WaterFeatureBlo
     public static volatile int draws;
     /** Second draws of a feature in the same level frame, skipped (Fabric's global list; the smoke logs it). */
     public static volatile int repeats;
-    /** Segments of a ripple ring. */
+    /** Segments of the foam patches. */
     private static final int RING_SEGMENTS = 16;
-    /** Segments of a ripple ring (round even a block wide; small rings take every second or third). */
-    private static final int RIPPLE_SEGMENTS = 36;
+    /** Segments of a ripple ring (round from the smallest to a block wide). */
+    private static final int RIPPLE_SEGMENTS = 48;
     private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
     private static final float[] COS = new float[RING_SEGMENTS + 1], SIN = new float[RING_SEGMENTS + 1];
 
@@ -252,7 +252,7 @@ public class WaterFeatureRenderer implements BlockEntityRenderer<WaterFeatureBlo
             int a = (int) Math.round(200 * Math.pow(1 - t, 1.4) * Math.min(1, t * 8));
             if (a <= 2) continue;
             float ri = (float) Math.max(0, r - w), ro = (float) (r + w);
-            int step = ro < 0.35F ? 3 : ro < 0.7F ? 2 : 1;
+            int step = 1; // every ring with all segments: a small one with fewer looked like an octagon
             for (int i = 0; i < RIPPLE_SEGMENTS; i += step) {
                 float c0 = RCOS[i], s0 = RSIN[i], c1 = RCOS[i + step], s1 = RSIN[i + step];
                 float u0 = i / (float) RIPPLE_SEGMENTS, u1 = (i + step) / (float) RIPPLE_SEGMENTS;
