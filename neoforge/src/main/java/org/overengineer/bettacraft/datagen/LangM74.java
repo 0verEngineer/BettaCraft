@@ -14,11 +14,11 @@ final class LangM74 {
         a.accept("block.bettacraft.water_spout", "Water Spout");
         a.accept("block.bettacraft.waterfall_stone", "Waterfall Stone");
         a.accept("block.bettacraft.garden_fountain", "Garden Fountain");
-        a.accept("tooltip.bettacraft.water_spout.usage", "Set on the pond's wall: fed by a pipe, it arcs a jet of water into the pond");
-        a.accept("tooltip.bettacraft.waterfall_stone.usage", "Water runs over its front lip into the pond; steps of them make a cascade");
+        a.accept("tooltip.bettacraft.water_spout.usage", "Set on the pond's wall: fed by a pipe, it arcs a jet of water into the pond. Right-click with a block to disguise it");
+        a.accept("tooltip.bettacraft.waterfall_stone.usage", "Water runs over its front lip into the pond; steps of them make a cascade. Right-click with a block to disguise it");
         a.accept("tooltip.bettacraft.garden_fountain.usage", "Stands in the pond: fed by a pipe from below or the side, it sprays upwards");
         a.accept("info.bettacraft.water_spout", "A water feature for a pond. Set it on the wall at the edge of the pond (it faces out of the wall you click) and join a pipe to its back, top or bottom: from a pond pump side with the role \"water feature\" (pipe wrench or the pump's menu) or from the outlet of the pond's multiblock filter. Its jet arcs into the pond one or two blocks out; while it runs it adds a little oxygen to the pond (more with more flow) and the pump needs a little more FE. Without water, power or a pond in front of it, it stands dry.");
-        a.accept("info.bettacraft.waterfall_stone", "A water feature for a pond: water runs over its front lip and falls into the pond, foaming where it lands. Join a pipe to its back or bottom (a pond pump side \"water feature\" or a multiblock filter's outlet). Place more of them as steps, each one lower and one further out (the next one up to four blocks below in the column in front): a cascade; every further stone adds half the oxygen of the first, up to three times. Water must reach the pond at the end.");
+        a.accept("info.bettacraft.waterfall_stone", "A water feature for a pond: water runs over its front lip and falls into the pond. Join a pipe to its back or bottom (a pond pump side \"water feature\" or a multiblock filter's outlet). Place more of them as steps, each one lower and one further out (the next one up to four blocks below in the column in front): a cascade; every further stone adds half the oxygen of the first, up to three times. Water must reach the pond at the end. A stone that another one feeds from above gets a notch in its back rim, so the water falls into its channel.");
         a.accept("info.bettacraft.garden_fountain", "A water feature standing in a pond: place it in the pond's water (on a pillar in a deep pond) and feed it with a pipe from below or the side: a pond pump side \"water feature\" or a multiblock filter's outlet. Its jet rises above the surface, stronger with more flow, and falls back in four arcs; it adds one and a half times the oxygen of a spout.");
         a.accept("subtitles.bettacraft.block.water_spout.splash", "Water spout splashes");
         a.accept("subtitles.bettacraft.block.waterfall_stone.rush", "Waterfall rushes");
@@ -79,6 +79,8 @@ final class LangM74 {
         a.accept("jade.bettacraft.water_feature.cascade", "Step %s of a cascade");
         // config
         a.accept("bettacraft.configuration.waterFeatureOxygen", "Water feature oxygen");
+        a.accept("bettacraft.configuration.blockNaturalSpawns", "No natural spawns in ponds");
+        a.accept("bettacraft.configuration.blockNaturalSpawns.tooltip", "No mob spawns by itself (natural spawning and world generation) in the water of a working pond or on its surface, so no wild fish, squid, drowned or other mod's predator joins the pond. Spawn eggs, buckets, tubs, bags, breeding, spawners and commands still work");
         a.accept("bettacraft.configuration.waterFeatureOxygen.tooltip", "Oxygen exchange a running water feature adds to its pond at full flow (a fountain 1.5 times, each further stone of a cascade half of it; the pump itself adds 6, an air stone 30)");
         a.accept("bettacraft.configuration.waterFeatureFlow", "Water feature flow");
         a.accept("bettacraft.configuration.waterFeatureFlow.tooltip", "mB per tick a water feature needs for its full effect (a pump line shares its pipe's rate among its features)");

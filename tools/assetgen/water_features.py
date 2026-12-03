@@ -3,8 +3,8 @@
 Pixel-art block textures from small seeded noise and a few fixed palettes: weathered grey-green stone with moss (spout), slate
 layers (waterfall stone), light limestone with a carved band (fountain), bronze / verdigris pipe ends. Plus the two translucent
 entity textures of the renderer (grey, tinted with the biome's water colour like vanilla water): the falling sheet with soft
-edges, the flowing surface of a waterfall stone's channel, the band of a ripple ring and the churned foam. Deterministic and
-procedural, no vanilla pixels.
+edges, the flowing surface of a waterfall stone's channel and the band of a ripple ring (the churned foam was dropped: its
+flicker looked wrong). Deterministic and procedural, no vanilla pixels.
 
 Run from the repo root:  py tools/assetgen/water_features.py
 """
@@ -226,24 +226,6 @@ def ripple():
     return out
 
 
-def foam_band():
-    """32 x 16 RGBA: churned foam where falling water hits the pond: clusters of white bubbles of different sizes over a thin
-    milky veil, seamless both ways (its offset jumps a little every frame in the renderer, so the foam boils)."""
-    r = np.random.default_rng(7410)
-    v = np.zeros((16, 32))
-    for _ in range(46):
-        bx, by, br = r.uniform(0, 32), r.uniform(0, 16), r.uniform(0.8, 2.6)
-        for y in range(16):
-            for x in range(32):
-                dx = min(abs(x - bx), 32 - abs(x - bx))
-                dy = min(abs(y - by), 16 - abs(y - by))
-                v[y, x] = max(v[y, x], 1.0 - math.hypot(dx, dy) / br)
-    v = np.clip(v, 0, 1)
-    alpha = np.where(v > 0.5, 235, np.where(v > 0.15, 150 + v * 120, 55))
-    out = _grey_rgba(0.85 + 0.15 * v, alpha)
-    return out
-
-
 def write_all():
     out = []
     blocks = {
@@ -257,7 +239,6 @@ def write_all():
     out.append(save_png(water_sheet(), POND_TEX / "water_sheet.png"))
     out.append(save_png(water_surface(), POND_TEX / "water_surface.png"))
     out.append(save_png(ripple(), POND_TEX / "ripple.png"))
-    out.append(save_png(foam_band(), POND_TEX / "foam_band.png"))
     return out
 
 

@@ -25,7 +25,8 @@ import org.overengineer.bettacraft.pond.feature.WaterFeatureKind;
  * jet ribbons ({@link FlowRenderer#jet}). The waterfall stone shows the water flowing in its channel up to the lip, the sheet over
  * the lip with a short bend outwards and then straight down to the next stone or the water: two layers of a sheet with soft edges
  * that scroll at different speeds, tinted with the biome's water colour like vanilla water. Where water hits the pond: ripple rings
- * that grow and fade, and churned foam that boils (its texture offset jumps every two ticks) instead of a turning sprite.
+ * that grow and fade (and the splash particles of {@code WaterFeatureEffects}); no foam patch (its flicker looked wrong, M74
+ * follow-up). A cascade's upper sheet falls through the notch of the lower stone onto its channel water, with small rings there.
  * Nothing while it stands still, nothing in Iris' shadow pass (translucent water casts no shadow), nothing beyond the tank detail
  * distance. A few dozen quads per feature: the time is counted for the smoke's measurement ({@link #nanos}, {@link #draws}).
  */
@@ -33,31 +34,23 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static final Identifier SHEET = BettaCraft.id("textures/entity/pond/water_sheet.png");
     public static final Identifier SURFACE = BettaCraft.id("textures/entity/pond/water_surface.png");
     public static final Identifier RIPPLE = BettaCraft.id("textures/entity/pond/ripple.png");
-    public static final Identifier FOAM = BettaCraft.id("textures/entity/pond/foam_band.png");
     /** Render time and calls of the features that drew (the M74 smoke reads and resets them). */
     public static volatile long nanos;
     public static volatile int draws;
     /** Second draws of a feature in the same level frame, skipped (Fabric's global list; the smoke logs it). */
     public static volatile int repeats;
-    /** Segments of the foam patches. */
-    private static final int RING_SEGMENTS = 16;
     /** Segments of a ripple ring (round from the smallest to a block wide). */
     private static final int RIPPLE_SEGMENTS = 48;
     private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
-    private static final float[] COS = new float[RING_SEGMENTS + 1], SIN = new float[RING_SEGMENTS + 1];
 
     static {
-        for (int i = 0; i <= RING_SEGMENTS; i++) {
-            COS[i] = (float) Math.cos(2 * Math.PI * i / RING_SEGMENTS);
-            SIN[i] = (float) Math.sin(2 * Math.PI * i / RING_SEGMENTS);
-        }
         for (int i = 0; i <= RIPPLE_SEGMENTS; i++) {
             RCOS[i] = (float) Math.cos(2 * Math.PI * i / RIPPLE_SEGMENTS);
             RSIN[i] = (float) Math.sin(2 * Math.PI * i / RIPPLE_SEGMENTS);
         }
     }
     /** Height of the water in a waterfall stone's channel (its floor is at 10/16). */
-    private static final double CHANNEL_Y = 10.7 / 16.0;
+    private static final double CHANNEL_Y = WaterFeatureLook.CHANNEL_Y;
 
     public WaterFeatureRenderer(BlockEntityRendererProvider.Context ctx) {}
 
@@ -87,7 +80,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                 queueJet(arc, WaterFeatureLook.facing(be), l, 1F, (float) (0.045 + 0.03 * s), 1F, water);
                 Vec3 end = arc.getLast().subtract(origin);
                 int ls = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(arc.getLast().add(0, 0.2, 0)));
-                queue(origin, end, new Surface(0.06, 0.42 + 0.15 * s, 3, 1.3F, 0, 0.13 + 0.06 * s, 0.13 + 0.06 * s, 0, ls, water));
+                queue(origin, end, new Surface(0.06, 0.42 + 0.15 * s, 3, 1.3F, 0, ls));
             }
             case WATERFALL -> waterfall(be, level, ps, buffers, origin, time, s, water);
             case FOUNTAIN -> {
@@ -105,8 +98,8 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                     landings.add(a.getLast().subtract(origin));
                 }
                 // where each arc comes down: small rings, each arc out of step with the others; around the jet's foot larger ones
-                for (int i = 0; i < landings.size(); i++) queue(origin, landings.get(i), new Surface(0.03, 0.22 + 0.08 * s, 2, 1.6F, 0.27F * i, 0, 0, 0, l, water));
-                queue(origin, foot.subtract(origin), new Surface(0.12, 0.75 + 0.25 * s, 3, 0.8F, 0.5F, 0.16 + 0.05 * s, 0.16 + 0.05 * s, 0, l, water));
+                for (int i = 0; i < landings.size(); i++) queue(origin, landings.get(i), new Surface(0.03, 0.22 + 0.08 * s, 2, 1.6F, 0.27F * i, l));
+                queue(origin, foot.subtract(origin), new Surface(0.12, 0.75 + 0.25 * s, 3, 0.8F, 0.5F, l));
             }
         }
         nanos += System.nanoTime() - t0;
@@ -115,7 +108,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
 
     /**
      * The waterfall stone: the water flowing along its channel to the lip, the sheet over the lip (a short bend outwards, then
-     * straight down) in two layers, and where it lands in water foam and ripple rings.
+     * straight down) in two layers, and where it lands in water ripple rings (in the channel of a notched stone below: small ones).
      */
     private static void waterfall(WaterFeatureBlockEntity be, Level level, PoseStack ps, MultiBufferSource buffers, Vec3 origin, float time, double s, int water) {
         Direction f = WaterFeatureLook.facing(be);
@@ -125,14 +118,17 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         Vec3 across = new Vec3(-f.getStepZ(), 0, f.getStepX()).scale(WaterFeatureLook.SHEET_HALF);
         int light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, be.getBlockPos().relative(f));
         int top = net.minecraft.util.LightCoordsUtil.getLightCoords(level, be.getBlockPos().above());
-        // the channel: from the back rim (11/16 behind the lip) to the lip, the surface scrolling towards the lip
+        // the channel: from the back rim (11/16 behind the lip; a notched stone: the back face) to the lip, scrolling towards the lip
         Vec3 lipTop = new Vec3(lip.x, CHANNEL_Y, lip.z);
-        Vec3 back = lipTop.add(out.scale(-11 / 16.0));
+        boolean notch = be.getBlockState().hasProperty(org.overengineer.bettacraft.pond.feature.WaterFeatureBlock.NOTCH)
+                && be.getBlockState().getValue(org.overengineer.bettacraft.pond.feature.WaterFeatureBlock.NOTCH);
+        double len = notch ? 1.0 : 11 / 16.0;
+        Vec3 back = lipTop.add(out.scale(-len));
         float flow = (float) (time * (0.7 + 0.8 * s));
         VertexConsumer sv = buffers.getBuffer(type(SURFACE));
         Matrix4f m = ps.last().pose();
         Vec3 acrossChannel = across.scale(1.0);
-        quad(m, sv, back, lipTop, acrossChannel, 0, 1, -flow, 0.69F - flow, water, 205, top);
+        quad(m, sv, back, lipTop, acrossChannel, 0, 1, -flow, (float) len - flow, water, 205, top);
         // the sheet: lip, a little out and down, then the fall a bit further out
         double bottom = Math.min(lip.y - 0.05, drop[0] - be.getBlockPos().getY());
         double push = 0.06 + 0.1 * s;
@@ -153,19 +149,21 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
             quad(m, vc, p1.add(o), p2.add(o), across, u0, u1, v1, v2, water, a, light);
             if (p2.y - p3.y > 0.01) quad(m, vc, p2.add(o), p3.add(o), across.scale(1.03), u0, u1, v2, v3, water, a, light);
         }
-        if (drop[1] > 0) {
-            // where it hits the pond: churned foam along the sheet's foot and rings spreading from it
-            Vec3 hit = p3.add(out.scale(0.12));
-            queue(origin, hit, new Surface(0, 0, 0, 0, 0, WaterFeatureLook.SHEET_HALF + 0.06, 0.2 + 0.08 * s, f.get2DDataValue(), light, water));
-            queue(origin, hit.add(out.scale(0.1)), new Surface(0.3, 0.95 + 0.25 * s, 3, 0.9F, 0, 0, 0, 0, light, water));
+        if (drop[1] == WaterFeatureLook.WATER) {
+            // where it hits the pond: rings spreading from the sheet's foot (the drops are particles)
+            queue(origin, p3.add(out.scale(0.22)), new Surface(0.3, 0.95 + 0.25 * s, 3, 0.9F, 0, light));
+        } else if (drop[1] == WaterFeatureLook.CHANNEL) {
+            // a cascade: the sheet falls through the notch of the stone below onto its channel water; small rings stay in the channel
+            Vec3 hit = p3.add(out.scale(0.15));
+            int lc = net.minecraft.util.LightCoordsUtil.getLightCoords(level, BlockPos.containing(origin.add(hit).add(0, 0.2, 0)));
+            queue(origin, hit, new Surface(0.04, 0.17 + 0.05 * s, 2, 1.5F, 0, lc));
+            queue(origin, hit.add(across.scale(0.5)), new Surface(0.02, 0.11 + 0.03 * s, 2, 1.8F, 0.4F, lc));
+            queue(origin, hit.subtract(across.scale(0.5)), new Surface(0.02, 0.11 + 0.03 * s, 2, 1.8F, 0.75F, lc));
         }
     }
 
-    /**
-     * Rings ({@code n} of them from {@code r0} to {@code r1}, {@code rate} a second, shifted by {@code phase}) and foam ({@code halfX}
-     * by {@code halfZ}, turned {@code turn} quarter turns; none when 0) on the water surface.
-     */
-    private record Surface(double r0, double r1, int n, float rate, float phase, double halfX, double halfZ, int turn, int light, int water) {}
+    /** Ripple rings ({@code n} of them from {@code r0} to {@code r1}, {@code rate} a second, shifted by {@code phase}) on the water. */
+    private record Surface(double r0, double r1, int n, float rate, float phase, int light) {}
 
     private record Queued(Vec3 at, Surface s) {}
 
@@ -190,7 +188,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     }
 
     /**
-     * The rings and the foam on the water, after the translucent blocks: block entities are drawn before the water, so a translucent
+     * The jets and the rings on the water, after the translucent blocks: block entities are drawn before the water, so a translucent
      * quad on the surface would blend with the pond's floor, keep its depth and hide the water over it (it looked like brown rope).
      */
     public static void onRenderStage(org.overengineer.bettacraft.platform.client.RenderLevelStageEvent e) {
@@ -221,9 +219,6 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
         for (Queued q : list) if (q.s().n() > 0) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
         buffers.endBatch(type(RIPPLE));
-        VertexConsumer fv = buffers.getBuffer(type(FOAM));
-        for (Queued q : list) if (q.s().halfX() > 0) foam(ps, fv, q.at(), q.s().halfX(), q.s().halfZ(), time, q.s().light(), q.s().water(), q.s().turn());
-        buffers.endBatch(type(FOAM));
         ps.popPose();
         nanos += System.nanoTime() - t0;
     }
@@ -258,40 +253,6 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                 vertex(m, vc, cx + c1 * ri, y, cz + s1 * ri, u1, 1, 0xFFFFFF, a, light);
                 vertex(m, vc, cx + c1 * ro, y, cz + s1 * ro, u1, 0, 0xFFFFFF, a, light);
                 vertex(m, vc, cx + c0 * ro, y, cz + s0 * ro, u0, 0, 0xFFFFFF, a, light);
-            }
-        }
-    }
-
-    /**
-     * Churned foam on the water at {@code c}: two soft ellipses ({@code halfX} by {@code halfZ}, turned by {@code turn} quarter
-     * turns), full in the middle and fading to nothing at their rim, so no edge of a sprite shows. The texture lies fixed on the
-     * water (not turning) and its offset jumps every two ticks, so the foam boils; the patches breathe a little in size.
-     */
-    private static void foam(PoseStack ps, VertexConsumer vc, Vec3 c, double halfX, double halfZ, float time, int light, int water, int turn) {
-        Matrix4f m = ps.last().pose();
-        int step = (int) Math.floor(time * 10);
-        int tint = mix(water, 0xFFFFFF, 0.75);
-        boolean swap = turn % 2 != 0;
-        for (int layer = 0; layer < 2; layer++) {
-            int h = (step + layer * 7) * 0x9E3779B1;
-            float du = ((h >>> 8) & 0xFF) / 255F, dv = ((h >>> 16) & 0xFF) / 255F;
-            double breathe = (layer == 0 ? 1.0 : 0.7) * (1 + 0.07 * Math.sin(time * 5.3 + layer * 2.1));
-            double rx = (swap ? halfZ : halfX) * breathe, rz = (swap ? halfX : halfZ) * breathe;
-            double y = c.y + 0.02 + layer * 0.004;
-            int a = layer == 0 ? 200 : 170;
-            float cx = (float) c.x, cz = (float) c.z, fy = (float) y, frx = (float) rx, frz = (float) rz;
-            for (int i = 0; i < RING_SEGMENTS; i++) {
-                // the inner part full, the outer band fading out; the texture lies on the water (2 blocks a tile across, 1 along)
-                for (int band = 0; band < 2; band++) {
-                    float fi = band == 0 ? 0F : 0.55F, fo = band == 0 ? 0.55F : 1F;
-                    int ao = band == 0 ? a : 0;
-                    float x0 = cx + COS[i] * frx * fi, z0 = cz + SIN[i] * frz * fi, x1 = cx + COS[i + 1] * frx * fi, z1 = cz + SIN[i + 1] * frz * fi;
-                    float x2 = cx + COS[i + 1] * frx * fo, z2 = cz + SIN[i + 1] * frz * fo, x3 = cx + COS[i] * frx * fo, z3 = cz + SIN[i] * frz * fo;
-                    vertex(m, vc, x0, fy, z0, x0 * 0.5F + du, z0 + dv, tint, a, light);
-                    vertex(m, vc, x1, fy, z1, x1 * 0.5F + du, z1 + dv, tint, a, light);
-                    vertex(m, vc, x2, fy, z2, x2 * 0.5F + du, z2 + dv, tint, ao, light);
-                    vertex(m, vc, x3, fy, z3, x3 * 0.5F + du, z3 + dv, tint, ao, light);
-                }
             }
         }
     }

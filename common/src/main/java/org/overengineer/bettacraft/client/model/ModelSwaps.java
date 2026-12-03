@@ -24,7 +24,7 @@ import org.overengineer.bettacraft.registry.ModBlocks;
 /**
  * M52: which baked models of our blocks are replaced by our dynamic models after baking (NeoForge: ModifyBakingResult;
  * Fabric: the model loading plugin's after-bake modifier), the same on both loaders: cabinets (planks or stone of the
- * block entity; the item: {@code client.item.BlockModelItem}), filter pipes and bundles (covers, arms), the interior floor (its substrate) and the meshed plants.
+ * block entity; the item: {@code client.item.BlockModelItem}), filter pipes and bundles (covers, arms), disguised water spouts and waterfall stones, the interior floor (its substrate) and the meshed plants.
  */
 public final class ModelSwaps {
     private static volatile Map<BlockState, Function<BlockStateModel, DynamicModel>> swaps;
@@ -40,6 +40,7 @@ public final class ModelSwaps {
     public static void beforeBake() {
         CabinetBakedModel.clearSprites();
         tank = null;
+        WaterFeatureModel.clearSprites(); // M74: the face sprites of the disguises
         PipeQuads.clearCache(); // M68: the pipe quads hold the sprites of the old atlas
         org.overengineer.bettacraft.client.tank.TankFlanges.clearCache(); // M65: the bulkhead quads hold the sprite of the old atlas
     }
@@ -77,6 +78,9 @@ public final class ModelSwaps {
         }
         for (BlockState s : ModBlocks.FILTER_PIPE_BUNDLE.get().getStateDefinition().getPossibleStates()) {
             m.put(s, PipeBundleModel::new);
+        }
+        for (Block b : List.of(ModBlocks.WATER_SPOUT.get(), ModBlocks.WATERFALL_STONE.get())) { // M74: disguised water features
+            for (BlockState s : b.getStateDefinition().getPossibleStates()) m.put(s, WaterFeatureModel::new);
         }
         for (BlockState s : ModBlocks.INTERIOR_FLOOR.get().getStateDefinition().getPossibleStates()) {
             m.put(s, SubstrateFloorModel::new);

@@ -24,6 +24,7 @@ import org.overengineer.bettacraft.pond.PondPumpBlockEntity;
 import org.overengineer.bettacraft.pond.PondStatus;
 import org.overengineer.bettacraft.pond.feature.WaterFeatureBlock;
 import org.overengineer.bettacraft.pond.feature.WaterFeatureBlockEntity;
+import org.overengineer.bettacraft.pond.feature.WaterFeatureDisguise;
 import org.overengineer.bettacraft.pond.plants.PondPlant;
 import org.overengineer.bettacraft.registry.ModBlocks;
 import org.overengineer.bettacraft.registry.ModItems;
@@ -36,8 +37,10 @@ import org.slf4j.LoggerFactory;
  * 12 x 9, 2 deep, its multiblock filter standing 5 blocks off on the grass west of the pump, joined underground by two pipes that
  * meet in one pipe bundle right under the pump (the side "to filter": the bundle carries the supply and the return). The pump's top
  * (side "water feature") feeds a water spout on the north rim and a cascade of two waterfall stones in the north-east, its south side
- * (also "water feature") a garden fountain in the middle of the pond through a pipe under the floor. Koi and lilies. Checked after
- * building ({@link #PROBLEMS}): a pond, the filter works for it through the bundle, all four features run.
+ * (also "water feature") a garden fountain in the middle of the pond through a pipe under the floor. Koi and lilies. M74 follow-up:
+ * the lower stone of the cascade shows its notch; east of it a second cascade of three stones disguised as andesite, deepslate
+ * bricks and oak planks, west of the spout a second spout disguised as stone bricks. Checked after building ({@link #PROBLEMS}): a
+ * pond, the filter works for it through the bundle, all features run, the notches are there.
  */
 public final class DevShowcaseM74 {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/showcase");
@@ -61,7 +64,7 @@ public final class DevShowcaseM74 {
     /**
      * Builds the pond with {@code at} the row position at tank height (the ground two below, like the M71 row); returns the positions
      * the M74 smoke looks at ({@code pond}, {@code pump}, {@code filter}, {@code bundle}, {@code spout}, {@code fall1}, {@code fall2},
-     * {@code fountain}, {@code end}).
+     * {@code fountain}, {@code end}; M74 follow-up: {@code spout2}, {@code fallA}, {@code fallB}, {@code fallC} disguised).
      */
     public static Map<String, BlockPos> pond(ServerLevel level, BlockPos at) {
         PROBLEMS.clear();
@@ -100,6 +103,15 @@ public final class DevShowcaseM74 {
         set(level, fall1, south);
         set(level, fall2, south);
         set(level, fountain, ModBlocks.GARDEN_FOUNTAIN.get().defaultBlockState().setValue(WaterFeatureBlock.WATERLOGGED, true));
+        // M74 follow-up: a second spout west of the first (its back on the top's pipe), a cascade of three east of the first one
+        BlockPos spout2 = nw.offset(1, 1, -1), fallA = nw.offset(10, 3, -3), fallB = nw.offset(10, 2, -2), fallC = nw.offset(10, 1, -1);
+        set(level, spout2, ModBlocks.WATER_SPOUT.get().defaultBlockState().setValue(WaterFeatureBlock.FACING, Direction.SOUTH));
+        set(level, fallA.below(), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        set(level, fallA.below(2), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        set(level, fallB.below(), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        set(level, fallA, south);
+        set(level, fallB, south);
+        set(level, fallC, south);
         // the top: north along the rim's back to z -6, east to the spout's back, then north of it and on to the first stone's back
         int zs = spout.getZ() - pump.getZ() - 1; // the row behind the spout
         pipe(level, pump.above());
@@ -109,6 +121,9 @@ public final class DevShowcaseM74 {
         pipe(level, pump.offset(xs, 1, zs - 1));
         for (int x = xs + 1; x <= xf; x++) pipe(level, pump.offset(x, 1, zs - 1));
         pipe(level, pump.offset(xf, 2, zs - 1));
+        // on east, north behind the supports, east and up to the back of the disguised cascade's top stone
+        pipe(level, pump.offset(xf + 1, 1, zs - 1), pump.offset(xf + 1, 1, zs - 2), pump.offset(xf + 2, 1, zs - 2), pump.offset(xf + 2, 2, zs - 2),
+                pump.offset(xf + 2, 3, zs - 2));
         // the south side: along the rim to z +2, out west, down under the pond's floor and east under the fountain
         pipe(level, pump.south(), pump.offset(0, 0, 2), pump.offset(-1, 0, 2), pump.offset(-1, -1, 2), pump.offset(-1, -2, 2), pump.offset(-1, -3, 2));
         int xc = fountain.getX() - pump.getX(), zc = fountain.getZ() - pump.getZ();
@@ -121,6 +136,11 @@ public final class DevShowcaseM74 {
         be.setRole(Direction.DOWN, PondFaceRole.TO_FILTER);
         be.setRole(Direction.UP, PondFaceRole.FEATURE);
         be.setRole(Direction.SOUTH, PondFaceRole.FEATURE);
+        // the disguises (a block each, as a player's click would put on)
+        for (Map.Entry<BlockPos, Block> e : Map.of(fallA, Blocks.ANDESITE, fallB, Blocks.DEEPSLATE_BRICKS, fallC, Blocks.OAK_PLANKS, spout2, Blocks.STONE_BRICKS).entrySet()) {
+            if (!WaterFeatureDisguise.apply(level, e.getKey(), e.getValue().defaultBlockState(), new ItemStack(e.getValue()), null))
+                PROBLEMS.add("no disguise at " + e.getKey());
+        }
         // fish and plants
         for (int i = 0; i < 4; i++) DevPonds.fish(level, p.bottom(4 + i * 2, 3 + i % 3), TankmateSpecies.KOI, null, i % 2 == 0, 90F * i);
         DevPonds.plant(level, p.top(2, 6).above(), PondPlant.WATER_LILY_PINK, 2);
@@ -136,7 +156,12 @@ public final class DevShowcaseM74 {
         PondCare.care(level, be, 20);
         if (be.status() != PondStatus.POND) PROBLEMS.add("not a pond: " + be.status());
         if (head == null || !be.devices().filters().contains(head)) PROBLEMS.add("the filter does not work through the bundle: " + be.devices().filters() + " " + be.devices().issues());
-        for (Map.Entry<String, BlockPos> e : Map.of("spout", spout, "fall1", fall1, "fall2", fall2, "fountain", fountain).entrySet()) {
+        for (BlockPos n : List.of(fall2, fallB, fallC)) {
+            if (!level.getBlockState(n).getValue(WaterFeatureBlock.NOTCH)) PROBLEMS.add("no notch at " + n);
+        }
+        if (level.getBlockState(fall1).getValue(WaterFeatureBlock.NOTCH)) PROBLEMS.add("a notch at the top stone " + fall1);
+        for (Map.Entry<String, BlockPos> e : Map.of("spout", spout, "fall1", fall1, "fall2", fall2, "fountain", fountain, "spout2", spout2, "fallA", fallA,
+                "fallB", fallB, "fallC", fallC).entrySet()) {
             if (!(level.getBlockEntity(e.getValue()) instanceof WaterFeatureBlockEntity f) || !f.running())
                 PROBLEMS.add(e.getKey() + " does not run: " + (level.getBlockEntity(e.getValue()) instanceof WaterFeatureBlockEntity f ? f.state() : "no block entity"));
         }
@@ -149,6 +174,10 @@ public final class DevShowcaseM74 {
         out.put("fall1", fall1);
         out.put("fall2", fall2);
         out.put("fountain", fountain);
+        out.put("spout2", spout2);
+        out.put("fallA", fallA);
+        out.put("fallB", fallB);
+        out.put("fallC", fallC);
         out.put("end", at.offset(9 + 12 + 6, 0, 0));
         return out;
     }
