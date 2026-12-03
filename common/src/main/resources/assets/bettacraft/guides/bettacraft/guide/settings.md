@@ -114,7 +114,7 @@ decides whether the break protection also stops explosions and pistons. The **cl
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
 default 12; further away they stand still at almost no cost; the sway fades out over the last two blocks), the most plant
-vertices that sway per frame (`render.miniaturePlantVertexBudget`, 0 to 1,000,000, default 60,000; the nearest tanks
+vertices that sway per frame (`render.miniaturePlantVertexBudget`, 0 to 1,000,000, default 200,000; the nearest tanks
 first, the rest stand still; also inside a tank), whether their shadows sway too with a shader pack
 (`render.miniaturePlantSwayingShadows`, default off: the shadows come from the plants at rest; all three in the Mod
 settings under *Rendering*), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
