@@ -223,15 +223,22 @@ class UpdateCheckTest {
 
     @Test
     void buildInfo() throws IOException {
-        BuildInfo b = BuildInfo.parse("{\"version\":\"0.2.12-beta.1\",\"minecraft\":\"1.21.1\",\"curseforge\":\"\"}");
+        BuildInfo b = BuildInfo.parse("{\"version\":\"0.2.12-beta.1\",\"minecraft\":\"1.21.1\",\"curseforge\":\"\",\"modrinth\":\"\"}");
         assertEquals("0.2.12-beta.1", b.version());
         assertEquals("1.21.1", b.minecraft());
         assertNull(b.curseforgeUrl(), "no CurseForge link while the property is empty");
+        assertNull(b.modrinthUrl(), "no Modrinth link while the property is empty");
+        assertNull(BuildInfo.parse("{\"version\":\"1\"}").modrinthUrl(), "no Modrinth link in a build.json without the key");
+        assertNull(BuildInfo.parse("{\"modrinth\":\"http://modrinth.com/mod/x\"}").modrinthUrl(), "only https links");
         assertEquals("https://www.curseforge.com/minecraft/mc-mods/x",
                 BuildInfo.parse("{\"curseforge\":\"https://www.curseforge.com/minecraft/mc-mods/x\"}").curseforgeUrl());
+        BuildInfo both = BuildInfo.parse("{\"curseforge\":\"https://www.curseforge.com/minecraft/mc-mods/x\",\"modrinth\":\" https://modrinth.com/mod/x \"}");
+        assertEquals("https://modrinth.com/mod/x", both.modrinthUrl());
+        assertEquals("https://www.curseforge.com/minecraft/mc-mods/x", both.curseforgeUrl());
         // the source file has the placeholders Gradle fills in
         String src = Files.readString(Path.of("src/main/resources/assets/bettacraft/build.json"), StandardCharsets.UTF_8);
-        assertTrue(src.contains("${mod_version}") && src.contains("${minecraft_version}") && src.contains("${curseforge_url}"), src);
+        assertTrue(src.contains("${mod_version}") && src.contains("${minecraft_version}") && src.contains("${curseforge_url}")
+                && src.contains("${modrinth_url}"), src);
     }
 
     @Test
@@ -279,5 +286,16 @@ class UpdateCheckTest {
         // the [CurseForge] link comes from gradle.properties (curseforge_url, baked into build.json)
         String props = Files.readString(Path.of("../gradle.properties"), StandardCharsets.UTF_8);
         assertTrue(props.lines().anyMatch(l -> l.trim().equals("curseforge_url=https://www.curseforge.com/minecraft/mc-mods/bettacraft")),"curseforge_url in gradle.properties");
+    }
+
+    @Test
+    void modrinthPageIsSetForTheBuild() throws IOException {
+        // the [Modrinth] link comes from gradle.properties (modrinth_url, baked into build.json); both loader builds expand it
+        String props = Files.readString(Path.of("../gradle.properties"), StandardCharsets.UTF_8);
+        assertTrue(props.lines().anyMatch(l -> l.trim().equals("modrinth_url=https://modrinth.com/mod/bettacraft")), "modrinth_url in gradle.properties");
+        for (String loader : new String[]{"neoforge", "fabric"}) {
+            String gradle = Files.readString(Path.of("../" + loader + "/build.gradle"), StandardCharsets.UTF_8);
+            assertTrue(gradle.contains("modrinth_url     : project.findProperty('modrinth_url')"), loader + "/build.gradle expands modrinth_url");
+        }
     }
 }

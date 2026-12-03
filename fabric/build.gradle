@@ -645,11 +645,12 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 // M73: the build constants of the update check (assets/bettacraft/build.json of common): the mod version, the Minecraft version
-// of the release tags and the CurseForge page (curseforge_url; empty: the update message has no CurseForge link)
+// of the release tags, the CurseForge page (curseforge_url) and the Modrinth page (modrinth_url; empty: no such link)
 def buildInfoProperties = [
         mod_version      : mod_version,
         minecraft_version: minecraft_version,
         curseforge_url   : project.findProperty('curseforge_url') ?: '',
+        modrinth_url     : project.findProperty('modrinth_url') ?: '',
 ]
 tasks.named('processResources', ProcessResources).configure {
     inputs.properties buildInfoProperties
