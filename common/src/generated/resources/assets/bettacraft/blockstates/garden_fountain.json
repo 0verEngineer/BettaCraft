@@ -1,15 +1,27 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,notch=false": {
       "model": "bettacraft:block/garden_fountain"
     },
-    "facing=north": {
+    "facing=east,notch=true": {
       "model": "bettacraft:block/garden_fountain"
     },
-    "facing=south": {
+    "facing=north,notch=false": {
       "model": "bettacraft:block/garden_fountain"
     },
-    "facing=west": {
+    "facing=north,notch=true": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=south,notch=false": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=south,notch=true": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=west,notch=false": {
+      "model": "bettacraft:block/garden_fountain"
+    },
+    "facing=west,notch=true": {
       "model": "bettacraft:block/garden_fountain"
     }
   }

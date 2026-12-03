@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,notch=false": {
       "model": "bettacraft:block/waterfall_stone",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,notch=true": {
+      "model": "bettacraft:block/waterfall_stone_notched",
+      "y": 90
+    },
+    "facing=north,notch=false": {
       "model": "bettacraft:block/waterfall_stone"
     },
-    "facing=south": {
+    "facing=north,notch=true": {
+      "model": "bettacraft:block/waterfall_stone_notched"
+    },
+    "facing=south,notch=false": {
       "model": "bettacraft:block/waterfall_stone",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,notch=true": {
+      "model": "bettacraft:block/waterfall_stone_notched",
+      "y": 180
+    },
+    "facing=west,notch=false": {
       "model": "bettacraft:block/waterfall_stone",
+      "y": 270
+    },
+    "facing=west,notch=true": {
+      "model": "bettacraft:block/waterfall_stone_notched",
       "y": 270
     }
   }

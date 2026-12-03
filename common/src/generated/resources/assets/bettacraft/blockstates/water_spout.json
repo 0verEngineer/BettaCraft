@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,notch=false": {
       "model": "bettacraft:block/water_spout",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,notch=true": {
+      "model": "bettacraft:block/water_spout",
+      "y": 90
+    },
+    "facing=north,notch=false": {
       "model": "bettacraft:block/water_spout"
     },
-    "facing=south": {
+    "facing=north,notch=true": {
+      "model": "bettacraft:block/water_spout"
+    },
+    "facing=south,notch=false": {
       "model": "bettacraft:block/water_spout",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,notch=true": {
+      "model": "bettacraft:block/water_spout",
+      "y": 180
+    },
+    "facing=west,notch=false": {
+      "model": "bettacraft:block/water_spout",
+      "y": 270
+    },
+    "facing=west,notch=true": {
       "model": "bettacraft:block/water_spout",
       "y": 270
     }

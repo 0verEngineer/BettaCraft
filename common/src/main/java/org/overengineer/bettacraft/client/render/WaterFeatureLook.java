@@ -36,14 +36,21 @@ public final class WaterFeatureLook {
         return s.hasProperty(WaterFeatureBlock.FACING) ? s.getValue(WaterFeatureBlock.FACING) : Direction.NORTH;
     }
 
-    private record Drop(long time, double y, boolean water) {}
+    /** What the water of a spout or waterfall lands on ({@link #dropTo}): a block, water, the channel of a notched waterfall stone. */
+    public static final int SOLID = 0, WATER = 1, CHANNEL = 2;
+
+    private record Drop(long time, double y, int type) {}
 
     private static final Map<WaterFeatureBlockEntity, Drop> DROPS = new WeakHashMap<>();
 
     /**
      * The world height the water of a spout or waterfall falls to in the column {@code dist} blocks in front of it (the top of the
-     * first water, of a waterfall stone's channel, or of a block), and whether it is water. Looked up once a second.
+     * first water, of the channel of a notched waterfall stone (a cascade), or of a block) and what it is ({@link #SOLID},
+     * {@link #WATER}, {@link #CHANNEL}). Looked up once a second.
      */
+    /** Height of the water in a waterfall stone's channel (block relative; its floor is at 10/16). */
+    public static final double CHANNEL_Y = 10.7 / 16.0;
+
     public static synchronized double[] dropTo(WaterFeatureBlockEntity be, int dist) {
         Level level = be.getLevel();
         long now = level == null ? 0 : level.getGameTime();
@@ -52,25 +59,27 @@ public final class WaterFeatureLook {
             d = lookUp(be, dist, now);
             DROPS.put(be, d);
         }
-        return new double[]{d.y(), d.water() ? 1 : 0};
+        return new double[]{d.y(), d.type()};
     }
 
     private static Drop lookUp(WaterFeatureBlockEntity be, int dist, long now) {
         Level level = be.getLevel();
         BlockPos col = be.getBlockPos().relative(facing(be), dist);
         double fallback = Double.isNaN(be.surfaceY()) ? be.getBlockPos().getY() - 1.0 : be.surfaceY();
-        if (level == null) return new Drop(now, fallback, true);
+        if (level == null) return new Drop(now, fallback, WATER);
         for (int dy = 0; dy <= WaterFeatureKind.MAX_DROP + 2; dy++) {
             BlockPos p = col.below(dy);
             if (!level.isLoaded(p)) break;
             BlockState s = level.getBlockState(p);
             if (s.isAir()) continue;
             FluidState f = s.getFluidState();
-            if (s.getBlock() instanceof WaterFeatureBlock b && b.kind() == WaterFeatureKind.WATERFALL) return new Drop(now, p.getY() + 10 / 16.0, false);
-            if (!f.isEmpty()) return new Drop(now, p.getY() + f.getHeight(level, p), true);
-            return new Drop(now, p.getY() + Math.max(0.05, s.getShape(level, p).max(Direction.Axis.Y)), false);
+            // M74: a notched waterfall stone takes the sheet through its notch: it ends on the water of its channel
+            if (s.getBlock() instanceof WaterFeatureBlock b && b.kind() == WaterFeatureKind.WATERFALL && s.getValue(WaterFeatureBlock.NOTCH))
+                return new Drop(now, p.getY() + CHANNEL_Y, CHANNEL);
+            if (!f.isEmpty()) return new Drop(now, p.getY() + f.getHeight(level, p), WATER);
+            return new Drop(now, p.getY() + Math.max(0.05, s.getShape(level, p).max(Direction.Axis.Y)), SOLID);
         }
-        return new Drop(now, fallback, true);
+        return new Drop(now, fallback, WATER);
     }
 
     /** The spout's nozzle (world). */

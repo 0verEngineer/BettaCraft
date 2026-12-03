@@ -1304,7 +1304,7 @@ M71_WORLD = {"pond_garden": "pond_garden_above", "pond_tropical": "pond_tropic_a
              "pond_filter_segments": "filter_segments"}
 M72_FILTER = (76, 48, 1204, 912)  # the 280 x 214 multiblock filter screen at GUI scale 4
 M74_WORLD = {"pond_water_features": "pond", "water_spout": "spout", "waterfall_cascade": "cascade", "garden_fountain": "fountain",
-             "pond_filter_pipes": "filter"}
+             "pond_filter_pipes": "filter", "waterfall_notch": "notch_close", "water_features_disguised": "disguised"}
 M71_MENUS = {"pond_menu_overview": "menu_0", "pond_menu_water": "menu_1", "pond_menu_animals": "menu_2", "pond_menu_breeding": "menu_tropic_breeding",
              "pond_menu_devices": "menu_4", "pond_menu_log": "menu_5", "pond_menu_open": "menu_open_pump"}
 

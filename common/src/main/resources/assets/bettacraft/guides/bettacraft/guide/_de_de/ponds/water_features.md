@@ -38,11 +38,25 @@ Drei Dekorationen für einen [Teich](../ponds.md), die auch etwas tun: das plät
   ![Ein Wasserspeier an der Teichwand](../images/water_spout.png)
 * **Wasserfallstein:** ein Rohr an **hinten oder unten** anschließen. Das Wasser läuft über seine Vorderkante. Weitere Steine
   als **Stufen** setzen, jeder einen Block tiefer und einen Block weiter vorn (der nächste darf bis zu vier Blöcke tiefer in der
-  Spalte vor dem oberen liegen): eine Kaskade. Das Wasser des letzten Steins muss den Teich erreichen.
+  Spalte vor dem oberen liegen): eine Kaskade. Das Wasser des letzten Steins muss den Teich erreichen. Ein Stein, den ein anderer
+  von hinten oben speist, bekommt von selbst eine **Kerbe** in seiner hinteren Kante, durch die das Wasser des oberen Steins in
+  seine Rinne fällt (sie schließt sich wieder, wenn der obere Stein fehlt oder ein Block auf dem unteren steht).
   ![Eine Kaskade aus drei Wasserfallsteinen](../images/waterfall_cascade.png)
+  ![Die Kerbe des unteren Steins einer Kaskade](../images/waterfall_notch.png)
 * **Springbrunnen:** ins Teichwasser setzen (er ist wassergefüllt); in einem tiefen Teich auf eine Säule aus Stein. Mit einem
   Rohr **von unten oder von der Seite** speisen. Sein Strahl steigt über die Oberfläche und fällt in vier Bögen zurück.
   ![Ein Springbrunnen im Teich](../images/garden_fountain.png)
+
+## Tarnen
+
+Ein Wasserspeier oder Wasserfallstein kann das Aussehen eines Blocks annehmen: **mit einem vollen, undurchsichtigen Block
+rechtsklicken** (jeder Stein, Bretter, Ziegel, Stämme, auch aus anderen Mods). Ein Block wird verbraucht (nicht im
+Kreativmodus); die Form bleibt, gezeichnet mit den Texturen dieses Blocks. Ein anderer Block tauscht ihn und gibt den alten
+zurück; die **Rohrzange** oder ein **Schleich-Klick mit leerer Hand** nimmt ihn ab, und beim Abbauen fällt er heraus. Glas, Laub,
+Stufen, Blöcke mit Blockobjekt und Bettacrafts eigene Blöcke werden abgelehnt (sie werden wie üblich gesetzt; zum Setzen an ein
+Wasserspiel schleichen). Schalter: `features.ponds.waterFeatureDisguise`.
+
+![Eine Kaskade aus Andesit, Tiefenschieferziegeln und Eichenbrettern neben der einfachen, und ein getarnter Speier](../images/water_features_disguised.png)
 
 ## Speisen
 
