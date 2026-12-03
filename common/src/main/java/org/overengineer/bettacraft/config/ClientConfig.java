@@ -69,7 +69,7 @@ public final class ClientConfig {
                 .defineInRange("miniaturePlantSwayDistance", 12, 0, 64);
         MINIATURE_PLANT_VERTEX_BUDGET = b.comment("At most this many plant vertices sway per frame in the miniatures and inside a tank (the nearest first); "
                         + "the other plants stand still. Higher looks livelier in big planted rooms but costs frame time (shader packs: about twice)")
-                .defineInRange("miniaturePlantVertexBudget", 60000, 0, 1000000);
+                .defineInRange("miniaturePlantVertexBudget", 200000, 0, 1000000);
         MINIATURE_PLANT_SWAYING_SHADOWS = b.comment("With a shader pack, the shadows of the swaying miniature plants sway too (costs about as much frame time as the "
                         + "swaying itself; off: the shadows come from the plants at rest)")
                 .define("miniaturePlantSwayingShadows", false);
@@ -140,7 +140,7 @@ public final class ClientConfig {
     }
 
     public static int plantVertexBudget() {
-        return CommonConfig.getOr(MINIATURE_PLANT_VERTEX_BUDGET, 60000);
+        return CommonConfig.getOr(MINIATURE_PLANT_VERTEX_BUDGET, 200000);
     }
 
     public static boolean plantSwayingShadows() {
