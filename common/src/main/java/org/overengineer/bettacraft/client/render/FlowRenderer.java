@@ -106,13 +106,19 @@ public final class FlowRenderer {
     /** Jet ribbons along the given centre line (world coordinates minus {@code origin}). */
     public static void jet(PoseStack ps, VertexConsumer vc, List<Vec3> line, Direction inward, Vec3 origin, int light, float time,
                            float width, float alpha) {
+        jet(ps, vc, line, inward, origin, light, time, width, alpha, JET_COLOR & 0xFFFFFF);
+    }
+
+    /** M74: the same with the tint {@code rgb}. */
+    public static void jet(PoseStack ps, VertexConsumer vc, List<Vec3> line, Direction inward, Vec3 origin, int light, float time,
+                           float width, float alpha, int rgb) {
         if (line.size() < 2) return;
         Matrix4f m = ps.last().pose();
         // lateral (horizontal, across the flow) and a second ribbon rotated by 90 degrees around the flow
         Vec3 lateral = new Vec3(-inward.getStepZ(), 0, inward.getStepX()).scale(width);
         double len = 0;
         int a = Math.round(alpha * ((JET_COLOR >>> 24) & 0xFF));
-        int r = (JET_COLOR >> 16) & 0xFF, g = (JET_COLOR >> 8) & 0xFF, b = JET_COLOR & 0xFF;
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
         float scroll = -time * 1.6F;
         for (int i = 0; i < line.size() - 1; i++) {
             Vec3 p0 = line.get(i).subtract(origin), p1 = line.get(i + 1).subtract(origin);
