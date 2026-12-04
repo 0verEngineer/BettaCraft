@@ -127,6 +127,10 @@ py tools/ci/test_modrinth.py                      # M74: Modrinth release payloa
   and Unbound, BSL, MakeUp) and none. `-Pgametestrepeat=<n>` (GameTests, both loaders) runs every test of the run n times (M72: copy i
   in its own batch `<batch>_r<i>`, so config batches stay alone), for hunting flaky tests (with `-Pgametests=<prefix>`).
   `-Pm63parts=water,decor`: `decor` is a decorated open tank whose miniature must not show outside the tank (with and without it).
+- M74 client smoke `-Psmoketestm74 [-Pshaders]` (both loaders; Fabric 1.21.1 with Iris: `prodFabricClient`; `-Pm74parts=all,shaders,frames`,
+  `-Pm74packs=none,<pack.zip>,...`): M75 `frames` = 24 consecutive frames (read back at `RenderSystem.flipFrame`, `DevWaterFrames`) of a
+  waterfall's stream, bend and rings per pack, guards against frames without the water (flicker) and dark/brown rings
+  (`screenshots/m75_frames.tsv`, strips `screenshots/m75/`). Stage draws use their own buffers: Iris swaps the level's buffer source.
 - **Real-world tour** (M63b, rule of `AGENT-RULES.md` for every rendering change) `runClient -Psmoketestworldtour -Pshaders` (Fabric:
   `runFabricClient`, 1.21.1 `prodFabricClient`): a fresh copy `Bettacraft Rundgang` of the showcase (`-PtourSource=<world>`; default
   the showcase, else the branch's upgrade reference world), every tank from the front, the side, above and just below the surface,
