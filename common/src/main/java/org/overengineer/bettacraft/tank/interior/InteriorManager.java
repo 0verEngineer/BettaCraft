@@ -527,7 +527,7 @@ public final class InteriorManager {
                     if (be == null) continue;
                     int[] q = turnLocal(old, moved, s, map, x, 0, z);
                     BlockPos to = new BlockPos(target.originX() + q[0], InteriorRegion.FLOOR_Y, target.originZ() + q[2]);
-                    if (target.containsShell(to)) Substrate.set(interior, to, be.substrate(), be.paid());
+                    if (target.containsShell(to)) Substrate.set(interior, to, be.substrate(), be.costPer(), null);
                 }
         } else {
             collectFloor(interior, src, lostFloor);
@@ -574,11 +574,10 @@ public final class InteriorManager {
         InteriorWorldOps.forEachBlock(interior, a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ(),
                 (x, y, z, st) -> InteriorDrops.collect(interior, m.set(x, y, z).immutable(), st, items));
         if (off.getY() == 0) {
+            SubstrateCost.Refund refund = new SubstrateCost.Refund(); // M75: shares of a block add up over the floor under it
             for (int x = a.getX(); x <= b.getX(); x++)
-                for (int z = a.getZ(); z <= b.getZ(); z++) {
-                    ItemStack back = Substrate.clear(interior, new BlockPos(x, InteriorRegion.FLOOR_Y, z));
-                    if (!back.isEmpty()) items.add(back);
-                }
+                for (int z = a.getZ(); z <= b.getZ(); z++) Substrate.clear(interior, new BlockPos(x, InteriorRegion.FLOOR_Y, z), refund);
+            items.addAll(refund.whole());
         }
         // M13: aquarium plants rooted in this block come out as whole plants (with their stage)
         for (var pl : new ArrayList<>(r.plants().all())) {
@@ -616,13 +615,14 @@ public final class InteriorManager {
 
     /** Takes all floor substrate of a region out (paid substrate as items). */
     private static void collectFloor(ServerLevel level, InteriorRegion src, List<ItemStack> out) {
+        SubstrateCost.Refund refund = new SubstrateCost.Refund(); // M75: shares of a block add up over the floor
         for (int x = 0; x < src.sizeX(); x++)
             for (int z = 0; z < src.sizeZ(); z++) {
                 BlockPos at = new BlockPos(src.originX() + x, InteriorRegion.FLOOR_Y, src.originZ() + z);
                 if (!(level.getBlockEntity(at) instanceof InteriorFloorBlockEntity)) continue;
-                ItemStack back = Substrate.clear(level, at);
-                if (!back.isEmpty()) out.add(back);
+                Substrate.clear(level, at, refund);
             }
+        out.addAll(refund.whole());
     }
 
     /** Copies the floor substrate of a source box (local x/z) to the target region at offset dx/dz. */
@@ -633,7 +633,7 @@ public final class InteriorManager {
                 InteriorFloorBlockEntity be = Substrate.active(level, from); // M17: not a stale one
                 if (be != null) {
                     BlockPos to = new BlockPos(target.originX() + dx + x, InteriorRegion.FLOOR_Y, target.originZ() + dz + z);
-                    if (target.containsShell(to)) Substrate.set(level, to, be.substrate(), be.paid());
+                    if (target.containsShell(to)) Substrate.set(level, to, be.substrate(), be.costPer(), null);
                 }
             }
     }
