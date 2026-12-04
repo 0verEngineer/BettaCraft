@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:substrate_trowel"
+        "recipes": "bettacraft:substrate_trowel"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
