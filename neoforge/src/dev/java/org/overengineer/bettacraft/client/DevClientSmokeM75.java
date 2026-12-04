@@ -55,6 +55,7 @@ final class DevClientSmokeM75 {
     private int guiScale;
     private String lang;
     private int drawn0;
+    private volatile int filled, bare;
 
     DevClientSmokeM75() {
         then(1, () -> {
@@ -105,14 +106,26 @@ final class DevClientSmokeM75 {
         then(1, () -> server(p -> {
             p.setGameMode(GameType.CREATIVE);
             p.setItemInHand(InteractionHand.MAIN_HAND, linked(TrowelMode.FILL, Blocks.GRAVEL, 5, Blocks.SAND, 3, Blocks.COARSE_DIRT, 2));
-            click(p, 10, 10);
-            click(p, 36, 30); // the 8 gravel of step 3 are another look: a second fill
+            filled = 0; // fills of the bare floor: the 64x64 areas around the clicks cover the 48 x 48 floor together
+            filled += click(p, 40, 40);
+            filled += click(p, 4, 4);
+            filled += click(p, 44, 4); // the two corners the 64x64 areas leave out
+            filled += click(p, 4, 44);
+            bare = 0;
+            ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
+            for (int x = 0; x < region.sizeX(); x++)
+                for (int z = 0; z < region.sizeZ(); z++) {
+                    var st = in.getBlockState(new BlockPos(region.originX() + x, InteriorRegion.FLOOR_Y, region.originZ() + z));
+                    if (!st.getValue(org.overengineer.bettacraft.tank.interior.InteriorFloorBlock.SUBSTRATE)) {
+                        if (bare++ < 6) LOGGER.info("[smoketest] M75 bare after the fills: {}/{}", x, z);
+                    }
+                }
             TrowelData.of(p.getMainHandItem()).withMode(TrowelMode.NINE).store(p.getMainHandItem());
             stand(p, 10, 14, 8, 22, 22);
         }));
+        then(1, () -> mc.options.hideGui = true);
         then(60, () -> {
-            mc.options.hideGui = true;
-            check(SubstrateTrowel.last != null && SubstrateTrowel.last.changed() > 0, "the floor filled: " + SubstrateTrowel.last);
+            check(bare == 0 && filled > 2000, "the bare floor filled: " + filled + " floor blocks set, " + bare + " left bare");
             shot("mixed_floor");
         });
         // 5: the fill outline: the clicked block and the 64x64 area
@@ -134,6 +147,11 @@ final class DevClientSmokeM75 {
         then(1, () -> server(p -> click(p, 24, 24)));
         then(15, () -> {
             check(SubstrateTrowel.last != null && SubstrateTrowel.last.changed() == 81, "81 floor blocks cleared: " + SubstrateTrowel.last);
+            BlockPos c = new BlockPos(region.originX() + 24, InteriorRegion.FLOOR_Y, region.originZ() + 24);
+            var st = mc.level.getBlockState(c);
+            // (the client keeps the old block entity of a floor block that stays a floor block; the model and the tint ask the state)
+            check(st.is(ModBlocks.INTERIOR_FLOOR.get()) && !st.getValue(org.overengineer.bettacraft.tank.interior.InteriorFloorBlock.SUBSTRATE),
+                    "the client has the cleared floor bare: " + st);
             shot("removed");
         });
         // 7: shift + mouse wheel through the mouse handler: the mode moves on, the hotbar stays
@@ -166,6 +184,7 @@ final class DevClientSmokeM75 {
         // 8: the menu en and de, a link slot's tooltip, the item tooltip
         for (String code : List.of("en_us", "de_de")) {
             then(1, () -> {
+                mouseTo(0, 0); // no tooltip in the plain menu picture
                 language(code);
                 scale(4);
                 mc.options.hideGui = false;
@@ -198,6 +217,8 @@ final class DevClientSmokeM75 {
             mc.options.hideGui = false;
             server(p -> {
                 p.setGameMode(GameType.CREATIVE);
+                var reach = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+                if (reach != null) reach.setBaseValue(reach.getAttribute().value().getDefaultValue());
                 InteriorManager.leave(p);
             });
         });
@@ -229,6 +250,9 @@ final class DevClientSmokeM75 {
         region = InteriorManager.ensureRegion(level, c);
         tankPos = base;
         p.setGameMode(GameType.SURVIVAL);
+        // the views look at the floor from a few blocks away: the reach of the scene's player covers them
+        var reach = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE);
+        if (reach != null) reach.setBaseValue(48);
         p.getAbilities().mayfly = true;
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
@@ -249,9 +273,13 @@ final class DevClientSmokeM75 {
         return t;
     }
 
-    private void click(ServerPlayer p, int lx, int lz) {
-        if (region == null) return;
-        SubstrateTrowel.apply(p, InteractionHand.MAIN_HAND, new BlockPos(region.originX() + lx, InteriorRegion.FLOOR_Y, region.originZ() + lz));
+    private int click(ServerPlayer p, int lx, int lz) {
+        if (region == null) return 0;
+        return SubstrateTrowel.apply(p, hand(), new BlockPos(region.originX() + lx, InteriorRegion.FLOOR_Y, region.originZ() + lz)).changed();
+    }
+
+    private static InteractionHand hand() {
+        return InteractionHand.MAIN_HAND;
     }
 
     /** The player in the interior at local (x, eye height y above the floor, z), looking at the floor block (tx, tz). */
@@ -286,11 +314,15 @@ final class DevClientSmokeM75 {
         double scale = mc.getWindow().getGuiScale();
         int x = (mc.getWindow().getGuiScaledWidth() - SubstrateTrowelMenu.WIDTH) / 2 + SubstrateTrowelMenu.linkX(i) + 8;
         int y = (mc.getWindow().getGuiScaledHeight() - SubstrateTrowelMenu.HEIGHT) / 2 + SubstrateTrowelMenu.LINK_Y + 8;
+        mouseTo(x * scale, y * scale);
+    }
+
+    private void mouseTo(double px, double py) {
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
                 fld.setAccessible(true);
-                fld.setDouble(mc.mouseHandler, f.equals("xpos") ? x * scale : y * scale);
+                fld.setDouble(mc.mouseHandler, f.equals("xpos") ? px : py);
             }
         } catch (ReflectiveOperationException e) {
             LOGGER.warn("[smoketest] M75 cannot move the mouse: {}", e.toString());
@@ -318,11 +350,12 @@ final class DevClientSmokeM75 {
         for (String key : new String[]{"gui.bettacraft.trowel.hint", "gui.bettacraft.trowel.hint_empty", "gui.bettacraft.trowel.drag"}) {
             String t = Component.translatable(key).getString();
             rawKeys(code + " " + key, t);
-            // the hint: two lines at 0.75 next to the mode button, the drag hint two lines at 0.75 over the panel
-            int room = key.endsWith("drag") ? (int) ((SubstrateTrowelMenu.WIDTH - 16) / 0.75F) : (int) ((SubstrateTrowelMenu.WIDTH - 92) / 0.75F);
-            int lines = mc.font.split(Component.translatable(key), room).size();
+            // the hint: two lines at 0.75 next to the mode button, the drag hint three lines at 0.75 over the panel
+            boolean drag = key.endsWith("drag");
+            int room = drag ? (int) ((SubstrateTrowelMenu.WIDTH - 16) / 0.75F) : (int) ((SubstrateTrowelMenu.WIDTH - 98) / 0.75F);
+            int lines = mc.font.split(Component.translatable(key), room).size(), max = drag ? 3 : 2;
             LOGGER.info("[smoketest] M75 {} {}: {} line(s): {}", code, key, lines, t);
-            if (lines > 2) problem(code + ": " + key + " needs " + lines + " lines (room for 2)");
+            if (lines > max) problem(code + ": " + key + " needs " + lines + " lines (room for " + max + ")");
         }
         ItemStack stack = mc.player.getMainHandItem();
         List<Component> lines = stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL);

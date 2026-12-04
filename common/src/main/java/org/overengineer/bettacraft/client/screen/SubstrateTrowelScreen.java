@@ -105,7 +105,7 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
         }
         // the hint right of the mode button and under it, small and grey
         Component hint = Component.translatable(menu.linked(0).isEmpty() ? "gui.bettacraft.trowel.hint_empty" : "gui.bettacraft.trowel.hint");
-        List<FormattedCharSequence> lines = font.split(hint, (int) ((imageWidth - 92) / 0.75F));
+        List<FormattedCharSequence> lines = font.split(hint, (int) ((imageWidth - 98) / 0.75F));
         g.pose().pushMatrix();
         g.pose().translate(90F, 62F);
         g.pose().scale(0.75F, 0.75F);
@@ -122,7 +122,7 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
         g.pose().scale(0.75F, 0.75F);
         y = 0;
         for (FormattedCharSequence l : drag) {
-            if (y > 9) break;
+            if (y > 2 * 9) break;
             g.text(font, l, 0, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0x606060), false);
             y += 9;
         }

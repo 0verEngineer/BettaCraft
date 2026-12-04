@@ -31,16 +31,25 @@ public final class SubstrateFloorModel extends WrappedModel {
         return data.get(InteriorFloorBlockEntity.SUBSTRATE_STATE);
     }
 
+    /**
+     * M75: a floor block without substrate shows the plain floor even when the model data of its removed block entity is still
+     * cached for the position (the trowel clears many floor blocks at once; they kept their old look until the next reload).
+     */
+    private static boolean bare(@Nullable BlockState state) {
+        return state != null && state.hasProperty(org.overengineer.bettacraft.tank.interior.InteriorFloorBlock.SUBSTRATE)
+                && !state.getValue(org.overengineer.bettacraft.tank.interior.InteriorFloorBlock.SUBSTRATE);
+    }
+
     @Override
     public List<BakedQuad> quads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelValues data, @Nullable ChunkSectionLayer renderType) {
-        BlockState s = substrate(data);
+        BlockState s = bare(state) ? null : substrate(data);
         if (s == null) return super.quads(state, side, rand, data, renderType);
         return ClientPlatform.get().quads(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(s), s, side, rand, renderType);
     }
 
     @Override
     public java.util.Collection<ChunkSectionLayer> layers(BlockState state, RandomSource rand, ModelValues data) {
-        BlockState s = substrate(data);
+        BlockState s = bare(state) ? null : substrate(data);
         if (s == null) return super.layers(state, rand, data);
         return ClientPlatform.get().layers(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(s), s, rand);
     }
@@ -53,7 +62,7 @@ public final class SubstrateFloorModel extends WrappedModel {
 
     /** The floor is tinted like its substrate (grass, moss). */
     public static int blockColor(BlockState state, @Nullable net.minecraft.client.renderer.block.BlockAndTintGetter level, @Nullable net.minecraft.core.BlockPos pos, int tint) {
-        if (level == null || pos == null || !(level.getBlockEntity(pos) instanceof InteriorFloorBlockEntity be)) return -1;
+        if (level == null || pos == null || bare(state) || !(level.getBlockEntity(pos) instanceof InteriorFloorBlockEntity be)) return -1;
         return org.overengineer.bettacraft.client.ClientSetup.tint(be.substrate(), level, pos, tint);
     }
 }

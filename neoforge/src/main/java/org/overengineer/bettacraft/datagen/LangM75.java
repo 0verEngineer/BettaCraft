@@ -31,9 +31,9 @@ final class LangM75 {
         a.accept("gui.bettacraft.trowel.mode.tooltip", "Click: the next area, shift-click: the one before (in the world: shift + mouse wheel). Fill: every connected floor block of the same look, within the fill area of the server");
         a.accept("gui.bettacraft.trowel.weight_minus", "Less often (shift: by 10)");
         a.accept("gui.bettacraft.trowel.weight_plus", "More often (shift: by 10)");
-        a.accept("gui.bettacraft.trowel.hint", "Sets the linked blocks, mixed by weight");
-        a.accept("gui.bettacraft.trowel.hint_empty", "Nothing linked: the trowel removes the substrate");
-        a.accept("gui.bettacraft.trowel.drag", "Drag blocks from your inventory onto the slots (or shift-click them) to link them; they stay in your inventory. Click a slot with an empty cursor to unlink it.");
+        a.accept("gui.bettacraft.trowel.hint", "Sets the linked blocks by weight");
+        a.accept("gui.bettacraft.trowel.hint_empty", "Nothing linked: removes substrate");
+        a.accept("gui.bettacraft.trowel.drag", "Drag blocks onto the slots (or shift-click them) to link them; they stay in your inventory. Empty cursor on a slot: unlink.");
         a.accept("gui.bettacraft.trowel.link_this", "Link %s");
         a.accept("gui.bettacraft.trowel.not_substrate", "%s cannot be a substrate (only full blocks without a block entity)");
         a.accept("gui.bettacraft.trowel.slot_empty", "Empty: drop a block here to link it");
