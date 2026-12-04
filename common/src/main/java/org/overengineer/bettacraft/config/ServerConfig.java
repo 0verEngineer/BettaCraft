@@ -109,6 +109,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.ConfigValue<Integer> INTERIOR_DEFAULT_SCALE;
     public static final ModConfigSpec.BooleanValue INTERIOR_SUBSTRATE_COSTS_BLOCK;
     public static final ModConfigSpec.IntValue INTERIOR_MAX_RENDERED_BLOCKS;
+    /** M75: floor blocks one block covers with the substrate trowel. */
+    public static final ModConfigSpec.IntValue INTERIOR_TROWEL_FLOORS_PER_BLOCK;
+    /** M75: the rectangle a fill of the substrate trowel stays in ("width x depth"). */
+    public static final ModConfigSpec.ConfigValue<String> INTERIOR_TROWEL_FILL_AREA;
     public static final ModConfigSpec.IntValue INTERIOR_LEAVE_SNEAK_TICKS;
     /** M15: how steeply up a player has to look (degrees above the horizon) while sneaking to leave the interior. */
     public static final ModConfigSpec.IntValue INTERIOR_LEAVE_LOOK_UP;
@@ -528,6 +532,12 @@ public final class ServerConfig {
         INTERIOR_DEFAULT_SCALE = b.comment("Interior blocks per tank block for NEW tanks (4, 8 or 16). Existing tanks keep their scale.")
                 .defineInList("defaultScale", 16, java.util.Arrays.asList(4, 8, 16)); // not List.of: NPE on null check
         INTERIOR_SUBSTRATE_COSTS_BLOCK = b.comment("Setting a floor texture consumes one block").define("substrateCostsBlock", true);
+        INTERIOR_TROWEL_FLOORS_PER_BLOCK = b.comment("Substrate trowel: floor blocks one block covers (the use is rounded up, the rest stays as credit in the trowel;",
+                        "removing gives back what each floor block cost)").defineInRange("trowelFloorsPerBlock", 2, 1, 16);
+        INTERIOR_TROWEL_FILL_AREA = b.comment("Substrate trowel: the fill stays in a rectangle of this size around the clicked floor block, \"width x depth\"",
+                        "(e.g. 64x64; each 1 to 1024; an invalid value becomes 64x64)")
+                .define("trowelFillArea", org.overengineer.bettacraft.tank.interior.trowel.TrowelArea.DEFAULT_TEXT,
+                        org.overengineer.bettacraft.tank.interior.trowel.TrowelArea::valid);
         INTERIOR_MAX_RENDERED_BLOCKS = b.comment("Maximum number of non-air interior blocks synced/rendered as miniature per tank")
                 .defineInRange("maxRenderedBlocks", 262144, 0, 16777216);
         INTERIOR_LEAVE_SNEAK_TICKS = b.comment("Ticks you have to hold sneak to leave the interior").defineInRange("leaveSneakTicks", 60, 10, 1200);

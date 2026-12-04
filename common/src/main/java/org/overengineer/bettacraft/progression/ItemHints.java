@@ -37,6 +37,7 @@ public final class ItemHints {
             "betta_spawn_egg",
             // M14: algae, frogs
             "algae_scraper", "dwarf_frog_bucket", "dwarf_frog_spawn_egg",
+            "substrate_trowel", // M75
             // M19: breeding the tankmates (the fish themselves: info.bettacraft.tankmate.<species>)
             "breeding_box", "fry_powder", "algae_wafer", "spawning_cave", "spawning_mop",
             // M20: salt water, reef technique, corals

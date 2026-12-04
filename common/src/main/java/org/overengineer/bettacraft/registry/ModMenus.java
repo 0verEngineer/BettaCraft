@@ -55,5 +55,9 @@ public final class ModMenus {
     public static final Supplier<MenuType<org.overengineer.bettacraft.pond.PondMenu>> POND = MENUS.register("pond",
             () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.pond.PondMenu::new));
 
+    /** M75: the substrate trowel's links and weights. */
+    public static final Supplier<MenuType<org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelMenu>> SUBSTRATE_TROWEL = MENUS.register("substrate_trowel",
+            () -> org.overengineer.bettacraft.platform.Platform.get().menuType(org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelMenu::new));
+
     private ModMenus() {}
 }
