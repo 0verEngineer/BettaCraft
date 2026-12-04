@@ -491,6 +491,12 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            if (project.hasProperty('smoketestm75')) {
+                // gradlew runClient -Psmoketestm75: the M75 scene (the substrate trowel in a tank interior: the outlines of 9x9, fill and
+                // removing, the messages, the mixed floor, shift + mouse wheel, the menu en and de; run/screenshots/bettacraft_m75_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m75only', 'true'
+            }
             if (project.hasProperty('smoketestm74')) {
                 // gradlew runClient -Psmoketestm74: the M74 scene (the showcase pond of the water features: spout, cascade, fountain, the
                 // filter on pipes through one bundle, the render cost, the features switched off, the devices tab with the side buttons en
