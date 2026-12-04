@@ -404,6 +404,42 @@ public final class ReefGameTests {
         });
     }
 
+    /**
+     * M75: every coral (and the anemone) planted right at the glass, in every corner of the tank, grows to its full size and
+     * keeps every block in the interior (the part of the disc beyond the wall is left out; the mesh of the miniature is kept
+     * in the tank by {@code PlantClip}, see {@code PlantClipTest}).
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void coralsByTheGlassStayInTheTank(GameTestHelper h) {
+        TankBlockEntity c = tank(h, 2, 1, 2, 2, 1, 2, 4000, 35F);
+        InteriorRegion r = region(h, c);
+        ServerLevel in = interior(h);
+        int[][] corners = {{0, 0}, {r.sizeX() - 1, 0}, {0, r.sizeZ() - 1}, {r.sizeX() - 1, r.sizeZ() - 1}};
+        int planted = 0;
+        for (PlantSpecies s : PlantSpecies.values()) {
+            if (!s.marine()) continue;
+            for (int[] k : corners) {
+                for (InteriorPlant p : new java.util.ArrayList<>(r.plants().all())) InteriorPlants.remove(in, r, p, false);
+                InteriorPlant p = InteriorPlants.plantAt(in, r, s, k[0], 0, k[1], s.stages(), 31L + planted);
+                h.assertTrue(p != null && p.stage == s.stages(), s + " at " + k[0] + "," + k[1] + ": " + p);
+                planted++;
+                // every block of the plant (and the search a block beyond the walls and the ceiling) in the interior
+                int found = 0;
+                for (int x = -12; x < r.sizeX() + 12; x++)
+                    for (int z = -12; z < r.sizeZ() + 12; z++)
+                        for (int y = -1; y <= r.sizeY() + 1; y++) {
+                            BlockPos at = r.toWorld(x, y, z);
+                            if (!(in.getBlockState(at).getBlock() instanceof org.overengineer.bettacraft.plants.AquaticPlantBlock pb) || pb.species() != s) continue;
+                            found++;
+                            h.assertTrue(r.containsShapeInterior(at), s + " grew out of the tank at " + x + "," + y + "," + z);
+                        }
+                h.assertTrue(found > 1, s + " has no blocks at " + k[0] + "," + k[1]);
+            }
+        }
+        h.assertTrue(planted == 4 * java.util.Arrays.stream(PlantSpecies.values()).filter(PlantSpecies::marine).count(), "every coral in every corner");
+        h.succeed();
+    }
+
     /** A clownfish pair moves into its bubble tip anemone and lays its eggs at the anemone's foot; the male guards them. */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void clownfishSpawnAtTheAnemone(GameTestHelper h) {
