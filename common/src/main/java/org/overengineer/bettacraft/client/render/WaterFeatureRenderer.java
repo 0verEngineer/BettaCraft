@@ -163,15 +163,18 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
 
     private static final List<Fall> FALLS = new java.util.ArrayList<>();
 
-    /** The channel water scrolling towards the lip, then the sheet in two layers (the second a hair in front, faster and fainter). */
-    private static void fall(Matrix4f m, MultiBufferSource buffers, Fall f, float time) {
+    /** The channel water scrolling towards the lip. */
+    private static void channel(Matrix4f m, VertexConsumer vc, Fall f, float time) {
+        float flow = (float) (time * (0.7 + 0.8 * f.s()));
+        quad(m, vc, f.back(), f.lipTop(), f.across(), 0, 1, -flow, (float) f.len() - flow, f.water(), 205, f.top());
+    }
+
+    /** The sheet in two layers (the second a hair in front, faster and fainter). */
+    private static void sheet(Matrix4f m, VertexConsumer vc, Fall f, float time) {
         double s = f.s();
-        float flow = (float) (time * (0.7 + 0.8 * s));
-        quad(m, buffers.getBuffer(type(SURFACE)), f.back(), f.lipTop(), f.across(), 0, 1, -flow, (float) f.len() - flow, f.water(), 205, f.top());
         WaterFeatureLook.Sheet sh = f.sheet();
         Vec3 p0 = sh.p0(), p1 = sh.p1(), p2 = sh.p2(), p3 = sh.p3();
         double fall = Math.max(0.1, p2.y - p3.y);
-        VertexConsumer vc = buffers.getBuffer(type(SHEET));
         sheetsDrawn++;
         for (int layer = 0; layer < 2; layer++) {
             // the second layer a hair in front, faster and fainter: the water seems to move in depth
@@ -250,9 +253,12 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         for (Queued q : list) if (q.s().n() > 0 && !ringsHiddenForTest) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
         buffers.endBatch(type(RIPPLE));
         Matrix4f m = ps.last().pose();
-        for (Fall f : falls) {
-            fall(m, buffers, f, time);
+        if (!falls.isEmpty()) {
+            VertexConsumer cv = buffers.getBuffer(type(SURFACE));
+            for (Fall f : falls) channel(m, cv, f, time);
             buffers.endBatch(type(SURFACE));
+            VertexConsumer sv = buffers.getBuffer(type(SHEET));
+            for (Fall f : falls) sheet(m, sv, f, time);
             buffers.endBatch(type(SHEET));
         }
         VertexConsumer jv = buffers.getBuffer(FlowRenderer.jetType());
