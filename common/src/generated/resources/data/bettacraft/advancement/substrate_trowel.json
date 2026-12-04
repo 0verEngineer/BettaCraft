@@ -1,0 +1,33 @@
+{
+  "parent": "bettacraft:substrate",
+  "criteria": {
+    "trowel": {
+      "conditions": {
+        "event": "substrate_trowel",
+        "value": {
+          "min": 64
+        }
+      },
+      "trigger": "bettacraft:event"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.bettacraft.substrate_trowel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "bettacraft:substrate_trowel"
+    },
+    "title": {
+      "translate": "advancements.bettacraft.substrate_trowel.title"
+    }
+  },
+  "requirements": [
+    [
+      "trowel"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -250,6 +250,7 @@ public final class DeviceEffects {
     private static boolean onScroll(double deltaX, double deltaY) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.screen != null || !mc.player.isShiftKeyDown()) return false;
+        if (TrowelClient.holding()) return false; // M75: the wheel changes the trowel's mode
         HitResult hit = mc.hitResult;
         if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK) return false;
         Regulator.Device d = Regulator.find(mc.level, bh.getBlockPos());

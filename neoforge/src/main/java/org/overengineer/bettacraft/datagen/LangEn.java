@@ -88,6 +88,7 @@ final class LangEn {
         LangM72Pond.addAll(a); // M72 point 10: ponds on the multiblock filter, the pond heater and cooler segments
         LangM73.addAll(a); // M73: the update check
         LangM74.addAll(a); // M74: pump sides, water features
+        LangM75.addAll(a); // M75: the substrate trowel
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
