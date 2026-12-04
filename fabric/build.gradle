@@ -187,6 +187,8 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m74only', 'true'
+                if (project.hasProperty('m74parts')) property 'bettacraft.smoketest.m74parts', project.property('m74parts').toString()
+                if (project.hasProperty('m74packs')) property 'bettacraft.smoketest.m74packs', project.property('m74packs').toString()
             }
             // M73: -Psmoketestm73 [-PrealUpdateCheck=<lower version>]: the update check with canned answers (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm73')) {
@@ -779,6 +781,8 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm74')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m74only=true']
+            if (project.hasProperty('m74parts')) l << "-Dbettacraft.smoketest.m74parts=${project.property('m74parts')}".toString()
+            if (project.hasProperty('m74packs')) l << "-Dbettacraft.smoketest.m74packs=${project.property('m74packs')}".toString()
         }
         if (project.hasProperty('smoketestm72')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m72only=true']

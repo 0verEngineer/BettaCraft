@@ -66,6 +66,11 @@ final class DevClientSmokeM74 {
                     problem(k + " does not run on the client: " + (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f ? f.state() : "none"));
             }
         });
+        if (PARTS.contains("shaders")) shaders();
+        if (!PARTS.contains("all")) {
+            then(5, () -> LOGGER.info("[smoketest] M74 done: {} problem(s)", problems));
+            return;
+        }
         then(1, () -> lookFrom("pond", 3.5, 7.5, 9.5));
         then(30, () -> {
             shot("pond");
@@ -158,6 +163,196 @@ final class DevClientSmokeM74 {
             LOGGER.info("[smoketest] M74 done: {} problem(s)", problems);
         });
     }
+
+    /** {@code -Pm74parts}: {@code all} (the scene) and {@code shaders} (the water with every pack of {@code -Pm74packs}); default both. */
+    private static final java.util.Set<String> PARTS = java.util.Set.of(System.getProperty("bettacraft.smoketest.m74parts", "all,shaders").split(","));
+
+    // ------------------------------------------------------------------ the water with and without shader packs
+
+    /**
+     * The jets, rings and the waterfall with every pack of {@code -Pm74packs} (default: none, and with Iris Complementary Reimagined
+     * and BSL): the pack is switched in Iris (as the M63 smoke does), the jet views are taken with the water features shown and twice
+     * hidden ({@link WaterFeatureRenderer#hiddenForTest}); in the middle of the picture (where the jet is) the shown picture must
+     * differ from the hidden one at least twice as much as the two hidden ones differ from each other (and in 4 % of its pixels);
+     * the particles and the shaders' water move between pictures. The jets and rings queued by the
+     * block entities must also be drawn after the translucent blocks. Pictures {@code bettacraft_m74_<pack>_<view>[_hidden|_hidden2].png}.
+     */
+    private void shaders() {
+        boolean iris = irisClass() != null;
+        String wanted = System.getProperty("bettacraft.smoketest.m74packs", iris ? "none,ComplementaryReimagined_r5.10.zip,BSL_v10.1.8.zip" : "none");
+        List<String> packs = new java.util.ArrayList<>();
+        java.io.File dir = new java.io.File(mc.gameDirectory, "shaderpacks");
+        for (String w : wanted.split(",")) {
+            String pk = w.trim();
+            if (pk.isEmpty()) continue;
+            if (pk.equals("none") || iris && new java.io.File(dir, pk).exists()) packs.add(pk);
+            else LOGGER.info("[smoketest] M74 pack {} skipped ({})", pk, iris ? "not in " + dir : "no Iris");
+        }
+        LOGGER.info("[smoketest] M74 shader packs: {} (Iris {})", packs, iris);
+        then(1, this::rememberIris);
+        for (String pack : packs) {
+            String name = (iris ? "iris_" : "") + shortName(pack);
+            then(1, () -> switchPack(pack));
+            then(200, () -> logPack(pack));
+            // the fountain's jet from the side and a little above (the pond behind it), the spout's arc, the cascade, the rings
+            view(name, "jet", () -> lookAtFeature("fountain", true));
+            view(name, "spoutjet", () -> lookAtFeature("spout", false));
+            then(1, () -> lookFrom("fall2", 2.4, 1.3, 3.2));
+            then(40, () -> shot(name + "_cascade"));
+            then(1, () -> lookFrom("fountain", 0.9, 2.2, 1.3));
+            then(40, () -> shot(name + "_fountain_close"));
+            then(1, () -> {
+                WaterFeatureRenderer.jetsQueued = 0;
+                WaterFeatureRenderer.jetsDrawn = 0;
+                WaterFeatureRenderer.ringSetsDrawn = 0;
+            });
+            then(40, () -> {
+                int q = WaterFeatureRenderer.jetsQueued, d = WaterFeatureRenderer.jetsDrawn, r = WaterFeatureRenderer.ringSetsDrawn;
+                boolean ok = q > 0 && d > 0 && r > 0;
+                LOGGER.info("[smoketest] M74 pack {}: {} jets queued, {} jets and {} ring sets drawn after the translucent blocks in 2 s {}", name, q, d, r, ok ? "PASS" : "FAIL");
+                if (!ok) problem("pack " + name + ": the jets or rings were not drawn after the translucent blocks (" + q + " queued, " + d + " jets, " + r + " ring sets drawn)");
+            });
+        }
+        then(1, this::restoreIris);
+        then(100, () -> {});
+    }
+
+    /** A view taken shown, hidden and hidden again; then the middle of the pictures is compared. */
+    private void view(String pack, String view, Runnable look) {
+        then(1, look);
+        then(40, () -> shot(pack + "_" + view));
+        then(1, () -> WaterFeatureRenderer.hiddenForTest = true);
+        then(10, () -> shot(pack + "_" + view + "_hidden"));
+        then(5, () -> shot(pack + "_" + view + "_hidden2"));
+        then(1, () -> WaterFeatureRenderer.hiddenForTest = false);
+        then(15, () -> compare(pack, view));
+    }
+
+    /** Eye beside the fountain's jet (or the spout's arc), a little above, looking at its middle. */
+    private void lookAtFeature(String key, boolean fountain) {
+        BlockPos p = at.get(key);
+        if (p == null || !(mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity be)) {
+            problem("no feature " + key);
+            return;
+        }
+        Vec3 target, side;
+        if (fountain) {
+            target = org.overengineer.bettacraft.client.render.WaterFeatureLook.fountainFoot(be).add(0, org.overengineer.bettacraft.client.render.WaterFeatureLook.fountainHeight(be) * 0.6, 0);
+            side = new Vec3(2.2, 1.0, 1.1);
+        } else {
+            List<Vec3> arc = org.overengineer.bettacraft.client.render.WaterFeatureLook.spoutArc(be, 10);
+            target = arc.get(arc.size() / 2);
+            net.minecraft.core.Direction f = org.overengineer.bettacraft.client.render.WaterFeatureLook.facing(be);
+            side = new Vec3(-f.getStepZ() * 2.0 + f.getStepX() * 0.6, 0.9, f.getStepX() * 2.0 + f.getStepZ() * 0.6);
+        }
+        Vec3 eye = target.add(side);
+        Vec3 d = target.subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        server(pl -> pl.teleportTo(pl.level(), eye.x, eye.y - pl.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
+    }
+
+    /** Share of the pixels in the middle box (16 % wide, 36 % high) that differ by more than 24 (mean of R, G, B). */
+    private static double differ(java.awt.image.BufferedImage a, java.awt.image.BufferedImage b) {
+        int w = a.getWidth(), h = a.getHeight(), x0 = (int) (w * 0.42), x1 = (int) (w * 0.58), y0 = (int) (h * 0.32), y1 = (int) (h * 0.68);
+        int n = 0, diff = 0;
+        for (int y = y0; y < y1; y++)
+            for (int x = x0; x < x1; x++) {
+                int p = a.getRGB(x, y), q = b.getRGB(x, y);
+                int dd = Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255));
+                n++;
+                if (dd / 3 > 24) diff++;
+            }
+        return diff / (double) Math.max(1, n);
+    }
+
+    private void compare(String pack, String view) {
+        java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+        try {
+            var shown = javax.imageio.ImageIO.read(new java.io.File(dir, "bettacraft_m74_" + pack + "_" + view + ".png"));
+            var hidden = javax.imageio.ImageIO.read(new java.io.File(dir, "bettacraft_m74_" + pack + "_" + view + "_hidden.png"));
+            var hidden2 = javax.imageio.ImageIO.read(new java.io.File(dir, "bettacraft_m74_" + pack + "_" + view + "_hidden2.png"));
+            if (shown == null || hidden == null || hidden2 == null || shown.getWidth() != hidden.getWidth() || hidden.getWidth() != hidden2.getWidth()) {
+                problem("pack " + pack + " " + view + ": pictures missing or of different sizes");
+                return;
+            }
+            double water = differ(shown, hidden), noise = differ(hidden, hidden2);
+            boolean ok = water >= 0.04 && water > 2 * noise;
+            LOGGER.info("[smoketest] M74 pack {} {}: {} of the middle differs with the water shown, {} between two hidden pictures {}", pack, view,
+                    String.format(java.util.Locale.ROOT, "%.4f", water), String.format(java.util.Locale.ROOT, "%.4f", noise), ok ? "PASS" : "FAIL");
+            if (!ok) problem("pack " + pack + " " + view + ": the water features are not visible (" + water + " vs " + noise + ")");
+        } catch (Exception e) {
+            problem("pack " + pack + " " + view + ": " + e);
+        }
+    }
+
+    // Iris by reflection (dev only), as in DevClientSmokeM63
+    private String oldPack;
+    private boolean oldEnabled;
+
+    private static Class<?> irisClass() {
+        try {
+            return Class.forName("net.irisshaders.iris.Iris");
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static Object irisConfig() throws ReflectiveOperationException {
+        return irisClass().getMethod("getIrisConfig").invoke(null);
+    }
+
+    private void rememberIris() {
+        if (irisClass() == null) return;
+        try {
+            Object cfg = irisConfig();
+            Object name = cfg.getClass().getMethod("getShaderPackName").invoke(cfg);
+            oldPack = name instanceof java.util.Optional<?> o ? o.map(String::valueOf).orElse("") : String.valueOf(name);
+            oldEnabled = (boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+        } catch (Throwable t) {
+            LOGGER.warn("[smoketest] M74 could not read the Iris config", t);
+        }
+    }
+
+    private void restoreIris() {
+        if (irisClass() == null || oldPack == null) return;
+        applyIris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
+    }
+
+    private void switchPack(String pack) {
+        if (irisClass() == null) return;
+        applyIris(pack.equals("none") ? null : pack, !pack.equals("none"));
+    }
+
+    private void applyIris(String pack, boolean enabled) {
+        try {
+            Object cfg = irisConfig();
+            if (pack != null) cfg.getClass().getMethod("setShaderPackName", String.class).invoke(cfg, pack);
+            cfg.getClass().getMethod("setShadersEnabled", boolean.class).invoke(cfg, enabled);
+            cfg.getClass().getMethod("save").invoke(cfg);
+            irisClass().getMethod("reload").invoke(null);
+        } catch (Throwable t) {
+            problem("could not switch Iris to " + pack + " (" + enabled + "): " + t);
+        }
+    }
+
+    private void logPack(String pack) {
+        boolean inUse = org.overengineer.bettacraft.client.interior.IrisCompat.shaderPackInUse();
+        boolean ok = pack.equals("none") ? !inUse : inUse;
+        LOGGER.info("[smoketest] M74 pack {}: shader pack in use {} {}", pack, inUse, ok ? "PASS" : "FAIL");
+        if (!ok) problem("pack " + pack + " not in use as asked (in use: " + inUse + ")");
+    }
+
+    private static String shortName(String pack) {
+        if (pack.equals("none")) return "noshader";
+        String s = pack.replace(".zip", "").toLowerCase(java.util.Locale.ROOT);
+        if (s.startsWith("complementaryreimagined")) return "reimagined";
+        if (s.startsWith("complementaryunbound")) return "unbound";
+        if (s.startsWith("bsl")) return "bsl";
+        if (s.startsWith("makeup")) return "makeup";
+        return s.replaceAll("[^a-z0-9]+", "_");
+    }
+
 
     int problems() {
         return problems;
