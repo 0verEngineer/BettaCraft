@@ -8,6 +8,11 @@ import net.minecraft.world.level.Level;
 public final class DevTime {
     private DevTime() {}
 
+    /** M75: the overworld clock's ticks (1.21.x: {@code getDayTime}). */
+    public static long get(ServerLevel level) {
+        return level.getServer().clockManager().getTotalTicks(level.registryAccess().getOrThrow(WorldClocks.OVERWORLD));
+    }
+
     public static void set(Level level, long time) {
         if (!(level instanceof ServerLevel sl)) return;
         sl.getServer().clockManager().setTotalTicks(sl.registryAccess().getOrThrow(WorldClocks.OVERWORLD), time);

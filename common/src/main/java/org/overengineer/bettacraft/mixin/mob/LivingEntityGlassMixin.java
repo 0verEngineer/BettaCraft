@@ -55,12 +55,13 @@ public abstract class LivingEntityGlassMixin {
 
     /**
      * M75: the same where an animal overrides {@code travel} and does not call this one in every case: the vanilla frog in water
-     * ({@code Frog#travel} moves it itself), and so on for the mods. A frog held in a paludarium moved by the motion the other
+     * on 1.21.1 ({@code Frog#travel} moves it itself; on 26.1.2 it overrides only {@code travelInWater}, which the hold above
+     * already covers), and so on for the mods. A frog held in a paludarium moved by the motion the other
      * frogs pushed into it and drifted out through the glass (a box already in the glass is not held by its collision).
      */
     @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;travel(Lnet/minecraft/world/phys/Vec3;)V"))
     private boolean bettacraft$heldTravel(LivingEntity self, Vec3 input) {
-        if (self.level().isClientSide || !(GlassMobs.held(self) || org.overengineer.bettacraft.foreign.ForeignTerrarium.held(self))) return true;
+        if (self.level().isClientSide() || !(GlassMobs.held(self) || org.overengineer.bettacraft.foreign.ForeignTerrarium.held(self))) return true;
         self.setDeltaMovement(Vec3.ZERO);
         return false;
     }

@@ -12,8 +12,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -25,8 +25,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.decor.DecorItem;
 import org.overengineer.bettacraft.decor.DecorType;
@@ -80,7 +80,7 @@ public final class MudskipperEscapeGameTests {
         t.setFront(Direction.NORTH);
         if (waterShare > 0) t.setWaterMb(5 * 3 * 3 * 1000L * waterShare / 100);
         ServerLevel in = InteriorManager.interiorLevel(level.getServer());
-        if (in == null) throw new GameTestAssertException("no interior dimension");
+        if (in == null) throw new GameTestFailure("no interior dimension");
         InteriorRegion ir = InteriorManager.ensureRegion(level, c);
         for (int lx = 0; lx < ir.sizeX(); lx++) for (int lz = 0; lz < ir.sizeZ(); lz++) {
             Substrate.set(in, new BlockPos(ir.originX() + lx, InteriorRegion.FLOOR_Y, ir.originZ() + lz), Blocks.MUD.defaultBlockState(), false);
@@ -100,7 +100,7 @@ public final class MudskipperEscapeGameTests {
         t.setClimate(new Climate.State(28, 28, 28, waterShare > 0 ? 90 : 60, 0, 0));
         if (mangrove) {
             String err = Mangroves.plant(level, c, 24, 22);
-            if (err != null) throw new GameTestAssertException("mangrove not planted: " + err);
+            if (err != null) throw new GameTestFailure("mangrove not planted: " + err);
             Mangroves.grow(level, c, ir, in, t.mangroves().getFirst(), Mangroves.STAGES);
             TankClimate.step(level, c, 0.01);
             for (int i = 0; i < 3; i++) SeahorseGameTests.add(h, c, TankmateSpecies.ARCHERFISH, i == 1, LifeStage.ADULT);
@@ -112,8 +112,8 @@ public final class MudskipperEscapeGameTests {
     /** One of our land animals into the tank by its box (as a player puts it in); null when the tank refuses it. */
     @Nullable
     static Entity herp(GameTestHelper h, TankBlockEntity c, HerpSpecies s, boolean female, long seed) {
-        HerpEntity e = ModEntities.herp(s).create(h.getLevel());
-        if (e == null) throw new GameTestAssertException("no " + s.id());
+        HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (e == null) throw new GameTestFailure("no " + s.id());
         e.setFemale(female);
         ItemStack box = e.getBucketItemStack();
         e.saveToBucketTag(box);
@@ -135,7 +135,7 @@ public final class MudskipperEscapeGameTests {
                 return m;
             }
         }
-        throw new GameTestAssertException("no " + type.toShortString() + " in the tank");
+        throw new GameTestFailure("no " + type.toShortString() + " in the tank");
     }
 
     private static String f(double d) {
@@ -154,7 +154,7 @@ public final class MudskipperEscapeGameTests {
      */
     private static void watch(GameTestHelper h, List<Entity> all, Map<Entity, TankData> home, Runnable perTick, Runnable report) {
         ServerLevel level = h.getLevel();
-        long time = level.getDayTime();
+        long time = DevTime.get(level);
         Map<Entity, ArrayDeque<String>> hist = new HashMap<>();
         List<String> out = new ArrayList<>();
         Set<Entity> gone = new HashSet<>();
@@ -181,7 +181,7 @@ public final class MudskipperEscapeGameTests {
             if (tick[0] == TICKS) {
                 DevTime.set(level, time);
                 // (the whole way of each one is in the log; the message stays short enough for the test's lectern)
-                if (!out.isEmpty()) throw new GameTestAssertException(out.size() + " of " + all.size() + " animals left their tank; first: "
+                if (!out.isEmpty()) throw new GameTestFailure(out.size() + " of " + all.size() + " animals left their tank; first: "
                         + out.getFirst().lines().limit(4).reduce((a, b) -> a + " | " + b.strip()).orElse(""));
                 report.run();
                 h.succeed();
@@ -203,7 +203,7 @@ public final class MudskipperEscapeGameTests {
             TankBlockEntity c = slopeTank(h, 1 + ix * 10, 2 + iz * 14, true, 45);
             for (int i = 0; i < 3; i++) {
                 Entity m = herp(h, c, HerpSpecies.MUDSKIPPER, i % 2 == 0, seed++);
-                if (m == null) throw new GameTestAssertException("the paludarium refused a mudskipper");
+                if (m == null) throw new GameTestFailure("the paludarium refused a mudskipper");
                 all.add(m);
                 home.put(m, c.getTank());
             }
@@ -223,8 +223,8 @@ public final class MudskipperEscapeGameTests {
         }, () -> {
             LOGGER.info("[m75 escape] mudskippers: {} of {} animal ticks high (> 2.3 blocks) on the glass, {} on the east glass over the beach, highest {} of 3",
                     high[0], all.size() * TICKS, highEast[0], f(top[0]));
-            if (high[0] == 0) throw new GameTestAssertException("no mudskipper climbed high up the glass");
-            if (top[0] >= 3.0) throw new GameTestAssertException("over the top: " + f(top[0]));
+            if (high[0] == 0) throw new GameTestFailure("no mudskipper climbed high up the glass");
+            if (top[0] >= 3.0) throw new GameTestFailure("over the top: " + f(top[0]));
         });
     }
 
@@ -257,8 +257,8 @@ public final class MudskipperEscapeGameTests {
         }
         TankBlockEntity swamp = slopeTank(h, 1 + (k % 3) * 10, 1 + (k / 3) * 8, false, 45);
         for (int i = 0; i < 3; i++) {
-            Frog f = EntityType.FROG.create(h.getLevel());
-            if (f == null) throw new GameTestAssertException("no frog");
+            Frog f = EntityType.FROG.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            if (f == null) throw new GameTestFailure("no frog");
             ItemStack box = TerrariumBoxItem.fillWith(f);
             f.discard();
             Entity m = insert(h, swamp, box, EntityType.FROG, seed++);
@@ -270,7 +270,7 @@ public final class MudskipperEscapeGameTests {
             home.put(m, swamp.getTank());
         }
         LOGGER.info("[m75 escape] {} land animals in {} tanks, refused: {}", all.size(), k + 1, refused);
-        if (all.size() < 24) throw new GameTestAssertException("too few animals went in: " + all.size() + ", refused " + refused);
+        if (all.size() < 24) throw new GameTestFailure("too few animals went in: " + all.size() + ", refused " + refused);
         watch(h, all, home, () -> {}, () -> LOGGER.info("[m75 escape] all {} land animals stayed in their tanks", all.size()));
     }
 
@@ -286,12 +286,12 @@ public final class MudskipperEscapeGameTests {
         List<Entity> frogs = new ArrayList<>();
         Map<Entity, TankData> home = new HashMap<>();
         for (int i = 0; i < 3; i++) {
-            Frog f = EntityType.FROG.create(h.getLevel());
-            if (f == null) throw new GameTestAssertException("no frog");
+            Frog f = EntityType.FROG.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            if (f == null) throw new GameTestFailure("no frog");
             ItemStack box = TerrariumBoxItem.fillWith(f);
             f.discard();
             Entity m = insert(h, c, box, EntityType.FROG, 7700L + i);
-            if (m == null) throw new GameTestAssertException("the paludarium refused a frog");
+            if (m == null) throw new GameTestFailure("the paludarium refused a frog");
             frogs.add(m);
             home.put(m, c.getTank());
         }
@@ -306,7 +306,7 @@ public final class MudskipperEscapeGameTests {
                 if (tick[0] == 40) m.setPos(m.getX(), m.getY(), home.get(m).min().getZ() + 0.2);
                 if (tick[0] < 100) m.setDeltaMovement(0, 0, -0.08); // a push towards the front glass (z min)
                 if (!m.isAlive() || !TankInhabitants.hasTankRef(m) || !box.contains(m.position())) {
-                    throw new GameTestAssertException("a pushed frog left its tank at tick " + tick[0] + ": " + state(m, home.get(m)) + " in water " + m.isInWater());
+                    throw new GameTestFailure("a pushed frog left its tank at tick " + tick[0] + ": " + state(m, home.get(m)) + " in water " + m.isInWater());
                 }
             }
             if (tick[0] == 120) h.succeed();
