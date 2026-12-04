@@ -247,18 +247,21 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         MultiBufferSource.BufferSource buffers = stageBuffers();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
-        // lowest first: the rings on the water, the waterfalls' channels and sheets, the jets (drawn after the water too, else they
-        // blend with the floor of the pond behind them: rusty streaks)
+        // lowest first: the water in the waterfalls' channels, the rings on the water (also in a channel: after its water, else they
+        // keep their depth and the channel's water behind them is left out, its floor shows through), the sheets, the jets (drawn
+        // after the water too, else they blend with the floor of the pond behind them: rusty streaks)
         jetsDrawn += jets.size();
         ringSetsDrawn += list.size();
-        VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
-        for (Queued q : list) if (q.s().n() > 0 && !ringsHiddenForTest) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
-        buffers.endBatch(type(RIPPLE));
         Matrix4f m = ps.last().pose();
         if (!falls.isEmpty()) {
             VertexConsumer cv = buffers.getBuffer(type(SURFACE));
             for (Fall f : falls) channel(m, cv, f, time);
             buffers.endBatch(type(SURFACE));
+        }
+        VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
+        for (Queued q : list) if (q.s().n() > 0 && !ringsHiddenForTest) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
+        buffers.endBatch(type(RIPPLE));
+        if (!falls.isEmpty()) {
             VertexConsumer sv = buffers.getBuffer(type(SHEET));
             for (Fall f : falls) sheet(m, sv, f, time);
             buffers.endBatch(type(SHEET));
