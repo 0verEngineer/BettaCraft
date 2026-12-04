@@ -50,6 +50,7 @@ public final class FabricClientSmoke implements ClientModInitializer {
     private static DevClientSmokeM71 m71;
     private static DevClientSmokeM72 m72;
     private static DevClientSmokeM74 m74;
+    private static DevClientSmokeM75 m75;
     private static DevClientSmokeM73 m73;
     private static DevClientSmokeOverlays overlays; // M69.5
     private static DevClientSmokePowerLook powerLook; // M69.5 point 13
@@ -321,6 +322,20 @@ public final class FabricClientSmoke implements ClientModInitializer {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
                     LOGGER.info(m73.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M73 (" + m73.problems() + " problems)");
+                    mc.stop();
+                }
+                return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m75only")) {
+                LOGGER.info("[smoketest] fabric client in world: M75 scene");
+                m75 = new DevClientSmokeM75();
+                stage = 75;
+            }
+            if (stage == 75) {
+                if (m75.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(m75.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M75 (" + m75.problems() + " problems)");
                     mc.stop();
                 }
                 return;

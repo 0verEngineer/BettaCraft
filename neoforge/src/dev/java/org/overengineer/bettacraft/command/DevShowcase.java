@@ -352,6 +352,7 @@ public final class DevShowcase {
             name(level, at, "Licht " + COLORS_DE[color.ordinal()]);
             at = at.east(2 + GAP);
         }
+        LOGGER.info("[showcase] M75 substrate trowel tank at {}", DevShowcaseM75.build(level, at)); // M75: a mixed trowel floor and a trowel in a chest
         // 9: glass types, styles and free shapes
         at = startRow(level, "Glas und Formen");
         glassAndShapes(level, at);
