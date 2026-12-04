@@ -69,7 +69,7 @@ public final class MiniaturePlants {
 
     /** The plants of one cell: the static buffer (or null), per root its data, the CPU meshes (level 2). */
     record CellPlants(MeshData data, ByteBufferBuilder memory, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
-                      int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices) {}
+                      int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices, float outside) {}
 
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
@@ -87,6 +87,7 @@ public final class MiniaturePlants {
         List<PlantMeshRenderer.Mesh> cpu = level >= 2 ? new ArrayList<>() : null;
         it.unimi.dsi.fastutil.ints.IntArrayList quadStart = new it.unimi.dsi.fastutil.ints.IntArrayList(), quadCount = new it.unimi.dsi.fastutil.ints.IntArrayList();
         int cpuVerts = 0;
+        float[] outside = {0};
         for (long key : roots) {
             int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
             BlockState s = getter.state(x, y, z);
@@ -104,7 +105,9 @@ public final class MiniaturePlants {
                 l[i] = getter.packedLight(BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k));
             }
             m.lights = l;
-            int written = PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, true);
+            PlantClip area = getter.clipArea(x, y, z);
+            m.clip = PlantClip.forMesh(m, area); // M75: the leaves stay in the tank
+            int written = PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, true, area, outside);
             quadStart.add(verts / 4);
             quadCount.add(written / 4);
             verts += written;
@@ -130,7 +133,7 @@ public final class MiniaturePlants {
         }
         MeshData d = verts > 0 ? bb.build() : null;
         return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), quadStart.toIntArray(),
-                quadCount.toIntArray(), cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]), cpuVerts);
+                quadCount.toIntArray(), cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]), cpuVerts, outside[0]);
     }
 
     /**
@@ -325,6 +328,78 @@ public final class MiniaturePlants {
     /** Flushes the meshes drawn this frame (one render type for all of them). */
     static void endFrame(MultiBufferSource.BufferSource buffers) {
         if (MiniatureStats.cpuPlantVerticesMain > 0) buffers.endBatch(PlantMeshRenderer.Mini.TYPE);
+    }
+
+    /**
+     * M75 guard (smoke tests, world tour): how far the plant meshes of a tank's miniature reach out of the tank, in interior
+     * blocks (0: nowhere). {@code [0]} the static leaves as they were written into their buffers, {@code [1]} the swaying
+     * meshes as {@link PlantMeshRenderer#drawAt} draws them, sampled at full sway and coral motion over a minute from
+     * {@code time}; {@code [2]} the plants looked at (static), {@code [3]} the swaying meshes looked at. Null without a miniature.
+     */
+    @javax.annotation.Nullable
+    public static float[] outside(TankData t, float time) {
+        ClientRegion r = ClientInteriorCache.get(t.regionId());
+        if (r == null) return null;
+        boolean[] cells = RegionBlockGetter.cells(t);
+        float[] out = new float[4];
+        for (MiniatureMesh mm : r.meshes.values()) {
+            if (mm.plantLevel < 1) continue;
+            out[0] = Math.max(out[0], mm.plantOutside);
+            out[2] += mm.rootKeys.length;
+            if (mm.cpu == null) continue;
+            for (int j = 0; j < mm.cpu.length; j++) {
+                long k = mm.rootKeys[j];
+                int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
+                PlantClip area = PlantClip.region(r.sizeX, r.sizeY, r.sizeZ, t.sizeX(), t.sizeY(), t.sizeZ(), cells, x, y, z);
+                Measure me = new Measure(area);
+                // the mesh relative to its root corner, as drawAll draws it (without the scale to the tank)
+                for (int s = 0; s < 12; s++) PlantMeshRenderer.drawAt(mm.cpu[j], new PoseStack(), rt -> me, time + s * 107.3F, PlantMeshRenderer.Mini.TYPE, 1F, 1F);
+                out[1] = Math.max(out[1], me.worst);
+                out[3]++;
+            }
+        }
+        return out;
+    }
+
+    /** M75: a vertex sink that notes how far the vertices lie outside an area (the guard). */
+    private static final class Measure implements com.mojang.blaze3d.vertex.VertexConsumer {
+        final PlantClip area;
+        float worst;
+
+        Measure(PlantClip area) {
+            this.area = area;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) {
+            worst = Math.max(worst, area.outside(x, y, z));
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
     }
 
     /** Meshes known for a region (smoke tests): plants with built leaves, or -1 without any. */

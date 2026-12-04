@@ -76,6 +76,8 @@ final class MiniatureMesh implements AutoCloseable {
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */
     float plantMinX, plantMinY, plantMinZ, plantMaxX, plantMaxY, plantMaxZ;
+    /** M75: how far the static leaves of this cell were written out of the tank (interior blocks; 0 = nowhere; the guards). */
+    float plantOutside;
     /** Per root (level 1 and up): its key, its blocks and the box of its blocks (6 ints, inclusive, interior-local). */
     long[] rootKeys = new long[0];
     int[] rootBlocks = new int[0], rootBoxes = new int[0];
