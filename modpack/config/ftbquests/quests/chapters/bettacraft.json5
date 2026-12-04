@@ -290,13 +290,13 @@
 			description: ["{\"translate\":\"quest.bettacraft.substrate_trowel.desc\"}"],
 			id: "683356F3AC487B09",
 			rewards: [{ id: "3F22AD6363982822", type: "xp", xp: 50 }],
-			tags: ["bettacraft_feature:interior.substrateTrowel"],
+			tags: ["bettacraft_feature_interior__substratetrowel"],
 			tasks: [
 				{ advancement: "bettacraft:substrate_trowel", criterion: "", id: "0C8189EFEAF512F1", type: "advancement" }
 			],
 			title: "{\"translate\":\"quest.bettacraft.substrate_trowel.title\"}",
-			x: 0.0d,
-			y: -4.2d
+			x: 0.0,
+			y: -4.2
 		},
 		{
 			dependencies: ["658550899CE36974"],
