@@ -39,6 +39,10 @@ The substrate trowel (issue #1): big interior floors in a few clicks. Water feat
 - A Minecraft frog (or another held land animal whose own movement bypasses the vanilla one) could drift out of its
   paludarium through the glass when its tank mates pushed it.
 - A floor block cleared of its substrate could keep showing the old substrate on the client until a reload.
+- The game could hang for good in "Saving worlds" when leaving a world or stopping a server while tank interiors were
+  loading (e.g. right after loading a world whose miniatures were being rebuilt): Minecraft 1.21.1's chunk unloading kept
+  re-queueing a chunk that had just been taken back into use. The same also wasted the rest of a server tick while interior
+  chunks were loading and unloading.
 
 ## [1.63.0-beta.1] - 2026-12-02
 
