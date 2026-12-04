@@ -101,6 +101,19 @@ public final class DevShowcase {
     private static final String[] WOODS = {"oak_planks", "spruce_planks", "birch_planks", "jungle_planks", "acacia_planks", "dark_oak_planks",
             "mangrove_planks", "cherry_planks", "bamboo_planks", "crimson_planks", "warped_planks", "pale_oak_planks"};
     private static final List<ChunkPos> forced = new ArrayList<>();
+    /**
+     * M75: the rows of animals and plants get a plain plaster wall behind them (a calm background for every view from the
+     * path: no other row, tank or aquarist behind a tank). Not the technical rows (filters, pipes, stations, the aquarist
+     * team, the performance row, the power store, the ponds): their pictures show the context, some from behind.
+     */
+    private static final java.util.Set<String> WALLED = java.util.Set.of("Bettas (Zuchtformen)", "Beifische (Süßwasser)", "Kleintiere und Frosch",
+            "Kleintiere: Farben", "Beifische: Farbformen", "Guppys und Endler: Zuchtformen", "Pflanzen (starkes Licht)", "Schwimmpflanzen", "Deko",
+            "Lichtfarben", "Meer- und Brackwasser", "Seepferdchen", "Terrarien", "Großbecken");
+    public static final BlockState BACKDROP = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+    /** M75: the row whose wall is still to be built and the box of its tanks (min x, max x, max z, top y). */
+    private static BlockPos wallRow;
+    private static String wallTitle;
+    private static int wallMinX, wallMaxX, wallMaxZ, wallTopY;
 
     /** M52: extra rows after the showcase (the Fabric save/load test) and a step after saving (its manifest). */
     public static java.util.function.BiConsumer<ServerLevel, BlockPos> extraRows;
@@ -128,6 +141,7 @@ public final class DevShowcase {
                 if (!ready && ticks < 1200) return;
                 builtAt = ticks;
                 build(level);
+                finishRowWall(level);
                 if (extraRows != null) extraRows.accept(level, origin.offset(0, 0, row * ROW));
                 LOGGER.info("[showcase] built {} rows, {} tanks, {} animals, {} plants at {}", row, tanks, animals, plants, origin);
                 logChunks(server, "after the build");
@@ -747,8 +761,15 @@ public final class DevShowcase {
             java.util.Map.entry("red_nether_bricks", "Rote Netherziegel"), java.util.Map.entry("quartz_block", "Quarzblock"), java.util.Map.entry("smooth_quartz", "Glatter Quarzblock"));
 
     static BlockPos startRow(ServerLevel level, String title) {
+        finishRowWall(level);
         // M21.5: the tanks stand on cabinets: the row is one block higher, the cabinets on the ground
         BlockPos start = origin.offset(0, 1, row * ROW);
+        if (WALLED.contains(title)) {
+            wallRow = start;
+            wallTitle = title;
+            wallMinX = Integer.MAX_VALUE;
+            wallMaxX = wallMaxZ = wallTopY = Integer.MIN_VALUE;
+        }
         String wood = WOODS[row % WOODS.length];
         rowWood = net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(Identifier.withDefaultNamespace(wood))
                 ? Identifier.withDefaultNamespace(wood) : Identifier.withDefaultNamespace("oak_planks");
@@ -905,7 +926,40 @@ public final class DevShowcase {
         c.getTank().setBreakProtected(true); // M21.5: nobody breaks the showcase by accident
         c.markTankChanged();
         tanks++;
+        if (wallRow != null) for (BlockPos pos : blocks) {
+            wallMinX = Math.min(wallMinX, pos.getX());
+            wallMaxX = Math.max(wallMaxX, pos.getX());
+            wallMaxZ = Math.max(wallMaxZ, pos.getZ());
+            wallTopY = Math.max(wallTopY, pos.getY());
+        }
         return c;
+    }
+
+    /**
+     * M75: the wall behind the row that was built last (see {@link #WALLED}): two blocks behind the deepest tank (one block
+     * free for equipment at the back), from the row's start to eight blocks past its last tank, from the cabinets' floor to
+     * two blocks above the highest tank; only into air, and never on the path of the next row.
+     */
+    private static void finishRowWall(ServerLevel level) {
+        BlockPos start = wallRow;
+        wallRow = null;
+        if (start == null || wallMaxX < wallMinX) return;
+        int z = wallMaxZ + 2;
+        // the next row's path lies at ROW - 3; the big tanks are deeper than a row (the ponds behind them start 8 blocks further back)
+        int limit = start.getZ() + ("Großbecken".equals(wallTitle) ? ROW + 7 : ROW - 4);
+        if (z > limit) {
+            LOGGER.warn("[showcase] M75 no wall behind row {}: its tanks reach z {}", wallTitle, wallMaxZ);
+            return;
+        }
+        int placed = 0;
+        for (int x = Math.min(wallMinX, start.getX() - 7); x <= wallMaxX + 8; x++)
+            for (int y = start.getY() - 1; y <= wallTopY + 2; y++) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (!level.getBlockState(pos).isAir()) continue;
+                level.setBlock(pos, BACKDROP, 2);
+                placed++;
+            }
+        LOGGER.info("[showcase] M75 wall behind row {}: {} blocks at z {}", wallTitle, placed, z);
     }
 
     /**
