@@ -29,7 +29,7 @@ import org.overengineer.bettacraft.tank.interior.Substrate;
 public class SubstrateTrowelMenu extends AbstractContainerMenu {
     public static final int LINKS = TrowelData.MAX_LINKS;
     /** Panel size and the player inventory (mirrored in {@code tools/assetgen/gui.py} TROWEL). */
-    public static final int WIDTH = 176, HEIGHT = 186, INV_X = 8, INV_Y = 104;
+    public static final int WIDTH = 176, HEIGHT = 198, INV_X = 8, INV_Y = 116;
     public static final int LINK_Y = 20;
     /** Weight buttons: {@code BUTTON_WEIGHT + slot * 4 + op}, op 0: -1, 1: +1, 2: -10, 3: +10. */
     public static final int BUTTON_WEIGHT = 0;
