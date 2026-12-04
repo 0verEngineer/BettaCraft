@@ -300,7 +300,8 @@ final class DevClientSmokeM74 {
     /** Frames of a sequence taken with the water shown; with it hidden a few for the reference. */
     private static final int SHOWN_FRAMES = Integer.getInteger("bettacraft.smoketest.m75frames", 24), HIDDEN_FRAMES = 4;
     private static final DevWaterFrames.Box STREAM_BOX = new DevWaterFrames.Box(0.42, 0.30, 0.58, 0.70),
-            BEND_BOX = new DevWaterFrames.Box(0.38, 0.38, 0.62, 0.62), RING_BOX = new DevWaterFrames.Box(0.25, 0.25, 0.75, 0.75);
+            BEND_BOX = new DevWaterFrames.Box(0.38, 0.38, 0.62, 0.62), RING_BOX = new DevWaterFrames.Box(0.25, 0.25, 0.75, 0.75),
+            CHANNEL_BOX = new DevWaterFrames.Box(0.30, 0.30, 0.70, 0.70);
     /**
      * The rings' colour on the water must stay light: at most this share of the changed pixels darker or browner than the water,
      * their luminance raised by at least this much (no Sodium/Iris on 1.21.1: dirty 0.004-0.05, luminance +30-37; Complementary
@@ -339,6 +340,25 @@ final class DevClientSmokeM74 {
             Vec3 t = sh.rings().add(sideOut(0.45, 0));
             return new Vec3[]{t, t.add(sideOut(1.3, 0.5)).add(0, 1.7, 0)};
         });
+        // M75 part 7: a cascade's small rings in the channel of the lower stone (disguised as oak planks: a channel floor that shows
+        // through would be brown), from above
+        then(1, () -> {
+            frameFeature = null;
+            for (String k : List.of("fallB", "fallA", "fall1")) {
+                BlockPos p = at.get(k);
+                if (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity be && be.running()
+                        && org.overengineer.bettacraft.client.render.WaterFeatureLook.sheet(be).drop()[1] == org.overengineer.bettacraft.client.render.WaterFeatureLook.CHANNEL) {
+                    frameFeature = k;
+                    break;
+                }
+            }
+            if (frameFeature == null) problem("frames: no running cascade");
+            else LOGGER.info("[smoketest] M75 frames of the cascade {} with {}", frameFeature, pack);
+        });
+        sequence(pack, "channelrings", CHANNEL_BOX, sh -> {
+            Vec3 t = sh.p3().add(sideOut(0.15, 0));
+            return new Vec3[]{t, t.add(sideOut(0.5, 0.25)).add(0, 1.1, 0)};
+        });
     }
 
     private String frameFeature;
@@ -364,7 +384,7 @@ final class DevClientSmokeM74 {
             Vec3 eye = te[1];
             server(pl -> pl.teleportTo(pl.level(), eye.x, eye.y - pl.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
         });
-        if (view.equals("rings")) {
+        if (view.endsWith("rings")) {
             // the rings: frames alternately without and with them (a pack's water moves too much for a reference taken earlier),
             // without the splashes and bubbles (they move between the pictures)
             then(1, () -> WaterFeatureRenderer.particlesOffForTest = true);
@@ -448,7 +468,7 @@ final class DevClientSmokeM74 {
             DevWaterFrames.Frame f = shown.get(i);
             boolean ok = present[i] >= limit;
             String extra = "";
-            if (view.equals("rings")) {
+            if (view.endsWith("rings")) {
                 DevWaterFrames.Tint t = DevWaterFrames.tint(f.img(), pairs == null ? ref : pairs.get(i), box);
                 extra = t.text();
                 if (t.pixels() >= 50) {
@@ -482,12 +502,12 @@ final class DevClientSmokeM74 {
                 String.format(java.util.Locale.ROOT, "%.4f", limit), String.format(java.util.Locale.ROOT, "%.4f", noise), failed.size(), failed.isEmpty() && visible ? "PASS" : "FAIL");
         if (!visible) problem("frames " + pack + " " + view + ": the water is not visible (median " + median + ")");
         if (!failed.isEmpty()) problem("frames " + pack + " " + view + ": " + failed.size() + " of " + shown.size() + " frames without the water: " + failed);
-        if (view.equals("rings")) {
+        if (view.endsWith("rings")) {
             double dirty = dirtySum / Math.max(1, tinted), light = lightSum / Math.max(1, tinted);
             boolean ok = tinted >= shown.size() / 2 && dirty <= RING_DIRTY_MAX && light >= RING_LIGHTER_MIN && dirtyFrames <= shown.size() / 10;
-            LOGGER.info("[smoketest] M75 rings {}: {} frames with rings, dirty share {}, luminance {}, {} dirty frame(s) {}", pack, tinted,
+            LOGGER.info("[smoketest] M75 " + view + " {}: {} frames with rings, dirty share {}, luminance {}, {} dirty frame(s) {}", pack, tinted,
                     String.format(java.util.Locale.ROOT, "%.3f", dirty), String.format(java.util.Locale.ROOT, "%+.1f", light), dirtyFrames, ok ? "PASS" : "FAIL");
-            if (!ok) problem("frames " + pack + " rings: not light on the water (dirty share " + dirty + ", luminance " + light + ", " + dirtyFrames + " dirty frames, " + tinted + " with rings)");
+            if (!ok) problem("frames " + pack + " " + view + ": not light on the water (dirty share " + dirty + ", luminance " + light + ", " + dirtyFrames + " dirty frames, " + tinted + " with rings)");
         }
     }
 
