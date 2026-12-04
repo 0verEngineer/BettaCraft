@@ -20,6 +20,9 @@ public final class FabricDevSmoke implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // M75: a dev server that does not stop in bounded time fails the run (DevStopWatch, shared with NeoForge)
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(org.overengineer.bettacraft.command.DevStopWatch::stopping);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(org.overengineer.bettacraft.command.DevStopWatch::stopped);
         // M52: the showcase world (with the rows of the save/load test) and the save/load check, shared with NeoForge
         if (Boolean.getBoolean("bettacraft.showcase")) {
             org.overengineer.bettacraft.command.DevShowcase.extraRows = org.overengineer.bettacraft.command.FabricUpgradeReference::extras;
