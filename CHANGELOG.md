@@ -24,7 +24,7 @@ The substrate trowel (issue #1): big interior floors in a few clicks. Water feat
 ### Changed
 - Every floor block remembers what its substrate cost (a whole block for the single click, a share with the trowel, nothing
   in creative); replacing or removing gives back exactly that, so no blocks can be duplicated. Old floors count as one block.
-- The mod page pictures were taken again with the current version: plain walls behind every tank, the ponds and the wild
+- The mod page pictures were taken again with the current version: dark walls (polished deepslate) behind every tank, the ponds and the wild
   plants with Complementary Reimagined shaders, and old pictures that still showed long-fixed render bugs replaced.
 
 ### Fixed
