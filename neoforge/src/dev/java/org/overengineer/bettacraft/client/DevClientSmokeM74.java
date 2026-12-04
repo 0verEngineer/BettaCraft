@@ -499,9 +499,11 @@ final class DevClientSmokeM74 {
         DevWaterFrames.strip(shown.stream().map(DevWaterFrames.Frame::img).toList(), box, failed, new java.io.File(dir, "m75/" + pack + "_" + view + "_strip.png"));
         DevWaterFrames.save(shown.getFirst().img(), new java.io.File(dir, "m75/" + pack + "_" + view + ".png"));
         DevWaterFrames.save(pairs == null ? ref : pairs.getFirst(), new java.io.File(dir, "m75/" + pack + "_" + view + "_hidden.png"));
-        boolean visible = median >= (pairs == null ? 0.03 : 0.01);
         // with a shader pack the rings may sink under its moving water surface in part (BSL): their frames are only logged
         boolean packRings = pairs != null && !pack.endsWith("noshader");
+        // Complementary draws the small rings of a cascade's channel pale (1.21.11: 0.010-0.014 of the box, 1.21.1: 0.015-0.025;
+        // every frame has them): with a pack the rings need half the share
+        boolean visible = median >= (pairs == null ? 0.03 : packRings ? 0.005 : 0.01);
         LOGGER.info("[smoketest] M75 frames {} {}: {} frames, present min {} median {} (limit {}, hidden noise {}), {} frame(s) without the water {}", pack, view, shown.size(),
                 String.format(java.util.Locale.ROOT, "%.4f", sorted[0]), String.format(java.util.Locale.ROOT, "%.4f", median),
                 String.format(java.util.Locale.ROOT, "%.4f", limit), String.format(java.util.Locale.ROOT, "%.4f", noise), failed.size(), (failed.isEmpty() || packRings) && visible ? "PASS" : "FAIL");
@@ -510,7 +512,9 @@ final class DevClientSmokeM74 {
         else if (!failed.isEmpty()) problem("frames " + pack + " " + view + ": " + failed.size() + " of " + shown.size() + " frames without the water: " + failed);
         if (view.endsWith("rings")) {
             double dirty = dirtySum / Math.max(1, tinted), light = lightSum / Math.max(1, tinted);
-            boolean ok = tinted >= shown.size() / 2 && dirty <= RING_DIRTY_MAX && light >= RING_LIGHTER_MIN && dirtyFrames <= shown.size() / 10;
+            // a pack's moving water (Complementary on 1.21.11: 2-5 of 24 pairs) makes a pair differ beyond the rings: such frames are
+            // darker, not the rings; with a pack up to a fifth of them may be
+            boolean ok = tinted >= shown.size() / 2 && dirty <= RING_DIRTY_MAX && light >= RING_LIGHTER_MIN && dirtyFrames <= shown.size() / (packRings ? 5 : 10);
             LOGGER.info("[smoketest] M75 " + view + " {}: {} frames with rings, dirty share {}, luminance {}, {} dirty frame(s) {}", pack, tinted,
                     String.format(java.util.Locale.ROOT, "%.3f", dirty), String.format(java.util.Locale.ROOT, "%+.1f", light), dirtyFrames, ok ? "PASS" : "FAIL");
             if (!ok) problem("frames " + pack + " " + view + ": not light on the water (dirty share " + dirty + ", luminance " + light + ", " + dirtyFrames + " dirty frames, " + tinted + " with rings)");
