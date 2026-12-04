@@ -1352,6 +1352,27 @@ def m71(out_en: Path, out_de: Path) -> None:
             print("missing", src)
 
 
+M75_MENU = (288, 84, 992, 876)  # the 176 x 198 trowel panel at GUI scale 4, centred in the 1280 x 960 window
+
+
+def m75(out_en: Path, out_de: Path) -> None:
+    """M75 (DevClientSmokeM75, -Psmoketestm75): a floor laid with the substrate trowel (mixed, the outline of the next 9x9) and
+    the trowel's menu with three linked blocks, en and de."""
+    src = SHOTS / "bettacraft_m75_mixed_floor.png"
+    if src.exists():
+        im = Image.open(src).convert("RGB").crop(M71_BOX).resize((720, 480), Image.LANCZOS)
+        save(im, out_en / "substrate_trowel.png")
+        save(im, out_de / "substrate_trowel.png")
+    else:
+        print("missing", src)
+    for lang, out in (("en_us", out_en), ("de_de", out_de)):
+        src = SHOTS / f"bettacraft_m75_{lang}_menu.png"
+        if src.exists():
+            save(Image.open(src).convert("RGB").crop(M75_MENU), out / "substrate_trowel_menu.png")
+        else:
+            print("missing", src)
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1366,6 +1387,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m75"]:
+        m75(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m71"]:
         m71(out_en, out_de)
         return 0
