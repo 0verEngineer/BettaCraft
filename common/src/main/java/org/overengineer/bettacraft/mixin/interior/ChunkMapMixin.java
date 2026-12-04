@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -53,6 +54,23 @@ public abstract class ChunkMapMixin implements InteriorChunkMap {
         LongSet out = new LongOpenHashSet(updatingChunkMap.keySet());
         out.addAll(pendingUnloads.keySet());
         return out;
+    }
+
+    /**
+     * M75: in Minecraft 1.21.1 the unload task of a chunk holder queues itself again at once as long as the holder is not
+     * ready for saving ({@code scheduleUnload}). A holder that waited in the unload queue and was taken back into use
+     * meanwhile (a ticket came back for it, so {@code pendingUnloads} no longer holds it) and that a chunk generation around
+     * it claims is not ready until that generation finishes, and the generation needs the server thread. Its outdated task
+     * spun in the unload queue meanwhile: in a tick until the tick's time ran out, in the stop loop
+     * ({@code processUnloads(() -> true)}) forever (the server hung in "Saving worlds"). The short tickets of the interior
+     * dimension (preparation windows, the background encodings of the miniatures since M70) make this common there (a server
+     * smoke drops a few hundred such tasks); chunks loading at the edge of a player's view can do it in any dimension. Such a task is dropped here: once the holder is ready it would end without
+     * doing anything ({@code pendingUnloads.remove} fails), and the holder gets a new unload task when it drops again. Later
+     * versions wait for the holder's save future instead.
+     */
+    @Inject(method = "scheduleUnload", at = @At("HEAD"), cancellable = true)
+    private void bettacraft$dropOutdatedUnload(long pos, ChunkHolder holder, CallbackInfo ci) {
+        if (pendingUnloads.get(pos) != holder) ci.cancel();
     }
 
     @Override

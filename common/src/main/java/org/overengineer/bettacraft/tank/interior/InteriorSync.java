@@ -219,11 +219,10 @@ public final class InteriorSync {
     /**
      * M72: the server stops (before it saves the worlds and drops every chunk ticket). The interior chunks still loading
      * (a background encoding's window, a preparation, a scan's ticket) are waited for, then the encodings are dropped with
-     * their tickets. Minecraft 1.21.1 hangs otherwise: its stop removes the tickets, a chunk holder that a load or generation
-     * under way still references goes to the unload queue, and {@code ChunkMap.scheduleUnload} queues it again at once as long
-     * as it is not ready for saving; the stop loop ({@code processUnloads(() -> true)}) runs that queue until it is empty, on
-     * the server thread the load needs to finish: forever (the upgrade smoke of an old world, whose regions had no miniature
-     * and were encoded in the background when its fish scanned them). Later versions wait for the holder's save future instead.
+     * their tickets, so the stop saves finished chunks. M75: the hang of Minecraft 1.21.1 in its stop loop that this was
+     * first meant to avoid (an outdated unload task of a chunk holder that a generation under way claims, queued again and
+     * again by {@code ChunkMap.scheduleUnload}) is fixed where it happens ({@code ChunkMapMixin}): this wait only covered the
+     * holders near the regions, not those a generation claims further out or in other dimensions.
      */
     public static void onServerStopping(MinecraftServer server) {
         stopping = true;
