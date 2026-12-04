@@ -209,6 +209,11 @@ final class DevClientWorldTour {
             if ("off".equals(System.getProperty("bettacraft.tour.algaemode"))) setStatic("org.overengineer.bettacraft.client.tank.AlgaeFilm", "hiddenForTest", true);
             // M72: -PtourShadows=off: the miniatures cast no shadows in a shader pack's shadow pass (frame times with and without them)
             if ("off".equals(System.getProperty("bettacraft.tour.shadows"))) setStatic("org.overengineer.bettacraft.client.interior.PlantMeshRenderer", "shadows", false);
+            // M75: -PtourClipOff=true: the plant meshes are not kept in their tanks (the old code), to prove the plants guard fails then
+            if (Boolean.getBoolean("bettacraft.tour.clipoff")) {
+                setStatic("org.overengineer.bettacraft.client.interior.PlantClip", "offForTest", true);
+                org.overengineer.bettacraft.client.interior.ClientInteriorCache.markAllDirty();
+            }
             if (VIEWS.contains("perf") || VIEWS.contains("stroll")) { // M66: frame times need the frame rate uncapped (M66.5: the stroll too)
                 mc.options.framerateLimit().set(260);
                 mc.options.enableVsync().set(false);
@@ -388,6 +393,7 @@ final class DevClientWorldTour {
                     then(1, () -> lookAt(cam[0], cam[1], cam[2], new Vec3(cam[3], cam[4], cam[5])));
                     thenAt(SETTLE, () -> shot(pn, t.id() + "_" + view));
                     if (first && view.equals(VIEWS.split(",")[0].trim())) then(0, () -> checkTop(t));
+                    then(0, () -> checkPlants(t, pn + " " + view));
                 }
             }
             // 360 degree sweeps (pitch -20: sky; 25: ground) at the four corners outside the tank area and high above its middle
@@ -416,6 +422,7 @@ final class DevClientWorldTour {
             }
         }
         then(1, this::openTopGuard);
+        then(1, this::plantsGuard);
         then(1, this::restoreIris);
     }
 
@@ -694,6 +701,49 @@ final class DevClientWorldTour {
         } else {
             tanksTopChecked++;
         }
+    }
+
+    // M75: the plant meshes of the miniatures stay in their tanks
+    private int plantTanks, plantStatic, plantSway;
+    private float plantWorstStatic, plantWorstSway;
+    private final java.util.Map<String, String> plantsBad = new java.util.LinkedHashMap<>();
+
+    /**
+     * M75 guard, per tank at every view: how far the plant meshes of its miniature reach out of the tank, measured on the
+     * vertices themselves (the static leaves as written into their buffers, the swaying meshes as drawn, at full sway and coral
+     * motion). The picture guard of the sweeps did not see the anemone's disc a third of a block out of the glass: its mask is
+     * the tank's whole screen box with half a block and 12 pixels around it, and from ten blocks away the rest was far below 0.3 %.
+     */
+    private void checkPlants(Tank t, String where) {
+        for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+            TankData td = be.getTank();
+            if (td == null || be.getLevel() != mc.level || !td.min().equals(t.min())) continue;
+            float[] o = org.overengineer.bettacraft.client.interior.MiniaturePlants.outside(td, mc.level.getGameTime());
+            if (o == null || o[2] + o[3] == 0) return;
+            plantTanks++;
+            plantStatic += (int) o[2];
+            plantSway += (int) o[3];
+            plantWorstStatic = Math.max(plantWorstStatic, o[0]);
+            plantWorstSway = Math.max(plantWorstSway, o[1]);
+            if ((o[0] > PLANT_TOLERANCE || o[1] > PLANT_TOLERANCE) && plantsBad.size() < 12) {
+                plantsBad.putIfAbsent(t.id(), String.format(Locale.ROOT, "%s (%s, %s): static %.2f, swaying %.2f", t.id(), t.name(), where, o[0], o[1]));
+            }
+            return;
+        }
+    }
+
+    /** M75: interior blocks a plant mesh may lie out of its tank (rounding). */
+    private static final float PLANT_TOLERANCE = 0.01F;
+
+    private void plantsGuard() {
+        if (plantTanks == 0) {
+            String l = "SKIP plants in their tanks: no miniature with mesh plants was looked at";
+            summary.add(l);
+            LOGGER.info("[smoketest] world tour guard {}", l);
+            return;
+        }
+        guard(plantsBad.isEmpty(), String.format(Locale.ROOT, "plants in their tanks: %d looks at tanks with mesh plants (%d static plants, %d swaying meshes), "
+                + "furthest out of the tank: static %.3f, swaying %.3f interior blocks %s", plantTanks, plantStatic, plantSway, plantWorstStatic, plantWorstSway, plantsBad.values()));
     }
 
     private void openTopGuard() {
