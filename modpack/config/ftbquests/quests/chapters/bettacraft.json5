@@ -287,6 +287,19 @@
 		},
 		{
 			dependencies: ["658550899CE36974"],
+			description: ["{\"translate\":\"quest.bettacraft.substrate_trowel.desc\"}"],
+			id: "683356F3AC487B09",
+			rewards: [{ id: "3F22AD6363982822", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature:interior.substrateTrowel"],
+			tasks: [
+				{ advancement: "bettacraft:substrate_trowel", criterion: "", id: "0C8189EFEAF512F1", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.substrate_trowel.title\"}",
+			x: 0.0d,
+			y: -4.2d
+		},
+		{
+			dependencies: ["658550899CE36974"],
 			description: ["{\"translate\":\"quest.bettacraft.plants.desc\"}"],
 			id: "75D3903D1DF5B32F",
 			rewards: [{ id: "054B8C285176655F", type: "xp", xp: 50 }, { count: 2, id: "1DF356AA56C8EAF9", item: { count: 1, id: "bettacraft:java_moss" }, type: "item" }, { count: 1, id: "72E4B35A9F7B3205", item: { count: 1, id: "bettacraft:anubias_nana" }, type: "item" }],
