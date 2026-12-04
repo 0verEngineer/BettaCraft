@@ -11,7 +11,7 @@ import org.overengineer.bettacraft.tank.interior.InteriorSync;
 import org.overengineer.bettacraft.tank.menu.TankActions;
 
 public final class ModNetwork {
-    public static final String VERSION = "20"; // M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
+    public static final String VERSION = "21"; // M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
 
     private ModNetwork() {}
 
@@ -49,6 +49,9 @@ public final class ModNetwork {
         r.playToServer(AquaristActionPayload.TYPE, AquaristActionPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.aquarist.AquaristMenu.handle(sp, p);
         })); // M51
+        r.playToServer(TrowelModePayload.TYPE, TrowelModePayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) TrowelModePayload.apply(sp, p);
+        })); // M75
         r.playBidirectional(DecorTemplatePayload.TYPE, DecorTemplatePayload.STREAM_CODEC, ModNetwork::onDecorTemplate);
         r.playBidirectional(FilterLinkPayload.TYPE, FilterLinkPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> { // M62
             if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.equipment.FilterLinks.choose(sp, p);
@@ -97,6 +100,7 @@ public final class ModNetwork {
         ctx.enqueueWork(() -> {
             org.overengineer.bettacraft.genetics.GeneVisibility.setClientFree(payload.genesFree());
             org.overengineer.bettacraft.config.AnimalSizes.setClient(org.overengineer.bettacraft.config.AnimalSize.byName(payload.bettaSize())); // M36
+            org.overengineer.bettacraft.tank.interior.trowel.TrowelArea.setClient(payload.trowelFillArea()); // M75
         });
     }
 

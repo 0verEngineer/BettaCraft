@@ -55,7 +55,9 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
             // M69
             "aquarist_team",
             // M71
-            "pond_formed", "pond_koi"};
+            "pond_formed", "pond_koi",
+            // M75
+            "substrate_trowel"};
 
     /** Generation a betta must reach for "Dynasty". */
     static final int DYNASTY_GENERATION = 5;
@@ -141,8 +143,11 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
                 "entered", BettaEventTrigger.Instance.of(Progress.ENTER_INTERIOR));
         simple(interior, "decor", ModItems.DECOR.get(DecorType.SHIPWRECK).get(), AdvancementType.TASK,
                 "decor", BettaEventTrigger.Instance.of(Progress.DECOR));
-        simple(interior, "substrate", Items.GRAVEL, AdvancementType.TASK,
+        AdvancementHolder substrate = simple(interior, "substrate", Items.GRAVEL, AdvancementType.TASK,
                 "substrate", BettaEventTrigger.Instance.of(Progress.SUBSTRATE));
+        // M75: 64 floor blocks or more with one click of the substrate trowel
+        simple(substrate, "substrate_trowel", ModItems.SUBSTRATE_TROWEL.get(), AdvancementType.TASK,
+                "trowel", BettaEventTrigger.Instance.atLeast(Progress.TROWEL, 64));
         simple(tank, "filter", ModItems.EXTERNAL_FILTER.get(), AdvancementType.TASK,
                 "filter", BettaEventTrigger.Instance.of(Progress.FILTER));
         simple(tank, "cabinet", ModItems.CABINET.get(), AdvancementType.TASK,

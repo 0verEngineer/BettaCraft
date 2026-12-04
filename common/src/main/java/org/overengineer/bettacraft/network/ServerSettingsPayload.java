@@ -13,14 +13,16 @@ import org.overengineer.bettacraft.BettaCraft;
  * M21.8: server settings the client must know at once (join and live reloads of the server config; NeoForge only sends
  * the server config file at login): M22.3: whether the hidden genes of the animals are free (no magnifier needed) for the
  * tooltips. (M21.8..M35 also sent the stack size of the artemia cyst jars; M35.1: they always stack to 64.) M36: the size
- * setting of the bettas ({@code sizes.betta}), so every player sees the size the hitbox has on the server.
+ * setting of the bettas ({@code sizes.betta}), so every player sees the size the hitbox has on the server. M75: the fill area of
+ * the substrate trowel ({@code interior.trowelFillArea}) for its outline.
  */
-public record ServerSettingsPayload(boolean genesFree, String bettaSize) implements CustomPacketPayload {
+public record ServerSettingsPayload(boolean genesFree, String bettaSize, String trowelFillArea) implements CustomPacketPayload {
     public static final Type<ServerSettingsPayload> TYPE = new Type<>(BettaCraft.id("server_settings"));
 
     public static final StreamCodec<FriendlyByteBuf, ServerSettingsPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ServerSettingsPayload::genesFree,
-            ByteBufCodecs.STRING_UTF8, ServerSettingsPayload::bettaSize, ServerSettingsPayload::new);
+            ByteBufCodecs.STRING_UTF8, ServerSettingsPayload::bettaSize,
+            ByteBufCodecs.STRING_UTF8, ServerSettingsPayload::trowelFillArea, ServerSettingsPayload::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -29,7 +31,9 @@ public record ServerSettingsPayload(boolean genesFree, String bettaSize) impleme
 
     public static ServerSettingsPayload current() {
         return new ServerSettingsPayload(org.overengineer.bettacraft.genetics.GeneVisibility.serverFree(), // M22.3: no magnifier needed on this server
-                org.overengineer.bettacraft.config.AnimalSizes.serverBetta().name()); // M36
+                org.overengineer.bettacraft.config.AnimalSizes.serverBetta().name(), // M36
+                org.overengineer.bettacraft.tank.interior.trowel.TrowelArea.of(org.overengineer.bettacraft.config.ServerConfig.getOr(
+                        org.overengineer.bettacraft.config.ServerConfig.INTERIOR_TROWEL_FILL_AREA, org.overengineer.bettacraft.tank.interior.trowel.TrowelArea.DEFAULT_TEXT)).toString()); // M75: the outline of a fill
     }
 
     public static void send(ServerPlayer sp) {

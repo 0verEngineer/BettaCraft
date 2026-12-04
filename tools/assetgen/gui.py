@@ -35,6 +35,11 @@ EXTERNAL = (0, 0, 216, 184)
 CABINET = (0, 0, 216, 188)
 FEEDER = (0, 0, 176, 190)  # M66: the feeders' own panel (the dispenser panel had no room for their hint); the slot frames are drawn by the screen
 FEEDER_SLOT_FRAME = (180, 0)  # 18x18
+# M75: the substrate trowel's menu (176 x 186; SubstrateTrowelMenu mirrors it): five link slots in a row (drawn by the screen
+# from the frame at TROWEL_LINK_FRAME, a blue-grey "link" inset), the weight buttons under them, the inventory from y 104
+TROWEL = (0, 0, 176, 186)
+TROWEL_LINK_FRAME = (180, 0)  # 18x18
+LINK_FILL = (0x7E, 0x8A, 0x9C, 255)
 FILTER_SLOTS = [(89, 35), (107, 35)]
 CABINET_FILTER = (26, 18)
 CABINET_HEATERS = [(17, 44), (35, 44)]  # frames drawn by the screen only while a filter is in the slot
@@ -196,6 +201,13 @@ def feeder_gui() -> np.ndarray:
     return img
 
 
+def trowel_gui() -> np.ndarray:
+    img = _small_panel(TROWEL)
+    x, y = TROWEL_LINK_FRAME
+    inset(img, x, y, 18, 18, fill=LINK_FILL)
+    return img
+
+
 def cabinet_gui() -> np.ndarray:
     img = _small_panel(CABINET)
     slot(img, *CABINET_FILTER)
@@ -213,7 +225,8 @@ def cabinet_gui() -> np.ndarray:
 
 def write_all() -> list:
     return [save_png(tank_gui(), GUI_TEX / "tank.png"), save_png(external_filter_gui(), GUI_TEX / "external_filter.png"),
-            save_png(cabinet_gui(), GUI_TEX / "cabinet.png"), save_png(feeder_gui(), GUI_TEX / "feeder.png")]
+            save_png(cabinet_gui(), GUI_TEX / "cabinet.png"), save_png(feeder_gui(), GUI_TEX / "feeder.png"),
+            save_png(trowel_gui(), GUI_TEX / "trowel.png")]
 
 
 if __name__ == "__main__":
