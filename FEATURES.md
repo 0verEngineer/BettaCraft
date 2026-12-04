@@ -57,7 +57,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   and build with any block: substrates, equipment and 29 decorations (castle, wrecks, skull, aquascaping stones such
   as Seiryu, dragon stone and holey rock, roots, mangrove stilt roots, clay tubes that are spawning caves, a diving helmet,
   a treasure chest that bubbles from the air pump ...). Almond leaves and alder cones on the floor lower the pH and feed
-  the shrimp. The aquarium shows the result as a live miniature; several players can build at once. The interiors of
+  the shrimp. The **substrate trowel** lays substrate over 1x1, 3x3, 5x5 or 9x9 floor blocks or fills a whole floor of the
+  same look with one click (shift + mouse wheel), mixes up to five linked blocks by weight and takes them from the whole
+  inventory, one block for two floor blocks; empty, it removes substrate and gives back exactly what each floor block cost. The aquarium shows the result as a live miniature; several players can build at once. The interiors of
   removed tanks are cleaned up on the disk (`/bettacraft interior cleanup` shows what they take).
 - **Care:** temperature from biome and time of day, heaters and coolers, hunger, overcrowding, water quality, oxygen,
   sickness and recovery; a tank log tells you what happened. Tank menu with overview, inhabitants and their genotype,

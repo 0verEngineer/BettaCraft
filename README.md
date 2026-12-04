@@ -69,7 +69,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   six life stages raised on cultured live food; flaring and fights; two betta sizes.
 - **Aquariums:** multiblock tanks of any glass and connected shape up to 16x16x16 (big tanks 32x16x32) with real water and
   real entities; step **inside** into a pocket dimension at 16 blocks per tank block and aquascape with any block and 29
-  decorations, shown outside as a live miniature; care (temperature, hunger, water quality, oxygen, sickness), a tank menu
+  decorations (the **substrate trowel** lays mixed substrate over a whole floor at once), shown outside as a live miniature; care (temperature, hunger, water quality, oxygen, sickness), a tank menu
   that grows with your screen, with genes, Punnett squares, water, devices, plants, **users** (caretakers and viewers) and
   log; a shoal that is too small is named with its count ("Neon Tetra: 3 of 6").
 - **Plants and corals:** 49 aquarium plants that grow from cuttings into many blocks, redden in strong light, need CO2 or
@@ -318,6 +318,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.frogs.breeding` | Tadpoles |
 | `features.frogs.enabled` | Tiny Frogs |
 | `features.interior.enabled` | Honey, I Shrunk Myself, Groundwork |
+| `features.interior.substrateTrowel` | Broad Strokes |
 | `features.invertebrates.enabled` | Cleanup Crew, Colony |
 | `features.liveFood.cultures` | Cultures |
 | `features.liveFood.enabled` | Microscopic Menu, Wriggling, Food Farm |

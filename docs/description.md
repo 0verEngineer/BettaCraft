@@ -41,8 +41,9 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 - **The interior:** sneak and right-click with an empty hand to step inside the tank, a pocket dimension at 16 blocks
   per tank block. Build with any block: substrates, equipment and 29 decorations: castles, shipwrecks and a ship's bow,
   aquascaping stones (Seiryu, dragon stone, holey rock, lava rock, slate caves), roots, spiderwood, mangrove stilt roots,
-  clay tubes that plecos breed in, a diving helmet and a treasure chest that bubbles from the air pump. Outside, the
-  aquarium shows the result as a live miniature, and several players can build at once.
+  clay tubes that plecos breed in, a diving helmet and a treasure chest that bubbles from the air pump. The substrate
+  trowel lays mixed substrate over a whole floor with one click. Outside, the aquarium shows the result as a live
+  miniature, and several players can build at once.
 - **Care:** temperature from biome and time of day, heaters and coolers, hunger, stocking, water quality, oxygen,
   sickness and recovery. A tank menu with tabs (overview, inhabitants and their genes, breeding, water, devices, plants,
   users, log), name sign, owner lock, break protection and tank users (owner, caretakers, viewers).

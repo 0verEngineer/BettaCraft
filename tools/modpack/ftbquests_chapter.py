@@ -112,6 +112,7 @@ QUESTS = [
     # plants
     ("interior", [adv("enter_interior")], ["fill_tank"], 1.00, -2.00, 25, None),
     ("substrate", [adv("substrate")], ["interior"], 1.00, -3.50, 25, None),
+    ("substrate_trowel", [adv("substrate_trowel")], ["substrate"], 0.00, -4.25, 50, None),  # M75
     ("plants", [item("java_fern")], ["substrate"], 1.00, -5.00, 50, None),
     ("co2", [item("bio_co2")], ["plants"], 1.00, -6.50, 100, None),
     # the reef
@@ -252,7 +253,7 @@ OWN_FEATURES = {
     "catch_betta": ["BETTAS"], "insert_betta": ["BETTAS"], "pellets": ["BETTAS"], "feeder": ["BETTAS"],
     "test_kits": ["WATER_CHEMISTRY"], "tropical": ["BETTAS"], "reverse_osmosis": ["OSMOSIS"],
     "nest": ["BREEDING"], "fry_food": ["LIVE_FOOD"],
-    "interior": ["INTERIOR"], "plants": ["AQUATIC_PLANTS"], "co2": ["CO2"],
+    "interior": ["INTERIOR"], "substrate_trowel": ["SUBSTRATE_TROWEL"], "plants": ["AQUATIC_PLANTS"], "co2": ["CO2"],
     "sea_water": ["SALTWATER"], "corals": ["CORALS"], "dosing": ["REEF_DOSING"],
     "big_tank": ["BIG_TANKS"], "food_maker": ["FOOD_MACHINE"], "monitor": ["MONITORS"],
     "terrarium": ["HERPS"], "terrarium_gear": ["TERRARIUM_DEVICES"],

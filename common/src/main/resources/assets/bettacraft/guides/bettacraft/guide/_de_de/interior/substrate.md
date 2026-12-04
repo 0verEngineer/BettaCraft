@@ -19,6 +19,17 @@ Der Boden eines Innenraums besteht aus besonderen Bodenblöcken. Gib jedem davon
 Jeder belegte Bodenblock **kostet einen Block**; beim Ersetzen oder Entfernen bekommst du ihn zurück. Server können den
 Bodengrund kostenlos machen (`interior.substrateCostsBlock = false`).
 
+## Große Böden: die Bodengrund-Kelle
+
+Block für Block dauert in einem großen Becken lange (ein 5 x 3-Becken hat 3840 Bodenblöcke). Die
+[Bodengrund-Kelle](../equipment/substrate_trowel.md) legt Bodengrund mit einem Klick auf eine 3x3-, 5x5- oder 9x9-Fläche
+oder füllt einen ganzen Boden mit demselben Aussehen, mischt bis zu fünf Blöcke nach Gewicht und nimmt sie aus deinem
+ganzen Inventar: **Ein Block reicht für zwei Bodenblöcke.** Ohne verlinkte Blöcke entfernt sie den Bodengrund auf ihrer
+Fläche. Jeder Bodenblock merkt sich, was er gekostet hat: Entfernen gibt genau das zurück (einen halben Block für einen
+Kellen-Boden, einen ganzen für einen vom Einzelklick).
+
+![Ein mit der Kelle belegter Beckenboden: Kies, Sand und grobe Erde gemischt](../images/substrate_trowel.png)
+
 Der Bodengrund bestimmt auch die [Wasserchemie](../aquarium/water_chemistry.md): [Aktivboden](active_soil.md) hält das
 Wasser weich und sauer, einfache Erde ein wenig, Kalkstein (Kalzit, Tropfstein) macht es hart.
 
