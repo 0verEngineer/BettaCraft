@@ -286,6 +286,7 @@ public final class ClientSetup {
         event.register(ModMenus.EXTERNAL_FILTER.get(), org.overengineer.bettacraft.client.screen.ExternalFilterScreen::new);
         event.register(ModMenus.CRUCIBLE.get(), org.overengineer.bettacraft.client.screen.CrucibleScreen::new); // M24
         event.register(ModMenus.CABINET.get(), org.overengineer.bettacraft.client.screen.CabinetScreen::new);
+        event.register(ModMenus.SUBSTRATE_TROWEL.get(), org.overengineer.bettacraft.client.screen.SubstrateTrowelScreen::new); // M75
     }
 
     /** The client hooks and the listeners of the common client events (both loaders, once at client start). */
@@ -297,6 +298,7 @@ public final class ClientSetup {
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(FilterEffects::tick);
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(org.overengineer.bettacraft.client.render.TankRenderFilter::registerSodium); // M70 (D1)
         org.overengineer.bettacraft.client.DeviceEffects.init(); // M23: air pumps, air stones, regulator, particles
+        org.overengineer.bettacraft.client.TrowelClient.init(); // M75: the substrate trowel's mode wheel and outline
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(org.overengineer.bettacraft.client.interior.ClientInteriorCache::tick);
         // M18: colour of the tank lights for the water (their shader light colour: IrisBlockIdsMixin)
         org.overengineer.bettacraft.platform.client.ClientEvents.TICK_POST.add(org.overengineer.bettacraft.client.tank.TankLightTint::tick);
