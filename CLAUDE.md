@@ -295,7 +295,9 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   also nothing under `run/` or `builds/`.
 - **Milestones:** read `meilensteine/AGENT-RULES.md` first (local). Open questions go into `meilensteine/mXX-offen.md`;
   if they are unanswered, stop and ask. Branch from `master`, fast-forward `master` only when everything is green;
-  push, tag or publish only with the user's OK. Finish with version bump, CHANGELOG section, README, handbook.
+  push, tag or publish only with the user's OK. Finish with CHANGELOG, README, handbook. **No version bump in a milestone:**
+  its changes go into the `## [Unreleased]` section at the top of CHANGELOG.md (`releaseNotes` skips it); only when the user
+  asks for a release is `mod_version` bumped and `[Unreleased]` renamed to `## [<version>] - <date>`.
 - Every new feature gets a switch in the feature tree: a `Feature` constant (a new group `<group>.enabled` or a child of an
   existing group, never one switch per milestone), en label/tooltip in the enum, de in `de_de.json`; code asks
   `Features.enabled(Feature.X)`, new items/recipes/sources get their feature in `FeatureContent` (recipes then get their
