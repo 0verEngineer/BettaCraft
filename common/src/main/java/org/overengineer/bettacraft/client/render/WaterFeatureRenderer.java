@@ -41,6 +41,10 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static volatile int draws;
     /** Second draws of a feature in the same level frame, skipped (Fabric's global list; the smoke logs it). */
     public static volatile int repeats;
+    /** Jets queued by the block entities and jets / ring sets drawn after the translucent blocks (the M74 smoke checks them). */
+    public static volatile int jetsQueued, jetsDrawn, ringSetsDrawn;
+    /** Dev only (M74 smoke): nothing of the features is drawn, for the picture compared with the water shown. */
+    public static volatile boolean hiddenForTest;
     /** Segments of a ripple ring (round from the smallest to a block wide). */
     private static final int RIPPLE_SEGMENTS = 48;
     private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
@@ -63,7 +67,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     @Override
     public void render(WaterFeatureBlockEntity be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
-        if (level == null || !be.running() || IrisCompat.renderingShadowPass()) return;
+        if (level == null || !be.running() || hiddenForTest || IrisCompat.renderingShadowPass()) return;
         if (BlockEntityCull.outside(getRenderBoundingBox(be))) return;
         if (!BlockEntityCull.firstDrawThisFrame(be)) { // M74: Fabric draws an off-screen block entity twice a frame
             repeats++;
@@ -176,6 +180,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
 
     private static void queueJet(List<Vec3> line, Direction dir, int light, float sign, float width, float alpha, int water) {
         synchronized (SURFACES) {
+            jetsQueued++;
             if (JETS.size() < 512) JETS.add(new Jet(List.copyOf(line), dir, light, sign, width, alpha, mix(water, 0xFFFFFF, 0.7)));
         }
     }
@@ -216,6 +221,8 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         ps.translate(-cam.x, -cam.y, -cam.z);
         // the jets: drawn after the water too, else they blend with the floor of the pond behind them (rusty streaks)
         VertexConsumer jv = buffers.getBuffer(FlowRenderer.jetType());
+        jetsDrawn += jets.size();
+        ringSetsDrawn += list.size();
         for (Jet j : jets) FlowRenderer.jet(ps, jv, j.line(), j.dir(), Vec3.ZERO, j.light(), time * j.sign(), j.width(), j.alpha(), j.rgb());
         buffers.endBatch(FlowRenderer.jetType());
         VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
