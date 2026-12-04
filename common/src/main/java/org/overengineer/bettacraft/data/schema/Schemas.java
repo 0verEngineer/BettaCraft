@@ -89,6 +89,7 @@ public final class Schemas {
     /** Substrate block entity of an interior floor block (M3). */
     public static final MigrationChain INTERIOR_FLOOR = MigrationChain.builder("interior_floor")
             .step(0, data -> data)
+            .step(1, Schemas::floorV1toV2) // M75: what the floor cost (a share of a block)
             .build();
 
     /** Player attachment holding the position to return to when leaving an interior. */
@@ -288,6 +289,12 @@ public final class Schemas {
     /** M37: external filters and cabinets of an older world have an unwound spring. */
     static CompoundTag pumpHeadV0toV1(CompoundTag data) {
         if (!NbtCompat.has(data, "retrofit", NbtCompat.ANY_NUMERIC)) data.putBoolean("retrofit", true);
+        return data;
+    }
+
+    /** M75: a floor from before the substrate trowel cost a whole block when it was paid ({@code cost_per} 1), else nothing (0). */
+    static CompoundTag floorV1toV2(CompoundTag data) {
+        if (!data.contains("cost_per", Tag.TAG_ANY_NUMERIC)) data.putInt("cost_per", data.getBoolean("paid") ? 1 : 0);
         return data;
     }
 
