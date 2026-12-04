@@ -32,6 +32,7 @@ big animals and the technology. Every advancement below also shows what it is fo
 | <ItemImage id="bettacraft:decor_shipwreck" /> | ↳ **Interior Designer** | Place a decoration structure |
 | <ItemImage id="minecraft:mangrove_propagule" /> | ↳ **Roots in the Brine** | A mangrove in a tank grows its crown over the water |
 | <ItemImage id="minecraft:gravel" /> | ↳ **Groundwork** | Lay substrate on an interior floor block (sneak + right-click with a block) |
+| <ItemImage id="bettacraft:substrate_trowel" /> | ↳ **Broad Strokes** | Lay substrate on 64 or more floor blocks with one click of the substrate trowel |
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Water Works** | Fill a tank at least halfway with water |
 | <ItemImage id="bettacraft:algae_scraper" /> | ↳ **Clear View** | Scrape algae off the glass of a tank with the algae scraper |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Back from the Sea** | Raise Amano larvae in brackish water until they settle as young shrimp |

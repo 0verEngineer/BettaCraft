@@ -32,6 +32,7 @@ Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 | <ItemImage id="bettacraft:decor_shipwreck" /> | ↳ **Innenarchitekt** | Setze eine Deko-Struktur |
 | <ItemImage id="minecraft:mangrove_propagule" /> | ↳ **Wurzeln im Brackwasser** | Eine Mangrove im Becken treibt ihre Krone über das Wasser |
 | <ItemImage id="minecraft:gravel" /> | ↳ **Bodenarbeit** | Lege Bodengrund auf einen Innenraum-Bodenblock (Schleichen + Rechtsklick mit einem Block) |
+| <ItemImage id="bettacraft:substrate_trowel" /> | ↳ **Breite Striche** | Lege mit einem Klick der Bodengrund-Kelle Bodengrund auf 64 oder mehr Bodenblöcke |
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Wasserwerk** | Fülle ein Aquarium mindestens zur Hälfte mit Wasser |
 | <ItemImage id="bettacraft:algae_scraper" /> | ↳ **Klare Sicht** | Kratze mit dem Algenschaber Algen von der Scheibe eines Beckens |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Zurück vom Meer** | Ziehe Amano-Larven im Brackwasser auf, bis sie sich als junge Garnelen niederlassen |
