@@ -178,6 +178,7 @@ final class DevClientMediaM58 {
             buildHired(level, p);
             monitors = line.offset(72, 0, 0);
             buildMonitors(level, p);
+            alcoves(level);
             pond = r.base.offset(-30, 0, -95);
             buildPond(level);
             BlockPos second = r.base.offset(0, 1, -130);
@@ -198,6 +199,36 @@ final class DevClientMediaM58 {
             for (int y = 1; y < 12; y++) level.setBlock(min.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
             level.setBlock(min.offset(x, 0, z), Blocks.DARK_OAK_PLANKS.defaultBlockState(), 2);
         }
+    }
+
+    /** M75: the plaster of every backdrop (the same as the showcase's walls and the README room). */
+    private static final BlockState BACKDROP = org.overengineer.bettacraft.command.DevShowcase.BACKDROP;
+
+    /**
+     * M75: every scene of the line in its own alcove of plaster: a back wall and a wall on each side between the scenes (from
+     * three blocks in front of the tanks to the back wall), high enough that no picture shows another tank, an aquarist or the showcase
+     * behind or beside its own scene. Only into air (the villager's spruce wall and the monitors' wall stay in front).
+     */
+    private void alcoves(ServerLevel level) {
+        // x of the side walls (relative to the line) and the depth of the back wall per alcove
+        int[] sides = {-4, 6, 15, 23, 30, 38, 46, 57, 70, 87};
+        int[] backs = {3, 4, 4, 3, 4, 3, 4, 4, 4};
+        for (int i = 0; i < backs.length; i++) alcove(level, line, sides[i], sides[i + 1], backs[i], 8);
+    }
+
+    /** M75: a back wall at {@code zBack} from {@code x0} to {@code x1} and side walls at both from z -3 on, {@code h} high (from the floor). */
+    private static void alcove(ServerLevel level, BlockPos at, int x0, int x1, int zBack, int h) {
+        for (int y = -1; y < h - 1; y++) {
+            for (int x = x0; x <= x1; x++) air(level, at.offset(x, y, zBack), BACKDROP);
+            for (int z = -3; z < zBack; z++) {
+                air(level, at.offset(x0, y, z), BACKDROP);
+                air(level, at.offset(x1, y, z), BACKDROP);
+            }
+        }
+    }
+
+    private static void air(ServerLevel level, BlockPos pos, BlockState s) {
+        if (level.getBlockState(pos).isAir()) level.setBlock(pos, s, 2);
     }
 
     /** A wall behind a tank (one block behind its back), {@code w} wide, {@code h} high from the floor. */
@@ -244,7 +275,6 @@ final class DevClientMediaM58 {
     private void buildPaludarium(ServerLevel level, ServerLevel in) {
         // 4 x 3 x 2: water in front, a mossy bank at the back with bromeliads, ferns and orchids on a branch
         counter(level, palu, 4, 2);
-        wall(level, palu, 4, 2, 5, Blocks.DEEPSLATE_TILES.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, palu, 4, 3, 2, 0F);
         TankData t = c.getTank();
         InteriorRegion ir = DevClientSmokeReadme.region(level, c, Blocks.SAND.defaultBlockState());
@@ -282,7 +312,6 @@ final class DevClientMediaM58 {
     private void buildMangrove(ServerLevel level, ServerLevel in) {
         // 5 x 3 x 3 brackish: mud beach on the right, a grown mangrove, stilt roots, archerfish, mudskippers, Amano shrimp
         counter(level, mangrove, 5, 3);
-        wall(level, mangrove, 5, 3, 5, Blocks.DEEPSLATE_TILES.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, mangrove, 5, 3, 3, 12F);
         c.getTank().setWaterTemp(27F);
         c.getTank().setTargetTemp(27F);
@@ -313,7 +342,6 @@ final class DevClientMediaM58 {
     private void buildDesert(ServerLevel level, ServerLevel in) {
         // 4 x 2 x 3 dry: sand, sandstone rocks, cacti and succulents, a basking lamp and a heat mat, geckos and a corn snake
         counter(level, desert, 4, 3);
-        wall(level, desert, 4, 3, 4, Blocks.SMOOTH_SANDSTONE.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, desert, 4, 2, 3, 0F);
         TankInteractions.changeWater(level, c, -c.getTank().waterMb());
         InteriorRegion ir = DevClientSmokeReadme.region(level, c, Blocks.SAND.defaultBlockState());
@@ -340,7 +368,6 @@ final class DevClientMediaM58 {
     private void buildSeahorses(ServerLevel level, ServerLevel in) {
         // 3 x 2 x 2 sea water (33 ppt): sand, live rock, seagrass and kelp to hold on to, soft corals; lined and dwarf seahorses
         counter(level, seahorses, 3, 2);
-        wall(level, seahorses, 3, 2, 4, Blocks.BLUE_TERRACOTTA.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, seahorses, 3, 2, 2, 33F);
         InteriorRegion ir = DevClientSmokeReadme.region(level, c, Blocks.SAND.defaultBlockState());
         DevClientSmokeReadme.rock(in, ir, 36, 24, 9, 9, ModBlocks.LIVE_ROCK.get().defaultBlockState());
@@ -374,7 +401,6 @@ final class DevClientMediaM58 {
         // 4 x 2 x 3 swamp paludarium: muddy water in front with lily pads, a bank with carnivorous plants and sedges;
         // Minecraft frogs on the bank, dwarf clawed frogs and a wild-type betta in the water
         counter(level, swamp, 4, 3);
-        wall(level, swamp, 4, 3, 4, Blocks.MUD_BRICKS.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, swamp, 4, 2, 3, 0F);
         TankData t = c.getTank();
         t.setWaterTemp(26F);
@@ -410,7 +436,6 @@ final class DevClientMediaM58 {
     private void buildTerrarium(ServerLevel level, ServerLevel in) {
         // 4 x 3 x 2 rainforest terrarium: soil, a mossy back, a branch with epiphytes, every tropical terrarium plant
         counter(level, terra, 4, 2);
-        wall(level, terra, 4, 2, 5, Blocks.DEEPSLATE_TILES.defaultBlockState());
         TankBlockEntity c = DevClientSmokeReadme.tank(level, terra, 4, 3, 2, 0F);
         TankInteractions.changeWater(level, c, -c.getTank().waterMb());
         InteriorRegion ir = DevClientSmokeReadme.region(level, c, Blocks.DIRT.defaultBlockState());
@@ -649,7 +674,8 @@ final class DevClientMediaM58 {
     private void buildTurtle(ServerLevel level, ServerLevel in) {
         // 12 x 3 x 8 sea water paludarium with a sand beach on the right third, a basking lamp, a sea turtle and a hatchling
         BlockPos b = turtle;
-        wall(level, b, 12, 8, 5, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        // M75: high and wide enough that the picture from above shows no other scene behind the beach
+        alcove(level, b, -6, 17, 9, 11);
         List<BlockPos> blocks = new ArrayList<>();
         for (int y = 0; y < 3; y++) for (int z = 0; z < 8; z++) for (int x = 0; x < 12; x++) blocks.add(b.offset(x, y, z));
         for (BlockPos pos : blocks) level.setBlock(pos, ModBlocks.TANK.get().defaultBlockState(), 2);
@@ -675,7 +701,7 @@ final class DevClientMediaM58 {
     private void buildDolphin(ServerLevel level, ServerLevel in) {
         // 32 x 8 x 16 sea water (interior scale 8): sand, rocks, two dolphins
         BlockPos b = dolphin;
-        wall(level, b, 32, 16, 10, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        wall(level, b, 36, 16, 14, BACKDROP); // M75: higher and wider (nothing above or beside it in the picture)
         List<BlockPos> blocks = new ArrayList<>();
         for (int y = 0; y < 8; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 32; x++) blocks.add(b.offset(x, y, z));
         for (BlockPos pos : blocks) level.setBlock(pos, ModBlocks.TANK.get().defaultBlockState(), 2);
@@ -905,6 +931,44 @@ final class DevClientMediaM58 {
         }
     }
 
+    /** M75: the crested geckos of the plant terrarium on the bank between the plants (not one in front at the glass). */
+    private void terrariumGeckos(ServerLevel level) {
+        TankBlockEntity c = TankMultiblock.getController(level, terra);
+        if (c == null) return;
+        TankData t = c.getTank();
+        TankTerrain ter = new TankTerrain(t, level.getServer(), InteriorRegions.get(level.getServer()).get(t.regionId()), true);
+        double[][] spots = {{1.15, 1.2, 150}, {2.95, 1.25, 210}};
+        int k = 0;
+        for (Entity e : TankInhabitants.liveInhabitants(level, t)) {
+            if (!(e instanceof HerpEntity h) || k >= spots.length) continue;
+            double x = terra.getX() + spots[k][0], z = terra.getZ() + spots[k][1];
+            hold(h, x, ter.ground(x, z) + 0.01, z, (float) spots[k][2]);
+            k++;
+        }
+    }
+
+    /**
+     * M75: the mudskippers on the mud beach (one was seen frozen on the wall outside the tank in every picture since M58);
+     * every mob of the scene's box that is not inside the tank is logged.
+     */
+    private void mudskippers(ServerLevel level) {
+        TankBlockEntity c = TankMultiblock.getController(level, mangrove);
+        if (c == null) return;
+        TankData t = c.getTank();
+        TankTerrain ter = new TankTerrain(t, level.getServer(), InteriorRegions.get(level.getServer()).get(t.regionId()), true);
+        double[][] spots = {{3.55, 0.9, 200}, {4.25, 1.7, 150}, {3.4, 2.3, 230}};
+        int k = 0;
+        for (Entity e : TankInhabitants.liveInhabitants(level, t)) {
+            if (!(e instanceof HerpEntity h) || k >= spots.length) continue;
+            double x = mangrove.getX() + spots[k][0], z = mangrove.getZ() + spots[k][1];
+            hold(h, x, ter.ground(x, z) + 0.01, z, (float) spots[k][2]);
+            k++;
+        }
+        AABB tank = new AABB(mangrove.getX(), mangrove.getY(), mangrove.getZ(), mangrove.getX() + 5, mangrove.getY() + 3, mangrove.getZ() + 3);
+        for (Mob m : level.getEntitiesOfClass(Mob.class, tank.inflate(4, 4, 4)))
+            if (!tank.contains(m.position())) LOGGER.warn("[smoketest] media M58 mangrove: {} outside the tank at {}", m.getType().toShortString(), m.position());
+    }
+
     /** The archerfish closest to the mangrove's crown spits at it (the shot of the sequence). */
     private void archerShoots(ServerLevel level) {
         TankBlockEntity c = TankMultiblock.getController(level, mangrove);
@@ -963,7 +1027,10 @@ final class DevClientMediaM58 {
             // the aquarist villager, the hired aquarist, the monitors
             r.then(1, () -> r.look(villager.getX() + 4.0, villager.getY() + 1.9, villager.getZ() - 3.4, 0F, 14F));
             r.then(60, () -> r.server(p -> {
-                if (trader != null) hold(trader, villager.getX() + 2.5, villager.getY(), villager.getZ() + 2.45, 180F);
+                // M75: the villager by its id (its chunk may have been unloaded and loaded again since the build: a new object)
+                Entity t = trader == null ? null : level(p).getEntity(trader.getUUID());
+                if (t instanceof Villager v) hold(v, villager.getX() + 2.5, villager.getY(), villager.getZ() + 2.45, 180F);
+                else LOGGER.error("[smoketest] media M58 the aquarist villager is gone");
             }));
             r.then(60, () -> r.shot("m58_aquarist_villager"));
             r.then(1, () -> holds.clear());
@@ -1016,6 +1083,8 @@ final class DevClientMediaM58 {
         r.then(1, () -> r.lookAt(new DevClientSmokeReadme.Box(name, min.below(), min.offset(sx - 1, sy - 1, sz - 1)), yaw, pitch, dist));
         r.then(60, () -> {
             if (name.equals("swamp")) r.server(p -> swampFrogs(level(p)));
+            if (name.equals("terrarium_plants")) r.server(p -> terrariumGeckos(level(p)));
+            if (name.equals("mangrove")) r.server(p -> mudskippers(level(p)));
         });
         r.then(100, () -> r.shot("m58_" + name));
         r.then(1, () -> holds.clear());

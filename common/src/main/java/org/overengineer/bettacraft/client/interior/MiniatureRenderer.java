@@ -89,6 +89,11 @@ public final class MiniatureRenderer {
     public static volatile long lastFrameNanos;
     /** M63b: a dev scene hides the miniatures for a picture without them (the check that none is drawn outside its tank). */
     public static volatile boolean hiddenForTest;
+    /**
+     * Dev smoke only (M75, the haze guard of the M67.5 smoke): 1 = the miniature without fog, 2 = the fog the old way (before
+     * M67.5: the distance from the region's corner in region blocks). 0 in normal play.
+     */
+    public static volatile int fogModeForTest;
 
     private record Result(int regionId, long cell, int generation, Map<RenderType, MeshData> data, Map<RenderType, MeshData> plantData,
                           Map<RenderType, MeshData> swayData, MiniatureSway.Data sway, int plantLevel, int plantRoots,
@@ -977,9 +982,15 @@ public final class MiniatureRenderer {
         }
 
         void apply(ShaderInstance shader, Matrix4f proj) {
-            boolean offset = shader.CHUNK_OFFSET != null && !IrisCompat.shaderPackInUse();
+            int test = fogModeForTest;
+            boolean offset = shader.CHUNK_OFFSET != null && !IrisCompat.shaderPackInUse() && test != 2;
             shader.setDefaultUniforms(VertexFormat.Mode.QUADS, offset ? linear : full, proj, Minecraft.getInstance().getWindow());
             if (shader.CHUNK_OFFSET != null) shader.CHUNK_OFFSET.set(offset ? ox : 0F, offset ? oy : 0F, offset ? oz : 0F);
+            if (test == 1) {
+                if (shader.FOG_START != null) shader.FOG_START.set(Float.MAX_VALUE);
+                if (shader.FOG_END != null) shader.FOG_END.set(Float.MAX_VALUE);
+                return;
+            }
             if (!offset || scale <= 0) return;
             if (shader.FOG_START != null) shader.FOG_START.set(fogScaled(RenderSystem.getShaderFogStart()));
             if (shader.FOG_END != null) shader.FOG_END.set(fogScaled(RenderSystem.getShaderFogEnd()));

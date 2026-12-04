@@ -159,7 +159,7 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m8only', 'true'
             }
-            // M67.5: -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank]: the points of M67.5
+            // M67.5: -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank,beach]: the points of M67.5
             if (project.hasProperty('smoketestm675')) {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
