@@ -87,6 +87,10 @@
   "quest.658550899CE36974.quest_desc": [
     "{\"translate\":\"quest.bettacraft.substrate.desc\"}"
   ],
+  "quest.683356F3AC487B09.title": "{\"translate\":\"quest.bettacraft.substrate_trowel.title\"}",
+  "quest.683356F3AC487B09.quest_desc": [
+    "{\"translate\":\"quest.bettacraft.substrate_trowel.desc\"}"
+  ],
   "quest.75D3903D1DF5B32F.title": "{\"translate\":\"quest.bettacraft.plants.title\"}",
   "quest.75D3903D1DF5B32F.quest_desc": [
     "{\"translate\":\"quest.bettacraft.plants.desc\"}"
