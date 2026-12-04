@@ -201,11 +201,11 @@ final class DevClientMediaM58 {
         }
     }
 
-    /** M75: the plaster of every backdrop (the same as the showcase's walls and the README room). */
+    /** M75: the dark wall of every backdrop (polished deepslate, the same as the showcase's walls). */
     private static final BlockState BACKDROP = org.overengineer.bettacraft.command.DevShowcase.BACKDROP;
 
     /**
-     * M75: every scene of the line in its own alcove of plaster: a back wall and a wall on each side between the scenes (from
+     * M75: every scene of the line in its own alcove of dark walls: a back wall and a wall on each side between the scenes (from
      * three blocks in front of the tanks to the back wall), high enough that no picture shows another tank, an aquarist or the showcase
      * behind or beside its own scene. Only into air (the villager's spruce wall and the monitors' wall stay in front).
      */
@@ -545,7 +545,7 @@ final class DevClientMediaM58 {
     private void buildMonitors(ServerLevel level, ServerPlayer p) {
         // a 4 x 2 monitor wall between a betta tank and a reef tank, a day of history, a dashboard with every widget
         BlockPos b = monitors;
-        wall(level, b, 13, 2, 5, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        wall(level, b, 13, 2, 5, BACKDROP); // M75: dark like the alcove around it
         counter(level, b, 3, 2);
         counter(level, b.offset(10, 0, 0), 3, 2);
         TankBlockEntity a = DevClientSmokeReadme.tank(level, b, 3, 2, 2, 0F);
