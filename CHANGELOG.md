@@ -4,6 +4,43 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+The substrate trowel (issue #1): big interior floors in a few clicks. Water feature, plant and frog fixes; new mod page pictures.
+
+### Added
+- Substrate trowel (issue #1): sets the interior floor substrate over 1x1, 3x3, 5x5, 9x9 or a whole connected floor of the
+  same look in one click (shift + mouse wheel changes the area; hold the button to keep painting). An outline on the floor
+  shows the area.
+- The trowel's menu (right-click into the air) links up to five blocks from the inventory (they stay in the inventory) with
+  a weight each, for mixed floors; with nothing linked the trowel removes substrate.
+- The trowel takes its blocks from the whole inventory; one block covers two floor blocks (`interior.trowelFloorsPerBlock`)
+  and the rest stays as credit in the trowel. When material runs out it sets the floor from the click outwards and says
+  how much it set.
+- Server options `interior.trowelFloorsPerBlock` (1-16, default 2) and `interior.trowelFillArea` ("width x depth", default
+  64x64, invalid values fall back to 64x64). Feature switch `features.interior.substrateTrowel`, advancement and quest
+  "Broad Strokes", handbook page.
+
+### Changed
+- Every floor block remembers what its substrate cost (a whole block for the single click, a share with the trowel, nothing
+  in creative); replacing or removing gives back exactly that, so no blocks can be duplicated. Old floors count as one block.
+- The mod page pictures were taken again with the current version: dark walls (polished deepslate) behind every tank, the ponds and the wild
+  plants with Complementary Reimagined shaders, and old pictures that still showed long-fixed render bugs replaced.
+
+### Fixed
+- Water features: the stream of a waterfall stone no longer flickers away in some frames with Iris shader packs (also the
+  bend over its lip on Fabric).
+- Water features: the ripple rings under a waterfall are light again with Sodium and Iris installed (they were drawn a
+  frame late, before the water, and looked brown and almost transparent), and the rings in a waterfall stone's channel (a
+  cascade) no longer show the channel's floor instead of its water.
+- Plants and corals next to the glass are no longer drawn outside the tank (the miniature's leaves, coral discs and
+  anemones reached up to a third of a block through the glass into the world).
+- Bubble tip anemones growing close together no longer each get one huge oral disc reaching over their neighbours.
+- Held land animals stay in place in their tank also when their own movement bypasses the vanilla one (on Minecraft 1.21.1
+  a frog drifted out of its paludarium when its tank mates pushed it; on this version the Minecraft frog was not affected,
+  the guard covers other mods' animals).
+- A floor block cleared of its substrate could keep showing the old substrate on the client until a reload.
+
 ## [1.63.0-beta.1] - 2026-12-02
 
 Water features for ponds, and the pond's multiblock filter on pipes: it can stand away from the pond or hidden, joined to the pond
