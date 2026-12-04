@@ -85,6 +85,11 @@ public final class MiniatureRenderer {
     public static volatile long lastFrameNanos;
     /** M63b: a dev scene hides the miniatures for a picture without them (the check that none is drawn outside its tank). */
     public static volatile boolean hiddenForTest;
+    /**
+     * Dev smoke only (M75, the haze guard of the M67.5 smoke): 1 = the miniature without fog, 2 = the fog the old way (before
+     * M67.5: the distance from the region's corner in region blocks). 0 in normal play.
+     */
+    public static volatile int fogModeForTest;
 
     private record Result(int regionId, long cell, int generation, Map<ChunkSectionLayer, MeshData> data, Map<ChunkSectionLayer, MeshData> plantData,
                           Map<ChunkSectionLayer, MeshData> swayData, MiniatureSway.Data sway, int plantLevel, int plantRoots,
@@ -798,10 +803,19 @@ public final class MiniatureRenderer {
 
     /** M67.5: the draw for the linear part {@code lin} and the camera vector {@code offset} (region units). */
     private static void drawAt(Matrix4f lin, org.joml.Vector3d offset, Vec3 cam, float scale, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer) {
+        int test = fogModeForTest;
+        if (test == 2) { // dev only: the fog the old way (chunk at the camera's block, the translation in the matrix, the frame's fog)
+            int bx = net.minecraft.util.Mth.floor(cam.x), by = net.minecraft.util.Mth.floor(cam.y), bz = net.minecraft.util.Mth.floor(cam.z);
+            Matrix4f mv = new Matrix4f(lin).translate((float) offset.x, (float) offset.y, (float) offset.z)
+                    .translate((float) (cam.x - bx), (float) (cam.y - by), (float) (cam.z - bz));
+            drawWithModelView(mv, bx, by, bz, byLayer, null);
+            return;
+        }
         org.joml.Vector3d rest = new org.joml.Vector3d();
         int[] chunk = MiniatureFog.chunk(cam, offset, rest);
         Matrix4f mv = new Matrix4f(lin).translate((float) -rest.x, (float) -rest.y, (float) -rest.z);
-        drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, IrisCompat.shaderPackInUse() ? null : MiniatureFog.scaled(scale));
+        // dev only (test 1): the miniature without fog (every distance divided by the smallest scale: out of reach)
+        drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, IrisCompat.shaderPackInUse() ? null : MiniatureFog.scaled(test == 1 ? Float.MIN_NORMAL : scale));
     }
 
     /** The draw itself: one render pass on the main target, a terrain pipeline per layer. */
