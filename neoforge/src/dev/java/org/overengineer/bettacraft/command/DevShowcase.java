@@ -102,14 +102,14 @@ public final class DevShowcase {
             "mangrove_planks", "cherry_planks", "bamboo_planks", "crimson_planks", "warped_planks", "pale_oak_planks"};
     private static final List<ChunkPos> forced = new ArrayList<>();
     /**
-     * M75: the rows of animals and plants get a plain plaster wall behind them (a calm background for every view from the
+     * M75: the rows of animals and plants get a plain dark wall behind them (polished deepslate) (a calm background for every view from the
      * path: no other row, tank or aquarist behind a tank). Not the technical rows (filters, pipes, stations, the aquarist
      * team, the performance row, the power store, the ponds): their pictures show the context, some from behind.
      */
     private static final java.util.Set<String> WALLED = java.util.Set.of("Bettas (Zuchtformen)", "Beifische (Süßwasser)", "Kleintiere und Frosch",
             "Kleintiere: Farben", "Beifische: Farbformen", "Guppys und Endler: Zuchtformen", "Pflanzen (starkes Licht)", "Schwimmpflanzen", "Deko",
             "Lichtfarben", "Meer- und Brackwasser", "Seepferdchen", "Terrarien", "Großbecken");
-    public static final BlockState BACKDROP = Blocks.SMOOTH_QUARTZ.defaultBlockState();
+    public static final BlockState BACKDROP = Blocks.POLISHED_DEEPSLATE.defaultBlockState();
     /** M75: the row whose wall is still to be built and the box of its tanks (min x, max x, max z, top y). */
     private static BlockPos wallRow;
     private static String wallTitle;
