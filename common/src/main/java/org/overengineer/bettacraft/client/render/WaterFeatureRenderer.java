@@ -50,6 +50,8 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static volatile boolean ringsHiddenForTest;
     /** Dev only (M75 smoke): the features' splashes and bubbles are not spawned (they move between the pictures of the rings). */
     public static volatile boolean particlesOffForTest;
+    /** Dev only (M75 smoke): the animation time of the features held still (NaN: running), so two frames differ only by the rings. */
+    public static volatile float timeForTest = Float.NaN;
     /** Segments of a ripple ring (round from the smallest to a block wide). */
     private static final int RIPPLE_SEGMENTS = 48;
     private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
@@ -240,7 +242,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         if (mc.level == null) return;
         long t0 = System.nanoTime();
         Vec3 cam = e.getCamera().position();
-        float time = (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20F;
+        float time = Float.isNaN(timeForTest) ? (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20F : timeForTest;
         PoseStack ps = e.getPoseStack();
         ImmediateBuffers buffers = stageBuffers();
         ps.pushPose();
