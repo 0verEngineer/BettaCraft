@@ -948,8 +948,11 @@ final class DevClientMediaM58 {
     }
 
     /**
-     * M75: the mudskippers on the mud beach (one was seen frozen on the wall outside the tank in every picture since M58);
-     * every mob of the scene's box that is not inside the tank is logged.
+     * M75: the mudskippers on the mud beach. Every picture since M58 showed one that looked escaped, on the wall behind the tank
+     * over the beach: it was one of the three, inside, clinging high up the east glass over the beach (they climb the glass, about
+     * a third of their time above 2.3 of the 3 blocks, MudskipperEscapeGameTests); from the front of the scene the frameless top
+     * edge of the glass does not show, so it seemed to sit on the wall. Held on the beach so the picture does not read that way.
+     * Every mob of the scene's box that is not inside the tank is logged.
      */
     private void mudskippers(ServerLevel level) {
         TankBlockEntity c = TankMultiblock.getController(level, mangrove);
