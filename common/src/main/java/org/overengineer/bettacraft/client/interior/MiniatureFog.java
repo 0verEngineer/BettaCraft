@@ -55,6 +55,23 @@ public final class MiniatureFog {
         return ring.currentBuffer().slice(0L, FogRenderer.FOG_UBO_SIZE);
     }
 
+    /** Dev smoke only (M75, {@code MiniatureRenderer.fogModeForTest} 1): a Fog block whose distances are all at infinity. */
+    public static GpuBufferSlice none() {
+        int key = 0x7fc00001; // no scale has these bits (a NaN)
+        MappableRingBuffer ring = RINGS.computeIfAbsent(key, k -> new MappableRingBuffer(() -> "Bettacraft miniature no fog", 130, FogRenderer.FOG_UBO_SIZE));
+        int frame = org.overengineer.bettacraft.client.render.TravelWater.frame();
+        Integer last = WRITTEN.get(key);
+        if (last == null || last != frame) {
+            WRITTEN.put(key, frame);
+            ring.rotate();
+            try (var view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(ring.currentBuffer(), false, true)) {
+                Std140Builder b = Std140Builder.intoBuffer(view.data()).putVec4(COLOR);
+                for (int i = 0; i < 6; i++) b.putFloat(Float.MAX_VALUE);
+            }
+        }
+        return ring.currentBuffer().slice(0L, FogRenderer.FOG_UBO_SIZE);
+    }
+
     private static float div(float d, float scale) {
         return Math.abs(d) >= 1e30F ? d : Math.max(-1e30F, Math.min(1e30F, d / scale));
     }
