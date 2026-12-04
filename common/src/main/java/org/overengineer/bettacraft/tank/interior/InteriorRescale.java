@@ -87,33 +87,35 @@ public final class InteriorRescale {
         }
         // the old blocks go (the region is destroyed after this anyway), the new ones are written
         InteriorWorldOps.paste(level, dst.toWorld(dx, dy, dz), place, touched);
-        // the floor: the most common substrate of each patch, paid ones beyond the new floor as items
+        // the floor: the most common substrate of each patch; what the old floor cost beyond the new floor comes back as items
+        // (M75: in shares of a block, summed over the whole floor; a new floor block keeps the share of a paid old one of its kind)
+        SubstrateCost.Refund refund = new SubstrateCost.Refund();
         for (int x = 0; x < nx; x++)
             for (int z = 0; z < nz; z++) {
                 Map<BlockState, Integer> kinds = new HashMap<>();
-                boolean paid = false;
-                List<ItemStack> back = new ArrayList<>();
+                Map<BlockState, Integer> per = new HashMap<>(); // the largest share paid for a floor of each kind (smallest per > 0)
                 for (int ax = 0; ax < f; ax++)
                     for (int az = 0; az < f; az++) {
                         m.set(x0 + x * f + ax, InteriorRegion.FLOOR_Y, z0 + z * f + az);
                         InteriorFloorBlockEntity be = Substrate.active(level, m);
                         if (be == null) continue;
                         kinds.merge(be.substrate(), 1, Integer::sum);
-                        paid |= be.paid();
-                        ItemStack b = Substrate.clear(level, m.immutable());
-                        if (!b.isEmpty()) back.add(b);
+                        if (be.costPer() > 0) per.merge(be.substrate(), be.costPer(), Math::min);
+                        Substrate.clear(level, m.immutable(), refund);
                     }
                 if (floor && !kinds.isEmpty()) {
                     BlockState sub = kinds.entrySet().stream().max(Map.Entry.comparingByValue()).get().getKey();
                     BlockPos to = new BlockPos(dst.originX() + dx + x, InteriorRegion.FLOOR_Y, dst.originZ() + dz + z);
                     if (dst.containsShell(to)) {
-                        // M33 part d (hardening): paid only when a paid block of this kind came back (a patch of mixed
+                        // M33 part d (hardening): paid only when a paid floor of this kind gave its share back (a patch of mixed
                         // paid and free substrate must not turn a free one into a paid one: an item from nothing later)
-                        Substrate.set(level, to, sub, paid && take(back, sub.getBlock().asItem()));
+                        int p = per.getOrDefault(sub, 0);
+                        boolean paid = p > 0 && refund.take(sub.getBlock(), SubstrateCost.units(p));
+                        Substrate.set(level, to, sub, paid ? p : 0, null);
                     }
                 }
-                drops.addAll(back);
             }
+        drops.addAll(refund.whole());
     }
 
     /** Removes one item of this kind from the list (the block that stays in the new interior); false if there is none. */

@@ -256,7 +256,7 @@ class SchemaMigrationTest {
         assertEquals(1, Schemas.TANK_REF.currentVersion());
         assertEquals(1, Schemas.FEEDER.currentVersion());
         assertEquals(5, Schemas.INTERIOR_REGIONS.currentVersion());
-        assertEquals(1, Schemas.INTERIOR_FLOOR.currentVersion());
+        assertEquals(2, Schemas.INTERIOR_FLOOR.currentVersion());
         assertEquals(1, Schemas.INTERIOR_RETURN.currentVersion());
         assertEquals(2, Schemas.EXTERNAL_FILTER.currentVersion());
         assertEquals(3, Schemas.CABINET.currentVersion());
@@ -438,11 +438,20 @@ class SchemaMigrationTest {
     }
 
     @Test
-    void interiorFloorStartsAtV1() {
-        assertEquals(1, Schemas.INTERIOR_FLOOR.currentVersion());
+    void interiorFloorIsAtV2() {
+        assertEquals(2, Schemas.INTERIOR_FLOOR.currentVersion());
         CompoundTag out = Schemas.INTERIOR_FLOOR.migrate(snbt("{paid:1b}"));
-        assertEquals(1, Schema.read(out));
+        assertEquals(2, Schema.read(out));
         assertTrue(out.getBoolean("paid"));
+    }
+
+    /** M75: a floor of v1 cost a whole block when paid, nothing when free; a v2 floor keeps its share. */
+    @Test
+    void interiorFloorV1GetsItsCost() {
+        assertEquals(1, Schemas.INTERIOR_FLOOR.migrate(snbt("{schema:1,paid:1b}")).getInt("cost_per"));
+        assertEquals(0, Schemas.INTERIOR_FLOOR.migrate(snbt("{schema:1,paid:0b}")).getInt("cost_per"));
+        assertEquals(0, Schemas.INTERIOR_FLOOR.migrate(snbt("{}")).getInt("cost_per"));
+        assertEquals(2, Schemas.INTERIOR_FLOOR.migrate(snbt("{schema:2,paid:1b,cost_per:2}")).getInt("cost_per"));
     }
 
     /** Frozen M10 (v5) controller and member of a free-shape tank: both become textured, everything else stays. */
