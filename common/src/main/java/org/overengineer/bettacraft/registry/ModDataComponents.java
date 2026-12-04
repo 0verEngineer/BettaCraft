@@ -100,6 +100,11 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<org.overengineer.bettacraft.food.LiveFood.Content>> LIVE_FOOD = COMPONENTS.registerComponentType("live_food",
             b -> b.persistent(org.overengineer.bettacraft.food.LiveFood.Content.CODEC).networkSynchronized(org.overengineer.bettacraft.food.LiveFood.Content.STREAM_CODEC));
 
+    /** M75: the substrate trowel's mode, linked blocks with their weights and its credit. */
+    public static final Supplier<DataComponentType<org.overengineer.bettacraft.tank.interior.trowel.TrowelData>> TROWEL = COMPONENTS.registerComponentType("trowel",
+            b -> b.persistent(org.overengineer.bettacraft.tank.interior.trowel.TrowelData.CODEC)
+                    .networkSynchronized(org.overengineer.bettacraft.tank.interior.trowel.TrowelData.STREAM_CODEC));
+
     public static void register() {
         COMPONENTS.register();
     }

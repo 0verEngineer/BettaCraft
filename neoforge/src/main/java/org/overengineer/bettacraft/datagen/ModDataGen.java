@@ -767,6 +767,7 @@ public final class ModDataGen {
             handheldItem(ModItems.MIRROR_STICK.get());
             handheldItem(ModItems.AQUARIUM_NET.get());
             handheldItem(ModItems.ALGAE_SCRAPER.get()); // M14
+            handheldItem(ModItems.SUBSTRATE_TROWEL.get()); // M75
             basicItem(ModItems.FROG_BUCKET.get());
             withExistingParent("dwarf_frog_spawn_egg", mcLoc("item/generated")).texture("layer0", modLoc("item/dwarf_frog_spawn_egg"));
             for (var p : ModItems.FLOATING_PLANTS.values()) basicItem(p.get());
@@ -930,6 +931,16 @@ public final class ModDataGen {
                     .define('S', Tags.Items.RODS_WOODEN)
                     .unlockedBy("has_tank", has(ModItems.TANK.get()))
                     .save(output, RecipeCompat.key(BettaCraft.id("algae_scraper")));
+
+            // M75: substrate trowel: an iron blade (two ingots) on a stick, like a small shovel
+            ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.TOOLS, ModItems.SUBSTRATE_TROWEL.get())
+                    .pattern(" II")
+                    .pattern(" II")
+                    .pattern("S  ")
+                    .define('I', Tags.Items.INGOTS_IRON)
+                    .define('S', Tags.Items.RODS_WOODEN)
+                    .unlockedBy("has_tank", has(ModItems.TANK.get()))
+                    .save(output, RecipeCompat.key(BettaCraft.id("substrate_trowel")));
 
             // Fish bag (PLAN 4.3): kelp unless #bettacraft:plastic_sheets has entries; COMMON config can force one.
             ICondition plasticEmpty = new TagEmptyCondition(ModTags.PLASTIC_SHEETS);

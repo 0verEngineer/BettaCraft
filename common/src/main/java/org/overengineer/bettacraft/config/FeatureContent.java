@@ -40,6 +40,7 @@ public final class FeatureContent {
         put(Feature.MAGNIFIER, "magnifier");
         put(Feature.INVERTEBRATES, "critter_bucket", "shrimp_food", "shell_food");
         put(Feature.ALGAE, "algae_scraper");
+        put(Feature.SUBSTRATE_TROWEL, "substrate_trowel"); // M75
         put(Feature.SALTWATER, "sea_water_bucket", "sea_salt", "salt_water_bottle", "calcium_additive", "protein_skimmer", "reef_rock", "live_rock");
         put(Feature.REEF_DOSING, "dosing_pump", "dosing_canister", "calcium_canister", "alkalinity_canister", "magnesium_canister", "trace_canister");
         put(Feature.CLIP_FEEDER, "clip_feeder");

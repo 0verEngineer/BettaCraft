@@ -35,6 +35,9 @@ public final class ModItems {
     /** M14: cleans algae off the glass of a tank (sneaking: the whole side). */
     public static final DeferredItem<org.overengineer.bettacraft.tank.algae.AlgaeScraperItem> ALGAE_SCRAPER = ITEMS.register("algae_scraper",
             () -> new org.overengineer.bettacraft.tank.algae.AlgaeScraperItem(new Item.Properties().durability(200)));
+    /** M75 (issue #1): the substrate trowel. */
+    public static final DeferredItem<org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelItem> SUBSTRATE_TROWEL = ITEMS.register("substrate_trowel",
+            () -> new org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelItem(new Item.Properties().stacksTo(1)));
     /** M14: a dwarf clawed frog in a bucket of water (like the betta bucket). */
     public static final DeferredItem<net.minecraft.world.item.MobBucketItem> FROG_BUCKET = ITEMS.register("dwarf_frog_bucket",
             () -> new org.overengineer.bettacraft.containers.AnimalBucketItem(ModEntities.DWARF_FROG.get(), net.minecraft.world.level.material.Fluids.WATER,
