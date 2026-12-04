@@ -115,6 +115,29 @@ public final class WaterFeatureLook {
 
     public static final double SHEET_HALF = 6 / 16.0;
 
+    /**
+     * M75: the waterfall's sheet (world): {@code p0} on the channel water at the lip, {@code p1} the bend a little out and down,
+     * {@code p2} where it falls straight, {@code p3} its foot (the next stone or the water), {@code rings} where the rings spread;
+     * {@code drop} as {@link #dropTo}. Shared by the renderer and the M74/M75 smoke's views.
+     */
+    public record Sheet(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, Vec3 rings, double[] drop) {}
+
+    public static Sheet sheet(WaterFeatureBlockEntity be) {
+        Direction f = facing(be);
+        Vec3 lip = lip(be);
+        double[] drop = dropTo(be, 1);
+        double s = strength(be);
+        Vec3 out = new Vec3(f.getStepX(), 0, f.getStepZ());
+        Vec3 lipTop = new Vec3(lip.x, be.getBlockPos().getY() + CHANNEL_Y, lip.z);
+        double bottom = Math.min(lip.y - 0.05, drop[0]);
+        double push = 0.06 + 0.1 * s;
+        Vec3 p0 = lipTop.add(out.scale(-0.02));
+        Vec3 p1 = lip.add(out.scale(push * 0.6)).add(0, -0.06, 0);
+        Vec3 p2 = lip.add(out.scale(push)).add(0, -0.2, 0);
+        Vec3 p3 = new Vec3(p2.x, bottom, p2.z);
+        return new Sheet(p0, p1, p2, p3, p3.add(out.scale(0.22)), drop);
+    }
+
     /** The fountain's jet: its foot (world), its height, and where its four arcs come down (their foot height). */
     public static Vec3 fountainFoot(WaterFeatureBlockEntity be) {
         BlockPos p = be.getBlockPos();
