@@ -6,7 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -41,46 +40,47 @@ public class SubstrateTrowelItem extends Item {
         if (!InteriorManager.isInterior(level) || !Substrate.isFloor(level.getBlockState(ctx.getClickedPos())) || ctx.getPlayer() == null) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (ctx.getPlayer() instanceof ServerPlayer sp) {
             SubstrateTrowel.Result r = SubstrateTrowel.apply(sp, ctx.getHand(), ctx.getClickedPos());
             if (r.outcome() == SubstrateTrowel.Outcome.NOT_FLOOR) return InteractionResult.PASS;
-            if (TrowelData.of(ctx.getItemInHand()).trowelMode() == TrowelMode.FILL && r.changed() > 0) sp.getCooldowns().addCooldown(this, FILL_COOLDOWN);
+            if (TrowelData.of(ctx.getItemInHand()).trowelMode() == TrowelMode.FILL && r.changed() > 0) sp.getCooldowns().addCooldown(ctx.getItemInHand(), FILL_COOLDOWN);
         }
         return InteractionResult.CONSUME;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) return InteractionResultHolder.success(stack);
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!Features.enabled(Feature.SUBSTRATE_TROWEL)) {
             player.displayClientMessage(Component.translatable("message.bettacraft.trowel.off").withStyle(ChatFormatting.GOLD), true);
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         if (player instanceof ServerPlayer sp) {
             org.overengineer.bettacraft.platform.Platform.get().openMenu(sp,
                     new SimpleMenuProvider((id, inv, p) -> new SubstrateTrowelMenu(id, inv, hand), stack.getHoverName()),
                     buf -> buf.writeEnum(hand));
         }
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         TrowelData d = TrowelData.of(stack);
-        tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.mode", Component.translatable(d.trowelMode().key()))
+        tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.mode", Component.translatable(d.trowelMode().key()))
                 .withStyle(ChatFormatting.AQUA));
         if (d.links().isEmpty()) {
-            tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.empty").withStyle(ChatFormatting.GOLD));
+            tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.empty").withStyle(ChatFormatting.GOLD));
         } else {
             int total = 0;
             for (TrowelData.Link l : d.links()) total += l.weight();
             for (TrowelData.Link l : d.links()) {
                 Block b = l.blockOrAir();
                 Component name = b.defaultBlockState().isAir() ? Component.literal(l.block().toString()) : b.getName();
-                tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.link", name, l.weight(), Math.round(100F * l.weight() / Math.max(1, total)))
+                tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.link", name, l.weight(), Math.round(100F * l.weight() / Math.max(1, total)))
                         .withStyle(ChatFormatting.GRAY));
             }
         }
@@ -88,10 +88,10 @@ public class SubstrateTrowelItem extends Item {
             if (e.getValue() <= 0) continue;
             Block b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(e.getKey()).orElse(null);
             Component name = b == null ? Component.literal(e.getKey().toString()) : b.getName();
-            tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.credit", name, SubstrateCost.text(e.getValue())).withStyle(ChatFormatting.DARK_GREEN));
+            tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.credit", name, SubstrateCost.text(e.getValue())).withStyle(ChatFormatting.DARK_GREEN));
         }
-        tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.use").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.scroll").withStyle(ChatFormatting.DARK_GRAY));
-        tooltip.add(Component.translatable("tooltip.bettacraft.substrate_trowel.menu").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.use").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.scroll").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.accept(Component.translatable("tooltip.bettacraft.substrate_trowel.menu").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

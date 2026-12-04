@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -109,7 +109,7 @@ public final class SubstrateTrowel {
     }
 
     private static Result run(ServerPlayer player, InteractionHand hand, BlockPos clicked, long t0) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         if (!Features.enabled(Feature.SUBSTRATE_TROWEL)) {
             player.displayClientMessage(Component.translatable("message.bettacraft.trowel.off").withStyle(ChatFormatting.GOLD), true);
             return new Result(Outcome.OFF, 0, 0, 0, 0, false, System.nanoTime() - t0);
@@ -199,7 +199,7 @@ public final class SubstrateTrowel {
         // take the blocks used, give the whole blocks of the credit back, keep the rest in the trowel
         int takenTotal = 0;
         for (var e : taken.entrySet()) takenTotal += remove(player.getInventory(), e.getKey(), e.getValue());
-        Map<ResourceLocation, Integer> keep = new HashMap<>();
+        Map<Identifier, Integer> keep = new HashMap<>();
         List<ItemStack> back = new ArrayList<>();
         int given = 0;
         for (var e : credit.entrySet()) {
@@ -312,12 +312,12 @@ public final class SubstrateTrowel {
         else for (int i = 0; i < inv.getContainerSize() && trowel.isEmpty(); i++) if (inv.getItem(i).getItem() instanceof SubstrateTrowelItem) trowel = inv.getItem(i);
         if (trowel.isEmpty()) return;
         TrowelData d = TrowelData.of(trowel);
-        Map<ResourceLocation, Integer> credit = new HashMap<>(d.credit());
+        Map<Identifier, Integer> credit = new HashMap<>(d.credit());
         boolean any = false;
         for (var e : refund.all().entrySet()) {
             long rest = e.getValue() % SubstrateCost.UNIT;
             if (rest == 0) continue;
-            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(e.getKey());
+            Identifier id = BuiltInRegistries.BLOCK.getKey(e.getKey());
             long sum = credit.getOrDefault(id, 0) + rest;
             credit.put(id, (int) (sum % SubstrateCost.UNIT));
             e.setValue(e.getValue() - rest + (sum / SubstrateCost.UNIT) * SubstrateCost.UNIT);

@@ -352,14 +352,42 @@ final class DevClientSmokeM675 {
 
     /** Interior (region) blocks of the beach: the slope from x {@link #SLOPE_X0}, flat at {@link #BEACH_H} from {@link #FLAT_X0}. */
     private static final int SLOPE_X0 = 120, FLAT_X0 = 150, BEACH_H = 20;
+    /** Port: a picture's pixels (ARGB), copied in the screenshot callback (1.21.11 reads the target back asynchronously). */
+    private record NativeImage(int w, int h, int[] px) {
+        int getWidth() {
+            return w;
+        }
+
+        int getHeight() {
+            return h;
+        }
+
+        int getPixel(int x, int y) {
+            return px[y * w + x];
+        }
+
+        void close() {}
+    }
+
     private final NativeImage[] beachShots = new NativeImage[6];
+    private volatile NativeImage beachProbe;
+
+    /** Reads the main target back; {@code to} gets the pixels when they arrive (a few frames later). */
+    private void read(Consumer<NativeImage> to) {
+        Screenshot.takeScreenshot(mc.getMainRenderTarget(), 1, img -> {
+            int w = img.getWidth(), h = img.getHeight();
+            int[] px = new int[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = img.getPixel(x, y);
+            to.accept(new NativeImage(w, h, px));
+        });
+    }
     private Cam beachCam;
 
     private record Cam(double x, double y, double z, float yaw, float pitch, double fov) {}
 
     private void beach() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             beach = base.offset(40, 1, 30);
             clear(level, beach.offset(-4, -2, -6), beach.offset(16, 6, 12));
             // like DevClientMediaM58#buildTurtle (the picture docs/images/bettacraft-sea-turtle.jpg)
@@ -396,18 +424,23 @@ final class DevClientSmokeM675 {
         then(40, () -> beachCam = new Cam(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot(), mc.options.fov().get()));
         // until the miniature is drawn: most of the flat beach shows sand (at most 30 s)
         int[] waited = {0};
-        then(1, new Runnable() {
+        then(1, () -> {
+            beachProbe = null;
+            read(img -> beachProbe = img);
+        });
+        then(10, new Runnable() {
             @Override
             public void run() {
-                NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget());
-                double sand = sandShare(img, beachFlat());
-                img.close();
+                NativeImage img = beachProbe;
+                double sand = img == null ? -1 : sandShare(img, beachFlat());
                 if (sand >= 60 || waited[0] >= 600) {
                     LOGGER.info("[smoketest] M67.5 beach: {} % of the flat beach show sand after {} ticks", f(sand), waited[0]);
                     if (sand < 60) problem("beach: the miniature's beach never showed sand (" + f(sand) + " %)");
                     return;
                 }
                 waited[0] += 10;
+                beachProbe = null;
+                read(i -> beachProbe = i);
                 steps.addFirst(new Step(10, this));
             }
         });
@@ -453,7 +486,8 @@ final class DevClientSmokeM675 {
     }
 
     private void beachShot(int i, String name) {
-        beachShots[i] = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        beachShots[i] = null;
+        read(img -> beachShots[i] = img);
         shot(name);
     }
 
@@ -529,12 +563,12 @@ final class DevClientSmokeM675 {
         for (int y = py0; y <= py1; y++) for (int x = px0; x <= px1; x++) {
             if (!inside(c, x, y)) continue;
             n++;
-            int a = img.getPixelRGBA(x, y); // ABGR
+            int a = img.getPixel(x, y); // ARGB
             if (ref == null) {
-                if ((a & 255) > (a >> 16 & 255) + 15) differ++; // sand: red clearly above blue (Complementary draws it pale: +30)
+                if ((a >> 16 & 255) > (a & 255) + 15) differ++; // sand: red clearly above blue (Complementary draws it pale: +30)
                 continue;
             }
-            int b = ref.getPixelRGBA(x, y), d = 0;
+            int b = ref.getPixel(x, y), d = 0;
             for (int k = 0; k < 24; k += 8) d = Math.max(d, Math.abs((a >> k & 255) - (b >> k & 255)));
             if (d > 14) differ++;
         }

@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,17 +23,17 @@ import org.overengineer.bettacraft.registry.ModDataComponents;
  * {@link org.overengineer.bettacraft.tank.interior.SubstrateCost#UNIT}s, always less than one block) and the seed of the mixed
  * floor (new when the links change). Blocks are kept as ids, like the tank's glass, so a removed mod's block does not break it.
  */
-public record TrowelData(int mode, List<Link> links, Map<ResourceLocation, Integer> credit, int seed) {
+public record TrowelData(int mode, List<Link> links, Map<Identifier, Integer> credit, int seed) {
     public static final int MAX_LINKS = 5;
     public static final int MIN_WEIGHT = 1, MAX_WEIGHT = 100;
     public static final TrowelData EMPTY = new TrowelData(TrowelMode.THREE.ordinal(), List.of(), Map.of(), 0);
 
-    public record Link(ResourceLocation block, int weight) {
+    public record Link(Identifier block, int weight) {
         public static final Codec<Link> CODEC = RecordCodecBuilder.create(i -> i.group(
-                ResourceLocation.CODEC.fieldOf("block").forGetter(Link::block),
+                Identifier.CODEC.fieldOf("block").forGetter(Link::block),
                 Codec.INT.optionalFieldOf("weight", 1).forGetter(Link::weight)).apply(i, Link::new));
         public static final StreamCodec<ByteBuf, Link> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC, Link::block, ByteBufCodecs.VAR_INT, Link::weight, Link::new);
+                Identifier.STREAM_CODEC, Link::block, ByteBufCodecs.VAR_INT, Link::weight, Link::new);
 
         public Link {
             weight = Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, weight));
@@ -48,13 +48,13 @@ public record TrowelData(int mode, List<Link> links, Map<ResourceLocation, Integ
     public static final Codec<TrowelData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("mode", TrowelMode.THREE.ordinal()).forGetter(TrowelData::mode),
             Link.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(TrowelData::links),
-            Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT).optionalFieldOf("credit", Map.of()).forGetter(TrowelData::credit),
+            Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("credit", Map.of()).forGetter(TrowelData::credit),
             Codec.INT.optionalFieldOf("seed", 0).forGetter(TrowelData::seed)).apply(i, TrowelData::new));
 
     public static final StreamCodec<ByteBuf, TrowelData> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, TrowelData::mode,
             Link.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_LINKS)), TrowelData::links,
-            ByteBufCodecs.map(HashMap::new, ResourceLocation.STREAM_CODEC, ByteBufCodecs.VAR_INT, 64), TrowelData::credit,
+            ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT, 64), TrowelData::credit,
             ByteBufCodecs.INT, TrowelData::seed,
             TrowelData::new);
 
@@ -85,13 +85,13 @@ public record TrowelData(int mode, List<Link> links, Map<ResourceLocation, Integ
         return new TrowelData(mode, l, credit, newSeed);
     }
 
-    public TrowelData withCredit(Map<ResourceLocation, Integer> c) {
-        Map<ResourceLocation, Integer> clean = new HashMap<>();
+    public TrowelData withCredit(Map<Identifier, Integer> c) {
+        Map<Identifier, Integer> clean = new HashMap<>();
         for (var e : c.entrySet()) if (e.getValue() != null && e.getValue() > 0) clean.put(e.getKey(), e.getValue());
         return new TrowelData(mode, links, clean, seed);
     }
 
-    public int credit(ResourceLocation block) {
+    public int credit(Identifier block) {
         return credit.getOrDefault(block, 0);
     }
 

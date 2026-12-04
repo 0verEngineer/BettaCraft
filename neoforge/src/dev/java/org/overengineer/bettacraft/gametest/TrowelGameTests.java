@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -20,8 +20,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -72,7 +72,7 @@ public final class TrowelGameTests {
         }
 
         void close() {
-            player.getServer().getPlayerList().remove(player);
+            player.level().getServer().getPlayerList().remove(player);
         }
     }
 
@@ -83,7 +83,7 @@ public final class TrowelGameTests {
         for (int cx = r.originX() >> 4; cx <= (r.originX() + r.sizeX() - 1) >> 4; cx++)
             for (int cz = r.originZ() >> 4; cz <= (r.originZ() + r.sizeZ() - 1) >> 4; cz++) in.getChunk(cx, cz); // loaded like around a player
         ServerPlayer p = MockPlayers.serverPlayer(h);
-        p.teleportTo(in, r.originX() + 4.5, InteriorRegion.FLOOR_Y + 1, r.originZ() + 4.5, 0, 0);
+        p.teleportTo(in, r.originX() + 4.5, InteriorRegion.FLOOR_Y + 1, r.originZ() + 4.5, java.util.Set.of(), 0, 0, false);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         p.getInventory().clearContent();
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SUBSTRATE_TROWEL.get()));
@@ -491,7 +491,7 @@ public final class TrowelGameTests {
             menu.clickMenuButton(p, SubstrateTrowelMenu.BUTTON_MODE_NEXT);
             h.assertTrue(TrowelData.of(s.trowel()).trowelMode() == TrowelMode.FIVE && menu.mode() == TrowelMode.FIVE, "the mode button");
             // the trowel's own slot cannot be taken or swapped while the menu is open
-            int locked = SubstrateTrowelMenu.LINKS + 27 + p.getInventory().selected;
+            int locked = SubstrateTrowelMenu.LINKS + 27 + p.getInventory().getSelectedSlot();
             menu.clicked(locked, 0, ClickType.PICKUP, p);
             h.assertTrue(p.getMainHandItem().is(ModItems.SUBSTRATE_TROWEL.get()) && menu.getCarried().isEmpty(), "the trowel stays in the hand");
             // unlink with an empty cursor: gravel moves up

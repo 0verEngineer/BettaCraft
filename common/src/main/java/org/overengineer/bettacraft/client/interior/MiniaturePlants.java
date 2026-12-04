@@ -400,6 +400,16 @@ public final class MiniaturePlants {
         public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
             return this;
         }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int argb) {
+            return this;
+        }
     }
 
     /** Meshes known for a region (smoke tests): plants with built leaves, or -1 without any. */

@@ -931,14 +931,14 @@ public final class ModDataGen {
                     .save(output, RecipeCompat.key(BettaCraft.id("algae_scraper")));
 
             // M75: substrate trowel: an iron blade (two ingots) on a stick, like a small shovel
-            ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.SUBSTRATE_TROWEL.get())
+            ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.TOOLS, ModItems.SUBSTRATE_TROWEL.get())
                     .pattern(" II")
                     .pattern(" II")
                     .pattern("S  ")
                     .define('I', Tags.Items.INGOTS_IRON)
                     .define('S', Tags.Items.RODS_WOODEN)
                     .unlockedBy("has_tank", has(ModItems.TANK.get()))
-                    .save(output, BettaCraft.id("substrate_trowel"));
+                    .save(output, RecipeCompat.key(BettaCraft.id("substrate_trowel")));
 
             // Fish bag (PLAN 4.3): kelp unless #bettacraft:plastic_sheets has entries; COMMON config can force one.
             ICondition plasticEmpty = new TagEmptyCondition(ModTags.PLASTIC_SHEETS);

@@ -6,11 +6,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
@@ -26,7 +25,7 @@ import org.overengineer.bettacraft.tank.interior.trowel.TrowelData;
  * slot tells the block, its weight and share, how many are in the inventory and the trowel's credit of it.
  */
 public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrowelMenu> {
-    private static final ResourceLocation TEXTURE = BettaCraft.id("textures/gui/trowel.png");
+    private static final Identifier TEXTURE = BettaCraft.id("textures/gui/trowel.png");
     /** The frame of a link slot (18 x 18) in the texture. */
     private static final int FRAME_U = 180, FRAME_V = 0;
     private final List<Button> minus = new ArrayList<>(), plus = new ArrayList<>();
@@ -52,13 +51,13 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
             minus.get(i).setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.trowel.weight_minus")));
             plus.get(i).setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.trowel.weight_plus")));
         }
-        mode = addRenderableWidget(Button.builder(Component.empty(), b -> button(Screen.hasShiftDown() ? SubstrateTrowelMenu.BUTTON_MODE_BACK : SubstrateTrowelMenu.BUTTON_MODE_NEXT))
+        mode = addRenderableWidget(Button.builder(Component.empty(), b -> button(net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? SubstrateTrowelMenu.BUTTON_MODE_BACK : SubstrateTrowelMenu.BUTTON_MODE_NEXT))
                 .bounds(leftPos + 8, topPos + 61, 78, 14).build());
         mode.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.trowel.mode.tooltip")));
     }
 
     private void press(int slot, boolean up) {
-        int op = (up ? 1 : 0) + (Screen.hasShiftDown() ? 2 : 0);
+        int op = (up ? 1 : 0) + (net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 2 : 0);
         button(SubstrateTrowelMenu.BUTTON_WEIGHT + slot * 4 + op);
     }
 
@@ -87,9 +86,9 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         for (int i = 0; i < SubstrateTrowelMenu.LINKS; i++) {
-            g.blit(TEXTURE, leftPos + SubstrateTrowelMenu.linkX(i) - 1, topPos + SubstrateTrowelMenu.LINK_Y - 1, FRAME_U, FRAME_V, 18, 18);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + SubstrateTrowelMenu.linkX(i) - 1, topPos + SubstrateTrowelMenu.LINK_Y - 1, FRAME_U, FRAME_V, 18, 18, 256, 256);
         }
     }
 
@@ -107,35 +106,35 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
         // the hint right of the mode button and under it, small and grey
         Component hint = Component.translatable(menu.linked(0).isEmpty() ? "gui.bettacraft.trowel.hint_empty" : "gui.bettacraft.trowel.hint");
         List<FormattedCharSequence> lines = font.split(hint, (int) ((imageWidth - 98) / 0.75F));
-        g.pose().pushPose();
-        g.pose().translate(90, 62, 0);
-        g.pose().scale(0.75F, 0.75F, 1);
+        g.pose().pushMatrix();
+        g.pose().translate(90, 62);
+        g.pose().scale(0.75F, 0.75F);
         int y = 0;
         for (FormattedCharSequence l : lines) {
             if (y > 9) break;
-            g.drawString(font, l, 0, y, 0x505050, false);
+            g.drawString(font, l, 0, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0x505050), false);
             y += 9;
         }
-        g.pose().popPose();
+        g.pose().popMatrix();
         List<FormattedCharSequence> drag = font.split(Component.translatable("gui.bettacraft.trowel.drag"), (int) ((imageWidth - 16) / 0.75F));
-        g.pose().pushPose();
-        g.pose().translate(8, 79, 0);
-        g.pose().scale(0.75F, 0.75F, 1);
+        g.pose().pushMatrix();
+        g.pose().translate(8, 79);
+        g.pose().scale(0.75F, 0.75F);
         y = 0;
         for (FormattedCharSequence l : drag) {
             if (y > 2 * 9) break;
-            g.drawString(font, l, 0, y, 0x606060, false);
+            g.drawString(font, l, 0, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0x606060), false);
             y += 9;
         }
-        g.pose().popPose();
+        g.pose().popMatrix();
     }
 
     private void small(GuiGraphics g, String s, int cx, int y, int color, boolean center) {
-        g.pose().pushPose();
-        g.pose().translate(cx, y, 0);
-        g.pose().scale(0.75F, 0.75F, 1);
-        g.drawString(font, s, center ? -font.width(s) / 2 : 0, 0, color, false);
-        g.pose().popPose();
+        g.pose().pushMatrix();
+        g.pose().translate(cx, y);
+        g.pose().scale(0.75F, 0.75F);
+        g.drawString(font, s, center ? -font.width(s) / 2 : 0, 0, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
+        g.pose().popMatrix();
     }
 
     @Override
@@ -144,7 +143,7 @@ public class SubstrateTrowelScreen extends AbstractContainerScreen<SubstrateTrow
         for (int i = 0; i < SubstrateTrowelMenu.LINKS; i++) {
             int x = leftPos + SubstrateTrowelMenu.linkX(i), y = topPos + SubstrateTrowelMenu.LINK_Y;
             if (mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17) {
-                g.renderComponentTooltip(font, linkTooltip(i), mouseX, mouseY);
+                g.setComponentTooltipForNextFrame(font, linkTooltip(i), mouseX, mouseY);
                 return;
             }
         }

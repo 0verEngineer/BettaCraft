@@ -294,7 +294,7 @@ public final class Schemas {
 
     /** M75: a floor from before the substrate trowel cost a whole block when it was paid ({@code cost_per} 1), else nothing (0). */
     static CompoundTag floorV1toV2(CompoundTag data) {
-        if (!data.contains("cost_per", Tag.TAG_ANY_NUMERIC)) data.putInt("cost_per", data.getBoolean("paid") ? 1 : 0);
+        if (!NbtCompat.has(data, "cost_per", NbtCompat.ANY_NUMERIC)) data.putInt("cost_per", data.getBooleanOr("paid", false) ? 1 : 0);
         return data;
     }
 

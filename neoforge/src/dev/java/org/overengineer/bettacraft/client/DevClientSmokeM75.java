@@ -112,7 +112,7 @@ final class DevClientSmokeM75 {
             filled += click(p, 44, 4); // the two corners the 64x64 areas leave out
             filled += click(p, 4, 44);
             bare = 0;
-            ServerLevel in = InteriorManager.interiorLevel(p.server);
+            ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
             for (int x = 0; x < region.sizeX(); x++)
                 for (int z = 0; z < region.sizeZ(); z++) {
                     var st = in.getBlockState(new BlockPos(region.originX() + x, InteriorRegion.FLOOR_Y, region.originZ() + z));
@@ -158,14 +158,14 @@ final class DevClientSmokeM75 {
         int[] slot = new int[1];
         then(1, () -> server(p -> p.setItemInHand(InteractionHand.MAIN_HAND, linked(TrowelMode.THREE, Blocks.SAND, 1))));
         then(10, () -> {
-            slot[0] = mc.player.getInventory().selected;
+            slot[0] = mc.player.getInventory().getSelectedSlot();
             mc.options.keyShift.setDown(true);
         });
         then(3, () -> scroll(-1));
         then(10, () -> {
             TrowelMode m = TrowelData.of(mc.player.getMainHandItem()).trowelMode();
             check(m == TrowelMode.FIVE, "shift + wheel down: 3x3 -> 5x5 (" + m + ")");
-            check(mc.player.getInventory().selected == slot[0], "the hotbar did not move (" + slot[0] + " -> " + mc.player.getInventory().selected + ")");
+            check(mc.player.getInventory().getSelectedSlot() == slot[0], "the hotbar did not move (" + slot[0] + " -> " + mc.player.getInventory().getSelectedSlot() + ")");
             shot("wheel");
             scroll(1);
         });
@@ -178,8 +178,8 @@ final class DevClientSmokeM75 {
         });
         then(10, () -> {
             check(TrowelData.of(mc.player.getMainHandItem()).trowelMode() == TrowelMode.THREE, "without shift the mode stays");
-            check(mc.player.getInventory().selected != slot[0], "without shift the wheel moves the hotbar");
-            mc.player.getInventory().selected = slot[0];
+            check(mc.player.getInventory().getSelectedSlot() != slot[0], "without shift the wheel moves the hotbar");
+            mc.player.getInventory().setSelectedSlot(slot[0]);
         });
         // 8: the menu en and de, a link slot's tooltip, the item tooltip
         for (String code : List.of("en_us", "de_de")) {
@@ -192,7 +192,7 @@ final class DevClientSmokeM75 {
                     p.setItemInHand(InteractionHand.MAIN_HAND, DevShowcaseM75.trowel());
                     p.getInventory().add(new ItemStack(Items.GRAVEL, 64));
                     p.getInventory().add(new ItemStack(Items.SAND, 32));
-                    ModItems.SUBSTRATE_TROWEL.get().use(p.serverLevel(), p, InteractionHand.MAIN_HAND);
+                    ModItems.SUBSTRATE_TROWEL.get().use(p.level(), p, InteractionHand.MAIN_HAND);
                 });
             });
             then(20, () -> {
@@ -232,8 +232,8 @@ final class DevClientSmokeM75 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         BlockPos base = p.blockPosition().offset(4, 0, 6);
         for (int x = 0; x < 3; x++)
@@ -284,14 +284,14 @@ final class DevClientSmokeM75 {
 
     /** The player in the interior at local (x, eye height y above the floor, z), looking at the floor block (tx, tz). */
     private void stand(ServerPlayer p, double x, double eyeY, double z, int tx, int tz) {
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
         if (in == null || region == null) return;
         Vec3 eye = new Vec3(region.originX() + x, InteriorRegion.FLOOR_Y + 1 + eyeY, region.originZ() + z);
         Vec3 target = new Vec3(region.originX() + tx + 0.5, InteriorRegion.FLOOR_Y + 1, region.originZ() + tz + 0.5);
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        p.teleportTo(in, eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch);
+        p.teleportTo(in, eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
     }
 
     /** The real mouse handler's scroll (as the wheel turns): the loader's hook decides whether the hotbar moves. */
@@ -303,7 +303,7 @@ final class DevClientSmokeM75 {
             }
             if (m == null) throw new NoSuchMethodException("MouseHandler.onScroll");
             m.setAccessible(true);
-            m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0.0, dy);
+            m.invoke(mc.mouseHandler, mc.getWindow().handle(), 0.0, dy);
         } catch (ReflectiveOperationException e) {
             problem("no mouse handler scroll: " + e);
         }
@@ -386,7 +386,7 @@ final class DevClientSmokeM75 {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void scale(int s) {
@@ -404,7 +404,7 @@ final class DevClientSmokeM75 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -423,6 +423,6 @@ final class DevClientSmokeM75 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m75_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m75_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

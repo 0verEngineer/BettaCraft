@@ -2,9 +2,8 @@ package org.overengineer.bettacraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -81,7 +80,7 @@ public final class TrowelClient {
         TrowelMode mode = data.trowelMode();
         boolean removal = data.links().isEmpty();
         float r = removal ? 1F : 0.3F, g = removal ? 0.55F : 0.95F, b = removal ? 0.2F : 1F;
-        Vec3 cam = event.getCamera().getPosition();
+        Vec3 cam = event.getCamera().position();
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         ps.pushPose();
@@ -92,7 +91,7 @@ public final class TrowelClient {
             TrowelArea area = TrowelArea.forClient();
             AABB limit = new AABB(at.getX() + area.minDx(), y0, at.getZ() + area.minDz(), at.getX() + area.minDx() + area.width(), y1,
                     at.getZ() + area.minDz() + area.depth());
-            LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), limit, 1F, 0.8F, 0.2F, 0.8F);
+            line(mc, ps, buffers, limit, 1F, 0.8F, 0.2F, 0.8F);
             box = new AABB(at.getX(), y0, at.getZ(), at.getX() + 1, y1, at.getZ() + 1);
         } else {
             // the square, clipped to the floor blocks in it (walls and the next interior are left out)
@@ -110,10 +109,16 @@ public final class TrowelClient {
                 }
             box = new AABB(minX, y0, minZ, maxX + 1, y1, maxZ + 1);
         }
-        LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), box.inflate(0.002, 0, 0.002), r, g, b, 1F);
+        line(mc, ps, buffers, box.inflate(0.002, 0, 0.002), r, g, b, 1F);
         ps.popPose();
-        buffers.endBatch(RenderType.lines());
+        buffers.endBatch(RenderTypes.lines());
         drawn++;
         lastBox = box;
+    }
+
+    /** 1.21.11: the outline of a box (LevelRenderer.renderLineBox of 1.21.1). */
+    private static void line(Minecraft mc, PoseStack ps, MultiBufferSource buffers, AABB box, float r, float g, float b, float a) {
+        net.minecraft.client.renderer.ShapeRenderer.renderShape(ps, buffers.getBuffer(RenderTypes.lines()), net.minecraft.world.phys.shapes.Shapes.create(box),
+                0, 0, 0, net.minecraft.util.ARGB.colorFromFloat(a, r, g, b), mc.getWindow().getAppropriateLineWidth());
     }
 }

@@ -380,7 +380,7 @@ final class DevClientSmokeM74 {
             float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
             float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
             Vec3 eye = te[1];
-            server(pl -> pl.teleportTo(pl.serverLevel(), eye.x, eye.y - pl.getEyeHeight(), eye.z, yaw, pitch));
+            server(pl -> pl.teleportTo(pl.level(), eye.x, eye.y - pl.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
         });
         if (view.endsWith("rings")) {
             // the rings: frames alternately without and with them (a pack's water moves too much for a reference taken earlier),

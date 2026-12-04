@@ -1,7 +1,5 @@
 package org.overengineer.bettacraft.client;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -17,10 +15,11 @@ import org.overengineer.bettacraft.platform.client.RenderLevelStageEvent;
 
 /**
  * M75 (dev only, both loaders): consecutive frames of the water features, for flicker and colour checks. Every level frame (the
- * end of the level stage outside Iris' shadow pass) records a render call that runs when the frame is shown (vanilla's
- * {@code RenderSystem.flipFrame}): then the main target holds the finished picture (also after Iris' final pass) and is read
- * back at half size, together with the renderer's counters of that frame. Reading every frame back stalls the GPU, so the
- * frame rate drops while a sequence is taken; the frames stay consecutive.
+ * end of the level stage outside Iris' shadow pass) schedules a task that runs at the start of the next frame
+ * ({@code Minecraft#runTick} runs the scheduled tasks first; 1.21.11 has no {@code recordRenderCall}): then the main target
+ * still holds the finished picture of that frame (also after Iris' final pass) and its read-back is queued before the next
+ * frame draws; the picture arrives in a callback and is kept at half size, together with the renderer's counters of that frame.
+ * Reading every frame back stalls the GPU, so the frame rate drops while a sequence is taken; the frames stay consecutive.
  */
 final class DevWaterFrames {
     /** One frame: the picture at half size (ARGB) and the counters of the water features since the frame before. */
@@ -40,7 +39,7 @@ final class DevWaterFrames {
         ClientEvents.RENDER_LEVEL.add(e -> {
             if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || left <= 0 || pending || IrisCompat.renderingShadowPass()) return;
             pending = true;
-            RenderSystem.recordRenderCall(DevWaterFrames::grab);
+            Minecraft.getInstance().schedule(DevWaterFrames::grab);
         });
     }
 
@@ -73,8 +72,11 @@ final class DevWaterFrames {
         left = n;
     }
 
+    /** Read-backs whose picture has not arrived yet. */
+    private static final java.util.concurrent.atomic.AtomicInteger READING = new java.util.concurrent.atomic.AtomicInteger();
+
     static boolean done() {
-        return left <= 0 && !pending;
+        return left <= 0 && !pending && READING.get() == 0;
     }
 
     static List<Frame> frames() {
@@ -89,26 +91,34 @@ final class DevWaterFrames {
         Minecraft mc = Minecraft.getInstance();
         int sh = WaterFeatureRenderer.sheetsDrawn, ri = WaterFeatureRenderer.ringSetsDrawn, je = WaterFeatureRenderer.jetsDrawn,
                 cu = WaterFeatureRenderer.culled, re = WaterFeatureRenderer.repeats;
-        try (NativeImage n = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+        boolean hid = hiddenNow;
+        int fs = sh - sheets0, fr = ri - rings0, fj = je - jets0, fc = cu - culled0, fp = re - repeats0;
+        long lf = BlockEntityCull.levelFrames, t = System.nanoTime();
+        READING.incrementAndGet();
+        Screenshot.takeScreenshot(mc.getMainRenderTarget(), 1, n -> {
+          try (n) {
             int w = n.getWidth() / 2, h = n.getHeight() / 2;
             BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++) {
-                    // the mean of the 2x2 block (NativeImage pixels are ABGR)
+                    // the mean of the 2x2 block (getPixel is ARGB)
                     int r = 0, g = 0, b = 0;
                     for (int dy = 0; dy < 2; dy++)
                         for (int dx = 0; dx < 2; dx++) {
-                            int p = n.getPixelRGBA(2 * x + dx, 2 * y + dy);
-                            r += p & 255;
+                            int p = n.getPixel(2 * x + dx, 2 * y + dy);
+                            r += p >> 16 & 255;
                             g += p >> 8 & 255;
-                            b += p >> 16 & 255;
+                            b += p & 255;
                         }
                     img.setRGB(x, y, (r / 4) << 16 | (g / 4) << 8 | (b / 4));
                 }
             synchronized (FRAMES) {
-                FRAMES.add(new Frame(img, BlockEntityCull.levelFrames, sh - sheets0, ri - rings0, je - jets0, cu - culled0, re - repeats0, System.nanoTime(), hiddenNow));
+                FRAMES.add(new Frame(img, lf, fs, fr, fj, fc, fp, t, hid));
             }
-        }
+          } finally {
+            READING.decrementAndGet();
+          }
+        });
         sheets0 = sh;
         rings0 = ri;
         jets0 = je;

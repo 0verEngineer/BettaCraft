@@ -61,7 +61,7 @@ public class SubstrateTrowelMenu extends AbstractContainerMenu {
         super(ModMenus.SUBSTRATE_TROWEL.get(), id);
         this.hand = hand;
         this.player = inv.player;
-        this.lockedSlot = hand == InteractionHand.MAIN_HAND ? inv.selected : -1;
+        this.lockedSlot = hand == InteractionHand.MAIN_HAND ? inv.getSelectedSlot() : -1;
         for (int i = 0; i < LINKS; i++) addSlot(new Ghost(ghosts, i, linkX(i), LINK_Y));
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, INV_X + c * 18, INV_Y + r * 18));
@@ -156,7 +156,7 @@ public class SubstrateTrowelMenu extends AbstractContainerMenu {
     @Override
     public void clicked(int slotId, int button, ClickType type, Player p) {
         if (slotId >= 0 && slotId < LINKS) {
-            if (p.level().isClientSide) return; // the server decides; the slots come back by the sync
+            if (p.level().isClientSide()) return; // the server decides; the slots come back by the sync
             if (type == ClickType.PICKUP || type == ClickType.QUICK_MOVE) {
                 ItemStack carried = getCarried();
                 if (type == ClickType.QUICK_MOVE || carried.isEmpty()) unlink(slotId);
@@ -206,7 +206,7 @@ public class SubstrateTrowelMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
         // a block of the inventory is linked to the first free slot; nothing moves
-        if (index >= LINKS && index < slots.size() && !p.level().isClientSide) {
+        if (index >= LINKS && index < slots.size() && !p.level().isClientSide()) {
             ItemStack s = slots.get(index).getItem();
             if (linkable(s)) link(TrowelData.of(trowel()).links().size(), s);
         }
