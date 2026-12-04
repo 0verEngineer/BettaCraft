@@ -66,7 +66,7 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 
 ![A time lapse: cuttings grow into Vallisneria, Rotala, Ludwigia, a sword plant and a Monte Carlo carpet](images/bettacraft-plant-growth.gif)
 
-![A pond in the world: wild carpets, mosses, stem plants and floating plants in the water, sedges and carnivorous plants on the bank](images/bettacraft-wild-plants.jpg)
+![A pond in the world: wild carpets, mosses, stem plants and floating plants in the water, sedges and carnivorous plants on the bank (Complementary Reimagined shaders)](images/bettacraft-wild-plants-shaders.jpg)
 
 ## Shrimp, snails and other small animals
 
@@ -155,15 +155,15 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   soldier and water violet; young, grown and flowering, wild at swamps and rivers. Our **aquarium plants and corals** can be
   planted in a pond too and grow there.
 
-![A garden pond between cherry trees and flower beds: koi, goldfish and orfes, water lilies and marsh plants, a cascade in the rockery, two spouts in the garden wall and a fountain](images/bettacraft-pond-garden.jpg)
+![A garden pond between cherry trees and flower beds: koi, goldfish and orfes, water lilies and marsh plants, a cascade in the rockery, two spouts in the garden wall and a fountain (Complementary Reimagined shaders)](images/bettacraft-pond-garden-shaders.jpg)
 
-![Koi in many colours and goldfish between water lilies, seen from above](images/bettacraft-pond-koi.jpg)
+![Koi in many colours and goldfish between water lilies, seen from above (Complementary Reimagined shaders)](images/bettacraft-pond-koi-shaders.jpg)
 
-![Under water in the garden pond: koi and goldfish over a ground of sand, gravel and clay](images/bettacraft-pond-under-water.jpg)
+![Under water in the garden pond: koi and goldfish over a ground of sand, gravel and clay (Complementary Reimagined shaders)](images/bettacraft-pond-under-water-shaders.jpg)
 
-![A salt water pond on the beach: corals, garibaldis, clownfish and a yellow tang, a fountain, the multiblock filter with a pond heater](images/bettacraft-pond-salt.jpg)
+![A salt water pond on the beach: corals, garibaldis, clownfish and a yellow tang, a fountain, the multiblock filter with a pond heater (Complementary Reimagined shaders)](images/bettacraft-pond-salt-shaders.jpg)
 
-![Two winter ponds between snowy spruces: the one without a heater froze over, the one with a pond heater on its filter stays open](images/bettacraft-pond-winter.jpg)
+![Two winter ponds between snowy spruces: the one without a heater froze over, the one with a pond heater on its filter stays open (Complementary Reimagined shaders)](images/bettacraft-pond-winter-shaders.jpg)
 
 ## Water features
 
@@ -178,11 +178,11 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 - **Disguise:** right-click a spout or a waterfall stone with any full block (stone, bricks, planks, logs, also of other mods)
   and it takes that block's look, so it fits into a rockery or a garden wall.
 
-![A cascade of three waterfall stones in a rockery, disguised as mossy cobblestone; the water falls into the notch of each lower step](images/bettacraft-pond-cascade-flowing.gif)
+![A cascade of three waterfall stones in a rockery, disguised as mossy cobblestone; the water falls into the notch of each lower step (Complementary Reimagined shaders)](images/bettacraft-pond-cascade-flowing-shaders.gif)
 
 ![The garden fountain sprays upwards and falls back in four arcs](images/bettacraft-pond-fountain-spraying.gif)
 
-![Two water spouts in a garden wall, disguised as stone bricks](images/bettacraft-pond-spouts.jpg)
+![Two water spouts in a garden wall, disguised as stone bricks (Complementary Reimagined shaders)](images/bettacraft-pond-spouts-shaders.jpg)
 
 ## Terraria and paludaria
 
