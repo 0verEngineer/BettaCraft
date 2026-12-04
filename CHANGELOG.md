@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.64.0-beta.1] - 2026-12-05
 
 The substrate trowel (issue #1): big interior floors in a few clicks. Water feature, plant and frog fixes; new mod page pictures.
 
