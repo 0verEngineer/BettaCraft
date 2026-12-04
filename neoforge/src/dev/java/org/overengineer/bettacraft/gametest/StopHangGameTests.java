@@ -1,14 +1,13 @@
 package org.overengineer.bettacraft.gametest;
 
-import java.util.Comparator;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 
 /**
@@ -23,13 +22,17 @@ import org.overengineer.bettacraft.BettaCraft;
  * as on a busy server) puts its holders into the unload queue without running their tasks; then a ticket for the neighbour B
  * (never generated) takes them back and B's generation claims them. The next unload step gets a time check that counts its
  * calls: with the old behaviour the outdated tasks queue themselves again and again until the count runs out.
+ *
+ * <p>1.21.11: vanilla's {@code ChunkMap#scheduleUnload} already compares the holder's save future and waits for the new one (no
+ * mixin here); the test checks that the same state does not spin on this version either. Tickets by {@code addTicketWithRadius}
+ * with a ticket type of the test's own (loading, no timeout, not saved).
  */
 @GameTestHolder(BettaCraft.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class StopHangGameTests {
     private StopHangGameTests() {}
 
-    private static final TicketType<ChunkPos> TICKET = TicketType.create("bettacraft_test_unload", Comparator.comparingLong(ChunkPos::toLong));
+    private static final TicketType TICKET = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING);
     /** Calls of the time check before the unload step counts as hanging (a normal step needs a few hundred). */
     private static final int LIMIT = 200_000;
 
@@ -40,16 +43,16 @@ public final class StopHangGameTests {
         ChunkPos a = new ChunkPos(origin.x, origin.z + 300); // 4800 blocks away: never loaded by another test
         ChunkPos b = new ChunkPos(a.x + 1, a.z);
         var source = level.getChunkSource();
-        source.addRegionTicket(TICKET, a, 0, a);
+        source.addTicketWithRadius(TICKET, a, 0);
         await(h, System.nanoTime(), () -> source.getChunkNow(a.x, a.z) != null, () -> {
-            source.removeRegionTicket(TICKET, a, 0, a);
+            source.removeTicketWithRadius(TICKET, a, 0);
             source.tick(() -> false, false); // A's holders drop: into the unload queue, their tasks not run yet
-            source.addRegionTicket(TICKET, b, 0, b);
+            source.addTicketWithRadius(TICKET, b, 0);
             source.tick(() -> false, false); // they are taken back, B's generation claims them
             int[] calls = {0};
             source.tick(() -> ++calls[0] < LIMIT, false); // the unload queue with time left (as in the stop loop)
-            source.removeRegionTicket(TICKET, b, 0, b);
-            if (calls[0] >= LIMIT) throw new GameTestAssertException("the unload queue spun: " + calls[0] + " time checks in one unload step");
+            source.removeTicketWithRadius(TICKET, b, 0);
+            if (calls[0] >= LIMIT) throw new GameTestFailure("the unload queue spun: " + calls[0] + " time checks in one unload step");
             h.succeed();
         });
     }
@@ -59,7 +62,7 @@ public final class StopHangGameTests {
             then.run();
             return;
         }
-        if (System.nanoTime() - start > 120_000_000_000L) throw new GameTestAssertException("the far chunk did not load in 120 s");
+        if (System.nanoTime() - start > 120_000_000_000L) throw new GameTestFailure("the far chunk did not load in 120 s");
         h.runAfterDelay(1, () -> await(h, start, done, then));
     }
 }
