@@ -35,9 +35,9 @@ EXTERNAL = (0, 0, 216, 184)
 CABINET = (0, 0, 216, 188)
 FEEDER = (0, 0, 176, 190)  # M66: the feeders' own panel (the dispenser panel had no room for their hint); the slot frames are drawn by the screen
 FEEDER_SLOT_FRAME = (180, 0)  # 18x18
-# M75: the substrate trowel's menu (176 x 186; SubstrateTrowelMenu mirrors it): five link slots in a row (drawn by the screen
-# from the frame at TROWEL_LINK_FRAME, a blue-grey "link" inset), the weight buttons under them, the inventory from y 104
-TROWEL = (0, 0, 176, 186)
+# M75: the substrate trowel's menu (176 x 198; SubstrateTrowelMenu mirrors it): five link slots in a row (drawn by the screen
+# from the frame at TROWEL_LINK_FRAME, a blue-grey "link" inset), the weight buttons under them, the inventory from y 116
+TROWEL = (0, 0, 176, 198)
 TROWEL_LINK_FRAME = (180, 0)  # 18x18
 LINK_FILL = (0x7E, 0x8A, 0x9C, 255)
 FILTER_SLOTS = [(89, 35), (107, 35)]
