@@ -31,6 +31,7 @@ import org.overengineer.bettacraft.pond.feature.WaterFeatureKind;
  * follow-up). A cascade's upper sheet falls through the notch of the lower stone onto its channel water, with small rings there.
  * Nothing while it stands still, nothing in Iris' shadow pass (translucent water casts no shadow), nothing beyond the tank detail
  * distance. A few dozen quads per feature: the time is counted for the smoke's measurement ({@link #nanos}, {@link #draws}).
+ * M75: the block entity only queues its water; all of it is drawn after the water in buffers of our own ({@link #onRenderStage}).
  */
 public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeatureBlockEntity> {
     public static final Identifier SHEET = BettaCraft.id("textures/entity/pond/water_sheet.png");
@@ -43,8 +44,14 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public static volatile int repeats;
     /** Jets queued by the block entities and jets / ring sets drawn after the translucent blocks (the M74 smoke checks them). */
     public static volatile int jetsQueued, jetsDrawn, ringSetsDrawn;
+    /** M75: waterfall sheets drawn and features left out by the view test (the smoke's frame sequences log them per frame). */
+    public static volatile int sheetsDrawn, culled;
     /** Dev only (M74 smoke): nothing of the features is drawn, for the picture compared with the water shown. */
     public static volatile boolean hiddenForTest;
+    /** Dev only (M75 smoke): only the ripple rings are left out (their colour is measured against the water without them). */
+    public static volatile boolean ringsHiddenForTest;
+    /** Dev only (M75 smoke): the features' splashes and bubbles are not spawned (they move between the pictures of the rings). */
+    public static volatile boolean particlesOffForTest;
     /** Segments of a ripple ring (round from the smallest to a block wide). */
     private static final int RIPPLE_SEGMENTS = 48;
     private static final float[] RCOS = new float[RIPPLE_SEGMENTS + 1], RSIN = new float[RIPPLE_SEGMENTS + 1];
@@ -68,13 +75,15 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     public void render(WaterFeatureBlockEntity be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null || !be.running() || hiddenForTest || IrisCompat.renderingShadowPass()) return;
-        if (BlockEntityCull.outside(getRenderBoundingBox(be))) return;
+        if (BlockEntityCull.outside(getRenderBoundingBox(be))) {
+            culled++;
+            return;
+        }
         if (!BlockEntityCull.firstDrawThisFrame(be)) { // M74: Fabric draws an off-screen block entity twice a frame
             repeats++;
             return;
         }
         long t0 = System.nanoTime();
-        float time = (level.getGameTime() + partialTick) / 20F;
         BlockPos pos = be.getBlockPos();
         Vec3 origin = Vec3.atLowerCornerOf(pos);
         double s = WaterFeatureLook.strength(be);
@@ -88,7 +97,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                 int ls = LevelRenderer.getLightCoords(level, BlockPos.containing(arc.getLast().add(0, 0.2, 0)));
                 queue(origin, end, new Surface(0.06, 0.42 + 0.15 * s, 3, 1.3F, 0, ls));
             }
-            case WATERFALL -> waterfall(be, level, ps, buffers, origin, time, s, water);
+            case WATERFALL -> waterfall(be, level, origin, s, water);
             case FOUNTAIN -> {
                 Vec3 foot = WaterFeatureLook.fountainFoot(be);
                 double h = WaterFeatureLook.fountainHeight(be);
@@ -115,11 +124,13 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     /**
      * The waterfall stone: the water flowing along its channel to the lip, the sheet over the lip (a short bend outwards, then
      * straight down) in two layers, and where it lands in water ripple rings (in the channel of a notched stone below: small ones).
+     * All queued and drawn after the water ({@link #onRenderStage}).
      */
-    private static void waterfall(WaterFeatureBlockEntity be, Level level, PoseStack ps, MultiBufferSource buffers, Vec3 origin, float time, double s, int water) {
+    private static void waterfall(WaterFeatureBlockEntity be, Level level, Vec3 origin, double s, int water) {
         Direction f = WaterFeatureLook.facing(be);
         Vec3 lip = WaterFeatureLook.lip(be).subtract(origin);
-        double[] drop = WaterFeatureLook.dropTo(be, 1);
+        WaterFeatureLook.Sheet sheet = WaterFeatureLook.sheet(be);
+        double[] drop = sheet.drop();
         Vec3 out = new Vec3(f.getStepX(), 0, f.getStepZ());
         Vec3 across = new Vec3(-f.getStepZ(), 0, f.getStepX()).scale(WaterFeatureLook.SHEET_HALF);
         int light = LevelRenderer.getLightCoords(level, be.getBlockPos().relative(f));
@@ -130,34 +141,15 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
                 && be.getBlockState().getValue(org.overengineer.bettacraft.pond.feature.WaterFeatureBlock.NOTCH);
         double len = notch ? 1.0 : 11 / 16.0;
         Vec3 back = lipTop.add(out.scale(-len));
-        float flow = (float) (time * (0.7 + 0.8 * s));
-        VertexConsumer sv = buffers.getBuffer(type(SURFACE));
-        Matrix4f m = ps.last().pose();
-        Vec3 acrossChannel = across.scale(1.0);
-        quad(m, sv, back, lipTop, acrossChannel, 0, 1, -flow, (float) len - flow, water, 205, top);
-        // the sheet: lip, a little out and down, then the fall a bit further out
-        double bottom = Math.min(lip.y - 0.05, drop[0] - be.getBlockPos().getY());
-        double push = 0.06 + 0.1 * s;
-        Vec3 p0 = lipTop.add(out.scale(-0.02));
-        Vec3 p1 = lip.add(out.scale(push * 0.6)).add(0, -0.06, 0);
-        Vec3 p2 = lip.add(out.scale(push)).add(0, -0.2, 0);
-        Vec3 p3 = new Vec3(p2.x, bottom, p2.z);
-        double fall = Math.max(0.1, p2.y - p3.y);
-        VertexConsumer vc = buffers.getBuffer(type(SHEET));
-        for (int layer = 0; layer < 2; layer++) {
-            // the second layer a hair in front, faster and fainter: the water seems to move in depth
-            Vec3 o = out.scale(layer * 0.012);
-            float speed = (float) ((1.3 + 1.2 * s) * (layer == 0 ? 1.0 : 1.7));
-            float v0 = -time * speed + layer * 0.37F, v1 = v0 + 0.12F, v2 = v1 + 0.16F, v3 = v2 + (float) fall * 0.5F;
-            float u0 = layer * 0.5F, u1 = u0 + 1;
-            int a = layer == 0 ? (int) Math.round(225 * (0.8 + 0.2 * s)) : 110;
-            quad(m, vc, p0.add(o), p1.add(o), across, u0, u1, v0, v1, water, a, top);
-            quad(m, vc, p1.add(o), p2.add(o), across, u0, u1, v1, v2, water, a, light);
-            if (p2.y - p3.y > 0.01) quad(m, vc, p2.add(o), p3.add(o), across.scale(1.03), u0, u1, v2, v3, water, a, light);
+        // the sheet: lip, a little out and down, then the fall a bit further out; drawn with the channel water after the water
+        // (see onRenderStage), in world coordinates
+        Vec3 p3 = sheet.p3().subtract(origin);
+        synchronized (SURFACES) {
+            if (FALLS.size() < 256) FALLS.add(new Fall(origin.add(back), origin.add(lipTop), len, sheet, out, across, s, water, top, light));
         }
         if (drop[1] == WaterFeatureLook.WATER) {
             // where it hits the pond: rings spreading from the sheet's foot (the drops are particles)
-            queue(origin, p3.add(out.scale(0.22)), new Surface(0.3, 0.95 + 0.25 * s, 3, 0.9F, 0, light));
+            queue(origin, sheet.rings().subtract(origin), new Surface(0.3, 0.95 + 0.25 * s, 3, 0.9F, 0, light));
         } else if (drop[1] == WaterFeatureLook.CHANNEL) {
             // a cascade: the sheet falls through the notch of the stone below onto its channel water; small rings stay in the channel
             Vec3 hit = p3.add(out.scale(0.15));
@@ -165,6 +157,34 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
             queue(origin, hit, new Surface(0.04, 0.17 + 0.05 * s, 2, 1.5F, 0, lc));
             queue(origin, hit.add(across.scale(0.5)), new Surface(0.02, 0.11 + 0.03 * s, 2, 1.8F, 0.4F, lc));
             queue(origin, hit.subtract(across.scale(0.5)), new Surface(0.02, 0.11 + 0.03 * s, 2, 1.8F, 0.75F, lc));
+        }
+    }
+
+    /** A waterfall's channel water (from {@code back} to {@code lipTop}, {@code len} long) and its sheet, world coordinates. */
+    private record Fall(Vec3 back, Vec3 lipTop, double len, WaterFeatureLook.Sheet sheet, Vec3 out, Vec3 across, double s, int water, int top, int light) {}
+
+    private static final List<Fall> FALLS = new java.util.ArrayList<>();
+
+    /** The channel water scrolling towards the lip, then the sheet in two layers (the second a hair in front, faster and fainter). */
+    private static void fall(Matrix4f m, MultiBufferSource buffers, Fall f, float time) {
+        double s = f.s();
+        float flow = (float) (time * (0.7 + 0.8 * s));
+        quad(m, buffers.getBuffer(type(SURFACE)), f.back(), f.lipTop(), f.across(), 0, 1, -flow, (float) f.len() - flow, f.water(), 205, f.top());
+        WaterFeatureLook.Sheet sh = f.sheet();
+        Vec3 p0 = sh.p0(), p1 = sh.p1(), p2 = sh.p2(), p3 = sh.p3();
+        double fall = Math.max(0.1, p2.y - p3.y);
+        VertexConsumer vc = buffers.getBuffer(type(SHEET));
+        sheetsDrawn++;
+        for (int layer = 0; layer < 2; layer++) {
+            // the second layer a hair in front, faster and fainter: the water seems to move in depth
+            Vec3 o = f.out().scale(layer * 0.012);
+            float speed = (float) ((1.3 + 1.2 * s) * (layer == 0 ? 1.0 : 1.7));
+            float v0 = -time * speed + layer * 0.37F, v1 = v0 + 0.12F, v2 = v1 + 0.16F, v3 = v2 + (float) fall * 0.5F;
+            float u0 = layer * 0.5F, u1 = u0 + 1;
+            int a = layer == 0 ? (int) Math.round(225 * (0.8 + 0.2 * s)) : 110;
+            quad(m, vc, p0.add(o), p1.add(o), f.across(), u0, u1, v0, v1, f.water(), a, f.top());
+            quad(m, vc, p1.add(o), p2.add(o), f.across(), u0, u1, v1, v2, f.water(), a, f.light());
+            if (p2.y - p3.y > 0.01) quad(m, vc, p2.add(o), p3.add(o), f.across().scale(1.03), u0, u1, v2, v3, f.water(), a, f.light());
         }
     }
 
@@ -195,19 +215,24 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
     }
 
     /**
-     * The jets and the rings on the water, after the translucent blocks: block entities are drawn before the water, so a translucent
-     * quad on the surface would blend with the pond's floor, keep its depth and hide the water over it (it looked like brown rope).
+     * The jets, the waterfalls and the rings on the water, after the translucent blocks: block entities are drawn before the water,
+     * so a translucent quad on the surface would blend with the pond's floor, keep its depth and hide the water over it (it looked
+     * like brown rope). M75: in buffers of our own ({@link #stageBuffers}), the waterfalls too: drawn by the block entity into the
+     * level's buffers, a waterfall's sheet vanished in some frames with an Iris shader pack.
      */
     public static void onRenderStage(org.overengineer.bettacraft.platform.client.RenderLevelStageEvent e) {
         if (e.getStage() != org.overengineer.bettacraft.platform.client.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         List<Queued> list;
         List<Jet> jets;
+        List<Fall> falls;
         synchronized (SURFACES) {
-            if (SURFACES.isEmpty() && JETS.isEmpty()) return;
+            if (SURFACES.isEmpty() && JETS.isEmpty() && FALLS.isEmpty()) return;
             list = List.copyOf(SURFACES);
             jets = List.copyOf(JETS);
+            falls = List.copyOf(FALLS);
             SURFACES.clear();
             JETS.clear();
+            FALLS.clear();
         }
         if (IrisCompat.renderingShadowPass()) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -216,20 +241,40 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         Vec3 cam = e.getCamera().position();
         float time = (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20F;
         PoseStack ps = e.getPoseStack();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource buffers = stageBuffers();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
-        // the jets: drawn after the water too, else they blend with the floor of the pond behind them (rusty streaks)
-        VertexConsumer jv = buffers.getBuffer(FlowRenderer.jetType());
+        // lowest first: the rings on the water, the waterfalls' channels and sheets, the jets (drawn after the water too, else they
+        // blend with the floor of the pond behind them: rusty streaks)
         jetsDrawn += jets.size();
         ringSetsDrawn += list.size();
+        VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
+        for (Queued q : list) if (q.s().n() > 0 && !ringsHiddenForTest) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
+        buffers.endBatch(type(RIPPLE));
+        Matrix4f m = ps.last().pose();
+        for (Fall f : falls) {
+            fall(m, buffers, f, time);
+            buffers.endBatch(type(SURFACE));
+            buffers.endBatch(type(SHEET));
+        }
+        VertexConsumer jv = buffers.getBuffer(FlowRenderer.jetType());
         for (Jet j : jets) FlowRenderer.jet(ps, jv, j.line(), j.dir(), Vec3.ZERO, j.light(), time * j.sign(), j.width(), j.alpha(), j.rgb());
         buffers.endBatch(FlowRenderer.jetType());
-        VertexConsumer rv = buffers.getBuffer(type(RIPPLE));
-        for (Queued q : list) if (q.s().n() > 0) rings(ps, rv, q.at(), q.s().r0(), q.s().r1(), q.s().n(), q.s().rate(), time, q.s().light(), q.s().phase());
-        buffers.endBatch(type(RIPPLE));
         ps.popPose();
         nanos += System.nanoTime() - t0;
+    }
+
+    private static MultiBufferSource.BufferSource stageBuffers;
+
+    /**
+     * M75: our own buffers for what is drawn at the stage. The level's ({@code mc.renderBuffers().bufferSource()}) is not ours while
+     * the level is drawn: Iris (also without a shader pack) hands out its fully buffered source there, whose {@code endBatch(type)}
+     * does nothing; the jets and rings then waited for its next full flush (on Fabric the next frame's, before the water: brown
+     * rings that show the pond's floor) instead of being drawn here, after the water.
+     */
+    private static MultiBufferSource.BufferSource stageBuffers() {
+        if (stageBuffers == null) stageBuffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 16));
+        return stageBuffers;
     }
 
     /** One quad from {@code a} to {@code b}, {@code half} wide to each side, tinted {@code rgb} (both sides drawn: no culling). */
