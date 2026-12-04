@@ -449,6 +449,7 @@ public final class MiniatureRenderer {
         } else {
             light = RegionBlockGetter.captureLight(level, t.min(), t.sizeX(), t.sizeY(), t.sizeZ());
         }
+        boolean[] cells = RegionBlockGetter.cells(t);
         if (region.pendingJobs == 0) {
             region.waveStart = System.nanoTime();
             region.waveWorkerNanos = 0;
@@ -471,7 +472,7 @@ public final class MiniatureRenderer {
             boolean shade = !region.shaderPack;
             region.jobLevel.put(cell, plantLevel);
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
-                    t.sizeX(), t.sizeY(), t.sizeZ(), light);
+                    t.sizeX(), t.sizeY(), t.sizeZ(), light, cells);
             int id = region.id;
             POOL.execute(() -> {
                 try {
@@ -668,6 +669,7 @@ public final class MiniatureRenderer {
         mesh.rootQuadCount = p.quadCount();
         mesh.swayPlant = new boolean[p.keys().length];
         mesh.cpuVertices = p.cpuVertices();
+        mesh.plantOutside = p.outside();
         MiniaturePlants.builds += p.keys().length;
         float[] b = p.bounds();
         mesh.plantMinX = b[0];
