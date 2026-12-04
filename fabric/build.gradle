@@ -155,7 +155,7 @@ loom {
                 property 'bettacraft.smoketest.m68only', 'true'
             }
             // M67: -Psmoketestm67: one energy store per tank (the crank, the tank overview, the cabinet and the external filter)
-            // M67.5: -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank]: the points of M67.5
+            // M67.5: -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank,beach]: the points of M67.5
             if (project.hasProperty('smoketestm675')) {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'

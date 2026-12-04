@@ -459,7 +459,7 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m68only', 'true'
             }
             if (project.hasProperty('smoketestm675')) {
-                // gradlew runClient -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank,create] (create: with -Pcreate): the
+                // gradlew runClient -Psmoketestm675 [-Pm675parts=animals,algae,screens,cabinet,bigtank,beach,create] (create: with -Pcreate): the
                 // points of M67.5 (animals at the glass, algae pattern, release confirmation, cabinet hose, big tank haze and under water,
                 // algae on a contraption with its guard; run/screenshots/bettacraft_m675_<shot>.png)
                 systemProperty 'bettacraft.smoketest.world', 'true'

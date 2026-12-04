@@ -85,6 +85,11 @@ public final class MiniatureRenderer {
     public static volatile long lastFrameNanos;
     /** M63b: a dev scene hides the miniatures for a picture without them (the check that none is drawn outside its tank). */
     public static volatile boolean hiddenForTest;
+    /**
+     * Dev smoke only (M75, the haze guard of the M67.5 smoke): 1 = the miniature without fog, 2 = the fog the old way (before
+     * M67.5: the distance from the region's corner in region blocks). 0 in normal play.
+     */
+    public static volatile int fogModeForTest;
 
     /**
      * M63c: whether no mesh job is waiting or running (a dev scene waits for this before a picture, so a freshly loaded
@@ -834,8 +839,20 @@ public final class MiniatureRenderer {
 
     /** M67.5: the draw for the linear part {@code lin} and the camera vector {@code offset} (region units). */
     private static void drawAt(Matrix4f lin, org.joml.Vector3d offset, Vec3 cam, float scale, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer) {
+        int test = fogModeForTest;
+        if (test == 2) { // M75 dev smoke: the fog the old way (chunk at the camera's block, the whole translation in the matrix)
+            int bx = net.minecraft.util.Mth.floor(cam.x), by = net.minecraft.util.Mth.floor(cam.y), bz = net.minecraft.util.Mth.floor(cam.z);
+            Matrix4f old = new Matrix4f(lin).translate((float) offset.x, (float) offset.y, (float) offset.z)
+                    .translate((float) (cam.x - bx), (float) (cam.y - by), (float) (cam.z - bz));
+            drawWithModelView(old, bx, by, bz, byLayer, null);
+            return;
+        }
         org.joml.Vector3d rest = new org.joml.Vector3d();
         int[] chunk = MiniatureFog.chunk(cam, offset, rest);
+        if (test == 1) { // M75 dev smoke: the miniature without fog
+            drawWithModelView(new Matrix4f(lin).translate((float) -rest.x, (float) -rest.y, (float) -rest.z), chunk[0], chunk[1], chunk[2], byLayer, MiniatureFog.none());
+            return;
+        }
         Matrix4f mv = new Matrix4f(lin).translate((float) -rest.x, (float) -rest.y, (float) -rest.z);
         drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, IrisCompat.shaderPackInUse() ? null : MiniatureFog.scaled(scale));
     }
