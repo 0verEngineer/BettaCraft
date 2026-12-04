@@ -6,6 +6,9 @@
   "mixins": [
     "FabricGameTestIdsMixin"
   ],
+  "client": [
+    "DevFrameEndMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

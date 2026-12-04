@@ -16,11 +16,13 @@ import org.overengineer.bettacraft.platform.client.RenderLevelStageEvent;
 
 /**
  * M75 (dev only, both loaders): consecutive frames of the water features, for flicker and colour checks. 26.3: every level
- * frame (the end of the level stage outside Iris' shadow pass) queues a copy of the main target (it holds the finished level
- * then; the GUI is hidden in the smoke), read back at half size when the GPU has done it (a frame or two later), together
- * with the renderer's counters of that frame. The frames stay consecutive.
+ * frame (the end of the level stage outside Iris' shadow pass) asks for a copy of the main target, taken at the end of the
+ * frame where a loader has that hook ({@link #frameEnd}: Fabric's dev mixin, before the picture is shown, after Iris' final
+ * pass), else at once (NeoForge 26.3, which runs no shader pack: the main target holds the finished level then; the GUI is
+ * hidden in the smoke); read back at half size when the GPU has done it, together with the renderer's counters of that frame.
+ * The frames stay consecutive.
  */
-final class DevWaterFrames {
+public final class DevWaterFrames {
     /** One frame: the picture at half size (ARGB) and the counters of the water features since the frame before. */
     record Frame(BufferedImage img, long levelFrame, int sheets, int ringSets, int jets, int culled, int repeats, long nanos, boolean hidden) {}
 
@@ -39,7 +41,8 @@ final class DevWaterFrames {
         registered = true;
         ClientEvents.RENDER_LEVEL.add(e -> {
             if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || left <= 0 || pending || IrisCompat.renderingShadowPass()) return;
-            grab();
+            if (frameEndHook) pending = true;
+            else grab();
         });
     }
 
@@ -80,6 +83,15 @@ final class DevWaterFrames {
         synchronized (FRAMES) {
             return List.copyOf(FRAMES);
         }
+    }
+
+    /** Whether the end of the frame is hooked (it called {@link #frameEnd} once). */
+    private static volatile boolean frameEndHook;
+
+    /** The end of a frame, before it is shown (Fabric's dev mixin): the copy asked for at the end of the level is taken now. */
+    public static void frameEnd() {
+        frameEndHook = true;
+        if (pending) grab();
     }
 
     private static void grab() {
