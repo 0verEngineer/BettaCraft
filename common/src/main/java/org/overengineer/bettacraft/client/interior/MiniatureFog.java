@@ -40,7 +40,15 @@ public final class MiniatureFog {
 
     /** A Fog block with this frame's fog, its distances divided by {@code scale} (blocks per region block). Before a render pass. */
     public static GpuBufferSlice scaled(float scale) {
-        int key = Float.floatToIntBits(scale);
+        return block(Float.floatToIntBits(scale), scale, false);
+    }
+
+    /** Dev smoke only (M75 haze guard): a Fog block with this frame's colour and no fog at all. */
+    public static GpuBufferSlice none() {
+        return block(0x7FC00001, 1F, true);
+    }
+
+    private static GpuBufferSlice block(int key, float scale, boolean none) {
         MappableRingBuffer ring = RINGS.computeIfAbsent(key, k -> new MappableRingBuffer(() -> "Bettacraft miniature fog", 130, FogRenderer.FOG_UBO_SIZE));
         int frame = org.overengineer.bettacraft.client.render.TravelWater.frame();
         Integer last = WRITTEN.get(key);
@@ -48,8 +56,8 @@ public final class MiniatureFog {
             WRITTEN.put(key, frame);
             ring.rotate();
             try (var view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(ring.currentBuffer(), false, true)) {
-                Std140Builder.intoBuffer(view.data()).putVec4(COLOR).putFloat(div(DIST[0], scale)).putFloat(div(DIST[1], scale))
-                        .putFloat(div(DIST[2], scale)).putFloat(div(DIST[3], scale)).putFloat(div(DIST[4], scale)).putFloat(div(DIST[5], scale));
+                Std140Builder b = Std140Builder.intoBuffer(view.data()).putVec4(COLOR);
+                for (float d : DIST) b.putFloat(none ? Float.MAX_VALUE : div(d, scale));
             }
         }
         return ring.currentBuffer().slice(0L, FogRenderer.FOG_UBO_SIZE);
