@@ -35,6 +35,8 @@ import org.slf4j.LoggerFactory;
  * fit checked) and the overlays at the pump and a feature. Checks: the scene's problems, every feature runs on the client (synced),
  * none runs with the switch off, and the render cost of the features ({@link WaterFeatureRenderer#nanos}; a problem above 0.5 ms a
  * frame; measured 0.19-0.28 ms with the jets, rings and foam of four features). Screenshots {@code run/screenshots/bettacraft_m74_<shot>.png}.
+ * M75: the part {@code frames} takes consecutive frames of a waterfall's stream, bend and rings with every pack (flicker and ring
+ * colour; {@link #frames}).
  */
 final class DevClientSmokeM74 {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
@@ -66,7 +68,7 @@ final class DevClientSmokeM74 {
                     problem(k + " does not run on the client: " + (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity f ? f.state() : "none"));
             }
         });
-        if (PARTS.contains("shaders")) shaders();
+        if (PARTS.contains("shaders") || PARTS.contains("frames")) shaders();
         if (!PARTS.contains("all")) {
             then(5, () -> LOGGER.info("[smoketest] M74 done: {} problem(s)", problems));
             return;
@@ -164,8 +166,11 @@ final class DevClientSmokeM74 {
         });
     }
 
-    /** {@code -Pm74parts}: {@code all} (the scene) and {@code shaders} (the water with every pack of {@code -Pm74packs}); default both. */
-    private static final java.util.Set<String> PARTS = java.util.Set.of(System.getProperty("bettacraft.smoketest.m74parts", "all,shaders").split(","));
+    /**
+     * {@code -Pm74parts}: {@code all} (the scene), {@code shaders} (the water with every pack of {@code -Pm74packs}) and {@code frames}
+     * (M75: frame sequences of a waterfall's stream, its bend and its rings with every pack, see {@link #frames}); default all three.
+     */
+    private static final java.util.Set<String> PARTS = java.util.Set.of(System.getProperty("bettacraft.smoketest.m74parts", "all,shaders,frames").split(","));
 
     // ------------------------------------------------------------------ the water with and without shader packs
 
@@ -194,6 +199,8 @@ final class DevClientSmokeM74 {
             String name = (iris ? "iris_" : "") + shortName(pack);
             then(1, () -> switchPack(pack));
             then(200, () -> logPack(pack));
+            if (PARTS.contains("frames")) frames(name);
+            if (!PARTS.contains("shaders")) continue;
             // the fountain's jet from the side and a little above (the pond behind it), the spout's arc, the cascade, the rings
             view(name, "jet", () -> lookAtFeature("fountain", true));
             view(name, "spoutjet", () -> lookAtFeature("spout", false));
@@ -283,6 +290,202 @@ final class DevClientSmokeM74 {
             if (!ok) problem("pack " + pack + " " + view + ": the water features are not visible (" + water + " vs " + noise + ")");
         } catch (Exception e) {
             problem("pack " + pack + " " + view + ": " + e);
+        }
+    }
+
+    // ------------------------------------------------------------------ M75: frame sequences (flicker and ring colour)
+
+    /** Frames of a sequence taken with the water shown; with it hidden a few for the reference. */
+    private static final int SHOWN_FRAMES = Integer.getInteger("bettacraft.smoketest.m75frames", 24), HIDDEN_FRAMES = 4;
+    private static final DevWaterFrames.Box STREAM_BOX = new DevWaterFrames.Box(0.42, 0.30, 0.58, 0.70),
+            BEND_BOX = new DevWaterFrames.Box(0.38, 0.38, 0.62, 0.62), RING_BOX = new DevWaterFrames.Box(0.25, 0.25, 0.75, 0.75);
+    /**
+     * The rings' colour on the water must stay light: at most this share of the changed pixels darker or browner than the water,
+     * their luminance raised by at least this much (no Sodium/Iris on 1.21.1: dirty 0.004-0.05, luminance +30-37; Complementary
+     * +30, BSL +50; the brown rings of M75 2b: dirty 0.4-0.6, luminance -10..+5).
+     */
+    private static final double RING_DIRTY_MAX = 0.10, RING_LIGHTER_MIN = 12;
+
+    /**
+     * M75: the waterfall stone falling into the pond (the oak plank one of the disguised cascade; the user's report): its stream
+     * from the front, the bend over its lip from above, the rings below it from above. Each as {@link DevWaterFrames consecutive
+     * frames} shown, against the mean of a few frames hidden ({@link WaterFeatureRenderer#hiddenForTest}): every single frame of
+     * the stream and the bend must differ from the hidden picture (no frame without the water: the flicker of 2a), the rings'
+     * changed pixels must be lighter than the water and not brown (2b). Results per frame in {@code screenshots/m75_frames.tsv},
+     * strips of all frames {@code screenshots/m75/<pack>_<view>_strip.png} (failed frames framed red).
+     */
+    private void frames(String pack) {
+        then(1, () -> {
+            frameFeature = null;
+            for (String k : List.of("fallC", "fall1", "fallA", "fallB", "fall2")) {
+                BlockPos p = at.get(k);
+                if (p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity be && be.running()
+                        && org.overengineer.bettacraft.client.render.WaterFeatureLook.sheet(be).drop()[1] == org.overengineer.bettacraft.client.render.WaterFeatureLook.WATER) {
+                    frameFeature = k;
+                    break;
+                }
+            }
+            if (frameFeature == null) problem("frames: no running waterfall over the pond");
+            else LOGGER.info("[smoketest] M75 frames of {} with {}", frameFeature, pack);
+        });
+        sequence(pack, "stream", STREAM_BOX, sh -> {
+            Vec3 t = sh.p2().add(sh.p3()).scale(0.5);
+            return new Vec3[]{t, t.add(sideOut(2.2, 0.7)).add(0, 0.35, 0)};
+        });
+        sequence(pack, "bend", BEND_BOX, sh -> new Vec3[]{sh.p1(), sh.p1().add(sideOut(0.9, 0.35)).add(0, 0.75, 0)});
+        sequence(pack, "rings", RING_BOX, sh -> {
+            Vec3 t = sh.rings().add(sideOut(0.45, 0));
+            return new Vec3[]{t, t.add(sideOut(1.3, 0.5)).add(0, 1.7, 0)};
+        });
+    }
+
+    private String frameFeature;
+
+    /** {@code out} blocks out of the feature's face and {@code side} across it. */
+    private Vec3 sideOut(double out, double side) {
+        BlockPos p = frameFeature == null ? null : at.get(frameFeature);
+        net.minecraft.core.Direction f = p != null && mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity be
+                ? org.overengineer.bettacraft.client.render.WaterFeatureLook.facing(be) : net.minecraft.core.Direction.NORTH;
+        return new Vec3(f.getStepX() * out - f.getStepZ() * side, 0, f.getStepZ() * out + f.getStepX() * side);
+    }
+
+    private void sequence(String pack, String view, DevWaterFrames.Box box,
+                          java.util.function.Function<org.overengineer.bettacraft.client.render.WaterFeatureLook.Sheet, Vec3[]> camera) {
+        List<java.awt.image.BufferedImage> hidden = new java.util.ArrayList<>();
+        then(1, () -> {
+            BlockPos p = frameFeature == null ? null : at.get(frameFeature);
+            if (p == null || !(mc.level.getBlockEntity(p) instanceof WaterFeatureBlockEntity be)) return;
+            Vec3[] te = camera.apply(org.overengineer.bettacraft.client.render.WaterFeatureLook.sheet(be));
+            Vec3 d = te[0].subtract(te[1]);
+            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+            float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+            Vec3 eye = te[1];
+            server(pl -> pl.teleportTo(pl.serverLevel(), eye.x, eye.y - pl.getEyeHeight(), eye.z, yaw, pitch));
+        });
+        if (view.equals("rings")) {
+            // the rings: frames alternately without and with them (a pack's water moves too much for a reference taken earlier),
+            // without the splashes and bubbles (they move between the pictures)
+            then(1, () -> WaterFeatureRenderer.particlesOffForTest = true);
+            then(100, () -> DevWaterFrames.start(2 * SHOWN_FRAMES, h -> WaterFeatureRenderer.ringsHiddenForTest = h));
+            waitFor(DevWaterFrames::done, () -> {
+                WaterFeatureRenderer.particlesOffForTest = false;
+                WaterFeatureRenderer.ringsHiddenForTest = false;
+                List<DevWaterFrames.Frame> all = DevWaterFrames.frames();
+                List<DevWaterFrames.Frame> shown = new java.util.ArrayList<>();
+                List<java.awt.image.BufferedImage> refs = new java.util.ArrayList<>();
+                for (int i = 1; i < all.size(); i++)
+                    if (!all.get(i).hidden() && all.get(i - 1).hidden()) {
+                        shown.add(all.get(i));
+                        refs.add(all.get(i - 1).img());
+                    }
+                judge(pack, view, box, refs, shown, refs);
+            });
+            return;
+        }
+        then(40, () -> WaterFeatureRenderer.hiddenForTest = true);
+        then(10, () -> DevWaterFrames.start(HIDDEN_FRAMES));
+        waitFor(DevWaterFrames::done, () -> {
+            for (DevWaterFrames.Frame f : DevWaterFrames.frames()) hidden.add(f.img());
+            WaterFeatureRenderer.hiddenForTest = false;
+        });
+        then(10, () -> DevWaterFrames.start(SHOWN_FRAMES));
+        waitFor(DevWaterFrames::done, () -> judge(pack, view, box, hidden, DevWaterFrames.frames(), null));
+    }
+
+    /** Runs {@code action} at the first tick {@code ready} holds (at most 30 s later; then a problem). */
+    private void waitFor(java.util.function.BooleanSupplier ready, Runnable action) {
+        int[] waited = {0};
+        Runnable[] self = new Runnable[1];
+        self[0] = () -> {
+            if (ready.getAsBoolean()) action.run();
+            else if (++waited[0] > 600) problem("frames: the frame sequence did not finish");
+            else steps.addFirst(new Step(1, self[0]));
+        };
+        then(1, self[0]);
+    }
+
+    /**
+     * {@code hidden}: the reference frames (their mean is compared with every shown frame); {@code pairs}: instead one reference per
+     * shown frame (the frame before it, the rings left out).
+     */
+    private void judge(String pack, String view, DevWaterFrames.Box box, List<java.awt.image.BufferedImage> hidden, List<DevWaterFrames.Frame> shown,
+                       List<java.awt.image.BufferedImage> pairs) {
+        if (hidden.isEmpty() || shown.isEmpty()) {
+            problem("frames " + pack + " " + view + ": no frames (" + hidden.size() + " hidden, " + shown.size() + " shown)");
+            return;
+        }
+        java.awt.image.BufferedImage ref = DevWaterFrames.mean(hidden);
+        // the rings are faint with some packs (Complementary): a finer step counts them
+        int step = pairs == null ? 24 : 12;
+        double noise = 0;
+        if (pairs == null) for (var h : hidden) noise = Math.max(noise, DevWaterFrames.differ(h, ref, box, step));
+        else if (pairs.size() > 1) {
+            // the water's own change in one frame: half the median change between two references (two frames apart)
+            double[] w = new double[pairs.size() - 1];
+            for (int i = 1; i < pairs.size(); i++) w[i - 1] = DevWaterFrames.differ(pairs.get(i), pairs.get(i - 1), box, step);
+            java.util.Arrays.sort(w);
+            noise = w[w.length / 2] / 2;
+        }
+        double[] present = new double[shown.size()];
+        for (int i = 0; i < shown.size(); i++) present[i] = DevWaterFrames.differ(shown.get(i).img(), pairs == null ? ref : pairs.get(i), box, step);
+        double[] sorted = present.clone();
+        java.util.Arrays.sort(sorted);
+        double median = sorted[sorted.length / 2];
+        // a frame without (part of) the stream or bend: below 85 % of the 90th percentile (measured: fixed 0.96-0.99 of it, the
+        // flicker of M75 2a 0.57-0.66); the rings grow and fade, they only have to be there (half the median)
+        double p90 = sorted[Math.min(sorted.length - 1, (int) Math.floor(sorted.length * 0.9))];
+        double limit = pairs == null ? Math.max(noise * 2 + 0.01, p90 * 0.85) : Math.max(noise * 2, median * 0.5);
+        java.util.Set<Integer> failed = new java.util.TreeSet<>();
+        StringBuilder tsv = new StringBuilder();
+        var platform = org.overengineer.bettacraft.platform.Platform.get();
+        String loader = platform.isModLoaded("fabricloader") ? "fabric" : "neoforge";
+        String mods = (platform.isModLoaded("sodium") ? "sodium" : "") + (irisClass() != null ? "+iris" : "");
+        int dirtyFrames = 0, tinted = 0;
+        double dirtySum = 0, lightSum = 0;
+        for (int i = 0; i < shown.size(); i++) {
+            DevWaterFrames.Frame f = shown.get(i);
+            boolean ok = present[i] >= limit;
+            String extra = "";
+            if (view.equals("rings")) {
+                DevWaterFrames.Tint t = DevWaterFrames.tint(f.img(), pairs == null ? ref : pairs.get(i), box);
+                extra = t.text();
+                if (t.pixels() >= 50) {
+                    tinted++;
+                    dirtySum += t.dirty();
+                    lightSum += t.dl();
+                    if (t.dirty() > RING_DIRTY_MAX * 2) dirtyFrames++;
+                }
+            }
+            if (!ok) failed.add(i);
+            tsv.append(String.join("\t", loader, mods.isEmpty() ? "vanilla" : mods, pack, view, String.valueOf(i), String.valueOf(f.levelFrame()),
+                    String.format(java.util.Locale.ROOT, "%.4f", present[i]), String.format(java.util.Locale.ROOT, "%.4f", limit),
+                    String.valueOf(f.sheets()), String.valueOf(f.ringSets()), String.valueOf(f.jets()), String.valueOf(f.culled()), String.valueOf(f.repeats()),
+                    ok ? "ok" : "MISSING", extra, String.format(java.util.Locale.ROOT, "%.1f", (f.nanos() - shown.getFirst().nanos()) / 1e6))).append('\n');
+        }
+        java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+        try {
+            dir.mkdirs();
+            java.io.File out = new java.io.File(dir, "m75_frames.tsv");
+            if (!out.exists()) java.nio.file.Files.writeString(out.toPath(), "#loader\tmods\tpack\tview\tframe\tlevelFrame\tpresent\tlimit\tsheets\tringSets\tjets\tculled\trepeats\tresult\ttint\tms\n");
+            java.nio.file.Files.writeString(out.toPath(), tsv.toString(), java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            problem("frames: " + e);
+        }
+        DevWaterFrames.strip(shown.stream().map(DevWaterFrames.Frame::img).toList(), box, failed, new java.io.File(dir, "m75/" + pack + "_" + view + "_strip.png"));
+        DevWaterFrames.save(shown.getFirst().img(), new java.io.File(dir, "m75/" + pack + "_" + view + ".png"));
+        DevWaterFrames.save(pairs == null ? ref : pairs.getFirst(), new java.io.File(dir, "m75/" + pack + "_" + view + "_hidden.png"));
+        boolean visible = median >= (pairs == null ? 0.03 : 0.01);
+        LOGGER.info("[smoketest] M75 frames {} {}: {} frames, present min {} median {} (limit {}, hidden noise {}), {} frame(s) without the water {}", pack, view, shown.size(),
+                String.format(java.util.Locale.ROOT, "%.4f", sorted[0]), String.format(java.util.Locale.ROOT, "%.4f", median),
+                String.format(java.util.Locale.ROOT, "%.4f", limit), String.format(java.util.Locale.ROOT, "%.4f", noise), failed.size(), failed.isEmpty() && visible ? "PASS" : "FAIL");
+        if (!visible) problem("frames " + pack + " " + view + ": the water is not visible (median " + median + ")");
+        if (!failed.isEmpty()) problem("frames " + pack + " " + view + ": " + failed.size() + " of " + shown.size() + " frames without the water: " + failed);
+        if (view.equals("rings")) {
+            double dirty = dirtySum / Math.max(1, tinted), light = lightSum / Math.max(1, tinted);
+            boolean ok = tinted >= shown.size() / 2 && dirty <= RING_DIRTY_MAX && light >= RING_LIGHTER_MIN && dirtyFrames <= shown.size() / 10;
+            LOGGER.info("[smoketest] M75 rings {}: {} frames with rings, dirty share {}, luminance {}, {} dirty frame(s) {}", pack, tinted,
+                    String.format(java.util.Locale.ROOT, "%.3f", dirty), String.format(java.util.Locale.ROOT, "%+.1f", light), dirtyFrames, ok ? "PASS" : "FAIL");
+            if (!ok) problem("frames " + pack + " rings: not light on the water (dirty share " + dirty + ", luminance " + light + ", " + dirtyFrames + " dirty frames, " + tinted + " with rings)");
         }
     }
 
