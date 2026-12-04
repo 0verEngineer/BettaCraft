@@ -13,6 +13,7 @@ the CurseForge description takes GIF, PNG and JPG).
 import os
 import sys
 import glob
+import re
 
 import numpy as np
 from PIL import Image
@@ -98,7 +99,12 @@ ANIMS = {
     # 1.63
     'ponds_cascade': ('bettacraft-pond-cascade-flowing', None, 600, 20, 0, 80),
     'ponds_fountain': ('bettacraft-pond-fountain-spraying', None, 560, 20, 0, 60),
+    # M75: the pond sequences with Complementary Reimagined (gradlew runClient -Psmoketestm43 -Pshaders -Pmediaparts=ponds)
+    'ponds_cascade_shaders': ('bettacraft-pond-cascade-flowing-shaders', None, 600, 20, 0, 80),
+    'ponds_fountain_shaders': ('bettacraft-pond-fountain-spraying-shaders', None, 560, 20, 0, 60),
 }
+# M75: CurseForge takes images up to 2 MB: a GIF over it is made again narrower (5 % steps) until it fits
+MAX_BYTES = 2_000_000
 # M58: GUI pictures (PNG): the users tab of the tank menu (the window without the inventory), a chest of animal containers
 GUI = {
     'readme_m58_menu_users': ('bettacraft-menu-users', (0.2675, 0.12, 0.733, 0.6), 800),
@@ -178,7 +184,9 @@ def chest_box(img):
 
 
 def frames_of(seq, box, width, first, count):
-    files = sorted(glob.glob(os.path.join(SRC, f'readme_anim_{seq}_*.png')))[first:first + count]
+    # only <seq>_<nnn>: the frames of ponds_cascade_shaders are not those of ponds_cascade
+    files = sorted(f for f in glob.glob(os.path.join(SRC, f'readme_anim_{seq}_*.png'))
+                   if re.fullmatch(r'\d+', os.path.basename(f)[len(f'readme_anim_{seq}_'):-4]))[first:first + count]
     return [scaled(crop(Image.open(f).convert('RGB'), box), width) for f in files]
 
 
@@ -215,9 +223,14 @@ def anims():
         frames = frames_of(seq, box, width, first, count)
         if len(frames) < 10:
             continue
-        loop = frames
-        gif(loop, os.path.join(DST, name + '.gif'), fps)
-        webp(loop, os.path.join(DST, name + '.webp'), fps)
+        out = os.path.join(DST, name + '.gif')
+        gif(frames, out, fps)
+        w = width
+        while os.path.getsize(out) > MAX_BYTES:
+            w = int(w * 0.95) // 2 * 2
+            print(f'{out}: over {MAX_BYTES // 1000} KB, again at width {w}')
+            gif(frames_of(seq, box, w, first, count), out, fps)
+        webp(frames, os.path.join(DST, name + '.webp'), fps)
 
 
 if __name__ == '__main__':

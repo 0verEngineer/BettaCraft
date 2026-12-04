@@ -655,12 +655,13 @@ final class DevClientMediaPonds {
         // the cascade in the rockery (the notches) with the fountain in front
         r.then(1, () -> aimG(CX + 4.5, 3.6, 4.0, CX + 0.5, 1.6, -1.8));
         r.then(100, () -> r.shot("ponds_cascade"));
-        r.then(1, () -> { if (!r.shaders) r.sequence("ponds_cascade", 80); });
+        // M75: the pond sequences also with the shader pack (the mod page shows the ponds with shaders)
+        r.then(1, () -> r.sequence(r.shaders ? "ponds_cascade_shaders" : "ponds_cascade", 80));
         r.then(20, () -> {});
         // the fountain close up, a little above the water
         r.then(1, () -> aimG(FX + 2.6, 1.9, FZ + 3.2, FX + 0.5, 1.2, FZ + 0.5));
         r.then(100, () -> r.shot("ponds_fountain"));
-        r.then(1, () -> { if (!r.shaders) r.sequence("ponds_fountain", 60); });
+        r.then(1, () -> r.sequence(r.shaders ? "ponds_fountain_shaders" : "ponds_fountain", 60));
         r.then(20, () -> {});
         // the garden wall with the two spouts, seen from across the pond
         r.then(1, () -> aimG(W - 6.0, 3.4, 4.6, W + 0.5, 1.0, 4.6));
