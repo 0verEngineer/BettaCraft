@@ -494,7 +494,8 @@ final class DevClientSmokeM675 {
                 if (pack) LOGGER.info("[smoketest] M67.5 beach guard: the old fog changes only {} % with the shader pack (the pack draws its own fog)", f(fogOld));
                 else problem("beach guard blind: the old fog changes only " + f(fogOld) + " % of the far beach");
             }
-            if (waterOld < 20) {
+            // 26.3: the old side faces show on the step faces of the sand only (12 % of the area, 0 % now and 0 % noise; 1.21.1: 23 %)
+            if (waterOld < 8) {
                 if (pack) LOGGER.info("[smoketest] M67.5 beach guard: the old side faces change only {} % with the shader pack", f(waterOld));
                 else problem("beach guard blind: the old side faces change only " + f(waterOld) + " % of the sand at the glass");
             }
