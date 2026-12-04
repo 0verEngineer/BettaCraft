@@ -100,8 +100,9 @@ ANIMS = {
     'ponds_cascade': ('bettacraft-pond-cascade-flowing', None, 600, 20, 0, 80),
     'ponds_fountain': ('bettacraft-pond-fountain-spraying', None, 560, 20, 0, 60),
     # M75: the pond sequences with Complementary Reimagined (gradlew runClient -Psmoketestm43 -Pshaders -Pmediaparts=ponds)
-    'ponds_cascade_shaders': ('bettacraft-pond-cascade-flowing-shaders', None, 600, 20, 0, 80),
-    'ponds_fountain_shaders': ('bettacraft-pond-fountain-spraying-shaders', None, 560, 20, 0, 60),
+    # (fewer frames: the shaded frames compress worse, and 2 MB of 80 frames would be a small picture)
+    'ponds_cascade_shaders': ('bettacraft-pond-cascade-flowing-shaders', None, 600, 20, 0, 50),
+    'ponds_fountain_shaders': ('bettacraft-pond-fountain-spraying-shaders', None, 560, 20, 0, 40),
 }
 # M75: CurseForge takes images up to 2 MB: a GIF over it is made again narrower (5 % steps) until it fits
 MAX_BYTES = 2_000_000

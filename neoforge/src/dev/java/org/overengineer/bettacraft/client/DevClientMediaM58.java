@@ -206,7 +206,7 @@ final class DevClientMediaM58 {
 
     /**
      * M75: every scene of the line in its own alcove of plaster: a back wall and a wall on each side between the scenes (from
-     * the front of the tanks to the back wall), high enough that no picture shows another tank, an aquarist or the showcase
+     * three blocks in front of the tanks to the back wall), high enough that no picture shows another tank, an aquarist or the showcase
      * behind or beside its own scene. Only into air (the villager's spruce wall and the monitors' wall stay in front).
      */
     private void alcoves(ServerLevel level) {
@@ -216,11 +216,11 @@ final class DevClientMediaM58 {
         for (int i = 0; i < backs.length; i++) alcove(level, line, sides[i], sides[i + 1], backs[i], 8);
     }
 
-    /** M75: a back wall at {@code zBack} from {@code x0} to {@code x1} and side walls at both from z -1 on, {@code h} high (from the floor). */
+    /** M75: a back wall at {@code zBack} from {@code x0} to {@code x1} and side walls at both from z -3 on, {@code h} high (from the floor). */
     private static void alcove(ServerLevel level, BlockPos at, int x0, int x1, int zBack, int h) {
         for (int y = -1; y < h - 1; y++) {
             for (int x = x0; x <= x1; x++) air(level, at.offset(x, y, zBack), BACKDROP);
-            for (int z = -1; z < zBack; z++) {
+            for (int z = -3; z < zBack; z++) {
                 air(level, at.offset(x0, y, z), BACKDROP);
                 air(level, at.offset(x1, y, z), BACKDROP);
             }
@@ -931,6 +931,44 @@ final class DevClientMediaM58 {
         }
     }
 
+    /** M75: the crested geckos of the plant terrarium on the bank between the plants (not one in front at the glass). */
+    private void terrariumGeckos(ServerLevel level) {
+        TankBlockEntity c = TankMultiblock.getController(level, terra);
+        if (c == null) return;
+        TankData t = c.getTank();
+        TankTerrain ter = new TankTerrain(t, level.getServer(), InteriorRegions.get(level.getServer()).get(t.regionId()), true);
+        double[][] spots = {{1.15, 1.2, 150}, {2.95, 1.25, 210}};
+        int k = 0;
+        for (Entity e : TankInhabitants.liveInhabitants(level, t)) {
+            if (!(e instanceof HerpEntity h) || k >= spots.length) continue;
+            double x = terra.getX() + spots[k][0], z = terra.getZ() + spots[k][1];
+            hold(h, x, ter.ground(x, z) + 0.01, z, (float) spots[k][2]);
+            k++;
+        }
+    }
+
+    /**
+     * M75: the mudskippers on the mud beach (one was seen frozen on the wall outside the tank in every picture since M58);
+     * every mob of the scene's box that is not inside the tank is logged.
+     */
+    private void mudskippers(ServerLevel level) {
+        TankBlockEntity c = TankMultiblock.getController(level, mangrove);
+        if (c == null) return;
+        TankData t = c.getTank();
+        TankTerrain ter = new TankTerrain(t, level.getServer(), InteriorRegions.get(level.getServer()).get(t.regionId()), true);
+        double[][] spots = {{3.55, 0.9, 200}, {4.25, 1.7, 150}, {3.4, 2.3, 230}};
+        int k = 0;
+        for (Entity e : TankInhabitants.liveInhabitants(level, t)) {
+            if (!(e instanceof HerpEntity h) || k >= spots.length) continue;
+            double x = mangrove.getX() + spots[k][0], z = mangrove.getZ() + spots[k][1];
+            hold(h, x, ter.ground(x, z) + 0.01, z, (float) spots[k][2]);
+            k++;
+        }
+        AABB tank = new AABB(mangrove.getX(), mangrove.getY(), mangrove.getZ(), mangrove.getX() + 5, mangrove.getY() + 3, mangrove.getZ() + 3);
+        for (Mob m : level.getEntitiesOfClass(Mob.class, tank.inflate(4, 4, 4)))
+            if (!tank.contains(m.position())) LOGGER.warn("[smoketest] media M58 mangrove: {} outside the tank at {}", m.getType().toShortString(), m.position());
+    }
+
     /** The archerfish closest to the mangrove's crown spits at it (the shot of the sequence). */
     private void archerShoots(ServerLevel level) {
         TankBlockEntity c = TankMultiblock.getController(level, mangrove);
@@ -989,7 +1027,10 @@ final class DevClientMediaM58 {
             // the aquarist villager, the hired aquarist, the monitors
             r.then(1, () -> r.look(villager.getX() + 4.0, villager.getY() + 1.9, villager.getZ() - 3.4, 0F, 14F));
             r.then(60, () -> r.server(p -> {
-                if (trader != null) hold(trader, villager.getX() + 2.5, villager.getY(), villager.getZ() + 2.45, 180F);
+                // M75: the villager by its id (its chunk may have been unloaded and loaded again since the build: a new object)
+                Entity t = trader == null ? null : level(p).getEntity(trader.getUUID());
+                if (t instanceof Villager v) hold(v, villager.getX() + 2.5, villager.getY(), villager.getZ() + 2.45, 180F);
+                else LOGGER.error("[smoketest] media M58 the aquarist villager is gone");
             }));
             r.then(60, () -> r.shot("m58_aquarist_villager"));
             r.then(1, () -> holds.clear());
@@ -1042,6 +1083,8 @@ final class DevClientMediaM58 {
         r.then(1, () -> r.lookAt(new DevClientSmokeReadme.Box(name, min.below(), min.offset(sx - 1, sy - 1, sz - 1)), yaw, pitch, dist));
         r.then(60, () -> {
             if (name.equals("swamp")) r.server(p -> swampFrogs(level(p)));
+            if (name.equals("terrarium_plants")) r.server(p -> terrariumGeckos(level(p)));
+            if (name.equals("mangrove")) r.server(p -> mudskippers(level(p)));
         });
         r.then(100, () -> r.shot("m58_" + name));
         r.then(1, () -> holds.clear());
