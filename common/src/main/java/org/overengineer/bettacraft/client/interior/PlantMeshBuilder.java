@@ -1781,6 +1781,9 @@ final class PlantMeshBuilder {
         m.swayMax = 0;
     }
 
+    /** M75: the widest oral disc the generator makes ({@code PlantShapes}: 5.5 blocks at scale 16, rounded), in blocks from the root. */
+    static final int ANEMONE_DISC = 6;
+
     /** Bubble tip anemone: the foot, the oral disc, tentacles with bubble tips that sway and pulse. */
     void anemone() {
         // the oral disc is the widest layer above the foot (the tentacles stand on every other block of it)
@@ -1800,6 +1803,10 @@ final class PlantMeshBuilder {
             if (BlockPos.getY(k) != footY) continue;
             disc = Math.max(disc, Math.max(Math.abs(BlockPos.getX(k)), Math.abs(BlockPos.getZ(k))));
         }
+        // M75: at most as wide as the generator makes it: anemones close together touch, and the blocks of the neighbours' discs
+        // (collected with this plant, they are of the same block) made one disc of up to 10 blocks around every root, far over
+        // the others and out of the tank (the reef rows of the showcase)
+        disc = Math.min(disc, ANEMONE_DISC);
         use(0, 0, 0, PlantPart.LEAF);
         // M64: the column reaches the domed oral disc (it ended 0.4 below it: a gap under the disc from a low angle)
         float discR = disc + 0.7F, top = footY + 0.55F + 0.25F * (1 - (0.8F / discR) * (0.8F / discR));
@@ -1828,6 +1835,8 @@ final class PlantMeshBuilder {
                 }
                 pts.add(c(cx, yy, cz));
             }
+            // M75: a tentacle beyond this disc belongs to a neighbour (its own mesh draws it)
+            if (Math.max(Math.abs(cx), Math.abs(cz)) > disc + 1) continue;
             // M64: the tentacle starts on the domed disc (not under it)
             float rr = Math.min(1F, (float) Math.sqrt(cx * cx + cz * cz) / discR);
             pts.add(new Vector3f(cx + 0.5F, footY + 0.55F + 0.25F * (1 - rr * rr) - 0.02F, cz + 0.5F));

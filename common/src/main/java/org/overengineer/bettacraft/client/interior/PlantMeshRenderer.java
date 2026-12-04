@@ -237,6 +237,14 @@ public final class PlantMeshRenderer {
         /** Ticks to close, ticks to open again, reach of a disturbance (interior blocks). */
         static final float CLOSE = 4, OPEN = 70, RANGE = 7;
         BlockPos rootPos = BlockPos.ZERO;
+        /**
+         * M75: keeps the vertices in the tank (the miniature: the interior's box and cells; inside: the walls), or null when the
+         * mesh cannot reach out of it ({@link PlantClip#forMesh}). Set by whoever builds the mesh, before it is drawn.
+         */
+        @javax.annotation.Nullable
+        PlantClip clip;
+        /** M75: the box of the vertices at rest (min x, y, z, max x, y, z, relative to the root corner). */
+        private final float[] extent = {0, 0, 0, 0, 0, 0};
 
         /**
          * Something swam by at (x, y, z), relative to the root corner: the polyps around close. A disturbance near a
@@ -304,13 +312,23 @@ public final class PlantMeshRenderer {
             return quads * 4;
         }
 
-        /** P5: the per-vertex sway factors ({@link Layer#pre}); after the build, on the thread that built the mesh. */
+        /** M75: the box of the vertices at rest (min x, y, z, max x, y, z, relative to the root corner); after {@link #prepareSway}. */
+        float[] extent() {
+            return extent;
+        }
+
+        /** P5: the per-vertex sway factors ({@link Layer#pre}); after the build, on the thread that built the mesh. M75: also the {@link #extent}. */
         void prepareSway() {
+            float[] e = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
             for (Layer l : layers) {
                 int verts = l.light.size() * 4;
                 float[] v = l.v.elements();
                 float[] pre = new float[verts * PRE];
                 for (int i = 0; i < verts; i++) {
+                    for (int j = 0; j < 3; j++) {
+                        e[j] = Math.min(e[j], v[i * STRIDE + j]);
+                        e[j + 3] = Math.max(e[j + 3], v[i * STRIDE + j]);
+                    }
                     float h = v[i * STRIDE + 8];
                     int p = i * PRE;
                     pre[p] = swayMax > 0 ? (float) Math.min(swayMax, swayPerBlock * Math.pow(h, 1.25)) : 0F;
@@ -321,6 +339,7 @@ public final class PlantMeshRenderer {
                 }
                 l.pre = pre;
             }
+            if (e[0] <= e[3]) System.arraycopy(e, 0, extent, 0, 6);
         }
     }
 
@@ -491,7 +510,18 @@ public final class PlantMeshRenderer {
      * Worker thread (the cell build). Returns the vertices written.
      */
     static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade) {
+        return emitStatic(m, vc, ox, oy, oz, shade, null, null);
+    }
+
+    /**
+     * As above; M75: with {@code area} (relative to the root corner) {@code worst[0]} becomes the furthest any vertex written
+     * lies outside it (the guards: what the static leaves really put out of the tank).
+     */
+    static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade, @javax.annotation.Nullable PlantClip area,
+                          @javax.annotation.Nullable float[] worst) {
         int n = 0;
+        PlantClip clip = m.clip;
+        float[] p = new float[3];
         for (Layer l : m.layers) {
             int quads = l.light.size();
             if (quads == 0) continue;
@@ -504,7 +534,12 @@ public final class PlantMeshRenderer {
                     int o = (q * 4 + k) * STRIDE;
                     float nx = v[o + 5], ny = v[o + 6], nz = v[o + 7];
                     int c = shade ? shade(col[q * 4 + k], nx, ny, nz) : col[q * 4 + k];
-                    vc.addVertex(ox + v[o], oy + v[o + 1], oz + v[o + 2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
+                    p[0] = v[o];
+                    p[1] = v[o + 1];
+                    p[2] = v[o + 2];
+                    if (clip != null) clip.apply(p); // M75: never out of the tank
+                    if (area != null) worst[0] = Math.max(worst[0], area.outside(p[0], p[1], p[2]));
+                    vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
                     n++;
                 }
             }
@@ -626,6 +661,7 @@ public final class PlantMeshRenderer {
     /** P6: the blocks of the plant are read here (render thread), its mesh is built on a worker thread. */
     private static void submitInside(ClientLevel level, long key, BlockPos pos, PlantSpecies sp, long since) {
         Collected c = collect((x, y, z) -> level.getBlockState(new BlockPos(x, y, z)), pos, sp);
+        PlantClip area = insideArea(level, pos);
         // the flags are cleared now: a change while the mesh is building marks the plant again (built once more afterwards)
         INDEX.put(key, c.minX(), c.minY(), c.minZ(), c.maxX(), c.maxY(), c.maxZ());
         PENDING.put(key, since);
@@ -633,6 +669,7 @@ public final class PlantMeshRenderer {
             Mesh m;
             try {
                 m = geometry(c, Style.INSIDE);
+                m.clip = PlantClip.forMesh(m, area);
             } catch (Throwable e) {
                 org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("plant_mesh_job", "Plant mesh build failed at {}", pos, e);
                 m = new Mesh();
@@ -641,6 +678,30 @@ public final class PlantMeshRenderer {
             }
             BUILT.add(new Built(level, key, m, since));
         });
+    }
+
+    /**
+     * M75: inside the interior, the walls and the floor around a plant (along the axes through its root, as far as a mesh
+     * reaches): its mesh must not reach through them into the void. Null when there are none near (no interior).
+     */
+    @javax.annotation.Nullable
+    static PlantClip insideArea(ClientLevel level, BlockPos root) {
+        int reach = REACH + 6;
+        float x0 = -Float.MAX_VALUE, x1 = Float.MAX_VALUE, z0 = -Float.MAX_VALUE, z1 = Float.MAX_VALUE, y0 = -Float.MAX_VALUE;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int k = 1; k <= reach; k++) {
+            if (x1 == Float.MAX_VALUE && shell(level, p.setWithOffset(root, k, 0, 0))) x1 = k;
+            if (x0 == -Float.MAX_VALUE && shell(level, p.setWithOffset(root, -k, 0, 0))) x0 = 1 - k;
+            if (z1 == Float.MAX_VALUE && shell(level, p.setWithOffset(root, 0, 0, k))) z1 = k;
+            if (z0 == -Float.MAX_VALUE && shell(level, p.setWithOffset(root, 0, 0, -k))) z0 = 1 - k;
+            if (y0 == -Float.MAX_VALUE && shell(level, p.setWithOffset(root, 0, -k, 0))) y0 = 1 - k + PlantClip.FLOOR;
+        }
+        boolean any = x0 != -Float.MAX_VALUE || x1 != Float.MAX_VALUE || z0 != -Float.MAX_VALUE || z1 != Float.MAX_VALUE || y0 != -Float.MAX_VALUE;
+        return any ? PlantClip.box(x0, y0, z0, x1, Float.MAX_VALUE, z1) : null;
+    }
+
+    private static boolean shell(ClientLevel level, BlockPos p) {
+        return org.overengineer.bettacraft.tank.interior.InteriorManager.isShellBlock(level.getBlockState(p));
     }
 
     /** M22.1: everything alive near the polyps of a mesh (inside: the player, other players) closes them for a moment. */
@@ -745,6 +806,8 @@ public final class PlantMeshRenderer {
         // M66.5: the vertices of one polyp share its anchor: how far it is closed is worked out once per anchor, not per vertex
         float lastAx = Float.NaN, lastAy = Float.NaN, lastAz = Float.NaN, lastClosed = 0;
         boolean polypsMove = animate && m.anyDisturbance(time);
+        PlantClip clip = m.clip;
+        float[] cp = clip != null ? new float[3] : null;
         int n = 0;
         for (int t = 0; t < PlantTex.ALL.length; t++) {
             Layer l = m.layers[t];
@@ -807,6 +870,16 @@ public final class PlantMeshRenderer {
                         float amp = pre[p] * sway;
                         x += amp * (sA * pre[p + 2] + cA * pre[p + 1]);
                         z += amp * 0.6F * (cC * pre[p + 4] - sC * pre[p + 3]);
+                    }
+                    if (clip != null) {
+                        // M75: after the sway and the coral motions, so that nothing moves out of the tank either
+                        cp[0] = x;
+                        cp[1] = y;
+                        cp[2] = z;
+                        clip.apply(cp);
+                        x = cp[0];
+                        y = cp[1];
+                        z = cp[2];
                     }
                     vc.addVertex(mat, x, y, z).setColor(col[q * 4 + k]).setUv(v[o + 3], v[o + 4])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, v[o + 5], v[o + 6], v[o + 7]);

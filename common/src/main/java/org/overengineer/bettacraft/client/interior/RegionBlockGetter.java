@@ -28,9 +28,12 @@ final class RegionBlockGetter implements BlockAndTintGetter {
     private final int tx, ty, tz;
     /** Per tank block: block light << 4 | sky light. */
     private final byte[] light;
+    /** M75: per tank block whether it belongs to the tank (free shapes), or null for a full box ({@link #cells}). */
+    @Nullable
+    private final boolean[] cells;
 
     RegionBlockGetter(Long2ObjectOpenHashMap<InteriorSnapshot.Section> sections, int sizeX, int sizeY, int sizeZ, int scale,
-                      ClientLevel level, BlockPos tankMin, int tx, int ty, int tz, byte[] light) {
+                      ClientLevel level, BlockPos tankMin, int tx, int ty, int tz, byte[] light, @Nullable boolean[] cells) {
         this.sections = sections;
         this.sizeX = sizeX;
         this.sizeY = sizeY;
@@ -42,6 +45,28 @@ final class RegionBlockGetter implements BlockAndTintGetter {
         this.ty = ty;
         this.tz = tz;
         this.light = light;
+        this.cells = cells;
+    }
+
+    /**
+     * M75: the tank blocks of a tank (render thread; x fastest, then z, then y, like the light), or null when every block of
+     * its box belongs to it (the plant meshes of a free shape stay in its blocks, {@link PlantClip}).
+     */
+    @Nullable
+    static boolean[] cells(org.overengineer.bettacraft.tank.TankData t) {
+        int tx = t.sizeX(), ty = t.sizeY(), tz = t.sizeZ();
+        if (t.members().isEmpty() || t.members().size() >= tx * ty * tz) return null;
+        boolean[] out = new boolean[tx * ty * tz];
+        BlockPos min = t.min();
+        for (int y = 0; y < ty; y++)
+            for (int z = 0; z < tz; z++)
+                for (int x = 0; x < tx; x++) out[(y * tz + z) * tx + x] = t.contains(BlockPos.asLong(min.getX() + x, min.getY() + y, min.getZ() + z));
+        return out;
+    }
+
+    /** M75: the area the plant rooted at interior-local (x, y, z) must stay in. */
+    PlantClip clipArea(int x, int y, int z) {
+        return PlantClip.region(sizeX, sizeY, sizeZ, tx, ty, tz, cells, x, y, z);
     }
 
     /** Copies the light of all tank blocks (render thread). */
