@@ -60,7 +60,7 @@ public abstract class LivingEntityGlassMixin {
      */
     @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;travel(Lnet/minecraft/world/phys/Vec3;)V"))
     private boolean bettacraft$heldTravel(LivingEntity self, Vec3 input) {
-        if (self.level().isClientSide || !(GlassMobs.held(self) || org.overengineer.bettacraft.foreign.ForeignTerrarium.held(self))) return true;
+        if (self.level().isClientSide() || !(GlassMobs.held(self) || org.overengineer.bettacraft.foreign.ForeignTerrarium.held(self))) return true;
         self.setDeltaMovement(Vec3.ZERO);
         return false;
     }
