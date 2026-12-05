@@ -68,7 +68,7 @@ public final class MiniatureStats {
      * a plant in range had no fresh pose, frames in which a plant stood still nearer than a swaying one, the time patching and
      * uploading (ns).
      */
-    public static long swayFrames, swayFramesStale, swayFramesOrder, swayWorkNanosTotal;
+    public static long swayFrames, swayFramesStale, swayFramesOrder, swayWorkNanosTotal, swayUploadNanosTotal, swayUploadBytesTotal;
 
     private MiniatureStats() {}
 }
