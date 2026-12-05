@@ -737,7 +737,7 @@ tasks.register('verifyFabricJar') {
     def rules = jarRules
     // the classes of the dev source set by their source files (Fabric dev, the stubs and all of the NeoForge dev source set; nothing
     // has to be compiled for the check)
-    def devSources = [file('src/dev/java'), file('src/devstubs/java'), rootProject.file('neoforge/src/dev/java')]
+    def devSources = [file('src/dev/java'), rootProject.file('neoforge/src/dev/java')] // 26.x: no devstubs (own GameTest annotations)
     def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
     inputs.file(jarFile)
     devSources.each { inputs.dir(it) }

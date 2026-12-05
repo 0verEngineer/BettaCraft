@@ -67,7 +67,8 @@ class DocNumbersTest {
     }
 
     static int quests() throws IOException {
-        String chapter = Files.readString(root().resolve("modpack/config/ftbquests/quests/chapters/bettacraft.snbt"), StandardCharsets.UTF_8);
+        // 26.x: FTB Quests writes the chapter as JSON5 (bettacraft.json5); a quest's title is three tabs in as in the SNBT
+        String chapter = Files.readString(root().resolve("modpack/config/ftbquests/quests/chapters/bettacraft.json5"), StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("(?m)^\\t\\t\\ttitle: ").matcher(chapter);
         int n = 0;
         while (m.find()) n++;
