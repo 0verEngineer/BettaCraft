@@ -444,6 +444,8 @@ public final class PatchouliConverter {
         final JsonArray pages = new JsonArray();
         final StringBuilder text = new StringBuilder();
         int visible;
+        /** M76.7: a long image caption that opens the next text (it does not fit under its picture). */
+        String caption;
 
         PageBuilder(Page page, Map<String, String> lang, Path out) {
             this.page = page;
@@ -456,6 +458,12 @@ public final class PatchouliConverter {
         }
 
         void add(String patchouli, boolean newParagraph) {
+            if (caption != null) { // the caption and the next paragraph share the page
+                String c = caption;
+                caption = null;
+                if (visible == 0) patchouli = c + "$(br2)" + patchouli;
+                else add(c, true);
+            }
             int n = stripCodes(patchouli).length();
             if (visible > 0 && visible + n > budget()) flush();
             if (visible > 0) text.append(newParagraph ? "$(br2)" : "$(br)");
@@ -503,6 +511,11 @@ public final class PatchouliConverter {
         }
 
         void flush() {
+            if (caption != null) { // nothing followed: the caption alone
+                String c = caption;
+                caption = null;
+                add(c, true);
+            }
             if (text.length() > 0) flushRaw();
         }
 
@@ -652,7 +665,7 @@ public final class PatchouliConverter {
             boolean fits = stripCodes(caption).length() <= CAPTION;
             if (!caption.isEmpty() && fits) p.addProperty("text", caption);
             special(p);
-            if (!caption.isEmpty() && !fits) add("$(o)" + caption + "$()", true);
+            if (!caption.isEmpty() && !fits) this.caption = "$(o)" + caption + "$()";
         }
 
         void recipes(String item) {
