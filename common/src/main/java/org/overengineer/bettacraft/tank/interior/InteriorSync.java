@@ -61,7 +61,7 @@ public final class InteriorSync {
     /** M70: chunk columns holding a ticket of the background encoding at once (all regions together). */
     static final int WINDOW = 48;
     /**
-     * M76: the tickets of a job are added again this often (below the lifespan of {@link #ENCODE_TICKET}): a job that waited
+     * M76: the tickets of a job are added again this often (below the 100-tick lifespan of {@code ModTickets.MINIATURE}): a job that waited
      * longer than the lifespan (another region held the time budget) kept dead tickets, its chunks unloaded, and the window of
      * all regions filled up with them until no miniature was encoded any more.
      */
@@ -588,7 +588,7 @@ public final class InteriorSync {
             j.renewedAt = now;
             for (long c : j.ticketed) {
                 ChunkPos cp = new ChunkPos(c);
-                in.getChunkSource().addRegionTicket(ENCODE_TICKET, cp, 0, cp); // adding it again renews its lifespan
+                in.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.MINIATURE.get(), cp, 0); // adding it again renews its lifespan
                 ticketRenewals++;
             }
         }
