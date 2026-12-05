@@ -76,6 +76,8 @@ public final class TankActions {
     private TankActions() {}
 
     public static void handle(ServerPlayer player, TankActionPayload p) {
+        // M76: spectators may open the menus (vanilla lets them) but change nothing (also the pond menu below)
+        if (player.isSpectator()) return;
         if (player.containerMenu instanceof org.overengineer.bettacraft.pond.PondMenu) { // M71 part D: the pond menu shares the payload
             org.overengineer.bettacraft.pond.PondActions.handle(player, p);
             return;

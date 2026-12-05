@@ -30,6 +30,7 @@ public final class PondActions {
     private PondActions() {}
 
     public static void handle(ServerPlayer player, TankActionPayload p) {
+        if (player.isSpectator()) return; // M76
         if (!(player.containerMenu instanceof PondMenu menu) || menu.containerId != p.containerId() || !menu.stillValid(player)) return;
         PondPumpBlockEntity be = menu.pump();
         if (be == null) return;
@@ -57,7 +58,7 @@ public final class PondActions {
     public static Component takeOut(ServerPlayer player, PondPumpBlockEntity be, UUID id, boolean bag) {
         ServerLevel level = player.serverLevel();
         Entity e = level.getEntity(id);
-        if (e == null || !PondCare.pondAnimal(e) || be.scan == null || !be.scan.blocks().contains(e.blockPosition().asLong())) {
+        if (e == null || !e.isAlive() || !PondCare.pondAnimal(e) || be.scan == null || !be.scan.blocks().contains(e.blockPosition().asLong())) {
             return Component.translatable("message.bettacraft.pond.not_inside");
         }
         ItemStack filled;
