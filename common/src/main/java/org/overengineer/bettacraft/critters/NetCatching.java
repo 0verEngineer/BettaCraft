@@ -275,14 +275,14 @@ public final class NetCatching {
         if (o.frag() != null) {
             ItemStack frag = org.overengineer.bettacraft.plants.InteriorPlants.item(o.frag(), 0);
             player.displayClientMessage(Component.translatable("message.bettacraft.net.frag", frag.getHoverName()), true);
-            if (!player.getInventory().add(frag)) player.drop(frag, false);
+            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, frag); // M76
             return true;
         }
         // M22.4: in rivers, jungle water and swamps now and then an aquarium plant from the bottom
         if (o.plant() != null) {
             ItemStack plant = org.overengineer.bettacraft.plants.InteriorPlants.item(o.plant(), 0);
             player.displayClientMessage(Component.translatable("message.bettacraft.net.plant", plant.getHoverName()).withStyle(ChatFormatting.GREEN), true);
-            if (!player.getInventory().add(plant)) player.drop(plant, false);
+            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, plant); // M76
             level.playSound(null, water, SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.5F, 1.2F);
             return true;
         }
