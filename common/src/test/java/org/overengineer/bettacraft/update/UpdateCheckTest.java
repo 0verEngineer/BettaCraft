@@ -142,7 +142,7 @@ class UpdateCheckTest {
         assertTrue(u.pageUrl().endsWith("/tag/v0.2.12-beta.1+neoforge-1.21.1"), u.pageUrl());
         // a release with only other jars (wrong loader or version) and the checksum: no direct link
         String tag = "v0.2.12-beta.1+" + NEO;
-        UpdateCheck.Release wrong = new UpdateCheck.Release(tag, "https://x/" + tag, true, false, List.of(
+        UpdateCheck.Release wrong = new UpdateCheck.Release(tag, "https://github.com/o/r/releases/tag/" + tag, true, false, List.of(
                 new UpdateCheck.Asset("bettacraft-fabric-1.21.1-0.2.12-beta.1.jar", "https://x/a.jar"),
                 new UpdateCheck.Asset("bettacraft-neoforge-1.21.1-0.2.11-beta.1.jar", "https://x/b.jar"),
                 new UpdateCheck.Asset("bettacraft-neoforge-1.21.1-0.2.12-beta.1.jar.sha256", "https://x/c")));
@@ -209,6 +209,26 @@ class UpdateCheckTest {
         UpdateCheck.Outcome o = UpdateCheck.run(pages, "https://api/releases?page=1", "0.2.11-beta.1", NEO);
         assertEquals("0.2.15-beta.1", o.update().version());
         assertEquals(UpdateCheck.MAX_PAGES, asked.size(), "stops after " + UpdateCheck.MAX_PAGES + " pages: " + asked);
+    }
+
+    /** M76 (N11): links of the answer only on GitHub's hosts; a too large answer is refused. */
+    @Test
+    void linksStayOnGitHub() throws Exception {
+        String tag = "v0.2.12-beta.1+" + NEO, name = UpdateCheck.jarName(NEO, "0.2.12-beta.1");
+        for (String page : List.of("https://evil.example/o/r/releases/tag/" + tag, "https://github.com.evil.example/x",
+                "https://user@github.com/o/r", "https://github.com:8443/o/r", "http://github.com/o/r", "not a url")) {
+            assertNull(newest(List.of(new UpdateCheck.Release(tag, page, true, false)), "0.2.11-beta.1"), page);
+        }
+        UpdateCheck.Release foreignJar = new UpdateCheck.Release(tag, "https://github.com/o/r/releases/tag/" + tag, true, false,
+                List.of(new UpdateCheck.Asset(name, "https://evil.example/" + name)));
+        UpdateCheck.Update u = UpdateCheck.newest(List.of(foreignJar), v("0.2.11-beta.1"), NEO);
+        assertNotNull(u);
+        assertNull(u.jarUrl(), "a jar link off GitHub is not shown");
+        assertTrue(UpdateCheck.onHost("https://GitHub.com/o/r", "github.com"));
+        assertNull(UpdateCheck.nextPage("<https://evil.example/releases?page=2>; rel=\"next\""));
+        assertEquals("abc", UpdateCheck.readLimited(new java.io.ByteArrayInputStream("abc".getBytes()), 3));
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class,
+                () -> UpdateCheck.readLimited(new java.io.ByteArrayInputStream("abcd".getBytes()), 3));
     }
 
     @Test
