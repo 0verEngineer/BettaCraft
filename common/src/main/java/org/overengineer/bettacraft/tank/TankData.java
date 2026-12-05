@@ -681,12 +681,15 @@ public final class TankData {
         nextFrogBroodId = Math.max(nextFrogBroodId, o.nextFrogBroodId);
         for (var s : o.frogSpawn) if (containsColumn(s.x, s.z)) frogSpawn.add(s.copy());
         for (var k : o.tadpoles) if (contains(BlockPos.containing(k.x, k.y, k.z))) tadpoles.add(k.copy());
-        tadpoleFood = o.tadpoleFood;
-        copepods = o.copepods; // M48 part b
-        rotifers = o.rotifers;
-        phytoplankton = o.phytoplankton;
-        nauplii = o.nauplii;
-        flies = o.flies; // M49
+        // M76: the food in the water, the plankton and the flies are amounts: each part of a split tank gets its share (like the
+        // critter food above); before, every part got all of it, and splitting a tank multiplied them
+        double share = o.memberCount() <= 0 ? 1 : Math.min(1.0, memberCount() / (double) o.memberCount());
+        tadpoleFood = o.tadpoleFood * share;
+        copepods = o.copepods * share; // M48 part b
+        rotifers = o.rotifers * share;
+        phytoplankton = o.phytoplankton * share;
+        nauplii = o.nauplii * share;
+        flies = o.flies * share; // M49
         // M76.2: only the mangroves whose root is in this part, at their place in this part's interior (they were copied into
         // every part of a split tank, and kept the old interior's coordinates after a merge)
         mangroves.clear();
