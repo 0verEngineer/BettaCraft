@@ -1,24 +1,16 @@
 package org.overengineer.bettacraft.foreign;
 
-import java.util.Map;
-import java.util.WeakHashMap;
-import javax.annotation.Nullable;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.EntityTickEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.critters.TankTerrain;
-import org.overengineer.bettacraft.tank.TankBlockEntity;
 import org.overengineer.bettacraft.tank.TankData;
 import org.overengineer.bettacraft.tank.TankInhabitants;
-import org.overengineer.bettacraft.tank.interior.InteriorRegions;
 import org.overengineer.bettacraft.terrarium.PaludariumWater;
 import org.overengineer.bettacraft.terrarium.TankClimate;
-import org.overengineer.bettacraft.terrarium.TerrariumAnimals;
 import static org.overengineer.bettacraft.foreign.ForeignWaterPart.*;
 
 /** M52: the game event handlers of {@link ForeignWaterPart} (M52: on the common game events, fired by each loader). */

@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Blocks;
 import org.overengineer.bettacraft.platform.event.EventPriority;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.PlayerInteractEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.tank.TankBlock;

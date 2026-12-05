@@ -2,7 +2,6 @@ package org.overengineer.bettacraft.tank.plants;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -13,12 +12,10 @@ import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.event.EventPriority;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.PlayerInteractEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.tank.TankBlock;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
 import org.overengineer.bettacraft.tank.TankData;
-import org.overengineer.bettacraft.tank.TankInhabitants;
 import org.overengineer.bettacraft.tank.TankMultiblock;
 import static org.overengineer.bettacraft.tank.plants.FloatingPlantEvents.*;
 
