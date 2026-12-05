@@ -175,12 +175,13 @@ final class DevClientSmokeM77 {
 
     // ------------------------------------------------------------------ measuring
 
-    private final double[] mark = new double[8];
+    private final double[] mark = new double[10];
     private double markInterior;
     private int restMax, cpuMax, rangeMax, rangeVertsMax;
 
     private void mark() {
-        String[] f = {"frames", "swayFrames", "swayFramesStale", "swayFramesOrder", "swayWorkNanosTotal", "swayNanosTotal", "miniatureNanosTotal", "swayUploadBytes"};
+        String[] f = {"frames", "swayFrames", "swayFramesStale", "swayFramesOrder", "swayWorkNanosTotal", "swayNanosTotal", "miniatureNanosTotal", "swayUploadBytes",
+                "swayUploadNanosTotal", "swayUploadBytesTotal"};
         for (int i = 0; i < f.length; i++) mark[i] = stat(f[i]);
         markInterior = stat("interiorNanosTotal");
         restMax = cpuMax = rangeMax = rangeVertsMax = 0;
@@ -197,7 +198,6 @@ final class DevClientSmokeM77 {
                 cpuMax = Math.max(cpuMax, (int) (stat("cpuPlantVerticesMain") + stat("cpuPlantVerticesShadow")));
                 rangeMax = Math.max(rangeMax, (int) stat("swayPlantsInRange"));
                 rangeVertsMax = Math.max(rangeVertsMax, (int) stat("swayVerticesInRange"));
-                uploadSum += Math.max(0, stat("swayUploadBytes"));
             });
         }
         then(1, () -> {
@@ -207,12 +207,14 @@ final class DevClientSmokeM77 {
             double work = (stat("swayWorkNanosTotal") - mark[4]) / Math.max(1, swayFrames) / 1e6;
             double old = (stat("swayNanosTotal") - mark[5]) / Math.max(1, frames) / 1e6;
             double mini = (stat("miniatureNanosTotal") - mark[6]) / Math.max(1, frames) / 1e6;
-            LOGGER.info("[smoketest] M77 stretch {} pack {}: frames {}, fps {}, frame {}, sway time {} ms/frame (patch+upload {}), miniature {} ms/frame, "
+            double up = (stat("swayUploadNanosTotal") - mark[8]) / Math.max(1, swayFrames) / 1e6;
+            uploadSum = (stat("swayUploadBytesTotal") - mark[9]) / Math.max(1, swayFrames);
+            LOGGER.info("[smoketest] M77 stretch {} pack {}: frames {}, fps {}, frame {}, sway time {} ms/frame (patch+upload {}, of it upload {}), miniature {} ms/frame, "
                             + "plants in range {} ({} vertices), fresh {}/{}, stale frames {}, order frames {}, cpu vertices {} (old path: {} swaying), "
-                            + "upload {} MB/tick, g {}, range {}, interval max {}, oldest pose {} ms, templates {} MB, refused cells {}",
-                    what, packName, (long) frames, mc.getFps(), frameStats(), f3(old), f3(work), f3(mini), rangeMax, rangeVertsMax,
+                            + "upload {} MB/frame, g {}, range {}, interval max {}, oldest pose {} ms, templates {} MB, refused cells {}",
+                    what, packName, (long) frames, mc.getFps(), frameStats(), f3(old), f3(work), f3(up), f3(mini), rangeMax, rangeVertsMax,
                     (long) stat("swayPlantsFresh"), (long) stat("swayPlantsInRange"), (long) stale, (long) order, cpuMax, (long) stat("cpuPlantVerticesMain"),
-                    f3(uploadSum / STRETCH / 1e6), f3(stat("swayGovernor")), f3(stat("swayRangeFactor")), (long) stat("swayMaxInterval"),
+                    f3(uploadSum / 1e6), f3(stat("swayGovernor")), f3(stat("swayRangeFactor")), (long) stat("swayMaxInterval"),
                     f3(stat("swayMaxAgeNanos") / 1e6), f3(stat("swayTemplateBytes") / 1e6), (long) stat("swayBadCells"));
             if (!m77) return;
             check(swayFrames > 0, what + ": frames patched");
@@ -574,11 +576,11 @@ final class DevClientSmokeM77 {
         for (int t = 0; t < 4; t++) {
             InteriorRegion r = regions[t];
             int i = 0;
-            for (int z = 4; z < r.sizeZ() - 2; z += 7) {
-                for (int x = 4; x < r.sizeX() - 2; x += 7) {
+            for (int z = 4; z < r.sizeZ() - 2; z += 6) {
+                for (int x = 4; x < r.sizeX() - 2; x += 6) {
                     // carpets and small plants in the front rows, stem plants (with a sword now and then) behind
                     PlantSpecies s = z < 12 ? front[i % front.length] : i % 9 == 4 ? PlantSpecies.AMAZON_SWORD : stems[i % stems.length];
-                    plant(in, r, s, x + (z / 7 % 2) * 3, z, seed++);
+                    plant(in, r, s, x + (z / 6 % 2) * 3, z, seed++);
                     i++;
                 }
             }

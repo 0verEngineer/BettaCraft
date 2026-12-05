@@ -140,6 +140,8 @@ final class SwayPatch {
         SCHEDULE.frame(workNanos, budget * 1e6, notAtMax == 0);
         MiniatureStats.swayFrames++;
         MiniatureStats.swayWorkNanosTotal += workNanos;
+        MiniatureStats.swayUploadNanosTotal += MiniatureStats.swayUploadNanos;
+        MiniatureStats.swayUploadBytesTotal += MiniatureStats.swayUploadBytes;
         if (MiniatureStats.swayPlantsFresh < MiniatureStats.swayPlantsInRange) MiniatureStats.swayFramesStale++;
         if (MiniatureStats.swayNearestStill < MiniatureStats.swayFarthestMoving - 1e-3) MiniatureStats.swayFramesOrder++;
         MiniatureStats.swayGovernor = SCHEDULE.g();
@@ -179,6 +181,7 @@ final class SwayPatch {
             Template tpl = mm.template;
             int phase = (int) (it.unimi.dsi.fastutil.HashCommon.mix(e.getLongKey()) & 0x7fffffff);
             boolean dirty = false;
+            DIRTY.clear();
             for (int j = 0; j < mm.cpu.length; j++) {
                 PlantMeshRenderer.Mesh m = mm.cpu[j];
                 boolean canMove = m.swayMax > 0 || m.coralModes != 0;
@@ -205,6 +208,7 @@ final class SwayPatch {
                         patch(mm, j, tpl, time, 0, 0);
                         mm.posed[j] = false;
                         dirty = true;
+                        markDirty(mm, j);
                     }
                     continue;
                 }
@@ -223,6 +227,7 @@ final class SwayPatch {
                     mm.plantFrame[j] = frame;
                     mm.plantNanos[j] = now;
                     dirty = true;
+                    markDirty(mm, j);
                     MiniatureStats.swayPlantsUpdated++;
                 }
                 if (frame - mm.plantFrame[j] < maxInterval) MiniatureStats.swayPlantsFresh++;
@@ -285,13 +290,44 @@ final class SwayPatch {
             mm.posed[j] = false;
             dirty = true;
         }
-        if (dirty) upload(mm, tpl);
+        if (dirty) {
+            DIRTY.clear();
+            upload(mm, tpl);
+        }
     }
 
-    /** The template into the cell's buffer (1.21.11: written with the command encoder, the buffer has {@code USAGE_COPY_DST}). */
+    /** The quads of the plants written this frame in the cell being patched (first quad, end quad; neighbours merged). */
+    private static final it.unimi.dsi.fastutil.ints.IntArrayList DIRTY = new it.unimi.dsi.fastutil.ints.IntArrayList();
+
+    private static void markDirty(MiniatureMesh mm, int j) {
+        int from = mm.rootQuadStart[j], to = from + mm.rootQuadCount[j];
+        int n = DIRTY.size();
+        if (n > 0 && DIRTY.getInt(n - 1) == from) DIRTY.set(n - 1, to);
+        else {
+            DIRTY.add(from);
+            DIRTY.add(to);
+        }
+    }
+
+    /**
+     * The written plants into the cell's buffer: only their bytes (the plants of a cell lie one after the other), or the whole
+     * template when most of the cell changed. {@link #DIRTY} empty: the whole template. 1.21.11: written with the command
+     * encoder ({@code writeToBuffer}, the buffer has {@code USAGE_COPY_DST}; there is no orphaning as with 1.21.1's
+     * {@code glBufferData}).
+     */
     private static void upload(MiniatureMesh mm, Template tpl) {
-        write(mm, 0, tpl.size());
-        MiniatureStats.swayUploadBytes += tpl.size();
+        long quadBytes = 4L * tpl.stride, dirty = 0;
+        for (int i = 0; i < DIRTY.size(); i += 2) dirty += (DIRTY.getInt(i + 1) - DIRTY.getInt(i)) * quadBytes;
+        if (DIRTY.isEmpty() || dirty * 2 > tpl.size()) {
+            write(mm, 0, tpl.size());
+            MiniatureStats.swayUploadBytes += tpl.size();
+        } else {
+            for (int i = 0; i < DIRTY.size(); i += 2) {
+                long off = DIRTY.getInt(i) * quadBytes, len = (DIRTY.getInt(i + 1) - DIRTY.getInt(i)) * quadBytes;
+                write(mm, off, len);
+            }
+            MiniatureStats.swayUploadBytes += dirty;
+        }
     }
 
     /** Bytes {@code off} to {@code off + len} of the template into the cell's buffer. */

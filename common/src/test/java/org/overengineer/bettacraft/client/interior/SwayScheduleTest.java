@@ -64,11 +64,14 @@ class SwayScheduleTest {
         assertTrue(s.range() < 1, "stage 2: the range shrinks at the limit");
         assertTrue(s.range() >= SwaySchedule.RANGE_MIN, "never below its floor");
         // inside the hysteresis band nothing changes
-        for (int i = 0; i < 60; i++) s.frame(1_500_000, budget, true); // the running mean settles
+        for (int i = 0; i < 60; i++) s.frame(1_800_000, budget, true); // the running mean settles
         double r = s.range();
-        for (int i = 0; i < 300; i++) s.frame(1_500_000, budget, true);
+        for (int i = 0; i < 300; i++) s.frame(1_800_000, budget, true);
         assertEquals(r, s.range(), 1e-12, "no pumping between 60 % and 100 % of the budget");
-        // time again: first the range comes back, then g falls to 1
+        // time again: first the range comes back (below 85 %), then g falls to 1 (below 60 %)
+        for (int i = 0; i < 300; i++) s.frame(1_500_000, budget, true);
+        assertEquals(1, s.range(), 0, "the range comes back below 85 % of the budget");
+        assertEquals(g, s.g(), 0, "g stays above 60 %");
         int frames = 0;
         while (s.range() < 1 && frames < 10_000) {
             s.frame(100_000, budget, true);
@@ -78,6 +81,15 @@ class SwayScheduleTest {
         assertEquals(1, s.range(), 0);
         for (int i = 0; i < 10_000; i++) s.frame(100_000, budget, false);
         assertEquals(1, s.g(), 0, "back to full rate");
+    }
+
+    @Test
+    void aBurstAtTheLimitDoesNotShrinkTheRange() {
+        SwaySchedule s = new SwaySchedule();
+        // one heavy frame (every plant posed at once when a tank comes into view), then well within the budget
+        s.frame(40_000_000, 2e6, true);
+        for (int i = 0; i < 25; i++) s.frame(500_000, 2e6, true);
+        assertEquals(1, s.range(), 0, "a single burst is no reason for stage 2");
     }
 
     @Test
