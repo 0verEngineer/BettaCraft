@@ -171,6 +171,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
      */
     @Nullable
     BlockPos movedFrom;
+    /** M76.2 (M3): keys of a move that was saved before it ended ({@link #movedFrom} != null). */
+    static final String MOVING_KEY = "moving", MOVE_ROTATION_KEY = "move_rotation", MOVE_WAIT_KEY = "move_wait";
     /** M32 part b: the rotation the mover reported (Create's StructureTransform), or null (it is worked out from the blocks). */
     @Nullable
     int[] moveRotation;
@@ -220,6 +222,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         movedFrom = null;
         savedAt = null;
         moveRotation = null;
+        moveWait = 0;
+        tripLog = null;
         stowed = new net.minecraft.nbt.ListTag();
         setController(null, null);
     }
@@ -339,10 +343,17 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         // M32 part b: saved somewhere else = moved as data (the controller position is the old one until TankMoves ran)
         movedFrom = null;
         savedAt = null;
+        moveRotation = null;
+        moveWait = 0;
         if (tag.contains("at", Tag.TAG_LONG)) {
             BlockPos at = BlockPos.of(tag.getLong("at"));
             savedAt = at;
-            if (!at.equals(worldPosition)) movedFrom = at;
+            // M76.2 (M3): saved while it still waited for its tank ("moving"): the move goes on, also when it came back to its place
+            if (!at.equals(worldPosition) || tag.getBoolean(MOVING_KEY)) movedFrom = at;
+            if (movedFrom != null && tag.contains(MOVE_ROTATION_KEY, Tag.TAG_INT_ARRAY) && TankMoveMap.valid(tag.getIntArray(MOVE_ROTATION_KEY))) {
+                moveRotation = tag.getIntArray(MOVE_ROTATION_KEY);
+            }
+            if (movedFrom != null) moveWait = Math.max(0, tag.getInt(MOVE_WAIT_KEY));
         }
         stowed = tag.getList("stowed", Tag.TAG_COMPOUND).copy();
         tripLog = tag.contains(TravelCare.TRIP_KEY, Tag.TAG_COMPOUND) ? tag.getCompound(TravelCare.TRIP_KEY).copy() : null; // M50
@@ -374,7 +385,17 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         writeCommon(tag);
-        tag.putLong("at", worldPosition.asLong()); // M32 part b
+        if (movedFrom != null) {
+            // M76.2 (M3): saved (chunk unloaded) while it waits for its tank after a move: it keeps the place it came from, the
+            // rotation and the trip, so the move goes on after loading (with "at" = here its tank's data was lost as an orphan)
+            tag.putLong("at", movedFrom.asLong());
+            tag.putBoolean(MOVING_KEY, true);
+            if (moveRotation != null) tag.putIntArray(MOVE_ROTATION_KEY, moveRotation.clone());
+            if (moveWait > 0) tag.putInt(MOVE_WAIT_KEY, moveWait);
+            if (tripLog != null) tag.put(TravelCare.TRIP_KEY, tripLog.copy());
+        } else {
+            tag.putLong("at", worldPosition.asLong()); // M32 part b
+        }
         if (!stowed.isEmpty()) tag.put("stowed", stowed.copy());
         // a moved controller keeps its data until TankMoves ran (its controller position is still the old one)
         if (tank != null && (isController() || movedFrom != null && movedFrom.equals(controllerPos))) {
