@@ -6,7 +6,7 @@
     py tools/assetgen/readme_media.py [run/screenshots] [docs/images]
 
 Stills become JPEGs (scenes) or a PNG (menus), the frame sequences small looping GIFs (one global palette, unchanged
-pixels transparent, so the LZW runs stay long) and animated WebPs (smaller, better colours). Names start with
+pixels transparent, so the LZW runs stay long; M76: no animated WebPs any more, no page used them). Names start with
 ``bettacraft-`` so the files can be reused for the CurseForge page as they are (docs/description.md links the GIFs:
 the CurseForge description takes GIF, PNG and JPG).
 """
@@ -196,11 +196,6 @@ def gif(frames, out, fps):
     print(f'{out}: {len(frames)} frames, {os.path.getsize(out) // 1024} KB')
 
 
-def webp(frames, out, fps):
-    frames[0].save(out, save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0, quality=80, method=6)
-    print(f'{out}: {os.path.getsize(out) // 1024} KB')
-
-
 def anims():
     for seq, (name, box, width, fps, first, count) in ANIMS.items():
         frames = frames_of(seq, box, width, first, count)
@@ -213,7 +208,21 @@ def anims():
             w = int(w * 0.95) // 2 * 2
             print(f'{out}: over {MAX_BYTES // 1000} KB, again at width {w}')
             gif(frames_of(seq, box, w, first, count), out, fps)
-        webp(frames, os.path.join(DST, name + '.webp'), fps)
+
+
+def unlinked():
+    """M76 (U19): the files of docs/images that no page links (README, FEATURES, the mod page, the Modrinth gallery): every
+    still is made with and without shaders, the pages pick one; commit only what they use."""
+    pages = ''
+    for p in ('README.md', 'FEATURES.md', 'docs/description.md', 'docs/modrinth-gallery.json'):
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as fh:
+                pages += fh.read()
+    loose = sorted(f for f in os.listdir(DST) if f not in pages)
+    if loose:
+        print(f'not linked by any page (delete them or link them): {len(loose)}')
+        for f in loose:
+            print('  ' + os.path.join(DST, f))
 
 
 if __name__ == '__main__':
@@ -222,3 +231,4 @@ if __name__ == '__main__':
     menus()
     gui()
     anims()
+    unlinked()
