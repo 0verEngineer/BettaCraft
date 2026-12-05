@@ -42,7 +42,7 @@ public final class QuestGameTests {
      */
     static int expectedQuests() {
         java.nio.file.Path chapter = org.overengineer.bettacraft.platform.Platform.get().configDir()
-                .resolve("ftbquests/quests/chapters/bettacraft.snbt");
+                .resolve("ftbquests/quests/chapters/bettacraft.json5"); // 26.x: FTB Quests writes JSON5
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("quest\\.bettacraft\\.([a-z0-9_]+)\\.title")
                     .matcher(java.nio.file.Files.readString(chapter));
