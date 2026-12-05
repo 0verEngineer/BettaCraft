@@ -14,7 +14,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -29,12 +28,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.platform.item.IItemHandler;
 import org.overengineer.bettacraft.platform.item.ItemStackHandler;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.plumbing.DeviceEnergy;
 import org.overengineer.bettacraft.registry.ModBlockEntities;
 import org.overengineer.bettacraft.registry.ModRecipes;
-import org.overengineer.bettacraft.registry.ModSounds;
 
 /**
  * M26 part b: the food maker. Four input slots and the output; it makes one batch of a {@link FoodMakerRecipe} in

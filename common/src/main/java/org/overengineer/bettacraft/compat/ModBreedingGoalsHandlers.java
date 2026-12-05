@@ -1,13 +1,9 @@
 package org.overengineer.bettacraft.compat;
 
-import java.util.List;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import org.overengineer.bettacraft.platform.event.EventPriority;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.EntityJoinLevelEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
 import org.overengineer.bettacraft.tank.TankInhabitants;

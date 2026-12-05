@@ -18,7 +18,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.tank.interior.InteriorManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

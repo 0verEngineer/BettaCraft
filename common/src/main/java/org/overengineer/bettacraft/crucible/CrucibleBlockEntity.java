@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.platform.item.IItemHandler;
 import org.overengineer.bettacraft.platform.item.ItemStackHandler;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.plumbing.DeviceEnergy;
 import org.overengineer.bettacraft.registry.ModBlockEntities;

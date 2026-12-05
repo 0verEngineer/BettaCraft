@@ -17,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
 import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.entity.betta.LifeStage;
 import org.overengineer.bettacraft.entity.tankmate.TankmateCare;
 import org.overengineer.bettacraft.entity.tankmate.TankmateEntity;

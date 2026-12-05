@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.entity.betta.FishBagItem;
 import org.overengineer.bettacraft.registry.ModEntities;
-import org.overengineer.bettacraft.registry.ModItems;
 
 /**
  * Catching with the aquarium net in open water (M14): a short cooldown, a little wear, and with a chance something alive

@@ -16,7 +16,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.network.PacketDistributor;
 import org.overengineer.bettacraft.config.ClientConfig;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.equipment.AirPumpBlockEntity;
 import org.overengineer.bettacraft.equipment.DeviceSegmentBlock;
 import org.overengineer.bettacraft.equipment.Regulator;

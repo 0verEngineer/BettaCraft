@@ -1,7 +1,6 @@
 package org.overengineer.bettacraft.client.screen;
 
 import org.overengineer.bettacraft.util.NbtCompat;
-import org.overengineer.bettacraft.util.Perms;
 import net.minecraft.client.Minecraft;
 import org.overengineer.bettacraft.config.Features;
 import org.overengineer.bettacraft.config.Feature;

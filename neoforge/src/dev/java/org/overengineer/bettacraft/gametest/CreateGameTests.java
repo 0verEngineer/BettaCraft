@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
 import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.critters.CritterGenes;
 import org.overengineer.bettacraft.critters.CritterSpecies;
 import org.overengineer.bettacraft.entity.betta.BettaEntity;

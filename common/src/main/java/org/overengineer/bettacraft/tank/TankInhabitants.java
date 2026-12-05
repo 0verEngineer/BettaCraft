@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.tank;
 
-import org.overengineer.bettacraft.util.Perms;
 import org.overengineer.bettacraft.config.Features;
 import org.overengineer.bettacraft.config.Feature;
 import java.lang.reflect.Field;

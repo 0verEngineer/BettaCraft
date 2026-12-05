@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

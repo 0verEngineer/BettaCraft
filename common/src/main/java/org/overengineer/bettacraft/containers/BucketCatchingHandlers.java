@@ -1,7 +1,5 @@
 package org.overengineer.bettacraft.containers;
 
-import org.overengineer.bettacraft.config.Features;
-import org.overengineer.bettacraft.config.Feature;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
