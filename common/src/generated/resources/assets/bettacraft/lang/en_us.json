@@ -4601,6 +4601,7 @@
   "message.bettacraft.aquarist.assign_bed_taken": "Somebody else sleeps in that bed.",
   "message.bettacraft.aquarist.assign_chest": "Right-click the chest he should use (within %s blocks of his breeding basin).",
   "message.bettacraft.aquarist.assign_far": "Too far from his workplace (at most %s blocks).",
+  "message.bettacraft.aquarist.assign_no_access": "You may not use that block yourself (locked or protected), so he may not either.",
   "message.bettacraft.aquarist.assign_no_basin": "That is no breeding basin.",
   "message.bettacraft.aquarist.assign_no_bed": "That is no bed.",
   "message.bettacraft.aquarist.assign_no_chest": "That is no chest: it needs an inventory.",
