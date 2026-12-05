@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
 import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.entity.betta.BettaBucketItem;
 import org.overengineer.bettacraft.entity.betta.BettaData;
@@ -406,6 +408,34 @@ public final class ShapeGameTests {
         } finally {
             ServerConfig.TANK_FREE_SHAPES.set(before);
         }
+        h.succeed();
+    }
+
+    /**
+     * M76 (M15): {@code features.bigTanks.enabled} off: the size limit is tank.maxSize* again (16), a row one block longer is
+     * two tanks; with the switch on the same row joins (bigTankRules.bigMaxSize*, 32).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_big_tanks_off", timeoutTicks = 60)
+    public static void bigTanksOffKeepsTheSmallLimit(GameTestHelper h) {
+        boolean saved = Features.own(Feature.BIG_TANKS);
+        TestGuards.atEnd(h, () -> Features.set(Feature.BIG_TANKS, saved));
+        Features.set(Feature.BIG_TANKS, true);
+        int base = ServerConfig.TANK_MAX_SIZE_X.get();
+        h.assertTrue(ServerConfig.maxSize(0) > base, "on: the big limit " + ServerConfig.maxSize(0) + " > " + base);
+        if (base + 1 > 30) {
+            h.succeed(); // the template is 32 wide
+            return;
+        }
+        List<BlockPos> big = new ArrayList<>();
+        for (int x = 0; x <= base; x++) big.add(new BlockPos(1 + x, 1, 2));
+        add(h, big);
+        h.assertTrue(controller(h, big.getLast()) == controller(h, big.getFirst()), "on: " + (base + 1) + " blocks are one tank");
+        Features.set(Feature.BIG_TANKS, false);
+        h.assertTrue(ServerConfig.maxSize(0) == base && ServerConfig.maxSize(2) == ServerConfig.TANK_MAX_SIZE_Z.get(), "off: tank.maxSize* again: " + ServerConfig.maxSize(0));
+        List<BlockPos> small = new ArrayList<>();
+        for (int x = 0; x <= base; x++) small.add(new BlockPos(1 + x, 1, 6));
+        add(h, small);
+        h.assertTrue(controller(h, small.getLast()) != controller(h, small.getFirst()), "off: " + (base + 1) + " blocks are two tanks");
         h.succeed();
     }
 }

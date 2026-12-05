@@ -1017,6 +1017,8 @@ test {
     // M59: DevModsManifestTest reads the manifest of the dev mod groups and the build files
     inputs.files(rootProject.file('gradle/dev-mods.json'), rootProject.file('gradle/dev-mods.gradle'), rootProject.file('neoforge/build.gradle'),
             rootProject.file('fabric/build.gradle')).withPropertyName('devModsManifest')
+    // M76: FeatureOffTestTableTest reads the GameTest sources (which switch has a test that turns it off)
+    inputs.dir(rootProject.file('neoforge/src/dev/java/org/overengineer/bettacraft/gametest')).withPropertyName('gameTestSources')
     testLogging {
         events 'failed', 'skipped'
         exceptionFormat 'full'

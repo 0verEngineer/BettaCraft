@@ -371,4 +371,26 @@ public final class PolishGameTests {
         Vec3 hit = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
         sp.gameMode.useItemOn(sp, sp.level(), stack, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, pos, false));
     }
+
+    /**
+     * M76 (M15): {@code features.equipment.breakProtection} off: a tank whose protection was switched on is no longer protected
+     * (nothing of it is held, the owner breaks the lid and the light), and the switch cannot be turned.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_break_protection_off", timeoutTicks = 60)
+    public static void breakProtectionOffProtectsNothing(GameTestHelper h) {
+        boolean saved = Features.own(Feature.BREAK_PROTECTION);
+        TestGuards.atEnd(h, () -> Features.set(Feature.BREAK_PROTECTION, saved));
+        Features.set(Feature.BREAK_PROTECTION, true);
+        TankBlockEntity c = protectedSetup(h);
+        ServerPlayer owner = player(h, GameType.SURVIVAL);
+        c.getTank().setOwner(owner.getUUID());
+        h.assertTrue(TankProtection.toggle(owner, c) == null && c.getTank().breakProtected(), "on: the owner switches it on");
+        for (BlockPos p : PARTS) h.assertTrue(TankProtection.protectedBy(h.getLevel(), h.absolutePos(p)) == c, "on: " + p.toShortString() + " protected");
+        Features.set(Feature.BREAK_PROTECTION, false);
+        for (BlockPos p : PARTS) h.assertTrue(TankProtection.protectedBy(h.getLevel(), h.absolutePos(p)) == null, "off: " + p.toShortString() + " still protected");
+        h.assertTrue(TankProtection.toggle(owner, c) != null && c.getTank().breakProtected(), "off: the switch cannot be turned");
+        h.assertTrue(owner.gameMode.destroyBlock(h.absolutePos(new BlockPos(3, 3, 4))), "off: the owner breaks the lid");
+        h.assertTrue(owner.gameMode.destroyBlock(h.absolutePos(new BlockPos(3, 3, 3))), "off: the owner breaks the light");
+        h.succeed();
+    }
 }
