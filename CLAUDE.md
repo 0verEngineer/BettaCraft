@@ -95,13 +95,20 @@ Always add `--no-configuration-cache` to `runClient`, `runServer`, `runData` and
                                                   # M58: -Pmediaparts=room,extras,showcase,m58,create (create: -Pcreate),
                                                   # -PmediaSource=<world> -PmediaWorld=<copy>; buildShowcase -PshowcaseWorld=<name>
                                                   # (never overwrite the user's "Bettacraft Schaukasten" / "Bettacraft Medien")
+                                                  # M76: world names are plain folder names of run/saves (gradle/dev-runs.gradle);
+                                                  # "Bettacraft Medien" and worlds not made by buildShowcase / the media run are
+                                                  # replaced only with -PreplaceWorld=<name>
 ./gradlew runMultiplayerTest --no-configuration-cache         # dedicated server + two background clients
 ./gradlew smoketestUpgrade                        # loads a reference world of an old version, nothing may be lost
                                                   # (M59: built first from tools/upgrade/references.json when missing)
 ./gradlew smoketestWorldCleanup                   # M59: two server smokes in a row, the world is deleted and does not grow
 ./gradlew buildShowcase                           # showcase world "Bettacraft Schaukasten" (then -Pshowcasetour)
 ./gradlew verifyReleaseJar                        # jar has no dev/GameTest code, no foreign assets, right version
+                                                  # (M76: rules shared with verifyFabricJar in gradle/verify-jar.gradle)
 ./gradlew releaseNotes                            # build/release-notes.md from the top CHANGELOG section
+                                                  # (-PstrictReleaseNotes, as on a tag: fails on a filled [Unreleased])
+bash tools/ci/push_tags.sh --version <v>          # M76: checks the release tags, prints the pushes (two tags per push;
+                                                  # GitHub starts nothing for more than three); --push only with the user's OK
 ./gradlew curseforgeDescription                   # build/curseforge/ description (md + html) from docs/description.md
                                                   # (+ the Modrinth body build/modrinth/description.md, modrinthDescription)
 py tools/ci/test_modrinth.py                      # M74: Modrinth release payloads offline (CI build.yml runs it too)
@@ -287,10 +294,12 @@ Fabric Loom 1.19.4; the game still targets Java 21):
 - **Release tags** (M52): `v<mod_version>+<loader>-<mc>`, e.g. `v1.42.0-beta.1+neoforge-1.21.1`,
   `v1.42.0-beta.1+fabric-26.1.2`; one tag per loader, on the branch of that Minecraft version. `release.yml` (parsing in
   `tools/ci/release_tag.sh`) fails at once when the mod version is not `mod_version` or the Minecraft version is not
-  `minecraft_version` of the tagged commit, runs the full tests of that loader (`build.yml` input `loader`), builds only
+  `minecraft_version` of the tagged commit or (M76) the commit is not on `origin/<release branch>` (master or the branch
+  of that Minecraft version), runs the full tests of that loader (`build.yml` input `loader`), builds only
   that loader's jar and uploads that one file to Modrinth and CurseForge (loader, Minecraft versions incl. widened ranges such as Fabric
   26.1-26.1.2, that loader's dependency slugs, on Modrinth mapped to ids by `tools/ci/modrinth-projects.txt`). A manual run
-  (choose the loader) is a dry run.
+  (choose the loader) is a dry run. M76: versions have no `-beta` suffix any more (next 1.65.0); the uploads are jobs of their
+  own (a failed one is re-run alone); at most three tags per `git push` (`tools/ci/push_tags.sh` pushes two at a time).
 
 ## Working rules
 
