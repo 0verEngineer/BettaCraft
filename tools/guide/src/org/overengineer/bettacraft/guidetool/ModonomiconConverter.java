@@ -46,6 +46,8 @@ public final class ModonomiconConverter {
     static final String KEY = "book." + NS + "." + BOOK + ".";
     /** Visible characters per text page (124 x 155 px); the first page of an entry has the title too. */
     static final int PAGE = 320;
+    /** M76.7: visible characters of an image caption that fit under the picture (a longer one goes to the next text page). */
+    static final int CAPTION = 64;
     static final int FIRST_PAGE = 260;
     /**
      * GuideME scenes as Modonomicon multiblock / entity pages. Off: Modonomicon 1.21.11-1.121.0 draws them away from their
@@ -580,7 +582,12 @@ public final class ModonomiconConverter {
             imgs.add(NS + ":textures/gui/handbook/" + name + ".png");
             p.add("images", imgs);
             p.addProperty("border", true);
-            special(p, alt.isBlank() ? Map.of() : Map.of("text", inline(alt, lang, page.path())));
+            // M76.7: a caption longer than about three lines ran over the bottom of the image page; it opens the text that follows
+            // the picture instead, in italics
+            String caption = alt.isBlank() ? "" : inline(alt, lang, page.path());
+            boolean fits = caption.replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1").replaceAll("[*_]", "").length() <= CAPTION;
+            special(p, caption.isEmpty() || !fits ? Map.of() : Map.of("text", caption));
+            if (!caption.isEmpty() && !fits) add("*" + caption + "*", true, false);
         }
 
         void recipes(String item) {
