@@ -776,7 +776,7 @@ tasks.register('verifyFabricJar') {
     def rules = jarRules
     // the classes of the dev source set by their source files (Fabric dev, the stubs and all of the NeoForge dev source set; nothing
     // has to be compiled for the check)
-    def devSources = [file('src/dev/java'), file('src/devstubs/java'), rootProject.file('neoforge/src/dev/java')]
+    def devSources = [file('src/dev/java'), rootProject.file('neoforge/src/dev/java')] // 1.21.11: no stubs (own GameTest annotations)
     def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
     inputs.file(jarFile)
     devSources.each { inputs.dir(it) }
@@ -791,6 +791,8 @@ tasks.register('verifyFabricJar') {
                                // nested libraries of fabric.mod.json "jars" (Team Reborn Energy)
                                ~/^META-INF\/jars\/[^\/]+\.jar$/],
                 exempt      : [~/^META-INF\/jars\/[^\/]+\.jar$/],
+                // 1.21.11: convertGuide adds the Modonomicon book's texts to our two lang files (German: over 2 MB)
+                big         : [~/^assets\/bettacraft\/lang\/(en_us|de_de)\.json$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
                 mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])

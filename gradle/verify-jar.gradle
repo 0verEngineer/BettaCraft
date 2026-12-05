@@ -4,7 +4,8 @@
 // *GameTests outside gametest/, no GameTest templates, no source or archive files, no size limit, no jar name, no mixin check).
 //
 //   jarRules.scan(jar, [allowed: <loader patterns>, exempt: <patterns the forbidden list does not apply to>, devNames: <class
-//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>])
+//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>,
+//                 big: <patterns allowed over 2 MB (1.21.11: the lang files with the Modonomicon book texts)>])
 //   -> [problems: [...], count: <files>, classes: <class paths>]
 
 class ReleaseJarRules {
@@ -60,6 +61,7 @@ class ReleaseJarRules {
     static Map scan(File jar, Map opts) {
         List<java.util.regex.Pattern> allowed = ALLOWED + (opts.allowed ?: [])
         List<java.util.regex.Pattern> exempt = opts.exempt ?: []
+        List<java.util.regex.Pattern> big = opts.big ?: []
         Set<String> devNames = opts.devNames ?: ([] as Set)
         Set<String> devSources = opts.devSources ?: ([] as Set)
         List<String> problems = []
@@ -76,7 +78,7 @@ class ReleaseJarRules {
                 if (!exempt.any { n ==~ it }) FORBIDDEN.each { re, what -> if (n =~ re) problems << "${what}: ${n}".toString() }
                 if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
                 if (n.endsWith('.class') && devSources.contains(n.replaceFirst(/(\$[^\/]*)?\.class$/, ''))) problems << "class of a dev source file: ${n}".toString()
-                if (e.size > MAX_BYTES) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
+                if (e.size > MAX_BYTES && !big.any { n ==~ it }) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
                 if (n in (opts.mixinConfigs ?: [])) mixinJson[n] = zip.getInputStream(e).getText('UTF-8')
             }
         }

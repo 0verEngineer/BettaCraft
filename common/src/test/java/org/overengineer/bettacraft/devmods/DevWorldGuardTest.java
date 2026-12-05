@@ -34,7 +34,9 @@ class DevWorldGuardTest {
 
     /** Receivers of deleteDir() that are log / output folders or fixed test-world folders the build makes itself. */
     private static final Set<String> OWNED = Set.of("logs", "logRoot", "out", "dir", "d", "world",
-            "File(sdir, 'world')", "rootProject.file('run-fabric/gametest/world')");
+            "File(sdir, 'world')", "rootProject.file('run-fabric/gametest/world')",
+            // 1.21.11: the upgrade logs of several reference worlds and the Fabric GameTest world under this branch's run folder
+            "rootProject.file('build/upgrade')", "rootProject.file(\"${fabricRunRoot}/gametest/world\")");
     private static final Pattern DELETE_DIR = Pattern.compile("([\\w.]+(?:\\([^()]*\\))?)\\.deleteDir\\(\\)");
 
     @Test
@@ -89,7 +91,8 @@ class DevWorldGuardTest {
         for (String sh : List.of("tools/upgrade/build_reference.sh", "tools/upgrade/chain.sh")) {
             String s = read(sh);
             int check = s.indexOf("check_world_name \"$NAME\"");
-            int rm = s.indexOf("rm -rf \"$REPO/run/saves/$NAME\"");
+            // 1.21.11: build_reference.sh copies into this branch's saves folder ($DEST, run/1.21.11/saves by default)
+            int rm = Math.max(s.indexOf("rm -rf \"$REPO/run/saves/$NAME\""), s.indexOf("rm -rf \"$DEST/$NAME\""));
             assertTrue(check > 0 && rm > check, sh + ": check_world_name \"$NAME\" must come before rm -rf of run/saves/$NAME");
         }
     }
