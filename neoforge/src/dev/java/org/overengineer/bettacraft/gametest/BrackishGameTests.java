@@ -269,6 +269,15 @@ public final class BrackishGameTests {
         SeahorseGameTests.add(h, c, TankmateSpecies.ARCHERFISH, true, LifeStage.ADULT);
         TankBlockEntity m = SeahorseGameTests.tank(h, 10, 2, 2, 2, 2, 2, 3500, 12F, 27F);
         InteriorRegion r = floor(h, m, Blocks.MUD.defaultBlockState());
+        // M76 (U15): the switches as they were (the finally below used to switch all four on, whatever they had been)
+        boolean brackish = Features.own(Feature.BRACKISH), archer = Features.own(Feature.ARCHERFISH), mangroves = Features.own(Feature.MANGROVES),
+                amano = Features.own(Feature.AMANO_SHRIMP);
+        TestGuards.atEnd(h, () -> {
+            Features.set(Feature.BRACKISH, brackish);
+            Features.set(Feature.ARCHERFISH, archer);
+            Features.set(Feature.MANGROVES, mangroves);
+            Features.set(Feature.AMANO_SHRIMP, amano);
+        });
         try {
             Features.set(Feature.ARCHERFISH, false);
             check(Archerfish.release(level, c, new ItemStack(ModItems.FRUIT_FLIES.get()), 1) == 0, "archerfish off: no flies over the water");
@@ -292,10 +301,10 @@ public final class BrackishGameTests {
                     && !Features.enabled(Feature.AMANO_SHRIMP), "the group switch turns them all off");
             check(!TankmateSpecies.ARCHERFISH.available(), "no new archerfish");
         } finally {
-            Features.set(Feature.BRACKISH, true);
-            Features.set(Feature.ARCHERFISH, true);
-            Features.set(Feature.MANGROVES, true);
-            Features.set(Feature.AMANO_SHRIMP, true);
+            Features.set(Feature.BRACKISH, brackish);
+            Features.set(Feature.ARCHERFISH, archer);
+            Features.set(Feature.MANGROVES, mangroves);
+            Features.set(Feature.AMANO_SHRIMP, amano);
         }
         h.succeed();
     }

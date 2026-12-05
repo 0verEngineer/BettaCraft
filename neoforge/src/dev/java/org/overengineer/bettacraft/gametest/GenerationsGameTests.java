@@ -1248,10 +1248,7 @@ public final class GenerationsGameTests {
     }
 
     private static void fintasticGuppies(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("fintastic")) {
-            LOG.info("fintastic not installed: its guppy generations skipped");
-            return;
-        }
+        if (!TestGuards.optional("fintastic", "its guppy generations")) return;
         ServerLevel level = h.getLevel();
         ServerPlayer sp = breeder(h);
         EntityType<?> guppy = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("fintastic:guppy"));

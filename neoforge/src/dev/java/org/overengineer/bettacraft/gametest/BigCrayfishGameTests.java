@@ -25,6 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.critters.BigCrayfish;
+import org.overengineer.bettacraft.critters.Critter;
 import org.overengineer.bettacraft.critters.CritterGenes;
 import org.overengineer.bettacraft.critters.CritterObject;
 import org.overengineer.bettacraft.critters.CritterSpecies;
@@ -158,9 +159,14 @@ public final class BigCrayfishGameTests {
                     "Florida crayfish in swamps");
             h.assertTrue(NetCatching.table(NetCatching.Water.RIVER, false, false, false).stream().anyMatch(x -> x.species() == CritterSpecies.MARBLED_CRAYFISH),
                     "marbled crayfish in rivers");
+            // M76 (U15): "those in tanks stay" was not checked: a crayfish in a tank lives through a care step with the switch off
+            TankBlockEntity c = tank(h, 2, 2, 2, 2, 2, 2, 22F);
+            Critter k = TankCritters.add(h.getLevel(), c, CritterSpecies.FLORIDA_CRAYFISH, CritterGenes.WILD, false, 30);
             Features.set(Feature.BIG_CRAYFISH, false);
             h.assertTrue(NetCatching.table(NetCatching.Water.SWAMP, false, false, false).stream().noneMatch(x -> x.species() == CritterSpecies.FLORIDA_CRAYFISH),
                     "off: not in the net");
+            TankCritters.step(h.getLevel(), c, 0.1);
+            h.assertTrue(c.getTank().critters().contains(k) && k.alive(), "off: the crayfish in the tank stays");
         } finally {
             Features.set(Feature.BIG_CRAYFISH, saved);
         }
