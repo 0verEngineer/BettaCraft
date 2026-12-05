@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.client;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -149,14 +148,14 @@ final class DevClientSmokeM76 {
      * tell how much moves by itself (nothing on the screen should); the other one may not differ from them by more than that.
      */
     private void compareDashboard() {
-        NativeImage[] img = new NativeImage[3];
+        Shot[] img = new Shot[3];
         then(1, () -> MonitorRenderer.cacheOffForTest = false);
-        then(3, () -> img[0] = grab("dashboard_kept"));
+        then(3, () -> grab("dashboard_kept", img, 0));
         then(1, () -> MonitorRenderer.cacheOffForTest = true);
-        then(3, () -> img[1] = grab("dashboard_every_frame"));
+        then(3, () -> grab("dashboard_every_frame", img, 1));
         then(1, () -> MonitorRenderer.cacheOffForTest = false);
-        then(3, () -> {
-            img[2] = grab("dashboard_kept2");
+        then(3, () -> grab("dashboard_kept2", img, 2));
+        then(3, () -> { // 1.21.11: the pictures arrive in a callback a frame or two later
             if (img[0] == null || img[1] == null || img[2] == null) {
                 problem("no pictures of the dashboard");
                 return;
@@ -165,23 +164,22 @@ final class DevClientSmokeM76 {
             LOGGER.info("[smoketest] M76 dashboard kept vs worked out every frame: {} / {} of the pixels differ (kept vs kept: {})",
                     String.format(Locale.ROOT, "%.5f", d1), String.format(Locale.ROOT, "%.5f", d2), String.format(Locale.ROOT, "%.5f", noise));
             if (Math.min(d1, d2) > noise + 0.002) problem("the kept dashboard looks different from the one worked out every frame: " + d1 + " / " + d2 + " (noise " + noise + ")");
-            for (NativeImage i : img) i.close();
         });
     }
 
     /** The alarm tile past its limit: the kept dashboard still blinks (worked out again every half second, two pictures differ). */
     private void alarmBlinks() {
-        NativeImage[] img = new NativeImage[2];
+        Shot[] img = new Shot[2];
         int[] r0 = new int[1];
         then(1, () -> server(p -> {
-            if (p.serverLevel().getBlockEntity(monitor) instanceof MonitorBlockEntity m) {
+            if (p.level().getBlockEntity(monitor) instanceof MonitorBlockEntity m) {
                 TankBlockEntity t = null;
                 for (int i = 0; i < SETUPS && t == null; i++) {
-                    TankBlockEntity c = TankMultiblock.getController(p.serverLevel(), base.offset(i * 8, 1, 0));
+                    TankBlockEntity c = TankMultiblock.getController(p.level(), base.offset(i * 8, 1, 0));
                     if (c != null && c.getTank() != null && c.getTank().id().equals(tanks.get(1))) t = c;
                 }
                 if (t != null) t.getTank().setWaterTemp(45F);
-                MonitorSync.cycle(p.serverLevel(), m);
+                MonitorSync.cycle(p.level(), m);
             }
         }));
         then(40, () -> r0[0] = MonitorRenderer.rebuilds);
@@ -190,27 +188,32 @@ final class DevClientSmokeM76 {
             LOGGER.info("[smoketest] M76 alarm past its limit: the dashboard worked out {} times in 40 ticks (blinking)", n);
             if (n < 5) problem("the alarm tile does not blink: " + n + " new dashboards in 40 ticks");
         });
-        then(1, () -> img[0] = grab("dashboard_alarm_a"));
-        then(10, () -> img[1] = grab("dashboard_alarm_b"));
-        then(1, () -> {
+        then(1, () -> grab("dashboard_alarm_a", img, 0));
+        then(10, () -> grab("dashboard_alarm_b", img, 1));
+        then(3, () -> {
             if (img[0] != null && img[1] != null) {
                 double d = differ(img[0], img[1]);
                 LOGGER.info("[smoketest] M76 alarm blink: {} of the pixels differ half a second apart", String.format(Locale.ROOT, "%.4f", d));
                 if (d < 0.005) problem("the alarm tile looks the same half a second apart: " + d);
-                img[0].close();
-                img[1].close();
             }
         });
     }
 
     /** Share of the pixels in the middle 60 %of the picture that differ by more than 8 (mean of R, G, B). */
-    private static double differ(NativeImage a, NativeImage b) {
-        int w = Math.min(a.getWidth(), b.getWidth()), h = Math.min(a.getHeight(), b.getHeight());
+    /** 1.21.11: the pixels (ARGB) of a picture, copied in the screenshot callback. */
+    private record Shot(int width, int height, int[] px) {
+        int getPixel(int x, int y) {
+            return px[y * width + x];
+        }
+    }
+
+    private static double differ(Shot a, Shot b) {
+        int w = Math.min(a.width(), b.width()), h = Math.min(a.height(), b.height());
         int x0 = (int) (w * 0.2), x1 = (int) (w * 0.8), y0 = (int) (h * 0.2), y1 = (int) (h * 0.8);
         int n = 0, diff = 0;
         for (int y = y0; y < y1; y++)
             for (int x = x0; x < x1; x++) {
-                int p = a.getPixelRGBA(x, y), q = b.getPixelRGBA(x, y);
+                int p = a.getPixel(x, y), q = b.getPixel(x, y);
                 int dd = Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255));
                 n++;
                 if (dd / 3 > 8) diff++;
@@ -218,27 +221,31 @@ final class DevClientSmokeM76 {
         return diff / (double) Math.max(1, n);
     }
 
-    private NativeImage grab(String name) {
-        try {
-            NativeImage i = Screenshot.takeScreenshot(mc.getMainRenderTarget());
-            java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
-            dir.mkdirs();
-            i.writeToFile(new java.io.File(dir, "bettacraft_m76_" + name + ".png"));
-            return i;
-        } catch (Exception e) {
-            problem("screenshot " + name + ": " + e);
-            return null;
-        }
+    /** 1.21.11: the picture arrives in a callback (a frame or two later); a copy of its pixels goes into {@code into[i]}. */
+    private void grab(String name, Shot[] into, int i) {
+        Screenshot.takeScreenshot(mc.getMainRenderTarget(), 1, img -> {
+            try {
+                java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+                dir.mkdirs();
+                img.writeToFile(new java.io.File(dir, "bettacraft_m76_" + name + ".png"));
+                int w = img.getWidth(), h = img.getHeight();
+                int[] px = new int[w * h];
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) px[y * w + x] = img.getPixel(x, y);
+                into[i] = new Shot(w, h, px);
+            } catch (Exception e) {
+                problem("screenshot " + name + ": " + e);
+            }
+        });
     }
 
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         level.setDayTime(6000);
         level.setWeatherParameters(24000, 0, false, false);
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MOBS, false, level.getServer());
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
         BlockPos b = p.blockPosition().offset(-12, 0, 14);
@@ -336,7 +343,7 @@ final class DevClientSmokeM76 {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -349,7 +356,7 @@ final class DevClientSmokeM76 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -368,6 +375,6 @@ final class DevClientSmokeM76 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m76_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m76_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
@@ -73,8 +72,9 @@ public final class TestGuards {
         if (missing.isEmpty()) return true;
         for (String m : missing) {
             String g = group(m);
-            if (g != null && GROUPS.contains(g)) {
-                throw new GameTestAssertException("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
+            // 1.21.11: a mod without a build for this version is a documented gap (VersionGaps), never a failure of its group
+            if (g != null && GROUPS.contains(g) && !gap(m)) {
+                throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
             }
         }
         skipped(h, String.join("+", missing));
@@ -89,14 +89,21 @@ public final class TestGuards {
     public static boolean optional(String mod, String what) {
         if (Platform.get().isModLoaded(mod)) return true;
         String g = group(mod);
-        if (g != null && GROUPS.contains(g)) throw new GameTestAssertException("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
+        if (g != null && GROUPS.contains(g) && !gap(mod)) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
         LOGGER.info("[gametest] {} not loaded: {} left out", mod, what);
         return false;
     }
 
+    /** 1.21.11: the mod has no build for this Minecraft version (on this loader). */
+    static boolean gap(String mod) {
+        boolean fabric = Platform.available() && "fabric".equalsIgnoreCase(Platform.get().loader());
+        return org.overengineer.bettacraft.gametest.framework.VersionGaps.NO_BUILD.contains(mod)
+                || fabric && org.overengineer.bettacraft.gametest.framework.VersionGaps.FABRIC_NO_BUILD.contains(mod);
+    }
+
     /** Records a skip of the current test (for a test that decides itself, e.g. a group that has no mod id). */
     public static synchronized void skipped(GameTestHelper h, String why) {
-        String test = testInfo(h).getTestName();
+        String test = testInfo(h).id().toString();
         SKIPPED.computeIfAbsent(why, k -> new ArrayList<>()).add(test);
         LOGGER.info("[gametest] {} skipped: {} not loaded", test, why);
         if (HOOK.compareAndSet(false, true)) {
