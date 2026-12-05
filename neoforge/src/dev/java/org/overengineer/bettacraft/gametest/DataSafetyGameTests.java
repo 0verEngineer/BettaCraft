@@ -376,7 +376,10 @@ public final class DataSafetyGameTests {
             h.setBlock(free, Blocks.BARREL);
             BaseContainerBlockEntity be = h.getBlockEntity(locked, BaseContainerBlockEntity.class);
             CompoundTag tag = be.saveWithoutMetadata(level.registryAccess());
-            tag.putString("Lock", "secret");
+            // 1.21.11: the lock is an item predicate ("lock"); the mock player holds no diamond
+            CompoundTag lock = new CompoundTag();
+            lock.putString("items", "minecraft:diamond");
+            tag.put("lock", lock);
             be.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
             check(!be.canOpen(sp), "the chest is locked");
             LoaderHooks.PROTECTED.add(h.absolutePos(guarded));
