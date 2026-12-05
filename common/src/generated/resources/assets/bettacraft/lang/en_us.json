@@ -4963,6 +4963,7 @@
   "message.bettacraft.tank.break_blocked_critters": "%s small animals still live in this tank (take them out with the net or the menu)",
   "message.bettacraft.tank.break_blocked_interior": "%s is in the interior of this tank. It can only be broken when nobody is inside.",
   "message.bettacraft.tank.break_blocked_nest": "The bubble nest still holds %s eggs or larvae. Wait until the fry swim free.",
+  "message.bettacraft.tank.break_blocked_packed": "%s animal(s) are packed for the trip: put the tank down first",
   "message.bettacraft.tank.break_protected": "Break protection is on: switch it off in the tank menu first",
   "message.bettacraft.tank.break_protection_off": "Break protection is switched off on this server (features.equipment.breakProtection)",
   "message.bettacraft.tank.cannot_take": "%s cannot be put into a bucket",
