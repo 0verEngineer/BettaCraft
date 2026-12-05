@@ -49,4 +49,10 @@ Einstellungen, die Daten des Beckens mit seinen Tieren, das angeschaute Tier und
 den Pfad im Chat kopiert ihn; der Link daneben öffnet das Formular. Zieh die Datei in sein Feld **Diagnosis**, dazu einen
 Absturzbericht aus `crash-reports/`, falls das Spiel abgestürzt ist.
 
+**Was im Bericht steht:** Betriebssystem und Java-Version, Speicher und Kerne, ob es ein dedizierter Server ist und wie
+viele Spieler online sind, die IDs und Versionen aller geladenen Mods, die geänderten Config-Werte, die Daten des Beckens
+mit den IDs (UUIDs) und Daten seiner Tiere und die letzten 200 Zeilen des Debug-Logs. Pfade stehen relativ zum
+Spielordner (`logs/bettacraft-debug.log`); keine IP-Adressen, keine Spielernamen außer denen, die das Becken und das
+Debug-Log nennen (Besitzer, Nutzer). Lies ihn, bevor du ihn hochlädst.
+
 Ideen und Wünsche haben auf derselben Seite ein eigenes Formular.
