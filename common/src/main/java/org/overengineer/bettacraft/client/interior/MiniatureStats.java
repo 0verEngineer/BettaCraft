@@ -30,6 +30,18 @@ public final class MiniatureStats {
     public static int interiorPendingBuilds, interiorWorkerBuilds;
     /** Miniature passes that ran while Iris rendered its shadow map (diagnostics). */
     public static int opaqueStagesInShadow;
+    /**
+     * M77 (A1): render-thread time of the last main frame: the upload and draw of the swaying miniature plants
+     * ({@code endBatch} of their render type), the interior loop (every plant inside, with its {@code endBatch}), the interior
+     * meshes in the last shadow pass.
+     */
+    public static long swayEndBatchNanos, interiorNanos, interiorShadowNanos;
+    /**
+     * M77 (A1): running totals since the start, for averages over a stretch (the tour's stroll prints them; the difference of
+     * two lines divided by the difference of {@link #frames} is the mean per frame): main frames, the time of the swaying
+     * miniature plants (filling + upload/draw), the interior loop, the whole miniature pass.
+     */
+    public static long frames, swayNanosTotal, interiorNanosTotal, miniatureNanosTotal;
 
     private MiniatureStats() {}
 }
