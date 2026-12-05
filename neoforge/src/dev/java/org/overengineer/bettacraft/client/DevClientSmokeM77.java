@@ -52,7 +52,7 @@ import org.slf4j.LoggerFactory;
  *     limit (stage 2): the sway distance shrinks, and no plant stands still that is nearer than a swaying one.</li>
  * </ul>
  * Everything of M77 is read by reflection, so the same scene runs on the code before M77 for the numbers to compare (its
- * guards then fail, which is the point). {@code -Pm77pack=none|<pack.zip>} switches Iris first (with {@code -Pshaders}).
+ * guards then fail, which is the point). {@code -Pm77pack=none,<pack.zip>,...} runs every part once per pack (with {@code -Pshaders}).
  * Screenshots {@code bettacraft_m77_*}.
  */
 final class DevClientSmokeM77 {
@@ -83,12 +83,19 @@ final class DevClientSmokeM77 {
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
         });
-        if (!PACK.isEmpty()) then(1, () -> iris(PACK.equals("none") ? null : PACK, !PACK.equals("none")));
-        then(40, () -> packName = IrisCompat.shaderPackInUse() ? (PACK.isEmpty() || PACK.equals("none") ? "pack" : PACK.replace(".zip", "")) : "none");
-        if (PARTS.contains("room")) room();
-        if (PARTS.contains("reef")) reef();
-        if (PARTS.contains("inside")) inside();
-        if (PARTS.contains("governor")) governor();
+        // -Pm77pack=none,<pack.zip>,...: every part once per pack (one world, one run)
+        for (String pk : PACK.isEmpty() ? new String[] {""} : PACK.split(",")) {
+            String pack = pk.trim();
+            if (!pack.isEmpty()) then(1, () -> iris(pack.equals("none") ? null : pack, !pack.equals("none")));
+            then(60, () -> {
+                packName = IrisCompat.shaderPackInUse() ? (pack.isEmpty() || pack.equals("none") ? "pack" : pack.replace(".zip", "")) : "none";
+                LOGGER.info("[smoketest] M77 pack {}", packName);
+            });
+            if (PARTS.contains("room")) room();
+            if (PARTS.contains("reef")) reef();
+            if (PARTS.contains("inside")) inside();
+            if (PARTS.contains("governor")) governor();
+        }
         then(1, () -> {
             call("swayGovernorForTest", Double.NaN, Double.NaN, Double.NaN);
             PlantMeshRenderer.swayOffForTest = false;
