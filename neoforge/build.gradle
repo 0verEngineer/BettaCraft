@@ -840,6 +840,11 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             if (requireGroup('biomes')) systemProperty 'bettacraft.biomemods', 'true' // M25.1
             if (requireGroup('aquatic')) systemProperty 'bettacraft.aquaticmods', 'true' // M38: the ForeignPlantGameTests then need Alex's Caves
+            // M76: the dev groups of the run (TestGuards.needs fails instead of skipping when a mod of one of them is missing);
+            // compat = the aquarium mods that are on every dev run unless -PnoCompat
+            def devGroups = ['power', 'aquatic', 'biomes', 'storage', 'create', 'quests', 'kubejs', 'facades', 'pipes'].findAll { withGroup(it) }
+            if (!project.hasProperty('noCompat')) devGroups << 'compat'
+            systemProperty 'bettacraft.devgroups', devGroups.join(',')
             // M42: the integration-only GameTests (gametest/integration) are registered, every mod of the group is required
             if (integration) systemProperty 'bettacraft.integration', 'true'
             // M42 part b: the zoo tests (gametest/zoo): animals and plants of mods we do not integrate
@@ -931,7 +936,9 @@ dependencies {
     // M41: the drive adapter's classes extend Create's kinetic block and block entity, whose super types live in the libraries
     // Create bundles (Ponder with Catnip, Flywheel, Registrate): compileOnly from the jars nested in the same Create jar
     // (extracted by extractCreateLibraries, read only). Never in our jar.
-    compileOnly files({ fileTree(layout.buildDirectory.dir('create-libraries')).include('*.jar').files }) { builtBy 'extractCreateLibraries' }
+    // M76: a lazy file tree (walked when javac runs). The former files({ ... .files }) was evaluated when the configuration
+    // cache was stored, before the extraction: the first build of a fresh worktree compiled without the libraries and failed.
+    compileOnly fileTree(layout.buildDirectory.dir('create-libraries')) { include '*.jar'; builtBy 'extractCreateLibraries' }
     compileOnly "maven.modrinth:wthit:${wthit_version}"
     compileOnly "maven.modrinth:badpackets:${badpackets_version}"
     if ((project.hasProperty('wthit') || overlayOnly == 'wthit') && !project.hasProperty('noWthit') && !gameTests) {
