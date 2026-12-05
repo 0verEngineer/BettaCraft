@@ -61,19 +61,51 @@ public final class PondWaterFeatures {
         return Features.enabled(Feature.POND_WATER_FEATURES);
     }
 
-    /** The features fed by the pump's water feature lines and by the outlets of {@code filters} (the pond's counted filters). */
+    /**
+     * The features fed by the pump's water feature lines and by the outlets of {@code filters} (the pond's counted filters). M76 (N6):
+     * every stone counts once: a lower stone of a cascade is fed with the cascade (its top stone's feed), also when it has a pipe of
+     * its own (it used to be fed twice and its oxygen counted twice); a stone two cascades fall into belongs to the first of them.
+     */
     public static List<Feed> find(Level level, PondPumpBlockEntity be, List<PondLines.Lane> lanes, List<FilterPumpHeadBlockEntity> filters) {
-        List<Feed> out = new ArrayList<>();
+        List<Feed> found = new ArrayList<>();
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
         for (PondLines.Lane l : lanes) {
             if (l.use() != PondLines.Use.FEATURE) continue;
             for (WaterFeatureBlockEntity f : on(level, l.network())) {
                 if (!seen.add(f.getBlockPos())) continue;
                 Landing ld = landing(level, be, f);
-                out.add(new Feed(ld.chain(), WaterFeatureBlockEntity.Source.PUMP, l.network(), null, ld));
+                found.add(new Feed(ld.chain(), WaterFeatureBlockEntity.Source.PUMP, l.network(), null, ld));
             }
         }
-        if (!(level instanceof ServerLevel sl)) return out;
+        if (level instanceof ServerLevel sl) filterFeeds(level, sl, be, filters, seen, found);
+        return once(found);
+    }
+
+    /** M76 (N6): the feeds with every stone in one of them: lower stones of a cascade are no feeds of their own, no stone in two chains. */
+    static List<Feed> once(List<Feed> found) {
+        java.util.Set<WaterFeatureBlockEntity> lower = new java.util.HashSet<>();
+        for (Feed f : found) lower.addAll(f.chain().subList(1, f.chain().size()));
+        java.util.Set<WaterFeatureBlockEntity> taken = new java.util.HashSet<>();
+        List<Feed> out = new ArrayList<>();
+        for (Feed f : found) {
+            if (lower.contains(f.first()) || !taken.add(f.first())) continue;
+            List<WaterFeatureBlockEntity> chain = new ArrayList<>();
+            chain.add(f.first());
+            for (WaterFeatureBlockEntity x : f.chain().subList(1, f.chain().size())) {
+                if (!taken.add(x)) break; // the rest of this cascade is fed by another one
+                chain.add(x);
+            }
+            if (chain.size() == f.chain().size()) out.add(f);
+            else {
+                Landing ld = new Landing(f.landing().pond(), f.landing().surfaceY(), List.copyOf(chain));
+                out.add(new Feed(ld.chain(), f.source(), f.line(), f.filter(), ld));
+            }
+        }
+        return out;
+    }
+
+    private static void filterFeeds(Level level, ServerLevel sl, PondPumpBlockEntity be, List<FilterPumpHeadBlockEntity> filters, java.util.Set<BlockPos> seen,
+                                    List<Feed> out) {
         for (FilterPumpHeadBlockEntity h : filters) {
             if (h.isRemoved()) continue;
             for (BlockPos o : h.structure(sl).outlets()) {
@@ -90,7 +122,6 @@ public final class PondWaterFeatures {
                 }
             }
         }
-        return out;
     }
 
     /** The features joined to the pipes of {@code net} (a pipe joined towards a feature's pipe side). */
