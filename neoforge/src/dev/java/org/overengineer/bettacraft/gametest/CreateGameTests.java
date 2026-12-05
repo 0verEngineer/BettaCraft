@@ -612,6 +612,97 @@ public final class CreateGameTests {
         });
     }
 
+    /**
+     * M76.2 (U1): a tank on a minecart contraption (Create's cart assembler) picked up with the wrench: Create discards the
+     * contraption entity and keeps its data in the minecart contraption item. The tank's interior region stays (it used to be
+     * freed like a destroyed contraption's); placed again on a rail and put down, the same tank comes back with its interior.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
+    public static void pickedUpMinecartContraptionKeepsTheRegion(GameTestHelper h) throws Exception {
+        if (!create()) {
+            h.succeed();
+            return;
+        }
+        ServerLevel level = h.getLevel();
+        BlockPos assemblerRel = new BlockPos(4, 1, 4);
+        h.setBlock(new BlockPos(4, 0, 4), Blocks.STONE);
+        h.setBlock(assemblerRel, block("create:cart_assembler").defaultBlockState());
+        TankBlockEntity c = stockedTank(h, 4, 2, 4, 1, 1, 1);
+        UUID tankId = c.getTank().id();
+        InteriorRegion r0 = InteriorManager.ensureRegion(level, c);
+        int regionId = r0.id();
+        ServerLevel interior = InteriorManager.interiorLevel(level.getServer());
+        interior.setBlockAndUpdate(r0.toWorld(3, 0, 3), Blocks.STONE.defaultBlockState());
+        BlockPos assembler = h.absolutePos(assemblerRel);
+        net.minecraft.world.entity.vehicle.Minecart cart = net.minecraft.world.entity.EntityType.MINECART.create(level);
+        cart.moveTo(assembler.getX() + 0.5, assembler.getY(), assembler.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(cart);
+        BlockEntity abe = level.getBlockEntity(assembler);
+        h.assertTrue(abe != null, "the cart assembler's block entity");
+        Method assemble = null;
+        for (Class<?> k = abe.getClass(); k != null && assemble == null; k = k.getSuperclass()) {
+            for (Method m : k.getDeclaredMethods()) if (m.getName().equals("assemble") && m.getParameterCount() == 3) assemble = m;
+        }
+        h.assertTrue(assemble != null, "CartAssemblerBlockEntity.assemble");
+        assemble.setAccessible(true);
+        assemble.invoke(abe, level, assembler, cart);
+        h.assertTrue(!cart.getPassengers().isEmpty(), "the contraption rides the cart");
+        h.assertTrue(TankMultiblock.getBE(level, c.getBlockPos()) == null, "the tank left its place");
+        level.setBlockAndUpdate(assembler, Blocks.RAIL.defaultBlockState()); // an unpowered assembler would put it down again
+        h.runAfterDelay(3, () -> {
+            ServerPlayer sp = MockPlayers.serverPlayer(h);
+            try {
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create:wrench"))));
+                sp.setShiftKeyDown(true);
+                sp.teleportTo(cart.getX() + 1.5, cart.getY(), cart.getZ()); // beside the cart, as a player with a wrench is
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(sp, InteractionHand.MAIN_HAND, cart));
+                ItemStack picked = ItemStack.EMPTY;
+                for (ItemStack st : sp.getInventory().items) {
+                    if (BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().contains("minecart_contraption")) picked = st.copy();
+                }
+                h.assertTrue(!picked.isEmpty(), "the wrench picked the contraption up as an item (cart alive " + cart.isAlive() + ", passengers " + cart.getPassengers() + ")");
+                h.assertTrue(!cart.isAlive(), "the cart is gone");
+                ItemStack item = picked;
+                h.runAfterDelay(3, () -> {
+                    sp.getServer().getPlayerList().remove(sp); // the player with the item stays until the end of the tick
+                    h.assertTrue(InteriorRegions.get(level.getServer()).get(regionId) != null, "the region of the picked-up tank stays");
+                    // placed again on a rail and put down: the same tank with its region
+                    BlockPos rail = h.absolutePos(new BlockPos(12, 1, 12));
+                    level.setBlockAndUpdate(rail.below(), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(rail, Blocks.RAIL.defaultBlockState());
+                    ServerPlayer p2 = MockPlayers.serverPlayer(h);
+                    try {
+                        p2.setItemInHand(InteractionHand.MAIN_HAND, item);
+                        item.useOn(new UseOnContext(level, p2, InteractionHand.MAIN_HAND, item, new BlockHitResult(Vec3.atCenterOf(rail), Direction.UP, rail, false)));
+                    } finally {
+                        p2.getServer().getPlayerList().remove(p2);
+                    }
+                    Entity contraption = null;
+                    for (Entity e : level.getEntities((Entity) null, new AABB(rail).inflate(3), e -> e.getClass().getName().endsWith("OrientedContraptionEntity"))) contraption = e;
+                    h.assertTrue(contraption != null, "the contraption is back on the rail");
+                    Entity placed = contraption;
+                    h.runAfterDelay(2, () -> {
+                        try {
+                            method(placed.getClass(), "disassemble", 0).invoke(placed);
+                        } catch (Exception e) {
+                            throw new GameTestAssertException("disassembly failed: " + e);
+                        }
+                        h.succeedWhen(() -> {
+                            TankBlockEntity n = tankNear(level, rail.above(), tankId, 3);
+                            h.assertTrue(n != null, "the tank stands again");
+                            // the cart put it down turned: its interior turned with it into a new region (bearingTurnsTankAndInterior)
+                            InteriorRegion nr = InteriorRegions.get(level.getServer()).get(n.getTank().regionId());
+                            h.assertTrue(nr != null && interiorBlocks(interior, nr, Blocks.STONE) == 1, "with its interior (the stone came along)");
+                        });
+                    });
+                });
+            } catch (RuntimeException e) {
+                sp.getServer().getPlayerList().remove(sp);
+                throw e;
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ M69.5 point 14: the drive adapter on the cabinet
 
     /**
