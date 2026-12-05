@@ -680,14 +680,29 @@ public final class TankData {
         nextFrogBroodId = Math.max(nextFrogBroodId, o.nextFrogBroodId);
         for (var s : o.frogSpawn) if (containsColumn(s.x, s.z)) frogSpawn.add(s.copy());
         for (var k : o.tadpoles) if (contains(BlockPos.containing(k.x, k.y, k.z))) tadpoles.add(k.copy());
-        tadpoleFood = o.tadpoleFood;
-        copepods = o.copepods; // M48 part b
-        rotifers = o.rotifers;
-        phytoplankton = o.phytoplankton;
-        nauplii = o.nauplii;
-        flies = o.flies; // M49
+        // M76: the food in the water, the plankton and the flies are amounts: each part of a split tank gets its share (like the
+        // critter food above); before, every part got all of it, and splitting a tank multiplied them
+        double share = o.memberCount() <= 0 ? 1 : Math.min(1.0, memberCount() / (double) o.memberCount());
+        tadpoleFood = o.tadpoleFood * share;
+        copepods = o.copepods * share; // M48 part b
+        rotifers = o.rotifers * share;
+        phytoplankton = o.phytoplankton * share;
+        nauplii = o.nauplii * share;
+        flies = o.flies * share; // M49
+        // M76: a mangrove stays with the part whose interior holds its root (interior-local, moved by the offset of this part);
+        // before, every part kept every tree
         mangroves.clear();
-        for (var m : o.mangroves) mangroves.add(m.copy());
+        int s = scale();
+        if (s != o.scale() || s <= 0) {
+            for (var m : o.mangroves) mangroves.add(m.copy());
+        } else {
+            BlockPos off = o.min().subtract(min());
+            for (var m : o.mangroves) {
+                BlockPos cell = o.min().offset(Math.floorDiv(m.x, s), Math.floorDiv(m.y, s), Math.floorDiv(m.z, s));
+                if (!contains(cell)) continue;
+                mangroves.add(m.movedBy(off.getX() * s, off.getY() * s, off.getZ() * s));
+            }
+        }
     }
 
     /**

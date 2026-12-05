@@ -65,7 +65,12 @@ public final class Mangroves {
         }
 
         public Tree copy() {
-            Tree t = new Tree(x, y, z, seed);
+            return movedBy(0, 0, 0);
+        }
+
+        /** M76: a copy with its root moved (interior-local; a tank split into parts). */
+        public Tree movedBy(int dx, int dy, int dz) {
+            Tree t = new Tree(x + dx, y + dy, z + dz, seed);
             t.stage = stage;
             t.progress = progress;
             t.crownLogged = crownLogged;
