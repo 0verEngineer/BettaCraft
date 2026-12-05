@@ -48,6 +48,11 @@ public final class ModonomiconConverter {
     static final int PAGE = 320;
     static final int FIRST_PAGE = 260;
     /**
+     * M76.7: visible characters of an image caption that fit under the picture (three lines of about 21 characters; a longer one
+     * ran over the bottom of the page). A longer caption goes, in italics, at the top of the next text page instead.
+     */
+    static final int CAPTION = 60;
+    /**
      * GuideME scenes as Modonomicon multiblock / entity pages. Off: Modonomicon 1.21.11-1.121.0 draws them away from their
      * frame (its picture-in-picture bounds are offset at the usual GUI scales), so a scene becomes a spotlight of its block
      * (or of the animal's spawn egg) instead. The multiblock data is still written when this is on.
@@ -577,7 +582,12 @@ public final class ModonomiconConverter {
             imgs.add(NS + ":textures/gui/handbook/" + name + ".png");
             p.add("images", imgs);
             p.addProperty("border", true);
-            special(p, alt.isBlank() ? Map.of() : Map.of("text", inline(alt, lang, page.path())));
+            // M76.7: a caption longer than three lines ran over the bottom of the image page; it opens the next text page in italics
+            // instead (packed with the paragraph that follows)
+            String caption = alt.isBlank() ? "" : inline(alt, lang, page.path());
+            boolean fits = plain(caption).length() <= CAPTION;
+            special(p, caption.isEmpty() || !fits ? Map.of() : Map.of("text", caption));
+            if (!caption.isEmpty() && !fits) add("*" + caption.replace("*", "") + "*", true, false);
         }
 
         void recipes(String item) {
