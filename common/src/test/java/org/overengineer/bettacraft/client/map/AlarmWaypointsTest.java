@@ -1,0 +1,87 @@
+package org.overengineer.bettacraft.client.map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.overengineer.bettacraft.network.AlarmWaypointPayload;
+
+/**
+ * M76 (N9): an alarm waypoint the map mod did not take when it came (its map not ready yet, e.g. right at the login) is put in again
+ * by the once-a-second tick, and only once it is there it is not asked again.
+ */
+class AlarmWaypointsTest {
+    /** A map mod that refuses waypoints until it is ready. */
+    private static final class LateMap implements MapWaypoints {
+        boolean ready;
+        int adds;
+        final Map<UUID, BlockPos> shown = new HashMap<>();
+
+        @Override
+        public String id() {
+            return "xaero";
+        }
+
+        @Override
+        public boolean available() {
+            return true;
+        }
+
+        @Override
+        public boolean add(UUID tank, ResourceLocation dimension, BlockPos pos, String label) {
+            adds++;
+            if (!ready) return false;
+            shown.put(tank, pos);
+            return true;
+        }
+
+        @Override
+        public void remove(UUID tank) {
+            shown.remove(tank);
+        }
+    }
+
+    @AfterEach
+    void back() {
+        AlarmWaypoints.mapsForTest(null);
+    }
+
+    private static void second() {
+        for (int i = 0; i < 20; i++) AlarmWaypoints.tick();
+    }
+
+    @Test
+    void aWaypointTheMapDidNotTakeIsPutInLater() {
+        LateMap map = new LateMap();
+        AlarmWaypoints.mapsForTest(List.of(map));
+        second(); // the switches are noted once
+        UUID tank = UUID.nameUUIDFromBytes("m76-n9".getBytes());
+        BlockPos pos = new BlockPos(10, 64, -3);
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, ResourceLocation.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
+        assertEquals(Set.of(), AlarmWaypoints.shownIn(tank), "the map was not ready: not shown");
+        second();
+        assertEquals(Set.of(), AlarmWaypoints.shownIn(tank), "still not ready");
+        int tries = map.adds;
+        assertTrue(tries >= 2, "asked again: " + tries);
+        map.ready = true;
+        second();
+        assertEquals(Set.of("xaero"), AlarmWaypoints.shownIn(tank), "shown once the map is ready");
+        assertEquals(pos, map.shown.get(tank));
+        int after = map.adds;
+        second();
+        second();
+        assertEquals(after, map.adds, "not asked again once it is there");
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, false, ResourceLocation.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
+        assertTrue(map.shown.isEmpty() && AlarmWaypoints.shownIn(tank).isEmpty(), "the alarm cleared: gone");
+        second();
+        assertEquals(after, map.adds, "a cleared alarm is not put in again");
+    }
+}
