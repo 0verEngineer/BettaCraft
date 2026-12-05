@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
@@ -42,6 +41,11 @@ import org.overengineer.bettacraft.platform.item.IItemHandler;
  * <p>Ours offered to Fabric: inside a transaction every insert / extract is simulated against the handler with what the
  * transaction already moved (a ledger), and the total is executed once when the outermost transaction commits; an aborted
  * transaction leaves the handler untouched. Theirs used by us: one transaction per call, committed unless simulating.
+ *
+ * <p>M76: the ledger belongs to the storage, not to the wrapper: every lookup of the same block, side and kind inside one outer
+ * transaction shares it ({@link #ledger}), so two wrappers of one tank cannot both promise its last bucket. The ledgers live
+ * only as long as their outer transaction; there is no cache of wrappers any more (the old {@code WeakHashMap} kept every
+ * wrapper of a handler made per lookup, and with it the block entity and its level, for good).
  */
 public final class FabricTransfer {
     public static final long DROPLETS_PER_MB = 81;
@@ -102,24 +106,75 @@ public final class FabricTransfer {
     // ------------------------------------------------------------------ ours as Fabric storages
 
     public static @Nullable Storage<ItemVariant> toFabric(@Nullable IItemHandler h) {
+        return toFabric(h, null);
+    }
+
+    /** M76: {@code key} names the storage behind the handler (a lookup: block entity or level, position, side), see {@link #ledger}. */
+    public static @Nullable Storage<ItemVariant> toFabric(@Nullable IItemHandler h, @Nullable Object key) {
         if (h == null) return null;
         if (h instanceof TheirItems t) return t.storage;
-        return CACHE_ITEMS.computeIfAbsent(h, OurItems::new);
+        return new OurItems(h, key == null ? new LookupKey("items", h, 0, null) : key);
     }
 
     public static @Nullable Storage<FluidVariant> toFabric(@Nullable IFluidHandler h) {
+        return toFabric(h, null);
+    }
+
+    public static @Nullable Storage<FluidVariant> toFabric(@Nullable IFluidHandler h, @Nullable Object key) {
         if (h == null) return null;
         if (h instanceof TheirFluids t) return t.storage;
-        return new OurFluids(h);
+        return new OurFluids(h, key == null ? new LookupKey("fluids", h, 0, null) : key);
     }
 
     public static @Nullable team.reborn.energy.api.EnergyStorage toFabric(@Nullable IEnergyStorage e) {
-        if (e == null) return null;
-        if (e instanceof TheirEnergy t) return t.storage;
-        return new OurEnergy(e);
+        return toFabric(e, null);
     }
 
-    private static final Map<IItemHandler, OurItems> CACHE_ITEMS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    public static @Nullable team.reborn.energy.api.EnergyStorage toFabric(@Nullable IEnergyStorage e, @Nullable Object key) {
+        if (e == null) return null;
+        if (e instanceof TheirEnergy t) return t.storage;
+        return new OurEnergy(e, key == null ? new LookupKey("energy", e, 0, null) : key);
+    }
+
+    /** M76: the storage a lookup of another mod reached: kind, block entity (or level), position and side. */
+    public record LookupKey(String kind, Object owner, long pos, @Nullable Direction side) {
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof LookupKey k && k.owner == owner && k.pos == pos && k.side == side && k.kind.equals(kind);
+        }
+
+        @Override
+        public int hashCode() {
+            return (System.identityHashCode(owner) * 31 + Long.hashCode(pos)) * 31 + (side == null ? 7 : side.ordinal()) + kind.hashCode();
+        }
+    }
+
+    /** M76: the ledgers of the outer transaction open on this thread (Fabric's transactions belong to one thread). */
+    private static final ThreadLocal<Map<Object, Ledger<?>>> SHARED = new ThreadLocal<>();
+
+    /**
+     * M76 (review U2): the ledger of the storage {@code key} in the outer transaction of {@code tx}, made by {@code make} on the first
+     * use; it is dropped when the outer transaction closes (after the ledgers ran their final commit).
+     */
+    @SuppressWarnings("unchecked")
+    static <K> Ledger<K> ledger(TransactionContext tx, Object key, java.util.function.Supplier<Ledger<K>> make) {
+        Map<Object, Ledger<?>> m = SHARED.get();
+        if (m == null) {
+            Map<Object, Ledger<?>> fresh = new HashMap<>();
+            SHARED.set(fresh);
+            tx.addOuterCloseCallback(result -> {
+                if (SHARED.get() == fresh) SHARED.remove();
+            });
+            m = fresh;
+        }
+        return (Ledger<K>) m.computeIfAbsent(key, k -> make.get());
+    }
+
+    /** M76: storages with a ledger in the outer transaction open on this thread (tests: 0 outside a transaction). */
+    public static int openLedgers() {
+        Map<Object, Ledger<?>> m = SHARED.get();
+        return m == null ? 0 : m.size();
+    }
 
     /** What moved inside a transaction (in, out, the resource); executed once when the outermost transaction commits. */
     static final class Moved {
@@ -169,17 +224,23 @@ public final class FabricTransfer {
     /** Our item handler as a slotted Fabric storage. */
     static final class OurItems implements SlottedStorage<ItemVariant> {
         final IItemHandler handler;
+        final Object key;
         final List<Slot> slots = new ArrayList<>();
-        final Ledger<Integer> ledger = new Ledger<>() {
-            @Override
-            void apply(Integer slot, Moved m) {
-                if (m.out > 0) handler.extractItem(slot, (int) m.out, false);
-                if (m.in > 0 && m.resource instanceof ItemVariant v) handler.insertItem(slot, v.toStack((int) m.in), false);
-            }
-        };
 
-        OurItems(IItemHandler handler) {
+        OurItems(IItemHandler handler, Object key) {
             this.handler = handler;
+            this.key = key;
+        }
+
+        Moved entry(TransactionContext tx, int slot) {
+            final IItemHandler h = handler;
+            return FabricTransfer.<Integer>ledger(tx, key, () -> new Ledger<>() {
+                @Override
+                void apply(Integer s, Moved m) {
+                    if (m.out > 0) h.extractItem(s, (int) m.out, false);
+                    if (m.in > 0 && m.resource instanceof ItemVariant v) h.insertItem(s, v.toStack((int) m.in), false);
+                }
+            }).entry(tx, slot);
         }
 
         void ensure() {
@@ -243,7 +304,7 @@ public final class FabricTransfer {
             @Override
             public long insert(ItemVariant resource, long maxAmount, TransactionContext tx) {
                 if (resource.isBlank() || maxAmount <= 0) return 0;
-                Moved e = ledger.entry(tx, index);
+                Moved e = entry(tx, index);
                 if (e.resource != null && !e.resource.equals(resource)) return 0;
                 int want = (int) Math.min(Integer.MAX_VALUE - e.in, e.in + maxAmount);
                 ItemStack rest = handler.insertItem(index, resource.toStack(want), true);
@@ -259,7 +320,7 @@ public final class FabricTransfer {
             public long extract(ItemVariant resource, long maxAmount, TransactionContext tx) {
                 ItemStack in = handler.getStackInSlot(index);
                 if (in.isEmpty() || !resource.matches(in) || maxAmount <= 0) return 0;
-                Moved e = ledger.entry(tx, index);
+                Moved e = entry(tx, index);
                 int want = (int) Math.min(Integer.MAX_VALUE - e.out, e.out + maxAmount);
                 ItemStack out = handler.extractItem(index, want, true);
                 long got = Math.max(0, out.getCount() - e.out);
@@ -293,23 +354,29 @@ public final class FabricTransfer {
     /** Our fluid handler as a Fabric storage (droplets). */
     static final class OurFluids implements Storage<FluidVariant> {
         final IFluidHandler handler;
-        final Ledger<FluidVariant> fills = new Ledger<>() {
-            @Override
-            void apply(FluidVariant v, Moved m) {
-                if (m.out > 0) handler.drain(stack(v, m.out * DROPLETS_PER_MB), IFluidHandler.FluidAction.EXECUTE);
-                if (m.in > 0) handler.fill(stack(v, m.in * DROPLETS_PER_MB), IFluidHandler.FluidAction.EXECUTE);
-            }
-        };
+        final Object key;
 
-        OurFluids(IFluidHandler handler) {
+        OurFluids(IFluidHandler handler, Object key) {
             this.handler = handler;
+            this.key = key;
+        }
+
+        Moved entry(TransactionContext tx, FluidVariant v) {
+            final IFluidHandler h = handler;
+            return FabricTransfer.<FluidVariant>ledger(tx, key, () -> new Ledger<>() {
+                @Override
+                void apply(FluidVariant f, Moved m) {
+                    if (m.out > 0) h.drain(stack(f, m.out * DROPLETS_PER_MB), IFluidHandler.FluidAction.EXECUTE);
+                    if (m.in > 0) h.fill(stack(f, m.in * DROPLETS_PER_MB), IFluidHandler.FluidAction.EXECUTE);
+                }
+            }).entry(tx, v);
         }
 
         @Override
         public long insert(FluidVariant resource, long maxAmount, TransactionContext tx) {
             long mb = maxAmount / DROPLETS_PER_MB;
             if (resource.isBlank() || mb <= 0) return 0;
-            Moved e = fills.entry(tx, resource);
+            Moved e = entry(tx, resource);
             int want = (int) Math.min(Integer.MAX_VALUE, e.in + mb);
             int fits = handler.fill(stack(resource, want * DROPLETS_PER_MB), IFluidHandler.FluidAction.SIMULATE);
             long accepted = Math.max(0, fits - e.in);
@@ -321,7 +388,7 @@ public final class FabricTransfer {
         public long extract(FluidVariant resource, long maxAmount, TransactionContext tx) {
             long mb = maxAmount / DROPLETS_PER_MB;
             if (resource.isBlank() || mb <= 0) return 0;
-            Moved e = fills.entry(tx, resource);
+            Moved e = entry(tx, resource);
             int want = (int) Math.min(Integer.MAX_VALUE, e.out + mb);
             FluidStack out = handler.drain(stack(resource, want * DROPLETS_PER_MB), IFluidHandler.FluidAction.SIMULATE);
             long got = Math.max(0, out.getAmount() - e.out);
@@ -368,16 +435,22 @@ public final class FabricTransfer {
     /** Our energy buffer as Team Reborn Energy. */
     static final class OurEnergy implements team.reborn.energy.api.EnergyStorage {
         final IEnergyStorage energy;
-        final Ledger<Boolean> ledger = new Ledger<>() {
-            @Override
-            void apply(Boolean key, Moved m) {
-                if (m.out > 0) energy.extractEnergy((int) m.out, false);
-                if (m.in > 0) energy.receiveEnergy((int) m.in, false);
-            }
-        };
+        final Object key;
 
-        OurEnergy(IEnergyStorage energy) {
+        OurEnergy(IEnergyStorage energy, Object key) {
             this.energy = energy;
+            this.key = key;
+        }
+
+        Moved entry(TransactionContext tx) {
+            final IEnergyStorage en = energy;
+            return FabricTransfer.<Boolean>ledger(tx, key, () -> new Ledger<>() {
+                @Override
+                void apply(Boolean k, Moved m) {
+                    if (m.out > 0) en.extractEnergy((int) m.out, false);
+                    if (m.in > 0) en.receiveEnergy((int) m.in, false);
+                }
+            }).entry(tx, Boolean.TRUE);
         }
 
         @Override
@@ -392,7 +465,7 @@ public final class FabricTransfer {
 
         @Override
         public long insert(long maxAmount, TransactionContext tx) {
-            Moved e = ledger.entry(tx, Boolean.TRUE);
+            Moved e = entry(tx);
             int want = (int) Math.min(Integer.MAX_VALUE, e.in + maxAmount);
             long got = Math.max(0, energy.receiveEnergy(want, true) - e.in);
             e.in += got;
@@ -401,7 +474,7 @@ public final class FabricTransfer {
 
         @Override
         public long extract(long maxAmount, TransactionContext tx) {
-            Moved e = ledger.entry(tx, Boolean.TRUE);
+            Moved e = entry(tx);
             int want = (int) Math.min(Integer.MAX_VALUE, e.out + maxAmount);
             long got = Math.max(0, energy.extractEnergy(want, true) - e.out);
             e.out += got;
