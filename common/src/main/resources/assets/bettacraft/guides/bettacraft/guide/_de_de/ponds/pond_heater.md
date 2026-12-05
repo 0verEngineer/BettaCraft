@@ -30,8 +30,9 @@ oder ein anderes Segment), wo Platz ist: auf die Kammern, daneben, gestapelt.
 
 * **Höchstens sechs:** ein Filter zählt höchstens **sechs** Teichheizer und -kühler zusammen, beliebig gemischt (die sechs, die
   dem Pumpenkopf am nächsten sind). Ein siebter tut nichts: das Filterfenster und die Overlays sagen es in Rot.
-* **Ein Teich:** der Multiblock-Filter muss die [Teichpumpe](pond_pump.md) oder ein Rohr ihrer Leitungen berühren (irgendein
-  Teil von ihm). Seine Teichheizer heizen den Teich dann auf seine Zieltemperatur (die Knöpfe -/+ im Reiter Wasser des
+* **Ein Teich:** der Multiblock-Filter muss für den Teich arbeiten: direkt am Teich (an der [Teichpumpe](pond_pump.md), oder Ein-
+  und Auslass im Teichwasser) oder mit Zulauf **und** Rücklauf an den Seiten „Zum Filter“ und „Vom Filter“ der Pumpe (siehe
+  [Ein Filter abseits des Teichs](pond_pump.md)). Seine Teichheizer heizen den Teich dann auf seine Zieltemperatur (die Knöpfe -/+ im Reiter Wasser des
   Teichmenüs), seine Teichkühler kühlen ihn. Bei zu wenig Leistung kommt das Wasser nur einen passenden Teil des Wegs, wie im
   Becken: vier Teichheizer halten den größten Teich (1024 Wasserblöcke) auch bei 0 °C Luft auf 26 °C; drei schaffen etwa 19,5 °C.
 * **Nur diese:** die kleinen, mittleren und großen [Heizstäbe](../equipment/heaters.md) und [Kühler](../equipment/coolers.md)
