@@ -269,7 +269,7 @@ public final class FoodMakerGameTests {
         h.assertTrue(FoodMakerBlockEntity.searches - s0 == 3, "an input changed in place: searched again: " + (FoodMakerBlockEntity.searches - s0));
         var l = FoodMakerBlockEntity.recipes(rm);
         if (!l.isEmpty()) {
-            m.select(l.getLast().id());
+            m.select(l.getLast().id().identifier());
             run(level, m, 20);
             h.assertTrue(FoodMakerBlockEntity.searches - s0 == 4, "another choice: searched again: " + (FoodMakerBlockEntity.searches - s0));
         }

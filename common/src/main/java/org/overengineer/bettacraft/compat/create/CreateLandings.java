@@ -192,7 +192,7 @@ public final class CreateLandings {
         if (stack.is(ModBlocks.TANK.get().asItem())) return false; // a packed tank item is its own thing (PackedTank)
         Tag saved;
         try {
-            saved = stack.save(level.registryAccess());
+            saved = org.overengineer.bettacraft.util.NbtCompat.saveStack(level.registryAccess(), stack);
         } catch (RuntimeException e) {
             return false;
         }
@@ -203,13 +203,13 @@ public final class CreateLandings {
     static boolean holdsTank(Tag tag, UUID tank, int depth) {
         if (depth > 24) return false;
         if (tag instanceof CompoundTag c) {
-            if (c.contains("tank", Tag.TAG_COMPOUND) && c.getCompound("tank").hasUUID("id") && tank.equals(c.getCompound("tank").getUUID("id"))) return true;
-            for (String k : c.getAllKeys()) {
+            if (c.get("tank") instanceof CompoundTag t && org.overengineer.bettacraft.util.NbtCompat.hasUUID(t, "id") && tank.equals(org.overengineer.bettacraft.util.NbtCompat.getUUID(t, "id"))) return true;
+            for (String k : c.keySet()) {
                 Tag v = c.get(k);
                 if ((v instanceof CompoundTag || v instanceof ListTag) && holdsTank(v, tank, depth + 1)) return true;
             }
-        } else if (tag instanceof ListTag l && (l.getElementType() == Tag.TAG_COMPOUND || l.getElementType() == Tag.TAG_LIST)) {
-            for (Tag v : l) if (holdsTank(v, tank, depth + 1)) return true;
+        } else if (tag instanceof ListTag l) { // 26.x lists may mix types: every compound or list in it
+            for (Tag v : l) if ((v instanceof CompoundTag || v instanceof ListTag) && holdsTank(v, tank, depth + 1)) return true;
         }
         return false;
     }
