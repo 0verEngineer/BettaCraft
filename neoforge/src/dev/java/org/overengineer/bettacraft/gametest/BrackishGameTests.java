@@ -260,6 +260,32 @@ public final class BrackishGameTests {
         h.succeed();
     }
 
+    /** M76 (U13): the young settle up to the tank's critter cap ({@code critters.maxPerTank}), not up to a fixed 60. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void amanoYoungSettleUpToTheCritterCap(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        TankBlockEntity brackish = SeahorseGameTests.tank(h, 2, 2, 2, 2, 2, 2, 8000, 12F, 23F);
+        TankData b = brackish.getTank();
+        b.setPhytoplankton(20);
+        double cx = b.min().getX() + 1, cy = b.min().getY() + 0.1, cz = b.min().getZ() + 1;
+        for (int i = 0; i < 80; i++) amano(b, i % 2 == 0, cx, cy, cz);
+        java.util.function.IntSupplier settle = () -> {
+            CritterObject cloud = AmanoLarvae.hatch(b.critters().get(0), b.nextCritterId(), org.overengineer.bettacraft.critters.NetCatching.random(level));
+            cloud.count = 200;
+            cloud.age = AmanoLarvae.larvaDays() + 0.01;
+            b.critterObjects().add(cloud);
+            int before = TankCritters.alive(b);
+            AmanoLarvae.step(level, brackish, 0.01);
+            return TankCritters.alive(b) - before;
+        };
+        int young = settle.getAsInt();
+        check(young > 0, "80 shrimp in the tank (more than 60): young still settle: " + young);
+        check(TankCritters.alive(b) <= TankCritters.maxPerTank(), "never above the cap: " + TankCritters.alive(b));
+        while (TankCritters.alive(b) < TankCritters.maxPerTank()) amano(b, true, cx, cy, cz);
+        check(settle.getAsInt() == 0, "a full tank (" + TankCritters.maxPerTank() + "): no young settle");
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ the switches
 
     /** Archerfish off: the flies are fed as before and nobody shoots; mangroves off: no planting; Amano off: the larvae die. */
