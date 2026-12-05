@@ -8,6 +8,7 @@ plugins {
 }
 // M76: world-name guard and exit-code check of the dev run tasks (devWorlds, devExit)
 apply from: rootProject.file('gradle/dev-runs.gradle')
+apply from: rootProject.file('gradle/verify-jar.gradle')
 
 version = mod_version
 group = mod_group_id
@@ -1770,64 +1771,35 @@ def verifyMinecraft = minecraft_version // captured (the configuration cache has
 def verifyExpected = providers.gradleProperty('expectedVersion')
 def verifyDevClasses = sourceSets.dev.output.classesDirs
 def verifyJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def verifyRules = jarRules // M76: gradle/verify-jar.gradle
 tasks.register('verifyReleaseJar') {
     group = 'verification'
     description = 'Checks the release jar: no dev/smoke/GameTest classes, no foreign assets, version matches'
     dependsOn 'jar', 'devClasses'
     inputs.file(verifyJar)
     inputs.files(verifyDevClasses)
+    inputs.file(rootProject.file('gradle/verify-jar.gradle'))
     inputs.property('expectedVersion', verifyExpected.orElse(''))
     def report = layout.buildDirectory.file('verifyReleaseJar.txt')
     outputs.file(report)
     doLast {
         def jarFile = verifyJar.get().asFile
-        def problems = []
-        // classes of the dev source set, as jar paths
-        def devNames = [] as Set
-        verifyDevClasses.files.each { root ->
-            if (root.isDirectory()) root.eachFileRecurse { f ->
-                if (f.isFile() && f.name.endsWith('.class')) devNames << root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
-            }
-        }
-        def allowed = [
-                ~/^META-INF\/(MANIFEST\.MF|neoforge\.mods\.toml)$/,
-                // M52: the platform layer's implementations (ServiceLoader)
-                ~/^META-INF\/services\/org\.overengineer\.bettacraft\.platform\.(Platform|client\.ClientPlatform)$/,
-                ~/^(bettacraft(\.neoforge)?\.mixins\.json|bettacraft(_logo)?\.png|waila_plugins\.json|pack\.mcmeta|LICENSE_bettacraft)$/,
-                ~/^org\/overengineer\/bettacraft\/.+\.class$/,
-                ~/^assets\/bettacraft\/.+\.(json|png|mcmeta|md|nbt|ogg|txt)$/,
-                ~/^data\/bettacraft\/.+\.(json|nbt|mcfunction)$/,
-                ~/^data\/[a-z0-9_.-]+\/tags\/.+\.json$/,
-                ~/^data\/neoforge\/loot_modifiers\/global_loot_modifiers\.json$/,
-                ~/^data\/neoforge\/data_maps\/item\/compostables\.json$/, // M49: the Chaetomorpha goes into the composter
-        ]
-        def forbidden = [
-                (~/(^|\/)Dev(Smoke|ClientSmoke|ClientShowcase|ClientHooks|Showcase|Upgrade)[^\/]*\.class$/): 'development class',
-                (~/(^|\/)SmokeFreeze[^\/]*\.class$/)                                    : 'smoke test helper',
-                (~/^org\/overengineer\/bettacraft\/gametest\//)                          : 'GameTest class',
-                (~/GameTests?(\$[^\/]*)?\.class$/)                                       : 'GameTest class',
-                (~/^data\/bettacraft\/structure\/empty_[^\/]*\.nbt$/)                     : 'GameTest template',
-                (~/\.(bbmodel|py|pyc|blend|psd|xcf|kra|java|sh|bat|jar|zip)$/)          : 'source or archive file',
-        ]
+        // M76: the rules shared with verifyFabricJar (gradle/verify-jar.gradle) plus the NeoForge entries
+        def scan = verifyRules.scan(jarFile, [
+                allowed     : [~/^META-INF\/neoforge\.mods\.toml$/, ~/^(bettacraft\.neoforge\.mixins\.json|bettacraft\.mixins\.json|pack\.mcmeta)$/],
+                devNames    : verifyRules.devClassNames(verifyDevClasses.files),
+                jarName     : "${verifyModId}-neoforge-${verifyMinecraft}-${verifyVersion}.jar".toString(),
+                mixinConfigs: ["${verifyModId}.mixins.json".toString(), "${verifyModId}.neoforge.mixins.json".toString()]])
+        def problems = scan.problems
+        def classes = scan.classes
+        def count = scan.count
         def toml = null
         def buildJson = null // M73: the build constants of the update check
-        def mixinConfigs = [:]
-        def classes = [] as Set
-        def count = 0
         new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
-            zip.entries().each { e ->
-                if (e.directory) return
-                count++
-                def n = e.name
-                if (n.endsWith('.class')) classes << n
-                if (!allowed.any { n ==~ it }) problems << "not allowed in the jar: ${n}".toString()
-                forbidden.each { re, what -> if (n =~ re) problems << "${what}: ${n}".toString() }
-                if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
-                if (e.size > 2L * 1024 * 1024) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
-                if (n == 'META-INF/neoforge.mods.toml') toml = zip.getInputStream(e).getText('UTF-8')
-                if (n == 'assets/bettacraft/build.json') buildJson = zip.getInputStream(e).getText('UTF-8')
-                if (n ==~ /bettacraft(\.neoforge)?\.mixins\.json/) mixinConfigs[n] = zip.getInputStream(e).getText('UTF-8')
-            }
+            def t = zip.getEntry('META-INF/neoforge.mods.toml')
+            if (t != null) toml = zip.getInputStream(t).getText('UTF-8')
+            def b = zip.getEntry('assets/bettacraft/build.json')
+            if (b != null) buildJson = zip.getInputStream(b).getText('UTF-8')
         }
         if (toml == null) problems << 'META-INF/neoforge.mods.toml missing'
         else {
@@ -1846,16 +1818,6 @@ tasks.register('verifyReleaseJar') {
         def expected = verifyExpected.getOrElse('')
         if (!expected.isEmpty() && expected != verifyVersion) {
             problems << "expected version ${expected} (tag), but mod_version is ${verifyVersion}".toString()
-        }
-        if (jarFile.name != "${verifyModId}-neoforge-${verifyMinecraft}-${verifyVersion}.jar".toString()) problems << "unexpected jar name ${jarFile.name}".toString()
-        ["${verifyModId}.mixins.json", "${verifyModId}.neoforge.mixins.json"].each { String name ->
-            def json = mixinConfigs[name]
-            if (json == null) { problems << "${name} missing".toString(); return }
-            def cfg = new groovy.json.JsonSlurper().parseText(json)
-            def pkg = cfg.package.replace('.', '/')
-            ((cfg.mixins ?: []) + (cfg.client ?: []) + (cfg.server ?: [])).each { String mx ->
-                if (!classes.contains("${pkg}/${mx.replace('.', '/')}.class".toString())) problems << "mixin ${mx} of ${name} is not in the jar".toString()
-            }
         }
         def out = report.get().asFile
         out.parentFile.mkdirs()
