@@ -13,6 +13,9 @@ COMMIT="${1:-6800aec}"
 FROM="${2:-Bettacraft Referenz 1.13.1}"
 NAME="${3:-Bettacraft Kette 1.13.1-1.31.0}"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+# M76: run/saves/$NAME is deleted below: a plain folder name only, never a world of the user
+. "$REPO/tools/upgrade/world_name.sh"
+check_world_name "$NAME"
 WT="${UPGRADE_WORKTREE:-$REPO/../bettacraft-upgrade-chain}"
 SRC="$REPO/run/saves/$FROM"
 [ -f "$SRC/bettacraft_reference.json" ] || { echo "no reference world $SRC (build it with build_reference.sh)"; exit 1; }
