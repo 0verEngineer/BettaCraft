@@ -557,7 +557,11 @@ public final class ModonomiconConverter {
             imgs.add(NS + ":textures/gui/handbook/" + name + ".png");
             p.add("images", imgs);
             p.addProperty("border", true);
-            special(p, alt.isBlank() ? Map.of() : Map.of("text", inline(alt, lang, page.path())));
+            // M76.7: a caption longer than about three lines does not fit under its picture: it opens the following text in italics
+            String caption = alt.isBlank() ? "" : inline(alt, lang, page.path());
+            boolean fits = caption.replaceAll("\\]\\([^)]*\\)", "").replaceAll("[\\[\\]*_]", "").length() <= PatchouliConverter.CAPTION;
+            special(p, caption.isEmpty() || !fits ? Map.of() : Map.of("text", caption));
+            if (!caption.isEmpty() && !fits) add("*" + caption + "*", true, false);
         }
 
         void recipes(String item) {
