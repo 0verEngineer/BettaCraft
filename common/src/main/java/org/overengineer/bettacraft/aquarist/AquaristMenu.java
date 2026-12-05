@@ -281,7 +281,7 @@ public final class AquaristMenu {
                 if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
                 else {
                     var poi = level.getPoiManager();
-                    if (npc.bed() != null && level.isLoaded(npc.bed()) && poi.existsAtPosition(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME, npc.bed())) poi.release(npc.bed());
+                    if (npc.bed() != null && poi.existsAtPosition(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME, npc.bed())) poi.release(npc.bed());
                     npc.clearBed();
                     npc.findHome(level);
                 }

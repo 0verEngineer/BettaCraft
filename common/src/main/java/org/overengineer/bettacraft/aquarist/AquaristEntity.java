@@ -29,8 +29,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -138,8 +136,10 @@ public class AquaristEntity extends PathfinderMob {
     private final Map<String, Long> warnSeen = new HashMap<>();
     /** M69.5: when a warning ("tank|warning") was last said (said again at most once a day). */
     private final Map<String, Long> warnSaid = new HashMap<>();
-    /** M69.5: the warnings said since he was created, "tank|warning" (GameTests). */
+    /** M69.5: the last {@link #WARNINGS_SAID_KEPT} warnings he said, "tank|warning" (GameTests). */
     public final List<String> warningsSaid = new ArrayList<>();
+    /** M76.7 (U12): how many of the said warnings {@link #warningsSaid} keeps (it grew for as long as he lived). */
+    public static final int WARNINGS_SAID_KEPT = 64;
     /** M69.5: what he said last and how often he spoke since he was created (GameTests). */
     @Nullable
     public Component lastSaid;
@@ -391,7 +391,7 @@ public class AquaristEntity extends PathfinderMob {
         var poi = level.getPoiManager();
         if (!poi.existsAtPosition(PoiTypes.HOME, head)) return false;
         BlockPos old = bed;
-        if (old != null && level.isLoaded(old) && poi.existsAtPosition(PoiTypes.HOME, old)) poi.release(old);
+        if (old != null && poi.existsAtPosition(PoiTypes.HOME, old)) poi.release(old);
         BlockPos taken = poi.take(h -> h.is(PoiTypes.HOME), (h, p) -> p.equals(head), head, 1).map(BlockPos::immutable).orElse(null);
         if (taken == null) { // taken by someone else: take the old one back
             if (old != null) poi.take(h -> h.is(PoiTypes.HOME), (h, p) -> p.equals(old), old, 1);
@@ -412,7 +412,7 @@ public class AquaristEntity extends PathfinderMob {
         var poi = level.getPoiManager();
         if (!poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, pos)) return false;
         BlockPos old = workplace;
-        if (old != null && level.isLoaded(old) && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, old)) poi.release(old);
+        if (old != null && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, old)) poi.release(old);
         BlockPos taken = poi.take(h -> h.is(ModVillagers.AQUARIST_POI_KEY), (h, p) -> p.equals(pos), pos, 1).map(BlockPos::immutable).orElse(null);
         if (taken == null) { // occupied: take the old one back
             if (old != null) poi.take(h -> h.is(ModVillagers.AQUARIST_POI_KEY), (h, p) -> p.equals(old), old, 1);
@@ -427,7 +427,7 @@ public class AquaristEntity extends PathfinderMob {
     public void autoBasin(ServerLevel level) {
         BlockPos old = workplace;
         var poi = level.getPoiManager();
-        if (old != null && level.isLoaded(old) && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, old)) poi.release(old);
+        if (old != null && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, old)) poi.release(old);
         workplace = null;
         int r = ServerConfig.getOr(ServerConfig.AQUARIST_HOME_RADIUS, 32);
         takeNearest(poi, h -> h.is(ModVillagers.AQUARIST_POI_KEY), p -> !p.equals(old), blockPosition(), r).ifPresent(p -> workplace = p.immutable());
@@ -620,11 +620,14 @@ public class AquaristEntity extends PathfinderMob {
                 rest = ItemHandlerHelper.insertItemStacked(h, rest, false);
                 if (rest.isEmpty()) break;
             }
-            if (!rest.isEmpty()) {
+            boolean dropped = !rest.isEmpty();
+            if (dropped) {
                 BlockPos at = workplace != null ? workplace.above() : blockPosition();
                 net.minecraft.world.Containers.dropItemStack(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, rest);
             }
-            org.slf4j.LoggerFactory.getLogger("bettacraft/aquarist").info("{} put a fish bag he could not empty into the chest at {}", logName(), workplace);
+            // M76.7 (N12): a debug line (it repeats for every bag), the player hears it once a day by the complaint below
+            if (org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug(
+                    "{} {} a fish bag he could not empty at the workplace {}", logName(), dropped ? "dropped" : "stored", workplace);
         }
         if (!carried.isEmpty()) complain(level, "young_stored", null);
         setCarried(List.of());
@@ -670,6 +673,7 @@ public class AquaristEntity extends PathfinderMob {
             if (lastSaidAt == null || time - lastSaidAt >= WARNING_REPEAT_TICKS || time < lastSaidAt) {
                 warnSaid.put(key, time);
                 warningsSaid.add(key);
+                if (warningsSaid.size() > WARNINGS_SAID_KEPT) warningsSaid.remove(0);
                 say(level, Component.translatable("message.bettacraft.aquarist.warning", org.overengineer.bettacraft.util.Places.tank(c),
                         Component.translatable("aquarist.bettacraft.warning." + w)), ChatFormatting.GOLD);
             }
@@ -780,11 +784,14 @@ public class AquaristEntity extends PathfinderMob {
         return housed();
     }
 
-    /** Gives back the basin and the bed (the POI tickets). */
+    /**
+     * Gives back the basin and the bed (the POI tickets). M76.7 (U11): also when their chunk is not loaded (the POI storage
+     * reads its section as vanilla's villagers do when they release a job site); the ticket used to stay taken for good.
+     */
     public void releaseHome(ServerLevel level) {
         var poi = level.getPoiManager();
-        if (workplace != null && level.isLoaded(workplace) && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, workplace)) poi.release(workplace);
-        if (bed != null && level.isLoaded(bed) && poi.existsAtPosition(PoiTypes.HOME, bed)) poi.release(bed);
+        if (workplace != null && poi.existsAtPosition(ModVillagers.AQUARIST_POI_KEY, workplace)) poi.release(workplace);
+        if (bed != null && poi.existsAtPosition(PoiTypes.HOME, bed)) poi.release(bed);
         if (isSleeping()) stopSleeping();
         workplace = null;
         bed = null;
@@ -821,6 +828,7 @@ public class AquaristEntity extends PathfinderMob {
         if (lastWageDay == day) return;
         boolean first = lastWageDay == Long.MIN_VALUE;
         lastWageDay = day;
+        forgetOld(level.getGameTime());
         if (first) return; // the first day is free
         boolean waiting = waitingForHome(); // M69: a friend waiting for his home: no day without a home counts
         homelessDays = housed() || waiting ? 0 : homelessDays + 1;
@@ -841,37 +849,79 @@ public class AquaristEntity extends PathfinderMob {
         else if (homelessDays >= leave) AquaristArrival.leave(level, this, "homeless");
     }
 
+    /** M69.5 warnings first seen this long ago and still not solved nor said belong to a tank he no longer looks at. */
+    static final long WARN_SEEN_FORGET_TICKS = 4 * 24000L;
+
+    /**
+     * M76.7 (U12): once a day, forgets the times that no longer change anything: complaints and said warnings older than
+     * their one-day pause (an old entry acts as no entry), the warning looks older than their pause and warnings first seen
+     * days ago (a tank broken or given away). These maps are saved with him and grew by every tank and complaint he ever had.
+     */
+    public void forgetOld(long now) {
+        complained.values().removeIf(t -> now - t >= 24000L || now < t);
+        warnSaid.values().removeIf(t -> now - t >= WARNING_REPEAT_TICKS || now < t);
+        warnSeen.values().removeIf(t -> now - t >= WARN_SEEN_FORGET_TICKS || now < t);
+        warnLooks.values().removeIf(t -> now - t >= AquaristWork.WARN_EVERY || now < t);
+    }
+
+    /** Sizes of the remembered times: complaints, warnings seen, warnings said, warning looks (GameTests). */
+    public int[] rememberedTimes() {
+        return new int[] {complained.size(), warnSeen.size(), warnSaid.size(), warnLooks.size()};
+    }
+
     /** Takes the day's wage from the chests at the workplace: emeralds, else food. */
     boolean takeWage(ServerLevel level) {
         int emeralds = ServerConfig.getOr(ServerConfig.AQUARIST_WAGE_EMERALDS, 1), food = ServerConfig.getOr(ServerConfig.AQUARIST_WAGE_FOOD, 3);
         if (emeralds <= 0 && food <= 0) return true;
         List<IItemHandler> chests = AquaristWork.chests(level, this);
-        if (emeralds > 0 && count(chests, s -> s.is(Items.EMERALD)) >= emeralds) {
-            take(chests, s -> s.is(Items.EMERALD), emeralds);
-            return true;
-        }
+        if (emeralds > 0 && takeExactly(chests, s -> s.is(Items.EMERALD), emeralds)) return true;
         java.util.function.Predicate<ItemStack> meal = s -> !s.isEmpty() && org.overengineer.bettacraft.platform.Platform.get().foodProperties(s, this) != null && !AquaristWork.isTankFood(s)
                 && !s.is(ModTags.BETTA_FOOD);
-        if (food > 0 && count(chests, meal) >= food) {
-            take(chests, meal, food);
-            return true;
+        return food > 0 && takeExactly(chests, meal, food);
+    }
+
+    /**
+     * M76.7 (U11): takes {@code n} matching items from the handlers, or nothing. What counts is what the handlers really give
+     * (a simulated extraction first), not what their slots show: a handler that shows items but refuses to give them (or gives
+     * fewer) no longer pays a smaller wage. When the real extraction still comes up short (two handlers of one double chest
+     * show the same items), what was taken goes back. Returns whether all {@code n} were taken.
+     */
+    public static boolean takeExactly(List<IItemHandler> hs, java.util.function.Predicate<ItemStack> p, int n) {
+        if (count(extract(hs, p, n, true)) < n) return false;
+        List<ItemStack> taken = extract(hs, p, n, false);
+        if (count(taken) >= n) return true;
+        for (ItemStack back : taken) { // short: nothing is taken
+            ItemStack rest = back;
+            for (IItemHandler h : hs) {
+                rest = ItemHandlerHelper.insertItemStacked(h, rest, false);
+                if (rest.isEmpty()) break;
+            }
+            if (!rest.isEmpty()) org.overengineer.bettacraft.debug.LogArea.AQUARIST.warnThrottled("wage_rollback",
+                    "Could not put {} back into the wage chest after a short wage", rest);
         }
         return false;
     }
 
-    private static int count(List<IItemHandler> hs, java.util.function.Predicate<ItemStack> p) {
+    private static int count(List<ItemStack> stacks) {
         int n = 0;
-        for (IItemHandler h : hs) for (int i = 0; i < h.getSlots(); i++) if (p.test(h.getStackInSlot(i))) n += h.getStackInSlot(i).getCount();
+        for (ItemStack s : stacks) n += s.getCount();
         return n;
     }
 
-    private static void take(List<IItemHandler> hs, java.util.function.Predicate<ItemStack> p, int n) {
+    private static List<ItemStack> extract(List<IItemHandler> hs, java.util.function.Predicate<ItemStack> p, int n, boolean simulate) {
+        List<ItemStack> got = new ArrayList<>();
+        int left = n;
         for (IItemHandler h : hs) {
-            for (int i = 0; i < h.getSlots() && n > 0; i++) {
-                if (!p.test(h.getStackInSlot(i))) continue;
-                n -= h.extractItem(i, n, false).getCount();
+            for (int i = 0; i < h.getSlots() && left > 0; i++) {
+                ItemStack s = h.getStackInSlot(i);
+                if (s.isEmpty() || !p.test(s)) continue;
+                ItemStack out = h.extractItem(i, left, simulate);
+                if (out.isEmpty()) continue;
+                got.add(out);
+                left -= out.getCount();
             }
         }
+        return got;
     }
 
     /** How fast he works now (slower without his wage). */
