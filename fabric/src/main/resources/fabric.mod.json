@@ -44,7 +44,7 @@
     "fabricloader": ">=0.19.4",
     "minecraft": "${fabric_minecraft_dependency}",
     "java": ">=25",
-    "fabric-api": "*",
+    "fabric-api": ">=0.166.0",
     "forgeconfigapiport": ">=26.2.0"
   },
   "suggests": {
