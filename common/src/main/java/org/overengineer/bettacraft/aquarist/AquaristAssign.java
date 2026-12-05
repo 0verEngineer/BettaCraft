@@ -18,6 +18,8 @@ import org.overengineer.bettacraft.tank.TankBlockEntity;
  * M66: assigning the chest of his wage or his bed. The menu's button starts it ({@link #start}); the next right-click of that
  * player on a chest (or any container block) or a bed assigns it, within {@code hiredAquarist.homeRadius} blocks of his
  * workplace. A click on anything else says why it does not fit and keeps waiting; it times out after a minute.
+ * M76: only a block the player may use himself: a locked container ({@code LockCode}) or one a protection mod (claims) keeps
+ * from him is refused ({@link org.overengineer.bettacraft.platform.Platform#mayUseBlock}); his NPC took wage and food from it.
  */
 public final class AquaristAssign {
     /** What a player is about to assign. */
@@ -63,12 +65,19 @@ public final class AquaristAssign {
         else p.displayClientMessage(err.copy().withStyle(ChatFormatting.RED), true);
     }
 
+    /** M76: whether the player may use the block himself (a lock of a container, protection mods). */
+    static boolean mayUse(ServerPlayer p, BlockPos pos) {
+        if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity c && !c.canOpen(p)) return false;
+        return org.overengineer.bettacraft.platform.Platform.get().mayUseBlock(p, pos);
+    }
+
     /** Assigns the block at {@code pos}; returns the reason when it does not fit, null when done (the menu opens again). */
     public static Component assign(ServerLevel level, ServerPlayer p, AquaristEntity npc, BlockPos pos, Kind kind) {
         if (!p.getUUID().equals(npc.employer()) && !org.overengineer.bettacraft.util.Perms.has(p, 2)) return Component.translatable("message.bettacraft.aquarist.not_yours");
         BlockPos from = npc.workplace() != null ? npc.workplace() : npc.blockPosition();
         int r = ServerConfig.getOr(ServerConfig.AQUARIST_HOME_RADIUS, 32);
         if (pos.distSqr(from) > (double) r * r) return Component.translatable("message.bettacraft.aquarist.assign_far", r);
+        if (!mayUse(p, pos)) return Component.translatable("message.bettacraft.aquarist.assign_no_access");
         if (kind == Kind.BASIN) {
             if (!level.getBlockState(pos).is(org.overengineer.bettacraft.registry.ModBlocks.BREEDING_BASIN.get())) return Component.translatable("message.bettacraft.aquarist.assign_no_basin");
             if (!npc.assignBasin(level, pos)) return Component.translatable("message.bettacraft.aquarist.assign_basin_taken");

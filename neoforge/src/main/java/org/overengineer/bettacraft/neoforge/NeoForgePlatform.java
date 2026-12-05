@@ -125,6 +125,19 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public boolean mayUseBlock(ServerPlayer player, BlockPos pos) {
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        NeoForgeGameEvents.SIMULATED_USE.set(Boolean.TRUE);
+        try {
+            var e = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                    new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit));
+            return !e.isCanceled() && !e.getUseBlock().isFalse();
+        } finally {
+            NeoForgeGameEvents.SIMULATED_USE.remove();
+        }
+    }
+
+    @Override
     public @Nullable IItemHandler itemHandler(Level level, BlockPos pos, @Nullable Direction side) {
         return org.overengineer.bettacraft.neoforge.transfer.FromResources.items(level.getCapability(Capabilities.Item.BLOCK, pos, side));
     }
