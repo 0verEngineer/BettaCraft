@@ -30,6 +30,7 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
   `compat`; the repeating warnings are throttled).
 
 ### Fixed
+- The food maker made nothing once a product was chosen in its window (the choice was never found among the recipes).
 - Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
 - Shift-clicking items onto a stack in a machine (food maker, crucible, cabinet, feeder, fertilizer maker, calcium
   reactor, dosing pump, external filter) did not mark the machine changed, so the change could be lost when its chunk
