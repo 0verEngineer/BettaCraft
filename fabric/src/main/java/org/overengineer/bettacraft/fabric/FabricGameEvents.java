@@ -46,6 +46,9 @@ public final class FabricGameEvents {
         return GameEvents.has(type);
     }
 
+    /** M76: set while {@code FabricPlatform#mayUseBlock} asks the use callbacks (our handlers stay out of it). */
+    static final ThreadLocal<Boolean> SIMULATED_USE = new ThreadLocal<>();
+
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(s -> post(new ServerTickEvent.Post(s)));
         ServerTickEvents.END_LEVEL_TICK.register(l -> post(new LevelTickEvent.Post(l)));
@@ -62,6 +65,7 @@ public final class FabricGameEvents {
         // EntityInteract: in Player#interactOn like on NeoForge (fabric/mixin/PlayerInteractMixin), not in Fabric's
         // UseEntityCallback (only the packet handler calls that)
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (SIMULATED_USE.get() != null) return InteractionResult.PASS; // M76: Platform#mayUseBlock asks the other mods only
             var e = post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
             if (e.isCanceled()) return orFail(e.getCancellationResult());
             // no block use (beds in the interior): nothing happens, like NeoForge without the block's own action
