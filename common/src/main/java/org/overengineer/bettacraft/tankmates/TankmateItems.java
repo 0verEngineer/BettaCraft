@@ -143,11 +143,15 @@ public final class TankmateItems {
             LifeStage st = k.age >= k.totalDays() * 0.5 ? LifeStage.FRY : LifeStage.FRY;
             for (int i = 0; i < k.count; i++) {
                 Vec3 p = new TankWaterVolume(t).clamp(k.pos().add((r.nextDouble() - 0.5) * 0.3, -0.1, (r.nextDouble() - 0.5) * 0.3), 0.1, 0.1, 0.05);
-                if (TankmateBreeding.spawn(level, c, k.species, org.overengineer.bettacraft.world.Wildlife.mutate(k.species, TankmateGenes.cross(k.mother, k.father, r::nextLong), r::nextLong), r.nextBoolean(), st, k.generation, p) != null) freed++;
+                // M76: the sex once, for the genome (the X and Y of the livebearers) and the animal; before, two separate draws gave
+                // half of the young the genome of the other sex
+                boolean female = r.nextBoolean();
+                TankmateGenes g = org.overengineer.bettacraft.world.Wildlife.mutate(k.species, TankmateGenes.cross(k.mother, k.father, female, r::nextLong), r::nextLong);
+                if (TankmateBreeding.spawn(level, c, k.species, g, female, st, k.generation, p) != null) freed++;
             }
         }
         ItemStack item = new ItemStack(ModItems.BREEDING_BOX.get());
-        if (!player.getInventory().add(item)) player.drop(item, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, item); // M76: never lost in a full creative inventory
         level.playSound(null, c.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.8F, 1.2F);
         TankCare.log(level, c, "log.bettacraft.tm.box_out", TankCare.nameArg(player), String.valueOf(freed));
         c.markTankChanged();
@@ -250,7 +254,7 @@ public final class TankmateItems {
         bag.set(ModDataComponents.TANKMATE_CLUTCH.get(), k.save());
         bag.set(DataComponents.MAX_STACK_SIZE, 1);
         if (!player.getAbilities().instabuild) inv.getItem(slot).shrink(1);
-        if (!inv.add(bag)) player.drop(bag, false, net.minecraft.util.Prediction.SERVER_ONLY);
+        org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, bag); // M76: never lost in a full creative inventory
         level.playSound(null, c.getBlockPos(), SoundEvents.BUCKET_FILL_FISH, SoundSource.BLOCKS, 0.8F, 1.4F);
         TankCare.log(level, c, "log.bettacraft.tm.clutch_out", TankCare.nameArg(player), "@" + k.species.translationKey(), String.valueOf(k.count));
         c.markTankChanged();

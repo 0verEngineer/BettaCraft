@@ -99,7 +99,7 @@ public final class Substrate {
         if (refund.isEmpty()) return;
         org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowel.keepCredit(player, refund);
         for (ItemStack back : refund.whole()) {
-            if (!player.getInventory().add(back)) player.drop(back, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, back); // M76: never lost in a full creative inventory
         }
     }
 
