@@ -515,9 +515,13 @@ public final class MovementGameTests {
             for (int pass = 0; pass < 2; pass++) {
                 Features.set(Feature.LIVELY_MOVEMENT, pass == 0);
                 for (int w = 0; w < 40; w++) for (HerpEntity e : all) e.tick(); // warm up
-                long t0 = System.nanoTime();
-                for (int k = 0; k < 200; k++) for (HerpEntity e : all) e.tick();
-                ms[pass] = (System.nanoTime() - t0) / 1e6 / 200;
+                // M76 (U16): the best of three rounds (a garbage collection or a busy machine in one round made the wall clock flaky)
+                ms[pass] = Double.MAX_VALUE;
+                for (int round = 0; round < 3; round++) {
+                    long t0 = System.nanoTime();
+                    for (int k = 0; k < 200; k++) for (HerpEntity e : all) e.tick();
+                    ms[pass] = Math.min(ms[pass], (System.nanoTime() - t0) / 1e6 / 200);
+                }
             }
             com.mojang.logging.LogUtils.getLogger().info("[gametest] benchmark: M54 24 amphibians and reptiles in 12 terraria: lively {} ms per tick, off {} ms per tick",
                     String.format(Locale.ROOT, "%.3f", ms[0]), String.format(Locale.ROOT, "%.3f", ms[1]));
