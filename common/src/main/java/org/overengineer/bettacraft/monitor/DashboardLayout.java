@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 
 /**
  * M27: the dashboard of one monitor screen: tiles on a grid of {@link #CELLS} cells per monitor block and axis (an 8 x 5

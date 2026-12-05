@@ -1,24 +1,10 @@
 package org.overengineer.bettacraft.api;
 
-import org.overengineer.bettacraft.config.Features;
-import org.overengineer.bettacraft.config.Feature;
-import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import org.overengineer.bettacraft.platform.event.EventPriority;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.LivingDeathEvent;
-import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.config.CommonConfig;
-import org.overengineer.bettacraft.entity.betta.BettaEntity;
-import org.overengineer.bettacraft.registry.ModTags;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
 import org.overengineer.bettacraft.tank.TankInhabitants;
 import static org.overengineer.bettacraft.api.ApiEvents.*;

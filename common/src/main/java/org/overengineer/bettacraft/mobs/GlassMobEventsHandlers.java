@@ -6,7 +6,6 @@ import org.overengineer.bettacraft.platform.event.LivingChangeTargetEvent;
 import org.overengineer.bettacraft.platform.event.LivingDropsEvent;
 import org.overengineer.bettacraft.platform.event.LivingExperienceDropEvent;
 import org.overengineer.bettacraft.platform.event.MobDespawnEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.tank.TankInhabitants;
 import static org.overengineer.bettacraft.mobs.GlassMobEvents.*;
 
