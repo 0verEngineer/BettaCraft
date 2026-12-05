@@ -90,6 +90,8 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
 
 ### Minecraft 1.21.11
 - Everything above as on 1.21.1, on both loaders.
+- Fixed: the FTB Quests chapter of `modpack/` showed the substrate trowel, pond heater and water features quests without a
+  title or text (FTB Quests 2111 reads them from the chapter's lang file, which missed them).
 - Known gap (as before): Create has no build for Minecraft 1.21.11, so the Create fix of this section (a minecart
   contraption picked up with the wrench keeps its tanks' interiors) and the Create drive adapter on the aquarium cabinet
   (on the other versions since M69.5) are not part of this version (`VersionGaps`).
