@@ -154,13 +154,37 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
 
     // ------------------------------------------------------------------ recipes
 
-    /** Every recipe of the food maker in a fixed order (by id): the list the window steps through (null: the client's, M52b). */
-    public static List<RecipeHolder<FoodMakerRecipe>> recipes(RecipeManager rm) {
+    /**
+     * Every recipe of the food maker in a fixed order (by id): the list the window steps through (null: the client's, M52b). M76 (N5): kept per recipe manager
+     * while its recipes stay the same (a reload or a new recipe sync replaces the collection {@code getRecipes()} returns); it was
+     * copied and sorted every tick of every food maker.
+     */
+    public static List<RecipeHolder<FoodMakerRecipe>> recipes(@Nullable RecipeManager rm) {
+        // null: the client's list (M52b), replaced by every recipe sync
+        Object marker = rm == null ? org.overengineer.bettacraft.crafting.RecipeSync.client() : rm.getRecipes();
+        synchronized (SORTED) {
+            Object[] k = SORTED.get(rm);
+            if (k != null && k[0] == marker) {
+                @SuppressWarnings("unchecked") List<RecipeHolder<FoodMakerRecipe>> l = (List<RecipeHolder<FoodMakerRecipe>>) k[1];
+                return l;
+            }
+        }
         List<RecipeHolder<FoodMakerRecipe>> l = rm == null ? new ArrayList<>(org.overengineer.bettacraft.crafting.RecipeSync.client().foodMaker())
                 : new ArrayList<>(org.overengineer.bettacraft.crafting.RecipeCompat.byType(rm, ModRecipes.FOOD_MAKER_TYPE.get()));
         l.sort(Comparator.comparing(h -> h.id().toString()));
+        l = List.copyOf(l);
+        synchronized (SORTED) {
+            SORTED.put(rm, new Object[]{marker, l});
+        }
+        sorts++;
         return l;
     }
+
+    private static final java.util.Map<RecipeManager, Object[]> SORTED = new java.util.WeakHashMap<>();
+    /** M76: how often the recipe list was sorted and the recipe looked for (the GameTest checks both stay put while idle). */
+    public static int sorts, searches;
+    /** M76 (N5): the last search of {@link #current}: the inputs, the choice and the recipes it was made with, and what it found. */
+    private final org.overengineer.bettacraft.util.InputMemo<FoodMakerRecipe> memo = new org.overengineer.bettacraft.util.InputMemo<>();
 
     /** 0 = automatic, else 1 + the index in {@link #recipes}. */
     public int selectedIndex(RecipeManager rm) {
@@ -197,16 +221,24 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
         return l;
     }
 
-    /** The recipe it makes now: the chosen one if the inputs hold it, or (automatic) the one with the most ingredients. */
+    /**
+     * The recipe it makes now: the chosen one if the inputs hold it, or (automatic) the one with the most ingredients. M76 (N5): looked
+     * for again only when the inputs, the choice or the recipes changed (it ran every tick, also while the machine stood idle).
+     */
     @Nullable
     public FoodMakerRecipe current(Level level) {
-        List<ItemStack> in = FoodMakerRecipe.copy(inputs());
+        List<RecipeHolder<FoodMakerRecipe>> all = recipes(org.overengineer.bettacraft.crafting.RecipeCompat.manager(level));
+        List<ItemStack> raw = inputs();
+        if (memo.valid(raw, all, selected)) return memo.value();
+        searches++;
+        List<ItemStack> in = FoodMakerRecipe.copy(raw);
         FoodMakerRecipe best = null;
-        for (RecipeHolder<FoodMakerRecipe> h : recipes(org.overengineer.bettacraft.crafting.RecipeCompat.manager(level))) {
+        for (RecipeHolder<FoodMakerRecipe> h : all) {
             if (selected != null && !h.id().equals(selected)) continue;
             if (h.value().take(in) == null) continue;
             if (best == null || weight(h.value()) > weight(best)) best = h.value();
         }
+        memo.put(raw, all, selected, best);
         return best;
     }
 
