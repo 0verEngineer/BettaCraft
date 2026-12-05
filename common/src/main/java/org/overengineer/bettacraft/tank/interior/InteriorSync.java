@@ -62,6 +62,17 @@ public final class InteriorSync {
     public static final TicketType<ChunkPos> ENCODE_TICKET = TicketType.create("bettacraft_miniature", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
     /** M70: chunk columns holding a ticket of the background encoding at once (all regions together). */
     static final int WINDOW = 48;
+    /**
+     * M76: the tickets of a job are added again this often (below the lifespan of {@link #ENCODE_TICKET}): a job that waited
+     * longer than the lifespan (another region held the time budget) kept dead tickets, its chunks unloaded, and the window of
+     * all regions filled up with them until no miniature was encoded any more.
+     */
+    static final int RENEW_TICKS = 50;
+    /** M76: renewals of encode tickets so far (tests). */
+    public static volatile int ticketRenewals;
+    /** M76: GameTests hold the encoding of the jobs (their tickets go on) to see the tickets renewed. */
+    public static volatile boolean holdJobsForTests;
+
     /** M70: main-thread time per tick for the background encoding. */
     static final long BUDGET_NANOS = 3_000_000L;
     /** M70: a region that changed is encoded again (for its snapshot) this many ticks after its last change. */
@@ -101,6 +112,8 @@ public final class InteriorSync {
         int version;
         final LongArrayList columns = new LongArrayList();
         final LongOpenHashSet ticketed = new LongOpenHashSet();
+        /** M76: server tick of the last renewal of {@link #ticketed} (-1: not yet). */
+        int renewedAt = -1;
         final LinkedHashSet<UUID> players = new LinkedHashSet<>();
         InteriorSnapshot snap = new InteriorSnapshot();
         Long2IntOpenHashMap counts = new Long2IntOpenHashMap();
@@ -633,6 +646,18 @@ public final class InteriorSync {
         int limit = ServerConfig.getOr(ServerConfig.INTERIOR_MAX_RENDERED_BLOCKS, 262144);
         int inFlight = 0;
         for (Job j : JOBS.values()) inFlight += j.ticketed.size();
+        // M76: renew the tickets of every job (also those this tick's budget does not reach) before they run out
+        int now = server.getTickCount();
+        for (Job j : JOBS.values()) {
+            if (j.renewedAt < 0) j.renewedAt = now;
+            if (now - j.renewedAt < RENEW_TICKS) continue;
+            j.renewedAt = now;
+            for (long c : j.ticketed) {
+                ChunkPos cp = new ChunkPos(c);
+                in.getChunkSource().addRegionTicket(ENCODE_TICKET, cp, 0, cp); // adding it again renews its lifespan
+                ticketRenewals++;
+            }
+        }
         BlockState[] buf = new BlockState[InteriorSnapshot.SECTION_VOLUME];
         var it = JOBS.values().iterator();
         while (it.hasNext()) {
@@ -659,7 +684,7 @@ public final class InteriorSync {
                 jobTickets++;
             }
             // the loaded columns in order, as long as there is time; a column on its way stops this region for this tick
-            while (job.next < job.columns.size() && System.nanoTime() < deadline) {
+            while (!holdJobsForTests && job.next < job.columns.size() && System.nanoTime() < deadline) {
                 long c = job.columns.getLong(job.next);
                 LevelChunk chunk = in.getChunkSource().getChunkNow(ChunkPos.getX(c), ChunkPos.getZ(c));
                 if (chunk == null) break;

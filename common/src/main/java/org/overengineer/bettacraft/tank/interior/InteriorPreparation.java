@@ -49,7 +49,11 @@ public final class InteriorPreparation {
         int nextChunk;
         /** Chunks [nextChunk, ticketedTo) hold a ticket; refreshed every REFRESH_TICKS. */
         int ticketedTo;
-        int lastRefresh = Integer.MIN_VALUE;
+        // M76: was Integer.MIN_VALUE: ticks - MIN_VALUE overflowed to a negative number, so the window was never renewed and
+        // a job that needed longer than the ticket lifespan lost its chunks and never finished
+        int lastRefresh;
+        /** M76: renewals of the window so far (tests). */
+        int refreshes;
         final long startNanos = System.nanoTime();
         long mainThreadNanos;
         int ticks;
@@ -67,6 +71,20 @@ public final class InteriorPreparation {
     public static volatile String lastStats = "";
 
     private InteriorPreparation() {}
+
+    /** M76: GameTests hold the writing of the shell (the tickets go on) to see the window renewed over a long preparation. */
+    public static volatile boolean holdWritesForTests;
+
+    /** M76 test hook: how often the ticket window of the job was renewed (-1 without job). */
+    public static int refreshes(int regionId) {
+        Job j = JOBS.get(regionId);
+        return j == null ? -1 : j.refreshes;
+    }
+
+    /** M76: whether the renewal of the ticket window is due ({@code lastRefresh} starts at 0, the job's first tick tickets the window). */
+    static boolean refreshDue(int ticks, int lastRefresh) {
+        return ticks - lastRefresh >= REFRESH_TICKS;
+    }
 
     /** Test hook (M17): chunks holding a ticket of the job (-1 without job). */
     public static int ticketedChunks(int regionId) {
@@ -117,16 +135,19 @@ public final class InteriorPreparation {
             }
             long t0 = System.nanoTime();
             int windowEnd = Math.min(job.chunks.size(), job.nextChunk + WINDOW);
-            boolean refresh = job.ticks - job.lastRefresh >= REFRESH_TICKS;
+            boolean refresh = refreshDue(job.ticks, job.lastRefresh);
             for (int i = refresh ? job.nextChunk : Math.max(job.nextChunk, job.ticketedTo); i < windowEnd; i++) {
                 ChunkPos cp = new ChunkPos(job.chunks.getLong(i));
                 level.getChunkSource().addRegionTicket(TICKET, cp, 0, cp); // adding it again renews its lifespan
             }
-            if (refresh) job.lastRefresh = job.ticks;
+            if (refresh) {
+                job.lastRefresh = job.ticks;
+                job.refreshes++;
+            }
             job.ticketedTo = Math.max(job.ticketedTo, windowEnd);
             boolean finished = true;
             while (job.nextChunk < job.chunks.size()) {
-                if (System.nanoTime() - tickStart > budget) {
+                if (holdWritesForTests || System.nanoTime() - tickStart > budget) {
                     finished = false;
                     break;
                 }
