@@ -6,7 +6,6 @@ import org.overengineer.bettacraft.config.Feature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -252,7 +251,7 @@ public final class FoodMakerGameTests {
     public static void foodMakerLooksForItsRecipeOnlyWhenSomethingChanged(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         FoodMakerBlockEntity m = maker(h, new BlockPos(2, 1, 2));
-        var rm = level.getRecipeManager();
+        var rm = org.overengineer.bettacraft.crafting.RecipeCompat.manager(level);
         h.assertTrue(FoodMakerBlockEntity.recipes(rm) == FoodMakerBlockEntity.recipes(rm), "the sorted recipe list is kept");
         m.items().setStackInSlot(0, new ItemStack(Items.COD));
         m.items().setStackInSlot(1, new ItemStack(Items.WHEAT));
@@ -269,7 +268,7 @@ public final class FoodMakerGameTests {
         h.assertTrue(FoodMakerBlockEntity.searches - s0 == 3, "an input changed in place: searched again: " + (FoodMakerBlockEntity.searches - s0));
         var l = FoodMakerBlockEntity.recipes(rm);
         if (!l.isEmpty()) {
-            m.select(l.getLast().id());
+            m.select(l.getLast().id().identifier());
             run(level, m, 20);
             h.assertTrue(FoodMakerBlockEntity.searches - s0 == 4, "another choice: searched again: " + (FoodMakerBlockEntity.searches - s0));
         }
@@ -283,7 +282,7 @@ public final class FoodMakerGameTests {
         ServerLevel level = h.getLevel();
         h.setBlock(new BlockPos(6, 2, 2), ModBlocks.CRUCIBLE.get().defaultBlockState());
         BlockPos pos = h.absolutePos(new BlockPos(6, 2, 2));
-        if (!(level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.crucible.CrucibleBlockEntity c)) throw new GameTestAssertException("no crucible");
+        if (!(level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.crucible.CrucibleBlockEntity c)) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("no crucible");
         c.items().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 4));
         c.items().setStackInSlot(1, new ItemStack(Items.COAL, 1));
         int s0 = org.overengineer.bettacraft.crucible.CrucibleBlockEntity.searches;

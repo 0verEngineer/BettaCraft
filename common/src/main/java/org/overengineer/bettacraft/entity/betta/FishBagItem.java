@@ -92,7 +92,7 @@ public class FishBagItem extends Item {
         net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
         data.put(STORED_KEY, withId.copy());
         bag.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
-        ResourceLocation id = ResourceLocation.tryParse(withId.getString("id"));
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(withId.getStringOr("id", ""));
         if (id != null) bag.set(ModDataComponents.BAG_ENTITY.get(), id);
         bag.set(DataComponents.MAX_STACK_SIZE, 1);
         return bag;

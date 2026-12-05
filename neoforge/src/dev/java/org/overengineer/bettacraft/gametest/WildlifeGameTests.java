@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -630,7 +629,7 @@ public final class WildlifeGameTests {
         String kind = TankCritters.groupKey(fresh.getTank().critters().getFirst());
         sp.getInventory().add(new ItemStack(Items.BUCKET));
         TankCritters.takeOut(level, fresh, sp, kind, false, 5, TankCritters.SEX_ANY, true);
-        check(sp.getInventory().items.stream().noneMatch(s -> s.getItem() instanceof CritterBucketItem), "off: snails went into a bucket");
+        check(sp.getInventory().getNonEquipmentItems().stream().noneMatch(s -> s.getItem() instanceof CritterBucketItem), "off: snails went into a bucket");
         check(fresh.getTank().critters().size() == 5, "off: the snails stay in the tank: " + fresh.getTank().critters().size());
         h.succeed();
     }

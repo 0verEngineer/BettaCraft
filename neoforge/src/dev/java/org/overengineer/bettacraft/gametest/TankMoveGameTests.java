@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -14,8 +14,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.critters.CritterGenes;
 import org.overengineer.bettacraft.critters.CritterSpecies;
@@ -74,13 +74,13 @@ public final class TankMoveGameTests {
         BlockPos na = a.south(6), nb = b.south(6);
         level.setBlock(na, state, 3);
         level.setBlock(nb, state, 3);
-        TankMultiblock.getBE(level, na).loadWithComponents(da, reg);
-        TankMultiblock.getBE(level, nb).loadWithComponents(db, reg);
+        TankMultiblock.getBE(level, na).loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(reg, da));
+        TankMultiblock.getBE(level, nb).loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(reg, db));
         h.assertTrue(TankMultiblock.getBE(level, na).movedFrom() != null, "the controller knows it was moved");
         // saved and loaded again before any tick (the chunk unloaded while the blocks waited for each other)
         for (BlockPos p : List.of(na, nb)) {
             TankBlockEntity be = TankMultiblock.getBE(level, p);
-            be.loadWithComponents(be.saveWithoutMetadata(reg), reg);
+            be.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(reg, be.saveWithoutMetadata(reg)));
         }
         h.assertTrue(a.equals(TankMultiblock.getBE(level, na).movedFrom()), "the reloaded controller still knows where it came from");
         h.succeedWhen(() -> {

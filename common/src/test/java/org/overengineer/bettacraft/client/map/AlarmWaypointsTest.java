@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.overengineer.bettacraft.network.AlarmWaypointPayload;
@@ -36,7 +35,7 @@ class AlarmWaypointsTest {
         }
 
         @Override
-        public boolean add(UUID tank, ResourceLocation dimension, BlockPos pos, String label) {
+        public boolean add(UUID tank, net.minecraft.resources.Identifier dimension, BlockPos pos, String label) {
             adds++;
             if (!ready) return false;
             shown.put(tank, pos);
@@ -65,7 +64,7 @@ class AlarmWaypointsTest {
         second(); // the switches are noted once
         UUID tank = UUID.nameUUIDFromBytes("m76-n9".getBytes());
         BlockPos pos = new BlockPos(10, 64, -3);
-        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, ResourceLocation.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, net.minecraft.resources.Identifier.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
         assertEquals(Set.of(), AlarmWaypoints.shownIn(tank), "the map was not ready: not shown");
         second();
         assertEquals(Set.of(), AlarmWaypoints.shownIn(tank), "still not ready");
@@ -79,7 +78,7 @@ class AlarmWaypointsTest {
         second();
         second();
         assertEquals(after, map.adds, "not asked again once it is there");
-        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, false, ResourceLocation.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, false, net.minecraft.resources.Identifier.withDefaultNamespace("overworld"), pos, "Reef", "temperature"));
         assertTrue(map.shown.isEmpty() && AlarmWaypoints.shownIn(tank).isEmpty(), "the alarm cleared: gone");
         second();
         assertEquals(after, map.adds, "a cleared alarm is not put in again");

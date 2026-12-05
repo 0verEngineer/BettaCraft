@@ -200,6 +200,12 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
         }
 
         @Override
+        public VertexConsumer setColor(int color) {
+            if (n > 0) argb[n - 1] = color; // 26.x: ARGB as one int
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
             return this;
         }
@@ -219,6 +225,16 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
             return this;
         }
 
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this; // quads only
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return this; // the decal UV of 26.3 (glint / crumbling only)
+        }
+
         void text(String s, float x, float y, float scale, int color) {
             closeRun();
             seq.add(new Text(s, x, y, scale, color));
@@ -233,7 +249,7 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
             Matrix4f m = pose.last().pose();
             for (Object o : seq) {
                 if (o instanceof int[] run) {
-                    VertexConsumer vc = buffers.getBuffer(RenderType.textBackground());
+                    VertexConsumer vc = PlateQuads.buffer(buffers); // the plate quads the tiles were drawn with (M52b)
                     for (int i = run[0]; i < run[1]; i++) vc.addVertex(m, xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]).setColor(argb[i]).setLight(light);
                 } else if (o instanceof Text t) {
                     r.drawText(pose, buffers, t.s(), t.x(), t.y(), t.scale(), t.color(), light);

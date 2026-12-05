@@ -795,7 +795,7 @@ public final class PondGameTests {
         // a pump of an older version: its ice was only counted; the first care step takes the ice there as its own (the old rule)
         var tag = be.saveWithoutMetadata(level.registryAccess());
         tag.remove("frozenIce");
-        be.loadWithComponents(tag, level.registryAccess());
+        be.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
         be.overrides.air = 10.0F;
         be.overrides.raining = false;
         be.overrides.day = true;

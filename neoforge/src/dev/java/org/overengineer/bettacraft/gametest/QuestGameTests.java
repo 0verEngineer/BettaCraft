@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -49,10 +48,10 @@ public final class QuestGameTests {
                     .matcher(java.nio.file.Files.readString(chapter));
             Set<String> names = new java.util.HashSet<>();
             while (m.find()) if (!m.group(1).equals("chapter")) names.add(m.group(1));
-            if (names.size() < 90) throw new GameTestAssertException("only " + names.size() + " quests in " + chapter);
+            if (names.size() < 90) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("only " + names.size() + " quests in " + chapter);
             return names.size();
         } catch (java.io.IOException e) {
-            throw new GameTestAssertException("cannot read the chapter " + chapter + ": " + e);
+            throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("cannot read the chapter " + chapter + ": " + e);
         }
     }
 

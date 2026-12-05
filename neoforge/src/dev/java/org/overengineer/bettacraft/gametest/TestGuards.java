@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
@@ -74,7 +73,7 @@ public final class TestGuards {
         for (String m : missing) {
             String g = group(m);
             if (g != null && GROUPS.contains(g)) {
-                throw new GameTestAssertException("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
+                throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
             }
         }
         skipped(h, String.join("+", missing));
@@ -89,14 +88,14 @@ public final class TestGuards {
     public static boolean optional(String mod, String what) {
         if (Platform.get().isModLoaded(mod)) return true;
         String g = group(mod);
-        if (g != null && GROUPS.contains(g)) throw new GameTestAssertException("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
+        if (g != null && GROUPS.contains(g)) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
         LOGGER.info("[gametest] {} not loaded: {} left out", mod, what);
         return false;
     }
 
     /** Records a skip of the current test (for a test that decides itself, e.g. a group that has no mod id). */
     public static synchronized void skipped(GameTestHelper h, String why) {
-        String test = testInfo(h).getTestName();
+        String test = testInfo(h).id().toString();
         SKIPPED.computeIfAbsent(why, k -> new ArrayList<>()).add(test);
         LOGGER.info("[gametest] {} skipped: {} not loaded", test, why);
         if (HOOK.compareAndSet(false, true)) {

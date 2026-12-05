@@ -15,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -629,7 +628,7 @@ public final class CreateGameTests {
                 sp.teleportTo(cart.getX() + 1.5, cart.getY(), cart.getZ()); // beside the cart, as a player with a wrench is
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(sp, InteractionHand.MAIN_HAND, cart));
                 ItemStack picked = ItemStack.EMPTY;
-                for (ItemStack st : sp.getInventory().items) {
+                for (ItemStack st : sp.getInventory().getNonEquipmentItems()) {
                     if (BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().contains("minecart_contraption")) picked = st.copy();
                 }
                 h.assertTrue(!picked.isEmpty(), "the wrench picked the contraption up as an item (cart alive " + cart.isAlive() + ", passengers " + cart.getPassengers() + ")");
@@ -657,7 +656,7 @@ public final class CreateGameTests {
                         try {
                             method(placed.getClass(), "disassemble", 0).invoke(placed);
                         } catch (Exception e) {
-                            throw new GameTestAssertException("disassembly failed: " + e);
+                            throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("disassembly failed: " + e);
                         }
                         h.succeedWhen(() -> {
                             TankBlockEntity n = tankNear(level, rail.above(), tankId, 3);
