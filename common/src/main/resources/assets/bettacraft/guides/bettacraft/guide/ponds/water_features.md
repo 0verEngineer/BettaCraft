@@ -34,11 +34,11 @@ They are fed with water through pipes, from a side of the [pond pump](pond_pump.
 ## Placing
 
 * **Water spout:** set it on the wall at the edge of the pond; it faces out of the wall you click. Join a pipe to its **back,
-  top or bottom**. Its arc lands one to two blocks in front of it, in the pond.
+  top or bottom**. Its arc lands one to two blocks in front of it, in the pond, at most six blocks below it.
   ![A water spout on the pond wall](../images/water_spout.png)
 * **Waterfall stone:** join a pipe to its **back or bottom**. Water runs over its front edge. Set further stones as **steps**,
   each one block lower and one block further out (the next one may be up to four blocks lower in the column in front of the
-  one above): a cascade. The water of the last stone must reach the pond. A stone that another one feeds from behind and above
+  one above): a cascade. The water of the last stone must reach the pond, at most six blocks below it. A stone that another one feeds from behind and above
   gets a **notch** in its back rim by itself, so the water of the upper stone falls through it into its channel (it closes again
   when the upper stone goes or a block stands on the lower one).
   ![A cascade of three waterfall stones](../images/waterfall_cascade.png)
@@ -77,7 +77,7 @@ Each running feature adds `ponds.waterFeatureOxygen` (5 by default) times its **
 | cascade | 1 for the first stone, +0.5 for every further stone (at most 3) |
 
 With power costs (`power.costs` `EASY` or `HARD`) the pond pump takes `ponds.waterFeatureFe` (4 by default) FE/t for every
-feature it feeds (the pump now has an FE store). Features fed by a filter cost nothing extra.
+feature it feeds (the pump has an FE store for it). Features fed by a filter cost nothing extra.
 
 ## States
 

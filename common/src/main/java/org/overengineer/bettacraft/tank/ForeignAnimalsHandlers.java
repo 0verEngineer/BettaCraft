@@ -1,11 +1,5 @@
 package org.overengineer.bettacraft.tank;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +9,6 @@ import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.EntityJoinLevelEvent;
 import org.overengineer.bettacraft.platform.event.LivingConversionEvent;
 import org.overengineer.bettacraft.platform.event.ServerTickEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.ServerConfig;
 import static org.overengineer.bettacraft.tank.ForeignAnimals.*;
 

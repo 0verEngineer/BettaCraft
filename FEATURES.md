@@ -22,6 +22,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - [Food and live food](#food-and-live-food)
 - [The aquarist villager and the hired aquarist](#the-aquarist-villager-and-the-hired-aquarist)
 - [Handbook, progression, switches](#handbook-progression-switches)
+- [Update check](#update-check)
 - [Debug log and bug reports](#debug-log-and-bug-reports)
 
 ![An aquarium room: a reef tank, a planted show tank with LED panels, CO2 and a multiblock filter, and a betta nano tank](docs/images/bettacraft-aquarium-room.jpg)
@@ -415,11 +416,11 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
-- 368 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
+- 402 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
-  Modonomicon book (1.21.11 and 26.x), converted at build time. 73 advancements, information pages in JEI (and REI and
-  EMI on Fabric), tooltips, and an FTB Quests chapter of 118 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 144 in all): off, it loses its recipes,
+  Modonomicon book (1.21.11 and 26.x), converted at build time. 76 advancements, information pages in JEI (and REI and
+  EMI on Fabric), tooltips, and an FTB Quests chapter of 124 quests for modpacks.
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 167 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
@@ -427,9 +428,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 ## Update check
 
 - Once per game start the client asks GitHub's release list whether a newer Bettacraft for its loader and Minecraft version
-  is out and says so once in the chat: "Bettacraft 1.63.0-beta.1 is available (installed: 1.62.0-beta.1): [CurseForge]
-  [Modrinth] [Direct] [GitHub]" (the project pages, the jar of exactly this loader and version, the release page). A beta install also
-  hears of newer betas, a full release install only of full releases. Nothing about the player or the computer is sent;
+  is out and says so once in the chat: "Bettacraft 1.66.0 is available (installed: 1.65.0): [CurseForge]
+  [Modrinth] [Direct] [GitHub]" (the project pages, the jar of exactly this loader and version, the release page). A prerelease install
+  (alpha, beta) also hears of newer prereleases, a full release install only of full releases. Nothing about the player or the computer is sent;
   errors (no network, rate limit) stay quiet. Client option `checkForUpdates` (off: no request at all); a dedicated server
   never asks.
 

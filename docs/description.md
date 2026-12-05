@@ -270,7 +270,7 @@ of their menus. In multiplayer every player has his own, and they only work at t
 
 An in-game handbook in English and German with a page for every animal, plant, coral and device and where to get it
 (GuideME on NeoForge; on Fabric a Patchouli book on 1.21.1 and a Modonomicon book on 1.21.11 and 26.x, made from the same
-pages), 75 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
+pages), 76 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
 item explains itself in its tooltip.
 
 ![The tank menu with the genes of a betta and the water values, and the handbook page on genetics](images/bettacraft-menus.png)
@@ -310,7 +310,7 @@ version; what is missing where is listed after them.
   the road (on airships the fish swim on live) and with sloshing water; rotation
   drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker, and the drive adapter powers a whole
   tank; Display Links show tank values. AE2 and Refined Storage autocrafting feeds the food maker and the crucible.
-- **For modpacks:** an FTB Quests chapter "Bettacraft" (121 quests, English and German; quests of switched-off features
+- **For modpacks:** an FTB Quests chapter "Bettacraft" (124 quests, English and German; quests of switched-off features
   hide themselves), KubeJS events (animal born, animal died, monitor alarm), waypoints at tanks with a monitor
   alarm (JourneyMap, Xaero's Minimap, FTB Chunks; for the owner and the listed users), FTB Teams for the hired aquarist, and `/bettacraft foreign list` to see which animals of other mods still need a
   profile.
@@ -360,8 +360,8 @@ another Minecraft version.
 Tags and datapacks control spawns, food, inhabitants and genetics, and the pack files (quest chapter, KubeJS example)
 come with every release.
 
-**Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`, 158
-in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+**Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
+167 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 
@@ -386,8 +386,8 @@ from a snapshot and fish far from every player think less often. The client opti
 **Will my fish die while I am away?** By default time stands still for aquariums in unloaded chunks, and water quality and
 evaporation are on but gentle.
 
-**Is it a beta?** Yes. Worlds are migrated between versions and nothing should get lost, but keep backups. Bugs and
-ideas go to the [issue tracker](https://github.com/0verEngineer/BettaCraft/issues).
+**Is it stable?** Yes. Every release passes over 1000 GameTests and the smoke tests on every Minecraft version and loader,
+and worlds are migrated between versions so nothing should get lost; still, keep backups. Bugs and ideas go to the [issue tracker](https://github.com/0verEngineer/BettaCraft/issues).
 
 **How do I report a bug?** Use the [bug report form](https://github.com/0verEngineer/BettaCraft/issues/new?template=bug_report.yml)
 (no field is required). `/bettacraft debug all on` writes what happens and why to `logs/bettacraft-debug.log`;

@@ -30,8 +30,9 @@ pump head or another segment), wherever there is room: on top of the chambers, b
 
 * **At most six:** a filter counts at most **six** pond heaters and coolers together, mixed as you like (the six nearest to the
   pump head). A seventh does nothing: the filter's screen and the overlays say so in red.
-* **A pond:** the multiblock filter must touch the [pond pump](pond_pump.md) or a pipe of its lines (any part of it). Its pond
-  heaters then heat the pond to its target temperature (the -/+ buttons in the water tab of the pond menu), its pond coolers
+* **A pond:** the multiblock filter must work for the pond: right at it (on the [pond pump](pond_pump.md), or inlet and outlet
+  in the pond water), or with its supply **and** its return on the pump's "to filter" and "from filter" sides (see
+  [A filter away from the pond](pond_pump.md)). Its pond heaters then heat the pond to its target temperature (the -/+ buttons in the water tab of the pond menu), its pond coolers
   cool it. With too little capacity the water only gets the matching part of the way, like in a tank: four pond heaters keep
   the biggest pond (1024 water blocks) at 26 °C even at 0 °C air; three get it to about 19.5 °C.
 * **Only these:** the small, medium and large [heaters](../equipment/heaters.md) and [coolers](../equipment/coolers.md) do

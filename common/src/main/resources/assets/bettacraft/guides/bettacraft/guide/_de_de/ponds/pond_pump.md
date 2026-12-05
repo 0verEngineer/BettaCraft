@@ -42,15 +42,15 @@ Jede Seite der Pumpe hat eine **Rolle** für die Rohre an ihr:
 | **Wasserspiel** | speist die [Wasserspiele](water_features.md) an ihren Rohren |
 
 Eine Rolle stellst du mit der **Rohrzange** ein (eine Seite anklicken; beim Schleichen zurück) oder mit den sechs Seitenknöpfen
-(N, O, S, W, oben, unten) im **Reiter Geräte** des Teichmenüs (Klick: nächste Rolle, Umschalt-Klick: die davor). Ein
+(N, O, S, W, oben, unten) im **Reiter Technik** des Teichmenüs (Klick: nächste Rolle, Umschalt-Klick: die davor). Ein
 **Rohrbündel** an der Pumpe trägt beide Filterbahnen (Zulauf und Rücklauf) an einer Seite.
 
-![Der Reiter Geräte mit den sechs Seitenknöpfen](../images/pond_menu_sides.png)
+![Der Reiter Technik mit den sechs Seitenknöpfen](../images/pond_menu_sides.png)
 
 **Ein Filter abseits des Teichs:** ein [Multiblock-Filter](../equipment/multiblock_filter.md) arbeitet für einen Teich, wenn sein
 Zulauf **und** sein Rücklauf zum Teich gehören: Ein- und Auslass an der Pumpe oder im Teichwasser, eine Leitung zu einer Seite
 „Zum Filter“ oder „Vom Filter“, oder der Rücklauf über ein [Wasserspiel](water_features.md). Ein Filter direkt am Teich (an der
-Pumpe, oder Ein- und Auslass im Wasser am Ufer) braucht keine Rollen. Sonst sagen der Reiter Geräte und die Overlays, welcher der
+Pumpe, oder Ein- und Auslass im Wasser am Ufer) braucht keine Rollen. Sonst sagen der Reiter Technik und die Overlays, welcher der
 beiden Wege fehlt, und eine Filterleitung an einer Seite mit der falschen Rolle.
 
 ![Ein Multiblock-Filter abseits des Teichs an Rohren: Zulauf und Rücklauf zu den Seiten der Pumpe](../images/pond_filter_pipes.png)

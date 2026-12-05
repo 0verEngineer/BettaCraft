@@ -34,11 +34,11 @@ Drei Dekorationen für einen [Teich](../ponds.md), die auch etwas tun: das plät
 ## Aufstellen
 
 * **Wasserspeier:** an die Wand am Teichrand setzen; er schaut aus der angeklickten Wand heraus. Ein Rohr an **hinten, oben
-  oder unten** anschließen. Sein Bogen landet ein bis zwei Blöcke vor ihm im Teich.
+  oder unten** anschließen. Sein Bogen landet ein bis zwei Blöcke vor ihm im Teich, höchstens sechs Blöcke unter ihm.
   ![Ein Wasserspeier an der Teichwand](../images/water_spout.png)
 * **Wasserfallstein:** ein Rohr an **hinten oder unten** anschließen. Das Wasser läuft über seine Vorderkante. Weitere Steine
   als **Stufen** setzen, jeder einen Block tiefer und einen Block weiter vorn (der nächste darf bis zu vier Blöcke tiefer in der
-  Spalte vor dem oberen liegen): eine Kaskade. Das Wasser des letzten Steins muss den Teich erreichen. Ein Stein, den ein anderer
+  Spalte vor dem oberen liegen): eine Kaskade. Das Wasser des letzten Steins muss den Teich erreichen, höchstens sechs Blöcke unter ihm. Ein Stein, den ein anderer
   von hinten oben speist, bekommt von selbst eine **Kerbe** in seiner hinteren Kante, durch die das Wasser des oberen Steins in
   seine Rinne fällt (sie schließt sich wieder, wenn der obere Stein fehlt oder ein Block auf dem unteren steht).
   ![Eine Kaskade aus drei Wasserfallsteinen](../images/waterfall_cascade.png)
@@ -78,12 +78,12 @@ am vollen Durchfluss (Durchfluss / 40 mB/t, höchstens 1) an Sauerstoff:
 | Kaskade | 1 für den ersten Stein, +0,5 für jeden weiteren (höchstens 3) |
 
 Mit Stromkosten (`power.costs` `EASY` oder `HARD`) nimmt die Teichpumpe `ponds.waterFeatureFe` (standardmäßig 4) FE/t für jedes
-Wasserspiel, das sie speist (die Pumpe hat jetzt einen FE-Speicher). Von einem Filter gespeiste Wasserspiele kosten nichts
+Wasserspiel, das sie speist (die Pumpe hat dafür einen FE-Speicher). Von einem Filter gespeiste Wasserspiele kosten nichts
 extra.
 
 ## Zustände
 
-Die Overlays (Jade, WTHIT, The One Probe) und der Reiter Geräte des Teichmenüs zeigen, was ein Wasserspiel tut:
+Die Overlays (Jade, WTHIT, The One Probe) und der Reiter Technik des Teichmenüs zeigen, was ein Wasserspiel tut:
 
 * **Läuft:** sein Durchfluss in mB/t und woher das Wasser kommt (die Teichpumpe oder ein Multiblock-Filter).
 * **Trocken:** keine Pumpe und kein Filter speist es.

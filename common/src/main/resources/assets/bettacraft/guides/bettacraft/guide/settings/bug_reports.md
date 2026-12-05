@@ -47,4 +47,10 @@ data of the tank with its animals, the animal you look at and the end of the deb
 copy it; the link next to it opens the form. Drag the file into its field **Diagnosis**, together with a crash report
 from `crash-reports/` if the game crashed.
 
+**What the report contains:** the operating system and Java version, memory and cores, whether it is a dedicated server
+and how many players are online, the ids and versions of all loaded mods, the changed config values, the tank's data
+with the ids (UUIDs) and data of its animals, and the last 200 lines of the debug log. Paths are relative to the game
+folder (`logs/bettacraft-debug.log`); no IP addresses, no player names other than those the tank and the debug log name
+(owner, users). Read it before you upload it.
+
 Ideas and wishes have a form of their own on the same page.

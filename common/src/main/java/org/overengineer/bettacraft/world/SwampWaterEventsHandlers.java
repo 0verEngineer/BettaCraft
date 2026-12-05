@@ -17,7 +17,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.PlayerInteractEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.registry.ModTags;
 import static org.overengineer.bettacraft.world.SwampWaterEvents.*;

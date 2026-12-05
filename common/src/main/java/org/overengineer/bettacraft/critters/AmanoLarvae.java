@@ -108,7 +108,7 @@ public final class AmanoLarvae {
             double share = survival(ServerConfig.getOr(ServerConfig.AMANO_LARVA_SURVIVAL, 0.35), t.phytoplankton() > 1e-6);
             int n = 0;
             for (int i = 0; i < o.count; i++) if (rnd.nextDouble() < share) n++;
-            n = Math.min(n, Math.max(0, 60 - t.critters().size()));
+            n = Math.min(n, Math.max(0, TankCritters.maxPerTank() - TankCritters.alive(t))); // M76 (U13): the tank's critter cap, not a fixed 60
             TankWaterVolume w = new TankWaterVolume(t);
             for (int i = 0; i < n; i++) {
                 CritterGenes g = o.mother != null && o.father != null ? CritterGenes.cross(o.mother, o.father, o.species.loci().length, rnd) : CritterGenes.WILD;

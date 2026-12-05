@@ -143,6 +143,10 @@ public final class DebugLogGameTests {
             h.assertTrue(text.contains(want), "the report has \"" + want + "\"");
         }
         h.assertFalse(text.contains("Loaded mods\n0 mod(s)"), "the mod list is filled");
+        // M76 (N10): no absolute path (the game directory holds the user name of the computer)
+        String game = org.overengineer.bettacraft.platform.Platform.get().gameDir().toAbsolutePath().normalize().toString();
+        h.assertFalse(text.contains(game) || text.contains(game.replace('\\', '/')), "the report names no absolute path");
+        h.assertTrue(text.contains("File: logs/bettacraft-debug.log"), "the debug log path is relative to the game directory");
         try {
             Path file = BugReport.write(lines);
             h.assertTrue(Files.size(file) > 1000, "the report file is written");

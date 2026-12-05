@@ -401,10 +401,24 @@ public final class PatchouliConverter {
         s = s.replaceAll("\\*\\*([^*]+)\\*\\*", "\\$(l)$1\\$()");
         s = s.replaceAll("(?<![\\w*])\\*([^*\\s][^*]*)\\*(?![\\w*])", "\\$(o)$1\\$()");
         s = s.replaceAll("(?<![\\w_])_([^_\\s][^_]*)_(?![\\w_])", "\\$(o)$1\\$()");
+        // M76 (D12): GuideME tags are removed outside code spans only; placeholders in code such as <Spieler> or <path> stay
+        s = outsideCode(s, t -> t.replaceAll("</?(Row|Small|br)\\b[^>]*>", "").replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", ""));
         s = s.replaceAll("`([^`]+)`", "\\$(8)$1\\$()");
-        s = s.replaceAll("</?(Row|Small|Version|Spieler|Pfad|Name|br)\\b[^>]*>", "");
-        s = s.replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", "");
         return s.replace("＄", "$");
+    }
+
+    private static final Pattern CODE_SPAN = Pattern.compile("`[^`]+`");
+
+    /** {@code fn} applied to the text outside the code spans ({@code `...`}) of {@code s}. */
+    static String outsideCode(String s, java.util.function.UnaryOperator<String> fn) {
+        StringBuilder out = new StringBuilder();
+        Matcher m = CODE_SPAN.matcher(s);
+        int at = 0;
+        while (m.find()) {
+            out.append(fn.apply(s.substring(at, m.start()))).append(m.group());
+            at = m.end();
+        }
+        return out.append(fn.apply(s.substring(at))).toString();
     }
 
     /** A link target relative to the page {@code from}. */
