@@ -165,22 +165,27 @@ public final class ForeignTerrariumBGameTests {
             ForeignLandAnimalsGameTests.lid(h, c); // M39 part b: a flier needs a closed top
             LivingEntity d = put(h, c, container(h, a.type(), false, false));
             double surface = c.getTank().waterSurfaceY();
-            h.runAfterDelay(5, () -> {
-                LandWalker w0 = ForeignTerrarium.walker(d);
-                if (w0 != null) w0.forceActivity(LandWalker.Activity.LAND); // in the air now (a rest on the land would take long)
-            });
-            h.runAfterDelay(120, () -> {
-                try {
-                    LandWalker w = ForeignTerrarium.walker(d);
-                    h.assertTrue(w != null && ForeignTerrarium.held(d), "the walker holds it");
-                    h.assertTrue(TankInhabitants.tankBox(c.getTank()).contains(d.position()), "it stays in the tank");
-                    double top = c.getTank().min().getY() + w.highestClimb() / 16.0;
-                    h.assertTrue(top > surface + 0.3, "it flew above the water and the land: up to " + top + ", surface " + surface);
-                    h.assertTrue(d.getY() >= surface, "never under the water: " + d.getY());
-                    h.succeed();
-                } finally {
-                    restore.run();
+            TestGuards.atEnd(h, restore);
+            // M76: sent into the air as soon as the walker holds it, then 115 ticks of flight. The fixed tick 5 of before missed
+            // the walker now and then in the full suite (the dragonfly had not ticked yet: no walker, no forced flight); it then
+            // rested on the land for 100-300 ticks and the check "flew above the water" failed.
+            long[] forcedAt = {-1};
+            h.onEachTick(() -> {
+                LandWalker w = ForeignTerrarium.walker(d);
+                if (forcedAt[0] < 0) {
+                    if (w == null) return;
+                    w.forceActivity(LandWalker.Activity.LAND); // in the air now (a rest on the land would take long)
+                    forcedAt[0] = h.getTick();
+                    return;
                 }
+                if (h.getTick() < forcedAt[0] + 115) return;
+                h.assertTrue(w != null && ForeignTerrarium.held(d), "the walker holds it");
+                h.assertTrue(TankInhabitants.tankBox(c.getTank()).contains(d.position()), "it stays in the tank");
+                double top = c.getTank().min().getY() + w.highestClimb() / 16.0;
+                h.assertTrue(top > surface + 0.3, "it flew above the water and the land: up to " + top + ", surface " + surface
+                        + " (forced at tick " + forcedAt[0] + ")");
+                h.assertTrue(d.getY() >= surface, "never under the water: " + d.getY());
+                h.succeed();
             });
         } catch (RuntimeException ex) {
             restore.run();
