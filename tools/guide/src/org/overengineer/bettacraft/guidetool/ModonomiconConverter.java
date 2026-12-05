@@ -403,10 +403,14 @@ public final class ModonomiconConverter {
         }
         m.appendTail(sb);
         s = sb.toString();
-        s = s.replaceAll("`([^`]+)`", "$1");
-        s = s.replaceAll("</?(Row|Small|Version|Spieler|Pfad|Name|br)\\b[^>]*>", "");
-        s = s.replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", "");
-        return s;
+        // M76 (D12): GuideME tags are removed outside code spans only; placeholders in code such as <Spieler> or <path> stay
+        // (escaped, so Modonomicon's Markdown shows them as text and does not take them for HTML)
+        s = PatchouliConverter.outsideCode(s, t -> t.replaceAll("</?(Row|Small|br)\\b[^>]*>", "").replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", ""));
+        m = Pattern.compile("`([^`]+)`").matcher(s);
+        sb = new StringBuilder();
+        while (m.find()) m.appendReplacement(sb, Matcher.quoteReplacement(m.group(1).replace("<", "\\<").replace(">", "\\>")));
+        m.appendTail(sb);
+        return sb.toString();
     }
 
     String resolve(String from, String url) {
