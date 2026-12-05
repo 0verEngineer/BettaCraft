@@ -87,7 +87,7 @@ public final class FilterLinks {
     public static void choose(ServerPlayer player, FilterLinkPayload p) {
         Level level = player.level();
         BlockPos pos = p.filter();
-        if (p.chosen() < 0 || p.chosen() >= p.options().size()) return;
+        if (p.chosen() < 0 || p.chosen() >= p.options().size() || player.isSpectator()) return; // M76: not a spectator
         if (!level.isLoaded(pos) || player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > 64 || !level.mayInteract(player, pos)) return;
         if (!(level.getBlockEntity(pos) instanceof ExternalFilterBlockEntity f)) return;
         BlockPos wall = p.options().get(p.chosen()).wall();
