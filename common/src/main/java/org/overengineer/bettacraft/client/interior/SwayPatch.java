@@ -197,7 +197,7 @@ final class SwayPatch {
                     else if (!off) MiniatureStats.swayNearestStill = Math.min(MiniatureStats.swayNearestStill, d);
                 }
                 if (!moves) {
-                    if (mm.posed[j] && tpl != null) {
+                    if (tpl != null && mm.posed[j]) {
                         // back to rest once
                         patch(mm, j, tpl, time, 0, 0);
                         mm.posed[j] = false;
