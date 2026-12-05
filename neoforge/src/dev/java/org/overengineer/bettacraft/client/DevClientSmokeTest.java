@@ -198,6 +198,8 @@ final class DevClientSmokeTest {
     private static final boolean M75_ONLY = Boolean.getBoolean("bettacraft.smoketest.m75only"); // M75: the substrate trowel
     private static final boolean M76_ONLY = Boolean.getBoolean("bettacraft.smoketest.m76only"); // M76: the render cost
     private static DevClientSmokeM76 m76;
+    private static final boolean M77_ONLY = Boolean.getBoolean("bettacraft.smoketest.m77only"); // M77: the plant sway without the budget
+    private static DevClientSmokeM77 m77;
     private static DevClientSmokeM75 m75;
     private static DevClientSmokeM72 m72;
     /** M73: -Psmoketestm73 (the update check with canned answers; -PrealUpdateCheck=<version>: against GitHub). */
@@ -574,6 +576,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (overlays only)");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     overlays = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M77_ONLY) {
+                if (ticks == 60) m77 = new DevClientSmokeM77();
+                if (m77 != null && m77.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M77 only)");
+                    LOGGER.info(m77.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M77 (" + m77.problems() + " problems)");
+                    m77 = null;
                     mc.stop();
                 }
                 return;
