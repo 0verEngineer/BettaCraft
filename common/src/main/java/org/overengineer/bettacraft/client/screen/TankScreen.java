@@ -2507,14 +2507,14 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     /** M53: the gear of the overview: Bettacraft's client config (back to this menu when it closes). */
     private void openClientConfig() {
         net.minecraft.client.gui.screens.Screen s = org.overengineer.bettacraft.platform.client.ClientPlatform.get().clientConfigScreen(this);
-        if (s == null) org.slf4j.LoggerFactory.getLogger(TankScreen.class).warn("No client config screen of Bettacraft found");
+        if (s == null) org.overengineer.bettacraft.debug.LogArea.RENDER.warnThrottled("no_config_screen", "No client config screen of Bettacraft found");
         if (s != null && minecraft != null) minecraft.gui.setScreen(s);
     }
 
     /** Dev smoke test only (M53): opens the client config like the gear button (false when there is none). */
     public boolean openClientConfigForTest() {
         if (!configButton.visible || !configButton.active) {
-            org.slf4j.LoggerFactory.getLogger(TankScreen.class).warn("gear: visible {} active {}", configButton.visible, configButton.active);
+            org.overengineer.bettacraft.debug.LogArea.RENDER.warn("gear: visible {} active {}", configButton.visible, configButton.active); // dev smoke only
             return false;
         }
         configButton.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0));
