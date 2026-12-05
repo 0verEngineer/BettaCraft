@@ -30,14 +30,23 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public void set(ItemStack stack) {
-        ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(index, stack);
-        setChanged();
+        ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(index, stack); // the handler reports the change itself
     }
 
     /** NeoForge's Slot#initialize (the stack the server sends when the menu opens); a plain method elsewhere. */
     public void initialize(ItemStack stack) {
         ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(index, stack);
-        setChanged();
+    }
+
+    /**
+     * M76: vanilla grows or shrinks the stack of {@link #getItem} in place (a shift-click merging into it, a part moved out) and
+     * then only calls this. The slot's container is an empty dummy, so the change went unnoticed: the block entity was not
+     * marked dirty (a chunk saved before its next own change kept the old count) and the handler's {@code onContentsChanged}
+     * (recipe check, comparator, sync) did not run. The stack is set again, which reports it through the handler.
+     */
+    @Override
+    public void setChanged() {
+        if (getItemHandler() instanceof IItemHandlerModifiable m) m.setStackInSlot(index, m.getStackInSlot(index));
     }
 
     @Override
