@@ -65,6 +65,9 @@ final class DevShowcaseM70 {
         parts.add("fish " + fishTank(level, at, r));
         at = at.east(4 + GAP);
         parts.add("filters " + filterTank(level, at));
+        // M77: a big tank planted wall to wall (well over 300 000 plant vertices): every plant sways near it, none stands still
+        at = at.east(8 + GAP);
+        parts.add("forest " + stemTank(level, at, 6, 3, 4, 120, 7700L, "M77 Pflanzenwald"));
         return String.join(", ", parts);
     }
 
