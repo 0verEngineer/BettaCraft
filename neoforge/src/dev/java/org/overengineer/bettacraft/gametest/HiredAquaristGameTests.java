@@ -645,6 +645,61 @@ public final class HiredAquaristGameTests {
         }
     }
 
+    /**
+     * M76.7 (U11): the wage is taken whole or not at all, by what the chests really give: a chest that shows emeralds but gives
+     * none pays nothing (it used to count as paid), one that gives fewer than it shows pays nothing and keeps them, and two
+     * handlers of one double chest (the same items twice) give back what was taken when the wage falls short.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m51_wage")
+    public static void wageIsTakenWholeOrNotAtAll(GameTestHelper h) {
+        java.util.function.Predicate<ItemStack> emerald = s -> s.is(Items.EMERALD);
+        org.overengineer.bettacraft.platform.item.ItemStackHandler real = new org.overengineer.bettacraft.platform.item.ItemStackHandler(2);
+        real.setStackInSlot(0, new ItemStack(Items.EMERALD, 5));
+        IItemHandler refusing = limited(real, 0);
+        check(!AquaristEntity.takeExactly(List.of(refusing), emerald, 1) && real.getStackInSlot(0).getCount() == 5, "refused: no wage, nothing taken");
+        IItemHandler stingy = limited(real, 1);
+        check(!AquaristEntity.takeExactly(List.of(stingy), emerald, 3) && real.getStackInSlot(0).getCount() == 5, "gives one at a time from one slot: no wage, nothing taken");
+        real.setStackInSlot(0, new ItemStack(Items.EMERALD, 1));
+        check(!AquaristEntity.takeExactly(List.of(real, real), emerald, 2) && real.getStackInSlot(0).getCount() == 1, "the same emerald twice: no wage, it goes back");
+        real.setStackInSlot(1, new ItemStack(Items.EMERALD, 1));
+        check(AquaristEntity.takeExactly(List.of(real), emerald, 2) && real.getStackInSlot(0).isEmpty() && real.getStackInSlot(1).isEmpty(), "two slots: paid");
+        h.succeed();
+    }
+
+    /** A view of {@code h} that gives at most {@code max} items per extraction. */
+    private static IItemHandler limited(IItemHandler h, int max) {
+        return new IItemHandler() {
+            @Override public int getSlots() { return h.getSlots(); }
+            @Override public ItemStack getStackInSlot(int slot) { return h.getStackInSlot(slot); }
+            @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return h.insertItem(slot, stack, simulate); }
+            @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return max <= 0 ? ItemStack.EMPTY : h.extractItem(slot, Math.min(amount, max), simulate); }
+            @Override public int getSlotLimit(int slot) { return h.getSlotLimit(slot); }
+            @Override public boolean isItemValid(int slot, ItemStack stack) { return h.isItemValid(slot, stack); }
+        };
+    }
+
+    /** M76.7 (U12): the complaint and warning times he saves are forgotten once they no longer change anything. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m51_wage", timeoutTicks = 100)
+    public static void oldComplaintTimesAreForgotten(GameTestHelper h) {
+        floor(h);
+        home(h);
+        ServerPlayer sp = player(h);
+        try {
+            AquaristEntity npc = npc(h, sp);
+            ServerLevel level = h.getLevel();
+            npc.complainUnreachable(level, null);
+            long now = level.getGameTime();
+            npc.forgetOld(now + 100);
+            check(npc.complaints().contains("unreachable"), "kept within the day: " + npc.complaints());
+            npc.forgetOld(now + 24000L);
+            check(npc.complaints().isEmpty() && java.util.Arrays.stream(npc.rememberedTimes()).sum() == 0,
+                    "forgotten after a day: " + java.util.Arrays.toString(npc.rememberedTimes()));
+            h.succeed();
+        } finally {
+            cleanup(h, sp.getUUID());
+        }
+    }
+
     /** Dismissed while he carries food, cuttings and young: everything goes back, nothing is lost or doubled. */
     @GameTest(template = EMPTY, batch = "bettacraft_m51_dismiss", timeoutTicks = 200)
     public static void dismissedHePutsEverythingBack(GameTestHelper h) {
