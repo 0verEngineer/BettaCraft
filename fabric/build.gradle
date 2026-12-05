@@ -7,6 +7,8 @@ plugins {
     id 'net.fabricmc.fabric-loom'
     id 'java-library'
 }
+// M76: world-name guard and exit-code check of the dev run tasks (devWorlds, devExit)
+apply from: rootProject.file('gradle/dev-runs.gradle')
 
 version = mod_version
 group = mod_group_id
@@ -941,6 +943,8 @@ def fabricSmoke = project.properties.keySet().any { it.startsWith('smoketest') }
 def fabricDeleteWorlds = { String when, List<File> dirs ->
     dirs.each { d ->
         if (d.exists()) {
+            def refused = devWorlds.deletable(d) // M76: never a world of the user, never a saves folder
+            if (refused != null) throw new GradleException("refusing to delete ${d} ${when}: ${refused}")
             if (!d.deleteDir()) throw new GradleException("cannot delete the test world ${d}")
             logger.lifecycle("test world deleted ${when}: ${d}")
         }
@@ -974,10 +978,10 @@ tasks.matching { it.name in ['runFabricClient', 'prodFabricClient'] }.configureE
             def refs = rootProject.file('tools/upgrade/references.json')
             def name = (project.findProperty('tourSource') ?: (new File(srcSaves, 'Bettacraft Schaukasten').isDirectory() ? 'Bettacraft Schaukasten'
                     : new groovy.json.JsonSlurper().parse(refs).default)).toString()
-            def src = new File(srcSaves, name)
+            def src = devWorlds.dir(srcSaves, name, '-PtourSource') // M76: a plain world name of run/saves
             if (!src.isDirectory()) throw new GradleException("tour source world not found: ${src} (gradlew smoketestUpgrade or :neoforge:runServer -PsmoketestOldWorld builds the reference world)")
             logger.lifecycle("world tour: copying ${src} to ${dst}")
-            dst.deleteDir()
+            fabricDeleteWorlds('before the tour', [dst])
             java.nio.file.Files.walk(src.toPath()).forEach { from ->
                 def to = dst.toPath().resolve(src.toPath().relativize(from))
                 if (java.nio.file.Files.isDirectory(from)) java.nio.file.Files.createDirectories(to)
@@ -1042,6 +1046,7 @@ tasks.register('fabricMultiplayerTest') {
         }
         def log = new File(logs, 'server.log').text
         if (!log.contains('MP PASSED')) throw new GradleException('Fabric multiplayer test FAILED, see build/mptest-fabric/server.log')
+        if (!server.alive) devExit.check(server, 'fabricMultiplayerTest server', 'build/mptest-fabric/server.log') // M76
         if (!fabricKeepWorld) fabricDeleteWorlds('after the run', [new File(sdir, 'world')]) // M59
         logger.lifecycle('fabricMultiplayerTest PASSED (logs in build/mptest-fabric)')
     }
@@ -1079,6 +1084,7 @@ tasks.register('fabricSaveLoadTest') {
             def text = log.text
             text.readLines().findAll { it.contains('[showcase] built') || it.contains('UPGRADE STAGE') || it.contains('[smoketest] upgrade') }.each { logger.lifecycle("  ${it}") }
             if (!text.contains(expect)) throw new GradleException("fabricSaveLoadTest: ${name} failed, see ${log}")
+            devExit.check(p, "fabricSaveLoadTest ${name}", log) // M76
         }
         run('build', ['-Dbettacraft.showcase=true'], '[showcase] built')
         if (!new File(dir, 'world/bettacraft_reference.json').exists()) throw new GradleException('fabricSaveLoadTest: no manifest written')
@@ -1125,6 +1131,7 @@ tasks.register('fabricCrossLoadTest') {
         def text = log.text
         text.readLines().findAll { it.contains('crossload') || it.contains('CROSSLOAD') }.take(30).each { logger.lifecycle("  ${it}") }
         if (!text.contains('CROSSLOAD PASSED')) throw new GradleException("fabricCrossLoadTest failed, see ${log}")
+        devExit.check(p, 'fabricCrossLoadTest', log) // M76
         if (!fabricKeepWorld) fabricDeleteWorlds('after the run', [world])
         logger.lifecycle('fabricCrossLoadTest PASSED')
     }
