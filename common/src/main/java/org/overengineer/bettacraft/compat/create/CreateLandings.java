@@ -169,6 +169,51 @@ public final class CreateLandings {
                 t.id(), BlockPos.containing(at), stowed.size(), t.regionId());
     }
 
+    /**
+     * M76.2 (U1): whether an item holds the tank {@code tank} now (Create's minecart contraption item after a wrench pickup): one
+     * in a player's inventory or lying near the contraption's last position, whose data contains the tank's controller data.
+     */
+    static boolean carriedByAnItem(ServerLevel level, Stop s, UUID tank) {
+        Vec3 at = s.position() != null ? s.position() : s.contraption() != null ? s.contraption().position() : Vec3.atCenterOf(s.oldController());
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) {
+            if (p.position().distanceToSqr(at) > 64 * 64) continue;
+            var inv = p.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) if (holdsTank(level, inv.getItem(i), tank)) return true;
+            if (holdsTank(level, p.containerMenu.getCarried(), tank)) return true;
+        }
+        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(8))) {
+            if (holdsTank(level, e.getItem(), tank)) return true;
+        }
+        return false;
+    }
+
+    private static boolean holdsTank(ServerLevel level, ItemStack stack, UUID tank) {
+        if (stack.isEmpty() || stack.getComponentsPatch().isEmpty()) return false;
+        if (stack.is(ModBlocks.TANK.get().asItem())) return false; // a packed tank item is its own thing (PackedTank)
+        Tag saved;
+        try {
+            saved = stack.save(level.registryAccess());
+        } catch (RuntimeException e) {
+            return false;
+        }
+        return holdsTank(saved, tank, 0);
+    }
+
+    /** Looks for a tank block entity's data ({@code tank} with the id) anywhere in an item's data. */
+    static boolean holdsTank(Tag tag, UUID tank, int depth) {
+        if (depth > 24) return false;
+        if (tag instanceof CompoundTag c) {
+            if (c.contains("tank", Tag.TAG_COMPOUND) && c.getCompound("tank").hasUUID("id") && tank.equals(c.getCompound("tank").getUUID("id"))) return true;
+            for (String k : c.getAllKeys()) {
+                Tag v = c.get(k);
+                if ((v instanceof CompoundTag || v instanceof ListTag) && holdsTank(v, tank, depth + 1)) return true;
+            }
+        } else if (tag instanceof ListTag l && (l.getElementType() == Tag.TAG_COMPOUND || l.getElementType() == Tag.TAG_LIST)) {
+            for (Tag v : l) if (holdsTank(v, tank, depth + 1)) return true;
+        }
+        return false;
+    }
+
     /** The plain tank item Create dropped this tick near {@code at}, if any. */
     @Nullable
     private static ItemEntity droppedItem(ServerLevel level, Vec3 at) {
@@ -190,6 +235,13 @@ public final class CreateLandings {
     static void destroyed(ServerLevel level, Stop s) {
         TankData t = TankData.load(s.data().getCompoundOrEmpty("tank"));
         if (t.regionId() < 0 || InteriorRegions.get(level.getServer()).get(t.regionId()) == null) return;
+        // M76.2 (U1): a minecart contraption picked up with the wrench is discarded too, but its data (with the tank) went into the
+        // contraption item: the tank comes back when the item is placed, so its interior region stays (like a packed tank item's)
+        if (carriedByAnItem(level, s, t.id())) {
+            TankMoves.stoppedTravelling(t.regionId());
+            LOGGER.info("The contraption with tank {} was picked up as an item: its interior region {} waits for it", t.id(), t.regionId());
+            return;
+        }
         int region = t.regionId();
         InteriorManager.freeRegion(level, t);
         TankMoves.stoppedTravelling(region);
