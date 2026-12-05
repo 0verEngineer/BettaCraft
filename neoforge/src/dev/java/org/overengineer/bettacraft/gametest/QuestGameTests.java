@@ -43,16 +43,16 @@ public final class QuestGameTests {
      */
     static int expectedQuests() {
         java.nio.file.Path chapter = org.overengineer.bettacraft.platform.Platform.get().configDir()
-                .resolve("ftbquests/quests/chapters/bettacraft.snbt");
+                .resolve("ftbquests/quests/chapters/bettacraft.json5" /* 26.x: FTB Quests reads JSON5 chapters */);
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("quest\\.bettacraft\\.([a-z0-9_]+)\\.title")
                     .matcher(java.nio.file.Files.readString(chapter));
             Set<String> names = new java.util.HashSet<>();
             while (m.find()) if (!m.group(1).equals("chapter")) names.add(m.group(1));
-            if (names.size() < 90) throw new GameTestAssertException("only " + names.size() + " quests in " + chapter);
+            if (names.size() < 90) throw new GameTestFailure("only " + names.size() + " quests in " + chapter);
             return names.size();
         } catch (java.io.IOException e) {
-            throw new GameTestAssertException("cannot read the chapter " + chapter + ": " + e);
+            throw new GameTestFailure("cannot read the chapter " + chapter + ": " + e);
         }
     }
 

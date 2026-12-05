@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestListener;
@@ -35,23 +34,19 @@ public final class TestGuards {
     /** The dev mod groups of this run (NeoForge: {@code compat} unless -PnoCompat, plus every group flag). */
     public static final Set<String> GROUPS = Arrays.stream(System.getProperty("bettacraft.devgroups", "").toLowerCase(Locale.ROOT).split(","))
             .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet());
-    /** Mod id -> the dev group that brings it, NeoForge. */
+    /**
+     * Mod id -> the dev group that brings it, NeoForge (26.2: the groups of gradle/dev-mods.json and the aquarium mods of the
+     * build script; a mod without a build for 26.2 has no group, its tests are skipped).
+     */
     private static final Map<String, String> NEOFORGE = Map.ofEntries(
-            Map.entry("betterfishtanks", "compat"), Map.entry("fintastic", "compat"), Map.entry("fishofthieves", "compat"),
-            Map.entry("aquaculture", "compat"), Map.entry("naturalist", "compat"),
-            Map.entry("crittersandcompanions", "aquatic"), Map.entry("livingthings", "aquatic"), Map.entry("shiny", "aquatic"),
-            Map.entry("alexscaves", "aquatic"), Map.entry("iceandfire", "aquatic"), Map.entry("fisheggs", "aquatic"),
-            Map.entry("mekanism", "power"), Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
-            Map.entry("fluxnetworks", "power"), Map.entry("mekanismcovers", "power"),
-            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"),
-            Map.entry("create", "create"), Map.entry("sable", "create"),
-            Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"), Map.entry("kubejs", "kubejs"),
-            Map.entry("cable_facades", "facades"), Map.entry("moderndynamics", "pipes"));
-    /** Mod id -> the dev group that brings it, Fabric. */
+            Map.entry("betterfishtanks", "compat"), Map.entry("fishofthieves", "compat"), Map.entry("aquaculture", "compat"),
+            Map.entry("naturalist", "aquatic"), Map.entry("livingthings", "aquatic"),
+            Map.entry("powah", "power"), Map.entry("pipez", "power"),
+            Map.entry("ae2", "storage"), Map.entry("moderndynamics", "pipes"));
+    /** Mod id -> the dev group that brings it, Fabric (26.2: no FTB Quests, no Refined Storage, no Critters and Companions). */
     private static final Map<String, String> FABRIC = Map.ofEntries(
-            Map.entry("betterfishtanks", "fabricintegration"), Map.entry("crittersandcompanions", "fabricintegration"),
-            Map.entry("fishofthieves", "fabricintegration"), Map.entry("naturalist", "fabricintegration"),
-            Map.entry("refinedstorage", "fabricintegration"), Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"));
+            Map.entry("betterfishtanks", "fabricintegration"), Map.entry("fishofthieves", "fabricintegration"),
+            Map.entry("naturalist", "fabricintegration"), Map.entry("livingthings", "fabricintegration"));
     private static final Map<String, List<String>> SKIPPED = new TreeMap<>();
     private static final AtomicBoolean HOOK = new AtomicBoolean();
 
@@ -74,7 +69,7 @@ public final class TestGuards {
         for (String m : missing) {
             String g = group(m);
             if (g != null && GROUPS.contains(g)) {
-                throw new GameTestAssertException("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
+                throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + m + " is not loaded (manifest gap or download failed?)");
             }
         }
         skipped(h, String.join("+", missing));
@@ -84,7 +79,7 @@ public final class TestGuards {
 
     /** Records a skip of the current test (for a test that decides itself, e.g. a group that has no mod id). */
     public static synchronized void skipped(GameTestHelper h, String why) {
-        String test = testInfo(h).getTestName();
+        String test = testInfo(h).id().toString();
         SKIPPED.computeIfAbsent(why, k -> new ArrayList<>()).add(test);
         LOGGER.info("[gametest] {} skipped: {} not loaded", test, why);
         if (HOOK.compareAndSet(false, true)) {

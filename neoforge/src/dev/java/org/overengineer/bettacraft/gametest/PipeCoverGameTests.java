@@ -252,10 +252,7 @@ public final class PipeCoverGameTests {
     /** Applied Energistics 2: a cable facade of stone bricks ({@code ae2:facade_item} holds the block's item). */
     @GameTest(template = EMPTY, batch = "bettacraft_storage_facades", timeoutTicks = 200)
     public static void ae2FacadeCoversAFilterPipe(GameTestHelper h) throws Exception {
-        if (!loaded("ae2")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ae2")) return;
         Item facade = item("ae2:facade");
         ItemStack stack = (ItemStack) facade.getClass().getMethod("createFacadeForItem", ItemStack.class, boolean.class)
                 .invoke(facade, new ItemStack(Items.STONE_BRICKS), false);
@@ -266,10 +263,7 @@ public final class PipeCoverGameTests {
     /** EnderIO: a conduit facade painted with stone bricks ({@code enderio:block_paint}). */
     @GameTest(template = EMPTY, batch = "bettacraft_power_facades", timeoutTicks = 200)
     public static void enderioFacadeCoversAFilterPipe(GameTestHelper h) throws Exception {
-        if (!loaded("enderio")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "enderio")) return;
         ItemStack stack = new ItemStack(item("enderio:conduit_facade"));
         Object paint = Class.forName("com.enderio.enderio.content.paint.BlockPaintData").getMethod("of", Block.class).invoke(null, Blocks.STONE_BRICKS);
         set(stack, "enderio:block_paint", paint);
@@ -279,10 +273,7 @@ public final class PipeCoverGameTests {
     /** Mekanism Covers: a cover of stone bricks ({@code mekanismcovers:cover_block} holds the block id). */
     @GameTest(template = EMPTY, batch = "bettacraft_power_facades", timeoutTicks = 200)
     public static void mekanismCoverCoversAFilterPipe(GameTestHelper h) {
-        if (!loaded("mekanismcovers")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "mekanismcovers")) return;
         ItemStack stack = new ItemStack(item("mekanismcovers:cover"));
         set(stack, "mekanismcovers:cover_block", BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICKS));
         foreignFacade(h, stack);
@@ -295,10 +286,7 @@ public final class PipeCoverGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_facades_cable", timeoutTicks = 200)
     public static void cableFacadesOnAFilterPipe(GameTestHelper h) throws Exception {
-        if (!loaded("cable_facades")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "cable_facades")) return;
         ServerLevel level = h.getLevel();
         Rig r = rig(h);
         TagKey<Block> tag = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("cable_facades", "supports_facade"));

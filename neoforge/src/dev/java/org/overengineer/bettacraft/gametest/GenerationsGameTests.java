@@ -1184,11 +1184,7 @@ public final class GenerationsGameTests {
      */
     @GameTest(template = EMPTY, timeoutTicks = 300, batch = "bettacraft_m42_gen_foreign_turtle")
     public static void generationsOfAquacultureBoxTurtles(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("aquaculture")) {
-            LOG.info("aquaculture not installed: its box turtle generations skipped");
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "aquaculture")) return;
         ServerLevel level = h.getLevel();
         ServerPlayer sp = breeder(h);
         EntityType<?> box = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("aquaculture:box_turtle"));

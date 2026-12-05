@@ -180,10 +180,7 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void bearingCarriesTankWithEverything(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(4, 1, 4));
         TankBlockEntity c = stockedTank(h, 4, 2, 4, 2, 2, 2);
@@ -241,10 +238,7 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void bearingTurnsTankAndInterior(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(10, 1, 10));
         TankBlockEntity c = stockedTank(h, 10, 2, 10, 3, 1, 2);
@@ -298,10 +292,7 @@ public final class CreateGameTests {
     /** Only one block of a long tank sits on the bearing: all its blocks move together (they are attached to each other). */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void tankMovesAsAWhole(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(18, 1, 4));
         TankBlockEntity c = stockedTank(h, 16, 2, 4, 4, 1, 1);
@@ -329,10 +320,7 @@ public final class CreateGameTests {
     /** Eggs in the bubble nest: the tank refuses the trip, the contraption does not assemble and nothing changes. */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 100)
     public static void tankWithEggsStaysPut(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(24, 1, 20));
         TankBlockEntity c = stockedTank(h, 24, 2, 20, 2, 2, 2);
@@ -363,10 +351,7 @@ public final class CreateGameTests {
     /** With features.compat.create.contraptions off Create cannot move a tank (as before M32). */
     @GameTest(template = EMPTY, batch = "bettacraft_create_config", timeoutTicks = 60)
     public static void switchOffKeepsTanksUnmovable(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         boolean saved = Features.own(Feature.CREATE_CONTRAPTIONS);
         try {
             Features.set(Feature.CREATE_CONTRAPTIONS, false);
@@ -386,12 +371,11 @@ public final class CreateGameTests {
      * same tank (region, water) with its bettas packed and its care paused. Disassembled a quarter turned onto the ground
      * again, the bettas come back into the turned tank.
      */
-    @GameTest(template = EMPTY, batch = "bettacraft_create_config", timeoutTicks = 300)
+    // M76 (N17): a batch of its own: travelCareOffPausesTheTrip saves and sets the same switch; side by side in one batch the
+    // later one saved the value the other had already changed and left the switch off for every following batch
+    @GameTest(template = EMPTY, batch = "bettacraft_create_config_airship", timeoutTicks = 300)
     public static void airshipCarriesTank(GameTestHelper h) throws Exception {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("sable")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "sable")) return;
         // M50: this is the trip with features.compat.create.travelCare off (M32 B2); with it on see CreateTravelGameTests
         boolean saved = Features.own(Feature.CREATE_TRAVEL_CARE);
         Features.set(Feature.CREATE_TRAVEL_CARE, false);
@@ -475,10 +459,7 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void controllerThatCannotBePutDownLosesNothing(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(4, 1, 4));
         TankBlockEntity c = stockedTank(h, 4, 2, 4, 2, 2, 2);
@@ -538,10 +519,7 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void tankThatCannotBePutDownBecomesAPackedItem(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(4, 1, 4));
         TankBlockEntity c = stockedTank(h, 4, 2, 4, 1, 1, 1);
@@ -595,10 +573,7 @@ public final class CreateGameTests {
     /** The contraption with a tank is destroyed (killed): the tank's interior region is freed, no orphan stays behind. */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 100)
     public static void destroyedContraptionFreesTheRegion(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = bearing(h, new BlockPos(4, 1, 4));
         TankBlockEntity c = stockedTank(h, 4, 2, 4, 2, 1, 2);
@@ -619,10 +594,7 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 200)
     public static void pickedUpMinecartContraptionKeepsTheRegion(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockPos assemblerRel = new BlockPos(4, 1, 4);
         h.setBlock(new BlockPos(4, 0, 4), Blocks.STONE);
@@ -713,12 +685,10 @@ public final class CreateGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m695_cabinet_adapter", timeoutTicks = 300)
     public static void driveAdapterOnTheCabinetChargesTheTank(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         CreateDriveGameTests.Saved saved = CreateDriveGameTests.Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         CreateDriveGameTests.Saved.powered(false);
         BlockState cabinet = org.overengineer.bettacraft.registry.ModBlocks.CABINET.get().defaultBlockState()
                 .setValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING, Direction.NORTH);
