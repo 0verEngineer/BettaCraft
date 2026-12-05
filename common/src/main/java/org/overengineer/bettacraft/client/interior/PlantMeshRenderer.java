@@ -602,7 +602,9 @@ public final class PlantMeshRenderer {
         }
         MiniatureStats.interiorPendingBuilds = PENDING.size();
         SWAYING_INSIDE.clear();
+        MiniatureStats.interiorNanos = 0;
         if (!active() || ROOTS.isEmpty()) return;
+        long t0 = System.nanoTime();
         float time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cam = event.getCamera().getPosition();
         PoseStack ps = event.getPoseStack();
@@ -656,6 +658,8 @@ public final class PlantMeshRenderer {
             lastDrawn++;
         }
         for (PlantTex t : PlantTex.ALL) buffers.endBatch(RenderType.entityCutoutNoCull(t.texture));
+        MiniatureStats.interiorNanos = System.nanoTime() - t0;
+        MiniatureStats.interiorNanosTotal += MiniatureStats.interiorNanos;
     }
 
     /** P6: the blocks of the plant are read here (render thread), its mesh is built on a worker thread. */
@@ -734,6 +738,7 @@ public final class PlantMeshRenderer {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null || !active()) return;
+        long t0 = System.nanoTime();
         if (shadowBuffers == null) shadowBuffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1 << 18));
         float time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cam = event.getCamera().getPosition();
@@ -746,6 +751,7 @@ public final class PlantMeshRenderer {
             MiniatureStats.interiorVerticesShadow += draw(e.getValue(), pos, cam, ps, shadowBuffers, time, SWAYING_INSIDE.contains(e.getLongKey()) ? 1F : 0F);
             lastShadowDrawn++;
         }
+        MiniatureStats.interiorShadowNanos = System.nanoTime() - t0;
         // M21.1: the meshes of the miniatures shown right now cast shadows too
         lastShadowDrawn += MiniaturePlants.renderShadow(ps, event.getModelViewMatrix(), cam, shadowBuffers, time, SHADOW_DISTANCE);
         // (M22.1: the swaying water plants of the miniatures with them)
