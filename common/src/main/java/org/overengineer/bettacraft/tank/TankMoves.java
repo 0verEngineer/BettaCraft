@@ -530,7 +530,7 @@ public final class TankMoves {
         net.minecraft.world.item.ItemStack bag = org.overengineer.bettacraft.entity.betta.FishBagItem.fillWithData(data);
         net.minecraft.world.Containers.dropItemStack(level, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, bag);
         org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("packed_bag", "A packed animal ({}) could not be put back into its tank: it was dropped as a fish bag at {}",
-                tag.getString("id"), at);
+                tag.getStringOr("id", ""), at);
     }
 
     /** Moves an entity to its place in the moved tank and adopts it there (the nearest tank of the move if that place is gone). */

@@ -211,7 +211,7 @@ public final class TankMoveGameTests {
             for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(4))) if (i.getItem().is(ModItems.FISH_BAG.get())) bag = i;
             h.assertTrue(bag != null, "the animal that cannot come back drops as a fish bag");
             CompoundTag stored = FishBagItem.storedEntity(bag.getItem());
-            h.assertTrue(stored != null && "bettacraft_m76_missing:ghost_fish".equals(stored.getString("id")), "with its data: " + stored);
+            h.assertTrue(stored != null && "bettacraft_m76_missing:ghost_fish".equals(stored.getStringOr("id", "")), "with its data: " + stored);
         });
     }
 }
