@@ -345,8 +345,10 @@ configurations {
 }
 
 repositories {
+    // M76: Fuzs's maven (a folder of a GitHub repository) pinned to a commit instead of the moving branch main (a newer Forge
+    // Config API Port version: the commit of modresources that has it)
     exclusiveContent {
-        forRepository { maven { name = 'Fuzs'; url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } }
+        forRepository { maven { name = 'Fuzs'; url = 'https://raw.githubusercontent.com/Fuzss/modresources/d8b62b595f20c1f383c288cbd8e6b37638d0c478/maven/' } }
         filter { includeGroup 'fuzs.forgeconfigapiport' }
     }
     exclusiveContent {
