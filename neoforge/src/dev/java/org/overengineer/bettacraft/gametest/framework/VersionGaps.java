@@ -8,6 +8,10 @@ import java.util.Set;
  * kubejs, facades, zoo) that have no build for the Minecraft version of this branch (1.21.11; checked on Modrinth and
  * CurseForge, 2026-11-20). Tests that need only such mods pass with a log line instead of failing on an incomplete group: a
  * documented gap of this version (report, CHANGELOG, handbook), not a missing jar.
+ *
+ * <p>M76 (N15/B1): without Create (still no 1.21.11 build on Modrinth or CurseForge, checked 2026-12-05) the Create classes of
+ * the mod are left out of this branch (neoforge/build.gradle), so the M69.5 drive adapter on the aquarium cabinet (8ac749240 on
+ * the other branches) is not here either: a gap of this version, together with the rest of the Create integration.
  */
 public final class VersionGaps {
     private VersionGaps() {}
