@@ -85,7 +85,12 @@ public final class HerpClutch {
     }
 
     public HerpClutch copy() {
-        HerpClutch c = new HerpClutch(id, species, eggs, pos(), interiorPos(), seed);
+        return copy(id);
+    }
+
+    /** M76.2: a copy with another id (the clutches of a tank merged into another one). */
+    public HerpClutch copy(int newId) {
+        HerpClutch c = new HerpClutch(newId, species, eggs, pos(), interiorPos(), seed);
         c.progress = progress;
         c.tspSum = tspSum;
         c.tspDays = tspDays;

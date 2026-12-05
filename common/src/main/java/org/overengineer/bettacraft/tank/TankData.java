@@ -687,8 +687,34 @@ public final class TankData {
         phytoplankton = o.phytoplankton;
         nauplii = o.nauplii;
         flies = o.flies; // M49
+        // M76.2: only the mangroves whose root is in this part, at their place in this part's interior (they were copied into
+        // every part of a split tank, and kept the old interior's coordinates after a merge)
         mangroves.clear();
-        for (var m : o.mangroves) mangroves.add(m.copy());
+        adoptMangroves(o);
+    }
+
+    /**
+     * M76.2: takes over the mangroves of {@code o} whose root lies in this tank, moved to their place in this tank's interior
+     * (interior-local: {@code (o.min - min) * scale} further, scaled when the interiors have other scales).
+     */
+    public void adoptMangroves(TankData o) {
+        int s = scale, os = Math.max(1, o.scale);
+        for (var m : o.mangroves) {
+            double bx = o.minX + m.x / (double) os, by = o.minY + m.y / (double) os, bz = o.minZ + m.z / (double) os;
+            if (!contains(BlockPos.containing(bx, by, bz))) continue;
+            mangroves.add(m.copyAt((int) Math.floor((bx - minX) * s), (int) Math.floor((by - minY) * s), (int) Math.floor((bz - minZ) * s)));
+        }
+    }
+
+    /** M76.2: the log entries of {@code o} join this tank's log, by time (the newest {@link #MAX_LOG} stay). */
+    public void mergeLog(TankData o) {
+        if (o.log.isEmpty()) return;
+        List<LogEntry> all = new ArrayList<>(log);
+        all.addAll(o.log);
+        all.sort(java.util.Comparator.comparingLong(LogEntry::time)); // stable: same time keeps this tank's first
+        while (all.size() > MAX_LOG) all.removeFirst();
+        log.clear();
+        log.addAll(all);
     }
 
     /**
