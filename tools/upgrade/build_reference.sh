@@ -19,6 +19,9 @@ COMMIT="${1:-909d12a}"
 NAME="${2:-Bettacraft Referenz 1.13.1}"
 CLASS="${3:-DevUpgradeReference}"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+# M76: run/saves/$NAME is deleted below: a plain folder name only, never a world of the user
+. "$REPO/tools/upgrade/world_name.sh"
+check_world_name "$NAME"
 WT="${UPGRADE_WORKTREE:-$REPO/../bettacraft-upgrade-ref}"
 if [ -d "$WT" ]; then git -C "$REPO" worktree remove --force "$WT" || rm -rf "$WT"; fi
 git -C "$REPO" worktree add --detach "$WT" "$COMMIT"
