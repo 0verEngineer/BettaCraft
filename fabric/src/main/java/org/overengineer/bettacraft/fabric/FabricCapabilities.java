@@ -25,6 +25,8 @@ import org.overengineer.bettacraft.registry.ModBlocks;
 /**
  * M52: what our blocks and items offer other mods on Fabric: the transfer API (items, fluids in droplets) and Team Reborn
  * Energy, the same handlers as NeoForge's capabilities (generated from NeoForgeCapabilities, same order).
+ * M76: each lookup names its storage (block entity or level, position, side), so the wrappers of two lookups of one block in
+ * one transaction share their ledger ({@code FabricTransfer.ledger}).
  */
 final class FabricCapabilities {
     private FabricCapabilities() {}
@@ -153,22 +155,27 @@ final class FabricCapabilities {
     }
 
     private static <B extends BlockEntity> void items(BlockEntityType<B> type, BiFunction<B, Direction, @Nullable IItemHandler> f) {
-        ItemStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side)), type);
+        ItemStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side),
+                new FabricTransfer.LookupKey("items", be, be.getBlockPos().asLong(), side)), type);
     }
 
     private static <B extends BlockEntity> void fluids(BlockEntityType<B> type, BiFunction<B, Direction, @Nullable IFluidHandler> f) {
-        FluidStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side)), type);
+        FluidStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side),
+                new FabricTransfer.LookupKey("fluids", be, be.getBlockPos().asLong(), side)), type);
     }
 
     private static <B extends BlockEntity> void energy(BlockEntityType<B> type, BiFunction<B, Direction, @Nullable IEnergyStorage> f) {
-        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side)), type);
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((be, side) -> FabricTransfer.toFabric(f.apply(be, side),
+                new FabricTransfer.LookupKey("energy", be, be.getBlockPos().asLong(), side)), type);
     }
 
     private static void fluidBlocks(BlockFn<IFluidHandler> f, Block... blocks) {
-        FluidStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> FabricTransfer.toFabric(f.apply(level, pos, state, be, side)), blocks);
+        FluidStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> FabricTransfer.toFabric(f.apply(level, pos, state, be, side),
+                new FabricTransfer.LookupKey("fluids", level, pos.asLong(), side)), blocks);
     }
 
     private static void energyBlocks(BlockFn<IEnergyStorage> f, Block... blocks) {
-        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> FabricTransfer.toFabric(f.apply(level, pos, state, be, side)), blocks);
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> FabricTransfer.toFabric(f.apply(level, pos, state, be, side),
+                new FabricTransfer.LookupKey("energy", level, pos.asLong(), side)), blocks);
     }
 }
