@@ -270,7 +270,8 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   emit light there).
 - The Fabric dev source set compiles the NeoForge dev files that need nothing else of NeoForge (GameTests, a few smoke
   scenes); a NeoForge dev file using NeoForge APIs is left out automatically, `fabricDevSkip` in `fabric/build.gradle`
-  lists the ones that fail otherwise. Prefer `Platform` / `GameTestCompat` in new GameTests so they run on both.
+  lists the ones that fail otherwise; the GameTest classes left out must match `fabric/dev-excluded-gametests.txt` (M76,
+  `fabricGameTestList` fails otherwise). Prefer `Platform` / `GameTestCompat` in new GameTests so they run on both.
 
 **Rule for every milestone from M53 on:**
 - New code goes to `common/` (loader-free); only what a loader really needs goes to `neoforge/` / `fabric/`, behind
@@ -323,7 +324,10 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   FTB Quests chapter: `tools/modpack/ftbquests_chapter.py` (advancement or item task, dependency, position), texts
   `quest.bettacraft.<quest>.title/.desc` en (datagen) + de, then `py tools/modpack/ftbquests_chapter.py`; `QuestChapterTest`
   and the `-Pquests` GameTests stay green.
-- GameTests are deterministic (fixed seeds, config-changing tests in their own batch, config restored on failure).
+- GameTests are deterministic (fixed seeds, config-changing tests in their own batch, config restored on failure: M76
+  `TestGuards.atEnd(h, restore)` runs however the test ends). A test that needs a foreign mod starts with
+  `if (!TestGuards.needs(h, "<modid>")) return;` (skipped and counted without the mod, failed when the run asked for its dev
+  group). Every feature switch has a GameTest that turns it off or an entry with its reason in `FeatureOffTestTableTest`.
 - **Minecraft clients only in background mode** (`-Psmoketest*` flags or `-Pbackground`: unfocused window on the
   secondary monitor) – the user may be working on the PC. Servers / GameTest servers have no window and are fine.
 - **Never kill java / gradle processes you did not start** (other agents or the user may be running the game). Do not

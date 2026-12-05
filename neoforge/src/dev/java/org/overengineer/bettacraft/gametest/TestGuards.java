@@ -77,6 +77,18 @@ public final class TestGuards {
         return false;
     }
 
+    /**
+     * For a part of a test that needs a mod (the test goes on without it): true when the mod is loaded; fails when the run asked
+     * for its dev group; otherwise false (the part is left out, logged).
+     */
+    public static boolean optional(String mod, String what) {
+        if (Platform.get().isModLoaded(mod)) return true;
+        String g = group(mod);
+        if (g != null && GROUPS.contains(g)) throw new GameTestAssertException("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
+        LOGGER.info("[gametest] {} not loaded: {} left out", mod, what);
+        return false;
+    }
+
     /** Records a skip of the current test (for a test that decides itself, e.g. a group that has no mod id). */
     public static synchronized void skipped(GameTestHelper h, String why) {
         String test = testInfo(h).id().toString();
