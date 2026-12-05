@@ -78,6 +78,17 @@ public final class NeoLoaderHooks implements LoaderHooks {
         return e.isMultipartEntity() ? e.getParts() : null;
     }
 
+    private static boolean protection;
+
+    @Override
+    public synchronized void installProtection() {
+        if (protection) return;
+        protection = true;
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, e -> {
+            if (PROTECTED.contains(e.getPos())) e.setCanceled(true);
+        });
+    }
+
     @Override
     public void playerTickPost(ServerPlayer player) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player));

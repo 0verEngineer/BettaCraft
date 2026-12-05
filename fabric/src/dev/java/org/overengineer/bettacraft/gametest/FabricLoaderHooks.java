@@ -88,6 +88,69 @@ public final class FabricLoaderHooks implements LoaderHooks {
         };
     }
 
+    private static boolean protection;
+
+    @Override
+    public synchronized void installProtection() {
+        if (protection) return;
+        protection = true;
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+                PROTECTED.contains(hit.getBlockPos()) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+    }
+
+    /**
+     * M76 (review H2, U2): two lookups of the same side of our block inside one transaction share their ledger (they cannot both
+     * take the last bucket or the last items); ten thousand lookups leave nothing behind (no cache of wrappers that holds the
+     * block entity).
+     */
+    @Override
+    public String transferChecks(ServerLevel level, net.minecraft.core.BlockPos reservoir, net.minecraft.core.BlockPos foodMaker) {
+        var water = net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(net.minecraft.world.level.material.Fluids.WATER);
+        long bucket = FluidConstants.BUCKET;
+        var a = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(level, reservoir, net.minecraft.core.Direction.UP);
+        var b = net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(level, reservoir, net.minecraft.core.Direction.UP);
+        if (a == null || b == null) return "the reservoir offers no fluid storage";
+        if (a == b) return "the test needs two wrappers (one per lookup)";
+        long got;
+        try (Transaction t = Transaction.openOuter()) {
+            got = a.extract(water, bucket, t) + b.extract(water, bucket, t);
+            if (org.overengineer.bettacraft.fabric.transfer.FabricTransfer.openLedgers() != 1) return "one ledger for the reservoir, not "
+                    + org.overengineer.bettacraft.fabric.transfer.FabricTransfer.openLedgers();
+            t.commit();
+        }
+        if (got != bucket) return "two lookups in one transaction took " + got * 1000 / bucket + " mB of 1000";
+        if (org.overengineer.bettacraft.fabric.transfer.FabricTransfer.openLedgers() != 0) return "the ledgers outlive their transaction";
+        var ia = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, foodMaker, net.minecraft.core.Direction.DOWN);
+        var ib = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, foodMaker, net.minecraft.core.Direction.DOWN);
+        if (ia == null || ib == null) return "the food maker offers no item storage";
+        var food = net.fabricmc.fabric.api.transfer.v1.item.ItemVariant.of(net.minecraft.world.item.Items.BREAD);
+        long items;
+        try (Transaction t = Transaction.openOuter()) {
+            items = ia.extract(food, 64, t) + ib.extract(food, 64, t);
+            t.commit();
+        }
+        if (items != 10) return "two lookups of the food maker took " + items + " of 10 items";
+        for (int i = 0; i < 10_000; i++) {
+            var s = net.fabricmc.fabric.api.transfer.v1.item.ItemStorage.SIDED.find(level, foodMaker, net.minecraft.core.Direction.NORTH);
+            if (s == null) return "no item storage at lookup " + i;
+            try (Transaction t = Transaction.openOuter()) {
+                s.insert(food, 1, t); // simulated: aborted
+            }
+        }
+        if (org.overengineer.bettacraft.fabric.transfer.FabricTransfer.openLedgers() != 0) return "ledgers left after 10000 lookups";
+        for (var f : org.overengineer.bettacraft.fabric.transfer.FabricTransfer.class.getDeclaredFields()) {
+            if (!java.lang.reflect.Modifier.isStatic(f.getModifiers()) || !java.util.Map.class.isAssignableFrom(f.getType())) continue;
+            try {
+                f.setAccessible(true);
+                var m = (java.util.Map<?, ?>) f.get(null);
+                if (m != null && !m.isEmpty()) return "a static map of FabricTransfer holds " + m.size() + " entries: " + f.getName();
+            } catch (ReflectiveOperationException e) {
+                return e.toString();
+            }
+        }
+        return null;
+    }
+
     @Override
     public Entity[] parts(Entity e) {
         return e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon d ? d.getSubEntities() : null;
