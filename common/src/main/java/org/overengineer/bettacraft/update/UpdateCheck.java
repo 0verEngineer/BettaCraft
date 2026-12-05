@@ -37,6 +37,12 @@ public final class UpdateCheck {
     private static final Pattern NEXT = Pattern.compile("<([^>]+)>\\s*;\\s*rel=\"next\"");
     /** Requests sent to GitHub in this game (the dedicated server smoke checks it stays 0). */
     private static final java.util.concurrent.atomic.AtomicInteger REQUESTS = new java.util.concurrent.atomic.AtomicInteger();
+    /** M76 (N11): the host of the API pages (the next page of the {@code Link} header must stay on it). */
+    static final String API_HOST = "api.github.com";
+    /** M76 (N11): the host of the release pages and jar downloads shown as links in the chat. */
+    static final String WEB_HOST = "github.com";
+    /** M76 (N11): the most bytes read of one answer (a page of 100 releases with their notes is far below it). */
+    static final int MAX_BODY_BYTES = 8 * 1024 * 1024;
 
     private UpdateCheck() {
     }
@@ -104,8 +110,12 @@ public final class UpdateCheck {
                     .header("X-GitHub-Api-Version", "2022-11-28")
                     .GET()
                     .build();
-            HttpResponse<String> r = client.send(request, HttpResponse.BodyHandlers.ofString());
-            return new Response(r.statusCode(), r.body(), nextPage(r.headers().firstValue("Link").orElse(null)));
+            HttpResponse<java.io.InputStream> r = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            String body;
+            try (java.io.InputStream in = r.body()) {
+                body = readLimited(in, MAX_BODY_BYTES);
+            }
+            return new Response(r.statusCode(), body, nextPage(r.headers().firstValue("Link").orElse(null)));
         };
     }
 
@@ -114,13 +124,39 @@ public final class UpdateCheck {
         return REQUESTS.get();
     }
 
-    /** The {@code rel="next"} link of GitHub's {@code Link} header (https only), or null. */
+    /** The {@code rel="next"} link of GitHub's {@code Link} header (https on {@link #API_HOST} only), or null. */
     public static @Nullable String nextPage(@Nullable String linkHeader) {
         if (linkHeader == null) {
             return null;
         }
         Matcher m = NEXT.matcher(linkHeader);
-        return m.find() && m.group(1).startsWith("https://") ? m.group(1) : null;
+        return m.find() && onHost(m.group(1), API_HOST) ? m.group(1) : null;
+    }
+
+    /**
+     * M76 (N11): whether {@code url} is an https URL on exactly {@code host} (no other port, no user info). The links of the
+     * answer are only trusted on GitHub's own hosts, not by their {@code https://} prefix alone.
+     */
+    static boolean onHost(@Nullable String url, String host) {
+        if (url == null) {
+            return false;
+        }
+        try {
+            URI u = new URI(url);
+            return "https".equalsIgnoreCase(u.getScheme()) && host.equalsIgnoreCase(u.getHost()) && u.getRawUserInfo() == null
+                    && (u.getPort() == -1 || u.getPort() == 443);
+        } catch (java.net.URISyntaxException e) {
+            return false;
+        }
+    }
+
+    /** M76 (N11): the text of {@code in} (UTF-8), at most {@code max} bytes; a longer answer is an {@link IOException}. */
+    static String readLimited(java.io.InputStream in, int max) throws IOException {
+        byte[] b = in.readNBytes(max + 1);
+        if (b.length > max) {
+            throw new IOException("answer larger than " + max + " bytes");
+        }
+        return new String(b, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     /**
@@ -215,7 +251,7 @@ public final class UpdateCheck {
         SemVer best = null;
         Release bestRelease = null;
         for (Release r : releases) {
-            if (r.draft() || !r.url().startsWith("https://")) {
+            if (r.draft() || !onHost(r.url(), WEB_HOST)) {
                 continue;
             }
             SemVer v = versionOf(r.tag(), combination);
@@ -244,7 +280,7 @@ public final class UpdateCheck {
     static @Nullable String jarUrl(Release r, String combination, String version) {
         String name = jarName(combination, version);
         for (Asset a : r.assets()) {
-            if (a.name().equals(name) && a.url().startsWith("https://")) {
+            if (a.name().equals(name) && onHost(a.url(), WEB_HOST)) {
                 return a.url();
             }
         }
