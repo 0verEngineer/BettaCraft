@@ -101,6 +101,13 @@ public interface Platform {
         openMenu(player, provider, buf -> buf.writeBlockPos(pos));
     }
 
+    /**
+     * M76: whether the player may use (open) the block at {@code pos}, asked the way protection mods (claims) expect: a right-click
+     * on it with the main hand goes through the loader's event (NeoForge's {@code RightClickBlock}, Fabric's
+     * {@code UseBlockCallback}); denied when a listener cancels it or forbids the block's use. Our own handlers do not see it.
+     */
+    boolean mayUseBlock(ServerPlayer player, BlockPos pos);
+
     // ---- other mods' blocks and items (capabilities / transfer API)
 
     @Nullable
