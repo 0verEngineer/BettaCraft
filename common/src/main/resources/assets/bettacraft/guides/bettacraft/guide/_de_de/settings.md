@@ -38,6 +38,8 @@ navigation:
 | `sizes.betta` | NORMAL | wie groß die [Bettas](bettas.md) dargestellt werden, mit ihrer Hitbox: NORMAL oder LARGE (Groß, die Größe vor 1.28); nur das Aussehen, wirkt sofort für alle Spieler |
 | `interior.defaultScale` | 16 | 4, 8 oder 16 Innenraum-Blöcke pro Aquarium-Block (neue Aquarien) |
 | `interior.substrateCostsBlock` | true | Bodengrund kostet einen Block |
+| `interior.trowelFloorsPerBlock` | 2 | Bodenblöcke, die ein Block mit der [Bodengrund-Kelle](equipment/substrate_trowel.md) bedeckt (1 bis 16) |
+| `interior.trowelFillArea` | 64x64 | das Rechteck („Breite x Tiefe“), in dem eine Füllung der Bodengrund-Kelle bleibt |
 | `interior.maxRenderedBlocks` | 262144 | Limit der Miniatur |
 | `interior.leaveSneakTicks` | 60 | wie lange man zum Verlassen schleichen (und nach oben schauen) muss |
 | `interior.leaveLookUpDegrees` | 60 | wie steil man beim Schleichen nach oben schauen muss, um hinauszukommen (0 = Schleichen allein) |
@@ -109,7 +111,7 @@ zeigen; JADE, TOP, WTHIT oder ALL), die Feature-Schalter (`features.*`, siehe Fe
 Die Common-Config `sounds.useVanilla` schaltet die Gerätesounds auf Minecrafts eigene zurück; die Client-Config hat eine
 Lautstärke je Geräteart (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`); das Summen
 der Luftpumpen und das Surren der Strömungspumpen sind aus, bis `sound.airPumpSound` bzw. `sound.flowPumpSound` eingeschaltet
-wird. Der Client-Befehl `/bettacraft sounds` spielt alle Gerätesounds nacheinander einmal ab, mit ihrem Namen im Chat. Die Server-Config `tank.protectFromExplosionsAndPistons` legt fest, ob der Bruchschutz
+wird. Der Client-Befehl `/bettacraft sounds` (nur NeoForge) spielt alle Gerätesounds nacheinander einmal ab, mit ihrem Namen im Chat. Die Server-Config `tank.protectFromExplosionsAndPistons` legt fest, ob der Bruchschutz
 auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
@@ -130,10 +132,10 @@ ihre Größe an, ein Faktor von 0,1 bis 10, 0 = Vanilla), den Verlassen-Hinweis 
 ## Update-Hinweis
 
 Einmal pro Spielstart fragt Bettacraft die Release-Liste auf GitHub, ob es eine neuere Version für deinen Loader und deine
-Minecraft-Version gibt. Gibt es eine, meldet der Chat das einmal, sobald du in einer Welt bist: „Bettacraft 1.63.0-beta.1
-ist verfügbar (installiert: 1.62.0-beta.1)“ mit vier Links: **[CurseForge]** und **[Modrinth]** (die Projektseiten), **[Direkt]** (das Jar genau
+Minecraft-Version gibt. Gibt es eine, meldet der Chat das einmal, sobald du in einer Welt bist: „Bettacraft 1.66.0
+ist verfügbar (installiert: 1.65.0)“ mit vier Links: **[CurseForge]** und **[Modrinth]** (die Projektseiten), **[Direkt]** (das Jar genau
 deines Loaders und deiner Minecraft-Version, nur wenn das Release eines hat) und **[GitHub]** (die Release-Seite). Eine
-Beta erfährt von neueren Betas und Vollversionen, eine Vollversion nur von neueren Vollversionen. Es wird nichts über dich
+Vorabversion (Alpha, Beta) erfährt von neueren Vorabversionen und Vollversionen, eine Vollversion nur von neueren Vollversionen. Es wird nichts über dich
 oder deinen Rechner gesendet; ohne Netz oder wenn GitHub ablehnt, erscheint nichts (der Debug-Log-Bereich `update` sagt,
 warum). Die Client-Option `checkForUpdates` schaltet es ab (dann keine Anfrage); ein dedizierter Server fragt nie.
 
@@ -391,6 +393,8 @@ Pflanze wo wächst, steht unter [Pflanzen](plants.md).
   neu senden), `/bettacraft interior bench` (Messung),
   `/bettacraft wateranimals` (jedes Wassertier der geladenen Mods und ob Aquarien es nehmen, als Tabelle in
   `bettacraft-water-animals.tsv`).
+* Operatoren: `/bettacraft pond` listet jeden arbeitenden Teich im Umkreis von 64 Blöcken (Pumpe, Zustand, Werte, Geräte und
+  seinen letzten Scan) und die Zeit, die die Teichpumpen seit dem Start gebraucht haben.
 * Operatoren: `/bettacraft wildlife` zeigt für deine Position das Biom, seine Gewässerart, die Tiere der Mod, die dort
   spawnen, mit ihren Gewichten, unsere Wildtiere in der Nähe, wie voll die Obergrenze der Wasser-Umgebung ist (und welche
   Mods sie füllen) und ob Vanilla oder der eigene Spawn-Durchlauf gerade spawnen kann. `/bettacraft wildlife list [Radius]`
@@ -399,12 +403,16 @@ Pflanze wo wächst, steht unter [Pflanzen](plants.md).
 * `/bettacraft preset` zeigt die aktive Voreinstellung und die Werte, die sie setzt; Operatoren (Stufe 3):
   `/bettacraft preset <Name>` wechselt sie (siehe Voreinstellungen oben).
 * Operatoren: `/bettacraft foreign list [Radius]` listet die Tiere aus Vanilla und anderen Mods im angeschauten Becken (oder in
-  den Becken in der Nähe) mit ihrem Profil und die Typen anderer Mods ohne Profil ([Profile](settings/foreign_profiles.md)).
+  den Becken in der Nähe) mit ihrem Profil und die Typen anderer Mods ohne Profil ([Profile](settings/foreign_profiles.md));
+  `/bettacraft foreign plants [Radius]` tut dasselbe für die Pflanzen, Korallen und das Lebendgestein von Minecraft und anderen
+  Mods in den Innenräumen.
 * `/bettacraft aquarist hire` / `decline`: die Antwort auf das Angebot eines Aquaristen (die Knöpfe im Chat);
   `/bettacraft aquarist status`: warum noch kein [angestellter Aquarist](getting_started/hired_aquarist.md) gekommen ist.
-  Operatoren: `/bettacraft aquarist arrive [Spieler]` lässt sofort einen kommen.
+  Operatoren: `/bettacraft aquarist arrive [Spieler]` lässt sofort einen kommen. `/bettacraft aquarist friend show` / `hire` /
+  `decline`: die Knöpfe eines empfohlenen Freundes; Operatoren: `/bettacraft aquarist friend [Spieler]` lässt sofort einen
+  empfehlen (ohne die Bedingungen, nur die Teamgrenze gilt).
 * Operatoren und der Besitzer einer Einzelspielerwelt: `/bettacraft debug <Bereich|all> <on|off|trace>` schaltet das
-  Debug-Log, `/bettacraft report` schreibt einen Fehlerbericht mit dem angeschauten Becken ([Fehler melden](settings/bug_reports.md)).
+  Debug-Log, `/bettacraft debug` zeigt seinen Stand, `/bettacraft debug reset` kehrt zu den Werten der Config zurück, `/bettacraft report` schreibt einen Fehlerbericht mit dem angeschauten Becken ([Fehler melden](settings/bug_reports.md)).
 * Operatoren: `/bettacraft algae <0..1> [Radius]` setzt die Algen auf dem Glas aller Becken im Umkreis (in Chunks, 16) auf
   diesen Wert, `0` macht sie sauber (zum Ausprobieren, wie Algen aussehen und was sie kosten).
 
