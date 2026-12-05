@@ -6,8 +6,8 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristAssign;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
@@ -74,12 +74,12 @@ public final class DataSafetyGameTests {
     private DataSafetyGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static int count(ServerPlayer p, net.minecraft.world.item.Item item) {
         int n = 0;
-        for (ItemStack s : p.getInventory().items) if (s.is(item)) n += s.getCount();
+        for (ItemStack s : p.getInventory().getNonEquipmentItems()) if (s.is(item)) n += s.getCount();
         return n;
     }
 
@@ -140,7 +140,7 @@ public final class DataSafetyGameTests {
             var menu = maker.createMenu(78, sp.getInventory(), sp);
             check(menu != null, "the food maker's menu");
             var chunk = h.getLevel().getChunkAt(maker.getBlockPos());
-            chunk.setUnsaved(false);
+            chunk.tryMarkSaved();
             int hotbar0 = FoodMakerBlockEntity.SLOTS + 27;
             menu.quickMoveStack(sp, hotbar0);
             check(maker.items().getStackInSlot(0).getCount() == 30, "merged into the input: " + maker.items().getStackInSlot(0));
@@ -159,7 +159,7 @@ public final class DataSafetyGameTests {
         BlockPos res = new BlockPos(2, 1, 2), food = new BlockPos(5, 1, 2);
         h.setBlock(res, ModBlocks.RESERVOIR.get().defaultBlockState());
         FoodMakerBlockEntity maker = FoodMakerGameTests.maker(h, food);
-        ReservoirBlockEntity r = (ReservoirBlockEntity) h.getBlockEntity(res);
+        ReservoirBlockEntity r = h.getBlockEntity(res, ReservoirBlockEntity.class);
         r.water().fill(new org.overengineer.bettacraft.platform.fluid.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000),
                 org.overengineer.bettacraft.platform.fluid.IFluidHandler.FluidAction.EXECUTE);
         check(r.water().amount() == 1000, "1000 mB in the reservoir: " + r.water().amount());
@@ -180,7 +180,7 @@ public final class DataSafetyGameTests {
 
     private static int filledTubs(ServerPlayer p) {
         int n = 0;
-        for (ItemStack s : p.getInventory().items) if (s.getItem() instanceof TransportTubItem && TransportTubItem.isFilled(s)) n++;
+        for (ItemStack s : p.getInventory().getNonEquipmentItems()) if (s.getItem() instanceof TransportTubItem && TransportTubItem.isFilled(s)) n++;
         return n;
     }
 
@@ -190,7 +190,7 @@ public final class DataSafetyGameTests {
             f.setAccessible(true);
             f.setInt(hook, ticks);
         } catch (ReflectiveOperationException e) {
-            throw new GameTestAssertException("cannot set the bite: " + e);
+            throw new GameTestFailure("cannot set the bite: " + e);
         }
     }
 
@@ -209,7 +209,7 @@ public final class DataSafetyGameTests {
         try {
             ServerConfig.BIG_LEADER_CHANCE.set(1.0);
             Vec3 stand = h.absoluteVec(new Vec3(2.5, 1, 6.5));
-            sp.teleportTo(level, stand.x, stand.y, stand.z, 0, 0);
+            sp.teleportTo(level, stand.x, stand.y, stand.z, java.util.Set.of(), 0, 0, true);
             ItemStack rod = new ItemStack(Items.FISHING_ROD);
             sp.setItemInHand(InteractionHand.MAIN_HAND, rod);
             sp.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.STEEL_LEADER.get()));
@@ -285,7 +285,7 @@ public final class DataSafetyGameTests {
         h.startSequence()
                 // the region's chunks unload first (the build's tickets run out), so the job has to ticket them
                 .thenWaitUntil(() -> {
-                    for (ChunkPos cp : columns) check(in.getChunkSource().getChunkNow(cp.x, cp.z) == null, "chunk " + cp + " still loaded");
+                    for (ChunkPos cp : columns) check(in.getChunkSource().getChunkNow(cp.x(), cp.z()) == null, "chunk " + cp + " still loaded");
                 })
                 .thenExecute(() -> {
                     InteriorSync.forgetForTest(r.id());
@@ -303,7 +303,7 @@ public final class DataSafetyGameTests {
                 .thenExecute(() -> {
                     int unloaded = 0;
                     try {
-                        for (ChunkPos cp : columns) if (in.getChunkSource().getChunkNow(cp.x, cp.z) == null) unloaded++;
+                        for (ChunkPos cp : columns) if (in.getChunkSource().getChunkNow(cp.x(), cp.z()) == null) unloaded++;
                     } finally {
                         InteriorSync.holdJobsForTests = false;
                     }
@@ -374,10 +374,13 @@ public final class DataSafetyGameTests {
             h.setBlock(locked, Blocks.CHEST);
             h.setBlock(guarded, Blocks.BARREL);
             h.setBlock(free, Blocks.BARREL);
-            BaseContainerBlockEntity be = (BaseContainerBlockEntity) h.getBlockEntity(locked);
+            BaseContainerBlockEntity be = h.getBlockEntity(locked, BaseContainerBlockEntity.class);
             CompoundTag tag = be.saveWithoutMetadata(level.registryAccess());
-            tag.putString("Lock", "secret");
-            be.loadWithComponents(tag, level.registryAccess());
+            // 26.x: the lock is an item predicate ("lock"); the player holds nothing, so a diamond key keeps him out
+            tag.put(net.minecraft.world.LockCode.TAG_LOCK, net.minecraft.world.LockCode.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,
+                    new net.minecraft.world.LockCode(net.minecraft.advancements.predicates.ItemPredicate.Builder.item()
+                            .of(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), Items.DIAMOND).build())).getOrThrow());
+            be.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
             check(!be.canOpen(sp), "the chest is locked");
             LoaderHooks.PROTECTED.add(h.absolutePos(guarded));
             check(AquaristAssign.assign(level, sp, npc, h.absolutePos(locked), AquaristAssign.Kind.CHEST) != null, "a locked chest is refused");
@@ -401,7 +404,7 @@ public final class DataSafetyGameTests {
         ServerPlayer sp = MockPlayers.serverPlayer(h, true);
         try {
             Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
-            sp.teleportTo(h.getLevel(), at.x, at.y, at.z, 0, 0);
+            sp.teleportTo(h.getLevel(), at.x, at.y, at.z, java.util.Set.of(), 0, 0, true);
             TankMenu menu = new TankMenu(1234, sp.getInventory(), c);
             sp.containerMenu = menu;
             String before = c.getTank().name();
@@ -473,7 +476,7 @@ public final class DataSafetyGameTests {
             inv.setItem(0, new ItemStack(ModItems.FISH_BAG.get()));
             check(TankmateItems.net(level, a, sp, k) != null && t.clutches().isEmpty(), "taken out");
             boolean inInventory = false;
-            for (ItemStack s : inv.items) inInventory |= s.has(ModDataComponents.TANKMATE_CLUTCH.get());
+            for (ItemStack s : inv.getNonEquipmentItems()) inInventory |= s.has(ModDataComponents.TANKMATE_CLUTCH.get());
             List<ItemEntity> dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(sp.blockPosition()).inflate(4),
                     e -> e.getItem().has(ModDataComponents.TANKMATE_CLUTCH.get()));
             check(inInventory || !dropped.isEmpty(), "the bag with the eggs is in the inventory or dropped, not deleted");

@@ -214,8 +214,8 @@ public final class FabricPlatform implements Platform {
         var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
         FabricGameEvents.SIMULATED_USE.set(Boolean.TRUE);
         try {
-            return net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
-                    .interact(player, player.level(), InteractionHand.MAIN_HAND, hit) != net.minecraft.world.InteractionResult.FAIL;
+            return !(net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, player.level(), InteractionHand.MAIN_HAND, hit) instanceof net.minecraft.world.InteractionResult.Fail);
         } finally {
             FabricGameEvents.SIMULATED_USE.remove();
         }
