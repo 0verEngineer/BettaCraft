@@ -1,0 +1,82 @@
+package org.overengineer.bettacraft.client.interior;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.minecraft.core.BlockPos;
+import org.junit.jupiter.api.Test;
+import org.lwjgl.system.MemoryUtil;
+import org.overengineer.bettacraft.plants.PlantSpecies;
+
+/**
+ * M77: what the patch writes into a cell's template is the pose of {@link SwayKernel} plus the root offset, for every species,
+ * in the format's stride (the fast path for plants without coral motions and clip writes only x and z and skips the vertices
+ * that never move; the template keeps the rest pose there), and back at rest it is the rest pose again.
+ */
+class SwayPatchTest {
+    private static final PlantMeshRenderer.Style OUT = new PlantMeshRenderer.Style(1.25F, 1.5F, 1.8F, 1.35F, 1.18F, false, 1.3F);
+
+    @Test
+    void patchWritesTheKernelPose() {
+        int fast = 0, general = 0;
+        for (PlantSpecies sp : PlantSpecies.values()) {
+            PlantMeshRenderer.Mesh m = PlantMeshRenderer.geometry(SwayKernelTest.collected(sp, 13, 16), OUT);
+            if (m.quads == 0) continue;
+            if (m.coralModes == 0) fast++;
+            else general++;
+            MiniatureMesh mm = new MiniatureMesh();
+            mm.cpu = new PlantMeshRenderer.Mesh[] {m};
+            mm.rootKeys = new long[] {BlockPos.asLong(40, 3, 20)};
+            mm.rootQuadStart = new int[] {2};
+            mm.rootQuadCount = new int[] {m.quads};
+            int stride = 52, pos = 0; // an extended (shader pack) format: the stride is not 32
+            SwayPatch.Template tpl = SwayPatch.Template.forTest((m.quads + 4) * 4, stride, pos);
+            try {
+                // the template as uploaded: the rest pose plus the root (what emitStatic wrote)
+                long r = tpl.address + 2L * 4 * stride + pos;
+                for (PlantMeshRenderer.Layer l : m.layers) {
+                    float[] v = l.v.elements();
+                    for (int i = 0; i < l.light.size() * 4; i++, r += stride) {
+                        MemoryUtil.memPutFloat(r, 40 + v[i * PlantMeshRenderer.STRIDE]);
+                        MemoryUtil.memPutFloat(r + 4, 3 + v[i * PlantMeshRenderer.STRIDE + 1]);
+                        MemoryUtil.memPutFloat(r + 8, 20 + v[i * PlantMeshRenderer.STRIDE + 2]);
+                    }
+                }
+                for (float time : new float[] {17.5F, 803.25F, 12001F}) {
+                    SwayPatch.patch(mm, 0, tpl, time, 0.8F, 1F);
+                    SwayKernel k = new SwayKernel();
+                    k.begin(m, time, 0.8F, 1F);
+                    long a = tpl.address + 2L * 4 * stride + pos;
+                    double worst = 0;
+                    for (PlantMeshRenderer.Layer l : m.layers) {
+                        for (int q = 0; q < l.light.size(); q++) {
+                            for (int c = 0; c < 4; c++) {
+                                k.vertex(l, q * 4 + c, l.mode.getInt(q));
+                                worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(a) - 40 - k.x));
+                                worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(a + 4) - 3 - k.y));
+                                worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(a + 8) - 20 - k.z));
+                                a += stride;
+                            }
+                        }
+                    }
+                    assertTrue(worst < 1e-4, sp + " at " + time + ": " + worst + " off the kernel");
+                }
+                // back at rest: the rest pose everywhere
+                SwayPatch.patch(mm, 0, tpl, 99F, 0F, 0F);
+                long b0 = tpl.address + 2L * 4 * stride + pos;
+                for (PlantMeshRenderer.Layer l : m.layers) {
+                    float[] v = l.v.elements();
+                    for (int i = 0; i < l.light.size() * 4; i++, b0 += stride) {
+                        assertEquals(40 + v[i * PlantMeshRenderer.STRIDE], MemoryUtil.memGetFloat(b0), 1e-4, sp + " x at rest");
+                        assertEquals(20 + v[i * PlantMeshRenderer.STRIDE + 2], MemoryUtil.memGetFloat(b0 + 8), 1e-4, sp + " z at rest");
+                    }
+                }
+                // nothing before the plant's quads was touched
+                for (long b = tpl.address; b < tpl.address + 2L * 4 * stride; b += 4) assertEquals(0F, MemoryUtil.memGetFloat(b), sp + " wrote before its quads");
+            } finally {
+                tpl.free();
+            }
+        }
+        assertTrue(fast > 10 && general > 3, "both paths: " + fast + " fast, " + general + " general");
+    }
+}
