@@ -105,8 +105,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Aquarists:** an aquarist villager trades plants, animals and food and buys your bred animals; a hired aquarist walks
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
-- **For players and packs:** 394 handbook pages in English and German, 75 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 121 quests, 158 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+- **For players and packs:** 402 handbook pages in English and German, 76 advancements, JEI / REI / EMI pages, an FTB
+  Quests chapter of 124 quests, 167 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -215,8 +215,8 @@ Config; on Fabric through Mod Menu). The files and keys are the same on every lo
 and evaporation are on but gentle, and no equipment needs power (`power.costs = OFF`).
 
 **Update check:** once per game start the client asks GitHub's release list (`api.github.com`, nothing about the player or
-the computer is sent) whether a newer Bettacraft for its loader and Minecraft version is out (a beta install also gets newer
-betas, a full release install only full releases) and says so once in the chat, with links to CurseForge, Modrinth, the jar
+the computer is sent) whether a newer Bettacraft for its loader and Minecraft version is out (a prerelease install, alpha or beta, also gets
+newer prereleases, a full release install only full releases) and says so once in the chat, with links to CurseForge, Modrinth, the jar
 and the release page. Errors stay quiet (debug log area `update`). `checkForUpdates = false` in `config/bettacraft-client.toml`
 switches it off (no request at all); a dedicated server never asks.
 
@@ -248,11 +248,11 @@ switches it off (no request at all); a dedicated server never asks.
   `bettacraft.json5` on 26.1.2, because FTB Quests 26.1 reads JSON5; FTB Quests has no 26.2 or 26.3 version yet) and two
   KubeJS scripts; the NeoForge events `AnimalBornEvent`, `AnimalDiedEvent`, `TankAlarmEvent`, `FeaturesChangedEvent`
   (`org.overengineer.bettacraft.api.event`) and `org.overengineer.bettacraft.api.BettacraftApi` are for scripts and other
-  mods (`features.modpackEvents`). See "Quest chapter" below.
+  mods (`features.compat.modpackEvents`). See "Quest chapter" below.
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 121 quests (1.60.0; 33 before 1.36.0) in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 124 quests in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
@@ -462,7 +462,7 @@ Gradle build does not need Python. The Fabric handbook is converted at build tim
 Development-only code (smoke tests, the showcase world, GameTests) lives in the source set `neoforge/src/dev` (Fabric:
 `fabric/src/dev`, which also compiles the shared GameTests): every `run*` task loads it, the jars do not contain it.
 
-The normal NeoForge GameTests (about 800, a few minutes) include complete breeding runs over several generations
+The normal NeoForge GameTests (over 1000 GameTests, a few minutes) include complete breeding runs over several generations
 (`GenerationsGameTests`): a pair breeds, the young are reared, the chosen ones go by bucket, fish bag, net, transport tub or
 terrarium box into a new tank and breed on, for bettas, guppies, Neocaridina, ramshorns, axolotls, dart frogs, slider
 turtles, leopard geckos, bamboo sharks, stingrays, tropical fish and animals of other mods by their profiles (inheritance,
@@ -574,7 +574,8 @@ lost or doubled, a refused animal left in the tank, an inhabited tank that can b
 
 [![Build](https://github.com/0verEngineer/BettaCraft/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/0verEngineer/BettaCraft/actions/workflows/build.yml)
 
-- **Build** (`.github/workflows/build.yml`, every push to `master` and every pull request): `gradlew build` (unit tests
+- **Build** (`.github/workflows/build.yml`, every push to `master` and the four port branches `1.21.11`, `26.1.2`, `26.2`,
+  `26.3` and every pull request to them; changes only to the docs are skipped): `gradlew build` (unit tests
   and `verifyReleaseJar`), the changelog section, `runData` must not change `common/src/generated`, the NeoForge and
   Fabric GameTests and a dedicated server smoke test on both loaders. Started by hand with *full* (and before every
   release) it also runs the server smoke without any optional mod and with The One Probe and WTHIT, the Fabric production

@@ -1,6 +1,6 @@
 // Bettacraft events for KubeJS (KubeJS 7 / NeoForge 1.21.1), an example for modpack makers.
 // Copy it to kubejs/server_scripts/ and change what the handlers do. Bettacraft posts these events on the NeoForge
-// event bus (server side); the pack switch features.modpackEvents turns them off. Every event has getLevel(),
+// event bus (server side); the pack switch features.compat.modpackEvents turns them off. Every event has getLevel(),
 // getTankPos() (the controller block), getTankId() and getTankName() (the tank sign, "" without one).
 
 const $AnimalBornEvent = Java.loadClass('org.overengineer.bettacraft.api.event.AnimalBornEvent')

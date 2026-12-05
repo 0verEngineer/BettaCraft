@@ -21,7 +21,7 @@ Die Tabelle steht auf der [Einstellungsseite](../settings.md) unter Feature-Scha
 
 ## Kapitel für FTB Quests
 
-`config/ftbquests/quests/chapters/bettacraft.snbt` ist das Kapitel **Bettacraft**: seit 1.36.0 96 Quests (vorher 33)
+`config/ftbquests/quests/chapters/bettacraft.snbt` ist das Kapitel **Bettacraft**: 124 Quests
 in Zweigen vom ersten Becken aus:
 
 1. **Das erste Becken:** bauen, füllen, Heizer, Filter und Licht.

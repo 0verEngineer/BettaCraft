@@ -1,6 +1,6 @@
 # Bettacraft – notes for Claude Code
 
-Betta fish and aquarium mod for Minecraft 1.21.1 (NeoForge). modid `bettacraft`, package `org.overengineer.bettacraft`,
+Betta fish and aquarium mod for Minecraft 1.21.1 (NeoForge and Fabric; ports to 1.21.11 and 26.x, see Ports). modid `bettacraft`, package `org.overengineer.bettacraft`,
 MIT licence (code, generator and all assets). Target: the ATM10 modpack (NeoForge 21.1.x; built against
 `neo_version` in `gradle.properties`, runs on `[21.1.200,)`), Java 21, ModDevGradle, Gradle 9. M52: multiloader layout
 (`common/` + one module per loader), see the Ports section. The user is German and
@@ -51,6 +51,23 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 - **Food** `food/`: food kinds by tags (`BettaFood`), live food breeders and cultures, the live food pump (`LiveFood`,
   fluid `bettacraft:live_food`), the food maker (`FoodMakerBlockEntity`, recipes `bettacraft:food_maker`) and food
   variety (`FoodDiet`: food groups and diets as item tags, the diet memory in `BettaHealth`).
+- **Ponds** `pond/`: the pond pump multiblock (`PondPumpBlockEntity`, `PondScan`, `PondData`), care, climate, breeding,
+  feeding, the pump's side roles and lines (`PondFaceRole`, `PondLines`, `PondDevices`), water features `pond/feature/`
+  (spout, waterfall stone, fountain; `PondWaterFeatures`), pond plants `pond/plants/`, the menu (`PondMenu`, `PondScreen`),
+  `/bettacraft pond` (`PondCommand`).
+- **Terraria, paludaria, reptiles and amphibians** `terrarium/`: `HerpEntity` + `HerpSpecies` (geckos, frogs, turtles,
+  snakes), climate (`Climate`, basking lamp, heat mat, mister), `HerpBreeding` / `HerpClutch`, land movement, the animal box.
+- **Animals of other mods** `foreign/`: data-driven profiles (`ForeignProfiles`, `/bettacraft foreign`), their care, food,
+  breeding, nests, terrarium and water-part rules, Minecraft pets; foreign plants in `plants/foreign/`.
+- **Big animals** `big/` (the size rule, large net, steel leader, transport tub, dolphin care), **mobs in glass** `mobs/`
+  (mob jar, `GlassMobs`), **catchers** `containers/` (buckets, bags, critter buckets, `ContainerRules`, `CatchGuard`).
+- **Aquarist villager** `villager/` (profession, trades, prices, breeding basin) and the **hired aquarist** `aquarist/`
+  (`AquaristEntity`, work loop `AquaristWork` / `AquaristTask`, arrival and team of friends, menu, records, access rules).
+- **Monitor** `monitor/`: the monitor block and its dashboard (`DashboardLayout`, tiles, values, `TankHistory`), alarms
+  (`MonitorAlarms`) and their map waypoints (`AlarmWaypointBook`, map mods in `client/map/`).
+- **Smaller systems:** `progression/` (advancement triggers `ModTriggers`, the handbook item `GuideBook`, item hints),
+  `fertilizer/` (fertilizer maker and bottles), `winding/` (the crank and the springs of devices without FE), `decor/` (decoration
+  structures from templates, litter), `tank/interior/trowel/` (substrate trowel: shapes, fill area, credit).
 - **Menu**: `client/screen/TankScreen` (tabs) + `tank/menu/`. Info overlays (Jade/TOP/WTHIT) share `compat/info`.
   Other mods only through ids, tags and reflection (`compat/`, `datagen/Compat.java`), no compile dependencies.
 - **Config**: `config/ServerConfig`, `CommonConfig`, `ClientConfig`; every option needs an en label (datagen `LangEn.java`
@@ -65,6 +82,8 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
   `guide/images/` cropped from smoke screenshots by `tools/assetgen/guide_images.py`. Obtaining sections, profiles and
   species tables are generated from the game data: sources in `sources/` (`WildTables`, `TraderOffers`, `Sources`),
   page catalogue in `common/src/test/.../guide/GuideGen`, then `gradlew updateGuide`.
+  M76: `DocNumbersTest` counts what README, FEATURES, CLAUDE, the mod page and the handbook state (handbook pages,
+  advancements, quests, feature switches: exact; GameTests: "over N" in hundreds) and the Fabric minimums of the version table.
 - **Debug log** (M57) `debug/`: areas `LogArea` (`care`, `breeding`, `tank`, `interior`, `network`, `compat`, `render`,
   `aquarist`, `world`, `update`); a debug line is always `if (LogArea.X.debug) LogArea.X.debug(...)` (no cost when off), repeating
   warnings `LogArea.X.warnThrottled(kind, ...)`. Common config `debug.logLevel` / `debug.areas`, `/bettacraft debug`, file
@@ -191,7 +210,7 @@ py tools/ci/test_modrinth.py                      # M74: Modrinth release payloa
   Industrial Foregoing, Athena and Farmer's Delight for EnderIO's models and Ice and Fire's recipes, of ATM10AA). The GameTest server then runs in `run/gametest-integration`: the whole normal suite plus
   the integration-only tests of `gametest/integration` (registered by `IntegrationSuite` only with `bettacraft.integration`;
   they fail when a mod of the group is missing, `IntegrationGroupTests` also checks every foreign id of our data). About 5-6
-  minutes for ~750 tests. `gradlew zooTests` (below) takes about 7 minutes. `-Pgametests=<prefix>[,...]` runs only the tests whose method name or batch starts with a prefix
+  minutes for over 1000 tests. `gradlew zooTests` (below) takes about 7 minutes. `-Pgametests=<prefix>[,...]` runs only the tests whose method name or batch starts with a prefix
   (e.g. `-Pgametests=bettacraft_integration`), also for the normal suite. The client side: `runClient -Pintegration
   -Psmoketestm42` (JEI, GuideME), `-Psmoketestm8` (overlays; with `-Ptop -PnoJade` / `-Pwthit -PnoJade`), `-Psmoketestm32d`
   (JourneyMap). CI: the manual workflow `integration.yml` (suite `all` / `integration` / `zoo` / `fabric`) runs `integrationTests`,
