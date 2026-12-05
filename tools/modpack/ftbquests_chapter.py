@@ -337,7 +337,11 @@ REWARDS = {
     "terrarium_plants": [("neoregelia", 1), ("cushion_moss", 1)],
 }
 
-FIRST_CHAPTER = 33  # quests of the chapter of 1.25.0 (ids, tasks, dependencies frozen)
+# M76: the quests of the chapter of 1.25.0 (ids, tasks, dependencies frozen), by name from the list QuestChapterTest checks
+# (a new quest may stand anywhere in QUESTS without shifting a frozen one out, as the count of the first 33 did with M75)
+FIRST_CHAPTER_FILE = os.path.join(ROOT, "common", "src", "test", "resources", "quests", "chapter_1.25.0.txt")
+with open(FIRST_CHAPTER_FILE, encoding="utf-8") as _f:
+    FIRST_CHAPTER = [l.split("|")[0].strip() for l in _f if l.strip() and not l.startswith("#")]
 
 
 def text(key):
@@ -362,6 +366,8 @@ def features_of(names):
 def main():
     names = [q[0] for q in QUESTS]
     assert len(set(names)) == len(names)
+    for n in FIRST_CHAPTER:
+        assert n in names, "the quest %s of 1.25.0 is missing" % n
     for n in list(OWN_FEATURES) + list(REWARDS) + list(MODS) + list(NEEDS_POWER) + list(OPTIONAL):
         assert n in names, n
     for fs in OWN_FEATURES.values():
@@ -389,8 +395,8 @@ def main():
     for qi, (name, tasks, deps, x, y, xp, shape) in enumerate(QUESTS):
         for d in deps:
             assert d in names[:qi], name + " needs " + d + " before it"
-            if qi < FIRST_CHAPTER:
-                assert names.index(d) < FIRST_CHAPTER, "a quest of 1.25.0 never depends on a new one"
+            if name in FIRST_CHAPTER:
+                assert d in FIRST_CHAPTER, "a quest of 1.25.0 never depends on a new one"
         L.append("\t\t{")
         if deps:
             L.append("\t\t\tdependencies: [%s]," % ", ".join(s(qid(d)) for d in deps))
@@ -434,7 +440,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(L) + "\n")
-    print("wrote %s (%d quests, %d new)" % (OUT, len(QUESTS), len(QUESTS) - FIRST_CHAPTER))
+    print("wrote %s (%d quests, %d new)" % (OUT, len(QUESTS), len(QUESTS) - len(FIRST_CHAPTER)))
     readme_table(eff)
     if os.environ.get("PREVIEW"):
         preview(os.environ["PREVIEW"])
@@ -500,7 +506,7 @@ def preview(path):
     for q in QUESTS:
         x, y = pos[q[0]]
         r = sc * (0.75 if q[6] else 0.5) * 0.8
-        col = (200, 150, 60) if q[0] in OPTIONAL else (90, 170, 90) if QUESTS.index(q) < FIRST_CHAPTER else (80, 140, 210)
+        col = (200, 150, 60) if q[0] in OPTIONAL else (90, 170, 90) if q[0] in FIRST_CHAPTER else (80, 140, 210)
         d.ellipse([x - r, y - r, x + r, y + r], fill=col)
         d.text((x - r, y + r), q[0][:12], fill=(230, 230, 230))
     im.save(path)
