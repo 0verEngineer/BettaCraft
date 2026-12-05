@@ -607,4 +607,31 @@ public final class WildlifeGameTests {
         check(!WildCoralFeature.place(level, h.absolutePos(new BlockPos(25, 3, 25)), r), "a coral grew without a reef");
         h.succeed();
     }
+
+    /**
+     * M76 (M15): {@code features.equipment.bigContainers} off: one tankmate per bucket and the old bag sizes, small animals go
+     * into bags only (taking snails out into a bucket leaves them in the tank).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_big_containers_off", timeoutTicks = 100)
+    public static void bigContainersOffHoldsOneFishPerBucket(GameTestHelper h) {
+        boolean saved = org.overengineer.bettacraft.config.Features.own(org.overengineer.bettacraft.config.Feature.BIG_CONTAINERS);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.BIG_CONTAINERS, saved));
+        org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.BIG_CONTAINERS, true);
+        check(AnimalContainers.bucket(TankmateSpecies.NEON_TETRA) > 1 && AnimalContainers.bucket(CritterSpecies.RAMSHORN) > 0, "on: several per bucket");
+        org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.BIG_CONTAINERS, false);
+        check(AnimalContainers.bucket(TankmateSpecies.NEON_TETRA) == 1, "off: one neon per bucket: " + AnimalContainers.bucket(TankmateSpecies.NEON_TETRA));
+        check(AnimalContainers.bag(TankmateSpecies.NEON_TETRA) == org.overengineer.bettacraft.tankmates.TankmateItems.MAX_PER_BAG, "off: the old bag size");
+        check(AnimalContainers.bucket(CritterSpecies.RAMSHORN) == 0, "off: no snails in buckets");
+        check(AnimalContainers.bag(CritterSpecies.RAMSHORN) == TankCritters.MAX_PER_BAG, "off: the old small animal bag size");
+        var level = h.getLevel();
+        ServerPlayer sp = player(h);
+        TankBlockEntity fresh = tank(h, 2, 1, 2, 18000, 0F);
+        for (int i = 0; i < 5; i++) TankCritters.add(level, fresh, CritterSpecies.RAMSHORN, CritterGenes.WILD, false, 20);
+        String kind = TankCritters.groupKey(fresh.getTank().critters().getFirst());
+        sp.getInventory().add(new ItemStack(Items.BUCKET));
+        TankCritters.takeOut(level, fresh, sp, kind, false, 5, TankCritters.SEX_ANY, true);
+        check(sp.getInventory().items.stream().noneMatch(s -> s.getItem() instanceof CritterBucketItem), "off: snails went into a bucket");
+        check(fresh.getTank().critters().size() == 5, "off: the snails stay in the tank: " + fresh.getTank().critters().size());
+        h.succeed();
+    }
 }
