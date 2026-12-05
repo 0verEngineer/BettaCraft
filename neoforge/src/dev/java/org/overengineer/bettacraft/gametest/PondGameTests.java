@@ -761,4 +761,48 @@ public final class PondGameTests {
         h.assertTrue(care < 50_000_000L, "a care step within 50 ms: " + msg);
         h.succeed();
     }
+
+    /**
+     * M76 (N7): a thaw melts only the ice the pond froze itself; ice a player put on the water stays, also through a winter and the
+     * thaw after it. A pump saved before M76 (no list of its ice) takes the ice on its surface as its own once, as before.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_pond", timeoutTicks = 100)
+    public static void pondThawLeavesThePlayersIce(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Basin b = basin(h, 3, 3, 5, 5, 2);
+        BlockPos players = new BlockPos(4, 3, 4);
+        h.setBlock(players, Blocks.ICE);
+        PondPumpBlockEntity be = pump(h, b.pump());
+        be.overrides.air = 10.0F;
+        be.rescan(level);
+        be.data().setWaterTemp(20.0F);
+        for (int i = 0; i < 5; i++) PondCare.care(level, be, 20);
+        h.assertTrue(level.getBlockState(h.absolutePos(players)).is(Blocks.ICE), "warm water: the player's ice stays");
+        h.assertTrue(be.iceBlocks() == 1 && be.frozenIce().isEmpty(), "counted, not the pond's own: " + be.iceBlocks() + " " + be.frozenIce());
+        // winter: the pond freezes over by itself
+        be.overrides.air = -10.0F;
+        be.data().setWaterTemp(2.0F);
+        for (int i = 0; i < 20; i++) PondCare.care(level, be, 20);
+        h.assertTrue(be.frozen() && !be.frozenIce().isEmpty() && !be.frozenIce().contains(h.absolutePos(players)),
+                "frozen over, the player's block not its own: " + be.iceBlocks() + " " + be.frozenIce().size());
+        // spring: its own ice thaws, the player's stays
+        be.overrides.air = 10.0F;
+        be.data().setWaterTemp(10.0F);
+        for (int i = 0; i < 20; i++) PondCare.care(level, be, 20);
+        h.assertTrue(be.frozenIce().isEmpty() && be.iceBlocks() == 1, "thawed: " + be.iceBlocks() + " " + be.frozenIce());
+        h.assertTrue(level.getBlockState(h.absolutePos(players)).is(Blocks.ICE), "the player's ice is still there");
+        h.assertTrue(be.data().log().stream().anyMatch(e -> e.key().equals("log.bettacraft.pond.thawed")), "the log says it thawed");
+        // a pump of an older version: its ice was only counted; the first care step takes the ice there as its own (the old rule)
+        var tag = be.saveWithoutMetadata(level.registryAccess());
+        tag.remove("frozenIce");
+        be.loadWithComponents(tag, level.registryAccess());
+        be.overrides.air = 10.0F;
+        be.overrides.raining = false;
+        be.overrides.day = true;
+        be.rescan(level);
+        be.data().setWaterTemp(10.0F);
+        for (int i = 0; i < 5; i++) PondCare.care(level, be, 20);
+        h.assertTrue(!level.getBlockState(h.absolutePos(players)).is(Blocks.ICE) && be.iceBlocks() == 0, "an old save thaws its ice as before: " + be.iceBlocks());
+        h.succeed();
+    }
 }
