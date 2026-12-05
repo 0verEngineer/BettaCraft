@@ -199,6 +199,8 @@ public final class MiniatureRenderer {
         }
         long dt = System.nanoTime() - t0;
         lastFrameNanos = main ? dt : lastFrameNanos + dt;
+        if (!shadow) MiniatureStats.miniatureNanosTotal += dt;
+        if (main) MiniatureStats.frames++;
     }
 
     /**
