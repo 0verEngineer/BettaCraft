@@ -399,7 +399,7 @@ public final class TankMoves {
                 c.stowed.addAll(keep);
                 c.markTankChanged();
             } else {
-                for (int i = 0; i < keep.size(); i++) dropAsBag(level, keep.getCompound(i), map, home); // M76.2 (M6): never lost
+                for (int i = 0; i < keep.size(); i++) dropAsBag(level, keep.getCompoundOrEmpty(i), map, home); // M76.2 (M6): never lost
             }
         } else {
             released = release(level, stowed, map, home);
@@ -522,15 +522,15 @@ public final class TankMoves {
     static void dropAsBag(ServerLevel level, CompoundTag tag, @Nullable TankMoveMap map, @Nullable BlockPos home) {
         BlockPos at = home != null ? home : map != null ? map.to() : null;
         if (at == null) {
-            net.minecraft.nbt.ListTag pos = tag.getList("Pos", net.minecraft.nbt.Tag.TAG_DOUBLE);
-            at = pos.size() == 3 ? BlockPos.containing(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2)) : BlockPos.ZERO;
+            net.minecraft.nbt.ListTag pos = tag.getListOrEmpty("Pos");
+            at = pos.size() == 3 ? BlockPos.containing(pos.getDoubleOr(0, 0), pos.getDoubleOr(1, 0), pos.getDoubleOr(2, 0)) : BlockPos.ZERO;
         }
         CompoundTag data = tag.copy();
         data.remove(PLACE_KEY);
         net.minecraft.world.item.ItemStack bag = org.overengineer.bettacraft.entity.betta.FishBagItem.fillWithData(data);
         net.minecraft.world.Containers.dropItemStack(level, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, bag);
         org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("packed_bag", "A packed animal ({}) could not be put back into its tank: it was dropped as a fish bag at {}",
-                tag.getString("id"), at);
+                tag.getStringOr("id", ""), at);
     }
 
     /** Moves an entity to its place in the moved tank and adopts it there (the nearest tank of the move if that place is gone). */
