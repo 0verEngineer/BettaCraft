@@ -140,7 +140,8 @@ public final class TankmateItems {
         for (Clutch k : new ArrayList<>(t.clutches())) {
             if (k.kind != Clutch.Kind.BOX) continue;
             t.clutches().remove(k);
-            LifeStage st = k.age >= k.totalDays() * 0.5 ? LifeStage.FRY : LifeStage.FRY;
+            // M76 (K1): the young in the box are fry for the whole stay (a full box releases them as juveniles, TankmateBreeding)
+            LifeStage st = LifeStage.FRY;
             for (int i = 0; i < k.count; i++) {
                 Vec3 p = new TankWaterVolume(t).clamp(k.pos().add((r.nextDouble() - 0.5) * 0.3, -0.1, (r.nextDouble() - 0.5) * 0.3), 0.1, 0.1, 0.05);
                 // M76: the sex once, for the genome (the X and Y of the livebearers) and the animal; before, two separate draws gave
