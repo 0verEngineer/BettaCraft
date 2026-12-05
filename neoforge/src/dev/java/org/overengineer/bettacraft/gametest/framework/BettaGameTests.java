@@ -136,6 +136,8 @@ public final class BettaGameTests {
             }
         }
         if (!prefixes.isEmpty()) LOGGER.info("[gametest] -Pgametests={}: {} of {} tests", ONLY, out.size(), total);
+        // M76: a prefix without a match (a typo) ran nothing and the run was green ("All 0 required tests passed")
+        if (!prefixes.isEmpty() && out.isEmpty()) throw new IllegalStateException("-Pgametests=" + ONLY + " matches none of the " + total + " GameTests");
         // M63: -Pgametestrepeat=<n>: every test n times (copies <test>_r<i>), for flakiness hunts. M72: copy i in its own batch
         // <batch>_r<i> (an environment of its own, registered per batch below): config batches stay alone, the copies run with
         // the neighbours of the normal suite (side by side in one batch, the copies of a config test saved the value another

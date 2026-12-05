@@ -1,0 +1,165 @@
+// M76: guards shared by the dev run tasks of neoforge/build.gradle and fabric/build.gradle (applied by both).
+//
+// World names: every task that deletes or replaces a world under a saves folder (buildShowcase -PshowcaseWorld, the world tour copy,
+// the media copy, the old-world and upgrade copies, deleteWorlds) resolves the name through devWorlds.dir(saves, name, what) first:
+// the name must not be empty, must not hold a path separator, a drive colon, '..' or a trailing dot / space (Windows drops them),
+// and the folder must lie directly in the saves folder (canonical parent). An empty -PshowcaseWorld= used to resolve to run/saves
+// itself and delete every world. The user's worlds "Bettacraft Schaukasten" and "Bettacraft Medien" (CLAUDE.md: never overwrite)
+// and any folder the tooling did not make are replaced only with -PreplaceWorld=<exact name> (devWorlds.guardReplace).
+//
+// Exit codes: devExit.check(p, what, log) fails a run whose game process ended with a code other than 0 (DevStopWatch ends a hung
+// stop with 70 after the success line was already written; the wrappers only looked for that line).
+
+class DevWorldRules {
+    static final List<String> PROTECTED = ['Bettacraft Schaukasten', 'Bettacraft Medien']
+    // written by buildShowcase into a world it built and by the media run (DevClientMedia) into its copy: a later run may replace
+    // such a world without -PreplaceWorld
+    static final String SHOWCASE_MARKER = 'bettacraft_showcase_build.txt'
+    static final String MEDIA_MARKER = 'bettacraft_media_copy.txt'
+
+    /** Why a world name is refused, or null. */
+    static String problem(Object raw) {
+        if (raw == null) return 'no name'
+        String name = raw.toString()
+        if (name.trim().isEmpty()) return 'an empty name'
+        if (name != name.trim()) return 'leading or trailing spaces'
+        if (name.endsWith('.')) return 'a trailing dot'
+        if (name.contains('..')) return "'..'"
+        if (name.contains('/') || name.contains('\\')) return 'a path separator'
+        if (name.contains(':')) return 'a colon'
+        if (name.chars().anyMatch { it < 32 || it == 127 }) return 'a control character'
+        if (['<', '>', '"', '|', '?', '*'].any { name.contains(it) }) return 'a character Windows does not allow in a folder name'
+        null
+    }
+
+    /** The world folder saves/name, or a GradleException when the name is not a plain folder name directly in saves. */
+    static File dir(File saves, Object raw, String what) {
+        String why = problem(raw)
+        if (why != null) throw new GradleException("${what}: the world name '${raw}' has ${why}; give a plain folder name of ${saves}")
+        File world = new File(saves, raw.toString())
+        if (world.canonicalFile.parentFile != saves.canonicalFile) {
+            throw new GradleException("${what}: the world '${raw}' does not lie directly in ${saves} (resolves to ${world.canonicalFile})")
+        }
+        world
+    }
+
+    /**
+     * May the existing folder world be deleted and rebuilt by what? defaultTarget: the task's own default world (buildShowcase's
+     * "Bettacraft Schaukasten"; the media run's "Bettacraft Medien" is not one, it needs the switch too). replace: the value of
+     * -PreplaceWorld. Returns a line to log, or throws.
+     */
+    static String guardReplace(File world, String what, boolean defaultTarget, String replace) {
+        if (!world.exists()) return null
+        if (replace == world.name) return "${what}: -PreplaceWorld=${world.name}: replacing ${world}"
+        String hint = "add -PreplaceWorld=\"${world.name}\" to replace it, or choose another name"
+        if (world.name == 'Bettacraft Medien') throw new GradleException("${what}: ${world} is the user's media world; ${hint}")
+        if (defaultTarget) return null
+        if (world.name in PROTECTED) throw new GradleException("${what}: ${world} is a world of the user; ${hint}")
+        if (!new File(world, SHOWCASE_MARKER).exists() && !new File(world, MEDIA_MARKER).exists()) {
+            throw new GradleException("${what}: ${world} exists and was not made by buildShowcase or the media run; ${hint}")
+        }
+        null
+    }
+
+    /** Why deleteWorlds must not remove dir (a world of the user, a saves folder: a folder with worlds in it), or null. */
+    static String deletable(File dir) {
+        if (dir.name in PROTECTED) return "${dir} is a world of the user"
+        if (dir.name == 'saves' || (dir.listFiles() ?: [] as File[]).any { it.isDirectory() && new File(it, 'level.dat').exists() }) {
+            return "${dir} holds worlds (a saves folder)"
+        }
+        null
+    }
+
+    /** The table of checkDevRunGuards: the problems found, empty when the rules hold. */
+    static List<String> selfCheck(File saves) {
+        saves.deleteDir()
+        saves.mkdirs()
+        List<String> bad = []
+        def refuse = ['', ' ', '  ', null, '.', '..', '../saves', '../..', 'a/b', 'a\\b', '/abs', 'C:\\Users', 'C:', 'x/..', 'world.',
+                      ' world', 'world ', 'a..b', 'tab\there', 'new\nline', 'what?', 'star*', 'pipe|', '<lt', 'gt>', 'quote"']
+        refuse.each { n ->
+            try {
+                dir(saves, n, 'check')
+                bad << "accepted '${n}'".toString()
+            } catch (GradleException ignored) {
+            }
+        }
+        ['Bettacraft Schaukasten', 'Bettacraft Medien', 'Bettacraft Rundgang', 'Bettacraft Referenz 1.13.1', 'Bettacraft Kette 1.13.1-1.31.0',
+         'm76 showcase', 'world_biomes', 'Bettacraft Rohre 1.56.0'].each { n ->
+            try {
+                if (dir(saves, n, 'check') != new File(saves, n)) bad << "wrong folder for '${n}'".toString()
+            } catch (GradleException e) {
+                bad << "refused '${n}': ${e.message}".toString()
+            }
+        }
+        def mk = { String n, String marker ->
+            File w = new File(saves, n)
+            w.mkdirs()
+            new File(w, 'level.dat').text = ''
+            if (marker != null) new File(w, marker).text = 'test'
+            w
+        }
+        def refused = { File w, boolean dflt, String replace ->
+            try {
+                guardReplace(w, 'check', dflt, replace)
+                false
+            } catch (GradleException ignored) {
+                true
+            }
+        }
+        if (refused(mk('Bettacraft Schaukasten', SHOWCASE_MARKER), true, null)) bad << 'the default showcase cannot be rebuilt'
+        if (!refused(mk('Bettacraft Schaukasten', SHOWCASE_MARKER), false, null)) bad << 'the showcase can be replaced under another task'
+        if (!refused(mk('Bettacraft Medien', SHOWCASE_MARKER), true, null)) bad << 'the media world can be replaced without -PreplaceWorld'
+        if (refused(mk('Bettacraft Medien', null), false, 'Bettacraft Medien')) bad << '-PreplaceWorld does not replace the media world'
+        if (!refused(mk('Bettacraft Medien', null), false, 'Meine Welt')) bad << '-PreplaceWorld of another name replaces the media world'
+        if (!refused(mk('Meine Welt', null), false, null)) bad << 'a foreign world can be replaced'
+        if (refused(mk('m76 showcase', SHOWCASE_MARKER), false, null)) bad << 'a world built by buildShowcase cannot be rebuilt'
+        if (refused(mk('m76 media', MEDIA_MARKER), false, null)) bad << 'a media copy cannot be made again'
+        if (refused(new File(saves, 'not there'), false, null)) bad << 'a new world is refused'
+        if (deletable(saves) == null) bad << 'a saves folder counts as deletable'
+        if (deletable(new File(saves, 'Bettacraft Schaukasten')) == null) bad << 'the showcase counts as deletable'
+        if (deletable(new File(saves, 'Meine Welt')) != null) bad << 'a plain test world is not deletable'
+        saves.deleteDir()
+        bad
+    }
+}
+
+ext.devWorlds = [
+        protectedNames: DevWorldRules.PROTECTED,
+        showcaseMarker: DevWorldRules.SHOWCASE_MARKER,
+        mediaMarker   : DevWorldRules.MEDIA_MARKER,
+        problem       : { Object raw -> DevWorldRules.problem(raw) },
+        dir           : { File saves, Object raw, String what -> DevWorldRules.dir(saves, raw, what) },
+        guardReplace  : { File world, String what, boolean defaultTarget ->
+            def line = DevWorldRules.guardReplace(world, what, defaultTarget, project.findProperty('replaceWorld')?.toString())
+            if (line != null) logger.lifecycle(line)
+        },
+        deletable     : { File dir -> DevWorldRules.deletable(dir) },
+]
+
+ext.devExit = [
+        // fails when the game process p (finished) ended with an exit code other than 0
+        check: { Process p, String what, Object log ->
+            int code = p.exitValue()
+            if (code == 70) throw new GradleException("${what}: the server hung while stopping and was ended by DevStopWatch (exit 70), see ${log}")
+            if (code != 0) throw new GradleException("${what}: the game process ended with exit code ${code}, see ${log}")
+        },
+]
+
+// gradlew checkDevRunGuards: the rules above against a table of names (part of check), so a change to them cannot let an empty or
+// escaping name through again
+def devWorldRules = DevWorldRules
+tasks.register('checkDevRunGuards') {
+    group = 'verification'
+    description = 'Checks the world-name guard of the dev run tasks (gradle/dev-runs.gradle) against a table of names'
+    def saves = layout.buildDirectory.dir('tmp/checkDevRunGuards/saves')
+    def report = layout.buildDirectory.file('checkDevRunGuards.txt')
+    inputs.file(rootProject.file('gradle/dev-runs.gradle'))
+    outputs.file(report)
+    doLast {
+        List<String> bad = devWorldRules.selfCheck(saves.get().asFile)
+        if (!bad.isEmpty()) throw new GradleException('checkDevRunGuards: ' + bad.join('; '))
+        report.get().asFile.text = 'world-name guard: OK\n'
+    }
+}
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkDevRunGuards' }
