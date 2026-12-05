@@ -89,8 +89,8 @@ predator; spawn eggs, buckets, tubs, bags, breeding and spawners still work; `po
 ## Technology through pipes
 
 With `features.ponds.devices` the devices on the pump's pipes work for the pond (a device touching the pump or a pipe of its
-lines): a **[multiblock filter](equipment/multiblock_filter.md)** (any part of it: its cleaning and its pond heater and cooler
-segments), **air pumps**, water sources at the end of a line
+lines): a **[multiblock filter](equipment/multiblock_filter.md)** (its cleaning and its pond heater and cooler segments; its
+supply **and** its return must both belong to the pond, see the [pond pump](ponds/pond_pump.md)), **air pumps**, water sources at the end of a line
 (reservoirs, other mods' tanks; water pumps push water in) that top the level up, the **water change controller** and a
 **level sensor** right at the pump, which gives its redstone signal while the pond is below its target. See
 [pipes](equipment/pipes.md) and the [water system](equipment/water_system.md).

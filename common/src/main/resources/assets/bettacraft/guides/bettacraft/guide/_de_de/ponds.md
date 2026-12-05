@@ -92,8 +92,9 @@ Ertrunkener oder Räuber anderer Mods; Spawn-Eier, Eimer, Wannen, Beutel, Zucht 
 ## Technik über Rohre
 
 Mit `features.ponds.devices` arbeiten die Geräte an den Rohren der Pumpe für den Teich (ein Gerät, das die Pumpe oder ein Rohr
-ihrer Leitungen berührt): ein **[Multiblock-Filter](equipment/multiblock_filter.md)** (irgendein Teil von ihm: seine Reinigung
-und seine Teichheizer- und Teichkühler-Segmente), **Luftpumpen**, Wasserquellen am Ende einer
+ihrer Leitungen berührt): ein **[Multiblock-Filter](equipment/multiblock_filter.md)** (seine Reinigung und seine
+Teichheizer- und Teichkühler-Segmente; Zulauf **und** Rücklauf müssen beide zum Teich gehören, siehe die
+[Teichpumpe](ponds/pond_pump.md)), **Luftpumpen**, Wasserquellen am Ende einer
 Leitung (Reservoirs, Tanks anderer Mods; Wasserpumpen drücken Wasser hinein), die den Wasserstand auffüllen, die
 **Wasserwechsel-Steuerung** und ein **Niveausensor** direkt an der Pumpe, der sein Redstone-Signal gibt, solange der Teich unter
 seinem Ziel steht. Siehe [Rohre](equipment/pipes.md) und das [Wassersystem](equipment/water_system.md).

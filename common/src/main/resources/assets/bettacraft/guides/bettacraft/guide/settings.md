@@ -38,6 +38,8 @@ navigation:
 | `sizes.betta` | NORMAL | how big the [bettas](bettas.md#size) are drawn, with their hitbox: NORMAL or LARGE (the size before 1.28); only the look, works at once for every player |
 | `interior.defaultScale` | 16 | 4, 8 or 16 interior blocks per tank block (new aquariums) |
 | `interior.substrateCostsBlock` | true | substrate costs a block |
+| `interior.trowelFloorsPerBlock` | 2 | floor blocks one block covers with the [substrate trowel](equipment/substrate_trowel.md) (1 to 16) |
+| `interior.trowelFillArea` | 64x64 | the rectangle ("width x depth") a fill of the substrate trowel stays in |
 | `interior.maxRenderedBlocks` | 262144 | limit of the miniature |
 | `interior.leaveSneakTicks` | 60 | how long to sneak (and look up) to leave |
 | `interior.leaveLookUpDegrees` | 60 | how steeply up you have to look while sneaking to leave (0 = sneaking alone) |
@@ -109,7 +111,7 @@ see [Reporting bugs](settings/bug_reports.md)). The common config
 `sounds.useVanilla` switches the device sounds back to Minecraft's own; the client config has a volume per kind of
 device (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`); the hum of the air pumps
 and the whir of the flow pumps are off until `sound.airPumpSound` or `sound.flowPumpSound` is switched on. The client
-command `/bettacraft sounds` plays every device sound once, one after another, with its name in the chat. The server config `tank.protectFromExplosionsAndPistons`
+command `/bettacraft sounds` (NeoForge only) plays every device sound once, one after another, with its name in the chat. The server config `tank.protectFromExplosionsAndPistons`
 decides whether the break protection also stops explosions and pistons. The **client config** has the animation and miniature distances, the distance up to which the
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
@@ -130,10 +132,10 @@ interior (`hud.interiorLeaveHint`) and the alarm waypoints of all tanks on your 
 ## Update notice
 
 Once per game start Bettacraft asks GitHub's release list whether a newer version for your loader and Minecraft version
-is out. If there is one, the chat says so once, when you are in a world: "Bettacraft 1.63.0-beta.1 is available (installed:
-1.62.0-beta.1)" with four links: **[CurseForge]** and **[Modrinth]** (the project pages), **[Direct]** (the jar of exactly your loader and
-Minecraft version, only if the release has one) and **[GitHub]** (the release page). A beta hears of newer betas and full
-releases, a full release only of newer full releases. Nothing about you or your computer is sent; without a network or
+is out. If there is one, the chat says so once, when you are in a world: "Bettacraft 1.66.0 is available (installed:
+1.65.0)" with four links: **[CurseForge]** and **[Modrinth]** (the project pages), **[Direct]** (the jar of exactly your loader and
+Minecraft version, only if the release has one) and **[GitHub]** (the release page). A prerelease (alpha, beta) hears of newer
+prereleases and full releases, a full release only of newer full releases. Nothing about you or your computer is sent; without a network or
 when GitHub refuses, nothing is shown (the debug log area `update` says why). The client config
 `checkForUpdates` switches it off (no request at all); a dedicated server never asks.
 
@@ -351,6 +353,8 @@ features to the tags of the waters above, so the biomes of biome mods count; whi
   `/bettacraft interior bench` (measure),
   `/bettacraft wateranimals` (every water animal of the loaded mods and whether aquariums take it, as a table in
   `bettacraft-water-animals.tsv`).
+* Operators: `/bettacraft pond` lists every working pond within 64 blocks (its pump, status, values, devices and its last
+  scan) and the time the pond pumps took since the start.
 * Operators: `/bettacraft wildlife` shows for your position the biome, its kind of water, the animals of the mod that
   spawn there with their weights, our wild animals nearby, how full the water-ambient cap is (and which mods fill it)
   and whether vanilla or the own spawn pass can spawn now. `/bettacraft wildlife list [radius]` lists our animals nearby
@@ -359,11 +363,16 @@ features to the tags of the waters above, so the biomes of biome mods count; whi
 * `/bettacraft preset` shows the active preset and the values it sets; operators (level 3): `/bettacraft preset <name>`
   switches it (see Presets above).
 * Operators: `/bettacraft foreign list [radius]` lists the animals of vanilla and other mods in the tank you look at (or in
-  the tanks nearby) with their profile, and the types of other mods without one ([profiles](settings/foreign_profiles.md)).
+  the tanks nearby) with their profile, and the types of other mods without one ([profiles](settings/foreign_profiles.md));
+  `/bettacraft foreign plants [radius]` does the same for the plants, corals and live rock of Minecraft and other mods in the
+  interiors.
 * `/bettacraft aquarist hire` / `decline`: the answer to an aquarist's offer (the buttons in the chat);
   `/bettacraft aquarist status`: why no [hired aquarist](getting_started/hired_aquarist.md) has come yet. Operators:
-  `/bettacraft aquarist arrive [player]` lets one come now.
+  `/bettacraft aquarist arrive [player]` lets one come now. `/bettacraft aquarist friend show` / `hire` / `decline`: the
+  buttons of a recommended friend; operators: `/bettacraft aquarist friend [player]` recommends one now (whatever the
+  conditions but the team limit).
 * Operators and the owner of a single player world: `/bettacraft debug <area|all> <on|off|trace>` switches the debug log,
+  `/bettacraft debug` shows its state, `/bettacraft debug reset` goes back to the config's values,
   `/bettacraft report` writes a bug report with the tank you look at ([Reporting bugs](settings/bug_reports.md)).
 * Operators: `/bettacraft algae <0..1> [radius]` sets the algae on the glass of every tank within the radius (in chunks,
   16) to that level, `0` cleans them (for trying how algae look and what they cost).
