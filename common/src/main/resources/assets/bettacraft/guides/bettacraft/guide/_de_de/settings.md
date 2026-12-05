@@ -115,11 +115,12 @@ wird. Der Client-Befehl `/bettacraft sounds` (nur NeoForge) spielt alle Gerätes
 auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
-(`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12; weiter weg stehen sie still und kosten fast nichts; das Wiegen
-klingt über die letzten zwei Blöcke aus), die höchste Zahl wiegender Pflanzen-Vertices je Bild
-(`render.miniaturePlantVertexBudget`, 0 bis 1.000.000, Vorgabe 500.000; die nächsten Becken zuerst, der Rest steht still;
-auch im Becken), ob ihre Schatten mit einem Shaderpack mitwiegen (`render.miniaturePlantSwayingShadows`, Vorgabe aus: die
-Schatten kommen von den Pflanzen in Ruhelage; alle drei in den Mod-Einstellungen unter *Darstellung*), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
+(`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,
+weiter weg stehen sie still und kosten fast nichts; das Wiegen klingt über die letzten zwei Blöcke aus; mit einem Shaderpack
+wiegen ihre Schatten mit), die Bildzeit, die die wiegenden Pflanzen brauchen dürfen (`render.miniaturePlantSwayTimeBudget`,
+0,5 bis 10 ms, Vorgabe 2; darüber wird jede Pflanze etwas seltener neu berechnet, erst an der Grenze schrumpft die
+Wiegeweite von hinten, keine Pflanze steht still; alle drei in den Mod-Einstellungen unter *Darstellung*; im Becken wiegt
+jede sichtbare Pflanze), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
 `render.swayingPlants`; beide in den Mod-Einstellungen, auch auf einem Server), das
 Glitzern der Wasseroberfläche, das Filtergeräusch, die verbundenen Glastexturen (`render.connectedGlass`) und die Breite
 der Kantenlinien (`render.tankEdgeWidth`, in Pixeln zu 1/16 Block, 0,1 bis 1, Standard 0,25; 0 = keine), die Größe des
