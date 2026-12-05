@@ -211,10 +211,15 @@ public final class PlantMeshRenderer {
          * (addition theorem), no {@code Math.pow} and no trigonometry per vertex.
          */
         float[] pre;
+        /**
+         * M77 (A2): per vertex of a coral quad ({@code ANIM_*} not none) sin and cos of its phase and of 1.3 times its phase, so
+         * that the coral motions need only the time terms per plant ({@link SwayKernel}); null when the layer has no such quad.
+         */
+        float[] coral;
     }
 
-    /** Floats per vertex in {@link Layer#pre}. */
-    static final int PRE = 5;
+    /** Floats per vertex in {@link Layer#pre} and in {@link Layer#coral}. */
+    static final int PRE = 5, CORAL = 4;
 
     static final class Mesh {
         final Layer[] layers = new Layer[PlantTex.ALL.length];
@@ -245,6 +250,13 @@ public final class PlantMeshRenderer {
         PlantClip clip;
         /** M75: the box of the vertices at rest (min x, y, z, max x, y, z, relative to the root corner). */
         private final float[] extent = {0, 0, 0, 0, 0, 0};
+        /** M77: the {@code ANIM_*} modes of its quads as bits ({@code 1 << mode}; 0: no coral motion). */
+        int coralModes;
+        /**
+         * M77: the fastest a vertex moves at full sway / full coral motion, in interior blocks per second (the update interval of
+         * the patched sway, {@link SwaySchedule}).
+         */
+        float swaySpeed, coralSpeed;
 
         /**
          * Something swam by at (x, y, z), relative to the root corner: the polyps around close. A disturbance near a
@@ -317,13 +329,41 @@ public final class PlantMeshRenderer {
             return extent;
         }
 
-        /** P5: the per-vertex sway factors ({@link Layer#pre}); after the build, on the thread that built the mesh. M75: also the {@link #extent}. */
+        /**
+         * P5: the per-vertex sway factors ({@link Layer#pre}); after the build, on the thread that built the mesh. M75: also the
+         * {@link #extent}. M77: the coral phase terms ({@link Layer#coral}), the modes and the speeds.
+         */
         void prepareSway() {
             float[] e = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            int modes = 0;
+            float coral = 0;
             for (Layer l : layers) {
                 int verts = l.light.size() * 4;
                 float[] v = l.v.elements();
                 float[] pre = new float[verts * PRE];
+                float[] cor = null;
+                for (int q = 0; q < l.light.size(); q++) {
+                    int md = l.mode.getInt(q);
+                    if (md == ANIM_NONE) continue;
+                    modes |= 1 << md;
+                    if (cor == null) cor = new float[verts * CORAL];
+                    for (int k = 0; k < 4; k++) {
+                        int i = q * 4 + k, o = i * STRIDE, c = i * CORAL;
+                        float ph = v[o + 13], wt = v[o + 12];
+                        cor[c] = (float) Math.sin(ph);
+                        cor[c + 1] = (float) Math.cos(ph);
+                        cor[c + 2] = (float) Math.sin(ph * 1.3F);
+                        cor[c + 3] = (float) Math.cos(ph * 1.3F);
+                        // the speed of this motion at full weight (per second: 20 ticks)
+                        float sp = md == ANIM_RISE ? 0.28F * 0.025F * 20 : SwayKernel.AMP[md] * SwayKernel.FREQ[md] * 20;
+                        if (md == ANIM_PULSE) {
+                            float dx = v[o] - v[o + 9], dy = v[o + 1] - v[o + 10], dz = v[o + 2] - v[o + 11];
+                            sp += 0.12F * 0.06F * 20 * (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+                        }
+                        coral = Math.max(coral, sp * wt);
+                    }
+                }
+                l.coral = cor;
                 for (int i = 0; i < verts; i++) {
                     for (int j = 0; j < 3; j++) {
                         e[j] = Math.min(e[j], v[i * STRIDE + j]);
@@ -340,6 +380,9 @@ public final class PlantMeshRenderer {
                 l.pre = pre;
             }
             if (e[0] <= e[3]) System.arraycopy(e, 0, extent, 0, 6);
+            coralModes = modes;
+            coralSpeed = coral;
+            swaySpeed = (float) (swayMax * SwayKernel.W * 20);
         }
     }
 
@@ -769,6 +812,8 @@ public final class PlantMeshRenderer {
      * stage and the static stage can be compared in the rest pose. Set by the dev tour by reflection.
      */
     public static volatile boolean swayOffForTest;
+    /** M77: the pose kernel of the render thread ({@link #drawAt}). */
+    private static final SwayKernel KERNEL = new SwayKernel();
 
     private static int draw(Mesh m, BlockPos root, Vec3 cam, PoseStack ps, MultiBufferSource buffers, float time, float sway) {
         ps.pushPose();
@@ -797,97 +842,24 @@ public final class PlantMeshRenderer {
         }
         PoseStack.Pose pose = ps.last();
         Matrix4f mat = pose.pose();
-        double w = 0.045 * Math.PI * 2;
-        // P5: sin/cos of the time once per plant; per vertex only the precomputed factors (addition theorem)
-        boolean swaying = m.swayMax > 0 && sway > 0;
-        float sA = 0, cA = 0, sC = 0, cC = 0;
-        if (swaying) {
-            double a = time * w + m.phase, c = time * w * 0.8 + m.phase * 1.3;
-            sA = (float) Math.sin(a);
-            cA = (float) Math.cos(a);
-            sC = (float) Math.sin(c);
-            cC = (float) Math.cos(c);
-        }
-        boolean animate = anim > 0;
-        // M66.5: the vertices of one polyp share its anchor: how far it is closed is worked out once per anchor, not per vertex
-        float lastAx = Float.NaN, lastAy = Float.NaN, lastAz = Float.NaN, lastClosed = 0;
-        boolean polypsMove = animate && m.anyDisturbance(time);
-        PlantClip clip = m.clip;
-        float[] cp = clip != null ? new float[3] : null;
+        // M77 (A2): the pose from the shared kernel (time terms once per plant, per vertex only multiplications)
+        SwayKernel kernel = KERNEL;
+        kernel.begin(m, time, sway, anim);
         int n = 0;
         for (int t = 0; t < PlantTex.ALL.length; t++) {
             Layer l = m.layers[t];
             if (l.light.isEmpty()) continue;
             VertexConsumer vc = buffers.getBuffer(all != null ? all : RenderType.entityCutoutNoCull(PlantTex.ALL[t].texture));
             float[] v = l.v.elements();
-            float[] pre = l.pre;
             int[] col = l.color.elements();
             int quads = l.light.size();
             for (int q = 0; q < quads; q++) {
                 int light = m.lights.length > l.light.getInt(q) ? m.lights[l.light.getInt(q)] : net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
                 int mode = l.mode.getInt(q);
                 for (int k = 0; k < 4; k++) {
-                    int o = (q * 4 + k) * STRIDE;
-                    float x = v[o], y = v[o + 1], z = v[o + 2];
-                    if (mode != ANIM_NONE && animate) {
-                        float ax = v[o + 9], ay = v[o + 10], az = v[o + 11], wt = v[o + 12] * anim, ph = v[o + 13];
-                        float scale = 1, amp = 0, f = 0.3F;
-                        switch (mode) {
-                            case ANIM_WIGGLE -> amp = 0.12F;
-                            case ANIM_TUFT -> {
-                                amp = 0.06F;
-                                f = 0.45F;
-                            }
-                            case ANIM_POLYP -> {
-                                amp = 0.08F;
-                                if (polypsMove && (ax != lastAx || ay != lastAy || az != lastAz)) {
-                                    lastAx = ax;
-                                    lastAy = ay;
-                                    lastAz = az;
-                                    lastClosed = m.closed(ax, ay, az, time);
-                                }
-                                scale = 1 - 0.8F * anim * (polypsMove ? lastClosed : 0);
-                            }
-                            case ANIM_PULSE -> {
-                                amp = 0.22F;
-                                f = 0.09F;
-                                scale = 1 + 0.12F * wt * (float) Math.sin(time * 0.06F + ph);
-                            }
-                            case ANIM_RISE -> {
-                                y += wt * 0.28F * (float) Math.sin(time * 0.025F + ph);
-                                x += wt * 0.05F * (float) Math.sin(time * 0.02F + ph * 2);
-                            }
-                            default -> { }
-                        }
-                        if (scale != 1) {
-                            x = ax + (x - ax) * scale;
-                            y = ay + (y - ay) * scale;
-                            z = az + (z - az) * scale;
-                        }
-                        if (amp > 0) {
-                            x += wt * amp * (float) Math.sin(time * f + ph);
-                            z += wt * amp * (float) Math.cos(time * f * 0.83F + ph * 1.3F);
-                            y += wt * amp * 0.3F * (float) Math.sin(time * f * 1.3F + ph);
-                        }
-                    }
-                    if (swaying) {
-                        // like kelp: the higher, the further the plant swings in the current
-                        int p = (q * 4 + k) * PRE;
-                        float amp = pre[p] * sway;
-                        x += amp * (sA * pre[p + 2] + cA * pre[p + 1]);
-                        z += amp * 0.6F * (cC * pre[p + 4] - sC * pre[p + 3]);
-                    }
-                    if (clip != null) {
-                        // M75: after the sway and the coral motions, so that nothing moves out of the tank either
-                        cp[0] = x;
-                        cp[1] = y;
-                        cp[2] = z;
-                        clip.apply(cp);
-                        x = cp[0];
-                        y = cp[1];
-                        z = cp[2];
-                    }
-                    vc.addVertex(mat, x, y, z).setColor(col[q * 4 + k]).setUv(v[o + 3], v[o + 4])
+                    int vi = q * 4 + k, o = vi * STRIDE;
+                    kernel.vertex(l, vi, mode);
+                    vc.addVertex(mat, kernel.x, kernel.y, kernel.z).setColor(col[vi]).setUv(v[o + 3], v[o + 4])
                             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, v[o + 5], v[o + 6], v[o + 7]);
                     n++;
                 }
