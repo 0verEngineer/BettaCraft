@@ -1,8 +1,8 @@
 # M76 (N18): the GameTest classes of neoforge/src/dev that the Fabric dev source set leaves out, one per line with the reason.
 # fabricGameTestList fails when the classes it leaves out differ from this list.
-CreateDeviceGameTests   # 3 tests: Create (no Create for Fabric 1.21.1), NeoForge FluidStack
+CreateDeviceGameTests   # 3 tests: Create (no Create for 26.1.2), NeoForge FluidStack
 CreateDriveGameTests    # 7 tests: Create (fabricDevSkip)
 CreateGameTests         # 11 tests: Create (fabricDevSkip)
 CreateTravelGameTests   # 4 tests: Create and Sable (fabricDevSkip)
-IntegrationSuite        # the NeoForge integration suite (gametest/integration), -Pintegration only
+RegistryLoadGameTests   # NeoForge registries (NeoForgeRegistries)
 ModpackEventGameTests   # 3 tests: the public events on NeoForge's event bus (KubeJS); Fabric posts them through its callbacks
