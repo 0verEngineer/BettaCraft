@@ -212,6 +212,13 @@ public final class TankMoves {
         BlockPos from = be.movedFrom;
         TankData t = be.getTank();
         boolean wasController = t != null && from.equals(be.getControllerPos());
+        // M76.2 (M4): the tank it came from still stands where this block's data was saved (/clone, a structure block, a copy
+        // mod): a copy, not a move. The copied blocks form a new, empty tank of their own (own id, own interior); the original
+        // keeps its animals, its region and everything else.
+        if (copyOfStandingTank(level, be, from, t)) {
+            becomeNewTank(level, pos, be);
+            return;
+        }
         if (!wasController) {
             // a member waits for its controller; alone after a while (its controller stayed or was lost) it forms a tank again
             if (++be.moveWait > MEMBER_WAIT) {
@@ -252,6 +259,58 @@ public final class TankMoves {
             return;
         }
         arrive(level, be, t, best);
+    }
+
+    /**
+     * M76.2 (M4): whether the block entity {@code be} (loaded from data saved at {@code from}) is a copy of a tank that still
+     * stands: its controller at the old controller position, not moved itself, with the same id (a moved controller) or with
+     * the old place of this block among its blocks and a block there that still belongs to it (a moved member). A real move
+     * took the blocks away from the old place first, so it never sees its own tank there. An old place in a chunk that is not
+     * loaded counts as a move.
+     */
+    static boolean copyOfStandingTank(ServerLevel level, TankBlockEntity be, BlockPos from, @Nullable TankData data) {
+        BlockPos oldController = be.getControllerPos();
+        if (oldController == null || from.equals(be.getBlockPos()) || !level.isLoaded(oldController)) return false;
+        TankBlockEntity o = TankMultiblock.getBE(level, oldController);
+        if (o == null || o == be || o.movedFrom != null || !o.isController()) return false;
+        if (data != null && from.equals(oldController)) return o.getTank().id().equals(data.id());
+        if (!o.getTank().contains(from) || !level.isLoaded(from)) return false;
+        TankBlockEntity m = TankMultiblock.getBE(level, from);
+        return m != null && m != be && m.movedFrom == null && oldController.equals(m.getControllerPos());
+    }
+
+    /**
+     * M76.2 (M4): the copied blocks around {@code pos} (connected, all copied from the same tank and still waiting) drop the
+     * copied data (tank data, packed animals) and form a tank like newly placed blocks. They are all cleared first, so none
+     * of them joins the original through the old controller position the others still point at.
+     */
+    private static void becomeNewTank(ServerLevel level, BlockPos pos, TankBlockEntity be) {
+        BlockPos oldController = be.getControllerPos();
+        List<BlockPos> copies = new ArrayList<>();
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>();
+        it.unimi.dsi.fastutil.longs.LongSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        todo.add(pos.immutable());
+        seen.add(pos.asLong());
+        while (!todo.isEmpty() && copies.size() < 100_000) {
+            BlockPos p = todo.poll();
+            copies.add(p);
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (!seen.add(n.asLong()) || !level.isLoaded(n)) continue;
+                TankBlockEntity o = TankMultiblock.getBE(level, n);
+                if (o != null && o.movedFrom != null && oldController.equals(o.getControllerPos())) todo.add(n.immutable());
+            }
+        }
+        int animals = 0;
+        for (BlockPos p : copies) {
+            TankBlockEntity o = TankMultiblock.getBE(level, p);
+            if (o == null) continue;
+            animals += o.stowed.size();
+            o.forgetPackedData();
+        }
+        for (BlockPos p : copies) TankMultiblock.onTankBlockAdded(level, p, null);
+        LOGGER.warn("{} tank block(s) at {} are a copy of the tank at {} that still stands (not a move): they form a new, empty tank{}",
+                copies.size(), pos, oldController, animals > 0 ? " (" + animals + " copied packed animal(s) dropped)" : "");
     }
 
     private static boolean arrived(ServerLevel level, BlockPos at, long oldPos, BlockPos oldController) {
@@ -338,6 +397,8 @@ public final class TankMoves {
             if (c != null) {
                 c.stowed.addAll(keep);
                 c.markTankChanged();
+            } else {
+                for (int i = 0; i < keep.size(); i++) dropAsBag(level, keep.getCompoundOrEmpty(i), map, home); // M76.2 (M6): never lost
             }
         } else {
             released = release(level, stowed, map, home);
@@ -369,13 +430,13 @@ public final class TankMoves {
             for (int i = 0; i < stowed.size(); i++) (swimsOn(stowed.getCompoundOrEmpty(i)) ? free : keep).add(stowed.getCompoundOrEmpty(i));
             if (free.isEmpty()) return;
             be.stowed = keep;
-            int n = release(level, free, null);
+            int n = release(level, free, null, pos);
             be.markTankChanged();
             LOGGER.info("Tank {} on a moving structure at {} let {} packed animal(s) swim", be.getTank().id(), pos, n);
             return;
         }
         be.stowed = new ListTag();
-        int n = release(level, stowed, null);
+        int n = release(level, stowed, null, pos); // M76.2 (M6): what cannot come back drops as a fish bag, never lost
         be.markTankChanged();
         LOGGER.info("Tank {} at {} unpacked {} animal(s)", be.getTank().id(), pos, n);
     }
@@ -437,14 +498,37 @@ public final class TankMoves {
         for (int i = 0; i < stowed.size(); i++) {
             CompoundTag tag = stowed.getCompoundOrEmpty(i);
             if (NbtCompat.hasUUID(tag, "UUID") && level.getEntity(NbtCompat.getUUID(tag, "UUID")) != null) continue;
-            Entity e = EntityType.loadEntityRecursive(tag, level, new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.LOAD, false), en -> en);
-            if (e == null) {
-                org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("packed_load", "A packed animal ({}) could not be loaded again", tag.getStringOr("id", ""));
-                continue;
+            Entity e = null;
+            try {
+                e = EntityType.loadEntityRecursive(tag, level, new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.LOAD, false), en -> en);
+                if (e != null && place(level, e, map, false, home) && level.addFreshEntity(e)) {
+                    n++;
+                    continue;
+                }
+            } catch (RuntimeException ex) {
+                LOGGER.error("A packed animal ({}) could not be put back into its tank", tag.getStringOr("id", ""), ex);
             }
-            if (place(level, e, map, false, home) && level.addFreshEntity(e)) n++;
+            // M76.2 (M6): an animal that cannot come back (its mod is gone, no tank for it, another mod refused the spawn) is never
+            // dropped silently: it comes out as a fish bag with its whole data, at the tank
+            if (e != null && !e.isRemoved()) e.discard();
+            dropAsBag(level, tag, map, home);
         }
         return n;
+    }
+
+    /** M76.2 (M6): a packed animal that could not be released, as a filled fish bag at its tank (its full entity data). */
+    static void dropAsBag(ServerLevel level, CompoundTag tag, @Nullable TankMoveMap map, @Nullable BlockPos home) {
+        BlockPos at = home != null ? home : map != null ? map.to() : null;
+        if (at == null) {
+            net.minecraft.nbt.ListTag pos = tag.getListOrEmpty("Pos");
+            at = pos.size() == 3 ? BlockPos.containing(pos.getDoubleOr(0, 0), pos.getDoubleOr(1, 0), pos.getDoubleOr(2, 0)) : BlockPos.ZERO;
+        }
+        CompoundTag data = tag.copy();
+        data.remove(PLACE_KEY);
+        net.minecraft.world.item.ItemStack bag = org.overengineer.bettacraft.entity.betta.FishBagItem.fillWithData(data);
+        net.minecraft.world.Containers.dropItemStack(level, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, bag);
+        org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("packed_bag", "A packed animal ({}) could not be put back into its tank: it was dropped as a fish bag at {}",
+                tag.getStringOr("id", ""), at);
     }
 
     /** Moves an entity to its place in the moved tank and adopts it there (the nearest tank of the move if that place is gone). */

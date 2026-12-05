@@ -209,6 +209,7 @@ final class LangM19 {
         a.accept("message.bettacraft.breeding_box.no_water", "The tank has no water");
         a.accept("message.bettacraft.breeding_box.none", "There is no breeding box in this tank");
         a.accept("message.bettacraft.tank.break_blocked_box", "Take the breeding box out first (tank menu, breeding tab)");
+        a.accept("message.bettacraft.tank.break_blocked_packed", "%s animal(s) are packed for the trip: put the tank down first"); // M76.2
         a.accept("message.bettacraft.tank.break_blocked_clutch", "There are still %s eggs or young of tankmates in this tank");
         a.accept("message.bettacraft.tankmates.all_in", "%s × %s put in");
         a.accept("message.bettacraft.tankmates.some_in", "%s put in, %s stay in the bag (the tank is full)");
