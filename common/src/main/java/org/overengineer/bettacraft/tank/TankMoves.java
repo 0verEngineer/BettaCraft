@@ -145,7 +145,8 @@ public final class TankMoves {
         if (head != null) {
             if (stillHere(level, head.pos(), head.tank())) return; // the assembly failed: the tank and its animals stay
             for (Entity e : head.packed()) if (e.isAlive()) e.discard();
-            LOGGER.info("Tank {} left {} as block data with {} packed animal(s)", head.tank(), head.pos(), head.packed().size());
+            // M76 (N12): every move repeats these lines (trains, bearings): the debug log area tank, not the normal log
+            if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Tank {} left {} as block data with {} packed animal(s)", head.tank(), head.pos(), head.packed().size());
             // blocks of the tank that stayed form tanks of their own (the moving data has them as missing)
             for (BlockPos p : head.members()) {
                 if (p.equals(head.pos()) || !level.isLoaded(p)) continue;
@@ -309,7 +310,7 @@ public final class TankMoves {
             o.forgetPackedData();
         }
         for (BlockPos p : copies) TankMultiblock.onTankBlockAdded(level, p, null);
-        LOGGER.warn("{} tank block(s) at {} are a copy of the tank at {} that still stands (not a move): they form a new, empty tank{}",
+        org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("copy", "{} tank block(s) at {} are a copy of the tank at {} that still stands (not a move): they form a new, empty tank{}",
                 copies.size(), pos, oldController, animals > 0 ? " (" + animals + " copied packed animal(s) dropped)" : "");
     }
 
@@ -369,7 +370,7 @@ public final class TankMoves {
             org.overengineer.bettacraft.progression.Progress.awardNear(level, controller, org.overengineer.bettacraft.progression.Progress.TRAVELLED, 0); // M45
         }
         if (!missing.isEmpty()) {
-            LOGGER.warn("Tank {} arrived at {} without {} of its blocks: they count as broken", t.id(), t.anchor(), missing.size());
+            org.overengineer.bettacraft.debug.LogArea.TANK.warnThrottled("arrived_missing", "Tank {} arrived at {} without {} of its blocks: they count as broken", t.id(), t.anchor(), missing.size());
             TankMultiblock.removeBlocks(level, t, missing);
         }
         BlockPos home = null; // a block of the arrived tank (its controller's place may be the one that is missing)
@@ -413,7 +414,7 @@ public final class TankMoves {
             }
             c.markTankChanged();
         }
-        LOGGER.info("Tank {} moved from {} to {} (rotation {}): {} animal(s) released, {} brought along{}", t.id(), from, t.anchor(),
+        if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Tank {} moved from {} to {} (rotation {}): {} animal(s) released, {} brought along{}", t.id(), from, t.anchor(),
                 java.util.Arrays.toString(map.r()), released, brought, travelling ? (TravelCare.enabled() ? ", on a moving structure" : ", travelling packed") : "");
     }
 
@@ -432,13 +433,13 @@ public final class TankMoves {
             be.stowed = keep;
             int n = release(level, free, null, pos);
             be.markTankChanged();
-            LOGGER.info("Tank {} on a moving structure at {} let {} packed animal(s) swim", be.getTank().id(), pos, n);
+            if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Tank {} on a moving structure at {} let {} packed animal(s) swim", be.getTank().id(), pos, n);
             return;
         }
         be.stowed = new ListTag();
         int n = release(level, stowed, null, pos); // M76.2 (M6): what cannot come back drops as a fish bag, never lost
         be.markTankChanged();
-        LOGGER.info("Tank {} at {} unpacked {} animal(s)", be.getTank().id(), pos, n);
+        if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Tank {} at {} unpacked {} animal(s)", be.getTank().id(), pos, n);
     }
 
     /**
