@@ -323,7 +323,10 @@ public final class MiniaturePlants {
 
     /** Flushes the meshes drawn this frame (one render type for all of them). */
     static void endFrame(MultiBufferSource.BufferSource buffers) {
+        long t0 = System.nanoTime();
         if (MiniatureStats.cpuPlantVerticesMain > 0) buffers.endBatch(PlantMeshRenderer.Mini.TYPE);
+        MiniatureStats.swayEndBatchNanos = System.nanoTime() - t0;
+        MiniatureStats.swayNanosTotal += lastNanos + MiniatureStats.swayEndBatchNanos;
     }
 
     /**
