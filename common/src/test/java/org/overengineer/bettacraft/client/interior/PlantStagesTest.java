@@ -63,21 +63,6 @@ class PlantStagesTest {
     }
 
     @Test
-    void vertexBudgetNearestFirstSkipsWhatDoesNotFit() {
-        assertArrayEquals(new boolean[] {true, true, false, true}, PlantStages.vertexBudget(new int[] {20000, 30000, 20000, 5000}, 60000));
-        assertArrayEquals(new boolean[] {false, true}, PlantStages.vertexBudget(new int[] {70000, 1000}, 60000), "a tank bigger than the budget stays static");
-        assertArrayEquals(new boolean[] {true, true}, PlantStages.vertexBudget(new int[] {0, 0}, 0), "nothing to sway always fits");
-        assertArrayEquals(new boolean[] {false}, PlantStages.vertexBudget(new int[] {1}, 0), "budget 0: nothing sways");
-        int[] v = new int[50];
-        java.util.Random r = new java.util.Random(70);
-        for (int i = 0; i < v.length; i++) v[i] = r.nextInt(40000);
-        boolean[] fit = PlantStages.vertexBudget(v, 60000);
-        long sum = 0;
-        for (int i = 0; i < v.length; i++) if (fit[i]) sum += v[i];
-        assertTrue(sum <= 60000, "the swaying vertices never exceed the budget");
-    }
-
-    @Test
     void vramReleasesTheFarthestFirst() {
         long mb = 1024 * 1024;
         assertArrayEquals(new boolean[] {true, true, false, false}, PlantStages.vram(new long[] {100 * mb, 100 * mb, 100 * mb, 1}, 256 * mb),

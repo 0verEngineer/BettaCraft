@@ -19,8 +19,17 @@ final class MiniatureMesh implements AutoCloseable {
      */
     record Buffer(GpuBuffer vertices, int indexCount, com.mojang.renderpearl.api.vertex.VertexFormat format, int firstIndex) {
         static Buffer upload(MeshData d, String label) {
+            return upload(d, label, false);
+        }
+
+        /**
+         * M77: {@code writable}: the buffer can be written again ({@code COPY_DST}: the sway is patched into it with
+         * {@code writeToBuffer}) and copied from ({@code COPY_SRC}: the smoke scene reads it back).
+         */
+        static Buffer upload(MeshData d, String label, boolean writable) {
             try (d) {
-                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_VERTEX, d.vertexBuffer());
+                int usage = GpuBuffer.USAGE_VERTEX | (writable ? GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_COPY_SRC : 0);
+                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, usage, d.vertexBuffer());
                 return new Buffer(vb, d.drawState().indexCount(), d.drawState().format(), 0);
             }
         }
@@ -85,14 +94,29 @@ final class MiniatureMesh implements AutoCloseable {
     PlantMeshRenderer.Mesh[] cpu;
     int cpuVertices;
     /**
-     * This frame, per root: the plant sways on the CPU (within the vertex budget, nearest plants first) and its quads are
-     * left out of the static draw; {@link #swayNow} when any does.
+     * M77 (level 2): the bytes of {@link #staticPlants} kept to patch the sway into ({@link SwayPatch}), or null (then
+     * {@link #staticPlants} is a writable buffer); per root whether its pose in the buffer is not the rest pose, the frame and
+     * the time it was last written.
      */
-    boolean[] swayPlant = new boolean[0];
-    boolean swayNow;
+    SwayPatch.Template template;
+    boolean[] posed = new boolean[0];
+    long[] plantFrame = new long[0], plantNanos = new long[0];
+    /** M77: level 2 but the buffer was refused for patching (stays static; the guards count it). */
+    boolean templateBad;
 
     /** Gives back the plant resources above {@code level} (render thread). */
     void releasePlants(int level) {
+        if (level < 2 && template != null) {
+            // the static leaves stay: at rest (a camera that jumped away leaves no plant bent)
+            if (level == 1) SwayPatch.rest(this);
+            MiniatureStats.swayTemplateBytes -= template.size();
+            template.free();
+            template = null;
+        }
+        if (level < 2 && templateBad) {
+            templateBad = false;
+            MiniatureStats.swayBadCells--;
+        }
         if (level < 2 && cpu != null) {
             cpu = null;
             cpuVertices = 0;
