@@ -39,6 +39,11 @@ public final class PatchouliConverter {
     /** Visible characters per text page (Patchouli's page is small); the first page of an entry has the title too. */
     static final int PAGE = 400;
     static final int FIRST_PAGE = 320;
+    /**
+     * M76.7: visible characters of an image caption that fit under the picture (three lines; a longer one ran over the bottom
+     * of the page). A longer caption goes, in italics, at the top of the next text page instead.
+     */
+    static final int CAPTION = 72;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     /** One GuideME page. */
@@ -643,8 +648,11 @@ public final class PatchouliConverter {
             imgs.add(NS + ":textures/gui/handbook/" + name + ".png");
             p.add("images", imgs);
             p.addProperty("border", true);
-            if (!alt.isBlank()) p.addProperty("text", inline(alt, lang, page.path()));
+            String caption = alt.isBlank() ? "" : inline(alt, lang, page.path());
+            boolean fits = stripCodes(caption).length() <= CAPTION;
+            if (!caption.isEmpty() && fits) p.addProperty("text", caption);
             special(p);
+            if (!caption.isEmpty() && !fits) add("$(o)" + caption + "$()", true);
         }
 
         void recipes(String item) {
