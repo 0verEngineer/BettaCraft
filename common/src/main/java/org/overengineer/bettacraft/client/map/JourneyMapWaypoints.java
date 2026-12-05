@@ -59,10 +59,10 @@ public final class JourneyMapWaypoints implements MapWaypoints {
             setColor = wp.getMethod("setColor", int.class);
             if (!apiIf.isInstance(instance)) throw new IllegalStateException("ClientAPI.INSTANCE is no IClientAPI");
             api = instance;
-            org.slf4j.LoggerFactory.getLogger(JourneyMapWaypoints.class).info("JourneyMap found: alarm waypoints on");
+            org.overengineer.bettacraft.debug.LogArea.COMPAT.info("JourneyMap found: alarm waypoints on");
         } catch (Throwable t) {
             api = null;
-            org.slf4j.LoggerFactory.getLogger(JourneyMapWaypoints.class).warn("JourneyMap is loaded, but its waypoint API does not fit; no alarm waypoints ({})", t.toString());
+            org.overengineer.bettacraft.debug.LogArea.COMPAT.warn("JourneyMap is loaded, but its waypoint API does not fit; no alarm waypoints ({})", t.toString());
         }
         return api != null;
     }
@@ -80,7 +80,7 @@ public final class JourneyMapWaypoints implements MapWaypoints {
             waypoints.put(tank, w);
             return true;
         } catch (Throwable t) {
-            org.slf4j.LoggerFactory.getLogger(JourneyMapWaypoints.class).warn("JourneyMap: could not add the alarm waypoint ({})", t.toString());
+            org.overengineer.bettacraft.debug.LogArea.COMPAT.warnThrottled("journeymap_add", "JourneyMap: could not add the alarm waypoint ({})", t.toString());
             return false;
         }
     }
@@ -92,7 +92,7 @@ public final class JourneyMapWaypoints implements MapWaypoints {
         try {
             remove.invoke(api, BettaCraft.MOD_ID, w);
         } catch (Throwable t) {
-            org.slf4j.LoggerFactory.getLogger(JourneyMapWaypoints.class).warn("JourneyMap: could not remove the alarm waypoint ({})", t.toString());
+            org.overengineer.bettacraft.debug.LogArea.COMPAT.warnThrottled("journeymap_remove", "JourneyMap: could not remove the alarm waypoint ({})", t.toString());
         }
     }
 }
