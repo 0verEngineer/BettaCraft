@@ -18,13 +18,18 @@ group = mod_group_id
 // gradlew releaseNotes : the section of mod_version at the top of CHANGELOG.md ("## [<version>] - <date>" up to the next
 // "## [" heading, without link references) -> build/release-notes.md, the body of the GitHub release and the changelog of
 // the CurseForge upload. Fails if the first version section of CHANGELOG.md is not the one of mod_version.
+// M76: a "## [Unreleased]" section with entries is not part of the notes: with -PstrictReleaseNotes (release.yml on a pushed tag)
+// that fails (its changes would be missing from the release; move them into the version section), without it a warning (the
+// milestones write to Unreleased between releases, the push builds run releaseNotes too).
 def notesVersion = mod_version
+def notesStrict = providers.gradleProperty('strictReleaseNotes').isPresent()
 def notesChangelog = file('CHANGELOG.md')
 tasks.register('releaseNotes') {
     group = 'build'
     description = 'Extracts the CHANGELOG.md section of mod_version (must be the top one) into build/release-notes.md'
     inputs.file(notesChangelog)
     inputs.property('version', notesVersion)
+    inputs.property('strict', notesStrict)
     def out = layout.buildDirectory.file('release-notes.md')
     outputs.file(out)
     doLast {
@@ -32,6 +37,19 @@ tasks.register('releaseNotes') {
         def heads = lines.findIndexValues { it.startsWith('## [') }.collect { it as int }.findAll { !lines[it].toLowerCase().startsWith('## [unreleased]') }
         if (heads.isEmpty()) throw new GradleException('CHANGELOG.md has no "## [<version>]" section')
         int first = heads[0]
+        def unreleased = lines.findIndexOf { it.toLowerCase().startsWith('## [unreleased]') }
+        if (unreleased >= 0) {
+            def uNext = lines.findIndexOf(unreleased + 1) { it.startsWith('## [') }
+            def entries = lines.subList(unreleased + 1, uNext < 0 ? lines.size() : uNext).findAll {
+                def t = it.trim()
+                !t.isEmpty() && !t.startsWith('#') && !(t ==~ /^\[[^\]]+\]: .*/)
+            }
+            if (!entries.isEmpty()) {
+                def msg = "CHANGELOG.md: \"## [Unreleased]\" has ${entries.size()} line(s) that are not in the notes of ${notesVersion} (first: ${entries[0].trim()})"
+                if (notesStrict) throw new GradleException("${msg}; move them into the section of ${notesVersion} before the release")
+                logger.warn("WARNING: ${msg}")
+            }
+        }
         if (!lines[first].startsWith("## [${notesVersion}]".toString())) {
             throw new GradleException("the top section of CHANGELOG.md is \"${lines[first]}\", expected \"## [${notesVersion}] - <date>\"")
         }
