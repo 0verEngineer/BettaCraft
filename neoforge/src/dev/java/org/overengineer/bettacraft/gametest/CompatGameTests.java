@@ -66,11 +66,9 @@ public final class CompatGameTests {
     // ------------------------------------------------------------------ helpers
 
     /** True if {@code modId} is missing: the test then succeeds without checking anything. */
+    /** M76: {@link TestGuards#needs} (skipped and counted without the mod, failed when the run asked for its group). */
     private static boolean skip(GameTestHelper h, String modId) {
-        if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded(modId)) return false;
-        org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("{} not installed: compat test skipped", modId);
-        h.succeed();
-        return true;
+        return !TestGuards.needs(h, modId);
     }
 
     private static TankBlockEntity tank(GameTestHelper h, int x, int y, int z, int sx, int sy, int sz, long water) {

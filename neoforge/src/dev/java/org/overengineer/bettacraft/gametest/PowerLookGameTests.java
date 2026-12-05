@@ -233,6 +233,7 @@ public final class PowerLookGameTests {
     public static void powerLookMister(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         PowerSettings saved = PowerSettings.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         TankBlockEntity c = CritterGameTests.tank(h, 2, 2, 2, 2, 2, 2, 0);
         sandInterior(h, c);
         for (int x = 2; x <= 3; x++) for (int z = 2; z <= 3; z++) if (x != 2 || z != 2) h.setBlock(new BlockPos(x, 4, z), ModBlocks.TANK_LID.get().defaultBlockState());

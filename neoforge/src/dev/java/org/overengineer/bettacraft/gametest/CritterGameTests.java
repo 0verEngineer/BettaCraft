@@ -702,6 +702,7 @@ public final class CritterGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_critters_frog_air", timeoutTicks = 900)
     public static void frogBreathesAtTheSurface(GameTestHelper h) {
         double saved = ServerConfig.FROGS_AIR_MINUTES.get();
+        TestGuards.atEnd(h, () -> ServerConfig.FROGS_AIR_MINUTES.set(saved)); // M76: restored however the test ends
         ServerConfig.FROGS_AIR_MINUTES.set(0.25);
         TankBlockEntity c = tank(h, 2, 2, 2, 2, 2, 2, 8000);
         DwarfFrogEntity frog = frogIn(h, c);
@@ -728,6 +729,10 @@ public final class CritterGameTests {
     public static void frogWithoutAirDrowns(GameTestHelper h) {
         double saved = ServerConfig.FROGS_AIR_MINUTES.get();
         int savedHead = ServerConfig.TANK_WATER_HEADROOM.get();
+        TestGuards.atEnd(h, () -> {
+            ServerConfig.FROGS_AIR_MINUTES.set(saved);
+            ServerConfig.TANK_WATER_HEADROOM.set(savedHead);
+        }); // M76: restored however the test ends
         ServerConfig.FROGS_AIR_MINUTES.set(0.25);
         ServerConfig.TANK_WATER_HEADROOM.set(0);
         TankBlockEntity c = tank(h, 2, 2, 2, 2, 2, 2, 8000);

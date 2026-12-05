@@ -107,6 +107,7 @@ public final class SizeGameTests {
     public static void bettaHitboxFollowsTheSizeSetting(GameTestHelper h) {
         h.assertTrue(ServerConfig.SIZE_BETTA.getDefault() == AnimalSize.NORMAL, "default Normal: " + ServerConfig.SIZE_BETTA.getDefault());
         AnimalSize saved = ServerConfig.SIZE_BETTA.get();
+        TestGuards.atEnd(h, () -> ServerConfig.SIZE_BETTA.set(saved)); // M76: restored however the test ends
         BettaEntity adult, young;
         try {
             adult = h.spawn(org.overengineer.bettacraft.registry.ModEntities.BETTA.get(), new Vec3(4.5, 2, 4.5));
@@ -180,6 +181,7 @@ public final class SizeGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m36_size_switching", timeoutTicks = 400)
     public static void switchingLosesNoFish(GameTestHelper h) {
         AnimalSize saved = ServerConfig.SIZE_BETTA.get();
+        TestGuards.atEnd(h, () -> ServerConfig.SIZE_BETTA.set(saved)); // M76: restored however the test ends
         TankBlockEntity c;
         List<BettaEntity> fish;
         try {

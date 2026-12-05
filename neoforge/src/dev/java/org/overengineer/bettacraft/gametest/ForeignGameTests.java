@@ -57,11 +57,9 @@ public final class ForeignGameTests {
 
     // ------------------------------------------------------------------ helpers
 
+    /** M76: {@link TestGuards#needs} (skipped and counted without the mod, failed when the run asked for its group). */
     private static boolean skip(GameTestHelper h, String modId) {
-        if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded(modId)) return false;
-        org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("{} not installed: foreign animal test skipped", modId);
-        h.succeed();
-        return true;
+        return !TestGuards.needs(h, modId);
     }
 
     static TankBlockEntity tank(GameTestHelper h, int x, int z, int sx, int sy, int sz, float temp) {
