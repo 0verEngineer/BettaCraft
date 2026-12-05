@@ -1666,7 +1666,8 @@ tasks.register('smoketestUpgrade') {
         // 26.x places, its interiors kept). -PupgradeWorld=<name> loads only that world.
         def names = project.hasProperty('upgradeWorld') ? [project.property('upgradeWorld').toString()]
                 : (referenceSuite() ?: ([defaultReference() ?: 'Bettacraft Referenz 26.3'] + crossVersionReferences()).unique())
-        if (names.size() > 1) rootProject.file('build/upgrade').deleteDir()
+        def logRoot = rootProject.file('build/upgrade')
+        if (names.size() > 1) logRoot.deleteDir()
         for (worldName in names) {
             def src = devWorlds.dir(rootProject.file(runRoot + '/saves'), worldName, 'smoketestUpgrade') // M76: a plain world name of the saves folder
             ensureReferenceWorld(worldName, src.parentFile)

@@ -738,9 +738,9 @@ tasks.register('verifyFabricJar') {
     // M76: the rules shared with verifyReleaseJar (gradle/verify-jar.gradle): allow-list, dev classes by name, templates, sources,
     // size, jar name, mixins
     def rules = jarRules
-    // the classes of the dev source set by their source files (Fabric dev, the stubs and all of the NeoForge dev source set; nothing
+    // the classes of the dev source set by their source files (Fabric dev and all of the NeoForge dev source set; nothing
     // has to be compiled for the check)
-    def devSources = [file('src/dev/java'), file('src/devstubs/java'), rootProject.file('neoforge/src/dev/java')]
+    def devSources = [file('src/dev/java'), rootProject.file('neoforge/src/dev/java')] // 26.x: no src/devstubs
     def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
     inputs.file(jarFile)
     devSources.each { inputs.dir(it) }
@@ -948,7 +948,10 @@ tasks.matching { it.name in ['runFabricClient', 'prodFabricClient'] }.configureE
 
 // every Fabric GameTest run starts with a fresh world (like the NeoForge runs)
 tasks.matching { it.name == 'runFabricGameTest' }.configureEach {
-    doFirst { rootProject.file("${fabricRunRoot}/gametest/world").deleteDir() }
+    doFirst {
+        def world = rootProject.file("${fabricRunRoot}/gametest/world")
+        world.deleteDir()
+    }
 }
 
 // -Pquests: the FTB Quests chapter of modpack/ into the Fabric runs (replaced every run, removed without the flag)

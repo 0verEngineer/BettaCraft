@@ -90,6 +90,7 @@ class DevWorldGuardTest {
             String s = read(sh);
             int check = s.indexOf("check_world_name \"$NAME\"");
             int rm = s.indexOf("rm -rf \"$REPO/run/saves/$NAME\"");
+            if (rm < 0) rm = s.indexOf("rm -rf \"$DEST/$NAME\""); // 26.x: build_reference.sh writes to run/<mc>/saves ($DEST)
             assertTrue(check > 0 && rm > check, sh + ": check_world_name \"$NAME\" must come before rm -rf of run/saves/$NAME");
         }
     }
