@@ -169,7 +169,7 @@ final class DevClientSmokeM76 {
 
     /** The alarm tile past its limit: the kept dashboard still blinks (worked out again every half second, two pictures differ). */
     private void alarmBlinks() {
-        Shot[] img = new Shot[2];
+        Shot[] img = new Shot[4];
         int[] r0 = new int[1];
         then(1, () -> server(p -> {
             if (p.level().getBlockEntity(monitor) instanceof MonitorBlockEntity m) {
@@ -188,14 +188,19 @@ final class DevClientSmokeM76 {
             LOGGER.info("[smoketest] M76 alarm past its limit: the dashboard worked out {} times in 40 ticks (blinking)", n);
             if (n < 5) problem("the alarm tile does not blink: " + n + " new dashboards in 40 ticks");
         });
-        then(1, () -> grab("dashboard_alarm_a", img, 0));
-        then(10, () -> grab("dashboard_alarm_b", img, 1));
-        then(3, () -> {
-            if (img[0] != null && img[1] != null) {
-                double d = differ(img[0], img[1]);
-                LOGGER.info("[smoketest] M76 alarm blink: {} of the pixels differ half a second apart", String.format(Locale.ROOT, "%.4f", d));
-                if (d < 0.005) problem("the alarm tile looks the same half a second apart: " + d);
-            }
+        // 1.21.11: the pictures arrive in a callback; four of them a quarter second apart (the tile turns red every half second)
+        for (int i = 0; i < 4; i++) {
+            int k = i;
+            then(i == 0 ? 1 : 5, () -> {
+                LOGGER.info("[smoketest] M76 alarm picture {} at game time {}", k, mc.level == null ? -1 : mc.level.getGameTime());
+                grab("dashboard_alarm_" + (char) ('a' + k), img, k);
+            });
+        }
+        then(5, () -> {
+            double d = 0;
+            for (int i = 0; i < 4; i++) for (int j = i + 1; j < 4; j++) if (img[i] != null && img[j] != null) d = Math.max(d, differ(img[i], img[j]));
+            LOGGER.info("[smoketest] M76 alarm blink: up to {} of the pixels differ between the pictures", String.format(Locale.ROOT, "%.4f", d));
+            if (d < 0.005) problem("the alarm tile looks the same over a second: " + d);
         });
     }
 

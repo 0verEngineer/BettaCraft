@@ -185,6 +185,22 @@ class QuestChapterTest {
     }
 
     /** M45: the quests of the chapter of 1.25.0 keep their ids, tasks, dependencies and xp rewards (players keep their progress). */
+    /**
+     * M76 (1.21.11): FTB Quests 2111 reads the titles and texts from the chapter's lang file ({@code quests/lang/en_us.snbt}, written
+     * by the chapter script); the trowel, pond heater and water features quests were missing there and showed no title.
+     */
+    @Test
+    void theLangFileHasEveryQuest() throws Exception {
+        String langFile = Files.readString(root().resolve(CHAPTER).getParent().getParent().resolve("lang/en_us.snbt"), StandardCharsets.UTF_8);
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, CompoundTag> e : BY_NAME.entrySet()) {
+            String id = e.getValue().getStringOr("id", "");
+            if (!langFile.contains("\"quest." + id + ".title\": \"{\\\"translate\\\":\\\"quest.bettacraft." + e.getKey() + ".title\\\"}\""))
+                problems.add(e.getKey() + " (" + id + ")");
+        }
+        assertTrue(problems.isEmpty(), "quests without their title in the chapter's lang file (py tools/modpack/ftbquests_chapter.py): " + problems);
+    }
+
     @Test
     void firstChapterQuestsAreUnchanged() throws Exception {
         List<String> problems = new ArrayList<>();
