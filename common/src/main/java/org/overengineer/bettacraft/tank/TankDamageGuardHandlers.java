@@ -1,13 +1,10 @@
 package org.overengineer.bettacraft.tank;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.LivingDamageEvent;
-import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Care;
 import static org.overengineer.bettacraft.tank.TankDamageGuard.*;
 

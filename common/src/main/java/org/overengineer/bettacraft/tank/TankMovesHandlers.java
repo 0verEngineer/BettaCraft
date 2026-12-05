@@ -4,26 +4,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.event.SubscribeEvent;
 import org.overengineer.bettacraft.platform.event.ServerStoppedEvent;
 import org.overengineer.bettacraft.platform.event.ServerTickEvent;
-import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.tank.interior.InteriorManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import static org.overengineer.bettacraft.tank.TankMoves.*;
 
 /** M52: the game event handlers of {@link TankMoves} (M52: on the common game events, fired by each loader). */
