@@ -840,4 +840,43 @@ public final class HiredAquaristGameTests {
             cleanup(h, sp.getUUID());
         }
     }
+
+    /**
+     * M76 (N8): a tank he cannot get to (behind a wall three blocks high): he does not look for a way there every tick until he gives
+     * up, but waits {@link AquaristEntity#PATH_RETRY_TICKS} after a search that found none or only part of the way.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_aquarist_path", timeoutTicks = 600)
+    public static void waitsAfterAPathSearchThatFoundNoWay(GameTestHelper h) {
+        floor(h);
+        home(h);
+        ServerPlayer sp = player(h);
+        TankBlockEntity c = tank(h, 18, 18, sp.getUUID());
+        for (int x = 14; x <= 24; x++) {
+            for (int z = 14; z <= 24; z++) {
+                if (x != 14 && x != 24 && z != 14 && z != 24) continue;
+                for (int y = 1; y <= 3; y++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            }
+        }
+        BettaEntity b = betta(h, c, 7601);
+        b.health().feedPoorly(3);
+        put(chest(h), new ItemStack(ModItems.BETTA_PELLETS.get(), 10));
+        AquaristEntity npc = npc(h, sp);
+        npc.setTaskLevel(AquaristTask.WARN, 0);
+        npc.setNoAi(false);
+        int[] searchesAt = new int[1];
+        h.runAtTickTime(100, () -> searchesAt[0] = npc.pathSearches);
+        h.runAtTickTime(400, () -> {
+            try {
+                AquaristWork.Job job = npc.currentJob();
+                int n = npc.pathSearches - searchesAt[0];
+                org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[gametest] M76 N8: {} path searches in 300 ticks (job {}, at {})", n, job, npc.blockPosition());
+                check(job != null && job.kind() == AquaristWork.Kind.TEND, "on his way to the walled-in tank: " + job);
+                // every 30 ticks after a failed search and every 40 the regular new search: about 18 in 300 ticks (it was one a tick)
+                check(n <= 40, "not a search every tick: " + n + " in 300 ticks");
+                h.succeed();
+            } finally {
+                cleanup(h, sp.getUUID());
+            }
+        });
+    }
 }
