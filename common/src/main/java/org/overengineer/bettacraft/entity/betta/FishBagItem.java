@@ -83,6 +83,21 @@ public class FishBagItem extends Item {
         return bag;
     }
 
+    /**
+     * M76.2 (M6): a filled bag holding an animal given as its full entity data (with {@code id}): a packed animal of a travelling
+     * tank that could not be put back. Its type need not exist (a removed mod): the bag keeps the data until it does.
+     */
+    public static ItemStack fillWithData(net.minecraft.nbt.CompoundTag withId) {
+        ItemStack bag = new ItemStack(ModItems.FISH_BAG.get());
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        data.put(STORED_KEY, withId.copy());
+        bag.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        ResourceLocation id = ResourceLocation.tryParse(withId.getString("id"));
+        if (id != null) bag.set(ModDataComponents.BAG_ENTITY.get(), id);
+        bag.set(DataComponents.MAX_STACK_SIZE, 1);
+        return bag;
+    }
+
     /** The full entity data (with {@code id}) of a water animal without a bucket in this bag, or null (M16). */
     @Nullable
     public static net.minecraft.nbt.CompoundTag storedEntity(ItemStack stack) {
