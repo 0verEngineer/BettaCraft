@@ -889,6 +889,11 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             if (requireGroup('biomes')) systemProperty 'bettacraft.biomemods', 'true' // M25.1
             if (requireGroup('aquatic')) systemProperty 'bettacraft.aquaticmods', 'true' // M38: the ForeignPlantGameTests then need Alex's Caves
+            // M76: the dev groups of the run (TestGuards.needs fails instead of skipping when a mod of one of them is missing);
+            // compat = the aquarium mods that are on every dev run unless -PnoCompat
+            def devGroups = ['power', 'aquatic', 'biomes', 'storage', 'create', 'quests', 'kubejs', 'facades', 'pipes'].findAll { withGroup(it) }
+            if (!project.hasProperty('noCompat')) devGroups << 'compat'
+            systemProperty 'bettacraft.devgroups', devGroups.join(',')
             // M42: the integration-only GameTests (gametest/integration) are registered, every mod of the group is required
             if (integration) systemProperty 'bettacraft.integration', 'true'
             // M42 part b: the zoo tests (gametest/zoo): animals and plants of mods we do not integrate
