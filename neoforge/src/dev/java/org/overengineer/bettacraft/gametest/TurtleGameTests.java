@@ -388,7 +388,10 @@ public final class TurtleGameTests {
                 HerpEntity e = all.get(i);
                 org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[turtlewander] {}: path {} blocks, hurt {}", e.species().id(),
                         String.format(java.util.Locale.ROOT, "%.1f", path[i]), hurt[i]);
-                h.assertTrue(path[i] > 1.0, e.species().id() + " walks about: " + path[i]);
+                // the tortoise rests for long stretches on land (26.1.2: 0.6 to 11.8 blocks in two minutes over 10 runs): it only has to
+                // move; the water turtles swim at least a block
+                double least = e.species() == HerpSpecies.HERMANN ? 0.3 : 1.0;
+                h.assertTrue(path[i] > least, e.species().id() + " walks about: " + path[i]);
                 h.assertTrue(e.isAlive() && hurt[i] == null && e.getHealth() >= e.getMaxHealth() - 1e-3,
                         hurt[i] != null ? hurt[i] : e.species().id() + " health " + e.getHealth() + " / " + e.getMaxHealth());
             }
