@@ -14,6 +14,9 @@ import org.overengineer.bettacraft.platform.event.*;
 final class NeoForgeGameEvents {
     private NeoForgeGameEvents() {}
 
+    /** M76: set while {@code NeoForgePlatform#mayUseBlock} posts its right-click (our handlers stay out of it). */
+    static final ThreadLocal<Boolean> SIMULATED_USE = new ThreadLocal<>();
+
     static void register() {
         Map<Class<?>, Set<EventPriority>> types = GameEvents.types();
         for (EventPriority p : types.getOrDefault(ServerTickEvent.Post.class, Set.of())) {
@@ -91,6 +94,7 @@ final class NeoForgeGameEvents {
         }
         for (EventPriority p : types.getOrDefault(PlayerInteractEvent.RightClickBlock.class, Set.of())) {
             NeoForge.EVENT_BUS.addListener(prio(p), true, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, e -> {
+                if (SIMULATED_USE.get() != null) return; // M76: Platform#mayUseBlock asks the other mods only
                 var s = new PlayerInteractEvent.RightClickBlock(e.getEntity(), e.getHand(), e.getPos(), e.getHitVec());
                 fire(e, s, p);
                 if (s.isCanceled()) e.setCancellationResult(s.getCancellationResult());

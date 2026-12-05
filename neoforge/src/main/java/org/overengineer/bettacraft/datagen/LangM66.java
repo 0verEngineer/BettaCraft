@@ -66,6 +66,7 @@ final class LangM66 {
         a.accept("message.bettacraft.aquarist.assign_no_bed", "That is no bed.");
         a.accept("message.bettacraft.aquarist.assign_bed_taken", "Somebody else sleeps in that bed.");
         a.accept("message.bettacraft.aquarist.assign_no_chest", "That is no chest: it needs an inventory.");
+        a.accept("message.bettacraft.aquarist.assign_no_access", "You may not use that block yourself (locked or protected), so he may not either."); // M76
         a.accept("message.bettacraft.aquarist.assign_basin", "Right-click the free breeding basin he should work at (within %s blocks of where he is).");
         a.accept("message.bettacraft.aquarist.assigned_basin", "That is his breeding basin now.");
         a.accept("message.bettacraft.aquarist.assign_no_basin", "That is no breeding basin.");

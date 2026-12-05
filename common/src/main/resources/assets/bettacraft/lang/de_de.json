@@ -5214,6 +5214,7 @@
   "message.bettacraft.aquarist.assign_no_bed": "Das ist kein Bett.",
   "message.bettacraft.aquarist.assign_bed_taken": "In diesem Bett schläft schon jemand anderes.",
   "message.bettacraft.aquarist.assign_no_chest": "Das ist keine Kiste: sie braucht ein Inventar.",
+  "message.bettacraft.aquarist.assign_no_access": "Du darfst diesen Block selbst nicht benutzen (verschlossen oder geschützt), also er auch nicht.",
   "message.bettacraft.aquarist.rearing_max": "Höchstens %s Aufzuchtbecken.",
   "gui.bettacraft.section.values": "Werte",
   "gui.bettacraft.section.quality": "Qualität",

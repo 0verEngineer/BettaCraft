@@ -210,6 +210,18 @@ public final class FabricPlatform implements Platform {
     // ---- other mods' blocks and items (transfer API)
 
     @Override
+    public boolean mayUseBlock(ServerPlayer player, BlockPos pos) {
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        FabricGameEvents.SIMULATED_USE.set(Boolean.TRUE);
+        try {
+            return net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                    .interact(player, player.level(), InteractionHand.MAIN_HAND, hit) != net.minecraft.world.InteractionResult.FAIL;
+        } finally {
+            FabricGameEvents.SIMULATED_USE.remove();
+        }
+    }
+
+    @Override
     public @Nullable IItemHandler itemHandler(Level level, BlockPos pos, @Nullable Direction side) {
         return FabricTransfer.items(level, pos, side);
     }
