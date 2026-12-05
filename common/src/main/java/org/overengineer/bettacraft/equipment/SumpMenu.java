@@ -1,7 +1,9 @@
 package org.overengineer.bettacraft.equipment;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import org.overengineer.bettacraft.registry.ModMenus;
 
 /**
@@ -92,18 +95,44 @@ public class SumpMenu extends AbstractContainerMenu {
         }
     }
 
-    /** The chambers of the sump item in the cabinet (component in and out). */
+    /**
+     * The chambers of the sump item in the cabinet (component in and out). M76: the chambers are a working list read once from the
+     * item and kept while the item is unchanged, so {@link #getItem} hands out the same stacks; vanilla's shift-click and merging
+     * grow or shrink those stacks and then call {@link #setChanged}, which writes the list back into the item. (Before, every
+     * {@code getItem} was a fresh copy and those changes were lost: Chaetomorpha was duplicated or lost by shift-clicks.)
+     */
     private final class Chambers implements Container {
+        @Nullable
+        private NonNullList<ItemStack> list;
+        private ItemStack seenSump = ItemStack.EMPTY;
+        @Nullable
+        private ItemContainerContents seen;
+
         private ItemStack sump() {
             return cabinet == null ? ItemStack.EMPTY : cabinet.sumpItem();
         }
 
-        private void store(NonNullList<ItemStack> list) {
+        /** The working list; read again only when the sump item was swapped or its chambers changed elsewhere (growth). */
+        private NonNullList<ItemStack> list() {
+            ItemStack s = sump();
+            ItemContainerContents c = s.isEmpty() ? null : s.get(DataComponents.CONTAINER);
+            if (list == null || s != seenSump || !Objects.equals(c, seen)) {
+                list = Sump.read(s);
+                seenSump = s;
+                seen = c;
+            }
+            return list;
+        }
+
+        private void store(NonNullList<ItemStack> chambers) {
             ItemStack s = sump();
             if (s.isEmpty() || cabinet == null) return;
             ItemStack n = s.copy();
-            Sump.write(n, list);
+            Sump.write(n, chambers);
             cabinet.setSumpItem(n);
+            list = chambers;
+            seenSump = sump();
+            seen = seenSump.get(DataComponents.CONTAINER);
         }
 
         @Override
@@ -113,23 +142,22 @@ public class SumpMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isEmpty() {
-            for (ItemStack s : Sump.read(sump())) if (!s.isEmpty()) return false;
+            if (sump().isEmpty()) return true;
+            for (ItemStack s : list()) if (!s.isEmpty()) return false;
             return true;
         }
 
         @Override
         public ItemStack getItem(int slot) {
-            ItemStack s = sump();
-            return s.isEmpty() ? ItemStack.EMPTY : Sump.read(s).get(slot);
+            return sump().isEmpty() ? ItemStack.EMPTY : list().get(slot);
         }
 
         @Override
         public ItemStack removeItem(int slot, int amount) {
-            ItemStack s = sump();
-            if (s.isEmpty() || amount <= 0) return ItemStack.EMPTY;
-            NonNullList<ItemStack> list = Sump.read(s);
-            ItemStack out = list.get(slot).split(amount);
-            if (!out.isEmpty()) store(list);
+            if (sump().isEmpty() || amount <= 0) return ItemStack.EMPTY;
+            NonNullList<ItemStack> l = list();
+            ItemStack out = l.get(slot).split(amount);
+            if (!out.isEmpty()) store(l);
             return out;
         }
 
@@ -141,9 +169,9 @@ public class SumpMenu extends AbstractContainerMenu {
         @Override
         public void setItem(int slot, ItemStack stack) {
             if (sump().isEmpty()) return;
-            NonNullList<ItemStack> list = Sump.read(sump());
-            list.set(slot, stack);
-            store(list);
+            NonNullList<ItemStack> l = list();
+            l.set(slot, stack);
+            store(l);
         }
 
         @Override
@@ -153,6 +181,8 @@ public class SumpMenu extends AbstractContainerMenu {
 
         @Override
         public void setChanged() {
+            // a stack handed out by getItem was changed in place (merge, partial move): write the working list back
+            if (list != null && !sump().isEmpty() && sump() == seenSump && Objects.equals(seenSump.get(DataComponents.CONTAINER), seen)) store(list);
             if (cabinet != null) cabinet.setChanged();
         }
 
