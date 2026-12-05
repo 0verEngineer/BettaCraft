@@ -23,7 +23,8 @@ standardmäßig an).
 * **Die Tiere werden** für die Fahrt ins Becken **verpackt**, wie in einen Fischbeutel: Bettas, Beifische und die Fische
   anderer Mods. Auf der Contraption sieht man das Aquarium mit Wasser, Miniatur-Innenraum und den Tieren, die ihre
   Runden schwimmen: ein Bild der verpackten Tiere, wie es ihnen gerade geht (ein hungriges oder krankes Tier schwimmt
-  langsamer und tiefer).
+  langsamer und tiefer). Ein Becken mit verpackten Tieren lässt sich nicht abbauen; ein Tier, das nicht zurück kann (sein
+  Mod wurde entfernt), kommt als gefüllter Fischbeutel heraus.
 * **Die Pflege läuft weiter**, solange das Becken reist (Schalter `features.compat.create.travelCare`, standardmäßig an),
   siehe unten. Mit dem Schalter aus pausiert sie wie bisher: niemand bekommt Hunger, das Wasser bleibt, wie es ist,
   nichts wächst oder vermehrt sich.
@@ -90,7 +91,12 @@ Aquarium geht nichts verloren:
   Gegenstände heraus).
 
 Wird eine Contraption mit einem Becken darauf zerstört (per Befehl getötet, aus der Welt gefallen), ist das Becken mit
-ihr verschwunden, und mit ihm sein Innenraum. Züge, die in ungeladene Chunks fahren, behalten ihre Becken.
+ihr verschwunden, und mit ihm sein Innenraum. Züge, die in ungeladene Chunks fahren, behalten ihre Becken, ebenso eine
+Lore-Contraption, die mit dem Schraubenschlüssel aufgenommen wird: wieder gesetzt und abgesetzt, kommen ihre Becken mit
+ihren Innenräumen zurück.
+
+Eine Kopie eines stehenden Aquariums (`/clone`, ein Konstruktionsblock, eine Schematic) ist ein neues, leeres Aquarium
+aus demselben Glas: Tiere, Innenraum und Daten bleiben beim Original.
 
 ## Rotation für die Geräte
 

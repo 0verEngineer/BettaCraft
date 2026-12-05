@@ -20,7 +20,8 @@ train, and with **Create Aeronautics** on an airship (the switch `features.compa
   its filter, a [drive adapter](../equipment/drive_adapter.md). What stays behind works again once the tank is back.
 * **The animals are packed** into the tank for the trip, like into a fish bag: bettas, tankmates and the fish of other
   mods. On the contraption you see the aquarium with its water, its miniature interior and the animals swimming their
-  rounds: a picture of the packed animals as they are now (a hungry or sick animal swims slower and lower).
+  rounds: a picture of the packed animals as they are now (a hungry or sick animal swims slower and lower). A tank with
+  packed animals cannot be broken; an animal that cannot be put back (its mod was removed) comes out as a filled fish bag.
 * **The care goes on** while the tank travels (switch `features.compat.create.travelCare`, on by default), see below.
   With the switch off it pauses as before: nobody gets hungry, the water stays as it is, nothing grows or breeds.
 * **Put down** (the piston retracts, the bearing stops, the train arrives, the airship is disassembled), the tank is the
@@ -83,7 +84,11 @@ Create drops a block it cannot place (an unbreakable block is in the way) as an 
   animals; it stands as that one block (the interior of the other blocks comes out as items).
 
 If a contraption with a tank on it is destroyed (killed by a command, fallen out of the world), the tank is gone with
-it, and so is its interior. Trains that go into unloaded chunks keep their tanks.
+it, and so is its interior. Trains that go into unloaded chunks keep their tanks, and so does a minecart contraption
+picked up with the wrench: placed again and put down, its tanks come back with their interiors.
+
+A copy of a standing aquarium (`/clone`, a structure block, a schematic) is a new, empty aquarium of the same glass: the
+animals, the interior and the data stay with the original.
 
 ## Rotation for the devices
 
