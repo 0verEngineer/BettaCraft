@@ -349,6 +349,7 @@ public final class ClientSetup {
         org.overengineer.bettacraft.client.decor.DecorPreview.clear();
         org.overengineer.bettacraft.client.map.AlarmWaypoints.clear(); // M32 part d
         org.overengineer.bettacraft.crafting.RecipeSync.clear(); // M52b
+        org.overengineer.bettacraft.client.render.BlockEntityCull.reset(); // M76: no frustum, frame counter or draws of the old level
         // back to the built-in genetics (the next server sends its own); not while our integrated server still runs
         if (net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() == null) {
             org.overengineer.bettacraft.genetics.GeneticsData.reset();
