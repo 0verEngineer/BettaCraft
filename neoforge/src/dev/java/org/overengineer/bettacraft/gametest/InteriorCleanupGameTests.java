@@ -428,6 +428,7 @@ public final class InteriorCleanupGameTests {
         ServerLevel in = interior(h);
         InteriorRegions regions = InteriorRegions.get(server);
         boolean was = Features.own(Feature.INTERIOR_CLEANUP);
+        TestGuards.atEnd(h, () -> Features.set(Feature.INTERIOR_CLEANUP, was)); // M76: restored however the test ends
         Features.set(Feature.INTERIOR_CLEANUP, false);
         InteriorCleanup.reset();
         try {

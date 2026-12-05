@@ -93,6 +93,7 @@ public final class FilterMediaAutomationGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m42_media_off", timeoutTicks = 100)
     public static void filterMediaAutomationOff(GameTestHelper h) {
         boolean saved = Features.own(Feature.FILTER_MEDIA_AUTOMATION);
+        TestGuards.atEnd(h, () -> Features.set(Feature.FILTER_MEDIA_AUTOMATION, saved)); // M76: restored however the test ends
         Features.set(Feature.FILTER_MEDIA_AUTOMATION, false);
         try {
             FilterChamberBlockEntity c = chamber(h, new BlockPos(2, 2, 2));

@@ -563,11 +563,7 @@ public final class HiredAquaristGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m51_ftbteams", timeoutTicks = 200)
     public static void teamTanksWithFtbTeams(GameTestHelper h) {
-        if (!FtbTeamsCompat.loaded()) {
-            org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("FTB Teams not loaded: real team test skipped");
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ftbteams")) return;
         floor(h);
         home(h);
         ServerPlayer a = MockPlayers.serverPlayer(h, true), b = MockPlayers.serverPlayer(h, true);

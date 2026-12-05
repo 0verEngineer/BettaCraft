@@ -145,6 +145,7 @@ public final class CabinetOutletGameTests {
             h.assertTrue((sh.stressBits() & TankmateCare.STRESS_FLOW) == 0, "no flow stress any more: " + sh.stressBits());
             // switched off: even flow like before, also in front of the outlet
             boolean feature = Features.own(Feature.CABINET_OUTLET_SIDE);
+            TestGuards.atEnd(h, () -> Features.set(Feature.CABINET_OUTLET_SIDE, feature)); // M76: restored however the test ends
             try {
                 Features.set(Feature.CABINET_OUTLET_SIDE, false);
                 Seahorses.forget();

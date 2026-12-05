@@ -87,10 +87,7 @@ public final class StorageGameTests {
     /** AE2: export bus (eggs from the chest into the machine), import bus (the fry powder out into the chest). */
     @GameTest(template = EMPTY, batch = "bettacraft_storage", timeoutTicks = 900)
     public static void ae2BusesFillAndEmptyTheFoodMaker(GameTestHelper h) throws Exception {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("ae2")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ae2")) return;
         if (FoodMakerBlockEntity.powered()) {
             h.succeed(); // the spring test needs the power options off
             return;
@@ -125,10 +122,7 @@ public final class StorageGameTests {
     /** Refined Storage: an importer takes the food out of the machine into the network (creative controller and storage). */
     @GameTest(template = EMPTY, batch = "bettacraft_storage", timeoutTicks = 900)
     public static void refinedStorageImporterEmptiesTheFoodMaker(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("refinedstorage")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "refinedstorage")) return;
         if (FoodMakerBlockEntity.powered()) {
             h.succeed();
             return;
@@ -161,10 +155,7 @@ public final class StorageGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_storage", timeoutTicks = 900)
     public static void ae2PatternProviderFeedsTheFoodMaker(GameTestHelper h) throws Exception {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("ae2")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ae2")) return;
         if (FoodMakerBlockEntity.powered()) {
             h.succeed(); // the spring needs the power options off
             return;

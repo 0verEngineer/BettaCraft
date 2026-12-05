@@ -63,10 +63,7 @@ public final class WaterChangeForeignGameTests {
     /** Pipez: a fluid pipe extracting from a reservoir pushes into the controller's fresh water line (its inlet store fills). */
     @GameTest(template = EMPTY, batch = "bettacraft_power_pipez_water", timeoutTicks = 300)
     public static void pipezPipeFillsTheFreshLine(GameTestHelper h) {
-        if (!loaded("pipez")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "pipez")) return;
         BlockState pz = block("pipez:fluid_pipe").defaultBlockState();
         for (var pr : pz.getProperties()) if (pr.getName().equals("has_data")) pz = pz.setValue((net.minecraft.world.level.block.state.properties.BooleanProperty) pr, true);
         Rig r = rig(h, true);
@@ -84,10 +81,7 @@ public final class WaterChangeForeignGameTests {
     /** EnderIO: a fluid conduit extracting from a reservoir pushes into the controller's fresh water line. */
     @GameTest(template = EMPTY, batch = "bettacraft_power_enderio_water", timeoutTicks = 300)
     public static void enderioConduitFillsTheFreshLine(GameTestHelper h) {
-        if (!loaded("enderio")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "enderio")) return;
         ServerLevel level = h.getLevel();
         Rig r = rig(h, false);
         PlumbingGameTests.reservoir(h, new BlockPos(15, 2, 4), 16000, null);
@@ -120,10 +114,7 @@ public final class WaterChangeForeignGameTests {
     /** Mekanism: a mechanical pipe pulling from a reservoir pushes into the fresh water line, and our pipe joins it. */
     @GameTest(template = EMPTY, batch = "bettacraft_power_mekanism_water", timeoutTicks = 300)
     public static void mekanismPipeFillsTheFreshLine(GameTestHelper h) {
-        if (!loaded("mekanism")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "mekanism")) return;
         ServerLevel level = h.getLevel();
         Rig r = rig(h, true);
         PlumbingGameTests.reservoir(h, new BlockPos(15, 2, 4), 16000, null);
@@ -146,10 +137,7 @@ public final class WaterChangeForeignGameTests {
     /** Mekanism: a fluid tank at the end of the fresh water line feeds a top-off (the controller pulls from it, no pipe of theirs). */
     @GameTest(template = EMPTY, batch = "bettacraft_power_mekanism_water", timeoutTicks = 300)
     public static void mekanismTankFeedsATopOff(GameTestHelper h) {
-        if (!loaded("mekanism")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "mekanism")) return;
         ServerLevel level = h.getLevel();
         Rig r = rig(h, true);
         h.setBlock(new BlockPos(14, 2, 4), block("mekanism:basic_fluid_tank"));
@@ -170,10 +158,7 @@ public final class WaterChangeForeignGameTests {
     /** AE2: an export bus with water in its config exports from the network (a storage bus on a reservoir) into the fresh water line. */
     @GameTest(template = EMPTY, batch = "bettacraft_storage_water", timeoutTicks = 600)
     public static void ae2ExportBusFillsTheFreshLine(GameTestHelper h) throws Exception {
-        if (!loaded("ae2")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ae2")) return;
         ServerLevel level = h.getLevel();
         Rig r = rig(h, true);
         PlumbingGameTests.reservoir(h, new BlockPos(16, 2, 4), 16000, null);
@@ -211,10 +196,7 @@ public final class WaterChangeForeignGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_storage_water", timeoutTicks = 600)
     public static void refinedStorageImporterEmptiesTheWasteLine(GameTestHelper h) {
-        if (!loaded("refinedstorage")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "refinedstorage")) return;
         Rig r = rig(h, false);
         r.changer().wasteStore().fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
         BlockState importer = block("refinedstorage:importer").defaultBlockState();

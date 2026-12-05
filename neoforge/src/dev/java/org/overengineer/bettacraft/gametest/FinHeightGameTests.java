@@ -96,6 +96,7 @@ public final class FinHeightGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_fin_height_size", timeoutTicks = 700)
     public static void largeBettasKeepTheirDorsalInTheWater(GameTestHelper h) {
         AnimalSize saved = ServerConfig.SIZE_BETTA.get();
+        TestGuards.atEnd(h, () -> ServerConfig.SIZE_BETTA.set(saved)); // M76: restored however the test ends
         TankBlockEntity c;
         List<BettaEntity> fish = new ArrayList<>();
         try {
