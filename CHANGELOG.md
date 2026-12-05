@@ -4,6 +4,95 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+Fixes from the code review (M76): lost or duplicated items and animals, moved, copied and joined tanks, Fabric
+memory leaks and double drawing, tick costs, release and test tooling, docs.
+
+### Changed
+- Release tags are only published from a commit on the release branch of their Minecraft version; a filled "Unreleased"
+  section stops a tagged release; Modrinth and CurseForge uploads run as separate jobs (a failed one can be re-run
+  alone); release actions are pinned to commit SHAs; `tools/ci/push_tags.sh` pushes release tags two at a time.
+- Dev tooling: GameTests that need a foreign mod fail when the run asked for its mod group (instead of passing
+  silently), skipped tests are counted; config changes are undone however a test ends; the quest tests count the
+  chapter's quests; the GameTest classes Fabric leaves out are checked against a list; every feature switch has a test
+  that turns it off or a listed reason.
+- Monitors keep their drawn dashboard until new data arrives instead of working it out every frame.
+- The food maker and the crucible look for their recipe only when their inputs change (they searched every tick, also
+  while idle).
+- `/bettacraft report` reads only the end of the debug log (no pause with big logs) and writes paths relative to the
+  game folder; the handbook says what a report contains.
+- The update check follows and shows links only on GitHub's own hosts and reads at most 8 MB.
+- Moving tanks (Create trains, bearings) no longer write info lines for every move; they are in the debug log area
+  `tank`.
+- docs/dev: the numbers in README, FEATURES, the mod page and the handbook are checked by a test; the mod page FAQ is
+  written for a full release; unused README media removed.
+- The aquarist's fish-bag store line and the JourneyMap waypoint warnings go through the debug log areas (`aquarist`,
+  `compat`; the repeating warnings are throttled).
+
+### Fixed
+- Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
+- Shift-clicking items onto a stack in a machine (food maker, crucible, cabinet, feeder, fertilizer maker, calcium
+  reactor, dosing pump, external filter) did not mark the machine changed, so the change could be lost when its chunk
+  unloaded.
+- Fabric: Every lookup by hoppers, pipes and storage mods on the crucible, food maker, fertilizer maker and filter
+  chamber leaked memory (the block entity and its level were never freed).
+- Fabric: Two lookups of the same block inside one transfer transaction could both take its last fluid, items or energy.
+- Fabric: The steel leader hooked big animals on every reel-in, without a bite and even on dry land; it now needs a real
+  bite, as on NeoForge.
+- The client kept old levels in memory after dimension changes (water features, air pumps).
+- Large interiors whose preparation took longer than 15 seconds could stay "preparing" until a restart; miniatures could
+  stop being encoded for good when one region held the encoding budget too long.
+- Young from the breeding box often carried the genome of the other sex (guppies, endlers).
+- A hired aquarist's chest or bed can no longer be one that is locked or that a protection mod (claims) keeps from the
+  player.
+- Spectators could change tank and pond settings and take animals out through the menus.
+- Splitting a tank multiplied its plankton, tadpole food, flies and mangroves.
+- Eggs, larvae, caught terrarium animals, net finds and substrate refunds were deleted instead of dropped when a
+  creative player's inventory was full.
+- A tank moved by Create, Sable or a carry mod no longer loses its data when its chunk is saved before the move
+  finished.
+- A copy of a standing tank (`/clone`, structure blocks, schematics) is a new, empty tank instead of taking the
+  original's animals and sharing its interior.
+- Joining two tanks with a glass block keeps the smaller tank's fish eggs and young, breeding box (a second box drops as
+  an item), turtle eggs, mangroves, flies and log. Nitrate, fertilizer, CO2, oxygen and water temperature now mix by
+  volume.
+- Split tanks no longer copy every mangrove into each piece, and turtle eggs survive joining and splitting.
+- A tank with animals packed for a trip cannot be broken, and a packed animal that cannot be put back drops as a filled
+  fish bag instead of vanishing.
+- Create: picking up a minecart contraption with the wrench no longer deletes the interiors of the tanks on it.
+- Dev tooling: `buildShowcase` with an empty or path-like world name could delete every world in `run/saves`; world
+  names are now checked everywhere, and the user's worlds are only replaced with `-PreplaceWorld`.
+- Dev runs that hang while stopping (exit 70) or a `-Pgametests` filter without a match no longer count as passed.
+- The Fabric jar is now checked as strictly as the NeoForge jar (shared rules); the Fabric handbook is rebuilt when only
+  the lang files change.
+- Dev tooling: the first build of a fresh checkout no longer fails to compile the Create drive classes; the Fabric dev
+  build works when Gradle's configuration cache is reused.
+- On Fabric, filter jets and hoses, air hoses, monitors and the tank details (small animals, floating plants, algae, the
+  sign) were drawn twice every frame (translucent parts looked denser, everything cost double).
+- Air hoses outside the view were still built every frame.
+- A lower waterfall stone with a pipe of its own was fed twice and its oxygen counted twice.
+- A thaw turned every ice block on the pond's surface into water, including ice a player placed; now only the ice the
+  pond froze itself melts.
+- A hired aquarist who could not reach a place searched for a path every tick until he gave up.
+- An alarm waypoint that arrived before the map mod was ready (e.g. right at login) never showed up.
+- Amano shrimp larvae no longer stop turning into young once a tank holds 60 small animals; the limit is the tank's
+  small animal cap (`critters.maxPerTank`, 200).
+- Fabric: Bettacraft now requires Fabric API 0.116 or newer, as documented (it accepted any version).
+- After leaving a world, the sponge filter bubbles and the filter link outline of that world no longer carry over.
+- Handbook: pond filters need both supply and return on the pond (side roles); the missing commands (`/bettacraft pond`,
+  `foreign plants`, `aquarist friend`, `debug reset`) and trowel options are listed; `/bettacraft sounds` is marked
+  NeoForge only; German pages name the "Technik" tab; the Fabric (Patchouli) handbook no longer drops placeholders like
+  `<Spieler>` from German commands.
+- The hired aquarist's wage is taken whole or not at all. A chest that shows emeralds but does not give them (or a
+  double chest seen from both halves) no longer counts as paid.
+- A hired aquarist who leaves or is dismissed far from home now frees his breeding basin and bed, even when their chunk
+  is not loaded.
+- A hired aquarist no longer keeps every complaint and warning time he ever had in his saved data; old ones are
+  forgotten once a day.
+- Fabric handbook (Patchouli): long image captions no longer run over the bottom of the page. They now start the next
+  text page in italics.
+
 ## [1.64.0-beta.1] - 2026-12-05
 
 The substrate trowel (issue #1): big interior floors in a few clicks. Water feature, plant and frog fixes; new mod page pictures.
