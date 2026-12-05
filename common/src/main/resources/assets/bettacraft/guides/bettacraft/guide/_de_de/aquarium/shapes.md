@@ -22,7 +22,9 @@ eine Ecke, ein T, ein U, Stufen, ein Turm auf einem breiten Becken.
 ## Bauen
 
 * Ein neuer Block verbindet sich mit **jedem** benachbarten Aquarium aus demselben Glas und mit demselben Maßstab; ein
-  Block zwischen zwei Aquarien macht eines daraus.
+  Block zwischen zwei Aquarien macht eines daraus. Das größere behält Namen und Einstellungen; das Wasser mischt sich, und
+  alles der anderen kommt mit: Tiere, Pflanzen, Kleintiere, Eier und Jungtiere, das Protokoll. Von zwei Ablaichkästen
+  fällt einer als Item heraus, seine Jungtiere ziehen in den anderen um.
 * Der **umschließende Quader** der Form muss in die Maximalgröße passen (standardmäßig 16x16x16 Blöcke, Server können
   bis 64 erlauben). Ein Block, der das Aquarium größer machen würde, bleibt ein eigenes Aquarium („Verbunden wäre das
   Aquarium größer als …“).

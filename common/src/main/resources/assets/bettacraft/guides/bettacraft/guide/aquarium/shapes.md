@@ -22,7 +22,9 @@ around a corner, a T, a U, steps, a tower on a wide tank.
 ## Building
 
 * A new block joins **every** neighbouring aquarium of the same glass and scale; a block between two aquariums
-  connects them into one.
+  connects them into one. The larger one keeps its name and settings; the water mixes, and everything of the others
+  comes along: animals, plants, small animals, eggs and young, the log. Of two breeding boxes one drops as an item, its
+  young move into the other.
 * The **bounding box** of the shape must fit the maximum size (16x16x16 blocks by default, servers can allow up to
   64). A block that would make the aquarium larger stays a separate aquarium ("Connecting would exceed the maximum
   tank size").
