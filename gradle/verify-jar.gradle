@@ -1,0 +1,160 @@
+// M76: the rules every release jar is checked against, shared by verifyReleaseJar (neoforge/build.gradle) and verifyFabricJar
+// (fabric/build.gradle); each loader adds its own allow-list entries and its own metadata checks (mods.toml / fabric.mod.json).
+// The Fabric jar used to be checked far less (no allow-list, no SmokeFreeze / DevShowcase / DevUpgrade / DevStopWatch, no
+// *GameTests outside gametest/, no GameTest templates, no source or archive files, no size limit, no jar name, no mixin check).
+//
+//   jarRules.scan(jar, [allowed: <loader patterns>, exempt: <patterns the forbidden list does not apply to>, devNames: <class
+//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>])
+//   -> [problems: [...], count: <files>, classes: <class paths>]
+
+class ReleaseJarRules {
+    /** Entries of every loader's jar. */
+    static final List<java.util.regex.Pattern> ALLOWED = [
+            ~/^META-INF\/MANIFEST\.MF$/,
+            // M52: the platform layer's implementations (ServiceLoader)
+            ~/^META-INF\/services\/org\.overengineer\.bettacraft\.platform\.(Platform|client\.ClientPlatform)$/,
+            ~/^(bettacraft(_logo)?\.png|waila_plugins\.json|LICENSE_bettacraft)$/,
+            ~/^org\/overengineer\/bettacraft\/.+\.class$/,
+            ~/^assets\/bettacraft\/.+\.(json|png|mcmeta|md|nbt|ogg|txt)$/,
+            ~/^data\/bettacraft\/.+\.(json|nbt|mcfunction)$/,
+            ~/^data\/[a-z0-9_.-]+\/tags\/.+\.json$/,
+            ~/^data\/neoforge\/loot_modifiers\/global_loot_modifiers\.json$/,
+            ~/^data\/neoforge\/data_maps\/item\/compostables\.json$/, // M49: the Chaetomorpha goes into the composter
+    ]
+    /** Never in a release jar: development code, GameTest templates, sources and archives. */
+    static final Map<java.util.regex.Pattern, String> FORBIDDEN = [
+            // the families of the dev source sets (util/DevHooks of the main code is not one); every other dev class is caught by
+            // its name (devNames / devSources)
+            (~/(^|\/)Dev(Smoke|Client|Showcase|Upgrade|StopWatch|NetLag|Ponds|Biome|Chunk|Time|Update|Water|Overlay|M\d)[^\/]*\.class$/): 'development class',
+            (~/(^|\/)SmokeFreeze[^\/]*\.class$/)                                    : 'smoke test helper',
+            (~/^org\/overengineer\/bettacraft\/(gametest|dev)\//)                    : 'GameTest / dev class',
+            (~/^org\/overengineer\/bettacraft\/.*\/dev\//)                           : 'dev class',
+            (~/GameTests?(\$[^\/]*)?\.class$/)                                       : 'GameTest class',
+            (~/^data\/bettacraft\/structures?\/empty_[^\/]*\.nbt$/)                   : 'GameTest template',
+            (~/\.(bbmodel|py|pyc|blend|psd|xcf|kra|java|sh|bat|jar|zip)$/)          : 'source or archive file',
+    ]
+    static final long MAX_BYTES = 2L * 1024 * 1024
+
+    /** The class paths (a/b/C.class) under the class folders of the dev source set. */
+    static Set<String> devClassNames(Iterable<File> roots) {
+        Set<String> names = [] as Set
+        roots.each { File root ->
+            if (root.isDirectory()) root.eachFileRecurse { File f ->
+                if (f.isFile() && f.name.endsWith('.class')) names << root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            }
+        }
+        names
+    }
+
+    /** The class paths (a/b/C) of every top-level class of the given source folders, for a jar check without compiling them. */
+    static Set<String> devSourceNames(Iterable<File> roots) {
+        Set<String> names = [] as Set
+        roots.each { File root ->
+            if (root.isDirectory()) root.eachFileRecurse { File f ->
+                if (f.isFile() && f.name.endsWith('.java')) names << (root.toPath().relativize(f.toPath()).toString().replace(File.separator, '/') - '.java')
+            }
+        }
+        names
+    }
+
+    static Map scan(File jar, Map opts) {
+        List<java.util.regex.Pattern> allowed = ALLOWED + (opts.allowed ?: [])
+        List<java.util.regex.Pattern> exempt = opts.exempt ?: []
+        Set<String> devNames = opts.devNames ?: ([] as Set)
+        Set<String> devSources = opts.devSources ?: ([] as Set)
+        List<String> problems = []
+        Set<String> classes = [] as Set
+        Map<String, String> mixinJson = [:]
+        int count = 0
+        new java.util.zip.ZipFile(jar).withCloseable { zip ->
+            zip.entries().each { e ->
+                if (e.directory) return
+                count++
+                String n = e.name
+                if (n.endsWith('.class')) classes << n
+                if (!allowed.any { n ==~ it }) problems << "not allowed in the jar: ${n}".toString()
+                if (!exempt.any { n ==~ it }) FORBIDDEN.each { re, what -> if (n =~ re) problems << "${what}: ${n}".toString() }
+                if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
+                if (n.endsWith('.class') && devSources.contains(n.replaceFirst(/(\$[^\/]*)?\.class$/, ''))) problems << "class of a dev source file: ${n}".toString()
+                if (e.size > MAX_BYTES) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
+                if (n in (opts.mixinConfigs ?: [])) mixinJson[n] = zip.getInputStream(e).getText('UTF-8')
+            }
+        }
+        if (opts.jarName != null && jar.name != opts.jarName) problems << "unexpected jar name ${jar.name}, expected ${opts.jarName}".toString()
+        (opts.mixinConfigs ?: []).each { String name ->
+            String json = mixinJson[name]
+            if (json == null) { problems << "${name} missing".toString(); return }
+            def cfg = new groovy.json.JsonSlurper().parseText(json)
+            String pkg = cfg.package.replace('.', '/')
+            ((cfg.mixins ?: []) + (cfg.client ?: []) + (cfg.server ?: [])).each { String mx ->
+                if (!classes.contains("${pkg}/${mx.replace('.', '/')}.class".toString())) problems << "mixin ${mx} of ${name} is not in the jar".toString()
+            }
+        }
+        [problems: problems, count: count, classes: classes]
+    }
+
+    /** The table of checkJarRules: a jar with one entry of every forbidden kind must show each; problems of the rules, or empty. */
+    static List<String> selfCheck(File dir) {
+        dir.deleteDir()
+        dir.mkdirs()
+        File jar = new File(dir, 'bettacraft-test-1.0.jar')
+        Map<String, Integer> entries = [
+                'org/overengineer/bettacraft/tank/TankBlock.class'                  : 10,
+                'org/overengineer/bettacraft/util/DevHooks.class'                   : 10,
+                'org/overengineer/bettacraft/mixin/interior/GameTestServerMixin.class': 10,
+                'org/overengineer/bettacraft/command/DevShowcase.class'             : 10,
+                'org/overengineer/bettacraft/command/DevStopWatch.class'            : 10,
+                'org/overengineer/bettacraft/command/DevUpgradeReference$1.class'   : 10,
+                'org/overengineer/bettacraft/client/SmokeFreeze.class'              : 10,
+                'org/overengineer/bettacraft/tank/TankGameTests.class'              : 10,
+                'org/overengineer/bettacraft/gametest/GameTestFilter.class'         : 10,
+                'org/overengineer/bettacraft/fabric/dev/FabricGameTests$Holder.class': 10,
+                'org/overengineer/bettacraft/command/SomeDevOnlyThing$Inner.class'  : 10,
+                'data/bettacraft/structure/empty_3x3.nbt'                           : 10,
+                'assets/bettacraft/models/x.bbmodel'                                : 10,
+                'assets/othermod/textures/a.png'                                    : 10,
+                'data/othermod/recipe/a.json'                                       : 10,
+                'assets/bettacraft/textures/huge.png'                               : (int) (MAX_BYTES + 1),
+        ]
+        new java.util.zip.ZipOutputStream(new FileOutputStream(jar)).withCloseable { out ->
+            entries.each { n, size ->
+                out.putNextEntry(new java.util.zip.ZipEntry(n))
+                out.write(new byte[size])
+                out.closeEntry()
+            }
+        }
+        Map scan = scan(jar, [devSources: ['org/overengineer/bettacraft/command/SomeDevOnlyThing'] as Set, jarName: 'bettacraft-x.jar',
+                              mixinConfigs: ['bettacraft.mixins.json']])
+        List<String> found = scan.problems
+        List<String> bad = []
+        def expect = { String part -> if (!found.any { it.contains(part) }) bad << "not reported: ${part}".toString() }
+        ['DevShowcase.class', 'DevStopWatch.class', 'DevUpgradeReference$1.class', 'SmokeFreeze.class', 'TankGameTests.class',
+         'gametest/GameTestFilter.class', 'fabric/dev/FabricGameTests', 'SomeDevOnlyThing$Inner.class', 'empty_3x3.nbt', 'x.bbmodel',
+         'assets/othermod/textures/a.png', 'data/othermod/recipe/a.json', 'bigger than 2 MB', 'unexpected jar name',
+         'bettacraft.mixins.json missing'].each(expect)
+        ['TankBlock.class', 'DevHooks.class', 'GameTestServerMixin.class'].each { ok ->
+            if (found.any { it.contains(ok) }) bad << "reported a release class: ${ok}".toString()
+        }
+        dir.deleteDir()
+        bad
+    }
+}
+
+ext.jarRules = ReleaseJarRules
+
+// gradlew checkJarRules: the shared jar rules against a jar with one entry of every forbidden kind (part of check)
+def jarRulesClass = ReleaseJarRules
+tasks.register('checkJarRules') {
+    group = 'verification'
+    description = 'Checks the shared release jar rules (gradle/verify-jar.gradle) against a jar with every forbidden kind of entry'
+    def dir = layout.buildDirectory.dir('tmp/checkJarRules')
+    def report = layout.buildDirectory.file('checkJarRules.txt')
+    inputs.file(rootProject.file('gradle/verify-jar.gradle'))
+    outputs.file(report)
+    doLast {
+        List<String> bad = jarRulesClass.selfCheck(dir.get().asFile)
+        if (!bad.isEmpty()) throw new GradleException('checkJarRules: ' + bad.join('; '))
+        report.get().asFile.text = 'release jar rules: OK\n'
+    }
+}
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkJarRules' }
