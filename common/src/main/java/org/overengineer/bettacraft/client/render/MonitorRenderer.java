@@ -73,6 +73,14 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
     @Override
     public void render(MonitorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!be.isController() || be.getLevel() == null) return;
+        // M76: the view test (Sodium draws the global list without one) and Fabric's second draw of a block entity drawn off screen
+        if (!RenderCost.admit(RenderCost.Kind.MONITOR, be, BlockEntityCull.outside(getRenderBoundingBox(be)))) return;
+        long t0 = System.nanoTime();
+        draw(be, pose, buffers);
+        RenderCost.drawn(RenderCost.Kind.MONITOR, t0);
+    }
+
+    private void draw(MonitorBlockEntity be, PoseStack pose, MultiBufferSource buffers) {
         Direction facing = be.facing();
         int w = be.width(), h = be.height();
         boolean on = be.status() == MonitorBlockEntity.ON;
@@ -93,17 +101,147 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
                 if (layout.tiles.isEmpty()) {
                     centered(pose, buffers, I18n.get(be.clientDataTime == Long.MIN_VALUE ? "monitor.bettacraft.waiting" : "monitor.bettacraft.no_tanks"),
                             sw, sh, DIM, packed);
+                } else if (cacheOffForTest) {
+                    tiles(be, layout, pose, buffers, sw, sh, packed);
                 } else {
-                    float cw = sw / (w * DashboardLayout.CELLS), ch = sh / (h * DashboardLayout.CELLS);
-                    for (DashboardTile t : layout.tiles) {
-                        float x0 = t.x * cw + 1, y0 = t.y * ch + 1, x1 = (t.x + t.w) * cw - 1, y1 = (t.y + t.h) * ch - 1;
-                        if (x1 - x0 < 2 || y1 - y0 < 2) continue;
-                        tile(be, t, pose, buffers, x0, y0, x1, y1, packed);
-                    }
+                    tiles(be, layout, sw, sh, packed).replay(this, pose, buffers, packed);
                 }
             }
         }
         pose.popPose();
+    }
+
+    /** The tiles of the layout on the screen of {@code sw} x {@code sh} screen pixels. */
+    private void tiles(MonitorBlockEntity be, DashboardLayout layout, PoseStack pose, MultiBufferSource buffers, float sw, float sh, int light) {
+        float cw = sw / (be.width() * DashboardLayout.CELLS), ch = sh / (be.height() * DashboardLayout.CELLS);
+        for (DashboardTile t : layout.tiles) {
+            float x0 = t.x * cw + 1, y0 = t.y * ch + 1, x1 = (t.x + t.w) * cw - 1, y1 = (t.y + t.h) * ch - 1;
+            if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+            tile(be, t, pose, buffers, x0, y0, x1, y1, light);
+        }
+    }
+
+    // ------------------------------------------------------------------ M76: the dashboard kept between frames
+
+    /** Dev only (M76 smoke): the tiles drawn anew every frame as before, for the picture compared with the kept one. */
+    public static volatile boolean cacheOffForTest;
+    /** How often a dashboard was worked out anew (the M76 smoke reads it). */
+    public static volatile int rebuilds;
+
+    /**
+     * M76 (N4): the tiles were worked out every frame: lists made and sorted, every text translated, measured and cut. Now they are
+     * worked out once into {@link Ops} (their rectangles and their finished texts) and drawn from there until something they show
+     * changes: new data from the server ({@link MonitorBlockEntity#clientVersion}), another layout or size, the blinking of an alarm
+     * tile (every half second, only while an alarm is past its limit). A resource reload (language, font) makes new renderers and with
+     * them an empty cache.
+     */
+    private record OpsKey(int version, DashboardLayout layout, int w, int h, long blink) {}
+
+    /** Whether an alarm tile of the layout is past its limit now (it blinks). */
+    private static boolean blinking(MonitorBlockEntity be, DashboardLayout layout) {
+        for (DashboardTile t : layout.tiles) if (DashboardTile.ALARM.equals(t.kind()) && t.triggered(be.clientTank(t.tank))) return true;
+        return false;
+    }
+
+    private final java.util.Map<MonitorBlockEntity, Ops> kept = new java.util.WeakHashMap<>();
+
+    private Ops tiles(MonitorBlockEntity be, DashboardLayout layout, float sw, float sh, int light) {
+        long blink = blinking(be, layout) ? (be.getLevel().getGameTime() / 10) % 2 : 0;
+        OpsKey key = new OpsKey(be.clientVersion, layout, be.width(), be.height(), blink);
+        Ops ops = kept.get(be);
+        if (ops != null && ops.key.equals(key)) return ops;
+        ops = new Ops(key);
+        tiles(be, layout, new PoseStack(), ops, sw, sh, light);
+        ops.closeRun();
+        kept.put(be, ops);
+        rebuilds++;
+        return ops;
+    }
+
+    /**
+     * The finished drawing of a dashboard in screen pixels: the vertices of its rectangles (position and colour; the light is the
+     * frame's) and its texts (cut, placed and scaled), in the order they were drawn. While it is worked out it stands in for the
+     * buffers ({@link #text} notes the texts instead of drawing them).
+     */
+    static final class Ops implements MultiBufferSource, VertexConsumer {
+        final OpsKey key;
+        private float[] xyz = new float[3 * 256];
+        private int[] argb = new int[256];
+        private int n, runStart;
+        /** Runs of vertices ({@code int[]{from, to}}) and texts, in order. */
+        private final List<Object> seq = new ArrayList<>();
+
+        record Text(String s, float x, float y, float scale, int color) {}
+
+        Ops(OpsKey key) {
+            this.key = key;
+        }
+
+        @Override
+        public VertexConsumer getBuffer(RenderType type) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            if (n == argb.length) {
+                xyz = java.util.Arrays.copyOf(xyz, xyz.length * 2);
+                argb = java.util.Arrays.copyOf(argb, argb.length * 2);
+            }
+            xyz[3 * n] = x;
+            xyz[3 * n + 1] = y;
+            xyz[3 * n + 2] = z;
+            argb[n++] = 0xFFFFFFFF;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int g, int b, int a) {
+            if (n > 0) argb[n - 1] = (a & 0xFF) << 24 | (r & 0xFF) << 16 | (g & 0xFF) << 8 | (b & 0xFF);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+
+        void text(String s, float x, float y, float scale, int color) {
+            closeRun();
+            seq.add(new Text(s, x, y, scale, color));
+        }
+
+        void closeRun() {
+            if (n > runStart) seq.add(new int[]{runStart, n});
+            runStart = n;
+        }
+
+        void replay(MonitorRenderer r, PoseStack pose, MultiBufferSource buffers, int light) {
+            Matrix4f m = pose.last().pose();
+            for (Object o : seq) {
+                if (o instanceof int[] run) {
+                    VertexConsumer vc = buffers.getBuffer(RenderType.textBackground());
+                    for (int i = run[0]; i < run[1]; i++) vc.addVertex(m, xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]).setColor(argb[i]).setLight(light);
+                } else if (o instanceof Text t) {
+                    r.drawText(pose, buffers, t.s(), t.x(), t.y(), t.scale(), t.color(), light);
+                }
+            }
+        }
     }
 
     /** One tile: its background, then the widget of its type. */
@@ -496,6 +634,14 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
             String cut = font.plainSubstrByWidth(s, (int) (maxW / scale) - font.width("..."));
             s = cut + "...";
         }
+        if (buffers instanceof Ops ops) {
+            ops.text(s, x, y, scale, color); // M76: worked out once, drawn from the kept dashboard
+            return;
+        }
+        drawText(pose, buffers, s, x, y, scale, color, light);
+    }
+
+    private void drawText(PoseStack pose, MultiBufferSource buffers, String s, float x, float y, float scale, int color, int light) {
         pose.pushPose();
         pose.translate(x, y, 0.75F);
         pose.scale(scale, scale, 1F);
