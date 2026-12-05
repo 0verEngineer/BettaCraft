@@ -58,6 +58,10 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
     int mbFilters;
     double mbClean, heatBlocks, coolBlocks;
     int iceBlocks, plants;
+    /** M76 (N7): where the pond froze its surface (only that ice thaws again; a player's ice on the water stays). Saved. */
+    final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet frozenIce = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+    /** M76: loaded from a pump saved before M76 (its ice was only counted): the first care step takes the ice there as its own. */
+    boolean frozenIceUnknown;
     boolean rainingNow;
     final List<UUID> inhabitants = new ArrayList<>();
     PondDevices.Devices devices = PondDevices.Devices.NONE;
@@ -462,6 +466,7 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
         energy.save(tag); // M74
         tag.putString("status", status.key());
         if (primary != null) tag.put("primary", NbtCompat.writeBlockPos(primary));
+        tag.putLongArray("frozenIce", frozenIce.toLongArray()); // M76
         NbtCompat.write(output, tag);
     }
 
@@ -475,5 +480,15 @@ public class PondPumpBlockEntity extends BlockEntity implements Ponds.PondView, 
         status = PondStatus.byKey(tag.getStringOr("status", ""));
         if (status == PondStatus.POND) status = PondStatus.UNKNOWN; // scanned again before it works
         primary = NbtCompat.readBlockPos(tag, "primary").orElse(null);
+        frozenIce.clear();
+        for (long l : tag.getLongArray("frozenIce").orElse(new long[0])) frozenIce.add(l);
+        frozenIceUnknown = tag.contains("pond") && !tag.contains("frozenIce"); // M76: saved before M76
+    }
+
+    /** M76: the surface blocks the pond froze itself (tests, overlays). */
+    public java.util.Set<BlockPos> frozenIce() {
+        java.util.Set<BlockPos> out = new java.util.HashSet<>();
+        for (long l : frozenIce) out.add(BlockPos.of(l));
+        return out;
     }
 }
