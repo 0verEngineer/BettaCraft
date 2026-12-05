@@ -205,11 +205,21 @@ public final class TankMultiblock {
         List<BlockPos> all = new ArrayList<>();
         long water = 0, power = 0;
         double waste = 0, salt = 0, calcium = 0, tds = 0, hplus = 0, tannin = 0, kh = 0, mg = 0, trace = 0;
+        // M76.2: nitrate, fertilizer, CO2, oxygen and the water temperature mix by volume too (they were the main tank's)
+        double nitrate = 0, fertilizer = 0, co2 = 0, oxygen = 0, temp = 0, oxygenWater = 0;
         TankData main = null;
         for (TankBlockEntity c : controllers) {
             TankData t = c.getTank();
             olds.add(t);
             water += t.waterMb();
+            nitrate += t.nitrate() * (double) t.waterMb();
+            fertilizer += t.fertilizer() * (double) t.waterMb();
+            co2 += t.co2() * (double) t.waterMb();
+            temp += t.waterTemp() * (double) t.waterMb();
+            if (Float.isFinite(t.oxygen())) {
+                oxygen += t.oxygen() * (double) t.waterMb();
+                oxygenWater += t.waterMb();
+            }
             waste += (1 - t.waterQuality()) * t.waterMb();
             salt += t.salinity() * (double) t.waterMb();
             calcium += t.calcium() * (double) t.waterMb();
@@ -248,6 +258,11 @@ public final class TankMultiblock {
             merged.setKh((float) (kh / water)); // M25 part c
             merged.setMagnesium((float) (mg / water));
             merged.setTrace((float) (trace / water));
+            merged.setNitrate((float) (nitrate / water)); // M76.2
+            merged.setFertilizer((float) (fertilizer / water));
+            merged.setCo2((float) (co2 / water));
+            merged.setWaterTemp((float) (temp / water));
+            if (oxygenWater > 0) merged.setOxygen((float) (oxygen / oxygenWater));
         } else {
             merged.setKh(main.kh());
             merged.setMagnesium(main.magnesium());
@@ -288,11 +303,76 @@ public final class TankMultiblock {
                 merged.setRotifers(merged.rotifers() + t.rotifers());
                 merged.setPhytoplankton(merged.phytoplankton() + t.phytoplankton());
                 merged.setNauplii(merged.nauplii() + t.nauplii());
+                // M76.2 (M5): the flies, the log, the clutches of the tankmates, the breeding box, the turtle eggs and the
+                // mangroves of the other tanks join as well (they were lost when a glass block joined two stocked tanks)
+                merged.setFlies(merged.flies() + t.flies());
+                merged.mergeLog(t);
+                mergeBreeding(level, t, merged, extra);
+                for (var k : t.herpClutches()) merged.herpClutches().add(k.copy(merged.nextHerpClutchId()));
+                merged.adoptMangroves(t);
             }
         }
+        // M76.2 (M5): the turtle eggs' blocks move with the interiors: their clutches follow them (else "eggs gone")
+        java.util.Map<TankData, org.overengineer.bettacraft.tank.interior.InteriorRegion> oldRegions = interiorRegions(level, olds);
         InteriorManager.onTanksMerged(level, olds, merged);
+        for (TankData t : olds) remapHerpEggs(level, t, oldRegions.get(t), merged);
         install(level, merged);
         if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Merged {} tank(s) into {}", olds.size(), merged);
+    }
+
+    /**
+     * M76.2 (M5): the clutches of the tankmates of {@code from} join {@code to} (new ids). Its breeding box comes along when
+     * {@code to} has none; otherwise it drops as an item and the young in it move into the box of {@code to} (none is lost).
+     */
+    static void mergeBreeding(ServerLevel level, TankData from, TankData to, BlockPos dropAt) {
+        if (from.breedingBox()) {
+            if (!to.breedingBox()) {
+                to.setBreedingBox(true);
+            } else {
+                net.minecraft.world.Containers.dropItemStack(level, dropAt.getX() + 0.5, dropAt.getY() + 1.0, dropAt.getZ() + 0.5,
+                        new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.BREEDING_BOX.get()));
+            }
+        }
+        net.minecraft.world.phys.Vec3 box = to.breedingBox() ? org.overengineer.bettacraft.tankmates.TankmateBreeding.boxPos(to) : null;
+        for (var k : from.clutches()) {
+            var n = k.copy(to.nextClutchId());
+            if (n.kind == org.overengineer.bettacraft.tankmates.Clutch.Kind.BOX && box != null) {
+                n.x = box.x;
+                n.y = box.y;
+                n.z = box.z;
+            }
+            to.clutches().add(n);
+        }
+    }
+
+    /** M76.2: the built interior regions of these tanks, taken before a merge or split moves their blocks. */
+    private static java.util.Map<TankData, org.overengineer.bettacraft.tank.interior.InteriorRegion> interiorRegions(ServerLevel level, List<TankData> tanks) {
+        java.util.Map<TankData, org.overengineer.bettacraft.tank.interior.InteriorRegion> out = new java.util.IdentityHashMap<>();
+        var regions = org.overengineer.bettacraft.tank.interior.InteriorRegions.get(level.getServer());
+        for (TankData t : tanks) {
+            var r = t.regionId() >= 0 ? regions.get(t.regionId()) : null;
+            if (r != null && r.built()) out.put(t, r);
+        }
+        return out;
+    }
+
+    /**
+     * M76.2: the egg blocks of the turtle clutches moved from the interior {@code oldRegion} of {@code old} into the interior of
+     * {@code to} (merge, split, same scale): every clutch of {@code to} whose egg block was in the old region points at its
+     * new place (the regions are far apart, so a clutch is in at most one old region).
+     */
+    static void remapHerpEggs(ServerLevel level, TankData old, @Nullable org.overengineer.bettacraft.tank.interior.InteriorRegion oldRegion, TankData to) {
+        if (oldRegion == null || old.scale() != to.scale() || to.herpClutches().isEmpty()) return;
+        var target = to.regionId() >= 0 ? org.overengineer.bettacraft.tank.interior.InteriorRegions.get(level.getServer()).get(to.regionId()) : null;
+        if (target == null) return;
+        int s = to.scale();
+        BlockPos off = old.min().subtract(to.min());
+        for (var k : to.herpClutches()) {
+            BlockPos ip = k.interiorPos();
+            if (!oldRegion.containsInterior(ip)) continue;
+            int lx = oldRegion.localX(ip.getX()), ly = oldRegion.localY(ip.getY()), lz = oldRegion.localZ(ip.getZ());
+            k.interior = target.toWorld(lx + off.getX() * s, ly + off.getY() * s, lz + off.getZ() * s).asLong();
+        }
     }
 
     /**
@@ -395,7 +475,9 @@ public final class TankMultiblock {
         // M12: a plant never ends up in two pieces (pieces can share a column at different heights)
         java.util.Set<Integer> placed = new java.util.HashSet<>();
         for (TankData nt : newTanks) nt.plants().removeIf(p -> !placed.add(p.id));
+        var oldRegion = interiorRegions(level, List.of(t)).get(t); // M76.2: the turtle eggs' blocks move into the pieces' interiors
         InteriorManager.onTankSplit(level, t, newTanks);
+        for (TankData nt : newTanks) remapHerpEggs(level, t, oldRegion, nt);
         for (TankData nt : newTanks) install(level, nt);
         // M12: plants above the removed block (no piece has that column any more) drop
         java.util.List<org.overengineer.bettacraft.tank.plants.FloatingPlant> lost = new ArrayList<>();

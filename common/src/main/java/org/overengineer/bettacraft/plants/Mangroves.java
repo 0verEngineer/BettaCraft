@@ -65,6 +65,11 @@ public final class Mangroves {
         }
 
         public Tree copy() {
+            return copyAt(x, y, z);
+        }
+
+        /** M76.2: the same tree with its root at another interior-local place (the interior of a merged or split tank). */
+        public Tree copyAt(int x, int y, int z) {
             Tree t = new Tree(x, y, z, seed);
             t.stage = stage;
             t.progress = progress;
