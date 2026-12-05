@@ -556,4 +556,37 @@ public final class AerationGameTests {
         h.assertTrue(TankLightBlock.lightLevel(ModBlocks.TANK_LIGHT.get().defaultBlockState()) == 15, "light 15");
         h.succeed();
     }
+
+    /**
+     * M76 (M15): {@code features.breeding.fryIntake} off: the open motor filter of {@link #motorFiltersSuckInFryUnlessProtected}
+     * takes no fry and no young shrimp, and the waste water lines take none either ({@code ChangeIntake.active}).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_fry_intake_off", timeoutTicks = 300)
+    public static void fryIntakeOffSparesTheYoung(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        double rate = ServerConfig.FILTER_FRY_INTAKE.get();
+        boolean saved = Features.own(Feature.FRY_INTAKE);
+        TestGuards.atEnd(h, () -> {
+            ServerConfig.FILTER_FRY_INTAKE.set(rate);
+            Features.set(Feature.FRY_INTAKE, saved);
+        });
+        ServerConfig.FILTER_FRY_INTAKE.set(1000.0);
+        Features.set(Feature.FRY_INTAKE, false);
+        h.assertTrue(!org.overengineer.bettacraft.plumbing.ChangeIntake.active(), "off: the water change lines take no young");
+        TankBlockEntity open = tank(h, 2, 2, 2, 2, 2, 2);
+        put(h, region(h, open), 4, 0, 4, anchor(ModBlocks.FILTER_SEGMENT.get()));
+        for (int i = 0; i < 3; i++) add(h, open, TankmateSpecies.GUPPY, LifeStage.FRY);
+        var t = open.getTank();
+        var young = new org.overengineer.bettacraft.critters.Critter(t.nextCritterId(), org.overengineer.bettacraft.critters.CritterSpecies.NEOCARIDINA, false,
+                org.overengineer.bettacraft.critters.CritterGenes.pure(0, 0.8F), 1, 1, 1);
+        young.age = 0;
+        t.critters().add(young);
+        TankAeration.step(level, open, 0.5);
+        int fry = 0;
+        for (Entity e : TankInhabitants.liveInhabitants(level, t)) if (e instanceof TankmateEntity m && m.lifeStage() == LifeStage.FRY) fry++;
+        h.assertTrue(fry == 3, "off: the open filter took no fry: " + fry + " left");
+        h.assertTrue(t.critters().contains(young), "off: the young shrimp stays");
+        h.assertTrue(!logged(open, "log.bettacraft.fry_intake"), "off: nothing logged");
+        h.succeed();
+    }
 }
