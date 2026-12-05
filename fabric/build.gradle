@@ -34,6 +34,46 @@ tasks.register('integrationSources', Sync) {
     into integrationSrc
 }
 
+// a NeoForge dev file is left out of the Fabric dev source set when it uses NeoForge beyond the two GameTest annotations
+// (stubbed in src/devstubs) or is listed here (it uses one of those files, or a mod that is not on Fabric)
+// M76: decided once while configuring (the files read here are inputs of the configuration cache, so a changed file configures
+// again) and kept as plain path patterns: the old closure devExcluded was null when the configuration cache was reused
+// ("Cannot invoke method devExcluded() on null object" in compileDevJava / fabricGameTestList).
+def devExcludedNames = (project.findProperty('fabricDevExcludes') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
+ext.fabricDevSkip = [
+    // need Create (no Create for Fabric 1.21.1)
+    'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
+] as Set
+ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+def neoDevDir = rootProject.file('neoforge/src/dev/java')
+/** Why a NeoForge dev file stays out of the Fabric dev source set, null when it is compiled there. */
+def devExcludedReason = { String rel, File f ->
+    def name = f.name - '.java'
+    // the optional integration and zoo suites need mods of the NeoForge runs
+    if (rel.startsWith('org/overengineer/bettacraft/gametest/integration/') || rel.startsWith('org/overengineer/bettacraft/gametest/zoo/')) return 'NeoForge-only suite'
+    // of the client smoke scenes only those the Fabric client smoke runs (FabricClientSmoke), the rest needs JEI, GuideME ...
+    if (rel.contains('/client/') && !fabricDevClient.contains(name)) return 'client scene not run on Fabric'
+    if (devExcludedNames.contains(name)) return '-PfabricDevExcludes'
+    if (fabricDevSkip.contains(name)) return 'fabricDevSkip'
+    // Forge Config API Port brings NeoForge's config classes to Fabric (same names)
+    def neo = f.readLines('UTF-8').find { l -> l.contains('net.neoforged') && !l.contains('"net.neoforged') && !l.contains('net.neoforged.neoforge.gametest.GameTestHolder')
+            && !l.contains('net.neoforged.neoforge.common.ModConfigSpec') && !l.contains('net.neoforged.fml.config')
+            && !l.contains('net.neoforged.neoforge.gametest.PrefixGameTestTemplate') }
+    return neo == null ? null : 'uses NeoForge: ' + neo.trim()
+}
+// relative path (org/...) -> reason, and the GameTest classes among them (N18: checked against fabric/dev-excluded-gametests.txt)
+def devExcluded = new TreeMap<String, String>()
+def devExcludedGameTests = new TreeMap<String, String>()
+neoDevDir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+    if (!f.name.endsWith('.java')) return
+    def rel = neoDevDir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+    def why = devExcludedReason(rel, f)
+    if (why == null) return
+    devExcluded[rel] = why
+    if (f.getText('UTF-8').contains('@GameTestHolder')) devExcludedGameTests[f.name - '.java'] = why
+}
+def devExcludedPatterns = devExcluded.keySet().toList()
+
 sourceSets {
     main {
         java.srcDir(commonProject.file('src/main/java'))
@@ -60,36 +100,13 @@ sourceSets {
         java {
             srcDir(file('src/devstubs/java'))
             srcDir(rootProject.file('neoforge/src/dev/java'))
-            exclude { FileTreeElement e -> !e.directory && devExcluded(e.file) }
+            exclude(devExcludedPatterns)
         }
         resources {
             srcDir(layout.buildDirectory.dir('generated/devresources'))
             srcDir(rootProject.file('neoforge/src/dev/resources'))
         }
     }
-}
-
-// a NeoForge dev file is left out of the Fabric dev source set when it uses NeoForge beyond the two GameTest annotations
-// (stubbed in src/devstubs) or is listed here (it uses one of those files, or a mod that is not on Fabric)
-def devExcludedNames = (project.findProperty('fabricDevExcludes') ?: '').toString().split(',').collect { it.trim() }.findAll { it }
-ext.fabricDevSkip = [
-    // need Create (no Create for Fabric 1.21.1)
-    'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
-] as Set
-ext.fabricDevClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
-def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
-ext.devExcluded = { File f ->
-    if (!f.canonicalPath.startsWith(neoDev) || !f.name.endsWith('.java')) return false
-    // the optional integration and zoo suites need mods of the NeoForge runs
-    def rel = f.canonicalPath.substring(neoDev.length()).replace(File.separator, '/')
-    if (rel.contains('/gametest/integration/') || rel.contains('/gametest/zoo/')) return true
-    // of the client smoke scenes only those the Fabric client smoke runs (FabricClientSmoke), the rest needs JEI, GuideME ...
-    if (rel.contains('/client/') && !fabricDevClient.contains(f.name - '.java')) return true
-    if (devExcludedNames.contains(f.name - '.java') || fabricDevSkip.contains(f.name - '.java')) return true
-    // Forge Config API Port brings NeoForge's config classes to Fabric (same names)
-    return f.readLines('UTF-8').any { l -> l.contains('net.neoforged') && !l.contains('"net.neoforged') && !l.contains('net.neoforged.neoforge.gametest.GameTestHolder')
-            && !l.contains('net.neoforged.neoforge.common.ModConfigSpec') && !l.contains('net.neoforged.fml.config')
-            && !l.contains('net.neoforged.neoforge.gametest.PrefixGameTestTemplate') }
 }
 
 loom {
@@ -336,6 +353,8 @@ loom {
             property 'fabric-api.gametest.report-file', "${rootProject.projectDir}/run-fabric/gametest/report.xml"
             if (project.hasProperty('gametests')) property 'bettacraft.gametest.only', project.property('gametests')
             if (project.hasProperty('gametestrepeat')) property 'bettacraft.gametest.repeat', project.property('gametestrepeat')
+            // M76: the dev groups of the run (TestGuards.needs fails instead of skipping when a mod of one of them is missing)
+            property 'bettacraft.devgroups', ['fabricintegration', 'quests'].findAll { project.hasProperty(it) }.join(',')
         }
     }
 }
@@ -629,14 +648,30 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.register('fabricGameTestList') {
     def out = layout.buildDirectory.file('generated/devresources/bettacraft_fabric_gametests.txt')
     def dirs = [rootProject.file('neoforge/src/dev/java'), file('src/dev/java')]
+    def excluded = new TreeSet<String>(devExcluded.keySet())
+    // M76 (N18): the GameTest classes Fabric leaves out must be the expected ones (no test class drops out silently)
+    def expectedFile = file('dev-excluded-gametests.txt')
+    def leftOut = new TreeMap<String, String>(devExcludedGameTests)
     dirs.each { inputs.dir(it) }
-    inputs.property('skip', fabricDevSkip.toList().sort())
+    inputs.file(expectedFile)
+    inputs.property('excluded', excluded.toList())
     outputs.file(out)
     doLast {
+        def expected = expectedFile.readLines('UTF-8').collect { it.replaceAll(/#.*$/, '').trim() }.findAll { it } as TreeSet
+        def missing = leftOut.keySet().findAll { !expected.contains(it) }
+        def extra = expected.findAll { !leftOut.containsKey(it) }
+        leftOut.each { n, why -> logger.lifecycle("fabricGameTestList: left out on Fabric: ${n} (${why})") }
+        if (missing || extra) {
+            throw new GradleException("fabricGameTestList: the GameTest classes left out on Fabric differ from fabric/dev-excluded-gametests.txt:" +
+                    (missing ? " newly left out ${missing.collect { it + ' (' + leftOut[it] + ')' }}" : '') +
+                    (extra ? " no longer left out ${extra}" : '') + '. Make the class compile on Fabric or update the file with the reason.')
+        }
         def names = []
         dirs.each { d ->
-            d.eachFileRecurse { f ->
-                if (!f.name.endsWith('.java') || devExcluded(f)) return
+            d.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                if (!f.name.endsWith('.java')) return
+                def rel = d.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+                if (excluded.contains(rel)) return
                 def text = f.getText('UTF-8')
                 if (!text.contains('@GameTestHolder')) return
                 def pkg = (text =~ /(?m)^package ([\w.]+);/)[0][1]
@@ -646,7 +681,7 @@ tasks.register('fabricGameTestList') {
         names.sort()
         out.get().asFile.parentFile.mkdirs()
         out.get().asFile.text = names.join(System.lineSeparator()) + System.lineSeparator()
-        logger.lifecycle("fabricGameTestList: ${names.size()} GameTest classes")
+        logger.lifecycle("fabricGameTestList: ${names.size()} GameTest classes, ${leftOut.size()} left out (fabric/dev-excluded-gametests.txt)")
     }
 }
 tasks.named('processDevResources').configure { dependsOn 'fabricGameTestList' }
