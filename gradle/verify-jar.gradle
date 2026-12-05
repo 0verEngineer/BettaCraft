@@ -4,7 +4,8 @@
 // *GameTests outside gametest/, no GameTest templates, no source or archive files, no size limit, no jar name, no mixin check).
 //
 //   jarRules.scan(jar, [allowed: <loader patterns>, exempt: <patterns the forbidden list does not apply to>, devNames: <class
-//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>])
+//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>,
+//                 bigFiles: <patterns that may be up to 4 x the size limit>])
 //   -> [problems: [...], count: <files>, classes: <class paths>]
 
 class ReleaseJarRules {
@@ -76,7 +77,8 @@ class ReleaseJarRules {
                 if (!exempt.any { n ==~ it }) FORBIDDEN.each { re, what -> if (n =~ re) problems << "${what}: ${n}".toString() }
                 if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
                 if (n.endsWith('.class') && devSources.contains(n.replaceFirst(/(\$[^\/]*)?\.class$/, ''))) problems << "class of a dev source file: ${n}".toString()
-                if (e.size > MAX_BYTES) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
+                long limit = (opts.bigFiles ?: []).any { n ==~ it } ? 4 * MAX_BYTES : MAX_BYTES
+                if (e.size > limit) problems << "bigger than ${limit >> 20} MB: ${n} (${e.size} bytes)".toString()
                 if (n in (opts.mixinConfigs ?: [])) mixinJson[n] = zip.getInputStream(e).getText('UTF-8')
             }
         }

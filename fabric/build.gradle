@@ -757,7 +757,9 @@ tasks.register('verifyFabricJar') {
                 exempt      : [~/^META-INF\/jars\/[^\/]+\.jar$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
-                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])
+                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json'],
+                // 26.x: the Modonomicon book keeps its texts in our lang files (de_de.json about 2.1 MB)
+                bigFiles    : [~/^assets\/bettacraft\/lang\/[a-z_]+\.json$/]])
         def problems = new ArrayList(scan.problems)
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }
