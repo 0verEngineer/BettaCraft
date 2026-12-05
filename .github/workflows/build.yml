@@ -17,12 +17,14 @@ name: Build
 run-name: "Build ${{ github.event_name == 'pull_request' && format('PR #{0} ({1})', github.event.number, github.head_ref) || github.ref_name }}${{ inputs.full && (inputs.loader != '' && inputs.loader != 'both') && format(' (full, {0})', inputs.loader) || inputs.full && ' (full)' || (inputs.loader != '' && inputs.loader != 'both') && format(' ({0})', inputs.loader) || '' }}"
 
 on:
+  # M76: docs/ is skipped except what the release builds from it (the mod page body of curseforgeDescription /
+  # modrinthDescription, the Modrinth gallery manifest and its images); later patterns override earlier ones
   push:
     branches: [master, "1.21.11", "26.1.2", "26.2", "26.3"]
-    paths-ignore: ["README.md", "CLAUDE.md", "FEATURES.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes"]
+    paths: ["**", "!README.md", "!CLAUDE.md", "!FEATURES.md", "!docs/**", "docs/description.md", "docs/modrinth-gallery.json", "docs/images/**", "!LICENSE", "!.gitignore", "!.gitattributes"]
   pull_request:
     branches: [master, "1.21.11", "26.1.2", "26.2", "26.3"]
-    paths-ignore: ["README.md", "CLAUDE.md", "FEATURES.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes"]
+    paths: ["**", "!README.md", "!CLAUDE.md", "!FEATURES.md", "!docs/**", "docs/description.md", "docs/modrinth-gallery.json", "docs/images/**", "!LICENSE", "!.gitignore", "!.gitattributes"]
   workflow_dispatch:
     inputs:
       full:
