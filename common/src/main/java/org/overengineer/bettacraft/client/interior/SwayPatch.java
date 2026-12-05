@@ -95,6 +95,16 @@ final class SwayPatch {
             return new Template(copy, stride, format.getOffset(VertexFormatElement.POSITION), vertices, sides);
         }
 
+        /** Unit tests: an empty template of {@code vertices} of {@code stride} bytes, the position at {@code posOffset}. */
+        static Template forTest(int vertices, int stride, int posOffset) {
+            return forTest(vertices, stride, posOffset, 1);
+        }
+
+        /** Unit tests: as above, {@code sides} 2: every quad front and back (1.21.11). */
+        static Template forTest(int vertices, int stride, int posOffset, int sides) {
+            return new Template(MemoryUtil.memCalloc(vertices * stride), stride, posOffset, vertices, sides);
+        }
+
         void free() {
             if (freed) return;
             freed = true;
@@ -252,6 +262,10 @@ final class SwayPatch {
         float rx = BlockPos.getX(key), ry = BlockPos.getY(key), rz = BlockPos.getZ(key);
         int stride = tpl.stride;
         long a = tpl.address + (long) mm.rootQuadStart[j] * 4 * stride + tpl.posOffset;
+        if (m.coralModes == 0 && m.clip == null) {
+            patchSway(m, a, stride, tpl.sides, rx, ry, rz, time, sway);
+            return;
+        }
         boolean two = tpl.sides == 2;
         long quadBytes = 4L * stride * tpl.sides;
         SwayKernel k = KERNEL;
@@ -278,6 +292,55 @@ final class SwayPatch {
             }
         }
     }
+
+    /**
+     * The common case, as {@link SwayKernel} computes it for a plant without coral motions and without a clip: only x and z
+     * move (y stays as uploaded), and a vertex whose sway amplitude is 0 (at the root) never moves, so it is not written at all.
+     */
+    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, int sides, float rx, float ry, float rz, float time, float sway) {
+        PlantClip clip = m.clip;
+        float[] cp = CLIP;
+        float sA = 0, cA = 0, sC = 0, cC = 0;
+        if (m.swayMax > 0 && sway > 0) {
+            double t1 = time * SwayKernel.W + m.phase, t2 = time * SwayKernel.W * 0.8 + m.phase * 1.3;
+            sA = (float) Math.sin(t1) * sway;
+            cA = (float) Math.cos(t1) * sway;
+            sC = (float) Math.sin(t2) * sway * 0.6F;
+            cC = (float) Math.cos(t2) * sway * 0.6F;
+        }
+        long quadBytes = 4L * stride * sides;
+        for (PlantMeshRenderer.Layer l : m.layers) {
+            int quads = l.light.size();
+            if (quads == 0) continue;
+            float[] v = l.v.elements(), pre = l.pre;
+            for (int q = 0; q < quads; q++, a += quadBytes) {
+                for (int c = 0; c < 4; c++) {
+                    int i = q * 4 + c, o = i * PlantMeshRenderer.STRIDE, p = i * PlantMeshRenderer.PRE;
+                    float amp = pre[p];
+                    if (amp == 0) continue;
+                    float x = v[o] + amp * (sA * pre[p + 2] + cA * pre[p + 1]), y = v[o + 1], z = v[o + 2] + amp * (cC * pre[p + 4] - sC * pre[p + 3]);
+                    if (clip != null) {
+                        cp[0] = x;
+                        cp[1] = y;
+                        cp[2] = z;
+                        clip.apply(cp);
+                        x = cp[0];
+                        y = cp[1];
+                        z = cp[2];
+                    }
+                    // 1.21.11: the back of a two-sided quad holds the same corners in reverse order after the front
+                    for (int side = 0; side < sides; side++) {
+                        long w = a + (long) (side == 0 ? c : 7 - c) * stride;
+                        MemoryUtil.memPutFloat(w, rx + x);
+                        if (clip != null) MemoryUtil.memPutFloat(w + 4, ry + y);
+                        MemoryUtil.memPutFloat(w + 8, rz + z);
+                    }
+                }
+            }
+        }
+    }
+
+    private static final float[] CLIP = new float[3];
 
     /** Every plant of the cell that is not at rest back to rest (the cell gives its template back). */
     static void rest(MiniatureMesh mm) {

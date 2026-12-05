@@ -576,11 +576,11 @@ final class DevClientSmokeM77 {
         for (int t = 0; t < 4; t++) {
             InteriorRegion r = regions[t];
             int i = 0;
-            for (int z = 4; z < r.sizeZ() - 2; z += 6) {
-                for (int x = 4; x < r.sizeX() - 2; x += 6) {
+            for (int z = 4; z < r.sizeZ() - 2; z += 7) {
+                for (int x = 4; x < r.sizeX() - 2; x += 7) {
                     // carpets and small plants in the front rows, stem plants (with a sword now and then) behind
                     PlantSpecies s = z < 12 ? front[i % front.length] : i % 9 == 4 ? PlantSpecies.AMAZON_SWORD : stems[i % stems.length];
-                    plant(in, r, s, x + (z / 6 % 2) * 3, z, seed++);
+                    plant(in, r, s, x + (z / 7 % 2) * 3, z, seed++);
                     i++;
                 }
             }
