@@ -286,10 +286,7 @@ public final class MobsInGlassGameTests {
     /** EnderIO (-Ppower): a soul vial with a spider puts it into a terrarium and comes back empty. */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void enderIoSoulVialPutsItsMobIn(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("enderio")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "enderio")) return;
         TankBlockEntity c = terrarium(h, 4, 2);
         ItemStack vial = new ItemStack(BuiltInRegistries.ITEM.get(MobCaptures.SOUL_VIAL));
         @SuppressWarnings("unchecked")

@@ -407,6 +407,7 @@ public final class MovementGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m54_lively_off", timeoutTicks = 400)
     public static void livelyMovementOff(GameTestHelper h) {
         boolean saved = Features.own(Feature.LIVELY_MOVEMENT);
+        TestGuards.atEnd(h, () -> Features.set(Feature.LIVELY_MOVEMENT, saved)); // M76: restored however the test ends
         Features.set(Feature.LIVELY_MOVEMENT, false);
         try {
             TankBlockEntity c = terrarium(h, 2, 2);
@@ -449,6 +450,7 @@ public final class MovementGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m54_census", timeoutTicks = 600)
     public static void movementCensus(GameTestHelper h) {
         boolean saved = Features.own(Feature.LIVELY_MOVEMENT);
+        TestGuards.atEnd(h, () -> Features.set(Feature.LIVELY_MOVEMENT, saved)); // M76: restored however the test ends
         List<HerpSpecies> land = List.of(HerpSpecies.HERMANN, HerpSpecies.HORNED_FROG, HerpSpecies.LEOPARD_GECKO, HerpSpecies.CRESTED_GECKO, HerpSpecies.CORN_SNAKE);
         List<HerpEntity> on = new ArrayList<>(), off = new ArrayList<>();
         List<Speed> son = new ArrayList<>(), soff = new ArrayList<>();

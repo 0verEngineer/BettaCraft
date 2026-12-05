@@ -250,6 +250,7 @@ public final class PolishGameTests {
         h.runAfterDelay(6, () -> {
             h.assertTrue(h.getBlockState(lid).is(ModBlocks.TANK_LID.get()), "the piston moved the lid of a protected tank");
             boolean was = ServerConfig.PROTECT_FROM_EXPLOSIONS_AND_PISTONS.get();
+            TestGuards.atEnd(h, () -> ServerConfig.PROTECT_FROM_EXPLOSIONS_AND_PISTONS.set(was)); // M76: restored however the test ends
             ServerConfig.PROTECT_FROM_EXPLOSIONS_AND_PISTONS.set(false);
             try {
                 h.setBlock(piston.west(), Blocks.AIR.defaultBlockState());

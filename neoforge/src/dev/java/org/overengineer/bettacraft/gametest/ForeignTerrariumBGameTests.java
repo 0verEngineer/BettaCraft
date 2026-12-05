@@ -133,10 +133,7 @@ public final class ForeignTerrariumBGameTests {
     /** The sea bunny (Critters and Companions) by its aquarium profile: into a sea water tank (fresh water refused with realistic foreign salinity). */
     @GameTest(template = EMPTY, batch = "bettacraft_m35b_land", timeoutTicks = 100)
     public static void seaBunnyIntoSeaWater(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("crittersandcompanions")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "crittersandcompanions")) return;
         EntityType<?> bunny = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("crittersandcompanions:sea_bunny")).orElseThrow();
         ForeignProfile p = ForeignProfiles.of(bunny);
         h.assertTrue(p != null && p.land() == null && p.salinity().min() >= 20, "a sea water aquarium profile");

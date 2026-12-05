@@ -246,6 +246,7 @@ public final class ConfigStressGameTests {
             CommonConfig.PRESET.set(presetBefore);
             ServerConfig.CARE_MODE.set(modeBefore);
         };
+        TestGuards.atEnd(h, restore); // M76: restored however the test ends
         chain(h, steps, 0, restore, () -> {
             CommonConfig.PRESET.set(Preset.CUSTOM);
             for (var e : fileValues.entrySet()) {

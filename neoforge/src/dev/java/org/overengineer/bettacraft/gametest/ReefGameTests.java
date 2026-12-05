@@ -576,6 +576,7 @@ public final class ReefGameTests {
         BlockPos coral = r.toWorld(20, 0, 6);
         in.setBlock(coral, Blocks.BRAIN_CORAL_BLOCK.defaultBlockState(), 3);
         boolean saved = ServerConfig.SALT_VANILLA_CORALS.get();
+        TestGuards.atEnd(h, () -> ServerConfig.SALT_VANILLA_CORALS.set(saved)); // M76: restored however the test ends
         try {
             h.runAfterDelay(20, () -> {
                 for (int i = 0; i < 12; i++) InteriorPlants.grow(level, c, r, 0.25);

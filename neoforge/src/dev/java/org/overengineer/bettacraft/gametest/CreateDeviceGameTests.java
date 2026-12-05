@@ -99,10 +99,7 @@ public final class CreateDeviceGameTests {
     /** Speed to work: 64 RPM and more is full work, slower proportionally, nothing standing still. */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 100)
     public static void rotationDrivesTheFoodMakerAndTheOsmosisUnit(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         h.assertTrue(CreateKinetics.work(0F) == 0F && CreateKinetics.work(32F) == 0.5F && CreateKinetics.work(256F) == 1F, "the speed mapping");
         FoodMakerBlockEntity m = FoodMakerGameTests.maker(h, new BlockPos(2, 2, 2));
@@ -145,10 +142,7 @@ public final class CreateDeviceGameTests {
     /** A Display Link on a tank writes its values onto a sign (temperature first). */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 100)
     public static void displayLinkShowsTankValues(GameTestHelper h) throws Throwable {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         TankBlockEntity c = CritterGameTests.tank(h, 4, 2, 4, 1, 1, 1, 1000L);
         c.getTank().setWaterQuality(1F);
@@ -178,10 +172,7 @@ public final class CreateDeviceGameTests {
     /** Create's mechanical pump moves water from a creative fluid tank through its pipes into our tank. */
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 400)
     public static void createPipesFillATank(GameTestHelper h) throws Exception {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         TankBlockEntity c = CritterGameTests.tank(h, 6, 2, 26, 1, 1, 1, 0L);
         h.setBlock(new BlockPos(2, 2, 26), block("create:creative_fluid_tank").defaultBlockState());
         h.setBlock(new BlockPos(3, 2, 26), block("create:fluid_pipe").defaultBlockState());

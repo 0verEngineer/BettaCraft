@@ -146,6 +146,7 @@ public final class BreedingGameTests {
             ServerConfig.STAGE_SUBADULT_DAYS.set(saved[6]);
             ServerConfig.BREEDING_MUTATION_CHANCE.set(saved[7]);
         };
+        TestGuards.atEnd(h, restore); // M76: restored however the test ends
         // one in-game day = 24000 ticks: 0.01 days = 240 ticks
         ServerConfig.BREEDING_READY_DAYS.set(0.01);
         ServerConfig.BREEDING_NEST_BUILD_DAYS.set(0.005);

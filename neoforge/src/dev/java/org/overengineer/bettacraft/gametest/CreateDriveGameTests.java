@@ -183,6 +183,7 @@ public final class CreateDriveGameTests {
         h.assertFalse(BuiltInRegistries.ITEM.containsKey(BettaCraft.id("drive_adapter")), "no drive adapter item without Create");
         h.assertTrue(TankDrive.BRIDGE == null && !TankDrive.enabled() && !TankDrive.cabinetsEnabled(), "no bridge, nothing enabled");
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         try {
             Saved.powered(false);
             TankBlockEntity c = tank(h, 2, 2, 2);
@@ -204,12 +205,10 @@ public final class CreateDriveGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_adapter", timeoutTicks = 200)
     public static void adapterPowersEveryDeviceOfItsTank(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(false);
         TankBlockEntity c = tank(h, 4, 2, 4);
         devices(h, c, new BlockPos(6, 2, 4), Direction.WEST, new BlockPos(4, 4, 4));
@@ -274,12 +273,10 @@ public final class CreateDriveGameTests {
     /** Three adapters can give 768 FE/t; with the limit at 300 FE/t the tank gets 300, shared evenly. */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_cap", timeoutTicks = 100)
     public static void severalAdaptersAddUpToTheLimit(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(false);
         TankBlockEntity c = tank(h, 4, 2, 4);
         devices(h, c, new BlockPos(6, 2, 4), Direction.WEST, new BlockPos(4, 4, 4));
@@ -309,12 +306,10 @@ public final class CreateDriveGameTests {
     /** Too much stress for the motor: the network is overstressed and the tank gets nothing; with less it runs again. */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_overload", timeoutTicks = 100)
     public static void overstressedNetworkGivesNothing(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(false);
         TankBlockEntity c = tank(h, 4, 2, 4);
         devices(h, c, new BlockPos(6, 2, 4), Direction.WEST, new BlockPos(4, 4, 4));
@@ -350,12 +345,10 @@ public final class CreateDriveGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_cabinet", timeoutTicks = 400)
     public static void cabinetShaftOnEverySide(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(false);
         TankBlockEntity c = tank(h, 4, 3, 4);
         BlockPos cabPos = new BlockPos(4, 2, 4);
@@ -404,12 +397,10 @@ public final class CreateDriveGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_winding", timeoutTicks = 200)
     public static void cabinetShaftFillsTheTankStore(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(true);
         TankBlockEntity c = tank(h, 4, 3, 4);
         BlockPos cabPos = new BlockPos(4, 2, 4);
@@ -450,12 +441,10 @@ public final class CreateDriveGameTests {
     /** The switches: compat.create.drive off stops the adapters (they idle), compat.create.cabinetDrive off only the cabinet. */
     @GameTest(template = EMPTY, batch = "bettacraft_m41_switch", timeoutTicks = 200)
     public static void switchesTurnTheDriveOff(GameTestHelper h) {
-        if (!create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         Saved saved = Saved.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         Saved.powered(false);
         TankBlockEntity c = tank(h, 4, 3, 4);
         BlockPos at = new BlockPos(3, 3, 4);

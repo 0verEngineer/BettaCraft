@@ -101,6 +101,7 @@ public final class PowerGameTests {
     public static void feValuesComeFromTheConfig(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         try {
             new PowerConfig(ServerConfig.PowerCosts.HARD, 3.0, 5.0, 7, 2, 5000, 1000).apply();
             // heating tank: 2x2x2 = 8 water blocks, a small heater (enough for 16), one filter, one light block
@@ -143,11 +144,9 @@ public final class PowerGameTests {
     /** Turning power on at runtime: cables that are already connected see the tank's storage without a chunk reload. */
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "bettacraft_power_toggle")
     public static void connectedCablesNoticePowerBeingSwitchedOn(GameTestHelper h) {
-        if (!loaded("powah")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "powah")) return;
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         new PowerConfig(ServerConfig.PowerCosts.OFF, saved.heaterFe(), saved.coolerFe(), saved.filterFe(), saved.lightFe(), saved.perBlock(), saved.perCabinet()).apply();
         h.setBlock(new BlockPos(1, 1, 2), block("powah:energy_cell_creative"));
         h.setBlock(new BlockPos(2, 1, 2), block("powah:energy_cable_starter"));
@@ -170,11 +169,9 @@ public final class PowerGameTests {
     /** Powah energy cable into a tank block, from a Powah creative cell. */
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "bettacraft_power_powah")
     public static void powahCableFeedsATankBlock(GameTestHelper h) {
-        if (!loaded("powah")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "powah")) return;
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         ServerConfig.POWER_COSTS.set(ServerConfig.PowerCosts.HARD);
         TankBlockEntity c = tank(h, 4, 1, 2, 2, 1, 1);
         h.setBlock(new BlockPos(1, 1, 2), block("powah:energy_cell_creative"));
@@ -191,11 +188,9 @@ public final class PowerGameTests {
     /** Pipez energy pipe (extracting from a Powah creative cell) into a cabinet under the tank. */
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "bettacraft_power_pipez")
     public static void pipezPipeFeedsACabinet(GameTestHelper h) {
-        if (!loaded("pipez", "powah")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "pipez", "powah")) return;
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         ServerConfig.POWER_COSTS.set(ServerConfig.PowerCosts.HARD);
         ServerLevel level = h.getLevel();
         h.setBlock(new BlockPos(4, 1, 2), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
@@ -224,11 +219,9 @@ public final class PowerGameTests {
     /** EnderIO energy conduits (from an EnderIO creative power block) into an external filter, and into a light. */
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "bettacraft_power_enderio")
     public static void enderioConduitFeedsAFilterAndALight(GameTestHelper h) {
-        if (!loaded("enderio")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "enderio")) return;
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         ServerConfig.POWER_COSTS.set(ServerConfig.PowerCosts.HARD);
         ServerLevel level = h.getLevel();
         // conduit -> filter
@@ -253,11 +246,9 @@ public final class PowerGameTests {
     /** EnderIO energy conduits (from an EnderIO creative power block) into a cabinet under the tank. */
     @GameTest(template = EMPTY, timeoutTicks = 200, batch = "bettacraft_power_enderio_cabinet")
     public static void enderioConduitFeedsACabinet(GameTestHelper h) {
-        if (!loaded("enderio")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "enderio")) return;
         PowerConfig saved = PowerConfig.current();
+        TestGuards.atEnd(h, saved::apply); // M76: restored however the test ends
         ServerConfig.POWER_COSTS.set(ServerConfig.PowerCosts.HARD);
         h.setBlock(new BlockPos(4, 1, 2), ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
         TankBlockEntity c = tank(h, 4, 2, 2, 1, 1, 1);
