@@ -43,7 +43,7 @@ def devSkip = [
     // need Create (no Create for Fabric 1.21.1 or 1.21.11)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests', 'CreateDeviceGameTests',
 ] as Set
-def devClient = ['SmokeFreeze', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientWorldTour', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM62a', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+def devClient = ['SmokeFreeze', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientWorldTour', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM62a', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 ext.fabricDevSkip = devSkip
 ext.fabricDevClient = devClient
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
@@ -194,6 +194,15 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.overlaysonly', 'true'
                 property 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
+            }
+            // M77: -Psmoketestm77: the plant sway without the vertex budget (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm77')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m77only', 'true'
+                ['m77pack': 'm77pack', 'm77parts': 'm77parts', 'm77stretch': 'm77stretch'].each { k, v ->
+                    if (project.hasProperty(k)) property "bettacraft.smoketest.${v}", project.property(k).toString()
+                }
             }
             // M76: -Psmoketestm76: the render cost of the renderers that draw off screen (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm76')) {
@@ -891,6 +900,12 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm76')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m76only=true']
+        }
+        if (project.hasProperty('smoketestm77')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m77only=true']
+            ['m77pack': 'm77pack', 'm77parts': 'm77parts', 'm77stretch': 'm77stretch'].each { k, v ->
+                if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${v}=${project.property(k)}".toString()]
+            }
         }
         if (project.hasProperty('smoketestm74')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m74only=true']
