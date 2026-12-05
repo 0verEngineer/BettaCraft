@@ -648,7 +648,8 @@ public final class InteriorSync {
         }
         jobNanos += System.nanoTime() - t0;
         if (JOBS.isEmpty()) {
-            LOGGER.info("[m70] interior encode queue drained: jobs={} columns={} tickets={} main thread ms={} interior chunks loaded={}",
+            // M76 (N12): every drained queue (each join, each batch of changed tanks): the debug log, not the normal log
+            if (org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug) org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug("[m70] interior encode queue drained: jobs={} columns={} tickets={} main thread ms={} interior chunks loaded={}",
                     jobsDone, jobColumns, jobTickets, String.format(java.util.Locale.ROOT, "%.1f", jobNanos / 1e6), loadedInteriorChunks(server));
         }
     }
@@ -848,7 +849,7 @@ public final class InteriorSync {
         crossChecks++;
         if (same) return;
         crossMismatches++;
-        LOGGER.info("[m70] interior region {}: chunk {} differs from its snapshot, encoding it again", id, chunk.getPos());
+        if (org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug) org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug("[m70] interior region {}: chunk {} differs from its snapshot, encoding it again", id, chunk.getPos()); // M76 (N12): per chunk
         st.fromDisk = false;
         st.all = true;
         InteriorSnapshots.drop(id);
