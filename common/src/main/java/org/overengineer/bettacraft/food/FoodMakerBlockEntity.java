@@ -191,7 +191,7 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
     public int selectedIndex(RecipeManager rm) {
         if (selected == null) return 0;
         List<RecipeHolder<FoodMakerRecipe>> l = recipes(rm);
-        for (int i = 0; i < l.size(); i++) if (l.get(i).id().equals(selected)) return i + 1;
+        for (int i = 0; i < l.size(); i++) if (l.get(i).id().identifier().equals(selected)) return i + 1; // M76: the key, not the Identifier, was compared (never equal)
         return 0;
     }
 
@@ -235,7 +235,7 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
         List<ItemStack> in = FoodMakerRecipe.copy(raw);
         FoodMakerRecipe best = null;
         for (RecipeHolder<FoodMakerRecipe> h : all) {
-            if (selected != null && !h.id().equals(selected)) continue;
+            if (selected != null && !h.id().identifier().equals(selected)) continue; // M76: by its Identifier (a chosen product was never found)
             if (h.value().take(in) == null) continue;
             if (best == null || weight(h.value()) > weight(best)) best = h.value();
         }
