@@ -30,13 +30,30 @@ import org.overengineer.bettacraft.config.Features;
  * item, every advancement task its advancement, every item reward its item, and the titles are our translation keys. M45:
  * advancements a player already has complete the advancement tasks of new quests (FTB Quests checks them every 5 ticks);
  * with {@code -Pkubejs} the example script {@code bettacraft_quests.js} hides the quests of switched-off features and shows
- * them again. By reflection (no compile dependency on FTB Quests). Without FTB Quests (or KubeJS) the tests pass with a log line.
+ * them again. By reflection (no compile dependency on FTB Quests). Without FTB Quests (or KubeJS) the tests are skipped ({@link TestGuards#needs}; with -Pquests they fail).
  */
 @GameTestHolder(BettaCraft.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class QuestGameTests {
     private static final String EMPTY = "empty_32x10x32";
-    private static final int QUESTS = 118; // M47: aquarist, frog_tadpole; M48: bottom_fish, tetra_cory_form, mandarin, banggai, clown_larvae; M49: 7; M50: powered_trip; M51: aquarist_hired; M53: shared_tank; M56: 2 (terrarium plants); M67: tank_cranked; M68: drain; M69: aquarist_team
+    /**
+     * M76: the number of quests is counted from the chapter file the run loaded (the copy of {@code modpack/} in the run's
+     * config folder), no longer kept by hand (it stayed at 118 while the chapter grew to 124 and every -Pquests run failed).
+     */
+    static int expectedQuests() {
+        java.nio.file.Path chapter = org.overengineer.bettacraft.platform.Platform.get().configDir()
+                .resolve("ftbquests/quests/chapters/bettacraft.snbt");
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("quest\\.bettacraft\\.([a-z0-9_]+)\\.title")
+                    .matcher(java.nio.file.Files.readString(chapter));
+            Set<String> names = new java.util.HashSet<>();
+            while (m.find()) if (!m.group(1).equals("chapter")) names.add(m.group(1));
+            if (names.size() < 90) throw new GameTestAssertException("only " + names.size() + " quests in " + chapter);
+            return names.size();
+        } catch (java.io.IOException e) {
+            throw new GameTestAssertException("cannot read the chapter " + chapter + ": " + e);
+        }
+    }
 
     private QuestGameTests() {}
 
@@ -52,12 +69,6 @@ public final class QuestGameTests {
             }
         }
         return o.getClass().getMethod(name).invoke(o);
-    }
-
-    private static boolean skip(String mod, String what) {
-        if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded(mod)) return false;
-        org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("{} not installed: {} skipped", mod, what);
-        return true;
     }
 
     /**
@@ -106,17 +117,14 @@ public final class QuestGameTests {
 
     @GameTest(template = EMPTY, timeoutTicks = 40)
     public static void ftbQuestsLoadsTheChapter(GameTestHelper h) {
-        if (skip("ftbquests", "quest chapter test")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ftbquests")) return;
         try {
             Object chapter = chapter();
             Component title = title(h, chapter);
             h.assertTrue(title.getContents() instanceof TranslatableContents t && t.getKey().equals("quest.bettacraft.chapter.title"),
                     "chapter title is our key: " + title);
             List<?> quests = (List<?>) call(chapter, "getQuests");
-            h.assertTrue(quests.size() == QUESTS, "all quests: " + quests.size());
+            h.assertTrue(quests.size() == expectedQuests(), "all quests: " + quests.size() + " of " + expectedQuests());
             List<String> problems = new ArrayList<>();
             int deps = 0, items = 0, advancements = 0, itemRewards = 0;
             for (Object q : quests) {
@@ -156,7 +164,7 @@ public final class QuestGameTests {
                 }
             }
             h.assertTrue(problems.isEmpty(), String.join("; ", problems));
-            h.assertTrue(deps >= QUESTS - 1 && items >= 40 && advancements >= 45 && itemRewards >= 30,
+            h.assertTrue(deps >= expectedQuests() - 1 && items >= 40 && advancements >= 45 && itemRewards >= 30,
                     "dependencies " + deps + ", items " + items + ", advancements " + advancements + ", item rewards " + itemRewards);
         } catch (ReflectiveOperationException e) {
             throw new GameTestAssertException("FTB Quests API changed: " + e);
@@ -176,10 +184,7 @@ public final class QuestGameTests {
      */
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void earnedAdvancementsCompleteNewQuests(GameTestHelper h) {
-        if (skip("ftbquests", "quest progress test")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ftbquests")) return;
         ServerPlayer sp = MockPlayers.serverPlayer(h, true);
         try {
             Map<String, Object> q = quests(h);
@@ -235,14 +240,11 @@ public final class QuestGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m45_quest_hiding", timeoutTicks = 60)
     public static void scriptHidesQuestsOfSwitchedOffFeatures(GameTestHelper h) {
-        if (skip("ftbquests", "quest hiding test") || skip("kubejs", "quest hiding test")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "ftbquests", "kubejs")) return;
         boolean saved = Features.own(Feature.TANKMATES);
         try {
             Map<String, Object> q = quests(h);
-            h.assertTrue(q.size() == QUESTS, "all quests by name: " + q.size());
+            h.assertTrue(q.size() == expectedQuests(), "all quests by name: " + q.size() + " of " + expectedQuests());
             ApiEvents.featuresChanged(h.getLevel().getServer()); // also a plain reload: nothing changes
             assertShownByTags(h, q, "after the start");
             h.assertTrue(data(h, q.get("travelling_tank")).getBoolean("invisible") == !org.overengineer.bettacraft.platform.Platform.get().isModLoaded("create"), "the Create quests by Create");
