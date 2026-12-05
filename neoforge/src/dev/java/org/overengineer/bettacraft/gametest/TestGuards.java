@@ -84,7 +84,7 @@ public final class TestGuards {
     public static boolean optional(String mod, String what) {
         if (Platform.get().isModLoaded(mod)) return true;
         String g = group(mod);
-        if (g != null && GROUPS.contains(g)) throw new GameTestAssertException("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
+        if (g != null && GROUPS.contains(g)) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("the run asked for the dev group " + g + " but " + mod + " is not loaded (" + what + ")");
         LOGGER.info("[gametest] {} not loaded: {} left out", mod, what);
         return false;
     }
