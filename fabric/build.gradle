@@ -752,6 +752,8 @@ tasks.register('verifyFabricJar') {
                                // nested libraries of fabric.mod.json "jars" (Team Reborn Energy)
                                ~/^META-INF\/jars\/[^\/]+\.jar$/],
                 exempt      : [~/^META-INF\/jars\/[^\/]+\.jar$/],
+                // the Modonomicon book's texts are merged into our lang files (de_de.json is over 2 MB)
+                large       : [~/^assets\/bettacraft\/lang\/[a-z_]+\.json$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
                 mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])
