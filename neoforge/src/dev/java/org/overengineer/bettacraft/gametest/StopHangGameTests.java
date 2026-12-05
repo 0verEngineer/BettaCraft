@@ -15,9 +15,9 @@ import org.overengineer.bettacraft.BettaCraft;
  * in the unload queue was taken back into use (a ticket came back for it, e.g. the next column of a background encoding of a
  * miniature) and a chunk generation around it claimed it; its old unload task then found it "not ready for saving" and queued
  * itself again at once, and the stop loop ({@code processUnloads(() -> true)}) ran that queue until it was empty: forever, on
- * the server thread the generation needed to finish. On 1.21.1 {@code ChunkMapMixin} drops such an outdated unload task; 26.1.2's {@code ChunkMap#scheduleUnload} already compares the
- * save future and needs no mixin (the holder is no
- * longer waiting to unload; when it drops again a new one is scheduled).
+ * the server thread the generation needed to finish. On 1.21.1 an inject of {@code ChunkMapMixin} into {@code scheduleUnload}
+ * drops such an outdated unload task. 26.1.2 has no such inject (its {@code ChunkMapMixin} only skips empty interior chunks):
+ * vanilla's {@code ChunkMap#scheduleUnload} compares the holder's save future itself and schedules a new task when it changed.
  *
  * <p>The test makes exactly that state: chunk A is loaded by a ticket, the ticket goes and one unload step (with no time left,
  * as on a busy server) puts its holders into the unload queue without running their tasks; then a ticket for the neighbour B
