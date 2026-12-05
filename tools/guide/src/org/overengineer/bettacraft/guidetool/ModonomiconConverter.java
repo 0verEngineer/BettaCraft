@@ -403,9 +403,10 @@ public final class ModonomiconConverter {
         }
         m.appendTail(sb);
         s = sb.toString();
+        // M76 (D12): GuideME tags are removed outside code spans only; placeholders in code such as <Spieler> or <Pfad> stay
+        // (like the lower-case ones, <namespace>, always did)
+        s = PatchouliConverter.outsideCode(s, t -> t.replaceAll("</?(Row|Small|Version|br)\\b[^>]*>", "").replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", ""));
         s = s.replaceAll("`([^`]+)`", "$1");
-        s = s.replaceAll("</?(Row|Small|Version|Spieler|Pfad|Name|br)\\b[^>]*>", "");
-        s = s.replaceAll("<[A-Z][A-Za-z]*\\b[^>]*/>", "");
         return s;
     }
 
