@@ -102,6 +102,14 @@ public final class FilterLinkScreen extends Screen {
         outlineUntil = mc.level == null ? 0 : mc.level.getGameTime() + ticks;
     }
 
+    /** M76 (U8): the player left the world: no outline or screen of it stays (the next world's time is another). */
+    public static void forget() {
+        outline = null;
+        wallBox = null;
+        outlineUntil = 0;
+        last = null;
+    }
+
     /** Smoke scenes: shows the outline of option {@code i} as if the mouse were over it. */
     public void hover(int i) {
         hovered = i;

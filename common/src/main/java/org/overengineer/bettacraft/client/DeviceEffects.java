@@ -93,6 +93,9 @@ public final class DeviceEffects {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             HUMS.clear();
+            // M76 (U6): the water surfaces by region id and the sponge filters belong to the world that was left
+            SURFACE.clear();
+            SPONGES.clear();
             return;
         }
         if (mc.isPaused()) return;
