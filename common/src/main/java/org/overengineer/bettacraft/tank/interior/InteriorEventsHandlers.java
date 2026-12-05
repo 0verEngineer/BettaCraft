@@ -1,8 +1,6 @@
 package org.overengineer.bettacraft.tank.interior;
 
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -26,8 +24,6 @@ import org.overengineer.bettacraft.platform.event.BlockEvent;
 import org.overengineer.bettacraft.platform.event.ServerStoppedEvent;
 import org.overengineer.bettacraft.platform.event.PlayerTickEvent;
 import org.overengineer.bettacraft.platform.event.ServerTickEvent;
-import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.decor.DecorItem;
 import static org.overengineer.bettacraft.tank.interior.InteriorEvents.*;
 
@@ -210,5 +206,6 @@ public final class InteriorEventsHandlers {
         org.overengineer.bettacraft.plumbing.interior.InteriorPlumbing.forget();
         org.overengineer.bettacraft.tankmates.TankmateSpots.forgetAll();
         org.overengineer.bettacraft.tankmates.Seahorses.forget();
+        org.overengineer.bettacraft.pond.Ponds.forgetAll(); // M76 (K7): the pond index of the stopped worlds
     }
 }
