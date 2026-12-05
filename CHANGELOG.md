@@ -86,8 +86,7 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
   is not loaded.
 - A hired aquarist no longer keeps every complaint and warning time he ever had in his saved data; old ones are
   forgotten once a day.
-- The food maker made nothing when a product was chosen (26.x: the chosen recipe was never found), and stepping through
-  the products always started from "automatic".
+- The food maker made nothing once a product was chosen in its window (the choice was never found among the recipes).
 
 
 ## [1.64.0-beta.1] - 2026-12-05
