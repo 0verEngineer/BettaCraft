@@ -130,6 +130,7 @@ public final class WorldAnimalsGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m62_world_schools_off", timeoutTicks = 300)
     public static void wildSchoolsOffSwimAlone(GameTestHelper h) {
         boolean saved = Features.own(Feature.WILD_SCHOOLS);
+        TestGuards.atEnd(h, () -> Features.set(Feature.WILD_SCHOOLS, saved)); // M76: restored however the test ends
         Features.set(Feature.WILD_SCHOOLS, false);
         try {
             pool(h);
@@ -273,6 +274,7 @@ public final class WorldAnimalsGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m62_world_climbing_off", timeoutTicks = 400)
     public static void climbingOffJumpsAsBefore(GameTestHelper h) {
         boolean saved = Features.own(Feature.WORLD_CLIMBING);
+        TestGuards.atEnd(h, () -> Features.set(Feature.WORLD_CLIMBING, saved)); // M76: restored however the test ends
         Features.set(Feature.WORLD_CLIMBING, false);
         try {
             step(h);

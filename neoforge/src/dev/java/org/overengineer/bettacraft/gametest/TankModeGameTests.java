@@ -207,6 +207,7 @@ public final class TankModeGameTests {
         TankData t = c.getTank();
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         boolean before = Features.own(Feature.TANK_MODE);
+        TestGuards.atEnd(h, () -> Features.set(Feature.TANK_MODE, before)); // M76: restored however the test ends
         BlockPos near = h.absolutePos(new BlockPos(1, 2, 1));
         try {
             sp.teleportTo(h.getLevel(), near.getX() + 0.5, near.getY(), near.getZ() + 0.5, java.util.Set.of(), 0F, 0F, false);

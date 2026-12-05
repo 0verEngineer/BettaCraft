@@ -13,9 +13,6 @@ import net.minecraft.core.Direction;
 import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -71,24 +68,9 @@ public final class CreateTravelGameTests {
     private CreateTravelGameTests() {}
 
     /** Runs {@code r} when the test ends, passed or failed (config restored after an asynchronous test). */
+    /** M76: {@link TestGuards#atEnd} (kept for the callers). */
     static void atEnd(GameTestHelper h, Runnable r) {
-        h.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {}
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                r.run();
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                r.run();
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner runner) {}
-        });
+        TestGuards.atEnd(h, r);
     }
 
     private static boolean sable() {
@@ -99,10 +81,7 @@ public final class CreateTravelGameTests {
 
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 400)
     public static void airshipTankLivesOn(GameTestHelper h) throws Exception {
-        if (!sable()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "sable")) return;
         ServerLevel level = h.getLevel();
         TankBlockEntity c = CreateGameTests.stockedTank(h, 12, 3, 22, 2, 1, 3);
         UUID tankId = c.getTank().id();
@@ -235,10 +214,7 @@ public final class CreateTravelGameTests {
 
     @GameTest(template = EMPTY, batch = "bettacraft_create_travel", timeoutTicks = 500)
     public static void contraptionTripRunsOnItsPower(GameTestHelper h) throws Exception {
-        if (!CreateGameTests.create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerConfig.PowerCosts heater = ServerConfig.POWER_COSTS.get(), filter = heater;
         boolean power = Features.own(Feature.POWER),
                 drive = Features.own(Feature.CREATE_DRIVE);
@@ -303,10 +279,7 @@ public final class CreateTravelGameTests {
 
     @GameTest(template = EMPTY, batch = "bettacraft_create", timeoutTicks = 400)
     public static void contraptionSavedMidTripLosesNothing(GameTestHelper h) throws Exception {
-        if (!CreateGameTests.create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         ServerLevel level = h.getLevel();
         BlockEntity bearing = CreateGameTests.bearing(h, new BlockPos(20, 1, 6));
         TankBlockEntity c = CreateGameTests.stockedTank(h, 20, 2, 6, 2, 1, 2);
@@ -358,12 +331,10 @@ public final class CreateTravelGameTests {
         });
     }
 
-    @GameTest(template = EMPTY, batch = "bettacraft_create_config", timeoutTicks = 200)
+    // M76 (N17): a batch of its own (CreateGameTests.airshipCarriesTank sets the same switch)
+    @GameTest(template = EMPTY, batch = "bettacraft_create_config_travel_care", timeoutTicks = 200)
     public static void travelCareOffPausesTheTrip(GameTestHelper h) throws Exception {
-        if (!CreateGameTests.create()) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "create")) return;
         boolean saved = Features.own(Feature.CREATE_TRAVEL_CARE);
         atEnd(h, () -> Features.set(Feature.CREATE_TRAVEL_CARE, saved));
         Features.set(Feature.CREATE_TRAVEL_CARE, false);

@@ -210,6 +210,7 @@ public final class AquaristGameTests {
         v.setNoAi(false);
         check(!v.getOffers().isEmpty(), "offers before");
         Features.set(Feature.AQUARIST_VILLAGER, false);
+        TestGuards.atEnd(h, () -> Features.set(Feature.AQUARIST_VILLAGER, true)); // M76: restored however the test ends
         var poi = PoiTypes.forState(ModBlocks.BREEDING_BASIN.get().defaultBlockState());
         List<String> problems = new ArrayList<>();
         var trades = org.overengineer.bettacraft.gametest.framework.DevTrades.aquarist(h.getLevel());

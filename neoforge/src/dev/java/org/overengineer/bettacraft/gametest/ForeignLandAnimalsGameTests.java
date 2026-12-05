@@ -67,15 +67,9 @@ public final class ForeignLandAnimalsGameTests {
 
     // ------------------------------------------------------------------ helpers
 
+    /** M76: {@link TestGuards#needs} (skipped and counted without the mod, failed when the run asked for its group). */
     private static boolean skip(GameTestHelper h, String... mods) {
-        for (String m : mods) {
-            if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded(m)) {
-                org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("{} not installed: M39 part b test skipped", m);
-                h.succeed();
-                return true;
-            }
-        }
-        return false;
+        return !TestGuards.needs(h, mods);
     }
 
     private static EntityType<?> type(String id) {

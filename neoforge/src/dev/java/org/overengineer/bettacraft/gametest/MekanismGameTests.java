@@ -48,10 +48,7 @@ public final class MekanismGameTests {
 
     @GameTest(template = EMPTY, timeoutTicks = 60)
     public static void ourFluidsInMekanismTanks(GameTestHelper h) {
-        if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded("mekanism")) {
-            h.succeed();
-            return;
-        }
+        if (!TestGuards.needs(h, "mekanism")) return;
         ServerLevel level = h.getLevel();
         Fluid[] ours = {ModFluids.RO_WATER.get(), ModFluids.SEA_WATER.get(), ModFluids.LIVE_FOOD.get()};
         for (int i = 0; i < ours.length; i++) {
