@@ -13,10 +13,12 @@ package org.overengineer.bettacraft.client.interior;
  *     <li><b>Governor, stage 1.</b> Over the time budget (a running mean of patching plus uploading), {@code g} grows
  *     (x1.25 a step); below 60 % of it, it falls back (/1.1, never below 1). Every plant is then updated a little less
  *     often, evenly; none stands still.</li>
- *     <li><b>Stage 2.</b> Only when every plant in range is at the longest interval already and the time is still over the
- *     budget, the sway distance in effect shrinks in small steps ({@link #range}), with the fade over the last blocks
+ *     <li><b>Stage 2.</b> Only when every plant in range is at the longest interval already and the time stays over the
+ *     budget ({@link #STAGE2_STEPS} steps in a row, so a burst such as a tank coming into view does not trigger it), the sway
+ *     distance in effect shrinks in small steps ({@link #range}, never below half of it), with the fade over the last blocks
  *     ({@link PlantStages#FADE}): "further back nothing moves", the same rule as the sway distance itself, never a patchwork
- *     of single plants. It comes back first when there is time again, then {@code g} falls.</li>
+ *     of single plants. It comes back first, as soon as the time is below 85 % of the budget, then {@code g} falls (below
+ *     60 %).</li>
  * </ul>
  * This is not the automatic vertex budget turned down in M70 (single tanks switching between swaying and standing still): the
  * governor changes only the update rate below what the eye can tell, and stage 2 fades by distance.
@@ -28,8 +30,10 @@ public final class SwaySchedule {
     public static final long MAX_AGE_NANOS = 100_000_000L;
     /** Governor: steps of {@code g}, its ceiling, the share of the budget below which it eases off. */
     public static final double G_UP = 1.25, G_DOWN = 1.1, G_MAX = 256, LOW = 0.6;
-    /** Stage 2: steps of the range factor and its floor (a quarter of the sway distance). */
-    public static final double RANGE_DOWN = 0.9, RANGE_UP = 1.05, RANGE_MIN = 0.25;
+    /** Stage 2: steps of the range factor, its floor (half the sway distance), the share of the budget below which it comes back. */
+    public static final double RANGE_DOWN = 0.9, RANGE_UP = 1.05, RANGE_MIN = 0.5, RANGE_LOW = 0.85;
+    /** Stage 2 starts only after this many governor steps in a row over the budget with every plant at the limit. */
+    public static final int STAGE2_STEPS = 3;
     /** Frames between two steps of the governor, and the weight of a new frame in the running mean. */
     public static final int ADJUST_FRAMES = 10;
     public static final double EMA = 0.1;
@@ -40,7 +44,7 @@ public final class SwaySchedule {
     double range = 1;
     /** Running mean of the time per frame (ns). */
     double meanNanos;
-    private int cooldown;
+    private int cooldown, overAtLimit;
     /** Scenes fix {@code g} and the range here (NaN: automatic). */
     double fixedG = Double.NaN, fixedRange = Double.NaN;
 
@@ -84,16 +88,27 @@ public final class SwaySchedule {
      * {@code allAtMax} whether every plant in range is at the longest interval (or none is in range).
      */
     public void frame(long workNanos, double budgetNanos, boolean allAtMax) {
-        meanNanos = meanNanos == 0 ? workNanos : meanNanos + (workNanos - meanNanos) * EMA;
+        // one heavy frame (every plant of a tank posed at once when it comes into view) counts as at most 3 budgets
+        double w = Math.min(workNanos, 3 * budgetNanos);
+        meanNanos = meanNanos == 0 ? w : meanNanos + (w - meanNanos) * EMA;
         if (--cooldown > 0) return;
         if (meanNanos > budgetNanos) {
-            if (!allAtMax && g < G_MAX) g = Math.min(G_MAX, g * G_UP);
-            else range = Math.max(RANGE_MIN, range * RANGE_DOWN);
+            if (!allAtMax && g < G_MAX) {
+                g = Math.min(G_MAX, g * G_UP);
+                overAtLimit = 0;
+            } else if (++overAtLimit >= STAGE2_STEPS) {
+                range = Math.max(RANGE_MIN, range * RANGE_DOWN);
+            }
             cooldown = ADJUST_FRAMES;
-        } else if (meanNanos < budgetNanos * LOW) {
-            if (range < 1) range = Math.min(1, range * RANGE_UP);
-            else if (g > 1) g = Math.max(1, g / G_DOWN);
-            cooldown = ADJUST_FRAMES;
+        } else {
+            overAtLimit = 0;
+            if (range < 1 && meanNanos < budgetNanos * RANGE_LOW) {
+                range = Math.min(1, range * RANGE_UP);
+                cooldown = ADJUST_FRAMES;
+            } else if (range >= 1 && g > 1 && meanNanos < budgetNanos * LOW) {
+                g = Math.max(1, g / G_DOWN);
+                cooldown = ADJUST_FRAMES;
+            }
         }
     }
 
@@ -103,5 +118,6 @@ public final class SwaySchedule {
         range = 1;
         meanNanos = 0;
         cooldown = 0;
+        overAtLimit = 0;
     }
 }
