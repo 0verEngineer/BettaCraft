@@ -23,7 +23,7 @@ import org.overengineer.bettacraft.network.AlarmWaypointPayload;
  */
 public final class AlarmWaypoints {
     /** The adapters in the order of the client config. */
-    private static final List<MapWaypoints> MAPS = List.of(JourneyMapWaypoints.INSTANCE, XaeroWaypoints.INSTANCE, FtbChunksWaypoints.INSTANCE);
+    private static List<MapWaypoints> MAPS = List.of(JourneyMapWaypoints.INSTANCE, XaeroWaypoints.INSTANCE, FtbChunksWaypoints.INSTANCE);
     /** The waypoints the server gave this client, by tank (also those not shown now because a switch is off). */
     private static final Map<UUID, AlarmWaypointPayload> RECEIVED = new LinkedHashMap<>();
     /** Which map mods show the waypoint of each tank now. */
@@ -60,14 +60,21 @@ public final class AlarmWaypoints {
         for (MapWaypoints m : MAPS) if (on.contains(m.id())) m.remove(tank);
     }
 
-    /** Once a second: a changed switch of the client config shows or hides the waypoints the server gave. */
+    /**
+     * Once a second: a changed switch of the client config shows or hides the waypoints the server gave. M76 (N9): and a waypoint
+     * a map mod did not take when it came (the map not ready yet, e.g. an alarm sent right at the login) is put in again, until it is
+     * there or the alarm clears.
+     */
     public static void tick() {
         if (++ticks < 20) return;
         ticks = 0;
         StringBuilder b = new StringBuilder().append(ClientConfig.alarmWaypoints());
         for (MapWaypoints m : MAPS) b.append(',').append(ClientConfig.mapMod(m.id()));
         String now = b.toString();
-        if (now.equals(lastSwitches)) return;
+        if (now.equals(lastSwitches)) {
+            for (AlarmWaypointPayload p : RECEIVED.values()) show(p); // only the map mods that miss it are asked
+            return;
+        }
         lastSwitches = now;
         for (UUID tank : new ArrayList<>(SHOWN.keySet())) {
             Set<String> on = SHOWN.get(tank);
@@ -111,6 +118,14 @@ public final class AlarmWaypoints {
     public static boolean available(String id) {
         for (MapWaypoints m : MAPS) if (m.id().equals(id)) return m.available();
         return false;
+    }
+
+    /** Tests (M76): other map adapters instead of the real ones; null: the real ones again. */
+    static void mapsForTest(List<MapWaypoints> maps) {
+        clear();
+        MAPS = maps != null ? List.copyOf(maps) : List.of(JourneyMapWaypoints.INSTANCE, XaeroWaypoints.INSTANCE, FtbChunksWaypoints.INSTANCE);
+        lastSwitches = "";
+        ticks = 0;
     }
 
     public static void clear() {
