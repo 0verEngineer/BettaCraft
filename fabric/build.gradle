@@ -347,9 +347,14 @@ configurations {
 loom.createRemapConfigurations(sourceSets.dev)
 
 repositories {
-    maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
+    // M76: Parchment only for its mappings, and Fuzs's maven (a folder of a GitHub repository) pinned to a commit instead of the
+    // moving branch main (a newer Forge Config API Port version: the commit of modresources that has it)
     exclusiveContent {
-        forRepository { maven { name = 'Fuzs'; url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' } }
+        forRepository { maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' } }
+        filter { includeGroup 'org.parchmentmc.data' }
+    }
+    exclusiveContent {
+        forRepository { maven { name = 'Fuzs'; url = 'https://raw.githubusercontent.com/Fuzss/modresources/d8b62b595f20c1f383c288cbd8e6b37638d0c478/maven/' } }
         filter { includeGroup 'fuzs.forgeconfigapiport' }
     }
     exclusiveContent {
@@ -514,6 +519,8 @@ tasks.register('convertGuide', JavaExec) {
     mainClass = 'org.overengineer.bettacraft.guidetool.PatchouliConverter'
     inputs.dir(guideDir)
     inputs.files(commonProject.fileTree('src/generated/resources/data/bettacraft/recipe'), commonProject.fileTree('src/main/resources/data/bettacraft/recipe'))
+    // M76: the item names and texts of the book come from the lang files (a change only there left the old book in the jar)
+    inputs.files(commonProject.file('src/generated/resources/assets/bettacraft/lang/en_us.json'), commonProject.file('src/main/resources/assets/bettacraft/lang/de_de.json'))
     outputs.dir(patchouliOut)
     def out = patchouliOut.get().asFile
     doFirst { out.deleteDir() }
