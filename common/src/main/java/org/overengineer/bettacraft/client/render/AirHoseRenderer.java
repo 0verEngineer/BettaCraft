@@ -42,15 +42,52 @@ public class AirHoseRenderer implements BlockEntityRenderer<AirPumpBlockEntity> 
     public void render(AirPumpBlockEntity be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null) return;
+        Hose h = hose(level, be);
+        if (h == null) return;
+        // M76: the view test (the hose was built every frame for every pump of the world, Sodium draws the global list without one)
+        // and Fabric's second draw of a block entity drawn off screen
+        if (!RenderCost.admit(RenderCost.Kind.AIR_HOSE, be, BlockEntityCull.outside(h.box()))) return;
+        long t0 = System.nanoTime();
         BlockPos pos = be.getBlockPos();
+        draw(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), new Vec3(pos.getX(), pos.getY(), pos.getZ()), h.points(),
+                LevelRenderer.getLightColor(level, pos));
+        RenderCost.drawn(RenderCost.Kind.AIR_HOSE, t0);
+    }
+
+    /** M76: the hose of a pump: its tank block, the tank data it was worked out from, its points and its box. */
+    private record Hose(BlockPos tankBlock, TankData tank, List<Vec3> points, AABB box) {}
+
+    private record Kept(long at, @javax.annotation.Nullable Hose hose) {}
+
+    /**
+     * M76 (U4): the tank block and its controller were looked up and the hose worked out twice a frame for every pump (for the box and
+     * for the drawing). Kept per pump while its tank data stays the same object (the client's tank data is replaced on every update)
+     * and looked at again every 20 ticks (a tank block placed or broken next to the pump).
+     */
+    private final java.util.Map<AirPumpBlockEntity, Kept> hoses = new java.util.WeakHashMap<>();
+
+    @javax.annotation.Nullable
+    private Hose hose(Level level, AirPumpBlockEntity be) {
+        long now = level.getGameTime();
+        Kept k = hoses.get(be);
+        if (k != null && now >= k.at() && now - k.at() < 20) {
+            Hose h = k.hose();
+            if (h == null) return null;
+            TankBlockEntity tc = TankMultiblock.getController(level, h.tankBlock());
+            if (tc != null && tc.getTank() == h.tank()) return h;
+        }
+        Hose h = build(level, be.getBlockPos());
+        hoses.put(be, new Kept(now, h));
+        return h;
+    }
+
+    @javax.annotation.Nullable
+    private static Hose build(Level level, BlockPos pos) {
         BlockPos tb = AirPumpBlockEntity.tankBlock(level, pos);
-        if (tb == null) return;
+        if (tb == null) return null;
         TankBlockEntity c = TankMultiblock.getController(level, tb);
-        if (c == null || c.getTank() == null) return;
+        if (c == null || c.getTank() == null) return null;
         TankData t = c.getTank();
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        int l = LevelRenderer.getLightColor(level, pos);
-        Vec3 o = new Vec3(pos.getX(), pos.getY(), pos.getZ());
         Vec3 out = new Vec3(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5);
         List<Vec3> pts = new ArrayList<>();
         pts.add(out);
@@ -64,7 +101,9 @@ public class AirHoseRenderer implements BlockEntityRenderer<AirPumpBlockEntity> 
             pts.add(new Vec3(out.x + d.getStepX() * 0.58, rim, out.z + d.getStepZ() * 0.58));
         }
         inWater(pts, t);
-        draw(ps, vc, o, pts, l);
+        AABB box = new AABB(pos);
+        for (Vec3 p : pts) box = box.minmax(new AABB(p, p));
+        return new Hose(tb.immutable(), t, List.copyOf(pts), box.inflate(0.1));
     }
 
     /**
@@ -124,12 +163,9 @@ public class AirHoseRenderer implements BlockEntityRenderer<AirPumpBlockEntity> 
     }
 
     public AABB getRenderBoundingBox(AirPumpBlockEntity be) {
-        AABB own = new AABB(be.getBlockPos()).inflate(1.5, 16, 1.5);
+        // M76 (U4): the hose's own box (kept with the hose) instead of the pump's column of 32 blocks and the whole tank, looked up anew
         Level level = be.getLevel();
-        BlockPos tb = level == null ? null : AirPumpBlockEntity.tankBlock(level, be.getBlockPos());
-        TankBlockEntity c = tb == null ? null : TankMultiblock.getController(level, tb);
-        if (c == null || c.getTank() == null) return own;
-        BlockPos mn = c.getTank().min(), mx = c.getTank().max();
-        return own.minmax(new AABB(mn.getX(), mn.getY(), mn.getZ(), mx.getX() + 1, mx.getY() + 1.5, mx.getZ() + 1));
+        Hose h = level == null ? null : hose(level, be);
+        return h == null ? new AABB(be.getBlockPos()) : h.box();
     }
 }

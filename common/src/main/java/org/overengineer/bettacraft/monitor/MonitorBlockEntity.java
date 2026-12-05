@@ -66,6 +66,8 @@ public class MonitorBlockEntity extends BlockEntity implements org.overengineer.
     public List<MonitorTank> clientTanks = List.of();
     public final Map<String, MonitorDataPayload.HistoryLine> clientHistory = new HashMap<>();
     public long clientDataTime = Long.MIN_VALUE;
+    /** M76: counts the data received (the renderer keeps the drawn dashboard until it changes). */
+    public int clientVersion;
 
     public MonitorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MONITOR.get(), pos, state);
@@ -277,6 +279,7 @@ public class MonitorBlockEntity extends BlockEntity implements org.overengineer.
             for (MonitorDataPayload.HistoryLine l : e.history()) clientHistory.put(l.tank() + "/" + l.value().id, l);
         }
         clientDataTime = time;
+        clientVersion++;
     }
 
     // ------------------------------------------------------------------ saving and sync

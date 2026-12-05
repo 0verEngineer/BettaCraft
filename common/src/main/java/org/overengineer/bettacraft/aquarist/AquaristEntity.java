@@ -145,6 +145,12 @@ public class AquaristEntity extends PathfinderMob {
     @Nullable
     private AquaristWork.Job current;
     private int jobTicks, travelTicks;
+    /** M76 (N8): the travel tick from which he may look for a way again after a search that found none (or none to the end). */
+    private int pathRetryAt;
+    /** M76: the ticks he waits after such a search (the search ran every tick until he gave up). */
+    public static final int PATH_RETRY_TICKS = 30;
+    /** M76: the path searches he made (the GameTest counts them). */
+    public int pathSearches;
     private long nextPlan;
     private final Map<UUID, Long> warnLooks = new HashMap<>();
     /** GameTests and the client smoke: works around the clock (no sleep, no time windows). */
@@ -1006,6 +1012,7 @@ public class AquaristEntity extends PathfinderMob {
             current = jobs.poll();
             jobTicks = 0;
             travelTicks = 0;
+            pathRetryAt = 0;
             if (current == null) {
                 setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 return;
@@ -1025,9 +1032,12 @@ public class AquaristEntity extends PathfinderMob {
         double speed = workSpeed();
         if (!arrived(level, current, target)) {
             travelTicks++;
-            if (getNavigation().isDone() || travelTicks % 40 == 1) {
+            if (getNavigation().isDone() && travelTicks >= pathRetryAt || travelTicks % 40 == 1) {
                 Path p = getNavigation().createPath(target, current.atWorkplace() ? 1 : 2);
+                pathSearches++;
                 if (p != null) getNavigation().moveTo(p, 0.6 * speed);
+                // M76 (N8): no way there (or only part of it): not again every tick until he gives up
+                pathRetryAt = p == null || !p.canReach() ? travelTicks + PATH_RETRY_TICKS : 0;
             }
             if (travelTicks > 900 / speed) { // he does not get there
                 if (current.atWorkplace()) complain(level, "unreachable_workplace", null);

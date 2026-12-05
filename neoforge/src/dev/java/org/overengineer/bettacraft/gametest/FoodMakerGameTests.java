@@ -239,4 +239,60 @@ public final class FoodMakerGameTests {
         }
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ M76
+
+    /**
+     * M76 (N5): the food maker looks for its recipe only when its inputs, its choice or the recipes change (it copied and sorted every
+     * recipe each tick, also standing idle): idle for 100 ticks one search; an input put in, one taken out of a stack in place, another
+     * choice: one more each; the sorted list of the recipes is kept.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_recipes", timeoutTicks = 100)
+    public static void foodMakerLooksForItsRecipeOnlyWhenSomethingChanged(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        FoodMakerBlockEntity m = maker(h, new BlockPos(2, 1, 2));
+        var rm = level.getRecipeManager();
+        h.assertTrue(FoodMakerBlockEntity.recipes(rm) == FoodMakerBlockEntity.recipes(rm), "the sorted recipe list is kept");
+        m.items().setStackInSlot(0, new ItemStack(Items.COD));
+        m.items().setStackInSlot(1, new ItemStack(Items.WHEAT));
+        int s0 = FoodMakerBlockEntity.searches, sorts0 = FoodMakerBlockEntity.sorts;
+        run(level, m, 100);
+        h.assertTrue(FoodMakerBlockEntity.searches - s0 == 1, "idle for 100 ticks: one search: " + (FoodMakerBlockEntity.searches - s0));
+        var found = m.current(level);
+        m.items().setStackInSlot(2, new ItemStack(Items.DRIED_KELP, 2));
+        run(level, m, 20);
+        h.assertTrue(FoodMakerBlockEntity.searches - s0 == 2, "an input put in: searched again: " + (FoodMakerBlockEntity.searches - s0));
+        h.assertTrue(m.current(level) != null, "a recipe for cod, wheat and kelp (" + found + " before)");
+        m.items().getStackInSlot(2).shrink(1); // in place, as a machine does it: the stack is compared, not trusted to tell
+        run(level, m, 20);
+        h.assertTrue(FoodMakerBlockEntity.searches - s0 == 3, "an input changed in place: searched again: " + (FoodMakerBlockEntity.searches - s0));
+        var l = FoodMakerBlockEntity.recipes(rm);
+        if (!l.isEmpty()) {
+            m.select(l.getLast().id());
+            run(level, m, 20);
+            h.assertTrue(FoodMakerBlockEntity.searches - s0 == 4, "another choice: searched again: " + (FoodMakerBlockEntity.searches - s0));
+        }
+        h.assertTrue(FoodMakerBlockEntity.sorts == sorts0, "the recipes were not sorted again: " + (FoodMakerBlockEntity.sorts - sorts0));
+        h.succeed();
+    }
+
+    /** M76 (N5, the crucible has the same pattern): it looks for its recipe once while nothing changes, again when an input does. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m76_recipes", timeoutTicks = 100)
+    public static void crucibleLooksForItsRecipeOnlyWhenSomethingChanged(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        h.setBlock(new BlockPos(6, 2, 2), ModBlocks.CRUCIBLE.get().defaultBlockState());
+        BlockPos pos = h.absolutePos(new BlockPos(6, 2, 2));
+        if (!(level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.crucible.CrucibleBlockEntity c)) throw new GameTestAssertException("no crucible");
+        c.items().setStackInSlot(0, new ItemStack(Items.IRON_INGOT, 4));
+        c.items().setStackInSlot(1, new ItemStack(Items.COAL, 1));
+        int s0 = org.overengineer.bettacraft.crucible.CrucibleBlockEntity.searches;
+        for (int t = 0; t < 100; t++) c.tick(level, pos, level.getBlockState(pos));
+        int n = org.overengineer.bettacraft.crucible.CrucibleBlockEntity.searches - s0;
+        h.assertTrue(n == 1, "no heat, no quartz, 100 ticks: one search: " + n);
+        c.items().getStackInSlot(0).shrink(1);
+        for (int t = 0; t < 20; t++) c.tick(level, pos, level.getBlockState(pos));
+        n = org.overengineer.bettacraft.crucible.CrucibleBlockEntity.searches - s0;
+        h.assertTrue(n == 2, "an input changed in place: searched again: " + n);
+        h.succeed();
+    }
 }

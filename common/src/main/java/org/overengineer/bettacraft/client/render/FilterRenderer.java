@@ -46,7 +46,14 @@ public class FilterRenderer<T extends BlockEntity & FilterHost> implements Block
     public void render(T be, float partialTick, PoseStack ps, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null) return;
-        if (BlockEntityCull.outside(getRenderBoundingBox(be))) return; // M66.5: Sodium draws the global list without a view test
+        // M66.5: Sodium draws the global list without a view test; M76: Fabric draws it twice a frame (once with its section)
+        if (!RenderCost.admit(RenderCost.Kind.FILTER, be, BlockEntityCull.outside(getRenderBoundingBox(be)))) return;
+        long t0 = System.nanoTime();
+        draw(be, level, partialTick, ps, buffers, light);
+        RenderCost.drawn(RenderCost.Kind.FILTER, t0);
+    }
+
+    private void draw(T be, Level level, float partialTick, PoseStack ps, MultiBufferSource buffers, int light) {
         if (be instanceof CabinetBlockEntity drive) DriveRender.cabinetCoupling(drive, ps, buffers, light); // M41: the flange of the Create shaft
         // M29.1: the air pump in the cabinet: its own hose (M69.5: iff the pump is there, with or without a filter; the filter's
         // hose and jet only iff a filter is there, see path())
