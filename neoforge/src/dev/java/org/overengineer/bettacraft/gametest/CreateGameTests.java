@@ -624,7 +624,7 @@ public final class CreateGameTests {
         h.runAfterDelay(3, () -> {
             ServerPlayer sp = MockPlayers.serverPlayer(h);
             try {
-                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("create:wrench"))));
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("create:wrench"))));
                 sp.setShiftKeyDown(true);
                 sp.teleportTo(cart.getX() + 1.5, cart.getY(), cart.getZ()); // beside the cart, as a player with a wrench is
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract(sp, InteractionHand.MAIN_HAND, cart));
