@@ -48,6 +48,11 @@ public final class ModonomiconConverter {
     static final int PAGE = 320;
     static final int FIRST_PAGE = 260;
     /**
+     * M76.7: visible characters of an image caption that fit under the picture (about three lines of the page's text width; a
+     * longer one ran over the bottom of the page). A longer caption opens the next text page in italics instead.
+     */
+    static final int CAPTION = 72;
+    /**
      * GuideME scenes as Modonomicon multiblock / entity pages. Off: Modonomicon 1.21.11-1.121.0 draws them away from their
      * frame (its picture-in-picture bounds are offset at the usual GUI scales), so a scene becomes a spotlight of its block
      * (or of the animal's spawn egg) instead. The multiblock data is still written when this is on.
@@ -450,12 +455,30 @@ public final class ModonomiconConverter {
             this.id = PatchouliConverter.entryId(page.path());
         }
 
+        /** M76.7: a long image caption that opens the next text (it does not fit under its picture). */
+        String caption;
+
         void add(String md, boolean newParagraph, boolean listItem) {
+            if (caption != null) { // the caption and the next paragraph share the page
+                md = caption + "\n\n" + md;
+                newParagraph = true;
+                listItem = false;
+                caption = null;
+            }
             items.add(new Unit(md, newParagraph, listItem));
         }
 
         void special(JsonObject p, Map<String, String> texts) {
+            flushCaption();
             items.add(new Special(p, texts));
+        }
+
+        /** Nothing followed the long caption before the next page of its own (or the end): the caption alone. */
+        void flushCaption() {
+            if (caption == null) return;
+            String c = caption;
+            caption = null;
+            items.add(new Unit(c, true, false));
         }
 
         List<Item> build() throws IOException {
@@ -536,6 +559,7 @@ public final class ModonomiconConverter {
                 para.add(t);
             }
             paragraph(para);
+            flushCaption();
             return items;
         }
 
@@ -580,7 +604,11 @@ public final class ModonomiconConverter {
             imgs.add(NS + ":textures/gui/handbook/" + name + ".png");
             p.add("images", imgs);
             p.addProperty("border", true);
-            special(p, alt.isBlank() ? Map.of() : Map.of("text", inline(alt, lang, page.path())));
+            String caption = alt.isBlank() ? "" : inline(alt, lang, page.path());
+            boolean fits = plain(caption).length() <= CAPTION;
+            // the text key stays in both languages (an empty caption when it moves on), so neither language takes the other's
+            special(p, caption.isEmpty() ? Map.of() : Map.of("text", fits ? caption : ""));
+            if (!fits) this.caption = "*" + caption + "*"; // M76.7: opens the next text page with the following paragraph
         }
 
         void recipes(String item) {

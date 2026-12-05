@@ -86,6 +86,8 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
   is not loaded.
 - A hired aquarist no longer keeps every complaint and warning time he ever had in his saved data; old ones are
   forgotten once a day.
+- Fabric handbook (Modonomicon): long image captions no longer run over the bottom of the page. They now open the next
+  text page in italics.
 - The food maker made nothing once a product was chosen in its window (the choice was never found among the recipes).
 
 
