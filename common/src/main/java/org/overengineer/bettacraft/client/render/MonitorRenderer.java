@@ -200,6 +200,17 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
         }
 
         @Override
+        public VertexConsumer setColor(int color) { // 26.x: abstract (a default of setColor(r, g, b, a) before)
+            if (n > 0) argb[n - 1] = color;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
             return this;
         }
@@ -233,7 +244,7 @@ public class MonitorRenderer extends org.overengineer.bettacraft.client.render.L
             Matrix4f m = pose.last().pose();
             for (Object o : seq) {
                 if (o instanceof int[] run) {
-                    VertexConsumer vc = buffers.getBuffer(RenderType.textBackground());
+                    VertexConsumer vc = buffers.getBuffer(RenderTypes.textBackground());
                     for (int i = run[0]; i < run[1]; i++) vc.addVertex(m, xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]).setColor(argb[i]).setLight(light);
                 } else if (o instanceof Text t) {
                     r.drawText(pose, buffers, t.s(), t.x(), t.y(), t.scale(), t.color(), light);
