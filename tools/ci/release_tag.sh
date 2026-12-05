@@ -20,6 +20,8 @@
 #   modrinth_sync true for the one tag of a release that keeps the Modrinth project page in sync (M74: description, gallery,
 #                 icon, fields, AI disclosure; tools/ci/modrinth.py project): the NeoForge tag of master
 #                 (release_make_latest=true), pre-releases included. The other nine tags only upload their file.
+#   branch        the release branch of this Minecraft version (master, or the port branch named after it); with
+#                 CHECK_BRANCH=true (M76) a tag fails unless its commit is on origin/<branch>
 set -euo pipefail
 
 prop() { grep "^$1=" gradle.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
@@ -30,6 +32,12 @@ mc=$(prop minecraft_version)
 java=$(prop java_version)
 [ -n "$version" ] && [ -n "$mc" ] || fail "gradle.properties has no mod_version or minecraft_version"
 [ -n "$java" ] || fail "gradle.properties has no java_version"
+# M76: the branch that releases this Minecraft version: master (release_make_latest=true, Minecraft 1.21.1) or the port branch
+# named after its Minecraft version (1.21.11, 26.1.2, 26.2, 26.3); release_branch= in gradle.properties overrides it
+release_branch=$(prop release_branch || true)
+if [ -z "$release_branch" ]; then
+  if [ "$(prop release_make_latest)" = true ]; then release_branch=master; else release_branch=$mc; fi
+fi
 
 if [ "${IS_TAG:-false}" = true ]; then
   tag=${GITHUB_REF_NAME:?GITHUB_REF_NAME is not set}
@@ -41,6 +49,17 @@ if [ "${IS_TAG:-false}" = true ]; then
   tag_mc=${BASH_REMATCH[3]}
   [ "$tag_version" = "$version" ] || fail "tag $tag: mod version $tag_version is not mod_version $version of gradle.properties"
   [ "$tag_mc" = "$mc" ] || fail "tag $tag: Minecraft $tag_mc, but this commit builds Minecraft $mc (tag the branch of Minecraft $tag_mc)"
+  # M76: the tagged commit must be on the release branch of its Minecraft version (a tag on an unmerged feature commit, e.g. the
+  # head of an m75-* branch, published before). CHECK_BRANCH=true (release.yml's tag job, and the local check of RELEASING.md)
+  # needs the branch as origin/<branch> (a full fetch); modrinth.py runs this script again without it.
+  if [ "${CHECK_BRANCH:-false}" = true ]; then
+    sha=${GITHUB_SHA:-$(git rev-parse "$tag^{commit}" 2> /dev/null || git rev-parse HEAD)}
+    git rev-parse --verify --quiet "origin/$release_branch^{commit}" > /dev/null \
+      || fail "tag $tag: origin/$release_branch is not fetched (git fetch origin $release_branch), cannot check that the commit is on it"
+    git merge-base --is-ancestor "$sha" "origin/$release_branch" \
+      || fail "tag $tag: commit $sha is not on origin/$release_branch (push the branch first; never tag an unmerged commit)"
+    echo "tag $tag: commit $sha is on origin/$release_branch"
+  fi
 else
   loader=${INPUT_LOADER:-neoforge}
   tag="v$version+$loader-$mc"
@@ -93,6 +112,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
   echo "game_label=$game_label"
   echo "latest=$latest"
   echo "modrinth_sync=$modrinth_sync"
+  echo "branch=$release_branch"
   echo "game_versions<<EOF"
   echo "$games"
   echo "EOF"

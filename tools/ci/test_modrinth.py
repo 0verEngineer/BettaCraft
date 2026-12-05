@@ -116,6 +116,41 @@ class VersionPayload(unittest.TestCase):
                 self.assertEqual(f'{version}+fabric-{mc}', p['version_number'])
                 self.assertEqual(['fabric'], p['loaders'])
 
+    def test_release_branch_and_branch_check(self):
+        # M76: a tag publishes only a commit of the release branch of its Minecraft version (CHECK_BRANCH=true in release.yml)
+        import subprocess
+        mc, version = prop('minecraft_version'), prop('mod_version')
+        branch = 'master' if prop('release_make_latest') == 'true' else mc
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'tools/ci').mkdir(parents=True)
+            for loader in ('neoforge', 'fabric'):
+                shutil.copy(ROOT / f'tools/ci/curseforge-{loader}.txt', root / 'tools/ci')
+            shutil.copy(ROOT / 'gradle.properties', root / 'gradle.properties')
+
+            def git(*args):
+                return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', *args],
+                                      cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+            git('init', '-q')
+            git('add', '.')
+            git('commit', '-qm', 'on the branch')
+            on_branch = git('rev-parse', 'HEAD')
+            git('update-ref', f'refs/remotes/origin/{branch}', on_branch)
+            git('commit', '-q', '--allow-empty', '-m', 'unmerged')
+            unmerged = git('rev-parse', 'HEAD')
+            env = dry_env('neoforge')
+            env.update(IS_TAG='true', GITHUB_REF_NAME=f'v{version}+neoforge-{mc}')
+            self.assertEqual(branch, modrinth.release_facts(env, root)['branch'])
+            env.update(CHECK_BRANCH='true', GITHUB_SHA=on_branch)
+            self.assertEqual(branch, modrinth.release_facts(env, root)['branch'])
+            env.update(GITHUB_SHA=unmerged)
+            with self.assertRaisesRegex(modrinth.Fail, f'is not on origin/{re.escape(branch)}'):
+                modrinth.release_facts(env, root)
+            git('update-ref', '-d', f'refs/remotes/origin/{branch}')
+            env.update(GITHUB_SHA=on_branch)
+            with self.assertRaisesRegex(modrinth.Fail, 'is not fetched'):
+                modrinth.release_facts(env, root)
+
     def test_longest_version_number_fits(self):
         mc = prop('minecraft_version')
         self.assertLessEqual(len(f'{prop("mod_version").split("-")[0]}-beta.99+neoforge-{mc}'), modrinth.VERSION_NUMBER_MAX)
