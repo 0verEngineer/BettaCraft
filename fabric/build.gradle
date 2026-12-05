@@ -8,6 +8,7 @@ plugins {
 }
 // M76: world-name guard and exit-code check of the dev run tasks (devWorlds, devExit)
 apply from: rootProject.file('gradle/dev-runs.gradle')
+apply from: rootProject.file('gradle/verify-jar.gradle')
 
 version = mod_version
 group = mod_group_id
@@ -729,21 +730,32 @@ tasks.register('verifyFabricJar') {
     def report = layout.buildDirectory.file('verifyFabricJar.txt')
     def expected = project.findProperty('expectedVersion')
     def version = project.mod_version
+    // M76: the rules shared with verifyReleaseJar (gradle/verify-jar.gradle): allow-list, dev classes by name, templates, sources,
+    // size, jar name, mixins
+    def rules = jarRules
+    // the classes of the dev source set by their source files (Fabric dev, the stubs and all of the NeoForge dev source set; nothing
+    // has to be compiled for the check)
+    def devSources = [file('src/dev/java'), file('src/devstubs/java'), rootProject.file('neoforge/src/dev/java')]
+    def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
+    inputs.file(jarFile)
+    devSources.each { inputs.dir(it) }
+    inputs.file(rootProject.file('gradle/verify-jar.gradle'))
+    inputs.property('expectedVersion', expected?.toString() ?: '')
     outputs.file(report)
     doLast {
         def f = jarFile.get().asFile
+        def scan = rules.scan(f, [
+                allowed     : [~/^fabric\.mod\.json$/, ~/^bettacraft\.(fabric\.)?mixins\.json$/, ~/^bettacraft\.accesswidener$/,
+                               ~/^bettacraft_render_layers\.json$/,
+                               // nested libraries of fabric.mod.json "jars" (Team Reborn Energy)
+                               ~/^META-INF\/jars\/[^\/]+\.jar$/],
+                exempt      : [~/^META-INF\/jars\/[^\/]+\.jar$/],
+                devSources  : rules.devSourceNames(devSources),
+                jarName     : jarName,
+                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])
+        def problems = new ArrayList(scan.problems)
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }
-        def problems = []
-        names.findAll { it.endsWith('.class') }.each { n ->
-            if (!n.startsWith('org/overengineer/bettacraft/')) problems << "foreign class ${n}"
-            if (n.contains('/gametest/') || n.contains('/dev/') || n.contains('DevSmoke') || n.contains('DevClient')) problems << "dev class ${n}"
-        }
-        names.findAll { it.startsWith('assets/') || it.startsWith('data/') }.each { n ->
-            def ns = n.split('/')
-            if (ns.length > 2 && !(ns[1] in ['bettacraft', 'minecraft', 'c', 'fabric', 'neoforge'])
-                    && !n.startsWith('data/') ) problems << "foreign asset ${n}"
-        }
         ['fabric.mod.json', 'bettacraft.mixins.json', 'bettacraft.fabric.mixins.json', 'bettacraft.accesswidener',
          'data/bettacraft/modonomicon/books/handbook/book.json', 'bettacraft_render_layers.json',
          'META-INF/services/org.overengineer.bettacraft.platform.Platform',
@@ -759,17 +771,16 @@ tasks.register('verifyFabricJar') {
             if (bt.contains('${')) problems << 'assets/bettacraft/build.json has an unexpanded placeholder'
             else if (new groovy.json.JsonSlurper().parseText(bt).version != version) problems << "build.json version is not ${version}"
         }
-        def modJson = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+        def modEntry = zip.getEntry('fabric.mod.json')
+        def modJson = modEntry == null ? [:] : new groovy.json.JsonSlurper().parse(zip.getInputStream(modEntry))
         if (modJson.version != version) problems << "fabric.mod.json version ${modJson.version}, expected ${version}"
         if (expected != null && modJson.version != expected) problems << "fabric.mod.json version ${modJson.version}, tag ${expected}"
-        def recipe = names.find { it.startsWith('data/bettacraft/recipe/') && it.endsWith('.json') }
         names.findAll { it.startsWith('data/bettacraft/') && it.endsWith('.json') }.each { n ->
             def t = zip.getInputStream(zip.getEntry(n)).getText('UTF-8')
             if (t.contains('"neoforge:conditions"') || t.contains('"neoforge:components"')) problems << "unconverted NeoForge data ${n}"
         }
         zip.close()
-        def classes = names.count { it.endsWith('.class') }
-        def text = "Fabric jar ${f.name}: ${names.size()} files, ${classes} classes, version ${modJson.version}\n" +
+        def text = "Fabric jar ${f.name}: ${scan.count} files, ${scan.classes.size()} classes, version ${modJson.version}\n" +
                 (problems ? problems.collect { "PROBLEM: ${it}" }.join('\n') : 'OK') + '\n'
         report.get().asFile.text = text
         logger.lifecycle(text.trim())
