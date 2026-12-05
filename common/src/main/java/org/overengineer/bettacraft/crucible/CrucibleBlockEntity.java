@@ -170,10 +170,21 @@ public class CrucibleBlockEntity extends BlockEntity implements MenuProvider, or
         return l;
     }
 
+    /** M76: the last recipe search: the inputs and the recipes it was made with, and what it found. */
+    private final org.overengineer.bettacraft.util.InputMemo<RecipeHolder<CrucibleRecipe>> memo = new org.overengineer.bettacraft.util.InputMemo<>();
+    /** M76: how often the recipe was looked for (the GameTest checks it stays put while idle). */
+    public static int searches;
+
+    /** The recipe for the inputs; M76: looked for again only when the inputs or the recipes changed (it ran every tick). */
     @Nullable
     private RecipeHolder<CrucibleRecipe> recipe(Level level) {
+        List<ItemStack> raw = inputs();
+        Object recipes = level.getRecipeManager().getRecipes();
+        if (memo.valid(raw, recipes, null)) return memo.value();
+        searches++;
         Optional<RecipeHolder<CrucibleRecipe>> r = level.getRecipeManager().getRecipeFor(ModRecipes.CRUCIBLE_TYPE.get(),
-                new CrucibleRecipe.Input(CrucibleRecipe.copy(inputs())), level);
+                new CrucibleRecipe.Input(CrucibleRecipe.copy(raw)), level);
+        memo.put(raw, recipes, null, r.orElse(null));
         return r.orElse(null);
     }
 
