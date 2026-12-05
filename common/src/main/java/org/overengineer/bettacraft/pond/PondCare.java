@@ -131,6 +131,7 @@ public final class PondCare {
         boolean nature = Features.enabled(Feature.POND_NATURE);
         BlockPos center = r.surface().length > 0 ? BlockPos.of(r.surface()[0]) : be.getBlockPos();
         be.iceBlocks = countIce(level, r);
+        adoptOldIce(level, be, r); // M76
         be.plants = r.plants().size();
 
         // temperature
@@ -151,7 +152,7 @@ public final class PondCare {
         if (nature && days > 0) {
             weather(level, be, r, wb, days, center);
             frost(level, be, r, air);
-        } else if (be.iceBlocks > 0 && !nature) {
+        } else if (!be.frozenIce.isEmpty() && !nature) {
             frost(level, be, r, 10.0F); // nature off: the ice of the pond thaws
         }
         // the water of the lines tops it up
@@ -297,7 +298,8 @@ public final class PondCare {
 
     /**
      * Frost: below 0 C air the open water at the surface with water below it freezes into vanilla ice, a few blocks per step;
-     * while the water is warm (a heater keeps it at 4 C or more) or the air above 2 C, the ice of the pond thaws again.
+     * while the water is warm (a heater keeps it at 4 C or more) or the air above 2 C, the ice of the pond thaws again. M76 (N7): only
+     * the ice the pond froze itself ({@link PondPumpBlockEntity#frozenIce}); ice a player put on the water stays.
      */
     static void frost(ServerLevel level, PondPumpBlockEntity be, PondScan.Result r, float air) {
         PondData d = be.data;
@@ -317,22 +319,38 @@ public final class PondCare {
                 level.setBlock(q, Blocks.ICE.defaultBlockState(), 3);
                 changed++;
                 be.iceBlocks++;
+                be.frozenIce.add(q.asLong());
+                be.setChanged();
             }
             if (before == 0 && be.iceBlocks > 0) log(level, be, "log.bettacraft.pond.frozen", String.format(Locale.ROOT, "%.1f", air));
-        } else if (thaw && be.iceBlocks > 0) {
-            for (long l : r.surface()) {
-                if (changed >= per) break;
-                q.set(l);
-                if (!PondScan.isIce(level.getBlockState(q))) continue;
+        } else if (thaw && !be.frozenIce.isEmpty()) {
+            var it = be.frozenIce.iterator();
+            while (it.hasNext() && changed < per) {
+                q.set(it.nextLong());
+                it.remove();
+                be.setChanged();
+                if (!level.isLoaded(q) || !PondScan.isIce(level.getBlockState(q))) continue; // broken or melted meanwhile
                 level.setBlock(q, Blocks.WATER.defaultBlockState(), 3);
                 changed++;
-                be.iceBlocks--;
+                be.iceBlocks = Math.max(0, be.iceBlocks - 1);
             }
-            if (be.iceBlocks <= 0) {
-                be.iceBlocks = 0;
-                log(level, be, "log.bettacraft.pond.thawed");
-            }
+            if (be.frozenIce.isEmpty()) log(level, be, "log.bettacraft.pond.thawed");
         }
+    }
+
+    /**
+     * M76 (N7): a pump saved before M76 counted its ice but did not note where it was: its ice on the surface now is taken as its own
+     * once (that was the old rule; it thaws as before).
+     */
+    static void adoptOldIce(ServerLevel level, PondPumpBlockEntity be, PondScan.Result r) {
+        if (!be.frozenIceUnknown) return;
+        be.frozenIceUnknown = false;
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (long l : r.surface()) {
+            q.set(l);
+            if (PondScan.isIce(level.getBlockState(q))) be.frozenIce.add(l);
+        }
+        be.setChanged();
     }
 
     /** The water of the pump's lines (reservoirs, other mods' tanks) tops the level up. */

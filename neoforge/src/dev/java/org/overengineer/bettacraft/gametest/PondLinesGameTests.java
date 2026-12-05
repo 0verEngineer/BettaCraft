@@ -482,4 +482,77 @@ public final class PondLinesGameTests {
             h.succeed();
         });
     }
+
+    // ------------------------------------------------------------------ M76
+
+    /**
+     * M76 (N6): the lower stone of a cascade with a pipe of its own is fed with the cascade and not a second time on its own (it was
+     * fed twice and its oxygen counted twice): still three feeds, the cascade of two, every stone in exactly one feed.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_pond_lines", timeoutTicks = 200)
+    public static void pondCascadeStoneWithItsOwnPipeCountsOnce(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        PondGameTests.Basin b = basin(h);
+        Features3 f = features(h);
+        // the lower stone's own pipe: at its back (14, 4, 1), joined to the line at (14, 4, 0)
+        pipes(h, new BlockPos(14, 4, 1));
+        settle(h);
+        PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
+        be.overrides.air = 20F;
+        be.setRole(Direction.UP, PondFaceRole.FEATURE);
+        be.setRole(Direction.DOWN, PondFaceRole.FEATURE);
+        be.rescan(level);
+        run(h, be, 3);
+        PondDevices.Devices d = be.devices();
+        WaterFeatureBlockEntity lower = feature(h, f.fall2());
+        boolean onLine = d.lanes().stream().anyMatch(l -> l.use() == PondLines.Use.FEATURE && PondWaterFeatures.on(level, l.network()).contains(lower));
+        h.assertTrue(onLine, "the lower stone has a pipe of its own on the feature line");
+        long times = d.features().stream().mapToLong(x -> x.chain().stream().filter(s -> s == lower).count()).sum();
+        h.assertTrue(times == 1, "the lower stone is in one feed: " + times);
+        java.util.Set<WaterFeatureBlockEntity> all = new java.util.HashSet<>();
+        int stones = 0;
+        for (PondWaterFeatures.Feed x : d.features()) {
+            stones += x.chain().size();
+            all.addAll(x.chain());
+        }
+        h.assertTrue(all.size() == stones && stones == 4, "every feature in one feed: " + stones + " in feeds, " + all.size() + " different");
+        h.assertTrue(d.features().size() == 3, "three feeds (the cascade is one): " + d.features().size());
+        h.assertTrue(lower.running() && lower.cascade() == 1, "the lower stone runs as the cascade's second step: " + lower.state() + " " + lower.cascade());
+        PondWaterFeatures.Feed cascade = d.features().stream().filter(x -> x.chain().size() == 2).findFirst().orElse(null);
+        h.assertTrue(cascade != null && Math.abs(PondWaterFeatures.weight(cascade) - 1.5) < 1e-9, "a cascade of two weighs 1.5");
+        h.succeed();
+    }
+
+    /**
+     * M76 (U3, Prüfweg): the pump does not look for its devices every care step: they are kept (five seconds, or until a pipe changes).
+     * Logs how long one search takes with a line of 512 pipes (the review's worry was long pond lines).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_pond_lines", timeoutTicks = 200)
+    public static void pondDevicesAreKeptBetweenCareSteps(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        PondGameTests.Basin b = basin(h);
+        features(h);
+        // a long line: up from behind the first stone and a field of 16 x 32 pipes at y 7 (above the pond)
+        pipes(h, new BlockPos(14, 6, 0));
+        for (int z = 0; z < 16; z++) for (int x = 0; x < 32; x++) pipes(h, new BlockPos(x, 7, z));
+        settle(h);
+        PondPumpBlockEntity be = PondGameTests.pump(h, b.pump());
+        be.overrides.air = 20F;
+        be.setRole(Direction.UP, PondFaceRole.FEATURE);
+        be.rescan(level);
+        PondCare.care(level, be, 20);
+        PondDevices.Devices first = be.devices();
+        int nodes = first.lanes().stream().mapToInt(l -> l.network().size()).max().orElse(0);
+        h.assertTrue(nodes > 512, "the long line: " + nodes + " pipes");
+        for (int i = 0; i < 5; i++) PondCare.care(level, be, 20);
+        h.assertTrue(be.devices() == first, "the devices are kept between care steps");
+        PondDevices.find(level, be);
+        long t0 = System.nanoTime();
+        int n = 20;
+        for (int i = 0; i < n; i++) PondDevices.find(level, be);
+        double us = (System.nanoTime() - t0) / 1e3 / n;
+        org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[gametest] M76 U3: one device search of a pond with a line of {} pipes: {} us",
+                nodes, String.format(java.util.Locale.ROOT, "%.1f", us));
+        h.succeed();
+    }
 }
