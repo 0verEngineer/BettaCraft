@@ -34,23 +34,21 @@ public final class TestGuards {
     /** The dev mod groups of this run (NeoForge: {@code compat} unless -PnoCompat, plus every group flag). */
     public static final Set<String> GROUPS = Arrays.stream(System.getProperty("bettacraft.devgroups", "").toLowerCase(Locale.ROOT).split(","))
             .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet());
-    /** Mod id -> the dev group that brings it, NeoForge. */
+    /**
+     * Mod id -> the dev group that brings it, NeoForge 26.3 (gradle/dev-mods.json of this branch and the compat mods of
+     * neoforge/build.gradle). Mods without a 26.3 build (Fintastic, Critters and Companions, Shiny, Alex's Caves, Ice and Fire,
+     * Fish Eggs, Mekanism, EnderIO, Flux Networks, Refined Storage, Create, Sable, FTB Quests, KubeJS, Cable Facades) are in no
+     * group here: their tests skip (VersionGaps).
+     */
     private static final Map<String, String> NEOFORGE = Map.ofEntries(
-            Map.entry("betterfishtanks", "compat"), Map.entry("fintastic", "compat"), Map.entry("fishofthieves", "compat"),
-            Map.entry("aquaculture", "compat"), Map.entry("naturalist", "compat"),
-            Map.entry("crittersandcompanions", "aquatic"), Map.entry("livingthings", "aquatic"), Map.entry("shiny", "aquatic"),
-            Map.entry("alexscaves", "aquatic"), Map.entry("iceandfire", "aquatic"), Map.entry("fisheggs", "aquatic"),
-            Map.entry("mekanism", "power"), Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
-            Map.entry("fluxnetworks", "power"), Map.entry("mekanismcovers", "power"),
-            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"),
-            Map.entry("create", "create"), Map.entry("sable", "create"),
-            Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"), Map.entry("kubejs", "kubejs"),
-            Map.entry("cable_facades", "facades"), Map.entry("moderndynamics", "pipes"));
-    /** Mod id -> the dev group that brings it, Fabric. */
+            Map.entry("betterfishtanks", "compat"), Map.entry("fishofthieves", "compat"), Map.entry("aquaculture", "compat"),
+            Map.entry("naturalist", "aquatic"), Map.entry("livingthings", "aquatic"),
+            Map.entry("powah", "power"), Map.entry("pipez", "power"),
+            Map.entry("ae2", "storage"), Map.entry("moderndynamics", "pipes"));
+    /** Mod id -> the dev group that brings it, Fabric 26.3 (no FTB Quests, Critters and Companions or Refined Storage there). */
     private static final Map<String, String> FABRIC = Map.ofEntries(
-            Map.entry("betterfishtanks", "fabricintegration"), Map.entry("crittersandcompanions", "fabricintegration"),
-            Map.entry("fishofthieves", "fabricintegration"), Map.entry("naturalist", "fabricintegration"),
-            Map.entry("refinedstorage", "fabricintegration"), Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"));
+            Map.entry("betterfishtanks", "fabricintegration"), Map.entry("fishofthieves", "fabricintegration"),
+            Map.entry("naturalist", "fabricintegration"), Map.entry("livingthings", "fabricintegration"));
     private static final Map<String, List<String>> SKIPPED = new TreeMap<>();
     private static final AtomicBoolean HOOK = new AtomicBoolean();
 
