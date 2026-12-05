@@ -32,6 +32,20 @@ public interface LoaderHooks {
     /** The end of a player's tick as the loader announces it to other mods (FTB Quests checks its tasks there). */
     void playerTickPost(ServerPlayer player);
 
+    /** M76: blocks a stand-in protection mod keeps from every player (right-clicks on them are cancelled by the loader's event). */
+    java.util.Set<net.minecraft.core.BlockPos> PROTECTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** M76: registers the stand-in protection mod once (a listener of the loader's right-click event, like FTB Chunks). */
+    void installProtection();
+
+    /**
+     * M76: the transfer checks of Fabric's transfer API (review H2, U2) on our blocks at {@code reservoir} (1000 mB water) and
+     * {@code foodMaker} (items in its output); null when they pass, else what failed. NeoForge has no transactions: null.
+     */
+    default String transferChecks(ServerLevel level, net.minecraft.core.BlockPos reservoir, net.minecraft.core.BlockPos foodMaker) {
+        return null;
+    }
+
     interface ForeignTank {
         IFluidHandler handler();
 
