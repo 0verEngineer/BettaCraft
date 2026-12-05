@@ -92,6 +92,11 @@ final class SwayPatch {
             return new Template(copy, stride, format.getOffset(VertexFormatElement.POSITION), vertices);
         }
 
+        /** Unit tests: an empty template of {@code vertices} of {@code stride} bytes, the position at {@code posOffset}. */
+        static Template forTest(int vertices, int stride, int posOffset) {
+            return new Template(MemoryUtil.memCalloc(vertices * stride), stride, posOffset, vertices);
+        }
+
         void free() {
             if (freed) return;
             freed = true;
@@ -249,6 +254,10 @@ final class SwayPatch {
         float rx = BlockPos.getX(key), ry = BlockPos.getY(key), rz = BlockPos.getZ(key);
         int stride = tpl.stride;
         long a = tpl.address + (long) mm.rootQuadStart[j] * 4 * stride + tpl.posOffset;
+        if (m.coralModes == 0 && m.clip == null) {
+            patchSway(m, a, stride, rx, rz, time, sway);
+            return;
+        }
         SwayKernel k = KERNEL;
         k.begin(m, time, sway, anim);
         for (PlantMeshRenderer.Layer l : m.layers) {
@@ -262,6 +271,32 @@ final class SwayPatch {
                     MemoryUtil.memPutFloat(a + 8, rz + k.z);
                     a += stride;
                 }
+            }
+        }
+    }
+
+    /**
+     * The common case, as {@link SwayKernel} computes it for a plant without coral motions and without a clip: only x and z
+     * move (y stays as uploaded), and a vertex whose sway amplitude is 0 (at the root) never moves, so it is not written at all.
+     */
+    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, float rx, float rz, float time, float sway) {
+        float sA = 0, cA = 0, sC = 0, cC = 0;
+        if (m.swayMax > 0 && sway > 0) {
+            double t1 = time * SwayKernel.W + m.phase, t2 = time * SwayKernel.W * 0.8 + m.phase * 1.3;
+            sA = (float) Math.sin(t1) * sway;
+            cA = (float) Math.cos(t1) * sway;
+            sC = (float) Math.sin(t2) * sway * 0.6F;
+            cC = (float) Math.cos(t2) * sway * 0.6F;
+        }
+        for (PlantMeshRenderer.Layer l : m.layers) {
+            int verts = l.light.size() * 4;
+            if (verts == 0) continue;
+            float[] v = l.v.elements(), pre = l.pre;
+            for (int i = 0, o = 0, p = 0; i < verts; i++, o += PlantMeshRenderer.STRIDE, p += PlantMeshRenderer.PRE, a += stride) {
+                float amp = pre[p];
+                if (amp == 0) continue;
+                MemoryUtil.memPutFloat(a, rx + v[o] + amp * (sA * pre[p + 2] + cA * pre[p + 1]));
+                MemoryUtil.memPutFloat(a + 8, rz + v[o + 2] + amp * (cC * pre[p + 4] - sC * pre[p + 3]));
             }
         }
     }
