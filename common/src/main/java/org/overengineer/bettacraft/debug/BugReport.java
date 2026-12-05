@@ -38,7 +38,8 @@ import org.overengineer.bettacraft.tank.TankMultiblock;
  * M57: {@code /bettacraft report}: a text file to attach to a GitHub issue ({@link #ISSUE_URL}): the versions of the mod,
  * loader, Minecraft and Java, the integrations and every loaded mod, the config values that differ from the default,
  * the debug switches, the data of the tank the player looks at (with its animals) and of the animal looked at, and the
- * end of the debug log.
+ * end of the debug log. M76: no absolute paths (the game directory is left out, it holds the user name), no addresses; the
+ * entity UUIDs and the mod list stay (the handbook page "Reporting bugs" says what the report contains).
  */
 public final class BugReport {
     public static final String ISSUE_URL = "https://github.com/0verEngineer/BettaCraft/issues/new?template=bug_report.yml";
@@ -99,7 +100,7 @@ public final class BugReport {
         for (LogArea a : LogArea.values()) {
             out.add(a.id + ": " + DebugLog.level(a) + (DebugLog.overridden(a) ? " (by /bettacraft debug)" : ""));
         }
-        out.add("File: " + DebugLog.file().file().toAbsolutePath().normalize());
+        out.add("File: " + shown(DebugLog.file().file()));
         out.add("");
         out.add("## Integrations loaded");
         int n = 0;
@@ -200,21 +201,65 @@ public final class BugReport {
         return BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()) + " " + e.getUUID() + " at " + e.blockPosition() + ": " + tag;
     }
 
+    /** M76 (N10): how long the report waits for the debug log's writer thread (it runs on the server thread). */
+    static final long FLUSH_MS = 250;
+    /** M76 (N10): the most bytes read from the end of the debug log (up to 10 MB) for its last lines. */
+    static final int TAIL_BYTES = 256 * 1024;
+
     private static void debugLogTail(List<String> out) {
         out.add("## End of the debug log");
         DebugLogFile f = DebugLog.file();
-        f.flush(2000);
+        if (!f.flush(FLUSH_MS)) out.add("(the newest lines may be missing: the debug log was still writing)");
         Path p = f.file();
         if (!Files.exists(p)) {
             out.add("(no debug log in this session: /bettacraft debug all on, reproduce the problem, then /bettacraft report)");
             return;
         }
         try {
-            List<String> all = Files.readAllLines(p, StandardCharsets.UTF_8);
-            out.addAll(all.subList(Math.max(0, all.size() - DEBUG_LOG_LINES), all.size()));
+            out.addAll(tail(p, DEBUG_LOG_LINES, TAIL_BYTES));
         } catch (IOException | RuntimeException e) {
-            out.add("(cannot read " + p + ": " + e + ")");
+            out.add("(cannot read " + shown(p) + ": " + e.getClass().getSimpleName() + ")");
         }
+    }
+
+    /**
+     * M76 (N10): the last {@code lines} lines of {@code p}, reading at most its last {@code maxBytes} bytes (the debug log
+     * has up to 10 MB; the whole file was read on the server thread before). A line cut by the window is left out.
+     */
+    static List<String> tail(Path p, int lines, int maxBytes) throws IOException {
+        byte[] buf;
+        boolean cut;
+        try (java.nio.channels.SeekableByteChannel ch = Files.newByteChannel(p)) {
+            long size = ch.size();
+            int n = (int) Math.min(size, maxBytes);
+            cut = size > n;
+            ch.position(size - n);
+            java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(n);
+            while (bb.hasRemaining() && ch.read(bb) > 0) {}
+            buf = java.util.Arrays.copyOf(bb.array(), bb.position());
+        }
+        String text = new String(buf, StandardCharsets.UTF_8);
+        if (cut) {
+            int nl = text.indexOf('\n');
+            text = nl < 0 ? "" : text.substring(nl + 1);
+        }
+        List<String> all = new ArrayList<>(text.lines().toList());
+        return new ArrayList<>(all.subList(Math.max(0, all.size() - lines), all.size()));
+    }
+
+    /**
+     * M76 (N10): a path for the report, relative to the game directory ({@code logs/bettacraft-debug.log}), so the report
+     * does not carry the user name of the computer; a path outside it keeps only its file name.
+     */
+    static String shown(Path p) {
+        Path abs = p.toAbsolutePath().normalize();
+        try {
+            Path game = Platform.get().gameDir().toAbsolutePath().normalize();
+            if (abs.startsWith(game)) return game.relativize(abs).toString().replace('\\', '/');
+        } catch (RuntimeException | LinkageError e) {
+            // no platform (unit tests)
+        }
+        return "<...>/" + abs.getFileName();
     }
 
     /** Writes the report to {@code <game dir>/logs/bettacraft-report-<time>.txt}. */
