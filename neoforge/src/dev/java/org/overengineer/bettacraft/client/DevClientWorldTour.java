@@ -1286,7 +1286,14 @@ final class DevClientWorldTour {
     static final String COUNTERS = System.getProperty("bettacraft.tour.counters", "MiniatureRenderer.lastFrameNanos,MiniaturePlants.lastNanos,"
             + "MiniatureStats.cpuPlantVerticesMain,MiniatureStats.cpuPlantVerticesShadow,MiniatureStats.cpuSwayVerticesMain,MiniatureStats.staticPlantDraws,"
             + "MiniatureStats.staticPlantBytes,MiniatureStats.tanksSway,MiniatureStats.tanksStatic,MiniatureStats.tanksVoxel,MiniatureStats.tanksOccluded,"
-            + "IrisShadowStage.lastNanos,MiniatureStats.staticPlantDrawsShadow");
+            + "IrisShadowStage.lastNanos,MiniatureStats.staticPlantDrawsShadow,"
+            // M77 (A1): the end of the sway batch, the interior, the static vertices, running totals (mean per frame = difference of
+            // two lines / difference of frames), and the counters of the patched sway (M77; "-" before it)
+            + "MiniatureStats.swayEndBatchNanos,MiniatureStats.staticPlantVertices,MiniatureStats.interiorVerticesMain,MiniatureStats.interiorNanos,"
+            + "MiniatureStats.frames,MiniatureStats.swayNanosTotal,MiniatureStats.interiorNanosTotal,MiniatureStats.miniatureNanosTotal,"
+            + "MiniatureStats.swayPatchNanos,MiniatureStats.swayUploadNanos,MiniatureStats.swayUploadBytes,MiniatureStats.swayPlantsUpdated,"
+            + "MiniatureStats.swayPlantsInRange,MiniatureStats.swayPlantsFresh,MiniatureStats.swayGovernor,MiniatureStats.swayRangeFactor,"
+            + "MiniatureStats.swayTemplateBytes");
 
     private static String counters(net.minecraft.server.MinecraftServer server) {
         StringBuilder b = new StringBuilder();
