@@ -343,6 +343,9 @@ public final class ClientSetup {
 
     /** The player left a server or world: the client caches go (M17), the genetics back to the built-in ones. */
     public static void onLogout() {
+        // M76 (U8): the screens and the outline of the world that was left
+        org.overengineer.bettacraft.client.screen.FilterLinkScreen.forget();
+        org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.last = null;
         org.overengineer.bettacraft.util.ClientBlockEntitySets.purgeLevel(null);
         org.overengineer.bettacraft.client.interior.ClientInteriorCache.clear();
         org.overengineer.bettacraft.client.interior.PlantMeshRenderer.clear();

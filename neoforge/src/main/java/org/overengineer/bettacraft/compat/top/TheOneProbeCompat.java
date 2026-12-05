@@ -75,7 +75,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             if (hit == null) {
                 // M64: the tank's name instead of the block name "Tank" (the icon and the mod name as in TOP's own header)
                 if (!(level instanceof ServerLevel server)) return false;
-                Component title = InfoLines.tankTitle(InfoData.tank(server, data.getPos()));
+                Component title = InfoLines.tankTitle(tankData(server, data.getPos()));
                 if (title == null) return false;
                 IProbeInfo head = info.horizontal();
                 head.item(new net.minecraft.world.item.ItemStack(state.getBlock().asItem())); // 1.21.11: getCloneItemStack is protected
@@ -94,6 +94,23 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             return true;
         });
         return null;
+    }
+
+    /** M76 (U7): the tank data of the last probe (the header and the lines of one probe asked for it twice in the same tick). */
+    private static java.lang.ref.WeakReference<ServerLevel> lastLevel = new java.lang.ref.WeakReference<>(null);
+    private static long lastPos, lastTick = Long.MIN_VALUE;
+    private static net.minecraft.nbt.CompoundTag lastTank;
+
+    /** {@link InfoData#tank} once per level, position and tick (TOP calls its providers on the server thread). */
+    static synchronized net.minecraft.nbt.CompoundTag tankData(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        long tick = level.getGameTime();
+        if (level != lastLevel.get() || pos.asLong() != lastPos || tick != lastTick) {
+            lastTank = InfoData.tank(level, pos);
+            lastLevel = new java.lang.ref.WeakReference<>(level);
+            lastPos = pos.asLong();
+            lastTick = tick;
+        }
+        return lastTank;
     }
 
     /** The name of the mod of {@code e} (TOP's own header shows it). */
@@ -136,7 +153,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
             if (state.getBlock() instanceof TankBlock) {
                 if (InfoTarget.inhabitantBehindGlass(level, player) != null) return; // the display override shows the animal
                 OverlayProvider.used(OverlayProvider.Overlay.TOP); // M69.5
-                add(info, InfoLines.tank(InfoData.tank(server, data.getPos()), details(mode, player)));
+                add(info, InfoLines.tank(tankData(server, data.getPos()), details(mode, player)));
                 return;
             }
             add(info, InfoLines.block(level, data.getPos(), state, InfoData.block(server, data.getPos()), details(mode, player)));
