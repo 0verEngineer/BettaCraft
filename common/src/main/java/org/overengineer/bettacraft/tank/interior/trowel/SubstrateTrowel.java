@@ -245,7 +245,7 @@ public final class SubstrateTrowel {
         return have - taken.getOrDefault(item, 0);
     }
 
-    /** Plain stacks of the item in the inventory (main, armour, off hand); the trowel itself never counts. */
+    /** Every stack of the item in the inventory (main, armour, off hand; renamed ones too); the trowel itself never counts. */
     static int count(Inventory inv, Item item) {
         int n = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {

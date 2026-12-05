@@ -55,7 +55,7 @@ public final class ClientConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         CHECK_FOR_UPDATES = b.comment("Once per game start, ask GitHub (api.github.com, the release list of Bettacraft) whether a newer version for this",
-                        "loader and Minecraft version is out, and say so in the chat with links to CurseForge, the jar and the release page.",
+                        "loader and Minecraft version is out, and say so in the chat with links to CurseForge, Modrinth, the jar and the release page.",
                         "Nothing about you or your computer is sent. Off: no request and no message")
                 .define("checkForUpdates", true);
         b.comment("Rendering of tanks, fish and interior miniatures").push("render");
