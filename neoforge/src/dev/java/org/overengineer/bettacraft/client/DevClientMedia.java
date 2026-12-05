@@ -43,9 +43,20 @@ final class DevClientMedia {
                 mc.stop();
                 return;
             }
+            // M76: the build checks both names (gradle/dev-runs.gradle); here again, since this deletes a folder: a plain folder
+            // directly in saves, never the source and never the showcase
+            Path copy = saves.resolve(COPY).normalize();
+            if (COPY.isBlank() || COPY.contains("/") || COPY.contains("\\") || COPY.contains("..") || !saves.normalize().equals(copy.getParent())
+                    || COPY.equals(SOURCE) || COPY.equals("Bettacraft Schaukasten")) {
+                LOGGER.error("[smoketest] media: refusing to replace the world '{}' (not a plain copy name of its own)", COPY);
+                mc.stop();
+                return;
+            }
             try {
-                delete(saves.resolve(COPY));
-                copy(saves.resolve(SOURCE), saves.resolve(COPY));
+                delete(copy);
+                copy(saves.resolve(SOURCE), copy);
+                // M76: marks the folder as the media run's own copy (the next run may replace it, gradle/dev-runs.gradle)
+                Files.writeString(copy.resolve("bettacraft_media_copy.txt"), "copied from " + SOURCE + " by the media run\n");
             } catch (IOException ex) {
                 LOGGER.error("[smoketest] media: copying the showcase world failed", ex);
                 mc.stop();

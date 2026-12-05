@@ -162,6 +162,8 @@ public final class FabricGameTests implements ModInitializer {
                 tests.removeIf(t -> prefixes.stream().noneMatch(p -> t.testName().toLowerCase(Locale.ROOT).startsWith(p)
                         || t.testName().toLowerCase(Locale.ROOT).contains("." + p) || t.batchName().toLowerCase(Locale.ROOT).startsWith(p)));
                 LOGGER.info("[gametest] -Pgametests={}: {} of {} tests", only, tests.size(), before);
+                // M76: a prefix without a match (a typo) ran nothing and the run was green ("All 0 required tests passed")
+                if (tests.isEmpty()) throw new IllegalStateException("-Pgametests=" + only + " matches none of the " + before + " GameTests");
             }
             // M63: -Pgametestrepeat=<n>
             org.overengineer.bettacraft.gametest.GameTestRepeat.repeat(tests, Integer.getInteger("bettacraft.gametest.repeat", 1));

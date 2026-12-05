@@ -44,6 +44,8 @@ public final class GameTestFilter {
                 tests.removeIf(t -> prefixes.stream().noneMatch(p -> t.testName().toLowerCase(Locale.ROOT).startsWith(p)
                         || t.batchName().toLowerCase(Locale.ROOT).startsWith(p)));
                 LOGGER.info("[gametest] -Pgametests={}: {} of {} tests", ONLY, tests.size(), before);
+                // M76: a prefix without a match (a typo) ran nothing and the run was green ("All 0 required tests passed")
+                if (tests.isEmpty()) throw new IllegalStateException("-Pgametests=" + ONLY + " matches none of the " + before + " GameTests");
             }
             GameTestRepeat.repeat(tests, REPEAT);
         } catch (ReflectiveOperationException e) {
