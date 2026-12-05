@@ -377,7 +377,7 @@ public final class DataSafetyGameTests {
             BaseContainerBlockEntity be = h.getBlockEntity(locked, BaseContainerBlockEntity.class);
             CompoundTag tag = be.saveWithoutMetadata(level.registryAccess());
             // 26.x: the lock is an item predicate ("lock"); the player holds nothing, so a diamond key keeps him out
-            tag.put(net.minecraft.world.LockCode.TAG_LOCK, net.minecraft.world.LockCode.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,
+            tag.put(net.minecraft.world.LockCode.TAG_LOCK, net.minecraft.world.LockCode.CODEC.encodeStart(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
                     new net.minecraft.world.LockCode(net.minecraft.advancements.predicates.ItemPredicate.Builder.item()
                             .of(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), Items.DIAMOND).build())).getOrThrow());
             be.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));

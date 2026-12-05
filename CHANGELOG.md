@@ -7,7 +7,7 @@ version as release notes.
 ## [Unreleased]
 
 Fixes from the code review (M76): lost or duplicated items and animals, moved, copied and joined tanks, Fabric
-memory leaks and double drawing, tick costs, release and test tooling, docs.
+memory leaks, render and tick costs, release and test tooling, docs.
 
 ### Changed
 - Release tags are only published from a commit on the release branch of their Minecraft version; a filled "Unreleased"
@@ -65,8 +65,6 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
 - The Fabric jar is now checked as strictly as the NeoForge jar (shared rules); the Fabric handbook is rebuilt when only
   the lang files change.
 - Dev tooling: the Fabric dev build works when Gradle's configuration cache is reused.
-- On Fabric, filter jets and hoses, air hoses, monitors and the tank details (small animals, floating plants, algae, the
-  sign) were drawn twice every frame (translucent parts looked denser, everything cost double).
 - Air hoses outside the view were still built every frame.
 - A lower waterfall stone with a pipe of its own was fed twice and its oxygen counted twice.
 - A thaw turned every ice block on the pond's surface into water, including ice a player placed; now only the ice the

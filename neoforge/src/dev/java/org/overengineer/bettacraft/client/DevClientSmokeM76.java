@@ -188,7 +188,8 @@ final class DevClientSmokeM76 {
         then(40, () -> {
             int n = MonitorRenderer.rebuilds - r0[0];
             LOGGER.info("[smoketest] M76 alarm past its limit: the dashboard worked out {} times in 40 ticks (blinking)", n);
-            if (n < 5) problem("the alarm tile does not blink: " + n + " new dashboards in 40 ticks");
+            // the blink toggles every 10 ticks: 4 new dashboards in 40 ticks (1.21.1 also got the data updates of the monitor on top)
+            if (n < 3) problem("the alarm tile does not blink: " + n + " new dashboards in 40 ticks");
         });
         then(1, () -> grab("dashboard_alarm_a", img, 0));
         then(10, () -> grab("dashboard_alarm_b", img, 1));
