@@ -6,7 +6,10 @@ package org.overengineer.bettacraft.client.interior;
  * (outside the Iris shadow pass), the shadow counters by every shadow pass.
  */
 public final class MiniatureStats {
-    /** Miniature plants (outside): vertices written on the CPU in the last main pass / the last shadow pass. */
+    /**
+     * Miniature plants (outside): vertices written on the CPU in the last main pass / the last shadow pass (M77: always 0, the
+     * plants sway in their patched static buffers, {@link SwayPatch}).
+     */
     public static int cpuPlantVerticesMain, cpuPlantVerticesShadow;
     /** Swaying foreign water plants of the miniatures ({@link MiniatureSway}): vertices of the last main / shadow pass. */
     public static int cpuSwayVerticesMain, cpuSwayVerticesShadow;
@@ -16,10 +19,10 @@ public final class MiniatureStats {
     public static long staticPlantBytes, staticPlantVertices;
     /** Tanks in the sway stage / the static stage / with plant voxels in the last main frame (only tanks with mesh plants). */
     public static int tanksSway, tanksStatic, tanksVoxel;
-    /** Plants drawn swaying (CPU) / static in the last main frame. */
+    /** Plants swaying / static in the last main frame. */
     public static int plantsSway, plantsStatic;
-    /** Tanks that wanted to sway but stayed static for the vertex budget, tanks without static buffers for the VRAM budget. */
-    public static int tanksOverVertexBudget, tanksOverVramBudget;
+    /** Tanks without static buffers for the VRAM budget. */
+    public static int tanksOverVramBudget;
     /** Tank miniatures left out in the last frame because the world renderer did not draw their chunk sections (M2). */
     public static int tanksOccluded;
     /** Which occlusion source is in use: "sodium", "vanilla" or "none". */
@@ -42,6 +45,30 @@ public final class MiniatureStats {
      * miniature plants (filling + upload/draw), the interior loop, the whole miniature pass.
      */
     public static long frames, swayNanosTotal, interiorNanosTotal, miniatureNanosTotal;
+    /**
+     * M77, the patched sway of the last main frame ({@link SwayPatch}): time writing the poses and uploading, bytes uploaded,
+     * plants updated, plants in range (swaying), those whose pose is fresh (updated within the longest interval; equal to the
+     * plants in range unless a cell's buffer was refused), the oldest pose in range (ns).
+     */
+    public static long swayPatchNanos, swayUploadNanos, swayUploadBytes, swayMaxAgeNanos;
+    public static int swayPlantsUpdated, swayPlantsInRange, swayPlantsFresh, swayVerticesInRange;
+    /** M77: the governor ({@link SwaySchedule}): its factor on the threshold, its factor on the sway distance, the longest interval (frames). */
+    public static double swayGovernor = 1, swayRangeFactor = 1;
+    public static int swayMaxInterval;
+    /**
+     * M77, the guard "no plant stands still that is nearer than a swaying one" (tanks in view): the distance of the nearest plant
+     * that could move but stands still, of the farthest that moves (blocks).
+     */
+    public static double swayNearestStill, swayFarthestMoving;
+    /** M77: native memory of the templates kept for patching (bytes), cells whose buffer was refused for patching (they stay static). */
+    public static long swayTemplateBytes;
+    public static int swayBadCells;
+    /**
+     * M77, running totals for the guards of a stretch (the smoke scene takes differences): main frames patched, frames in which
+     * a plant in range had no fresh pose, frames in which a plant stood still nearer than a swaying one, the time patching and
+     * uploading (ns).
+     */
+    public static long swayFrames, swayFramesStale, swayFramesOrder, swayWorkNanosTotal;
 
     private MiniatureStats() {}
 }
