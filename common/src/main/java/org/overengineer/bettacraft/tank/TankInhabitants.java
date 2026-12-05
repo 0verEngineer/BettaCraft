@@ -855,7 +855,7 @@ public final class TankInhabitants {
 
     /**
      * Reason why the tank block at {@code pos} must not be broken: a player in its interior (M15), living inhabitants or
-     * eggs inside (PLAN 4.1).
+     * eggs inside (PLAN 4.1), animals packed for a trip (M76.2).
      */
     public static Optional<Component> breakBlockedReason(Level level, BlockPos pos) {
         TankBlockEntity controller = TankMultiblock.getController(level, pos);
@@ -882,6 +882,10 @@ public final class TankInhabitants {
         if (young > 0) return Optional.of(Component.translatable("message.bettacraft.tank.break_blocked_clutch", young));
         if (tank.breedingBox()) {
             return Optional.of(Component.translatable("message.bettacraft.tank.break_blocked_box"));
+        }
+        // M76.2 (M6): animals packed for a trip (a tank on a moving structure) are inhabitants too
+        if (!controller.stowed().isEmpty()) {
+            return Optional.of(Component.translatable("message.bettacraft.tank.break_blocked_packed", controller.stowed().size()));
         }
         if (level instanceof ServerLevel server) {
             List<Entity> live = liveInhabitants(server, tank);

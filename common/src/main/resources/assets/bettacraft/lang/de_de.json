@@ -1949,6 +1949,7 @@
   "message.bettacraft.breeding_box.no_water": "Das Becken hat kein Wasser",
   "message.bettacraft.breeding_box.none": "In diesem Becken ist kein Ablaichkasten",
   "message.bettacraft.tank.break_blocked_box": "Erst den Ablaichkasten herausnehmen (Menü, Tab Zucht)",
+  "message.bettacraft.tank.break_blocked_packed": "%s Tier(e) sind für die Fahrt verpackt: erst das Becken absetzen",
   "message.bettacraft.tank.break_blocked_clutch": "In diesem Becken sind noch %s Eier oder Junge von Beifischen",
   "message.bettacraft.tankmates.all_in": "%s × %s eingesetzt",
   "message.bettacraft.tankmates.some_in": "%s eingesetzt, %s bleiben in der Tüte (Becken voll)",
