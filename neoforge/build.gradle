@@ -495,6 +495,12 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            if (project.hasProperty('smoketestm76')) {
+                // gradlew runClient -Psmoketestm76: the M76 scene (the render cost of the renderers that draw off screen: filters, air
+                // hoses, monitor, tank controllers; second draws in one frame, the kept dashboard; run/screenshots/bettacraft_m76_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m76only', 'true'
+            }
             if (project.hasProperty('smoketestm75')) {
                 // gradlew runClient -Psmoketestm75: the M75 scene (the substrate trowel in a tank interior: the outlines of 9x9, fill and
                 // removing, the messages, the mixed floor, shift + mouse wheel, the menu en and de; run/screenshots/bettacraft_m75_*.png)
