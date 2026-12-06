@@ -356,7 +356,7 @@ public final class MiniatureRenderer {
     /** M77, smoke tests: the plants of the tanks in view in the sway stage ({@link MiniaturePlants#swayProbes}). */
     static List<Object[]> swayProbes() {
         List<Object[]> out = new ArrayList<>();
-        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
         for (Frame f : FRAMES) {
             if (f.visible() && f.region().plantStage == PlantStages.SWAY) SwayPatch.probes(f.region(), f.tank(), cam, lastSway, out);
         }

@@ -1,16 +1,16 @@
 package org.overengineer.bettacraft.client.interior;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormatElement;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 import java.nio.ByteBuffer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.opengl.GL15;
 import org.lwjgl.system.MemoryUtil;
 import org.overengineer.bettacraft.config.ClientConfig;
 import org.overengineer.bettacraft.tank.TankData;
@@ -20,7 +20,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * cell in the block format, {@link MiniatureMesh#staticPlants}) are the only geometry of the plants, also near: for the cells
  * of tanks within reach of the sway (resource level 2) the client keeps the bytes it uploaded as a template, writes the new
  * positions of the plants into it ({@link SwayKernel}: the same formula as inside, plus the root offset and the clip) and
- * uploads the template into the same buffer again ({@code glBufferData}: the old storage is orphaned, no wait for the GPU).
+ * uploads the written plants into the same buffer again (26.3: a buffer created with {@code USAGE_COPY_DST}, written with
+ * {@code CommandEncoder.writeToBuffer}).
  * No {@code BufferBuilder} per frame, no shader pack hooks per frame (they run once when the cell is built), one draw per cell,
  * and the shader pack's shadow pass draws the same moved buffers, so the shadows sway too at no cost.
  * <p>
@@ -74,8 +75,9 @@ final class SwayPatch {
             VertexFormat format = data.drawState().format();
             ByteBuffer src = data.vertexBuffer();
             int stride = format.getVertexSize();
+            VertexFormatElement position = format.getElement(DefaultVertexFormat.POSITION_SEMANTIC_NAME);
             String bad = null;
-            if (!format.contains(VertexFormatElement.POSITION)) bad = "no position in " + format;
+            if (position == null) bad = "no position in " + format;
             else if (data.drawState().vertexCount() != vertices || (long) vertices * stride != src.remaining()) {
                 bad = data.drawState().vertexCount() + " vertices of " + stride + " bytes in " + src.remaining() + " bytes, " + vertices + " written";
             } else {
@@ -89,7 +91,7 @@ final class SwayPatch {
             }
             ByteBuffer copy = MemoryUtil.memAlloc(src.remaining());
             MemoryUtil.memCopy(MemoryUtil.memAddress(src), MemoryUtil.memAddress(copy), src.remaining());
-            return new Template(copy, stride, format.getOffset(VertexFormatElement.POSITION), vertices);
+            return new Template(copy, stride, position.offset(), vertices);
         }
 
         /** Unit tests: an empty template of {@code vertices} of {@code stride} bytes, the position at {@code posOffset}. */
@@ -327,7 +329,7 @@ final class SwayPatch {
     /** Every plant of the cell that is not at rest back to rest (the cell gives its template back). */
     static void rest(MiniatureMesh mm) {
         Template tpl = mm.template;
-        if (tpl == null || mm.cpu == null || mm.glBuffer == 0) return;
+        if (tpl == null || mm.cpu == null || mm.staticPlants == null) return;
         boolean dirty = false;
         for (int j = 0; j < mm.posed.length; j++) {
             if (!mm.posed[j]) continue;
@@ -355,25 +357,27 @@ final class SwayPatch {
     }
 
     /**
-     * The written plants into the cell's buffer: only their bytes ({@code glBufferSubData}, the plants of a cell lie one
-     * after the other), or the whole template when most of the cell changed (then {@code glBufferData}: the old storage is
-     * orphaned, no wait for the frames still drawing it). {@link #DIRTY} empty: the whole template.
+     * The written plants into the cell's buffer: only their bytes (the plants of a cell lie one after the other), or the whole
+     * template when most of the cell changed. 26.3: {@code writeToBuffer} into the buffer made writable when the cell was
+     * uploaded ({@code USAGE_COPY_DST}, see MiniatureMesh.Buffer.upload); the GL ids and the orphaning of 1.21.1 are not
+     * reachable through the blaze3d device. {@link #DIRTY} empty: the whole template.
      */
     private static void upload(MiniatureMesh mm, Template tpl) {
-        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, mm.glBuffer);
+        GpuBuffer buffer = mm.staticPlants.vertices();
+        if (buffer.isClosed() || buffer.size() < tpl.size()) return;
+        var encoder = RenderSystem.getDevice().createCommandEncoder();
         long quadBytes = 4L * tpl.stride, dirty = 0;
         for (int i = 0; i < DIRTY.size(); i += 2) dirty += (DIRTY.getInt(i + 1) - DIRTY.getInt(i)) * quadBytes;
         if (DIRTY.isEmpty() || dirty * 2 > tpl.size()) {
-            RenderSystem.glBufferData(GL15.GL_ARRAY_BUFFER, tpl.bytes, GL15.GL_DYNAMIC_DRAW);
+            encoder.writeToBuffer(buffer.slice(0, tpl.size()), MemoryUtil.memByteBuffer(tpl.address, (int) tpl.size()));
             MiniatureStats.swayUploadBytes += tpl.size();
         } else {
             for (int i = 0; i < DIRTY.size(); i += 2) {
                 long off = DIRTY.getInt(i) * quadBytes, len = (DIRTY.getInt(i + 1) - DIRTY.getInt(i)) * quadBytes;
-                GL15.nglBufferSubData(GL15.GL_ARRAY_BUFFER, off, len, tpl.address + off);
+                encoder.writeToBuffer(buffer.slice(off, len), MemoryUtil.memByteBuffer(tpl.address + off, (int) len));
             }
             MiniatureStats.swayUploadBytes += dirty;
         }
-        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
     }
 
     /**
@@ -398,34 +402,23 @@ final class SwayPatch {
                 float coral = m.coralModes != 0 ? PlantStages.coralFade(d, limit) : 0;
                 double amp = m.swayMax * fade * worldScale * pixelsPerBlock / Math.max(0.5, d);
                 double sum = Double.NaN;
-                if (mm.glBuffer != 0 && mm.template != null) {
+                if (mm.template != null && mm.rootQuadCount[j] > 0) {
+                    // 26.3: copied into a readable buffer of its own and mapped (the cell's buffer has USAGE_COPY_SRC)
                     Template tpl = mm.template;
                     int bytes = mm.rootQuadCount[j] * 4 * tpl.stride;
-                    ByteBuffer buf = MemoryUtil.memAlloc(Math.max(4, bytes));
-                    try {
-                        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, mm.glBuffer);
-                        GL15.glGetBufferSubData(GL15.GL_ARRAY_BUFFER, (long) mm.rootQuadStart[j] * 4 * tpl.stride, buf);
-                        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
-                        sum = 0;
-                        for (int o = tpl.posOffset; o + 12 <= bytes; o += tpl.stride) sum += buf.getFloat(o) * 1.7 + buf.getFloat(o + 4) * 0.3 + buf.getFloat(o + 8);
-                    } finally {
-                        MemoryUtil.memFree(buf);
+                    var device = RenderSystem.getDevice();
+                    try (GpuBuffer read = device.createBuffer(() -> "Bettacraft sway probe", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, bytes)) {
+                        device.createCommandEncoder().copyToBuffer(mm.staticPlants.vertices().slice((long) mm.rootQuadStart[j] * 4 * tpl.stride, bytes), read.slice());
+                        try (var view = read.map(true, false)) {
+                            ByteBuffer buf = view.data();
+                            sum = 0;
+                            for (int o = tpl.posOffset; o + 12 <= bytes; o += tpl.stride) sum += buf.getFloat(o) * 1.7 + buf.getFloat(o + 4) * 0.3 + buf.getFloat(o + 8);
+                        }
                     }
                 }
                 String name = m.species == null ? "?" : m.species.id();
                 out.add(new Object[] {name, box, amp, sum, fade > 0 || coral > 0, d});
             }
         }
-    }
-
-    /**
-     * Render thread, right after the cell's static leaves were uploaded (still bound): the GL name of their buffer, or 0 when
-     * the bound buffer is not theirs (then the cell stays static).
-     */
-    static int boundBuffer(long bytes) {
-        int id = GlStateManager._getInteger(GL15.GL_ARRAY_BUFFER_BINDING);
-        if (id <= 0) return 0;
-        int size = GL15.glGetBufferParameteri(GL15.GL_ARRAY_BUFFER, GL15.GL_BUFFER_SIZE);
-        return size == bytes ? id : 0;
     }
 }

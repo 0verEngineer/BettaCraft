@@ -79,7 +79,7 @@ final class DevClientSmokeM77 {
         LOGGER.info("[smoketest] M77 scene, parts {}, code {}", PARTS, m77 ? "with the patched sway" : "before M77 (numbers only)");
         then(1, () -> server(this::build));
         then(1, () -> {
-            mc.options.hideGui = true;
+            if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); // 26.x: the HUD hides itself
             // frame times need the frame rate uncapped
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
@@ -129,7 +129,7 @@ final class DevClientSmokeM77 {
         then(1, () -> server(p -> {
             InteriorRegion r = regions[4];
             BlockPos at = r.toWorld(r.sizeX() / 2, 18, 6);
-            p.teleportTo(InteriorManager.interiorLevel(p.server), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0F, 25F);
+            p.teleportTo(InteriorManager.interiorLevel(p.level().getServer()), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0F, 25F, false);
         }));
         then(300, () -> {});
         then(1, () -> mark());
@@ -249,19 +249,19 @@ final class DevClientSmokeM77 {
         Matrix4f[] vp = new Matrix4f[1];
         Vec3[] cam = new Vec3[1];
         then(1, () -> PlantMeshRenderer.swayOffForTest = true);
-        for (int i = 0; i < 8; i++) then(3, () -> rest.add(Screenshot.takeScreenshot(mc.getMainRenderTarget())));
+        for (int i = 0; i < 8; i++) then(3, () -> Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), 1, rest::add)); // 26.x: after the frame
         then(1, () -> PlantMeshRenderer.swayOffForTest = false);
         then(10, () -> {});
         for (int i = 0; i < 8; i++) {
             int shot = i;
             then(3, () -> {
-                sway.add(Screenshot.takeScreenshot(mc.getMainRenderTarget()));
+                Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), 1, sway::add);
                 List<Object[]> p = probes();
                 if (shot == 0) {
                     probes.addAll(p);
                     Object m = call("swayViewProjection");
                     vp[0] = m instanceof Matrix4f mm ? mm : null;
-                    cam[0] = mc.gameRenderer.getMainCamera().getPosition();
+                    cam[0] = mc.gameRenderer.mainCamera().position();
                     shot(what + "_sway");
                 }
                 double[] s = new double[p.size()];
@@ -269,7 +269,7 @@ final class DevClientSmokeM77 {
                 sums.add(s);
             });
         }
-        then(1, () -> {
+        then(4, () -> { // 26.x: the last picture arrives after its frame
             try {
                 if (!m77 || probes.isEmpty()) {
                     LOGGER.info("[smoketest] M77 guards {}: no probes ({})", what, m77 ? "no plant in the sway stage" : "code before M77");
@@ -348,7 +348,7 @@ final class DevClientSmokeM77 {
             int n = 0;
             for (int y = r[1]; y < r[3]; y++) {
                 for (int x = r[0]; x < r[2]; x++) {
-                    int p = a.getPixelRGBA(x, y), q = b.getPixelRGBA(x, y);
+                    int p = a.getPixel(x, y), q = b.getPixel(x, y); // 26.x: ARGB (R, G and B are compared all the same)
                     if (Math.abs((p & 255) - (q & 255)) > 20 || Math.abs((p >> 8 & 255) - (q >> 8 & 255)) > 20 || Math.abs((p >> 16 & 255) - (q >> 16 & 255)) > 20) n++;
                 }
             }
@@ -496,8 +496,8 @@ final class DevClientSmokeM77 {
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
-            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
-            else p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
+            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
+            else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -542,9 +542,9 @@ final class DevClientSmokeM77 {
     }
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
-        level.setDayTime(6000);
+        ServerLevel level = p.level();
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         BlockPos base = p.blockPosition().offset(-10, 2, 40);
         // the room: two rows of two tanks, the reef tank far to the side (out of the sway distance of the room's camera)
         tanks[0] = base;
@@ -600,7 +600,7 @@ final class DevClientSmokeM77 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -624,8 +624,8 @@ final class DevClientSmokeM77 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m77_" + name.replace(' ', '_') + "_" + packName + ".png", mc.getMainRenderTarget(),
+        mc.gui.toastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m77_" + name.replace(' ', '_') + "_" + packName + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }
