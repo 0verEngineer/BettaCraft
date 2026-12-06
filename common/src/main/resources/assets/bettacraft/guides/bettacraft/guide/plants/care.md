@@ -52,7 +52,7 @@ Every plant has **real leaves** instead of leaf blocks, inside the interior and 
 and they sway in the water. The blocks are still there (shears and breaking work as before), they are only drawn
 differently. Outside, the leaves of the miniature sway up to 12 blocks away (`render.miniaturePlantSwayDistance`), stand still
 up to 32 blocks and further away the miniature shows the plants as pixels again (`render.miniaturePlantMeshDistance`; the
-settings page has the vertex budget and the shadows). In the Mod settings (*Rendering*, `render.plantMeshes`) every player can switch
+every plant that close sways; the settings page has the frame time the sway may take). In the Mod settings (*Rendering*, `render.plantMeshes`) every player can switch
 back to the blocks; `features.visuals.plantMeshes` switches it off for the whole pack.
 
 ![Epiphytes, rosettes and stem plants](../images/plants_mesh_all.png)
