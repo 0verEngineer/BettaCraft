@@ -418,6 +418,13 @@ final class SwayPatch {
         var encoder = device.createCommandEncoder();
         try (GpuBuffer tmp = device.createBuffer(() -> "Bettacraft sway probe", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, len)) {
             encoder.copyToBuffer(mm.staticPlants.vertices().slice(off, len), tmp.slice());
+            // the probe buffer is mapped persistently (not coherent): the copy must have run on the GPU and be visible before it
+            // is read (a busy GPU, as under a shader pack, still had the old bytes there)
+            org.lwjgl.opengl.GL42.glMemoryBarrier(org.lwjgl.opengl.GL44.GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT);
+            try (com.mojang.blaze3d.buffers.GpuFence fence = encoder.createFence()) {
+                org.lwjgl.opengl.GL11.glFlush();
+                fence.awaitCompletion(2_000_000_000L);
+            }
             try (GpuBuffer.MappedView view = encoder.mapBuffer(tmp, true, false)) {
                 ByteBuffer src = view.data();
                 ByteBuffer out = MemoryUtil.memAlloc(len);
