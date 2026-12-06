@@ -135,7 +135,10 @@ public final class MiniaturePlants {
             mem.close();
             mem = null;
         }
-        if (d != null && entity) clearEntityIds(d);
+        if (d != null && entity) {
+            clearEntityIds(d);
+            faceNormals(d);
+        }
         PlantMeshRenderer.Mesh[] meshes = cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]);
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
@@ -178,6 +181,46 @@ public final class MiniaturePlants {
             org.lwjgl.system.MemoryUtil.memPutShort(a + 2, (short) -1);
             org.lwjgl.system.MemoryUtil.memPutShort(a + 4, (short) -1);
         }
+    }
+
+    /**
+     * M77: the normal of every vertex the face normal of its quad, as Iris writes it while it renders the level (it extends the
+     * entity format of a quad and puts {@code (p2 - p0) x (p3 - p1)} into its normals; the leaves swaying on the CPU before M77
+     * got them so). Built on a worker thread, the buffer would get them only when Iris' level flag happens to be set at that
+     * moment, else the smooth mesh normals, and a pack that lights entities by their normal (BSL) drew the near leaves lighter.
+     */
+    static void faceNormals(MeshData d) {
+        VertexFormat f = d.drawState().format();
+        if (!f.contains(com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL)) return;
+        int stride = f.getVertexSize(), pos = f.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.POSITION);
+        int nrm = f.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL);
+        long base = org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer());
+        int quads = d.drawState().vertexCount() / 4;
+        for (int q = 0; q < quads; q++) {
+            long a = base + (long) q * 4 * stride;
+            int packed = faceNormal(get(a + pos), get(a + pos + 4), get(a + pos + 8),
+                    get(a + stride + pos), get(a + stride + pos + 4), get(a + stride + pos + 8),
+                    get(a + 2L * stride + pos), get(a + 2L * stride + pos + 4), get(a + 2L * stride + pos + 8),
+                    get(a + 3L * stride + pos), get(a + 3L * stride + pos + 4), get(a + 3L * stride + pos + 8));
+            if (packed == Integer.MIN_VALUE) continue; // a degenerate quad keeps its normals
+            for (int k = 0; k < 4; k++) org.lwjgl.system.MemoryUtil.memPutInt(a + (long) k * stride + nrm, packed);
+        }
+    }
+
+    private static float get(long address) {
+        return org.lwjgl.system.MemoryUtil.memGetFloat(address);
+    }
+
+    /** Iris' face normal ({@code NormalHelper.computeFaceNormalManual}) packed like {@code NormI8.pack(x, y, z, 0)}; MIN_VALUE when degenerate. */
+    static int faceNormal(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3) {
+        float dx0 = x2 - x0, dy0 = y2 - y0, dz0 = z2 - z0, dx1 = x3 - x1, dy1 = y3 - y1, dz1 = z3 - z1;
+        float nx = dy0 * dz1 - dz0 * dy1, ny = dz0 * dx1 - dx0 * dz1, nz = dx0 * dy1 - dy0 * dx1;
+        float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (!(len > 0)) return Integer.MIN_VALUE;
+        nx /= len;
+        ny /= len;
+        nz /= len;
+        return ((int) (nx * 127) & 255) | ((int) (ny * 127) & 255) << 8 | ((int) (nz * 127) & 255) << 16;
     }
 
     /**
