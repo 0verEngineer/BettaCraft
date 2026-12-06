@@ -175,13 +175,13 @@ final class DevClientSmokeM77 {
 
     // ------------------------------------------------------------------ measuring
 
-    private final double[] mark = new double[10];
+    private final double[] mark = new double[11];
     private double markInterior;
     private int restMax, cpuMax, rangeMax, rangeVertsMax;
 
     private void mark() {
         String[] f = {"frames", "swayFrames", "swayFramesStale", "swayFramesOrder", "swayWorkNanosTotal", "swayNanosTotal", "miniatureNanosTotal", "swayUploadBytes",
-                "swayUploadNanosTotal", "swayUploadBytesTotal"};
+                "swayUploadNanosTotal", "swayUploadBytesTotal", "swayVerticesUpdatedTotal"};
         for (int i = 0; i < f.length; i++) mark[i] = stat(f[i]);
         markInterior = stat("interiorNanosTotal");
         restMax = cpuMax = rangeMax = rangeVertsMax = 0;
@@ -194,7 +194,12 @@ final class DevClientSmokeM77 {
     private void stretch(String what, boolean bigRoom) {
         then(1, this::mark);
         for (int i = 0; i < STRETCH; i++) {
+            int tick = i;
             then(1, () -> {
+                if (tick % 20 == 0) LOGGER.info("[smoketest] M77 governor {} tick {}: mean {} ms, this frame {} ms, g {}, range {}, below the longest interval {} of {}, interval max {}, this frame {} plants ({} fast) {} vertices",
+                        what, tick, f3(stat("swayGovernorMeanNanos") / 1e6), f3((stat("swayPatchNanos") + stat("swayUploadNanos")) / 1e6), f3(stat("swayGovernor")),
+                        f3(stat("swayRangeFactor")), (long) stat("swayNotAtMax"), (long) stat("swayPlantsInRange"), (long) stat("swayMaxInterval"),
+                        (long) stat("swayPlantsUpdated"), (long) stat("swayFastPlants"), (long) stat("swayVerticesUpdated"));
                 cpuMax = Math.max(cpuMax, (int) (stat("cpuPlantVerticesMain") + stat("cpuPlantVerticesShadow")));
                 rangeMax = Math.max(rangeMax, (int) stat("swayPlantsInRange"));
                 rangeVertsMax = Math.max(rangeVertsMax, (int) stat("swayVerticesInRange"));
@@ -209,6 +214,9 @@ final class DevClientSmokeM77 {
             double mini = (stat("miniatureNanosTotal") - mark[6]) / Math.max(1, frames) / 1e6;
             double up = (stat("swayUploadNanosTotal") - mark[8]) / Math.max(1, swayFrames) / 1e6;
             uploadSum = (stat("swayUploadBytesTotal") - mark[9]) / Math.max(1, swayFrames);
+            double verts = (stat("swayVerticesUpdatedTotal") - mark[10]) / Math.max(1, swayFrames);
+            LOGGER.info("[smoketest] M77 stretch {} pack {}: {} vertices written per frame, {} ns per vertex (patch and upload)", what, packName, (long) verts,
+                    f3(verts > 0 ? (stat("swayWorkNanosTotal") - mark[4]) / Math.max(1, swayFrames) / verts : 0));
             LOGGER.info("[smoketest] M77 stretch {} pack {}: frames {}, fps {}, frame {}, sway time {} ms/frame (patch+upload {}, of it upload {}), miniature {} ms/frame, "
                             + "plants in range {} ({} vertices), fresh {}/{}, stale frames {}, order frames {}, cpu vertices {} (old path: {} swaying), "
                             + "upload {} MB/frame, g {}, range {}, interval max {}, oldest pose {} ms, templates {} MB, refused cells {}",
@@ -576,11 +584,11 @@ final class DevClientSmokeM77 {
         for (int t = 0; t < 4; t++) {
             InteriorRegion r = regions[t];
             int i = 0;
-            for (int z = 4; z < r.sizeZ() - 2; z += 7) {
-                for (int x = 4; x < r.sizeX() - 2; x += 7) {
+            for (int z = 4; z < r.sizeZ() - 2; z += 12) {
+                for (int x = 4; x < r.sizeX() - 2; x += 11) {
                     // carpets and small plants in the front rows, stem plants (with a sword now and then) behind
-                    PlantSpecies s = z < 12 ? front[i % front.length] : i % 9 == 4 ? PlantSpecies.AMAZON_SWORD : stems[i % stems.length];
-                    plant(in, r, s, x + (z / 7 % 2) * 3, z, seed++);
+                    PlantSpecies s = z < 10 ? front[i % front.length] : i % 9 == 4 ? PlantSpecies.AMAZON_SWORD : stems[i % stems.length];
+                    plant(in, r, s, x + (z / 12 % 2) * 5, z, seed++);
                     i++;
                 }
             }
