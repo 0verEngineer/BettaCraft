@@ -56,8 +56,13 @@ final class MiniatureMesh implements AutoCloseable {
             Buffer b = m.get(layer);
             if (b != null && !b.format().equals(format)) return false;
         }
-        // M70: the static leaves are drawn with the cut-out terrain pipeline
-        return layer != ChunkSectionLayer.CUTOUT || staticPlants == null || staticPlants.format().equals(format);
+        // M70: the static leaves are drawn with the cut-out terrain pipeline (M77: the entity ones with the entity pipeline, below)
+        return layer != ChunkSectionLayer.CUTOUT || staticPlants == null || entityPlants || staticPlants.format().equals(format);
+    }
+
+    /** M77: leaves in the entity format are in the vertex format of the entity cut-out pipeline (Iris extends it under a pack). */
+    boolean entityFormatMatches() {
+        return !entityPlants || staticPlants == null || staticPlants.format().equals(PlantMeshRenderer.StaticEntity.pipeline().getVertexFormat());
     }
 
     // M70: the mesh plants rooted in this cell (P1, P2)
@@ -70,6 +75,11 @@ final class MiniatureMesh implements AutoCloseable {
      * (every quad twice, front and back, since that pipeline culls back faces), drawn with the voxel cells' cut-out layer.
      */
     Buffer staticPlants;
+    /**
+     * M77: {@link #staticPlants} is in the entity format (near tanks under a shader pack), drawn one-sided with the entity
+     * cut-out pipeline ({@link PlantMeshRenderer.StaticEntity}) instead of the cut-out terrain layer.
+     */
+    boolean entityPlants;
     long staticBytes;
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */

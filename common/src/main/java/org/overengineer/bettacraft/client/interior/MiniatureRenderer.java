@@ -446,7 +446,8 @@ public final class MiniatureRenderer {
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
                     t.sizeX(), t.sizeY(), t.sizeZ(), light, cells);
             int id = region.id;
-            Builders out = new Builders(plantLevel >= 1);
+            // M77: the near tanks (level 2) under a shader pack keep their leaves in the entity format
+            Builders out = new Builders(plantLevel >= 1, !shade && plantLevel >= 2);
             POOL.execute(() -> {
                 try {
                     DONE.add(build(id, cell, gen, map, getter, out, plantLevel, shade));
@@ -475,15 +476,18 @@ public final class MiniatureRenderer {
         /** M70: the leaves at rest of the mesh plants rooted in the cell (plant level 1 and up), or null. */
         final ByteBufferBuilder staticMemory;
         final BufferBuilder staticBuilder;
+        /** M77: {@link #staticBuilder} is in the entity format (near tanks under a shader pack). */
+        final boolean entity;
 
-        Builders(boolean staticPlants) {
+        Builders(boolean staticPlants, boolean entity) {
+            this.entity = entity;
             for (ChunkSectionLayer layer : LAYERS) {
                 add(memory, builders, layer, 1 << 16);
                 add(plantMemory, plantBuilders, layer, 1 << 12);
                 add(swayMemory, swayBuilders, layer, 1 << 12);
             }
             staticMemory = staticPlants ? new ByteBufferBuilder(1 << 12) : null;
-            staticBuilder = staticPlants ? new BufferBuilder(staticMemory, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK) : null;
+            staticBuilder = staticPlants ? new BufferBuilder(staticMemory, VertexFormat.Mode.QUADS, entity ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.BLOCK) : null;
         }
 
         private static void add(Map<ChunkSectionLayer, ByteBufferBuilder> mems, Map<ChunkSectionLayer, BufferBuilder> bbs, ChunkSectionLayer layer, int size) {
@@ -603,7 +607,10 @@ public final class MiniatureRenderer {
         }
         List<ByteBufferBuilder> mem = out.memory();
         MiniaturePlants.CellPlants plants = null;
-        if (plantLevel >= 1 && !roots.isEmpty() && out.staticBuilder != null) plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.staticBuilder);
+        if (plantLevel >= 1 && !roots.isEmpty() && out.staticBuilder != null) {
+            // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
+            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.entity, out.staticBuilder);
+        }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
                 roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
     }
@@ -696,6 +703,7 @@ public final class MiniatureRenderer {
             mesh.templateBad = true;
             MiniatureStats.swayBadCells++;
         }
+        mesh.entityPlants = p.entity();
         mesh.staticBytes = bytes;
         mesh.staticVertices = p.vertices();
         mesh.vertexBytes += bytes;
@@ -763,21 +771,36 @@ public final class MiniatureRenderer {
                 if (sb != null) l.add(sb);
             }
             // M70 (P1): the leaves at rest of the cells in view (their own bounds: they may reach out of the cell), with the cut-out layer
-            if (staticLeaves && rt == ChunkSectionLayer.CUTOUT) addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, format, l);
+            if (staticLeaves && rt == ChunkSectionLayer.CUTOUT) addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, format, false, l);
             if (!l.isEmpty()) byLayer.put(rt, l);
         }
-        if (byLayer.isEmpty()) return;
-        drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+        if (!byLayer.isEmpty()) drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+        // M77: the leaves of the near tanks under a shader pack, in the entity format, with the entity cut-out pipeline
+        if (staticLeaves && layers.contains(ChunkSectionLayer.CUTOUT)) {
+            List<MiniatureMesh.Buffer> entity = new ArrayList<>();
+            for (var me : region.meshes.long2ObjectEntrySet()) {
+                MiniatureMesh m = me.getValue();
+                if (!m.entityFormatMatches()) {
+                    if (!m.formatStale) region.dirtyCells.add(me.getLongKey());
+                    m.formatStale = true;
+                }
+            }
+            addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, null, true, entity);
+            if (!entity.isEmpty()) drawEntityLeaves(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entity);
+        }
     }
 
-    /** M70 (P1): the static leaf buffers of the cells in view (M77: swaying or not, one draw per cell). */
+    /**
+     * M70 (P1): the static leaf buffers of the cells in view (M77: swaying or not, one draw per cell), those in the block format or
+     * ({@code entity}: near tanks under a shader pack) those in the entity format.
+     */
     private static void addStaticLeaves(Frustum frustum, ClientRegion region, TankData t, float fx, float fy, float fz,
-                                        com.mojang.blaze3d.vertex.VertexFormat format, List<MiniatureMesh.Buffer> out) {
+                                        com.mojang.blaze3d.vertex.VertexFormat format, boolean entity, List<MiniatureMesh.Buffer> out) {
         BlockPos min = t.min();
         double x0 = min.getX() + MARGIN, y0 = min.getY() + MARGIN, z0 = min.getZ() + MARGIN;
         for (MiniatureMesh m : region.meshes.values()) {
-            if (m.staticPlants == null) continue;
-            if (!m.staticPlants.format().equals(format)) continue; // the cell is rebuilt (formatMatches)
+            if (m.staticPlants == null || m.entityPlants != entity) continue;
+            if (!m.staticPlants.format().equals(entity ? PlantMeshRenderer.StaticEntity.pipeline().getVertexFormat() : format)) continue; // rebuilt
             if (!frustum.isVisible(new AABB(x0 + m.plantMinX * fx, y0 + m.plantMinY * fy, z0 + m.plantMinZ * fz,
                     x0 + m.plantMaxX * fx, y0 + m.plantMaxY * fy, z0 + m.plantMaxZ * fz))) continue;
             out.add(m.staticPlants);
@@ -888,7 +911,7 @@ public final class MiniatureRenderer {
                     MiniatureMesh.Buffer sb = m.swayBuffers.get(rt);
                     if (sb != null) l.add(sb);
                 }
-                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null) {
+                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !m.entityPlants) {
                     l.add(m.staticPlants);
                     MiniatureStats.staticPlantDrawsShadow++;
                     plants += m.rootKeys.length;
@@ -897,7 +920,56 @@ public final class MiniatureRenderer {
             if (!l.isEmpty()) byLayer.put(rt, l);
         }
         if (!byLayer.isEmpty()) drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+        // M77: the leaves in the entity format (near tanks under a pack) with the entity pipeline (Iris: its entity shadow program)
+        if (leaves) {
+            List<MiniatureMesh.Buffer> entity = new ArrayList<>();
+            for (MiniatureMesh m : region.meshes.values()) {
+                if (m.staticPlants == null || !m.entityPlants || !m.entityFormatMatches()) continue;
+                entity.add(m.staticPlants);
+                MiniatureStats.staticPlantDrawsShadow++;
+                plants += m.rootKeys.length;
+            }
+            if (!entity.isEmpty()) drawEntityLeaves(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entity);
+        }
         return plants;
+    }
+
+    /**
+     * M77 (1.21.11): leaves in the entity format ({@link MiniatureMesh#entityPlants}: near tanks under a shader pack) with the
+     * entity cut-out pipeline, in a render pass like {@code RenderType.draw} of {@link PlantMeshRenderer.Mini#TYPE} (the
+     * swaying leaves before M77): the model-view matrix takes the view, the tank's corner relative to the camera and the scale
+     * (the buffers hold interior positions), the samplers are the block atlas, the overlay and the light map.
+     */
+    static void drawEntityLeaves(org.joml.Matrix4fc view, Vec3 cam, double originX, double originY, double originZ, float fx, float fy, float fz,
+                                 List<MiniatureMesh.Buffer> list) {
+        Minecraft mc = Minecraft.getInstance();
+        Matrix4f mv = new Matrix4f(view).translate((float) (originX - cam.x + MARGIN), (float) (originY - cam.y + MARGIN), (float) (originZ - cam.z + MARGIN))
+                .scale(fx, fy, fz);
+        com.mojang.blaze3d.buffers.GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(mv, new org.joml.Vector4f(1F, 1F, 1F, 1F),
+                new org.joml.Vector3f(), new Matrix4f());
+        var atlas = mc.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+        int maxIndices = 0;
+        for (MiniatureMesh.Buffer b : list) maxIndices = Math.max(maxIndices, b.firstIndex() + b.indexCount());
+        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        com.mojang.blaze3d.buffers.GpuBuffer indices = quads.getBuffer(maxIndices);
+        var target = mc.getMainRenderTarget();
+        var color = RenderSystem.outputColorTextureOverride != null ? RenderSystem.outputColorTextureOverride : target.getColorTextureView();
+        var depth = RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : target.getDepthTextureView();
+        var clamp = RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR);
+        try (com.mojang.blaze3d.systems.RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "Bettacraft miniature leaves", color, java.util.OptionalInt.empty(), depth, java.util.OptionalDouble.empty())) {
+            pass.setPipeline(PlantMeshRenderer.StaticEntity.pipeline());
+            RenderSystem.bindDefaultUniforms(pass);
+            pass.setUniform("DynamicTransforms", transforms);
+            pass.bindTexture("Sampler0", atlas.getTextureView(), atlas.getSampler());
+            pass.bindTexture("Sampler1", mc.gameRenderer.overlayTexture().getTextureView(), clamp);
+            pass.bindTexture("Sampler2", mc.gameRenderer.lightTexture().getTextureView(), clamp);
+            pass.setIndexBuffer(indices, quads.type());
+            for (MiniatureMesh.Buffer b : list) {
+                pass.setVertexBuffer(0, b.vertices());
+                pass.drawIndexed(0, b.firstIndex(), b.indexCount(), 1);
+            }
+        }
     }
 
     /**
