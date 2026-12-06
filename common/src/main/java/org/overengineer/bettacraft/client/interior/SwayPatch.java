@@ -47,17 +47,20 @@ final class SwayPatch {
 
     /**
      * The bytes of a cell's static leaves as they were uploaded, kept to patch: where the positions are ({@code posOffset} in
-     * every vertex of {@code stride} bytes) and how many vertices there are. Native memory, freed with {@link #free}.
+     * every vertex of {@code stride} bytes) and how many vertices there are. Native memory, freed with {@link #free}. 26.3:
+     * {@code sides} 2 when every mesh quad was written twice (front, then the back in the reverse order: the terrain pipelines
+     * cull, see {@link PlantMeshRenderer#emitStatic}), 1 in the entity format (near tanks under a shader pack).
      */
     static final class Template {
         final ByteBuffer bytes;
         final long address;
-        final int stride, posOffset, vertices;
+        final int stride, posOffset, vertices, sides;
         /** Taken over by a cell (else the cell build's result frees it). */
         boolean kept;
         private boolean freed;
 
-        private Template(ByteBuffer bytes, int stride, int posOffset, int vertices) {
+        private Template(ByteBuffer bytes, int stride, int posOffset, int vertices, int sides) {
+            this.sides = sides;
             this.bytes = bytes;
             this.address = MemoryUtil.memAddress(bytes);
             this.stride = stride;
@@ -71,7 +74,7 @@ final class SwayPatch {
          * cell stays static (a throttled warning, {@link MiniatureStats#swayBadCells}).
          */
         @javax.annotation.Nullable
-        static Template of(MeshData data, int vertices, int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] meshes) {
+        static Template of(MeshData data, int vertices, int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] meshes, int sides) {
             VertexFormat format = data.drawState().format();
             ByteBuffer src = data.vertexBuffer();
             int stride = format.getVertexSize();
@@ -82,7 +85,9 @@ final class SwayPatch {
                 bad = data.drawState().vertexCount() + " vertices of " + stride + " bytes in " + src.remaining() + " bytes, " + vertices + " written";
             } else {
                 for (int j = 0; j < quadStart.length && bad == null; j++) {
-                    if (quadCount[j] * 4 != meshes[j].vertices() || (quadStart[j] + quadCount[j]) * 4 > vertices) bad = "plant " + j + " has " + quadCount[j] + " quads, its mesh " + meshes[j].quads;
+                    if (quadCount[j] * 4 != meshes[j].vertices() * sides || (quadStart[j] + quadCount[j]) * 4 > vertices) {
+                        bad = "plant " + j + " has " + quadCount[j] + " quads, its mesh " + meshes[j].quads + " (" + sides + " sides)";
+                    }
                 }
             }
             if (bad != null) {
@@ -91,12 +96,17 @@ final class SwayPatch {
             }
             ByteBuffer copy = MemoryUtil.memAlloc(src.remaining());
             MemoryUtil.memCopy(MemoryUtil.memAddress(src), MemoryUtil.memAddress(copy), src.remaining());
-            return new Template(copy, stride, position.offset(), vertices);
+            return new Template(copy, stride, position.offset(), vertices, sides);
         }
 
         /** Unit tests: an empty template of {@code vertices} of {@code stride} bytes, the position at {@code posOffset}. */
         static Template forTest(int vertices, int stride, int posOffset) {
-            return new Template(MemoryUtil.memCalloc(vertices * stride), stride, posOffset, vertices);
+            return forTest(vertices, stride, posOffset, 1);
+        }
+
+        /** Unit tests: the same with every quad written {@code sides} times (26.3). */
+        static Template forTest(int vertices, int stride, int posOffset, int sides) {
+            return new Template(MemoryUtil.memCalloc(vertices * stride), stride, posOffset, vertices, sides);
         }
 
         void free() {
@@ -263,23 +273,32 @@ final class SwayPatch {
         float rx = BlockPos.getX(key), ry = BlockPos.getY(key), rz = BlockPos.getZ(key);
         int stride = tpl.stride;
         long a = tpl.address + (long) mm.rootQuadStart[j] * 4 * stride + tpl.posOffset;
+        int sides = tpl.sides;
         if (m.coralModes == 0) {
-            patchSway(m, a, stride, rx, ry, rz, time, sway);
+            patchSway(m, a, stride, sides, rx, ry, rz, time, sway);
             MiniatureStats.swayFastPlants++;
             return;
         }
         SwayKernel k = KERNEL;
         k.begin(m, time, sway, anim);
+        long quadBytes = 4L * sides * stride;
         for (PlantMeshRenderer.Layer l : m.layers) {
             int quads = l.light.size();
-            for (int q = 0; q < quads; q++) {
+            for (int q = 0; q < quads; q++, a += quadBytes) {
                 int mode = l.mode.getInt(q);
                 for (int c = 0; c < 4; c++) {
                     k.vertex(l, q * 4 + c, mode);
-                    MemoryUtil.memPutFloat(a, rx + k.x);
-                    MemoryUtil.memPutFloat(a + 4, ry + k.y);
-                    MemoryUtil.memPutFloat(a + 8, rz + k.z);
-                    a += stride;
+                    long f = a + (long) c * stride;
+                    MemoryUtil.memPutFloat(f, rx + k.x);
+                    MemoryUtil.memPutFloat(f + 4, ry + k.y);
+                    MemoryUtil.memPutFloat(f + 8, rz + k.z);
+                    if (sides == 2) {
+                        // 26.3: the back of the quad, its corners in the reverse order
+                        long b = a + (long) (7 - c) * stride;
+                        MemoryUtil.memPutFloat(b, rx + k.x);
+                        MemoryUtil.memPutFloat(b + 4, ry + k.y);
+                        MemoryUtil.memPutFloat(b + 8, rz + k.z);
+                    }
                 }
             }
         }
@@ -288,9 +307,10 @@ final class SwayPatch {
     /**
      * The common case, as {@link SwayKernel} computes it for a plant without coral motions: only x and z move (without a clip
      * y stays as uploaded), and a vertex whose sway amplitude is 0 (at the root) never moves, so it is not written at all (its
-     * rest pose, clipped by {@link PlantMeshRenderer#emitStatic}, is in the template).
+     * rest pose, clipped by {@link PlantMeshRenderer#emitStatic}, is in the template). 26.3: with {@code sides} 2 every vertex
+     * also into the back of its quad.
      */
-    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, float rx, float ry, float rz, float time, float sway) {
+    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, int sides, float rx, float ry, float rz, float time, float sway) {
         PlantClip clip = m.clip;
         float[] cp = CLIP;
         float sA = 0, cA = 0, sC = 0, cC = 0;
@@ -305,21 +325,30 @@ final class SwayPatch {
             int verts = l.light.size() * 4;
             if (verts == 0) continue;
             float[] v = l.v.elements(), pre = l.pre;
-            for (int i = 0, o = 0, p = 0; i < verts; i++, o += PlantMeshRenderer.STRIDE, p += PlantMeshRenderer.PRE, a += stride) {
+            long quadBytes = 4L * sides * stride;
+            for (int i = 0, o = 0, p = 0; i < verts; i++, o += PlantMeshRenderer.STRIDE, p += PlantMeshRenderer.PRE) {
+                long f = a + (long) (i & 3) * stride;
+                if ((i & 3) == 3) a += quadBytes;
                 float amp = pre[p];
                 if (amp == 0) continue;
                 float x = v[o] + amp * (sA * pre[p + 2] + cA * pre[p + 1]), z = v[o + 2] + amp * (cC * pre[p + 4] - sC * pre[p + 3]);
+                long b = sides == 2 ? f + (long) (7 - 2 * (i & 3)) * stride : 0; // 26.3: the back, corners reversed
                 if (clip != null) {
                     cp[0] = x;
                     cp[1] = v[o + 1];
                     cp[2] = z;
                     clip.apply(cp);
                     x = cp[0];
-                    MemoryUtil.memPutFloat(a + 4, ry + cp[1]);
+                    MemoryUtil.memPutFloat(f + 4, ry + cp[1]);
+                    if (b != 0) MemoryUtil.memPutFloat(b + 4, ry + cp[1]);
                     z = cp[2];
                 }
-                MemoryUtil.memPutFloat(a, rx + x);
-                MemoryUtil.memPutFloat(a + 8, rz + z);
+                MemoryUtil.memPutFloat(f, rx + x);
+                MemoryUtil.memPutFloat(f + 8, rz + z);
+                if (b != 0) {
+                    MemoryUtil.memPutFloat(b, rx + x);
+                    MemoryUtil.memPutFloat(b + 8, rz + z);
+                }
             }
         }
     }

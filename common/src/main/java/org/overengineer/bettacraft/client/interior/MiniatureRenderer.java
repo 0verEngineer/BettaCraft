@@ -474,7 +474,8 @@ public final class MiniatureRenderer {
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
                     t.sizeX(), t.sizeY(), t.sizeZ(), light, cells);
             int id = region.id;
-            Builders out = new Builders(plantLevel >= 1);
+            // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
+            Builders out = new Builders(plantLevel >= 1, !shade && plantLevel >= 2);
             POOL.execute(() -> {
                 try {
                     DONE.add(build(id, cell, gen, map, getter, out, plantLevel, shade));
@@ -503,14 +504,29 @@ public final class MiniatureRenderer {
         /** M70: the static leaves of the mesh plants (drawn with the cut-out layer, so in its format), with a plant level of 1 or more. */
         final Map<ChunkSectionLayer, ByteBufferBuilder> staticMemory = new java.util.EnumMap<>(ChunkSectionLayer.class);
         final Map<ChunkSectionLayer, BufferBuilder> staticBuilders = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        /**
+         * M77: near tanks under a shader pack, the static leaves in the entity format of the pipeline that draws them
+         * ({@link #entityLeafFormat}), or null; Iris extends it only when it is made on the render thread like the others.
+         */
+        final @org.jetbrains.annotations.Nullable ByteBufferBuilder entityMemory;
+        final @org.jetbrains.annotations.Nullable BufferBuilder entityBuilder;
 
-        Builders(boolean leaves) {
+        Builders(boolean leaves, boolean entityLeaves) {
             for (ChunkSectionLayer layer : LAYERS) {
                 add(memory, builders, layer, 1 << 16);
                 add(plantMemory, plantBuilders, layer, 1 << 12);
                 add(swayMemory, swayBuilders, layer, 1 << 12);
             }
             if (leaves) add(staticMemory, staticBuilders, ChunkSectionLayer.CUTOUT, 1 << 14);
+            if (leaves && entityLeaves) {
+                ByteBufferBuilder mem = entityMemory = new ByteBufferBuilder(1 << 14);
+                boolean extend = !entityLeafFormat().equals(DefaultVertexFormat.ENTITY);
+                entityBuilder = IrisCompat.withExtension(extend, () -> new BufferBuilder(mem, com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS,
+                        DefaultVertexFormat.ENTITY));
+            } else {
+                entityMemory = null;
+                entityBuilder = null;
+            }
         }
 
         BufferBuilder staticBuilder() {
@@ -534,6 +550,7 @@ public final class MiniatureRenderer {
             all.addAll(plantMemory.values());
             all.addAll(swayMemory.values());
             all.addAll(staticMemory.values());
+            if (entityMemory != null) all.add(entityMemory);
             return all;
         }
     }
@@ -642,7 +659,7 @@ public final class MiniatureRenderer {
         List<ByteBufferBuilder> mem = out.memory();
         MiniaturePlants.CellPlants plants = null;
         if (plantLevel >= 1 && !roots.isEmpty()) {
-            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.staticBuilder());
+            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.staticBuilder(), out.entityBuilder);
         }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
                 roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
@@ -735,6 +752,17 @@ public final class MiniatureRenderer {
             mesh.templateBad = true;
             MiniatureStats.swayBadCells++;
         }
+        mesh.entityPlants = p.entity();
+        if (p.rest() != null) {
+            if (mesh.template != null) {
+                long restBytes = p.rest().vertexBuffer().remaining();
+                mesh.restPlants = MiniatureMesh.Buffer.upload(p.rest(), "Bettacraft miniature leaves at rest " + r.regionId); // closes the mesh data
+                mesh.restBytes = restBytes;
+                MiniatureStats.staticPlantBytes += restBytes;
+            } else {
+                p.rest().close();
+            }
+        }
         mesh.staticBytes = bytes;
         mesh.staticVertices = p.vertices();
         mesh.vertexBytes += bytes;
@@ -778,6 +806,7 @@ public final class MiniatureRenderer {
         float fz = (t.sizeZ() - 2 * MARGIN) / region.sizeZ;
         double lx0 = min.getX() + MARGIN, ly0 = min.getY() + MARGIN, lz0 = min.getZ() + MARGIN;
         java.util.EnumMap<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        List<MiniatureMesh.Buffer> entityLeaves = new ArrayList<>();
         for (ChunkSectionLayer rt : layers) {
             List<MiniatureMesh.Buffer> l = new ArrayList<>();
             com.mojang.renderpearl.api.vertex.VertexFormat format = drawFormat(rt);
@@ -793,7 +822,7 @@ public final class MiniatureRenderer {
                 if (staticLeaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null
                         && event.getFrustum().isVisible(new AABB(lx0 + m.plantMinX * fx, ly0 + m.plantMinY * fy, lz0 + m.plantMinZ * fz,
                         lx0 + m.plantMaxX * fx, ly0 + m.plantMaxY * fy, lz0 + m.plantMaxZ * fz))) {
-                    MiniatureStats.staticPlantDraws += staticPlants(m, l);
+                    MiniatureStats.staticPlantDraws += staticPlants(m, m.entityPlants ? entityLeaves : l);
                 }
                 MiniatureMesh.Buffer vb = m.buffers.get(rt);
                 MiniatureMesh.Buffer pb = noPlants ? null : m.plantBuffers.get(rt);
@@ -809,8 +838,45 @@ public final class MiniatureRenderer {
             }
             if (!l.isEmpty()) byLayer.put(rt, l);
         }
+        if (!entityLeaves.isEmpty()) drawEntityLeaves(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entityLeaves);
         if (byLayer.isEmpty()) return;
         drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+    }
+
+    /**
+     * M77: the vertex format of the static leaves of the near tanks under a shader pack: the one the entity cut-out pipeline
+     * takes now (Iris' extended entity format with a pack).
+     */
+    static com.mojang.renderpearl.api.vertex.VertexFormat entityLeafFormat() {
+        com.mojang.renderpearl.api.vertex.VertexFormat f = PlantMeshRenderer.Mini.TYPE.pipeline().getVertexFormatBinding(0);
+        return f != null ? f : DefaultVertexFormat.ENTITY;
+    }
+
+    /**
+     * M77: the static leaves in the entity format (near tanks under a shader pack) with the entity cut-out pipeline of
+     * {@link PlantMeshRenderer.Mini#TYPE}, the one the swaying leaves were drawn with before M77: the pack lights them with its
+     * entity program (with the terrain program they came out lighter and paler). The transform carries the miniature's
+     * position and scale (the vertices are interior-local), the rest of the state is the render type's.
+     */
+    static void drawEntityLeaves(org.joml.Matrix4fc view, Vec3 cam, double originX, double originY, double originZ, float fx, float fy, float fz,
+                                 List<MiniatureMesh.Buffer> leaves) {
+        Matrix4f full = new Matrix4f(view).translate((float) (originX - cam.x + MARGIN), (float) (originY - cam.y + MARGIN), (float) (originZ - cam.z + MARGIN))
+                .scale(fx, fy, fz);
+        net.minecraft.client.renderer.rendertype.PreparedRenderType type = PlantMeshRenderer.Mini.TYPE.prepare();
+        var transform = RenderSystem.getDynamicUniforms().writeTransform(full, new org.joml.Vector4f(1F, 1F, 1F, 1F), new org.joml.Vector3f(), new Matrix4f());
+        var prepared = new net.minecraft.client.renderer.rendertype.PreparedRenderType(type.name(), type.pipeline(), type.oitPipelineSet(), transform,
+                type.scissorState(), type.textures());
+        int maxIndices = 0;
+        for (MiniatureMesh.Buffer b : leaves) maxIndices = Math.max(maxIndices, b.firstIndex() + b.indexCount());
+        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+        quads.getBuffer(maxIndices); // sized now, before the pass
+        List<MiniatureMesh.Buffer> list = List.copyOf(leaves);
+        org.overengineer.bettacraft.client.render.LevelDraws.add(pass -> {
+            for (MiniatureMesh.Buffer b : list) {
+                prepared.drawFromBuffer(new net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo(b.vertices(), quads.getBuffer(), quads.type(), 0,
+                        b.firstIndex(), b.indexCount(), com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS), pass);
+            }
+        });
     }
 
     /**
@@ -962,13 +1028,22 @@ public final class MiniatureRenderer {
         float fz = (t.sizeZ() - 2 * MARGIN) / region.sizeZ;
         int plants = 0;
         java.util.EnumMap<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        List<MiniatureMesh.Buffer> entityLeaves = new ArrayList<>();
         for (ChunkSectionLayer rt : OPAQUE) {
             com.mojang.renderpearl.api.vertex.VertexFormat format = drawFormat(rt);
             List<MiniatureMesh.Buffer> l = new ArrayList<>();
             for (MiniatureMesh m : region.meshes.values()) {
                 if (!m.formatMatches(rt, format)) continue;
                 if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null) {
-                    MiniatureStats.staticPlantDrawsShadow += staticPlants(m, l);
+                    // M77: as before M77 the shader pack's shadow of the near leaves is cast by the leaves at rest, in the block
+                    // format with the terrain shadow program (the pack shades the swaying leaves with it: the look of 1.64 under
+                    // BSL); without a rest copy the cell's own leaves
+                    if (m.restPlants != null) {
+                        l.add(m.restPlants);
+                        MiniatureStats.staticPlantDrawsShadow++;
+                    } else {
+                        MiniatureStats.staticPlantDrawsShadow += staticPlants(m, m.entityPlants ? entityLeaves : l);
+                    }
                     plants += m.rootKeys.length;
                 }
                 MiniatureMesh.Buffer sb = sway ? m.swayBuffers.get(rt) : null;
@@ -976,6 +1051,7 @@ public final class MiniatureRenderer {
             }
             if (!l.isEmpty()) byLayer.put(rt, l);
         }
+        if (!entityLeaves.isEmpty()) drawEntityLeaves(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entityLeaves);
         if (!byLayer.isEmpty()) drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
         return plants;
     }

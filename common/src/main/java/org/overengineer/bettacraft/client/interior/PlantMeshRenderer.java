@@ -550,6 +550,16 @@ public final class PlantMeshRenderer {
      */
     static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade, @javax.annotation.Nullable PlantClip area,
                           @javax.annotation.Nullable float[] worst) {
+        return emitStatic(m, vc, ox, oy, oz, shade, area, worst, true);
+    }
+
+    /**
+     * As above; M77: {@code bothSides} false writes every quad once (the entity format of the near tanks under a shader pack,
+     * drawn with the entity cut-out pipeline, which does not cull), so the buffer has the mesh's own vertex order.
+     */
+    static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade, @javax.annotation.Nullable PlantClip area,
+                          @javax.annotation.Nullable float[] worst, boolean bothSides) {
+        int sides = bothSides ? 2 : 1;
         int n = 0;
         PlantClip clip = m.clip;
         float[] p = new float[3];
@@ -563,7 +573,7 @@ public final class PlantMeshRenderer {
                 int light = m.lights.length > li ? m.lights[li] : net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
                 // 26.3: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
                 // quad of 1.21.1 looked from behind)
-                for (int side = 0; side < 2; side++) {
+                for (int side = 0; side < sides; side++) {
                     for (int j = 0; j < 4; j++) {
                         int k = side == 0 ? j : 3 - j;
                         int o = (q * 4 + k) * STRIDE;
@@ -574,7 +584,9 @@ public final class PlantMeshRenderer {
                         p[2] = v[o + 2];
                         if (clip != null) clip.apply(p); // M75: never out of the tank
                         if (area != null && side == 0) worst[0] = Math.max(worst[0], area.outside(p[0], p[1], p[2]));
-                        vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
+                        // the overlay only lands in the entity format (M77, near tanks under a shader pack); the block format has none
+                        vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
+                                .setLight(light).setNormal(nx, ny, nz);
                         n++;
                     }
                 }

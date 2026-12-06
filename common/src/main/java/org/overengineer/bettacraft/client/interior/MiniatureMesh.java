@@ -68,8 +68,11 @@ final class MiniatureMesh implements AutoCloseable {
             Buffer b = m.get(layer);
             if (b != null && !b.format().equals(format)) return false;
         }
-        // M70: the static leaves are drawn with the cut-out layer
-        return layer != ChunkSectionLayer.CUTOUT || staticPlants == null || staticPlants.format().equals(format);
+        // M70: the static leaves are drawn with the cut-out layer (M77: the entity-format ones with the entity pipeline; the rest
+        // copy for the shadow in the layer's format)
+        if (layer != ChunkSectionLayer.CUTOUT) return true;
+        if (restPlants != null && !restPlants.format().equals(format)) return false;
+        return staticPlants == null || staticPlants.format().equals(entityPlants ? MiniatureRenderer.entityLeafFormat() : format);
     }
 
     // M70: the mesh plants rooted in this cell (P1, P2)
@@ -79,6 +82,15 @@ final class MiniatureMesh implements AutoCloseable {
     int plantRoots;
     /** The leaves at rest (block format, drawn with the cut-out layer, both sides; see PlantMeshRenderer.emitStatic), or null; its bytes and vertices. */
     Buffer staticPlants;
+    /** M77: {@link #staticPlants} is in the entity format (drawn with the entity cut-out pipeline; near tanks under a shader pack). */
+    boolean entityPlants;
+    /**
+     * M77: near tanks under a shader pack, the same leaves at rest in the cut-out layer's format (never patched), drawn in the
+     * pack's shadow pass instead of the swaying ones: before M77 the shadow came from the leaves at rest too, and the packs (BSL
+     * most) shade the swaying leaves with it, which is the darker, muted look of the near plants the players know. Its bytes, or null.
+     */
+    Buffer restPlants;
+    long restBytes;
     long staticBytes;
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */
@@ -106,6 +118,12 @@ final class MiniatureMesh implements AutoCloseable {
 
     /** Gives back the plant resources above {@code level} (render thread). */
     void releasePlants(int level) {
+        if (level < 2 && restPlants != null) {
+            restPlants.close();
+            restPlants = null;
+            MiniatureStats.staticPlantBytes -= restBytes;
+            restBytes = 0;
+        }
         if (level < 2 && template != null) {
             // the static leaves stay: at rest (a camera that jumped away leaves no plant bent)
             if (level == 1) SwayPatch.rest(this);

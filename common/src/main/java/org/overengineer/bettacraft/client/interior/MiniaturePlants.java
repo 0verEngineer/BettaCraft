@@ -60,19 +60,28 @@ public final class MiniaturePlants {
 
     /**
      * The plants of one cell: the static buffer (or null), per root its data, the CPU meshes and (M77) the template to patch their
-     * sway into (level 2; {@code templateBad}: level 2 but the buffer was refused, the cell stays static).
+     * sway into (level 2; {@code templateBad}: level 2 but the buffer was refused, the cell stays static). M77 under a shader
+     * pack near the tank: {@code entity} (the buffer is in the entity format) and {@code rest}, the same leaves at rest in the
+     * cut-out layer's format for the pack's shadow pass (see MiniatureMesh#restPlants).
      */
     record CellPlants(MeshData data, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
                       int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices, float outside,
-                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad) {}
+                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad, boolean entity,
+                      @javax.annotation.Nullable MeshData rest) {}
 
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
      * in the block format; {@code shade} bakes the entity shader's light directions into the colours (no shader pack).
      * 26.3: {@code bb} is the cell job's builder of the static leaves, made on the render thread in the vertex format of
-     * the cut-out layer's pipeline (see MiniatureRenderer.Builders); its memory belongs to the job.
+     * the cut-out layer's pipeline (see MiniatureRenderer.Builders); its memory belongs to the job. M77: {@code entityBb} (near
+     * tanks under a shader pack, else null) is a builder in the entity format (made on the render thread too): the leaves go
+     * there (drawn with the entity cut-out pipeline like the swaying leaves before M77) and once more at rest into {@code bb}
+     * for the pack's shadow pass.
      */
-    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, BufferBuilder bb) {
+    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, BufferBuilder bb,
+                                @javax.annotation.Nullable BufferBuilder entityBb) {
+        boolean entity = entityBb != null;
+        BufferBuilder main = entity ? entityBb : bb;
         PlantMeshRenderer.BlockSource src = getter::state;
         int verts = 0;
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -101,7 +110,10 @@ public final class MiniaturePlants {
             m.lights = l;
             PlantClip area = getter.clipArea(x, y, z);
             m.clip = PlantClip.forMesh(m, area); // M75: the leaves stay in the tank
-            int written = PlantMeshRenderer.emitStatic(m, bb, x, y, z, shade, area, outside);
+            int written = PlantMeshRenderer.emitStatic(m, main, x, y, z, shade, area, outside, !entity);
+            // M77: near tanks under a pack keep the leaves at rest in the block format for the shadow pass, the buffer the pack's
+            // shadow of these leaves came from before M77 (see MiniatureMesh#restPlants)
+            if (entity) PlantMeshRenderer.emitStatic(m, bb, x, y, z, false);
             quadStart.add(verts / 4);
             quadCount.add(written / 4);
             verts += written;
@@ -125,13 +137,79 @@ public final class MiniaturePlants {
                 cpuVerts += m.vertices();
             }
         }
-        MeshData d = verts > 0 ? bb.build() : null;
+        MeshData d = verts > 0 ? main.build() : null;
+        MeshData rest = entity && verts > 0 ? bb.build() : null;
+        if (d != null && entity) {
+            clearEntityIds(d);
+            faceNormals(d);
+        }
         PlantMeshRenderer.Mesh[] meshes = cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]);
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
-        SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes) : null;
+        SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes, entity ? 1 : 2) : null;
         return new CellPlants(d, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), qs, qc, meshes, cpuVerts, outside[0],
-                template, d != null && meshes != null && template == null);
+                template, d != null && meshes != null && template == null, entity, rest);
+    }
+
+    /**
+     * M77: Iris extends the entity format with {@code iris_Entity} (entity, block entity, item: shorts) and fills it from the
+     * render thread's state of the moment ({@code CapturedRenderingState}, a global), which on this worker thread is whatever is
+     * being drawn right then. Every vertex gets "none" (-1), as Iris starts with. 26.3: the same in Iris 1.11.7.
+     */
+    private static void clearEntityIds(MeshData d) {
+        com.mojang.renderpearl.api.vertex.VertexFormat f = d.drawState().format();
+        com.mojang.renderpearl.api.vertex.VertexFormatElement e = f.getElement("iris_Entity");
+        if (e == null) return;
+        int off = e.offset(), stride = f.getVertexSize();
+        long a = org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer()) + off;
+        for (int v = 0, n = d.drawState().vertexCount(); v < n; v++, a += stride) {
+            org.lwjgl.system.MemoryUtil.memPutShort(a, (short) -1);
+            org.lwjgl.system.MemoryUtil.memPutShort(a + 2, (short) -1);
+            org.lwjgl.system.MemoryUtil.memPutShort(a + 4, (short) -1);
+        }
+    }
+
+    /**
+     * M77: the normal of every vertex the face normal of its quad, as Iris writes it while it renders the level (it extends the
+     * entity format of a quad and puts {@code (p2 - p0) x (p3 - p1)} into its normals; the leaves swaying on the CPU before M77
+     * got them so). Built on a worker thread, the buffer would get them only when Iris' level flag happens to be set at that
+     * moment, else the smooth mesh normals, and a pack that lights entities by their normal (BSL) drew the near leaves lighter.
+     * 26.3: Iris 1.11.7 does the same ({@code MixinBufferBuilder.fillExtendedData}: the face normal only with
+     * {@code ImmediateState.isRenderingLevel}).
+     */
+    static void faceNormals(MeshData d) {
+        com.mojang.renderpearl.api.vertex.VertexFormat f = d.drawState().format();
+        com.mojang.renderpearl.api.vertex.VertexFormatElement normal = f.getElement(com.mojang.blaze3d.vertex.DefaultVertexFormat.NORMAL_SEMANTIC_NAME);
+        com.mojang.renderpearl.api.vertex.VertexFormatElement position = f.getElement(com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_SEMANTIC_NAME);
+        if (normal == null || position == null) return;
+        int stride = f.getVertexSize(), pos = position.offset(), nrm = normal.offset();
+        long base = org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer());
+        int quads = d.drawState().vertexCount() / 4;
+        for (int q = 0; q < quads; q++) {
+            long a = base + (long) q * 4 * stride;
+            int packed = faceNormal(get(a + pos), get(a + pos + 4), get(a + pos + 8),
+                    get(a + stride + pos), get(a + stride + pos + 4), get(a + stride + pos + 8),
+                    get(a + 2L * stride + pos), get(a + 2L * stride + pos + 4), get(a + 2L * stride + pos + 8),
+                    get(a + 3L * stride + pos), get(a + 3L * stride + pos + 4), get(a + 3L * stride + pos + 8));
+            if (packed == Integer.MIN_VALUE) continue; // a degenerate quad keeps its normals
+            for (int k = 0; k < 4; k++) org.lwjgl.system.MemoryUtil.memPutInt(a + (long) k * stride + nrm, packed);
+        }
+    }
+
+    private static float get(long address) {
+        return org.lwjgl.system.MemoryUtil.memGetFloat(address);
+    }
+
+    /** Iris' face normal ({@code NormalHelper.computeFaceNormalManual}) packed like {@code NormI8.pack(x, y, z, 0)}; MIN_VALUE when degenerate. */
+    static int faceNormal(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3) {
+        float dx0 = x2 - x0, dy0 = y2 - y0, dz0 = z2 - z0, dx1 = x3 - x1, dy1 = y3 - y1, dz1 = z3 - z1;
+        float nx = dy0 * dz1 - dz0 * dy1, ny = dz0 * dx1 - dx0 * dz1, nz = dx0 * dy1 - dy0 * dx1;
+        float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (!(len > 0)) return Integer.MIN_VALUE;
+        nx /= len;
+        ny /= len;
+        nz /= len;
+        return ((int) (nx * 127) & 255) | ((int) (ny * 127) & 255) << 8 | ((int) (nz * 127) & 255) << 16;
     }
 
     /**
