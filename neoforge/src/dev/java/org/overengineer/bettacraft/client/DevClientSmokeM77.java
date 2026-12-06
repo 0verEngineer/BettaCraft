@@ -83,6 +83,10 @@ final class DevClientSmokeM77 {
             // frame times need the frame rate uncapped
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
+            // 26.x: an unfocused client without input is held at 30 fps after a minute, then 10 (AFK limit): only when minimized
+            // (else the longest interval of the sway falls to 2 frames and the times are those of a throttled client)
+            oldInactivity = mc.options.inactivityFpsLimit().get();
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
         // -Pm77pack=none,<pack.zip>,...: every part once per pack (one world, one run)
         for (String pk : PACK.isEmpty() ? new String[] {""} : PACK.split(",")) {
@@ -103,6 +107,7 @@ final class DevClientSmokeM77 {
         });
         then(1, () -> {
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
+            if (oldInactivity != null) mc.options.inactivityFpsLimit().set(oldInactivity);
         });
         then(5, () -> LOGGER.info("[smoketest] M77 done: {} problem(s)", problems));
     }
@@ -480,6 +485,8 @@ final class DevClientSmokeM77 {
     int problems() {
         return problems;
     }
+
+    private net.minecraft.client.InactivityFpsLimit oldInactivity;
 
     private void check(boolean ok, String what) {
         if (ok) return;
