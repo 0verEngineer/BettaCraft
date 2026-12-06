@@ -55,6 +55,10 @@ public final class MiniatureStats {
     /** M77: the governor ({@link SwaySchedule}): its factor on the threshold, its factor on the sway distance, the longest interval (frames). */
     public static double swayGovernor = 1, swayRangeFactor = 1;
     public static int swayMaxInterval;
+    /** M77: the governor's running mean of patching and uploading (ns), plants in range below the longest interval, vertices written. */
+    public static double swayGovernorMeanNanos;
+    public static int swayNotAtMax, swayVerticesUpdated, swayFastPlants;
+    public static long swayVerticesUpdatedTotal;
     /**
      * M77, the guard "no plant stands still that is nearer than a swaying one" (tanks in view): the distance of the nearest plant
      * that could move but stands still, of the farthest that moves (blocks).

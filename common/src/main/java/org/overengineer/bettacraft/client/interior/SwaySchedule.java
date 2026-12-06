@@ -8,8 +8,8 @@ package org.overengineer.bettacraft.client.interior;
  *     {@code n * step <= T * g} ({@code step} the pixels its fastest vertex moves per frame on screen, {@link #T} 0.75 px,
  *     {@code g} the governor's factor), never more than {@link #maxInterval} (no pose older than {@link #MAX_AGE_NANOS}). So
  *     the pose on screen is never more than {@code T * g} pixels off the pose of this very frame; near plants are updated
- *     every frame, far and hardly moving ones (carpets, most corals) every few. Powers of two let the plants of one cell share
- *     its phase: the cell's buffer is uploaded every {@code min n} frames, not every frame.</li>
+ *     every frame, far and hardly moving ones (carpets, most corals) every few. Every plant has its own phase, so the updates
+ *     spread evenly over the frames (no frame with all of them); only the written plants' bytes are uploaded.</li>
  *     <li><b>Governor, stage 1.</b> Over the time budget (a running mean of patching plus uploading), {@code g} grows
  *     (x1.25 a step); below 60 % of it, it falls back (/1.1, never below 1). Every plant is then updated a little less
  *     often, evenly; none stands still.</li>
