@@ -122,7 +122,10 @@ final class SwayPatch {
     static void beginFrame(Minecraft mc) {
         long now = System.nanoTime();
         if (lastFrameStart != 0) {
-            double dt = Math.clamp(now - lastFrameStart, 1_000_000L, 250_000_000L);
+            // the frame time without the last frame's own patching and uploading: else a burst (a tank entering the sway stage
+            // with all its plants) makes the frames long, the longest interval falls to 1, every plant is due every frame and the
+            // frames stay long (26.1.2: a million vertices a frame for seconds, the governor then shrank the sway distance)
+            double dt = Math.clamp(now - lastFrameStart - workNanos, 1_000_000L, 250_000_000L);
             frameNanos += (dt - frameNanos) * 0.1;
         }
         lastFrameStart = now;
