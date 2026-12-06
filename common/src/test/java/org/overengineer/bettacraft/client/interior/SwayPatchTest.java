@@ -86,4 +86,71 @@ class SwayPatchTest {
         }
         assertTrue(fast > 10 && general > 3, "both paths: " + fast + " fast, " + general + " general");
     }
+
+    /**
+     * 1.21.11: the cut-out terrain pipeline culls back faces, so the block-format leaves hold every quad twice (front, then the
+     * back with the corners in reverse order); the patch writes both with the kernel's pose, the fast path and the general one.
+     */
+    @Test
+    void patchWritesBothSidesOfTwoSidedQuads() {
+        int fast = 0, general = 0;
+        for (PlantSpecies sp : PlantSpecies.values()) for (int clipped = 0; clipped < 2; clipped++) {
+            PlantMeshRenderer.Mesh m = PlantMeshRenderer.geometry(SwayKernelTest.collected(sp, 13, 16), OUT);
+            if (m.quads == 0) continue;
+            if (clipped == 1) m.clip = PlantClip.box(-1.5F, -0.2F, -1.5F, 2.5F, 5F, 2.5F);
+            if (m.coralModes == 0) fast++;
+            else general++;
+            MiniatureMesh mm = new MiniatureMesh();
+            mm.cpu = new PlantMeshRenderer.Mesh[] {m};
+            mm.rootKeys = new long[] {BlockPos.asLong(40, 3, 20)};
+            mm.rootQuadStart = new int[] {2};
+            mm.rootQuadCount = new int[] {m.quads * 2};
+            int stride = 52, pos = 0;
+            SwayPatch.Template tpl = SwayPatch.Template.forTest((m.quads * 2 + 4) * 4, stride, pos, 2);
+            try {
+                // the template as uploaded: the rest pose plus the root, every quad front and back (what emitStatic two-sided wrote)
+                long r = tpl.address + 2L * 4 * stride + pos;
+                for (PlantMeshRenderer.Layer l : m.layers) {
+                    float[] v = l.v.elements();
+                    for (int q = 0; q < l.light.size(); q++, r += 8L * stride) {
+                        for (int k = 0; k < 8; k++) {
+                            int i = q * 4 + (k < 4 ? k : 7 - k);
+                            float[] p = {v[i * PlantMeshRenderer.STRIDE], v[i * PlantMeshRenderer.STRIDE + 1], v[i * PlantMeshRenderer.STRIDE + 2]};
+                            if (m.clip != null) m.clip.apply(p);
+                            MemoryUtil.memPutFloat(r + (long) k * stride, 40 + p[0]);
+                            MemoryUtil.memPutFloat(r + (long) k * stride + 4, 3 + p[1]);
+                            MemoryUtil.memPutFloat(r + (long) k * stride + 8, 20 + p[2]);
+                        }
+                    }
+                }
+                for (float time : new float[] {17.5F, 803.25F}) {
+                    SwayPatch.patch(mm, 0, tpl, time, 0.8F, 1F);
+                    SwayKernel kn = new SwayKernel();
+                    kn.begin(m, time, 0.8F, 1F);
+                    long a = tpl.address + 2L * 4 * stride + pos;
+                    double worst = 0;
+                    for (PlantMeshRenderer.Layer l : m.layers) {
+                        for (int q = 0; q < l.light.size(); q++, a += 8L * stride) {
+                            for (int c = 0; c < 4; c++) {
+                                kn.vertex(l, q * 4 + c, l.mode.getInt(q));
+                                for (long w : new long[] {a + (long) c * stride, a + (long) (7 - c) * stride}) {
+                                    worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(w) - 40 - kn.x));
+                                    worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(w + 4) - 3 - kn.y));
+                                    worst = Math.max(worst, Math.abs(MemoryUtil.memGetFloat(w + 8) - 20 - kn.z));
+                                }
+                            }
+                        }
+                    }
+                    assertTrue(worst < 1e-4, sp + (clipped == 1 ? " clipped" : "") + " two-sided at " + time + ": " + worst + " off the kernel");
+                }
+                // nothing before or after the plant's quads was touched
+                for (long b = tpl.address; b < tpl.address + 2L * 4 * stride; b += 4) assertEquals(0F, MemoryUtil.memGetFloat(b), sp + " wrote before its quads");
+                long end = tpl.address + (2L + m.quads * 2L) * 4 * stride;
+                for (long b = end; b < tpl.address + tpl.size(); b += 4) assertEquals(0F, MemoryUtil.memGetFloat(b), sp + " wrote after its quads");
+            } finally {
+                tpl.free();
+            }
+        }
+        assertTrue(fast > 10 && general > 3, "both paths: " + fast + " fast, " + general + " general");
+    }
 }
