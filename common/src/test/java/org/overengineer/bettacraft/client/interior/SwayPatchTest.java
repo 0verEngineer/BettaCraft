@@ -19,9 +19,11 @@ class SwayPatchTest {
     @Test
     void patchWritesTheKernelPose() {
         int fast = 0, general = 0;
-        for (PlantSpecies sp : PlantSpecies.values()) {
+        for (PlantSpecies sp : PlantSpecies.values()) for (int clipped = 0; clipped < 2; clipped++) {
             PlantMeshRenderer.Mesh m = PlantMeshRenderer.geometry(SwayKernelTest.collected(sp, 13, 16), OUT);
             if (m.quads == 0) continue;
+            // a tight tank around the plant: the sway pushes leaves against its walls, the clip keeps them in
+            if (clipped == 1) m.clip = PlantClip.box(-1.5F, -0.2F, -1.5F, 2.5F, 5F, 2.5F);
             if (m.coralModes == 0) fast++;
             else general++;
             MiniatureMesh mm = new MiniatureMesh();
@@ -37,9 +39,11 @@ class SwayPatchTest {
                 for (PlantMeshRenderer.Layer l : m.layers) {
                     float[] v = l.v.elements();
                     for (int i = 0; i < l.light.size() * 4; i++, r += stride) {
-                        MemoryUtil.memPutFloat(r, 40 + v[i * PlantMeshRenderer.STRIDE]);
-                        MemoryUtil.memPutFloat(r + 4, 3 + v[i * PlantMeshRenderer.STRIDE + 1]);
-                        MemoryUtil.memPutFloat(r + 8, 20 + v[i * PlantMeshRenderer.STRIDE + 2]);
+                        float[] p = {v[i * PlantMeshRenderer.STRIDE], v[i * PlantMeshRenderer.STRIDE + 1], v[i * PlantMeshRenderer.STRIDE + 2]};
+                        if (m.clip != null) m.clip.apply(p);
+                        MemoryUtil.memPutFloat(r, 40 + p[0]);
+                        MemoryUtil.memPutFloat(r + 4, 3 + p[1]);
+                        MemoryUtil.memPutFloat(r + 8, 20 + p[2]);
                     }
                 }
                 for (float time : new float[] {17.5F, 803.25F, 12001F}) {
@@ -59,7 +63,7 @@ class SwayPatchTest {
                             }
                         }
                     }
-                    assertTrue(worst < 1e-4, sp + " at " + time + ": " + worst + " off the kernel");
+                    assertTrue(worst < 1e-4, sp + (clipped == 1 ? " clipped" : "") + " at " + time + ": " + worst + " off the kernel");
                 }
                 // back at rest: the rest pose everywhere
                 SwayPatch.patch(mm, 0, tpl, 99F, 0F, 0F);
@@ -67,8 +71,11 @@ class SwayPatchTest {
                 for (PlantMeshRenderer.Layer l : m.layers) {
                     float[] v = l.v.elements();
                     for (int i = 0; i < l.light.size() * 4; i++, b0 += stride) {
-                        assertEquals(40 + v[i * PlantMeshRenderer.STRIDE], MemoryUtil.memGetFloat(b0), 1e-4, sp + " x at rest");
-                        assertEquals(20 + v[i * PlantMeshRenderer.STRIDE + 2], MemoryUtil.memGetFloat(b0 + 8), 1e-4, sp + " z at rest");
+                        float[] p = {v[i * PlantMeshRenderer.STRIDE], v[i * PlantMeshRenderer.STRIDE + 1], v[i * PlantMeshRenderer.STRIDE + 2]};
+                        if (m.clip != null) m.clip.apply(p);
+                        assertEquals(40 + p[0], MemoryUtil.memGetFloat(b0), 1e-4, sp + " x at rest");
+                        assertEquals(3 + p[1], MemoryUtil.memGetFloat(b0 + 4), 1e-4, sp + " y at rest");
+                        assertEquals(20 + p[2], MemoryUtil.memGetFloat(b0 + 8), 1e-4, sp + " z at rest");
                     }
                 }
                 // nothing before the plant's quads was touched

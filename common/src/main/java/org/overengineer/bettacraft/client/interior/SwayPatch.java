@@ -128,6 +128,8 @@ final class SwayPatch {
         MiniatureStats.swayUploadNanos = 0;
         MiniatureStats.swayUploadBytes = 0;
         MiniatureStats.swayPlantsUpdated = 0;
+        MiniatureStats.swayVerticesUpdated = 0;
+        MiniatureStats.swayFastPlants = 0;
         MiniatureStats.swayPlantsInRange = 0;
         MiniatureStats.swayVerticesInRange = 0;
         MiniatureStats.swayPlantsFresh = 0;
@@ -149,6 +151,9 @@ final class SwayPatch {
         MiniatureStats.swayGovernor = SCHEDULE.g();
         MiniatureStats.swayRangeFactor = SCHEDULE.range();
         MiniatureStats.swayMaxInterval = maxInterval;
+        MiniatureStats.swayGovernorMeanNanos = SCHEDULE.meanNanos;
+        MiniatureStats.swayNotAtMax = notAtMax;
+        MiniatureStats.swayVerticesUpdatedTotal += MiniatureStats.swayVerticesUpdated;
     }
 
     /** A new level: the governor starts again. */
@@ -181,7 +186,6 @@ final class SwayPatch {
             MiniatureMesh mm = e.getValue();
             if (mm.cpu == null || mm.staticPlants == null) continue;
             Template tpl = mm.template;
-            int phase = (int) (it.unimi.dsi.fastutil.HashCommon.mix(e.getLongKey()) & 0x7fffffff);
             boolean dirty = false;
             DIRTY.clear();
             for (int j = 0; j < mm.cpu.length; j++) {
@@ -221,6 +225,8 @@ final class SwayPatch {
                 double speed = Math.max(m.swaySpeed * fade, m.coralSpeed * coral) * worldScale;
                 int n = SwaySchedule.interval(SwaySchedule.pixelsPerFrame(speed, frameSeconds, d, pixelsPerBlock), g, maxInterval);
                 if (n < maxInterval) notAtMax++;
+                // every plant its own phase: the updates of the plants at the same interval spread evenly over the frames
+                int phase = (int) (it.unimi.dsi.fastutil.HashCommon.mix(mm.rootKeys[j] ^ e.getLongKey()) & 0x7fffffff);
                 boolean due = !mm.posed[j] || frame - mm.plantFrame[j] >= n || ((frame + phase) & (n - 1)) == 0
                         || m.reactive && coral > 0 && m.anyDisturbance(time);
                 if (due) {
@@ -231,6 +237,7 @@ final class SwayPatch {
                     dirty = true;
                     markDirty(mm, j);
                     MiniatureStats.swayPlantsUpdated++;
+                    MiniatureStats.swayVerticesUpdated += m.vertices();
                 }
                 if (frame - mm.plantFrame[j] < maxInterval) MiniatureStats.swayPlantsFresh++;
                 MiniatureStats.swayMaxAgeNanos = Math.max(MiniatureStats.swayMaxAgeNanos, now - mm.plantNanos[j]);
@@ -254,8 +261,9 @@ final class SwayPatch {
         float rx = BlockPos.getX(key), ry = BlockPos.getY(key), rz = BlockPos.getZ(key);
         int stride = tpl.stride;
         long a = tpl.address + (long) mm.rootQuadStart[j] * 4 * stride + tpl.posOffset;
-        if (m.coralModes == 0 && m.clip == null) {
-            patchSway(m, a, stride, rx, rz, time, sway);
+        if (m.coralModes == 0) {
+            patchSway(m, a, stride, rx, ry, rz, time, sway);
+            MiniatureStats.swayFastPlants++;
             return;
         }
         SwayKernel k = KERNEL;
@@ -276,10 +284,13 @@ final class SwayPatch {
     }
 
     /**
-     * The common case, as {@link SwayKernel} computes it for a plant without coral motions and without a clip: only x and z
-     * move (y stays as uploaded), and a vertex whose sway amplitude is 0 (at the root) never moves, so it is not written at all.
+     * The common case, as {@link SwayKernel} computes it for a plant without coral motions: only x and z move (without a clip
+     * y stays as uploaded), and a vertex whose sway amplitude is 0 (at the root) never moves, so it is not written at all (its
+     * rest pose, clipped by {@link PlantMeshRenderer#emitStatic}, is in the template).
      */
-    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, float rx, float rz, float time, float sway) {
+    private static void patchSway(PlantMeshRenderer.Mesh m, long a, int stride, float rx, float ry, float rz, float time, float sway) {
+        PlantClip clip = m.clip;
+        float[] cp = CLIP;
         float sA = 0, cA = 0, sC = 0, cC = 0;
         if (m.swayMax > 0 && sway > 0) {
             double t1 = time * SwayKernel.W + m.phase, t2 = time * SwayKernel.W * 0.8 + m.phase * 1.3;
@@ -295,11 +306,23 @@ final class SwayPatch {
             for (int i = 0, o = 0, p = 0; i < verts; i++, o += PlantMeshRenderer.STRIDE, p += PlantMeshRenderer.PRE, a += stride) {
                 float amp = pre[p];
                 if (amp == 0) continue;
-                MemoryUtil.memPutFloat(a, rx + v[o] + amp * (sA * pre[p + 2] + cA * pre[p + 1]));
-                MemoryUtil.memPutFloat(a + 8, rz + v[o + 2] + amp * (cC * pre[p + 4] - sC * pre[p + 3]));
+                float x = v[o] + amp * (sA * pre[p + 2] + cA * pre[p + 1]), z = v[o + 2] + amp * (cC * pre[p + 4] - sC * pre[p + 3]);
+                if (clip != null) {
+                    cp[0] = x;
+                    cp[1] = v[o + 1];
+                    cp[2] = z;
+                    clip.apply(cp);
+                    x = cp[0];
+                    MemoryUtil.memPutFloat(a + 4, ry + cp[1]);
+                    z = cp[2];
+                }
+                MemoryUtil.memPutFloat(a, rx + x);
+                MemoryUtil.memPutFloat(a + 8, rz + z);
             }
         }
     }
+
+    private static final float[] CLIP = new float[3];
 
     /** Every plant of the cell that is not at rest back to rest (the cell gives its template back). */
     static void rest(MiniatureMesh mm) {
