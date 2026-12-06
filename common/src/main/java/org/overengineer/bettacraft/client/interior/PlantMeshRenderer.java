@@ -28,10 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.client.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.overengineer.bettacraft.BettaCraft;
-import org.overengineer.bettacraft.config.CommonConfig;
 import org.overengineer.bettacraft.plants.AquaticPlantBlock;
-import org.overengineer.bettacraft.plants.PlantColors;
 import org.overengineer.bettacraft.plants.PlantPart;
 import org.overengineer.bettacraft.plants.PlantSpecies;
 
@@ -243,6 +240,9 @@ public final class PlantMeshRenderer {
         /** Ticks to close, ticks to open again, reach of a disturbance (interior blocks). */
         static final float CLOSE = 4, OPEN = 70, RANGE = 7;
         BlockPos rootPos = BlockPos.ZERO;
+        /** M77: the species (smoke tests name the plants by it). */
+        @javax.annotation.Nullable
+        PlantSpecies species;
         /**
          * M75: keeps the vertices in the tank (the miniature: the interior's box and cells; inside: the walls), or null when the
          * mesh cannot reach out of it ({@link PlantClip#forMesh}). Set by whoever builds the mesh, before it is drawn.
@@ -464,6 +464,7 @@ public final class PlantMeshRenderer {
         b.build();
         Mesh m = b.m;
         m.rootPos = root;
+        m.species = c.sp();
         m.box = new AABB(c.minX(), c.minY(), c.minZ(), c.maxX() + 1, c.maxY() + 1, c.maxZ() + 1).inflate(m.swayMax + 1.5);
         m.blocks = c.parts().size();
         m.minX = c.minX();
@@ -512,6 +513,22 @@ public final class PlantMeshRenderer {
      * of our own would not be known to the shader packs. All through blaze3d (GpuBuffer, RenderPass), no raw GL.
      */
 
+    /**
+     * M77: the static stage of the near tanks under a shader pack, in the entity format and drawn with the entity cut-out shader
+     * like {@link Mini#TYPE}: the pack lights these leaves with its entity program, as it did the swaying leaves before M77 (with
+     * the terrain program they came out lighter and paler, and the extended terrain format got a meaningless {@code at_midBlock}
+     * for vertices that are not in a block of their own). Without a pack the near tanks keep the terrain cut-out layer.
+     */
+    static final class StaticEntity {
+        private StaticEntity() {}
+
+        /**
+         * 26.x: the render type of the swaying leaves before M77 ({@link Mini#TYPE}: the entity cut-out pipeline, which does not
+         * cull, the block atlas, light map and overlay); the cell's buffer is drawn with it from the GPU (MiniatureRenderer).
+         */
+        static final RenderType TYPE = Mini.TYPE;
+    }
+
     /** The two light directions of the entity shader in a level ({@code Lighting.setupLevel}). */
     private static final float L0X, L0Y, L0Z, L1X, L1Y, L1Z;
 
@@ -541,14 +558,15 @@ public final class PlantMeshRenderer {
      * Worker thread (the cell build). Returns the vertices written (26.x: both sides, twice the mesh's vertices).
      */
     static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade) {
-        return emitStatic(m, vc, ox, oy, oz, shade, null, null);
+        return emitStatic(m, vc, ox, oy, oz, shade, 2, null, null);
     }
 
     /**
      * As above; M75: with {@code area} (relative to the root corner) {@code worst[0]} becomes the furthest any vertex written
-     * lies outside it (the guards: what the static leaves really put out of the tank).
+     * lies outside it (the guards: what the static leaves really put out of the tank). {@code sides}: 2 for the block format
+     * (front and back, the cut-out pipelines cull), 1 for the entity format (M77, drawn with the no-cull entity cut-out pipeline).
      */
-    static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade, @javax.annotation.Nullable PlantClip area,
+    static int emitStatic(Mesh m, VertexConsumer vc, float ox, float oy, float oz, boolean shade, int sides, @javax.annotation.Nullable PlantClip area,
                           @javax.annotation.Nullable float[] worst) {
         int n = 0;
         PlantClip clip = m.clip;
@@ -561,9 +579,9 @@ public final class PlantMeshRenderer {
             for (int q = 0; q < quads; q++) {
                 int li = l.light.getInt(q);
                 int light = m.lights.length > li ? m.lights[li] : net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
-                // 26.x: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
-                // quad of 1.21.1 looked from behind)
-                for (int side = 0; side < 2; side++) {
+                // 26.x: front and back for the block format (the cut-out pipelines cull), the back with the same colour and
+                // normal (as the no-cull quad of 1.21.1 looked from behind); M77: one side for the entity format (no-cull pipeline)
+                for (int side = 0; side < sides; side++) {
                     for (int j = 0; j < 4; j++) {
                         int k = side == 0 ? j : 3 - j;
                         int o = (q * 4 + k) * STRIDE;
@@ -574,7 +592,9 @@ public final class PlantMeshRenderer {
                         p[2] = v[o + 2];
                         if (clip != null) clip.apply(p); // M75: never out of the tank
                         if (area != null) worst[0] = Math.max(worst[0], area.outside(p[0], p[1], p[2]));
-                        vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
+                        // the overlay only lands in the entity format (M77, near tanks under a shader pack); the block format has none
+                        vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
+                                .setLight(light).setNormal(nx, ny, nz);
                         n++;
                     }
                 }
@@ -591,11 +611,11 @@ public final class PlantMeshRenderer {
     private static final java.util.concurrent.ConcurrentLinkedQueue<Built> BUILT = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private static final it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap PENDING = new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap();
     private static final int MAX_PENDING = 12;
-    /** Inside: the plants that swayed in the last main pass (their shadows sway too, the others stand still). */
+    /** Inside: the plants drawn in the last main pass (they sway; their shadows sway too, the others stand still). */
     private static final it.unimi.dsi.fastutil.longs.LongOpenHashSet SWAYING_INSIDE = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
 
-    /** A plant inside to draw this frame: its distance decides whether it sways within the vertex budget. */
-    private record Candidate(long key, BlockPos pos, Mesh mesh, double distSq) {}
+    /** A plant inside to draw this frame. */
+    private record Candidate(long key, BlockPos pos, Mesh mesh) {}
 
     public static void onRenderStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
@@ -649,8 +669,7 @@ public final class PlantMeshRenderer {
         List<Candidate> shown = new ArrayList<>();
         for (Long key : ROOTS.toArray(new Long[0])) {
             BlockPos pos = BlockPos.of(key);
-            double distSq = pos.distToCenterSqr(cam);
-            if (distSq > DRAW_DISTANCE * DRAW_DISTANCE) continue;
+            if (pos.distToCenterSqr(cam) > DRAW_DISTANCE * DRAW_DISTANCE) continue;
             BlockState s = level.getBlockState(pos);
             if (!meshed(s) || s.getValue(AquaticPlantBlock.PART) != PlantPart.ROOT) {
                 if (level.isLoaded(pos)) {
@@ -673,24 +692,15 @@ public final class PlantMeshRenderer {
                 m.lights = l;
             }
             if (!event.getFrustum().isVisible(m.box)) continue;
-            shown.add(new Candidate(key, pos, m, distSq));
+            shown.add(new Candidate(key, pos, m));
         }
-        // P3 (F12 A): the nearest plants sway within the vertex budget, the others are drawn at rest (inside they are the only
-        // geometry of the plant, so they cannot fall back to anything cheaper)
-        shown.sort(java.util.Comparator.comparingDouble(Candidate::distSq));
-        int vertexBudget = org.overengineer.bettacraft.config.ClientConfig.plantVertexBudget();
-        long used = 0;
+        // M77: every plant in view sways (the vertex budget of M70 is gone; the coral motions are cheaper since the kernel
+        // works out their time terms once per plant)
         for (Candidate c : shown) {
-            boolean sway = used + c.mesh().vertices() <= vertexBudget;
-            if (sway) {
-                used += c.mesh().vertices();
-                SWAYING_INSIDE.add(c.key());
-                MiniatureStats.interiorPlantsSway++;
-                if (c.mesh().reactive) senseInside(level, c.mesh(), c.pos(), time);
-            } else {
-                MiniatureStats.interiorPlantsRest++;
-            }
-            MiniatureStats.interiorVerticesMain += draw(c.mesh(), c.pos(), cam, ps, buffers, time, sway ? 1F : 0F);
+            SWAYING_INSIDE.add(c.key());
+            MiniatureStats.interiorPlantsSway++;
+            if (c.mesh().reactive) senseInside(level, c.mesh(), c.pos(), time);
+            MiniatureStats.interiorVerticesMain += draw(c.mesh(), c.pos(), cam, ps, buffers, time, 1F);
             lastDrawn++;
         }
         for (PlantTex t : PlantTex.ALL) buffers.endBatch(RenderTypes.entityCutout(t.texture));
@@ -762,8 +772,7 @@ public final class PlantMeshRenderer {
      * pass, transformed by the shadow model-view matrix of the event (the pass's own render-system model-view is the
      * identity, like for the entities Iris draws there). The main camera's frustum does not apply, only the distance.
      * Inside, the plants that swayed in the main pass sway here too, the others stand still. M70 (P4): the miniatures cast
-     * their shadows from the static buffers ({@link MiniaturePlants#renderShadow}); the CPU path only for the swaying ones
-     * with {@code render.miniaturePlantSwayingShadows}.
+     * their shadows from the static buffers ({@link MiniaturePlants#renderShadow}; M77: patched, so they sway too).
      */
     private static void renderShadow(RenderLevelStageEvent event) {
         lastShadowDrawn = 0;
@@ -789,7 +798,7 @@ public final class PlantMeshRenderer {
         }
         MiniatureStats.interiorShadowNanos = System.nanoTime() - t0;
         // M21.1: the meshes of the miniatures shown right now cast shadows too
-        lastShadowDrawn += MiniaturePlants.renderShadow(ps, event.getModelViewMatrix(), cam, shadowBuffers, time, SHADOW_DISTANCE);
+        lastShadowDrawn += MiniaturePlants.renderShadow(event.getModelViewMatrix(), cam, SHADOW_DISTANCE);
         // (M22.1: the swaying water plants of the miniatures with them)
         shadowBuffers.endBatch();
         shadowPasses++;

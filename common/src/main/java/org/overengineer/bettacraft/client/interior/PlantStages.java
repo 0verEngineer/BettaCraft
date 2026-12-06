@@ -5,8 +5,9 @@ package org.overengineer.bettacraft.client.interior;
  * <ul>
  *     <li>{@link #SWAY}: up to {@code render.miniaturePlantSwayDistance} (never further than the mesh distance) the plants
  *     are drawn on the CPU every frame with their sway and the coral motions ({@link PlantMeshRenderer#drawAt}); the sway
- *     amplitude fades to 0 over the last {@link #FADE} blocks, so the switch to the static stage does not jump. A frame
- *     sways at most {@code render.miniaturePlantVertexBudget} vertices: the plants of all tanks sorted by distance, the rest static.</li>
+ *     amplitude fades to 0 over the last {@link #FADE} blocks, so the switch to the static stage does not jump. M77: the plants
+ *     sway in their static buffers ({@link SwayPatch}); every plant within the distance (measured to the plant) sways, there
+ *     is no vertex budget.</li>
  *     <li>{@link #STATIC}: up to {@code render.miniaturePlantMeshDistance} the same leaves, baked into static GPU buffers
  *     of the miniature cells on the worker threads (rest pose, no CPU work per frame).</li>
  *     <li>{@link #VOXEL}: further away the plant blocks as pixels, as before.</li>
@@ -62,26 +63,6 @@ public final class PlantStages {
         if (!st) return 0;
         boolean cpu = sway > 0 && (dist <= sway + CPU_PRELOAD || prev >= 2 && dist <= sway + CPU_RELEASE);
         return cpu ? 2 : 1;
-    }
-
-    /**
-     * P3: the tanks (sorted by distance, nearest first) that sway on the CPU: each one whose vertices still fit into what
-     * is left of the budget; one that does not fit stays static, a smaller one further away may still fit.
-     */
-    public static boolean[] vertexBudget(int[] vertices, int budget) {
-        boolean[] out = new boolean[vertices.length];
-        long used = 0;
-        for (int i = 0; i < vertices.length; i++) {
-            if (vertices[i] <= 0) {
-                out[i] = true;
-                continue;
-            }
-            if (used + vertices[i] <= budget) {
-                used += vertices[i];
-                out[i] = true;
-            }
-        }
-        return out;
     }
 
     /**

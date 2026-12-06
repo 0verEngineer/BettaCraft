@@ -167,7 +167,7 @@ class PlantClipTest {
     /** The furthest a vertex the static leaves write lies out of the area (relative to the root corner). */
     private static float written(PlantMeshRenderer.Mesh m, PlantClip area) {
         float[] worst = {0};
-        PlantMeshRenderer.emitStatic(m, new Sink(null), 0, 0, 0, false, area, worst);
+        PlantMeshRenderer.emitStatic(m, new Sink(null), 0, 0, 0, false, 2, area, worst);
         return worst[0];
     }
 

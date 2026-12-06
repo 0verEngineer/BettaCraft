@@ -19,8 +19,13 @@ final class MiniatureMesh implements AutoCloseable {
      */
     record Buffer(GpuBuffer vertices, int indexCount, com.mojang.blaze3d.vertex.VertexFormat format, int firstIndex) {
         static Buffer upload(MeshData d, String label) {
+            return upload(d, label, GpuBuffer.USAGE_VERTEX);
+        }
+
+        /** M77: with more usage flags (the leaves the sway is patched into: {@code USAGE_COPY_DST}, the smoke tests' read back {@code USAGE_COPY_SRC}). */
+        static Buffer upload(MeshData d, String label, @GpuBuffer.Usage int usage) {
             try (d) {
-                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_VERTEX, d.vertexBuffer());
+                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, usage, d.vertexBuffer());
                 return new Buffer(vb, d.drawState().indexCount(), d.drawState().format(), 0);
             }
         }
@@ -59,8 +64,11 @@ final class MiniatureMesh implements AutoCloseable {
             Buffer b = m.get(layer);
             if (b != null && !b.format().equals(format)) return false;
         }
-        // M70: the static leaves are drawn with the cut-out layer
-        return layer != ChunkSectionLayer.CUTOUT || staticPlants == null || staticPlants.format().equals(format);
+        // M70: the static leaves are drawn with the cut-out layer; M77: in the entity format with their own render type (near tanks
+        // under a pack), then their rest copy is drawn with the cut-out layer in the shadow pass
+        if (layer != ChunkSectionLayer.CUTOUT) return true;
+        if (staticPlants != null && !entityPlants && !staticPlants.format().equals(format)) return false;
+        return restPlants == null || restPlants.format().equals(format);
     }
 
     // M70: the mesh plants rooted in this cell (P1, P2)
@@ -68,8 +76,20 @@ final class MiniatureMesh implements AutoCloseable {
     int plantLevel;
     /** Mesh plants rooted in this cell (known at every level). */
     int plantRoots;
-    /** The leaves at rest (block format, drawn with the cut-out layer, both sides; see PlantMeshRenderer.emitStatic), or null; its bytes and vertices. */
+    /**
+     * The leaves at rest (block format, drawn with the cut-out layer, both sides; see PlantMeshRenderer.emitStatic), or null; its
+     * bytes and vertices. M77: near tanks under a shader pack in the entity format ({@link #entityPlants}).
+     */
     Buffer staticPlants;
+    /** M77: {@link #staticPlants} is in the entity format ({@link PlantMeshRenderer.StaticEntity}; near tanks under a shader pack). */
+    boolean entityPlants;
+    /**
+     * M77: near tanks under a shader pack, the same leaves at rest in the block format (never patched), drawn in the pack's shadow pass instead of the
+     * swaying ones: before M77 the shadow came from the leaves at rest too, and the packs (BSL most) shade the swaying leaves with
+     * it, which is the darker, muted look of the near plants the players know. Its bytes, or null.
+     */
+    Buffer restPlants;
+    long restBytes;
     long staticBytes;
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */
@@ -85,14 +105,35 @@ final class MiniatureMesh implements AutoCloseable {
     PlantMeshRenderer.Mesh[] cpu;
     int cpuVertices;
     /**
-     * This frame, per root: the plant sways on the CPU (within the vertex budget, nearest plants first) and its quads are
-     * left out of the static draw; {@link #swayNow} when any does.
+     * M77 (level 2): the bytes of {@link #staticPlants} kept to patch the sway into ({@link SwayPatch}; that buffer was made
+     * with {@code USAGE_COPY_DST}), or null; per root whether its pose in the buffer is not the rest pose, the frame and the time
+     * it was last written.
      */
-    boolean[] swayPlant = new boolean[0];
-    boolean swayNow;
+    SwayPatch.Template template;
+    boolean[] posed = new boolean[0];
+    long[] plantFrame = new long[0], plantNanos = new long[0];
+    /** M77: level 2 but the buffer was refused for patching (stays static; the guards count it). */
+    boolean templateBad;
 
     /** Gives back the plant resources above {@code level} (render thread). */
     void releasePlants(int level) {
+        if (level < 2 && restPlants != null) {
+            restPlants.close();
+            restPlants = null;
+            MiniatureStats.staticPlantBytes -= restBytes;
+            restBytes = 0;
+        }
+        if (level < 2 && template != null) {
+            // the static leaves stay: at rest (a camera that jumped away leaves no plant bent)
+            if (level == 1) SwayPatch.rest(this);
+            MiniatureStats.swayTemplateBytes -= template.size();
+            template.free();
+            template = null;
+        }
+        if (level < 2 && templateBad) {
+            templateBad = false;
+            MiniatureStats.swayBadCells--;
+        }
         if (level < 2 && cpu != null) {
             cpu = null;
             cpuVertices = 0;
