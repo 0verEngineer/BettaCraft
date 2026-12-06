@@ -571,14 +571,15 @@ public final class PlantMeshRenderer {
             for (int q = 0; q < quads; q++) {
                 int li = l.light.getInt(q);
                 int light = m.lights.length > li ? m.lights[li] : net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
-                // 26.3: front and back (the cut-out pipelines cull), the back with the same colour and normal (as the no-cull
-                // quad of 1.21.1 looked from behind)
+                // 26.3: front and back (the cut-out pipelines cull), the back with the same normal; its colour shaded as the
+                // entity cut-out pipeline of 26.3 lights a back face (PER_FACE_LIGHTING: the light of the reversed normal; M77:
+                // the near leaves are drawn this way too now, before M77 they swayed with that pipeline and looked so)
                 for (int side = 0; side < sides; side++) {
                     for (int j = 0; j < 4; j++) {
                         int k = side == 0 ? j : 3 - j;
                         int o = (q * 4 + k) * STRIDE;
                         float nx = v[o + 5], ny = v[o + 6], nz = v[o + 7];
-                        int c = shade ? shade(col[q * 4 + k], nx, ny, nz) : col[q * 4 + k];
+                        int c = shade ? (side == 0 ? shade(col[q * 4 + k], nx, ny, nz) : shade(col[q * 4 + k], -nx, -ny, -nz)) : col[q * 4 + k];
                         p[0] = v[o];
                         p[1] = v[o + 1];
                         p[2] = v[o + 2];
