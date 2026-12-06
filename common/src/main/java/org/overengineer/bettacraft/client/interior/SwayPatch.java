@@ -117,7 +117,10 @@ final class SwayPatch {
     static void beginFrame(Minecraft mc) {
         long now = System.nanoTime();
         if (lastFrameStart != 0) {
-            double dt = Math.clamp(now - lastFrameStart, 1_000_000L, 250_000_000L);
+            // the frame time without the last frame's own patching and uploading: else a burst (a tank entering the sway stage
+            // with all its plants) makes the frames long, the longest interval falls to 1, every plant is due every frame and the
+            // frames stay long (26.1.2: a million vertices a frame for seconds, the governor then shrank the sway distance)
+            double dt = Math.clamp(now - lastFrameStart - workNanos, 1_000_000L, 250_000_000L);
             frameNanos += (dt - frameNanos) * 0.1;
         }
         lastFrameStart = now;
@@ -429,6 +432,10 @@ final class SwayPatch {
                     var encoder = device.createCommandEncoder();
                     try (GpuBuffer read = device.createBuffer(() -> "Bettacraft sway probe", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, bytes)) {
                         encoder.copyToBuffer(mm.staticPlants.vertices().slice((long) mm.rootQuadStart[j] * 4 * tpl.stride, bytes), read.slice(0, bytes));
+                        // a buffer the CPU reads may be mapped persistently (no wait in mapBuffer): wait for the copy
+                        try (var fence = encoder.createFence()) {
+                            fence.awaitCompletion(1_000_000_000L);
+                        }
                         try (GpuBuffer.MappedView view = encoder.mapBuffer(read, true, false)) {
                             ByteBuffer buf = view.data();
                             sum = 0;
