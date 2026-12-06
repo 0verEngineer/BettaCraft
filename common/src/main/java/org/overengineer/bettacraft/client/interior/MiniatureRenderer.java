@@ -575,6 +575,7 @@ public final class MiniatureRenderer {
             // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
             plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, !shade && plantLevel >= 2);
             if (plants.memory() != null) mem.add(plants.memory());
+            if (plants.restMemory() != null) mem.add(plants.restMemory());
         }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
                 roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
@@ -678,6 +679,19 @@ public final class MiniatureRenderer {
         }
         mesh.staticPlants = vb;
         mesh.entityPlants = p.entity();
+        if (p.rest() != null) {
+            if (mesh.template != null) {
+                VertexBuffer rest = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                rest.bind();
+                rest.upload(p.rest()); // closes the mesh data
+                VertexBuffer.unbind();
+                mesh.restPlants = rest;
+                mesh.restBytes = bytes;
+                MiniatureStats.staticPlantBytes += bytes;
+            } else {
+                p.rest().close();
+            }
+        }
         mesh.staticBytes = bytes;
         mesh.staticVertices = p.vertices();
         mesh.vertexBytes += bytes;
@@ -824,7 +838,15 @@ public final class MiniatureRenderer {
                 shader.apply();
                 for (MiniatureMesh m : region.meshes.values()) {
                     if (m.staticPlants == null || m.entityPlants != entity) continue;
-                    MiniatureStats.staticPlantDrawsShadow += drawStaticPlants(m);
+                    // M77: as before M77 the shader pack's shadow of the near leaves is cast by the leaves at rest (the pack
+                    // shades the swaying leaves with it: the look of 1.64 under BSL); without a rest copy the patched buffer
+                    if (m.restPlants != null) {
+                        m.restPlants.bind();
+                        m.restPlants.draw();
+                        MiniatureStats.staticPlantDrawsShadow++;
+                    } else {
+                        MiniatureStats.staticPlantDrawsShadow += drawStaticPlants(m);
+                    }
                     plants += m.rootKeys.length;
                 }
                 shader.clear();

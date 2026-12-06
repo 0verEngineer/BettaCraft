@@ -28,6 +28,13 @@ final class MiniatureMesh implements AutoCloseable {
     VertexBuffer staticPlants;
     /** M77: {@link #staticPlants} is in the entity format ({@link PlantMeshRenderer.StaticEntity}; near tanks under a shader pack). */
     boolean entityPlants;
+    /**
+     * M77: near tanks under a shader pack, the same leaves at rest (never patched), drawn in the pack's shadow pass instead of the
+     * swaying ones: before M77 the shadow came from the leaves at rest too, and the packs (BSL most) shade the swaying leaves with
+     * it, which is the darker, muted look of the near plants the players know. Its bytes, or null.
+     */
+    VertexBuffer restPlants;
+    long restBytes;
     long staticBytes;
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */
@@ -55,6 +62,12 @@ final class MiniatureMesh implements AutoCloseable {
 
     /** Gives back the plant resources above {@code level} (render thread). */
     void releasePlants(int level) {
+        if (level < 2 && restPlants != null) {
+            restPlants.close();
+            restPlants = null;
+            MiniatureStats.staticPlantBytes -= restBytes;
+            restBytes = 0;
+        }
         if (level < 2 && template != null) {
             // the static leaves stay: at rest (a camera that jumped away leaves no plant bent)
             if (level == 1) SwayPatch.rest(this);
