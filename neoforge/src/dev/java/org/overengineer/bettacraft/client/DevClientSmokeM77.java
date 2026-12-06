@@ -83,6 +83,8 @@ final class DevClientSmokeM77 {
             // frame times need the frame rate uncapped
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
+            // 26.x: no 30 fps cap of an idle player (the inactivity limit counts the scene as AFK after a while)
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
         // -Pm77pack=none,<pack.zip>,...: every part once per pack (one world, one run)
         for (String pk : PACK.isEmpty() ? new String[] {""} : PACK.split(",")) {
