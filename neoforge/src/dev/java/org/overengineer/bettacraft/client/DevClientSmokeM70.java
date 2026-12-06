@@ -40,10 +40,11 @@ import org.slf4j.LoggerFactory;
  * M70 client smoke ({@code -Psmoketestm70}, NeoForge and Fabric, background window): the plant stages of the miniature.
  * Three 5x3x3 tanks full of grown mesh plants (stem plants and carpets; corals; stem plants with kelp and seagrass) are
  * looked at near (the sway stage), mid (the static GPU stage), far (voxels); near once more at rest ({@link
- * PlantMeshRenderer#swayOffForTest}) and in the static stage (sway distance 0) for the comparison of the leaves; the vertex
- * budget; inside the stem tank (worker builds, the budget inside); with a shader pack the shadow pass (no CPU plant
- * vertices unless {@code render.miniaturePlantSwayingShadows}); last the occlusion test (the camera in a sealed stone
- * room). Assertions on the counters of {@link MiniatureStats}; screenshots {@code bettacraft_m70_*}.
+ * PlantMeshRenderer#swayOffForTest}) and in the static stage (sway distance 0) for the comparison of the leaves; inside the
+ * stem tank (worker builds); with a shader pack the shadow pass (no CPU plant vertices); last the occlusion test (the camera
+ * in a sealed stone room). M77: the vertex budget is gone (the plants sway in their patched static buffers, no CPU vertices
+ * at all; the budget checks are in {@code DevClientSmokeM77} as "every plant sways"). Assertions on the counters of
+ * {@link MiniatureStats}; screenshots {@code bettacraft_m70_*}.
  */
 final class DevClientSmokeM70 {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
@@ -56,8 +57,7 @@ final class DevClientSmokeM70 {
     private final BlockPos[] tanks = new BlockPos[3];
     private final InteriorRegion[] regions = new InteriorRegion[3];
     private int wait, problems;
-    private final int savedSway = ClientConfig.plantSwayDistance(), savedBudget = ClientConfig.plantVertexBudget(), savedMesh = ClientConfig.plantMeshDistance();
-    private final boolean savedShadows = ClientConfig.plantSwayingShadows();
+    private final int savedSway = ClientConfig.plantSwayDistance(), savedMesh = ClientConfig.plantMeshDistance();
     private BlockPos room;
 
     DevClientSmokeM70() {
@@ -67,17 +67,15 @@ final class DevClientSmokeM70 {
         then(1, () -> iris(System.getProperty("bettacraft.smoketest.m70pack", "ComplementaryReimagined_r5.10.zip"), true));
         then(1, () -> {
             ClientConfig.MINIATURE_PLANT_SWAY_DISTANCE.set(12);
-            ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(60000);
             ClientConfig.MINIATURE_PLANT_MESH_DISTANCE.set(32);
-            ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(false);
         });
-        // near: in front of the stem tank (2.5 blocks from its glass): it sways, the CPU vertices stay within the budget
+        // near: in front of the stem tank (2.5 blocks from its glass): it sways, in its patched buffers (M77: no CPU vertices)
         then(1, () -> front(0, 2.5));
         then(300, () -> {
             log("near");
             check(MiniatureStats.tanksSway >= 1, "near: a tank in the sway stage");
-            check(MiniatureStats.cpuPlantVerticesMain > 0, "near: CPU plant vertices");
-            check(MiniatureStats.cpuPlantVerticesMain + MiniatureStats.cpuSwayVerticesMain <= 60000, "near: CPU vertices within the budget");
+            check(MiniatureStats.cpuPlantVerticesMain == 0, "near: no CPU plant vertices (patched sway)");
+            check(MiniatureStats.swayPlantsInRange > 0 && MiniatureStats.swayPlantsFresh == MiniatureStats.swayPlantsInRange, "near: every plant in range sways");
             check(MiniaturePlants.stage(regions[0].id()) == PlantStages.SWAY, "near: the stem tank sways");
             shot("near_stems");
         });
@@ -109,14 +107,6 @@ final class DevClientSmokeM70 {
             PlantMeshRenderer.swayOffForTest = false;
             org.overengineer.bettacraft.client.interior.MiniatureSway.swayOffForTest = false;
         });
-        // the vertex budget: 2000 vertices are less than one tank, so nothing sways
-        then(1, () -> ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(2000));
-        then(40, () -> {
-            log("budget 2000");
-            check(MiniatureStats.cpuPlantVerticesMain + MiniatureStats.cpuSwayVerticesMain <= 2000, "budget: CPU vertices within 2000");
-            check(MiniatureStats.tanksOverVertexBudget >= 1, "budget: a tank left static");
-        });
-        then(1, () -> ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(60000));
         // mid: 20 blocks away, every tank static
         then(1, () -> back(20));
         then(120, () -> {
@@ -143,7 +133,7 @@ final class DevClientSmokeM70 {
             then(1, () -> back(dd));
             then(40, () -> shot("walk_" + dd));
         }
-        // with a shader pack: the shadow pass takes the static leaves, no CPU vertices; with the option the swaying ones
+        // with a shader pack: the shadow pass takes the static leaves (M77: patched, swaying), no CPU vertices
         then(1, () -> front(0, 4));
         then(100, () -> {
             if (!IrisCompat.shaderPackInUse()) return;
@@ -154,19 +144,12 @@ final class DevClientSmokeM70 {
             check(PlantMeshRenderer.shadowPasses > 0, "shadow: the plant meshes are drawn in the shadow pass");
             check(MiniatureStats.staticPlantDrawsShadow > 0, "shadow: the static leaves cast shadows");
             shot("near_stems_shaders");
-            ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(true);
-        });
-        then(60, () -> {
-            if (!IrisCompat.shaderPackInUse()) return;
-            log("shadow on");
-            check(MiniatureStats.cpuPlantVerticesShadow > 0, "swaying shadows: CPU plant vertices in the shadow pass");
-            ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(false);
         });
         then(1, () -> back(20));
         then(80, () -> {
             if (IrisCompat.shaderPackInUse()) shot("mid_shaders");
         });
-        // inside the stem tank: worker builds, the budget inside
+        // inside the stem tank: worker builds, every plant sways (M77: no budget inside either)
         then(1, () -> server(p -> {
             InteriorRegion r = regions[0];
             BlockPos at = r.toWorld(r.sizeX() / 2, 16, 2);
@@ -176,13 +159,8 @@ final class DevClientSmokeM70 {
             log("inside");
             check(MiniatureStats.interiorWorkerBuilds > 0, "inside: meshes built on the workers");
             check(MiniatureStats.interiorVerticesMain > 0, "inside: plants drawn");
+            check(MiniatureStats.interiorPlantsRest == 0, "inside: no plant at rest");
             shot("inside");
-            ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(3000);
-        });
-        then(20, () -> {
-            log("inside budget 3000");
-            check(MiniatureStats.interiorPlantsRest > 0, "inside: plants beyond the budget at rest");
-            ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(60000);
         });
         // occlusion: the camera in a sealed stone room above the tanks, looking at them
         then(1, () -> back(20));
@@ -200,9 +178,7 @@ final class DevClientSmokeM70 {
         });
         then(1, () -> {
             ClientConfig.MINIATURE_PLANT_SWAY_DISTANCE.set(savedSway);
-            ClientConfig.MINIATURE_PLANT_VERTEX_BUDGET.set(savedBudget);
             ClientConfig.MINIATURE_PLANT_MESH_DISTANCE.set(savedMesh);
-            ClientConfig.MINIATURE_PLANT_SWAYING_SHADOWS.set(savedShadows);
         });
         then(1, () -> {
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
@@ -244,14 +220,15 @@ final class DevClientSmokeM70 {
 
     private void log(String what) {
         LOGGER.info("[smoketest] M70 {}: sway {} static {} voxel {} tanks, plants sway {} static {}, cpu main {} shadow {}, sway main {} shadow {}, "
-                        + "static draws {} shadow {}, static {} KiB {} verts, over budget {} vram {}, occluded {} ({}), inside {} verts {} sway {} rest, "
-                        + "worker builds {}, frame {} ms, opaque in shadow {}",
+                        + "static draws {} shadow {}, static {} KiB {} verts, over vram {}, occluded {} ({}), inside {} verts {} sway {} rest, "
+                        + "worker builds {}, frame {} ms, opaque in shadow {}, patched sway {}/{} fresh, {} updated, {} KiB uploaded",
                 what, MiniatureStats.tanksSway, MiniatureStats.tanksStatic, MiniatureStats.tanksVoxel, MiniatureStats.plantsSway, MiniatureStats.plantsStatic,
                 MiniatureStats.cpuPlantVerticesMain, MiniatureStats.cpuPlantVerticesShadow, MiniatureStats.cpuSwayVerticesMain, MiniatureStats.cpuSwayVerticesShadow,
                 MiniatureStats.staticPlantDraws, MiniatureStats.staticPlantDrawsShadow, MiniatureStats.staticPlantBytes / 1024, MiniatureStats.staticPlantVertices,
-                MiniatureStats.tanksOverVertexBudget, MiniatureStats.tanksOverVramBudget, MiniatureStats.tanksOccluded, MiniatureStats.occlusionSource,
+                MiniatureStats.tanksOverVramBudget, MiniatureStats.tanksOccluded, MiniatureStats.occlusionSource,
                 MiniatureStats.interiorVerticesMain, MiniatureStats.interiorPlantsSway, MiniatureStats.interiorPlantsRest, MiniatureStats.interiorWorkerBuilds,
-                String.format(java.util.Locale.ROOT, "%.2f", MiniatureRenderer.lastFrameNanos / 1e6), MiniatureStats.opaqueStagesInShadow);
+                String.format(java.util.Locale.ROOT, "%.2f", MiniatureRenderer.lastFrameNanos / 1e6), MiniatureStats.opaqueStagesInShadow,
+                MiniatureStats.swayPlantsFresh, MiniatureStats.swayPlantsInRange, MiniatureStats.swayPlantsUpdated, MiniatureStats.swayUploadBytes / 1024);
     }
 
     private void check(boolean ok, String what) {

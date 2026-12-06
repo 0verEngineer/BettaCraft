@@ -19,8 +19,13 @@ final class MiniatureMesh implements AutoCloseable {
      */
     record Buffer(GpuBuffer vertices, int indexCount, com.mojang.blaze3d.vertex.VertexFormat format, int firstIndex) {
         static Buffer upload(MeshData d, String label) {
+            return upload(d, label, 0);
+        }
+
+        /** M77: with more usage flags ({@link GpuBuffer#USAGE_COPY_DST}: the static leaves of a cell that sways, {@link SwayPatch}). */
+        static Buffer upload(MeshData d, String label, int usage) {
             try (d) {
-                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_VERTEX, d.vertexBuffer());
+                GpuBuffer vb = RenderSystem.getDevice().createBuffer(() -> label, GpuBuffer.USAGE_VERTEX | usage, d.vertexBuffer());
                 return new Buffer(vb, d.drawState().indexCount(), d.drawState().format(), 0);
             }
         }
@@ -85,14 +90,29 @@ final class MiniatureMesh implements AutoCloseable {
     PlantMeshRenderer.Mesh[] cpu;
     int cpuVertices;
     /**
-     * This frame, per root: the plant sways on the CPU (within the vertex budget, nearest plants first) and its quads are
-     * left out of the static draw; {@link #swayNow} when any does.
+     * M77 (level 2): the bytes of {@link #staticPlants} kept to patch the sway into ({@link SwayPatch}; the buffer then has the
+     * copy-destination usage), or null; per root whether its pose in the buffer is not the rest pose, the frame and the time it
+     * was last written.
      */
-    boolean[] swayPlant = new boolean[0];
-    boolean swayNow;
+    SwayPatch.Template template;
+    boolean[] posed = new boolean[0];
+    long[] plantFrame = new long[0], plantNanos = new long[0];
+    /** M77: level 2 but the buffer was refused for patching (stays static; the guards count it). */
+    boolean templateBad;
 
     /** Gives back the plant resources above {@code level} (render thread). */
     void releasePlants(int level) {
+        if (level < 2 && template != null) {
+            // the static leaves stay: at rest (a camera that jumped away leaves no plant bent)
+            if (level == 1) SwayPatch.rest(this);
+            MiniatureStats.swayTemplateBytes -= template.size();
+            template.free();
+            template = null;
+        }
+        if (level < 2 && templateBad) {
+            templateBad = false;
+            MiniatureStats.swayBadCells--;
+        }
         if (level < 2 && cpu != null) {
             cpu = null;
             cpuVertices = 0;
