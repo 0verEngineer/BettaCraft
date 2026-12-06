@@ -681,13 +681,14 @@ public final class MiniatureRenderer {
         mesh.entityPlants = p.entity();
         if (p.rest() != null) {
             if (mesh.template != null) {
+                long restBytes = p.rest().vertexBuffer().remaining();
                 VertexBuffer rest = new VertexBuffer(VertexBuffer.Usage.STATIC);
                 rest.bind();
                 rest.upload(p.rest()); // closes the mesh data
                 VertexBuffer.unbind();
                 mesh.restPlants = rest;
-                mesh.restBytes = bytes;
-                MiniatureStats.staticPlantBytes += bytes;
+                mesh.restBytes = restBytes;
+                MiniatureStats.staticPlantBytes += restBytes;
             } else {
                 p.rest().close();
             }
@@ -826,9 +827,10 @@ public final class MiniatureRenderer {
                 (float) (min.getX() - cam.x) + MARGIN, (float) (min.getY() - cam.y) + MARGIN, (float) (min.getZ() - cam.z) + MARGIN, fx, fy, fz);
         Matrix4f proj = RenderSystem.getProjectionMatrix();
         int plants = 0;
+        // M77: a cell with leaves at rest for the shadow (near tanks under a pack) casts it from them, in the block format
         for (boolean entity : leaves ? new boolean[] {false, true} : new boolean[0]) {
             boolean any = false;
-            for (MiniatureMesh m : region.meshes.values()) any |= m.staticPlants != null && m.entityPlants == entity;
+            for (MiniatureMesh m : region.meshes.values()) any |= m.staticPlants != null && shadowEntity(m) == entity;
             if (!any) continue;
             RenderType rt = entity ? PlantMeshRenderer.StaticEntity.TYPE : PlantMeshRenderer.Static.TYPE;
             rt.setupRenderState();
@@ -837,7 +839,7 @@ public final class MiniatureRenderer {
                 fog.apply(shader, proj);
                 shader.apply();
                 for (MiniatureMesh m : region.meshes.values()) {
-                    if (m.staticPlants == null || m.entityPlants != entity) continue;
+                    if (m.staticPlants == null || shadowEntity(m) != entity) continue;
                     // M77: as before M77 the shader pack's shadow of the near leaves is cast by the leaves at rest (the pack
                     // shades the swaying leaves with it: the look of 1.64 under BSL); without a rest copy the patched buffer
                     if (m.restPlants != null) {
@@ -865,6 +867,11 @@ public final class MiniatureRenderer {
             }
         }
         return plants;
+    }
+
+    /** M77: the format of what a cell casts its shadow from: the rest copy is in the block format, else the cell's own leaves. */
+    private static boolean shadowEntity(MiniatureMesh m) {
+        return m.restPlants == null && m.entityPlants;
     }
 
     /** The leaves of a cell (its render type and shader set up): the whole buffer, one draw (M77: swaying or not). Returns the draws. */

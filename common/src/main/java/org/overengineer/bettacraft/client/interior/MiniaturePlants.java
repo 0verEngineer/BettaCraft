@@ -140,15 +140,22 @@ public final class MiniaturePlants {
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
         SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes) : null;
-        // M77: near tanks under a pack keep a copy at rest for the shadow pass (see MiniatureMesh#restPlants)
+        // M77: near tanks under a pack keep the leaves at rest in the block format for the shadow pass, the buffer the pack's
+        // shadow of these leaves came from before M77 (see MiniatureMesh#restPlants)
         MeshData rest = null;
         ByteBufferBuilder restMem = null;
         if (entity && template != null) {
-            int size = d.vertexBuffer().remaining();
-            restMem = new ByteBufferBuilder(size);
-            long to = restMem.reserve(size);
-            org.lwjgl.system.MemoryUtil.memCopy(org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer()), to, size);
-            rest = new MeshData(restMem.build(), d.drawState());
+            restMem = new ByteBufferBuilder(Math.max(1 << 12, verts * 32));
+            BufferBuilder rb = new BufferBuilder(restMem, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            for (int j = 0; j < meshes.length; j++) {
+                long k = keys.getLong(j);
+                PlantMeshRenderer.emitStatic(meshes[j], rb, BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k), false);
+            }
+            rest = rb.build();
+            if (rest == null) {
+                restMem.close();
+                restMem = null;
+            }
         }
         return new CellPlants(d, mem, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), qs, qc, meshes, cpuVerts, outside[0],
                 template, d != null && meshes != null && template == null, entity, rest, restMem);
