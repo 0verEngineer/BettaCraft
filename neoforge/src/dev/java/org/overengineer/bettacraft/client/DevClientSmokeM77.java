@@ -82,6 +82,8 @@ final class DevClientSmokeM77 {
             // frame times need the frame rate uncapped
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
+            // 1.21.11: an unfocused client without input is held at 30 fps after a minute (AFK limit): only when minimized
+            mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
         });
         // -Pm77pack=none,<pack.zip>,...: every part once per pack (one world, one run)
         for (String pk : PACK.isEmpty() ? new String[] {""} : PACK.split(",")) {
