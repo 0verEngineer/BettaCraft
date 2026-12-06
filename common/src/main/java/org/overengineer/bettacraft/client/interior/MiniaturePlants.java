@@ -78,7 +78,8 @@ public final class MiniaturePlants {
      * terrain pipeline culls back faces). M77: {@code entity} (near tanks under a shader pack): {@code bb} is in the entity
      * format and every quad is written once (the entity cut-out pipeline draws both sides).
      */
-    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, boolean entity, BufferBuilder bb) {
+    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, boolean entity, BufferBuilder bb,
+                                @javax.annotation.Nullable BufferBuilder restBuilder) {
         PlantMeshRenderer.BlockSource src = getter::state;
         int verts = 0;
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -137,15 +138,17 @@ public final class MiniaturePlants {
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
         SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes, entity ? 1 : 2) : null;
-        // M77: near tanks under a pack keep a copy at rest for the shadow pass (see MiniatureMesh#restPlants)
+        // M77: near tanks under a pack keep the leaves at rest in the block format for the shadow pass, the buffer the pack's
+        // shadow of these leaves came from before M77 (see MiniatureMesh#restPlants; 1.21.11: two-sided, from {@code restBuilder},
+        // made on the render thread like {@code bb}, its memory belongs to the cell job)
         MeshData rest = null;
         ByteBufferBuilder restMem = null;
-        if (entity && template != null) {
-            int size = d.vertexBuffer().remaining();
-            restMem = new ByteBufferBuilder(size);
-            long to = restMem.reserve(size);
-            org.lwjgl.system.MemoryUtil.memCopy(org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer()), to, size);
-            rest = new MeshData(restMem.build(), d.drawState());
+        if (entity && template != null && restBuilder != null) {
+            for (int j = 0; j < meshes.length; j++) {
+                long k = keys.getLong(j);
+                PlantMeshRenderer.emitStatic(meshes[j], restBuilder, BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k), false, true);
+            }
+            rest = restBuilder.build();
         }
         return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), qs, qc, meshes, cpuVerts, outside[0],
                 template, d != null && meshes != null && template == null, entity, rest, restMem);

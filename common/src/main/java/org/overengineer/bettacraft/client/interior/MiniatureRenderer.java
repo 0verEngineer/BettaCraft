@@ -478,6 +478,9 @@ public final class MiniatureRenderer {
         final BufferBuilder staticBuilder;
         /** M77: {@link #staticBuilder} is in the entity format (near tanks under a shader pack). */
         final boolean entity;
+        /** M77: with {@link #entity}, the same leaves at rest in the block format for the shader pack's shadow pass, or null. */
+        final ByteBufferBuilder restMemory;
+        final BufferBuilder restBuilder;
 
         Builders(boolean staticPlants, boolean entity) {
             this.entity = entity;
@@ -488,6 +491,8 @@ public final class MiniatureRenderer {
             }
             staticMemory = staticPlants ? new ByteBufferBuilder(1 << 12) : null;
             staticBuilder = staticPlants ? new BufferBuilder(staticMemory, VertexFormat.Mode.QUADS, entity ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.BLOCK) : null;
+            restMemory = staticPlants && entity ? new ByteBufferBuilder(1 << 12) : null;
+            restBuilder = restMemory != null ? new BufferBuilder(restMemory, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK) : null;
         }
 
         private static void add(Map<ChunkSectionLayer, ByteBufferBuilder> mems, Map<ChunkSectionLayer, BufferBuilder> bbs, ChunkSectionLayer layer, int size) {
@@ -501,6 +506,7 @@ public final class MiniatureRenderer {
             all.addAll(plantMemory.values());
             all.addAll(swayMemory.values());
             if (staticMemory != null) all.add(staticMemory);
+            if (restMemory != null) all.add(restMemory);
             return all;
         }
     }
@@ -609,8 +615,7 @@ public final class MiniatureRenderer {
         MiniaturePlants.CellPlants plants = null;
         if (plantLevel >= 1 && !roots.isEmpty() && out.staticBuilder != null) {
             // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
-            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.entity, out.staticBuilder);
-            if (plants.restMemory() != null) mem.add(plants.restMemory());
+            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.entity, out.staticBuilder, out.restBuilder);
         }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
                 roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
@@ -707,9 +712,10 @@ public final class MiniatureRenderer {
         mesh.entityPlants = p.entity();
         if (p.rest() != null) {
             if (mesh.template != null) {
+                long restBytes = p.rest().vertexBuffer().remaining();
                 mesh.restPlants = MiniatureMesh.Buffer.upload(p.rest(), "Bettacraft miniature plants at rest " + r.regionId); // closes the mesh data
-                mesh.restBytes = bytes;
-                MiniatureStats.staticPlantBytes += bytes;
+                mesh.restBytes = restBytes;
+                MiniatureStats.staticPlantBytes += restBytes;
             } else {
                 p.rest().close();
             }
@@ -921,8 +927,12 @@ public final class MiniatureRenderer {
                     MiniatureMesh.Buffer sb = m.swayBuffers.get(rt);
                     if (sb != null) l.add(sb);
                 }
-                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !m.entityPlants) {
-                    l.add(m.staticPlants);
+                // M77: a cell with leaves at rest for the shadow (near tanks under a pack) casts it from them, in the block format
+                // (the cut-out terrain pipeline: Iris' terrain shadow program, as before M77)
+                if (leaves && rt == ChunkSectionLayer.CUTOUT && m.staticPlants != null && !shadowEntity(m)) {
+                    MiniatureMesh.Buffer b = m.restPlants != null ? m.restPlants : m.staticPlants;
+                    if (!b.format().equals(format)) continue; // rebuilt by the main pass
+                    l.add(b);
                     MiniatureStats.staticPlantDrawsShadow++;
                     plants += m.rootKeys.length;
                 }
@@ -934,16 +944,21 @@ public final class MiniatureRenderer {
         if (leaves) {
             List<MiniatureMesh.Buffer> entity = new ArrayList<>();
             for (MiniatureMesh m : region.meshes.values()) {
-                if (m.staticPlants == null || !m.entityPlants || !m.entityFormatMatches()) continue;
+                if (m.staticPlants == null || !shadowEntity(m) || !m.entityFormatMatches()) continue;
                 // M77: as before M77 the shader pack's shadow of the near leaves is cast by the leaves at rest (the pack
                 // shades the swaying leaves with it: the look of 1.64 under BSL); without a rest copy the patched buffer
-                entity.add(m.restPlants != null ? m.restPlants : m.staticPlants);
+                entity.add(m.staticPlants);
                 MiniatureStats.staticPlantDrawsShadow++;
                 plants += m.rootKeys.length;
             }
             if (!entity.isEmpty()) drawEntityLeaves(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entity);
         }
         return plants;
+    }
+
+    /** M77: the format of what a cell casts its shadow from: the rest copy is in the block format, else the cell's own leaves. */
+    private static boolean shadowEntity(MiniatureMesh m) {
+        return m.restPlants == null && m.entityPlants;
     }
 
     /**

@@ -81,7 +81,7 @@ final class MiniatureMesh implements AutoCloseable {
      */
     boolean entityPlants;
     /**
-     * M77: near tanks under a shader pack, the same leaves at rest (never patched), drawn in the pack's shadow pass instead of the
+     * M77: near tanks under a shader pack, the same leaves at rest in the block format (never patched), drawn in the pack's shadow pass instead of the
      * swaying ones: before M77 the shadow came from the leaves at rest too, and the packs (BSL most) shade the swaying leaves with
      * it, which is the darker, muted look of the near plants the players know. Its bytes, or null.
      */
