@@ -7,9 +7,20 @@ version as release notes.
 ## [Unreleased]
 
 Fixes from the code review (M76): lost or duplicated items and animals, moved, copied and joined tanks, Fabric
-memory leaks and double drawing, tick costs, release and test tooling, docs.
+memory leaks and double drawing, tick costs, release and test tooling, docs. Swaying plants (M77): every plant in reach
+sways, at a fraction of the cost.
+
+### Added
+- `render.miniaturePlantSwayTimeBudget` (client, 2 ms, 0.5-10): over it, every plant is updated a little less often; only
+  at the limit does the sway distance shrink from the far end.
 
 ### Changed
+- Plants and corals in the miniatures sway inside their GPU buffers: only the moved positions are written and uploaded
+  again. A densely planted room costs about 8-15 times less frame time, and the plants' shadows under shader packs sway
+  along at no extra cost.
+- Every plant within `render.miniaturePlantSwayDistance` (now measured to each plant) sways; no single plant stands still
+  while its neighbours sway (the old vertex budget did that).
+- Inside a tank every plant in view sways; coral motions cost about half as much.
 - Release tags are only published from a commit on the release branch of their Minecraft version; a filled "Unreleased"
   section stops a tagged release; Modrinth and CurseForge uploads run as separate jobs (a failed one can be re-run
   alone); release actions are pinned to commit SHAs; `tools/ci/push_tags.sh` pushes release tags two at a time.
@@ -29,6 +40,10 @@ memory leaks and double drawing, tick costs, release and test tooling, docs.
   written for a full release; unused README media removed.
 - The aquarist's fish-bag store line and the JourneyMap waypoint warnings go through the debug log areas (`aquarist`,
   `compat`; the repeating warnings are throttled).
+
+### Removed
+- `render.miniaturePlantVertexBudget` and `render.miniaturePlantSwayingShadows` (old entries in the client TOML are
+  ignored).
 
 ### Fixed
 - Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
