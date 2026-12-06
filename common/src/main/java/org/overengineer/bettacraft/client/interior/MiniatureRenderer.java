@@ -610,6 +610,7 @@ public final class MiniatureRenderer {
         if (plantLevel >= 1 && !roots.isEmpty() && out.staticBuilder != null) {
             // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
             plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, out.entity, out.staticBuilder);
+            if (plants.restMemory() != null) mem.add(plants.restMemory());
         }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
                 roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
@@ -704,6 +705,15 @@ public final class MiniatureRenderer {
             MiniatureStats.swayBadCells++;
         }
         mesh.entityPlants = p.entity();
+        if (p.rest() != null) {
+            if (mesh.template != null) {
+                mesh.restPlants = MiniatureMesh.Buffer.upload(p.rest(), "Bettacraft miniature plants at rest " + r.regionId); // closes the mesh data
+                mesh.restBytes = bytes;
+                MiniatureStats.staticPlantBytes += bytes;
+            } else {
+                p.rest().close();
+            }
+        }
         mesh.staticBytes = bytes;
         mesh.staticVertices = p.vertices();
         mesh.vertexBytes += bytes;
@@ -925,7 +935,9 @@ public final class MiniatureRenderer {
             List<MiniatureMesh.Buffer> entity = new ArrayList<>();
             for (MiniatureMesh m : region.meshes.values()) {
                 if (m.staticPlants == null || !m.entityPlants || !m.entityFormatMatches()) continue;
-                entity.add(m.staticPlants);
+                // M77: as before M77 the shader pack's shadow of the near leaves is cast by the leaves at rest (the pack
+                // shades the swaying leaves with it: the look of 1.64 under BSL); without a rest copy the patched buffer
+                entity.add(m.restPlants != null ? m.restPlants : m.staticPlants);
                 MiniatureStats.staticPlantDrawsShadow++;
                 plants += m.rootKeys.length;
             }

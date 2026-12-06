@@ -67,7 +67,8 @@ public final class MiniaturePlants {
      */
     record CellPlants(MeshData data, ByteBufferBuilder memory, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
                       int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices, float outside,
-                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad, boolean entity) {}
+                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad, boolean entity,
+                      @javax.annotation.Nullable MeshData rest, @javax.annotation.Nullable ByteBufferBuilder restMemory) {}
 
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
@@ -136,8 +137,18 @@ public final class MiniaturePlants {
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
         SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes, entity ? 1 : 2) : null;
+        // M77: near tanks under a pack keep a copy at rest for the shadow pass (see MiniatureMesh#restPlants)
+        MeshData rest = null;
+        ByteBufferBuilder restMem = null;
+        if (entity && template != null) {
+            int size = d.vertexBuffer().remaining();
+            restMem = new ByteBufferBuilder(size);
+            long to = restMem.reserve(size);
+            org.lwjgl.system.MemoryUtil.memCopy(org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer()), to, size);
+            rest = new MeshData(restMem.build(), d.drawState());
+        }
         return new CellPlants(d, null, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), qs, qc, meshes, cpuVerts, outside[0],
-                template, d != null && meshes != null && template == null, entity);
+                template, d != null && meshes != null && template == null, entity, rest, restMem);
     }
 
     /**
