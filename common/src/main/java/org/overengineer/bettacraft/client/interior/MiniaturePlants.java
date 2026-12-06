@@ -67,15 +67,16 @@ public final class MiniaturePlants {
      */
     record CellPlants(MeshData data, ByteBufferBuilder memory, int vertices, float[] bounds, long[] keys, int[] blocks, int[] boxes,
                       int[] quadStart, int[] quadCount, PlantMeshRenderer.Mesh[] cpu, int cpuVertices, float outside,
-                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad) {}
+                      @javax.annotation.Nullable SwayPatch.Template template, boolean templateBad, boolean entity) {}
 
     /**
      * Worker thread: the meshes of the plants rooted at {@code roots} (interior-local keys), baked at rest into one buffer
      * in the block format; {@code shade} bakes the entity shader's light directions into the colours (no shader pack).
      */
-    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade) {
+    static CellPlants buildCell(LongArrayList roots, RegionBlockGetter getter, int level, boolean shade, boolean entity) {
         ByteBufferBuilder mem = new ByteBufferBuilder(1 << 16);
-        BufferBuilder bb = new BufferBuilder(mem, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+        // M77: near tanks under a shader pack in the entity format (drawn like the swaying leaves before M77), else the block format
+        BufferBuilder bb = new BufferBuilder(mem, VertexFormat.Mode.QUADS, entity ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.BLOCK);
         PlantMeshRenderer.BlockSource src = getter::state;
         int verts = 0;
         float[] bounds = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -133,12 +134,32 @@ public final class MiniaturePlants {
             mem.close();
             mem = null;
         }
+        if (d != null && entity) clearEntityIds(d);
         PlantMeshRenderer.Mesh[] meshes = cpu == null ? null : cpu.toArray(new PlantMeshRenderer.Mesh[0]);
         int[] qs = quadStart.toIntArray(), qc = quadCount.toIntArray();
         // M77: near the tank (level 2) a copy of the buffer to patch the sway into
         SwayPatch.Template template = d != null && meshes != null ? SwayPatch.Template.of(d, verts, qs, qc, meshes) : null;
         return new CellPlants(d, mem, verts, bounds, keys.toLongArray(), blocks.toIntArray(), boxes.toIntArray(), qs, qc, meshes, cpuVerts, outside[0],
-                template, d != null && meshes != null && template == null);
+                template, d != null && meshes != null && template == null, entity);
+    }
+
+    /**
+     * M77: Iris extends the entity format with {@code iris_Entity} (entity, block entity, item: three shorts) and fills it from
+     * the render thread's state of the moment, which on this worker thread is whatever is being drawn right then. Every vertex
+     * gets "none" (-1), as Iris starts with.
+     */
+    private static void clearEntityIds(MeshData d) {
+        VertexFormat f = d.drawState().format();
+        java.util.List<String> names = f.getElementAttributeNames();
+        int i = names.indexOf("iris_Entity");
+        if (i < 0) return;
+        int off = f.getOffset(f.getElements().get(i)), stride = f.getVertexSize();
+        long a = org.lwjgl.system.MemoryUtil.memAddress(d.vertexBuffer()) + off;
+        for (int v = 0, n = d.drawState().vertexCount(); v < n; v++, a += stride) {
+            org.lwjgl.system.MemoryUtil.memPutShort(a, (short) -1);
+            org.lwjgl.system.MemoryUtil.memPutShort(a + 2, (short) -1);
+            org.lwjgl.system.MemoryUtil.memPutShort(a + 4, (short) -1);
+        }
     }
 
     /**

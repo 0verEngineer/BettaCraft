@@ -572,7 +572,8 @@ public final class MiniatureRenderer {
         mem.addAll(swayMemory.values());
         MiniaturePlants.CellPlants plants = null;
         if (plantLevel >= 1 && !roots.isEmpty()) {
-            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade);
+            // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
+            plants = MiniaturePlants.buildCell(roots, getter, plantLevel, shade, !shade && plantLevel >= 2);
             if (plants.memory() != null) mem.add(plants.memory());
         }
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
@@ -676,6 +677,7 @@ public final class MiniatureRenderer {
             MiniatureStats.swayBadCells++;
         }
         mesh.staticPlants = vb;
+        mesh.entityPlants = p.entity();
         mesh.staticBytes = bytes;
         mesh.staticVertices = p.vertices();
         mesh.vertexBytes += bytes;
@@ -767,19 +769,25 @@ public final class MiniatureRenderer {
 
     /** M70 (P1): the leaves at rest of the cells in view, one draw per cell. */
     private static void drawStaticLeaves(RenderLevelStageEvent event, ClientRegion region, TankData t, FogSafe fog, Matrix4f proj, float fx, float fy, float fz) {
+        for (boolean entity : new boolean[] {false, true}) drawStaticLeaves(event, region, t, fog, proj, fx, fy, fz, entity);
+    }
+
+    /** The cells whose leaves are in the block format, or ({@code entity}, M77: near tanks under a shader pack) the entity format. */
+    private static void drawStaticLeaves(RenderLevelStageEvent event, ClientRegion region, TankData t, FogSafe fog, Matrix4f proj, float fx, float fy, float fz,
+                                         boolean entity) {
         boolean any = false;
-        for (MiniatureMesh m : region.meshes.values()) any |= m.staticPlants != null;
+        for (MiniatureMesh m : region.meshes.values()) any |= m.staticPlants != null && m.entityPlants == entity;
         if (!any) return;
         BlockPos min = t.min();
         double x0 = min.getX() + MARGIN, y0 = min.getY() + MARGIN, z0 = min.getZ() + MARGIN;
-        RenderType rt = PlantMeshRenderer.Static.TYPE;
+        RenderType rt = entity ? PlantMeshRenderer.StaticEntity.TYPE : PlantMeshRenderer.Static.TYPE;
         rt.setupRenderState();
         ShaderInstance shader = RenderSystem.getShader();
         if (shader != null) {
             fog.apply(shader, proj);
             shader.apply();
             for (MiniatureMesh m : region.meshes.values()) {
-                if (m.staticPlants == null) continue;
+                if (m.staticPlants == null || m.entityPlants != entity) continue;
                 if (!event.getFrustum().isVisible(new AABB(x0 + m.plantMinX * fx, y0 + m.plantMinY * fy, z0 + m.plantMinZ * fz,
                         x0 + m.plantMaxX * fx, y0 + m.plantMaxY * fy, z0 + m.plantMaxZ * fz))) continue;
                 MiniatureStats.staticPlantDraws += drawStaticPlants(m);
@@ -804,15 +812,18 @@ public final class MiniatureRenderer {
                 (float) (min.getX() - cam.x) + MARGIN, (float) (min.getY() - cam.y) + MARGIN, (float) (min.getZ() - cam.z) + MARGIN, fx, fy, fz);
         Matrix4f proj = RenderSystem.getProjectionMatrix();
         int plants = 0;
-        if (leaves) {
-            RenderType rt = PlantMeshRenderer.Static.TYPE;
+        for (boolean entity : leaves ? new boolean[] {false, true} : new boolean[0]) {
+            boolean any = false;
+            for (MiniatureMesh m : region.meshes.values()) any |= m.staticPlants != null && m.entityPlants == entity;
+            if (!any) continue;
+            RenderType rt = entity ? PlantMeshRenderer.StaticEntity.TYPE : PlantMeshRenderer.Static.TYPE;
             rt.setupRenderState();
             ShaderInstance shader = RenderSystem.getShader();
             if (shader != null) {
                 fog.apply(shader, proj);
                 shader.apply();
                 for (MiniatureMesh m : region.meshes.values()) {
-                    if (m.staticPlants == null) continue;
+                    if (m.staticPlants == null || m.entityPlants != entity) continue;
                     MiniatureStats.staticPlantDrawsShadow += drawStaticPlants(m);
                     plants += m.rootKeys.length;
                 }

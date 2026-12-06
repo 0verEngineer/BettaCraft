@@ -26,6 +26,8 @@ final class MiniatureMesh implements AutoCloseable {
     int plantRoots;
     /** The leaves at rest ({@link PlantMeshRenderer.Static#TYPE}), or null; its bytes and vertices. */
     VertexBuffer staticPlants;
+    /** M77: {@link #staticPlants} is in the entity format ({@link PlantMeshRenderer.StaticEntity}; near tanks under a shader pack). */
+    boolean entityPlants;
     long staticBytes;
     int staticVertices;
     /** Interior-local bounds of the leaves (they may reach out of the cell). */

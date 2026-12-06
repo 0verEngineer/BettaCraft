@@ -524,6 +524,27 @@ public final class PlantMeshRenderer {
                         .createCompositeState(true));
     }
 
+    /**
+     * M77: the static stage of the near tanks under a shader pack, in the entity format and drawn with the entity cut-out shader
+     * like {@link Mini#TYPE}: the pack lights these leaves with its entity program, as it did the swaying leaves before M77 (with
+     * the terrain program they came out lighter and paler, and the extended terrain format got a meaningless {@code at_midBlock}
+     * for vertices that are not in a block of their own). Without a pack the near tanks keep {@link Static#TYPE}.
+     */
+    static final class StaticEntity {
+        private StaticEntity() {}
+
+        static final RenderType TYPE = RenderType.create("bettacraft_plant_mesh_static_entity", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 1 << 16, true, false,
+                RenderType.CompositeState.builder()
+                        .setShaderState(net.minecraft.client.renderer.RenderStateShard.RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
+                        .setTextureState(new net.minecraft.client.renderer.RenderStateShard.TextureStateShard(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS, false, true))
+                        .setTransparencyState(net.minecraft.client.renderer.RenderStateShard.NO_TRANSPARENCY)
+                        .setCullState(net.minecraft.client.renderer.RenderStateShard.NO_CULL)
+                        .setLightmapState(net.minecraft.client.renderer.RenderStateShard.LIGHTMAP)
+                        .setOverlayState(net.minecraft.client.renderer.RenderStateShard.OVERLAY)
+                        .createCompositeState(true));
+    }
+
     /** The two light directions of the entity shader in a level ({@code Lighting.setupLevel}). */
     private static final float L0X, L0Y, L0Z, L1X, L1Y, L1Z;
 
@@ -582,7 +603,9 @@ public final class PlantMeshRenderer {
                     p[2] = v[o + 2];
                     if (clip != null) clip.apply(p); // M75: never out of the tank
                     if (area != null) worst[0] = Math.max(worst[0], area.outside(p[0], p[1], p[2]));
-                    vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setLight(light).setNormal(nx, ny, nz);
+                    // the overlay only lands in the entity format (M77, near tanks under a shader pack); the block format has none
+                    vc.addVertex(ox + p[0], oy + p[1], oz + p[2]).setColor(c).setUv(v[o + 3], v[o + 4]).setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(light).setNormal(nx, ny, nz);
                     n++;
                 }
             }
