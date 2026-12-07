@@ -319,11 +319,18 @@ public final class DevShowcase {
         at = startRow(level, "Pflanzen (starkes Licht)");
         for (PlantSpecies s : PlantSpecies.values()) {
             if (s.marine()) continue;
-            TankBlockEntity c = tank(level, at, 2, 2, 2, 0F, true);
+            // the terrarium plants (M56) in a dry tank on the ground of their habitat, not under water
+            boolean land = s.land();
+            TankBlockEntity c = tank(level, at, 2, 2, 2, 0F, !land);
             light(level, at, 2, 2, 0, DyeColor.WHITE);
-            InteriorRegion ir = region(level, c, Blocks.GRAVEL.defaultBlockState());
+            InteriorRegion ir = region(level, c, (!land ? Blocks.GRAVEL : switch (s.habitat()) {
+                case DRY -> Blocks.SAND;
+                case SWAMP -> Blocks.MUD;
+                default -> Blocks.MOSS_BLOCK;
+            }).defaultBlockState());
+            if (land) org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
             ServerLevel in = InteriorManager.interiorLevel(level.getServer());
-            int y = 0;
+            int y = land ? topAt(in, ir, 16, 16) : 0;
             if (!s.form().rooted()) {
                 rock(in, ir, 16, 16, 6, 5, Blocks.STONE.defaultBlockState());
                 y = topAt(in, ir, 16, 16);
