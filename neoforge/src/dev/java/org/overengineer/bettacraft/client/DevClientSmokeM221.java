@@ -230,7 +230,7 @@ final class DevClientSmokeM221 {
     }
 
     private float time() {
-        return mc.level == null ? 0 : mc.level.getGameTime();
+        return org.overengineer.bettacraft.client.interior.SwayClock.last(); // M77: the clock the plants sway by
     }
 
     private int top(Spot s) {
