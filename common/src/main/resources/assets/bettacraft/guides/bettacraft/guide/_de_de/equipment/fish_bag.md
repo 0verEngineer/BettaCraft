@@ -26,8 +26,10 @@ item_ids:
   Aquarium entnehmen: Sie kommen zuerst in den Behälter ihrer Art. Nie zwei Arten in einem Behälter. Volle Beutel
   älterer Versionen mit mehr Tieren bleiben gültig (Config `features.equipment.bigContainers`).
 * **Wasser**: Ein leerer Eimer nimmt 1000 mB Beckenwasser mit, ein Beutel 100 mB. Ein **Wassereimer** wird direkt
-  benutzt und das Becken behält sein Wasser, aber die Wasserart muss zum Tier passen: normales Wasser für
-  Süßwassertiere, ein [Eimer Meerwasser](../saltwater/water.md) für Meerestiere.
+  benutzt und das Becken behält sein Wasser, aber beim **Herausnehmen aus einem Becken oder Teich** muss die Wasserart zum Tier
+  passen: normales Wasser für Süßwassertiere, ein [Eimer Meerwasser](../saltwater/water.md) für Meerestiere (sonst sagt dir das
+  Spiel Bescheid). Beim **Fangen in der Welt** geht jeder Wassereimer, normal oder Meerwasser, für jedes Tier: Das Wasser wandelt
+  sich einfach ins richtige um, und im Becken kommt das Tier in das Wasser dieses Beckens.
 * Der Tooltip listet jedes Tier mit Geschlecht, Stufe, Farbe und, sobald es [analysiert](magnifier.md) ist, seinen
   Genen. Benutze Eimer oder Beutel am [Aquarium](../aquarium/inhabitants.md), um die Tiere einzusetzen, oder an Wasser,
   um sie freizulassen (Bettacraft fragt vorher). Freigelassene Garnelen, Krebse und Schnecken krabbeln davon und leben in
