@@ -86,6 +86,32 @@ predator; spawn eggs, buckets, tubs, bags, breeding and spawners still work; `po
   plants) and the young hatch right away among the plants; the genetics are those of the tank breeding.
 * The intake of the pump sucks in fry now and then; an **intake sponge** (right-click the pump with it) protects them.
 
+## Aquarium plants and corals in a pond
+
+With `features.ponds.aquaticPlants` the aquarium plants and corals of Bettacraft grow in a pond too, not only in the
+[interior](interior.md) of a tank.
+
+* **Planting:** right-click the **bottom of a running pond** (a pond the [pond pump](ponds/pond_pump.md) found, status *Pond*)
+  with the plant or coral. It becomes a block of the world, a **cutting** that starts small. Outside a pond the plant is still
+  refused (it grows only in the interior of a tank).
+* **Where:** the bottom must be solid. Rooted plants want a plant substrate (gravel, sand, soil ...), epiphytes such as Java
+  fern, Anubias and the Bucephalandra only stone, logs and similar hardscape; mosses and corals take any solid ground. A message
+  says what is missing.
+* **Water:** fresh-water plants grow only in a **fresh** pond (a salt pond refuses them with a message), corals only
+  in a **salt water** pond (25 to 42 ppt; a fresh pond says it needs salt). See [salt water](saltwater/water.md).
+* **Growing:** the cutting grows to its full look over about half the days the plant needs in a tank, and the spreading species
+  (stem plants, carpets, Vallisneria, the crypts, polyps) put out young plants next to themselves, not where it is crowded. The
+  pace is set by the pond: its **light** at the plant, the **water temperature**, the **water quality** and, for corals, salt and
+  warmth. A frozen pond rests.
+* **Breaking** a planted plant or coral gives the plant back (the dug-up item of its species).
+
+![A planted aquarium plant on the bottom of a pond](images/pond_aquatic_plants.png)
+
+![A coral planted in a salt water pond](images/pond_corals.png)
+
+The plants of garden ponds themselves (lilies, reeds, cattails) are the [pond plants](plants/pond_plants.md), the overview of
+the aquarium plants is [Plants](plants.md).
+
 ## Technology through pipes
 
 With `features.ponds.devices` the devices on the pump's pipes work for the pond (a device touching the pump or a pipe of its

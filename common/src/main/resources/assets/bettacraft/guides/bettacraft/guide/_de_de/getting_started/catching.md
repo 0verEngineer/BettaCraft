@@ -32,7 +32,7 @@ kommt in eine **leere Fischtüte** aus deinem Inventar. Ohne leere Tüte entwisc
 Die Beifische leben auch wild, selten und in kleinen Schwärmen, in den Gewässern ihrer Herkunft: Salmler,
 Panzerwelse, Harnischwelse und Otocinclus in Dschungelgewässern, Bärblinge, Dornaugen, Prachtschmerlen, der
 Zwergfadenfisch und Zwergkrallenfrösche in Sümpfen, Guppys, Endler und Platys in Flüssen, die Rifffische und
-Seepferdchen in warmen und lauwarmen Ozeanen. Fang sie mit einem Wassereimer (Meerwasser für die Rifffische) oder einer
+Seepferdchen in warmen und lauwarmen Ozeanen. Fang sie mit einem Wassereimer (normal oder Meerwasser, beides geht für jedes Tier) oder einer
 Fischtüte.
 
 Garnelen, Krebse, Schnecken und Einsiedlerkrebse krabbeln am Grund von Flüssen, Sümpfen, Mangroven, Stränden,

@@ -89,6 +89,33 @@ Ertrunkener oder Räuber anderer Mods; Spawn-Eier, Eimer, Wannen, Beutel, Zucht 
   zwischen Pflanzen), und die Jungen schlüpfen sofort zwischen den Pflanzen; die Genetik ist die der Beckenzucht.
 * Die Ansaugung der Pumpe saugt ab und zu Jungfische an; ein **Ansaugschutz** (Rechtsklick mit ihm auf die Pumpe) schützt sie.
 
+## Aquarienpflanzen und Korallen im Teich
+
+Mit `features.ponds.aquaticPlants` wachsen die Aquarienpflanzen und Korallen von Bettacraft auch in einem Teich, nicht nur im
+[Innenraum](interior.md) eines Beckens.
+
+* **Pflanzen:** Rechtsklick auf den **Boden eines laufenden Teichs** (einen Teich, den die [Teichpumpe](ponds/pond_pump.md)
+  gefunden hat, Status *Teich*) mit der Pflanze oder Koralle. Sie wird zu einem Block der Welt, einem **Steckling**, der klein
+  anfängt. Außerhalb eines Teichs wird die Pflanze weiter abgelehnt (sie wächst nur im Innenraum eines Beckens).
+* **Wo:** Der Boden muss fest sein. Wurzelnde Pflanzen wollen ein Pflanzsubstrat (Kies, Sand, Erde ...), Aufsitzerpflanzen wie
+  Javafarn, Anubias und Bucephalandra nur Stein, Stämme und ähnliche Hartscape; Moose und Korallen nehmen jeden festen Grund.
+  Eine Meldung sagt, was fehlt.
+* **Wasser:** Süßwasserpflanzen wachsen nur in einem **Süßwasserteich** (ein Salzteich lehnt sie mit einer Meldung ab),
+  Korallen nur in einem **Salzwasserteich** (25 bis 42 ppt; ein Süßwasserteich sagt, dass er Salz braucht). Siehe
+  [Salzwasser](saltwater/water.md).
+* **Wachsen:** Der Steckling wächst in etwa der halben Zeit, die die Pflanze im Becken braucht, zu ihrer vollen Gestalt, und die
+  sich ausbreitenden Arten (Stängelpflanzen, Bodendecker, Vallisnerien, die Cryptocorynen, Polypen) setzen junge Pflanzen neben
+  sich, nicht wo es eng ist. Das Tempo bestimmt der Teich: sein **Licht** an der Pflanze, die **Wassertemperatur**, die
+  **Wasserqualität** und bei Korallen Salz und Wärme. Ein zugefrorener Teich ruht.
+* **Abbauen** einer gepflanzten Pflanze oder Koralle gibt die Pflanze zurück (das Item ihrer Art).
+
+![Eine gepflanzte Aquarienpflanze auf dem Boden eines Teichs](images/pond_aquatic_plants.png)
+
+![Eine Koralle, in einen Salzwasserteich gepflanzt](images/pond_corals.png)
+
+Die Pflanzen der Gartenteiche selbst (Seerosen, Schilf, Rohrkolben) sind die [Teichpflanzen](plants/pond_plants.md), die Übersicht
+der Aquarienpflanzen ist [Pflanzen](plants.md).
+
 ## Technik über Rohre
 
 Mit `features.ponds.devices` arbeiten die Geräte an den Rohren der Pumpe für den Teich (ein Gerät, das die Pumpe oder ein Rohr
