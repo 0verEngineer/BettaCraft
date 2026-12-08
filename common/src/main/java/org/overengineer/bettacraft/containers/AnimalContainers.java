@@ -129,6 +129,15 @@ public final class AnimalContainers {
     /** A container of the player for a small animal of {@code s} (bag or bucket), or null. */
     @Nullable
     public static Found findForCritter(Player player, CritterSpecies s, boolean bucket) {
+        return findForCritter(player, s, bucket, false);
+    }
+
+    /**
+     * M79: {@code anyWater} (catching in the world) takes any water bucket whatever its water; taking out of a tank or pond
+     * keeps the rule that the water must suit the animal.
+     */
+    @Nullable
+    public static Found findForCritter(Player player, CritterSpecies s, boolean bucket, boolean anyWater) {
         var inv = player.getInventory();
         int cap = bucket ? bucket(s) : bag(s);
         if (cap <= 0) return null;
@@ -143,7 +152,7 @@ public final class AnimalContainers {
             var range = org.overengineer.bettacraft.reef.SaltTolerance.critter(s);
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 ItemStack st = inv.getItem(i);
-                if (waterBucket(st) && suits(range, seaWater(st))) return new Found(i, Mode.WATER_BUCKET);
+                if (waterBucket(st) && (anyWater || suits(range, seaWater(st)))) return new Found(i, Mode.WATER_BUCKET);
             }
             for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Items.BUCKET)) return new Found(i, Mode.EMPTY_BUCKET);
             return null;
