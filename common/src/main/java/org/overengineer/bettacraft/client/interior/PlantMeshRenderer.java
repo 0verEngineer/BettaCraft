@@ -663,7 +663,7 @@ public final class PlantMeshRenderer {
         MiniatureStats.interiorNanos = 0;
         if (!active() || ROOTS.isEmpty()) return;
         long t0 = System.nanoTime();
-        float time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float time = SwayClock.now(Minecraft.getInstance()); // M77: continuous, see SwayClock
         Vec3 cam = event.getCamera().position();
         PoseStack ps = event.getPoseStack();
         org.overengineer.bettacraft.client.render.ImmediateBuffers buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
@@ -787,7 +787,7 @@ public final class PlantMeshRenderer {
         if (level == null || !active()) return;
         long t0 = System.nanoTime();
         if (shadowBuffers == null) shadowBuffers = new org.overengineer.bettacraft.client.render.ImmediateBuffers("Bettacraft plant shadows", 1 << 18);
-        float time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float time = SwayClock.now(Minecraft.getInstance()); // M77: continuous, see SwayClock
         Vec3 cam = event.getCamera().position();
         PoseStack ps = new PoseStack();
         ps.mulPose(event.getModelViewMatrix());
