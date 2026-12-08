@@ -109,6 +109,10 @@ jobs:
           REQUIRE_DESCRIPTION: "1"
         run: python3 tools/ci/test_modrinth.py
 
+      # M78: the text of the one GitHub release of a version (master's notes + the entries only the ports have)
+      - name: Release text script tests
+        run: python3 tools/ci/test_release_body.py
+
       - name: Generated resources are up to date (runData)
         run: |
           # shellcheck disable=SC2086 # GRADLE_ARGS (and the task list) are split into words on purpose

@@ -13,7 +13,8 @@
 #   3. M78: the one GitHub release of the version, tag v<version> (pushed before by tools/ci/push_tags.sh on master's commit),
 #      title "Bettacraft <version>": the run attaches its jar and its SHA-256 (tools/ci/github_release.sh; the first run
 #      creates the release, prerelease for -alpha / -beta / -rc); the NeoForge tag of master sets master's notes, "latest"
-#      and the modpack zip. Up to 1.65.0 every tag had a release of its own.
+#      and the modpack zip; its text is master's notes plus the entries only the ports have, under "Only in some Minecraft
+#      versions" (tools/ci/release_body.py). Up to 1.65.0 every tag had a release of its own.
 #   4. M74: Modrinth upload of that one file (tools/ci/modrinth.py version: Modrinth API v2 from Python's standard library, no
 #      third-party action), only if the token secret AND the project id variable are set: version number = the tag without
 #      its "v" (1.63.0-beta.1+neoforge-1.21.1), channel alpha / beta / release from the version, the loader, the same game
@@ -150,6 +151,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # M78: the port branches' tags and branches, for their own CHANGELOG entries in the text of the release
+          fetch-depth: 0
 
       - name: Branch facts (Minecraft, Java, run directories)
         id: branch
