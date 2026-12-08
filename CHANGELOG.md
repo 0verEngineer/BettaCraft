@@ -8,7 +8,8 @@ version as release notes.
 
 ### Changed
 - GitHub has one release per version (tag `v<version>`) with the jars of every Minecraft version and loader, instead of
-  one release per jar. The in-game update notice reads both forms; 1.65.0 and older know only the old one and show no
+  one release per jar. Its text is the changelog of 1.21.1 plus, under "Only in some Minecraft versions", the entries that
+  only other Minecraft versions have. The in-game update notice reads both forms; 1.65.0 and older know only the old one and show no
   notice for later versions (the CurseForge and Modrinth apps still offer them).
 
 ## [1.65.0] - 2026-12-08
