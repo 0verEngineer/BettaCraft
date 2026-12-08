@@ -159,6 +159,10 @@ public final class MiniatureRenderer {
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
         boolean main = opaque && !shadow;
         float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (main && org.overengineer.bettacraft.debug.LogArea.RENDER.debug) {
+            SwayHitch.frame(mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false), time,
+                    event.getPartialTick().getGameTimeDeltaTicks(), mc.isPaused() || !mc.level.tickRateManager().runsNormally());
+        }
         if (main) prepare(mc, event, cam, maxDist, time);
         for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
             TankData t = be.getTank();
@@ -295,6 +299,9 @@ public final class MiniatureRenderer {
             int st = PlantStages.stage(f.edge(), sway, mesh);
             if (st == PlantStages.SWAY && (built < 2 || r.plantLevel < 2)) st = PlantStages.STATIC;
             if (st == PlantStages.STATIC && (built < 1 || r.plantLevel < 1)) st = PlantStages.VOXEL;
+            if (org.overengineer.bettacraft.debug.LogArea.RENDER.debug && f.visible() && r.plantStage != st && (r.plantStage == PlantStages.SWAY || st == PlantStages.SWAY)) {
+                SwayHitch.stageFlip(r.id, r.plantStage, st, f.edge());
+            }
             r.plantStage = st;
             double limit = Math.max(sway, swayForeign);
             r.swayFade = PlantStages.fade(f.edge(), limit);
@@ -717,6 +724,8 @@ public final class MiniatureRenderer {
             mesh.posed = new boolean[roots];
             mesh.plantFrame = new long[roots];
             mesh.plantNanos = new long[roots];
+            mesh.plantTime = new float[roots];
+            if (org.overengineer.bettacraft.debug.LogArea.RENDER.debug) SwayHitch.install(roots);
             MiniatureStats.swayTemplateBytes += tpl.size();
         } else if (p.templateBad()) {
             mesh.templateBad = true;
