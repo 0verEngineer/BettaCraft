@@ -5,8 +5,10 @@
 # the release is never created on another commit (--verify-tag).
 #   - the first run to get here creates the release (title "Bettacraft <version>", its release notes, pre-release for
 #     -alpha / -beta / -rc); two runs at the same time: the one that loses the race finds the release and goes on
-#   - the main run (RELEASE_MAIN=true: the NeoForge tag of master) sets the title, the notes of master's CHANGELOG, the
-#     pre-release flag and "latest" (LATEST), and attaches the modpack zip
+#   - the main run (RELEASE_MAIN=true: the NeoForge tag of master) sets the title, the text, the pre-release flag and
+#     "latest" (LATEST), and attaches the modpack zip; the text is master's notes plus, under "Only in some Minecraft
+#     versions", the entries only the port branches have (RELEASE_PORTS, their CHANGELOG at their release tag;
+#     tools/ci/release_body.py; needs the tags and branches: checkout with fetch-depth 0)
 #   - every run uploads its files with --clobber, so a re-run replaces them by name
 #
 # Environment: GH_TOKEN, GITHUB_REPOSITORY, VERSION, TYPE (alpha / beta / release), JAR, RELEASE_MAIN, LATEST;
@@ -19,6 +21,7 @@ fail() { echo "::error::$1"; exit 1; }
 RELEASE_MAIN=${RELEASE_MAIN:-false}
 LATEST=${LATEST:-false}
 NOTES=${NOTES:-build/release-notes.md}
+RELEASE_PORTS=${RELEASE_PORTS:-1.21.11 26.1.2 26.2 26.3}
 MODPACK=${MODPACK:-build/distributions/bettacraft-modpack-$VERSION.zip}
 tag="v$VERSION"
 title="Bettacraft $VERSION"
@@ -48,7 +51,22 @@ if [ "${DRY_RUN:-false}" = true ] || ! gh release view "$tag" --repo "$GITHUB_RE
 fi
 
 if [ "$RELEASE_MAIN" = true ]; then
-  run release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$NOTES" --prerelease="$pre" --latest="$LATEST"
+  # master's notes plus the entries only the ports have (tools/ci/release_body.py), each port's CHANGELOG of its release tag
+  # (else its branch)
+  body=build/release-body.md
+  args=()
+  for mc in $RELEASE_PORTS; do
+    out="build/changelog-$mc.md"
+    rm -f "$out"
+    for ref in "refs/tags/v$VERSION+neoforge-$mc" "refs/tags/v$VERSION+fabric-$mc" "refs/remotes/origin/$mc"; do
+      if git show "$ref:CHANGELOG.md" > "$out" 2> /dev/null; then echo "CHANGELOG of $mc: $ref"; break; fi
+      rm -f "$out"
+    done
+    [ -f "$out" ] || echo "::warning::no CHANGELOG of $mc (no tag v$VERSION+<loader>-$mc, no branch origin/$mc)"
+    args+=(--port "$mc=$out")
+  done
+  python3 tools/ci/release_body.py --version "$VERSION" --notes "$NOTES" "${args[@]}" --out "$body"
+  run release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$body" --prerelease="$pre" --latest="$LATEST"
 fi
 
 run release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
