@@ -242,7 +242,7 @@ public class WaterFeatureRenderer extends LegacyBlockEntityRenderer<WaterFeature
         if (mc.level == null) return;
         long t0 = System.nanoTime();
         Vec3 cam = e.getCamera().position();
-        float time = Float.isNaN(timeForTest) ? (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20F : timeForTest;
+        float time = Float.isNaN(timeForTest) ? org.overengineer.bettacraft.client.interior.SwayClock.now(mc) / 20F : timeForTest; // the steady clock of the plants
         PoseStack ps = e.getPoseStack();
         org.overengineer.bettacraft.client.render.ImmediateBuffers buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
         ps.pushPose();
