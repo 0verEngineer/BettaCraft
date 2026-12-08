@@ -4,6 +4,13 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+### Changed
+- GitHub has one release per version (tag `v<version>`) with the jars of every Minecraft version and loader, instead of
+  one release per jar. The in-game update notice reads both forms; 1.65.0 and older know only the old one and show no
+  notice for later versions (the CurseForge and Modrinth apps still offer them).
+
 ## [1.65.0] - 2026-12-08
 
 The first release without the beta label. Fixes from a code review: lost or duplicated items and animals, moved, copied

@@ -10,6 +10,9 @@
 #   bash tools/ci/push_tags.sh --push --version 1.65.0       # check and push (only with the user's OK, see RELEASING.md)
 #
 # Without --push nothing is pushed (a dry run). The branches must be pushed before (the check needs origin/<branch>).
+# M78: first the tag v<version> of the one GitHub release of the version (every run attaches its jar to it): made here on the
+# commit of v<version>+neoforge-1.21.1 when it does not exist yet, it must be on origin/master, and it is pushed alone before
+# the loader tags (it starts no workflow: release.yml reacts to tags with a "+" only).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -54,6 +57,31 @@ for t in "${tags[@]}"; do
   fi
   rm -rf "$tmp"
 done
+
+# M78: the tag of the shared release, v<version>
+versions=$(for t in "${tags[@]}"; do echo "${t%%+*}"; done | sort -u)
+[ "$(echo "$versions" | wc -l)" -eq 1 ] || { echo "the tags are of more than one version: $(echo $versions)" >&2; exit 1; }
+shared=$versions
+if ! git -C "$REPO" rev-parse --verify --quiet "refs/tags/$shared" > /dev/null; then
+  main="$shared+neoforge-1.21.1"
+  git -C "$REPO" rev-parse --verify --quiet "refs/tags/$main" > /dev/null     || { echo "no local tag $shared (the shared GitHub release) and no $main to make it from: git tag $shared <master's release commit>" >&2; exit 1; }
+  if $push; then
+    git -C "$REPO" tag "$shared" "$main^{commit}"
+    echo "made the tag $shared on the commit of $main"
+  else
+    echo "would make the tag $shared on the commit of $main"
+  fi
+fi
+shared_sha=$(git -C "$REPO" rev-parse --verify --quiet "$shared^{commit}" || git -C "$REPO" rev-parse "$shared+neoforge-1.21.1^{commit}")
+git -C "$REPO" merge-base --is-ancestor "$shared_sha" origin/master   || { echo "$shared ($shared_sha) is not on origin/master: nothing pushed" >&2; exit 1; }
+if git -C "$REPO" ls-remote --exit-code --tags origin "refs/tags/$shared" > /dev/null; then
+  echo "$shared is already on GitHub"
+elif $push; then
+  echo "git push origin $shared"
+  git -C "$REPO" push origin "$shared"
+else
+  echo "would run: git push origin $shared"
+fi
 
 # batches: one Minecraft version per push (its NeoForge tag first), master's NeoForge tag in the first push
 batches=()

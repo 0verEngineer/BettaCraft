@@ -302,6 +302,38 @@ class UpdateCheckTest {
     }
 
     @Test
+    void sharedReleaseOfEveryCombination() {
+        // M78: one release v<version> with every combination's jar; it counts only once the own jar is attached
+        String tag = "v1.66.0";
+        String page = "https://github.com/0verEngineer/BettaCraft/releases/tag/" + tag;
+        String base = "https://github.com/0verEngineer/BettaCraft/releases/download/" + tag + "/";
+        String fabric = "fabric-26.1.2";
+        UpdateCheck.Release shared = new UpdateCheck.Release(tag, page, false, false, List.of(
+                new UpdateCheck.Asset("bettacraft-modpack-1.66.0.zip", base + "bettacraft-modpack-1.66.0.zip"),
+                new UpdateCheck.Asset(UpdateCheck.jarName(NEO, "1.66.0"), base + UpdateCheck.jarName(NEO, "1.66.0")),
+                new UpdateCheck.Asset(UpdateCheck.jarName(NEO, "1.66.0") + ".sha256", base + UpdateCheck.jarName(NEO, "1.66.0") + ".sha256"),
+                new UpdateCheck.Asset(UpdateCheck.jarName("neoforge-1.21.11", "1.66.0"), base + UpdateCheck.jarName("neoforge-1.21.11", "1.66.0"))));
+        UpdateCheck.Update u = UpdateCheck.newest(List.of(shared, rel("1.65.0", NEO, false)), v("1.64.0"), NEO);
+        assertEquals("1.66.0", u.version());
+        assertEquals(page, u.pageUrl());
+        assertEquals(base + UpdateCheck.jarName(NEO, "1.66.0"), u.jarUrl());
+        assertEquals("1.65.0", newest(List.of(rel("1.65.0", NEO, false)), "1.64.0"), "the old per-combination releases still count");
+        // no jar of the combination (not attached yet, or a gap): the release does not count for it
+        assertNull(UpdateCheck.newest(List.of(shared), v("1.65.0"), fabric));
+        assertNull(UpdateCheck.newest(List.of(shared), v("1.66.0"), NEO), "same version");
+        // the beta rule as before (the suffix or GitHub's pre-release flag)
+        UpdateCheck.Release beta = new UpdateCheck.Release("v1.67.0-beta.1", page, true, false, List.of(
+                new UpdateCheck.Asset(UpdateCheck.jarName(NEO, "1.67.0-beta.1"), base + UpdateCheck.jarName(NEO, "1.67.0-beta.1"))));
+        assertNull(newest(List.of(beta), "1.66.0"));
+        assertEquals("1.67.0-beta.1", newest(List.of(beta), "1.66.0-beta.1"));
+        assertEquals(v("1.66.0"), UpdateCheck.sharedVersionOf("v1.66.0"));
+        assertNull(UpdateCheck.sharedVersionOf("v1.66.0+neoforge-1.21.1"));
+        assertNull(UpdateCheck.sharedVersionOf("1.66.0"));
+        assertNull(UpdateCheck.sharedVersionOf("v"));
+        assertNull(UpdateCheck.sharedVersionOf("vbanana"));
+    }
+
+    @Test
     void curseforgePageIsSetForTheBuild() throws IOException {
         // the [CurseForge] link comes from gradle.properties (curseforge_url, baked into build.json)
         String props = Files.readString(Path.of("../gradle.properties"), StandardCharsets.UTF_8);

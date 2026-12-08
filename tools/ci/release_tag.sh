@@ -15,11 +15,13 @@
 #                 fabric_game_versions (comma separated, e.g. 26.1,26.1.1,26.1.2) for Fabric
 #   game_label    the Minecraft versions in the file name, e.g. 1.21.1 or 26.1-26.1.2
 #   dependencies  the CurseForge dependencies of the loader, one per line (tools/ci/curseforge-<loader>.txt of the branch)
-#   latest        true when this release becomes the latest GitHub release (release_make_latest=true in gradle.properties:
+#   latest        true when the release v<version> becomes the latest GitHub release (release_make_latest=true in gradle.properties:
 #                 only master, the main target ATM10, and only its NeoForge releases that are no pre-release)
 #   modrinth_sync true for the one tag of a release that keeps the Modrinth project page in sync (M74: description, gallery,
 #                 icon, fields, AI disclosure; tools/ci/modrinth.py project): the NeoForge tag of master
 #                 (release_make_latest=true), pre-releases included. The other nine tags only upload their file.
+#   release_main  M78: true for the tag that sets the notes, "latest" and the modpack zip of the one GitHub release v<version>
+#                 (tools/ci/github_release.sh): the NeoForge tag of master, like modrinth_sync
 #   branch        the release branch of this Minecraft version (master, or the port branch named after it); with
 #                 CHECK_BRANCH=true (M76) a tag fails unless its commit is on origin/<branch>
 set -euo pipefail
@@ -112,6 +114,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
   echo "game_label=$game_label"
   echo "latest=$latest"
   echo "modrinth_sync=$modrinth_sync"
+  echo "release_main=$modrinth_sync"
   echo "branch=$release_branch"
   echo "game_versions<<EOF"
   echo "$games"
