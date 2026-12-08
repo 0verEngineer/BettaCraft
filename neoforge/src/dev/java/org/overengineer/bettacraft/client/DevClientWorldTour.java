@@ -719,7 +719,7 @@ final class DevClientWorldTour {
         for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
             TankData td = be.getTank();
             if (td == null || be.getLevel() != mc.level || !td.min().equals(t.min())) continue;
-            float[] o = org.overengineer.bettacraft.client.interior.MiniaturePlants.outside(td, mc.level.getGameTime());
+            float[] o = org.overengineer.bettacraft.client.interior.MiniaturePlants.outside(td, org.overengineer.bettacraft.client.interior.SwayClock.last());
             if (o == null || o[2] + o[3] == 0) return;
             plantTanks++;
             plantStatic += (int) o[2];

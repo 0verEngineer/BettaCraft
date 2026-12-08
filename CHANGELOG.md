@@ -45,6 +45,8 @@ of the cost.
   ignored).
 
 ### Fixed
+- Swaying plants stopped for a moment now and then and moved on (all at once): they swayed by the game time, which the
+  server sets back or forward by a tick or more about once a second. They sway by a steady clock of their own now.
 - The food maker made nothing once a product was chosen in its window (the choice was never found among the recipes).
 - Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
 - Shift-clicking items onto a stack in a machine (food maker, crucible, cabinet, feeder, fertilizer maker, calcium
