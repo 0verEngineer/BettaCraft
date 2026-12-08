@@ -46,7 +46,8 @@ sways, at a fraction of the cost.
 
 ### Fixed
 - Swaying plants stopped for a moment now and then and moved on (all at once): they swayed by the game time, which the
-  server sets back or forward by a tick or more about once a second. They sway by a steady clock of their own now.
+  server sets back or forward by a tick or more about once a second. They sway by a steady clock of their own now; the
+  water jets of filters and water features and the frog brood move by the same clock.
 - The food maker made nothing once a product was chosen in its window (the choice was never found among the recipes).
 - Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
 - Shift-clicking items onto a stack in a machine (food maker, crucible, cabinet, feeder, fertilizer maker, calcium
@@ -93,6 +94,9 @@ sways, at a fraction of the cost.
   small animal cap (`critters.maxPerTank`, 200).
 - Fabric: Bettacraft now requires Fabric API 0.161 or newer, as documented (it accepted any version).
 - After leaving a world, the sponge filter bubbles and the filter link outline of that world no longer carry over.
+- A singleplayer world's ponds were still known after leaving it; the pond index is now cleared when the server
+  stops.
+- The One Probe read a tank's data twice for every look at it (header and lines); once now.
 - Handbook: pond filters need both supply and return on the pond (side roles); the missing commands (`/bettacraft pond`,
   `foreign plants`, `aquarist friend`, `debug reset`) and trowel options are listed; `/bettacraft sounds` is marked
   NeoForge only; German pages name the "Technik" tab; the Fabric (Modonomicon) handbook no longer drops placeholders
