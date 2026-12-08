@@ -157,7 +157,12 @@ final class SwayPatch {
         MiniatureStats.swayGovernorMeanNanos = SCHEDULE.meanNanos;
         MiniatureStats.swayNotAtMax = notAtMax;
         MiniatureStats.swayVerticesUpdatedTotal += MiniatureStats.swayVerticesUpdated;
+        if (org.overengineer.bettacraft.debug.LogArea.RENDER.debug) SwayHitch.endFrame(SCHEDULE.g(), maxInterval, SCHEDULE.range(), backThisFrame);
+        backThisFrame = 0;
     }
+
+    /** M77 hitch hunt: plants posed back this frame ({@link SwayHitch}, only while the render debug log is on). */
+    private static long backThisFrame;
 
     /** A new level: the governor starts again. */
     static void reset() {
@@ -183,6 +188,7 @@ final class SwayPatch {
         double g = SCHEDULE.g();
         double frameSeconds = frameNanos / 1e9;
         if (active && r.coralFade > 0) MiniaturePlants.sense(r, t, ox, oy, oz, fx, fy, fz, time);
+        boolean hitch = org.overengineer.bettacraft.debug.LogArea.RENDER.debug;
         long now = System.nanoTime();
         long upload = 0;
         for (var e : r.meshes.long2ObjectEntrySet()) {
@@ -233,6 +239,11 @@ final class SwayPatch {
                 boolean due = !mm.posed[j] || frame - mm.plantFrame[j] >= n || ((frame + phase) & (n - 1)) == 0
                         || m.reactive && coral > 0 && m.anyDisturbance(time);
                 if (due) {
+                    if (hitch && mm.posed[j] && time < mm.plantTime[j] - 1e-3F) {
+                        backThisFrame++;
+                        SwayHitch.poseBack(m.species == null ? "?" : m.species.id(), mm.plantTime[j] - time);
+                    }
+                    mm.plantTime[j] = time;
                     patch(mm, j, tpl, time, fade, coral);
                     mm.posed[j] = true;
                     mm.plantFrame[j] = frame;
@@ -242,6 +253,7 @@ final class SwayPatch {
                     MiniatureStats.swayPlantsUpdated++;
                     MiniatureStats.swayVerticesUpdated += m.vertices();
                 }
+                if (hitch) SwayHitch.lag(time - mm.plantTime[j]);
                 if (frame - mm.plantFrame[j] < maxInterval) MiniatureStats.swayPlantsFresh++;
                 MiniatureStats.swayMaxAgeNanos = Math.max(MiniatureStats.swayMaxAgeNanos, now - mm.plantNanos[j]);
             }
