@@ -446,17 +446,14 @@ public class WildCritterEntity extends WaterAnimal {
         AnimalContainers.Found found = null;
         if (handSlot >= 0) {
             // the container in the hand when it fits
-            AnimalContainers.Found any = AnimalContainers.findForCritter(player, s, bucket);
+            AnimalContainers.Found any = AnimalContainers.findForCritter(player, s, bucket, true);
             if (any != null && any.slot() == handSlot) found = any;
             else if (bucket && AnimalContainers.waterBucket(held)) {
-                if (!AnimalContainers.suits(org.overengineer.bettacraft.reef.SaltTolerance.critter(s), AnimalContainers.seaWater(held))) {
-                    return Component.translatable(org.overengineer.bettacraft.reef.SaltTolerance.critter(s).marine()
-                            ? "message.bettacraft.container.needs_sea_water" : "message.bettacraft.container.needs_fresh_water").withStyle(ChatFormatting.GOLD);
-                }
+                // M79: any water bucket catches (the bucket stores no water type), silently
                 found = new AnimalContainers.Found(handSlot, AnimalContainers.Mode.WATER_BUCKET);
             }
         }
-        if (found == null) found = AnimalContainers.findForCritter(player, s, bucket);
+        if (found == null) found = AnimalContainers.findForCritter(player, s, bucket, true);
         if (found == null || found.mode() == AnimalContainers.Mode.EMPTY_BUCKET) {
             return Component.translatable(bucket ? "message.bettacraft.container.no_bucket" : "message.bettacraft.net.no_bag",
                     TankCritters.name(animal)).withStyle(ChatFormatting.GOLD);
