@@ -321,7 +321,8 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   own (a failed one is re-run alone); at most three tags per `git push` (`tools/ci/push_tags.sh` pushes two at a time).
   M78: one GitHub release per version, tag `v<mod_version>` on master's release commit (made and pushed first by
   `push_tags.sh`, it starts no workflow); each of the ten runs attaches its jar, the NeoForge tag of `master` sets the notes,
-  "latest" and the modpack zip. The update check (`update/UpdateCheck`) reads both release forms.
+  "latest" and the modpack zip, its text is master's notes plus the entries only the ports' CHANGELOG sections have
+  (`tools/ci/release_body.py`, tests `test_release_body.py`). The update check (`update/UpdateCheck`) reads both release forms.
 
 ## Working rules
 
