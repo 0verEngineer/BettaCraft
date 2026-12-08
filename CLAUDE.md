@@ -239,7 +239,7 @@ py tools/ci/test_modrinth.py                      # M74: Modrinth release payloa
   Every GameTest run deletes its old world first (it used to grow by every run and filled the disk) and after a pass.
 - CI (`build.yml`): build, changelog section, `runData` must not change `common/src/generated`, GameTests, server smoke; the
   manual *full* run adds smokes without optional mods / with TOP + WTHIT and GameTests with `-Ppower`. `release.yml`
-  on a `v<mod_version>+<loader>-<mc>` tag (see Ports): full tests of that loader, GitHub release, Modrinth upload (`tools/ci/modrinth.py`; the NeoForge tag of `master` also syncs the Modrinth page: body, gallery, icon, fields, AI disclosure) and CurseForge upload; a manual run prints the Modrinth payloads. The local release checklist is
+  on a `v<mod_version>+<loader>-<mc>` tag (see Ports): full tests of that loader, the jar attached to the one GitHub release `v<mod_version>` (M78, `tools/ci/github_release.sh`), Modrinth upload (`tools/ci/modrinth.py`; the NeoForge tag of `master` also syncs the Modrinth page: body, gallery, icon, fields, AI disclosure) and CurseForge upload; a manual run prints the Modrinth payloads. The local release checklist is
   `RELEASING.md` (not committed).
 
 ## Ports (M52)
@@ -318,6 +318,9 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   26.1-26.1.2, that loader's dependency slugs, on Modrinth mapped to ids by `tools/ci/modrinth-projects.txt`). A manual run
   (choose the loader) is a dry run. M76: versions have no `-beta` suffix any more (next 1.65.0); the uploads are jobs of their
   own (a failed one is re-run alone); at most three tags per `git push` (`tools/ci/push_tags.sh` pushes two at a time).
+  M78: one GitHub release per version, tag `v<mod_version>` on master's release commit (made and pushed first by
+  `push_tags.sh`, it starts no workflow); each of the ten runs attaches its jar, the NeoForge tag of `master` sets the notes,
+  "latest" and the modpack zip. The update check (`update/UpdateCheck`) reads both release forms.
 
 ## Working rules
 
