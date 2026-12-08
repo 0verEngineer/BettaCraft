@@ -58,18 +58,8 @@ public final class BucketCatchingHandlers {
         }
         boolean water = held.is(Items.WATER_BUCKET), sea = held.is(ModItems.SEA_WATER_BUCKET.get());
         if (!water && !sea) return;
-        // our animals: the water must suit them
-        var range = SaltTolerance.of(mob);
-        boolean ours = mob.getType().builtInRegistryHolder().key().identifier().getNamespace().equals(BettaCraft.MOD_ID);
-        if (ours && range != null && !AnimalContainers.suits(range, sea)) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.FAIL);
-            if (!player.level().isClientSide()) {
-                player.displayClientMessage(Component.translatable(sea ? "message.bettacraft.container.needs_fresh_water"
-                        : "message.bettacraft.container.needs_sea_water").withStyle(ChatFormatting.GOLD), true);
-            }
-            return;
-        }
+        // M79: any water bucket catches any water animal; the animal bucket stores no water type, so the water "converts"
+        // by itself (into a tank it takes the tank's salinity, into the world it is plain water). Silent.
         if (!sea) return;
         // a bucket of sea water is a bucket of water for the animal (vanilla checks for the water bucket item)
         ItemStack before = held;
