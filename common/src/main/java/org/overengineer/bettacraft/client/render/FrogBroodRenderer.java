@@ -37,7 +37,7 @@ public final class FrogBroodRenderer {
         if (t.frogSpawn().isEmpty() && t.tadpoles().isEmpty()) return;
         BlockPos origin = be.getBlockPos();
         VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(TEX));
-        float time = be.getLevel() == null ? 0 : be.getLevel().getGameTime() + partialTick;
+        float time = be.getLevel() == null ? 0 : org.overengineer.bettacraft.client.interior.SwayClock.now(net.minecraft.client.Minecraft.getInstance()); // the steady clock of the plants
         for (FrogSpawn s : t.frogSpawn()) {
             int light = light(be, s.x, s.y - 0.05, s.z);
             pose.pushPose();
