@@ -4,11 +4,11 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.65.0] - 2026-12-08
 
-Fixes from the code review (M76): lost or duplicated items and animals, moved, copied and joined tanks, Fabric
-memory leaks, tick costs, release and test tooling, docs. Swaying plants (M77): every plant in reach sways, at a fraction
-of the cost.
+The first release without the beta label. Fixes from a code review: lost or duplicated items and animals, moved, copied
+and joined tanks, Fabric memory leaks, tick costs, release and test tooling, docs. Swaying plants: every plant in reach
+sways, at a fraction of the cost.
 
 ### Added
 - `render.miniaturePlantSwayTimeBudget` (client, 2 ms, 0.5-10): over it, every plant is updated a little less often; only
