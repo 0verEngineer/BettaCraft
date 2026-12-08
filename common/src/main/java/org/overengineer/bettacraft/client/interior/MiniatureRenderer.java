@@ -188,7 +188,8 @@ public final class MiniatureRenderer {
         Vec3 cam = event.getCamera().position();
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
         boolean main = opaque && !shadow;
-        float time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        // M77: a continuous clock, not the game time (the server sets that back and forth: the plants stopped for a moment)
+        float time = SwayClock.now(mc);
         if (main && org.overengineer.bettacraft.debug.LogArea.RENDER.debug) {
             SwayHitch.frame(mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false), time,
                     event.getPartialTick().getGameTimeDeltaTicks(), mc.isPaused() || !mc.level.tickRateManager().runsNormally());
