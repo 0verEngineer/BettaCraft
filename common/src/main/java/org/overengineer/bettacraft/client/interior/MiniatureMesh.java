@@ -109,6 +109,8 @@ final class MiniatureMesh implements AutoCloseable {
     SwayPatch.Template template;
     boolean[] posed = new boolean[0];
     long[] plantFrame = new long[0], plantNanos = new long[0];
+    /** M77: per root, the sway time its pose was worked out at (the hitch log, {@link SwayHitch}). */
+    float[] plantTime = new float[0];
     /** M77: level 2 but the buffer was refused for patching (stays static; the guards count it). */
     boolean templateBad;
 
