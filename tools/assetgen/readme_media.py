@@ -87,7 +87,7 @@ ANIMS = {
 }
 # M58: GUI pictures (PNG): the users tab of the tank menu (the window without the inventory), a chest of animal containers
 GUI = {
-    'readme_m58_menu_users': ('bettacraft-menu-users', (0.2675, 0.12, 0.733, 0.6), 800),
+    'readme_m58_menu_users': ('bettacraft-menu-users', (0.16, 0.03, 0.84, 0.67), 800),
     'readme_m58_icons': ('bettacraft-animal-icons', None, 800),
 }
 
@@ -117,7 +117,7 @@ def stills():
 
 
 # the tank window without the player inventory, and the top of the handbook page (fractions of the 1600x900 shot)
-MENU_BOX = (0.2675, 0.12, 0.733, 0.6)  # M58: the window at the GUI scale of the media run (1600x900)
+MENU_BOX = (0.16, 0.03, 0.84, 0.67)  # the tank menu window without the inventory at the GUI scale of the media run (1600x900; the menu grows with the screen)
 GUIDE_BOX = (0.0, 0.0, 1.0, 0.425)
 
 
