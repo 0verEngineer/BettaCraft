@@ -32,7 +32,7 @@ again; the net wears a little. With a chance (30 %, more near plants) something 
 The tankmate fish also live wild, rarely and in small shoals, in the waters they come from: tetras, corydoras, plecos
 and otocinclus in jungle water, rasboras, kuhli and clown loaches, the dwarf gourami and dwarf clawed frogs in swamps,
 guppies, endlers and platys in rivers, the reef fish and seahorses in warm and lukewarm oceans. Catch them with a
-bucket of water (sea water for the reef fish) or a fish bag.
+bucket of water (plain or sea water, either one works for every animal) or a fish bag.
 
 Shrimp, crayfish, snails and hermit crabs crawl on the bottom of rivers, swamps, mangroves, beaches, jungle water and
 the oceans. Right-click one with the net, a fish bag or a bucket of water to catch it; let it go again and it crawls

@@ -7,6 +7,12 @@ version as release notes.
 ## [Unreleased]
 
 ### Changed
+- Catching an animal in the world works with any bucket of water: a seahorse or a reef shrimp with a plain water bucket, a
+  freshwater fish or snail with a bucket of sea water, silently (before: "needs a bucket of sea water"). The filled
+  animal bucket stores no water type, so the water simply becomes the right water (in a tank the animal takes the tank's
+  salinity). Taking an animal out of a tank still needs an empty bucket or one with the right water.
+- Handbook: new section "Aquarium plants and corals in a pond" (en + de) for the existing `features.ponds.aquaticPlants`;
+  the bucket rules of catching and taking out are described.
 - GitHub has one release per version (tag `v<version>`) with the jars of every Minecraft version and loader, instead of
   one release per jar. Its text is the changelog of 1.21.1 plus, under "Only in some Minecraft versions", the entries that
   only other Minecraft versions have. The in-game update notice reads both forms; 1.65.0 and older know only the old one and show no
