@@ -90,7 +90,7 @@ public final class MiniatureJets {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         RenderType rt = FlowRenderer.jetType();
         PoseStack ps = event.getPoseStack();
-        float time = (mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20F;
+        float time = SwayClock.now(mc) / 20F; // the steady clock of the plants (the server resets the game time every second)
         List<ClientRegion.Outlet> outlets = region.outlets();
         for (int i = 0; i < paths.size(); i++) {
             FilterFlow.Path p = paths.get(i);

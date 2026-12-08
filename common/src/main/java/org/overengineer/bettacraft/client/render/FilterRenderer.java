@@ -72,7 +72,7 @@ public class FilterRenderer<T extends BlockEntity & FilterHost> extends org.over
         if (!p.wet() || IrisCompat.renderingShadowPass()) return;
         double share = ((FilterHost) be).powerShare(); // M23: the power regulator
         if (!org.overengineer.bettacraft.tank.PowerLook.filterRuns(level, be)) return; // M69.5: at 0 % or without power: no jet
-        float time = (level.getGameTime() + partialTick) / 20F;
+        float time = org.overengineer.bettacraft.client.interior.SwayClock.now(net.minecraft.client.Minecraft.getInstance()) / 20F; // the steady clock of the plants
         int jetLight = LevelRenderer.getLightCoords(level, BlockPos.containing(p.nozzle()));
         Vec3 n = p.nozzle();
         Vec3 start = n.add(p.inward().getStepX() * 0.1, 0, p.inward().getStepZ() * 0.1);
