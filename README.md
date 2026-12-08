@@ -114,7 +114,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 ## Requirements
 
 Download from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bettacraft) or [Modrinth](https://modrinth.com/mod/bettacraft) (also attached to the
-[GitHub releases](https://github.com/0verEngineer/BettaCraft/releases)): one project on each site, one file per loader and
+[GitHub releases](https://github.com/0verEngineer/BettaCraft/releases), one release per version with every file): one project on each site, one file per loader and
 Minecraft version, `bettacraft-<loader>-<minecraft>-<version>.jar`.
 Install it on client and dedicated server. Every version has the same content, ids, data, configs and handbook pages, and
 every branch gets every new feature and fix. Worlds load within their Minecraft version (old Bettacraft versions are
@@ -585,8 +585,9 @@ lost or doubled, a refused animal left in the tank, an inhabited tank that can b
 - **Release** (`.github/workflows/release.yml`, a pushed tag `v<mod_version>+<loader>-<mc>`, e.g.
   `v1.42.0-beta.1+neoforge-1.21.1` or `v1.42.0-beta.1+fabric-26.1.2`, one tag per loader on the branch of that Minecraft
   version; it fails at once when the mod or Minecraft version does not match the tagged commit): the full tests of that
-  loader, that loader's jar, `verifyReleaseJar`, the top section of `CHANGELOG.md` as release notes, a GitHub release (a prerelease for `-alpha`,
-  `-beta` and `-rc` versions) and, once the tokens and project ids are set, the file upload to Modrinth and to CurseForge
+  loader, that loader's jar, `verifyReleaseJar`, the top section of `CHANGELOG.md` as release notes, the jar attached to the one GitHub release of the version (tag
+  `v<version>`, pushed first by `tools/ci/push_tags.sh`; a prerelease for `-alpha`, `-beta` and `-rc` versions; the
+  NeoForge tag of `master` sets its notes) and, once the tokens and project ids are set, the file upload to Modrinth and to CurseForge
   (the loader, the Minecraft versions and that loader's dependencies; on Modrinth by `tools/ci/modrinth.py`, version number =
   the tag without its `v`). The NeoForge tag of `master` also keeps the Modrinth project page in sync: the body from
   `docs/description.md`, the gallery of `docs/modrinth-gallery.json`, the icon, the links, licence, categories and the AI

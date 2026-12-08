@@ -10,8 +10,10 @@
 #      -PexpectedVersion: no dev / smoke / GameTest classes, no foreign assets, the declared versions), the release notes
 #      are the top section of CHANGELOG.md (releaseNotes; it must be the section of this version, and M76: a filled
 #      "## [Unreleased]" fails a tag)
-#   3. GitHub release named with version, loader and Minecraft version, with the jar and its SHA-256 (prerelease for
-#      -alpha / -beta / -rc)
+#   3. M78: the one GitHub release of the version, tag v<version> (pushed before by tools/ci/push_tags.sh on master's commit),
+#      title "Bettacraft <version>": the run attaches its jar and its SHA-256 (tools/ci/github_release.sh; the first run
+#      creates the release, prerelease for -alpha / -beta / -rc); the NeoForge tag of master sets master's notes, "latest"
+#      and the modpack zip. Up to 1.65.0 every tag had a release of its own.
 #   4. M74: Modrinth upload of that one file (tools/ci/modrinth.py version: Modrinth API v2 from Python's standard library, no
 #      third-party action), only if the token secret AND the project id variable are set: version number = the tag without
 #      its "v" (1.63.0-beta.1+neoforge-1.21.1), channel alpha / beta / release from the version, the loader, the same game
@@ -29,7 +31,7 @@
 #   M76: steps 4-5 (job "modrinth") and 6 (job "curseforge") are jobs of their own after the GitHub release, each with its
 #   token only there: one failing leaves the other done, and "Re-run failed jobs" repeats just the failed upload (Modrinth
 #   recognises a version it already has; CurseForge would take the file twice, so re-run it only when its upload failed).
-#   The two third-party actions are pinned to commit SHAs.
+#   The third-party action (mc-publish) is pinned to a commit SHA (M78: the GitHub release is the gh CLI, no action).
 #   7. the CurseForge project description from docs/description.md with absolute image links pinned to the tag
 #      (curseforgeDescription), as a workflow artifact: CurseForge has no API for the description, paste it by hand.
 # Started by hand (Actions > Release > Run workflow, choose the loader) it is a dry run: tests, jar check, release notes and
@@ -90,6 +92,7 @@ jobs:
       dependencies: ${{ steps.tag.outputs.dependencies }}
       latest: ${{ steps.tag.outputs.latest }}
       modrinth_sync: ${{ steps.tag.outputs.modrinth_sync }}
+      release_main: ${{ steps.tag.outputs.release_main }}
       modrinth: ${{ steps.targets.outputs.modrinth }}
       curseforge: ${{ steps.targets.outputs.curseforge }}
     steps:
@@ -223,25 +226,16 @@ jobs:
           python3 tools/ci/modrinth.py version --jar "$JAR" --changelog build/release-notes.md --dry-run
           python3 tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
 
+      # M78: one GitHub release per version, tag v<version>, with the jars of all ten combinations (tools/ci/github_release.sh):
+      # this run attaches its jar; the NeoForge tag of master sets the notes, "latest" and the modpack zip
       - name: GitHub release
         if: env.IS_TAG == 'true'
-        # M76: pinned to the commit of v3.0.5 (was @v3; a moved tag cannot change what runs with contents: write)
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Bettacraft ${{ needs.tag.outputs.version }} for ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
-          body_path: build/release-notes.md
-          files: |
-            ${{ needs.tag.outputs.jar }}
-            ${{ needs.tag.outputs.jar }}.sha256
-            build/distributions/bettacraft-modpack-${{ needs.tag.outputs.version }}.zip
-          prerelease: ${{ needs.tag.outputs.type != 'release' }}
-          # the NeoForge 1.21.1 release (master, the main target ATM10) is the latest release of the repository
-          # (release_make_latest=true in gradle.properties of master only)
-          make_latest: ${{ needs.tag.outputs.latest }}
-          fail_on_unmatched_files: true
-          # a re-run finds the release of the tag and updates it: notes, and the assets replaced by name
-          overwrite_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TYPE: ${{ needs.tag.outputs.type }}
+          RELEASE_MAIN: ${{ needs.tag.outputs.release_main }}
+          LATEST: ${{ needs.tag.outputs.latest }}
+        run: bash tools/ci/github_release.sh
 
   # M74: the version of this tag (tools/ci/modrinth.py version; the facts come from tools/ci/release_tag.sh like above), and on the
   # NeoForge tag of master the project page (description, fields, AI disclosure, icon, gallery). M76: a job of its own with the
