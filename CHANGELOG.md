@@ -46,6 +46,8 @@ sways, at a fraction of the cost.
   ignored).
 
 ### Fixed
+- Swaying plants stopped for a moment now and then and moved on (all at once): they swayed by the game time, which the
+  server sets back or forward by a tick or more about once a second. They sway by a steady clock of their own now.
 - Shift-clicking Chaetomorpha between the sump's refugium and an almost full inventory duplicated or lost it.
 - Shift-clicking items onto a stack in a machine (food maker, crucible, cabinet, feeder, fertilizer maker, calcium
   reactor, dosing pump, external filter) did not mark the machine changed, so the change could be lost when its chunk
