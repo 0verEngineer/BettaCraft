@@ -307,6 +307,7 @@ final class DevClientWorldTour {
             then(240, () -> logPack(pack));
             if (first) then(0, () -> {});
             if (VIEWS.contains("stroll")) strollViews(pn, list, gy);
+            if (VIEWS.contains("linger")) lingerViews(pn, list);
             for (Tank t : list) {
                 if (!ONLY.isEmpty() && !ONLY.contains(t.id())) continue;
                 for (String v : VIEWS.split(",")) {
@@ -315,7 +316,7 @@ final class DevClientWorldTour {
                         breakViews(pn, t, list);
                         continue;
                     }
-                    if (view.equals("stroll")) continue; // M66.5: one walk through all rows, see strollViews
+                    if (view.equals("stroll") || view.equals("linger")) continue; // M66.5: one walk through all rows, see strollViews
                     if (view.equals("perf")) { // M66: the frame rate in front of the tank (three one second samples), perf.tsv
                         double[] pc = clear(camera(t, "front"), list, t);
                         if (pc == null) continue;
@@ -1359,6 +1360,67 @@ final class DevClientWorldTour {
     private static void gameRules(ServerLevel level) {
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_WEATHER, false, level.getServer());
+    }
+
+    // ------------------------------------------------------------------ M77: lingering at the plant tanks
+
+    /**
+     * M77 hitch hunt (view {@code linger}, {@code -PtourViews=linger}, best with {@code -PtourFreeze=false}): the camera stands
+     * like a player 2.5 blocks before the front glass of the {@code bettacraft.tour.lingertanks} tanks with the most plants
+     * (default 4), {@code bettacraft.tour.linger} ticks each (default 600), with the render debug log on; per spot the totals of
+     * {@code SwayHitch} (game time jumps, sway time jumps, plants posed back, governor and interval changes, rebuilt cells, stage
+     * flips, long frames) go to the log and to {@code linger.tsv}.
+     */
+    private void lingerViews(String pn, List<Tank> list) {
+        int ticks = Integer.getInteger("bettacraft.tour.linger", 600), count = Integer.getInteger("bettacraft.tour.lingertanks", 4);
+        var server = mc.getSingleplayerServer();
+        java.util.Map<Tank, Integer> plants = new java.util.HashMap<>();
+        try {
+            server.submit(() -> {
+                ServerLevel level = server.overworld();
+                for (Tank t : list) {
+                    BlockPos c = CONTROLLERS.getOrDefault(t.min(), t.min());
+                    if (level.getBlockEntity(c) instanceof TankBlockEntity be) {
+                        var r = org.overengineer.bettacraft.tank.interior.InteriorManager.regionFor(level, be);
+                        if (r != null) plants.put(t, r.plants().size());
+                    }
+                }
+            }).get();
+        } catch (Exception e) {
+            LOGGER.warn("[smoketest] world tour linger: {}", e.toString());
+        }
+        List<Tank> best = new ArrayList<>(plants.keySet());
+        best.sort((a, b) -> Integer.compare(plants.get(b), plants.get(a)));
+        if (best.size() > count) best = best.subList(0, count);
+        LOGGER.info("[smoketest] world tour linger: {} spots of {} ticks: {}", best.size(), ticks, best.stream().map(t -> t.id() + " (" + plants.get(t) + " plants)").toList());
+        then(1, () -> org.overengineer.bettacraft.debug.DebugLog.override(org.overengineer.bettacraft.debug.LogArea.RENDER, org.overengineer.bettacraft.debug.DebugLog.Level.DEBUG));
+        for (Tank t : best) {
+            Direction f = t.front() == null || t.front().getAxis() == Direction.Axis.Y ? Direction.NORTH : t.front();
+            int depth = f.getAxis() == Direction.Axis.Z ? t.sz() : t.sx();
+            double cx = t.cx(), cz = t.cz(), cy = t.min().getY() + t.sy() / 2.0;
+            double d = depth / 2.0 + 2.5;
+            double[] cam = clear(new double[]{cx + f.getStepX() * d, cy + 0.6, cz + f.getStepZ() * d, cx, cy - 0.2, cz}, list, t);
+            then(1, () -> lookAt(cam[0], cam[1], cam[2], new Vec3(cam[3], cam[4], cam[5])));
+            thenAt(SETTLE + 100, () -> {
+                org.overengineer.bettacraft.client.interior.SwayHitch.reset();
+                LOGGER.info("[smoketest] world tour linger {} {}: start", pn, t.id());
+            });
+            for (int i = 0; i < ticks / 100; i++) then(100, () -> {});
+            then(1, () -> {
+                var s = mc.getSingleplayerServer();
+                String line = org.overengineer.bettacraft.client.interior.SwayHitch.summary();
+                double mspt = s == null ? -1 : s.getAverageTickTimeNanos() / 1e6;
+                LOGGER.info("[smoketest] world tour linger {} {} ({} plants): {}, mspt {}, fps {}", pn, t.id(), plants.get(t), line, String.format(Locale.ROOT, "%.1f", mspt), mc.getFps());
+                try {
+                    out.mkdirs();
+                    String row = String.join("\t", pn, t.id(), String.valueOf(plants.get(t)), String.format(Locale.ROOT, "%.1f", mspt), String.valueOf(mc.getFps()), line);
+                    Files.writeString(new File(out, "linger.tsv").toPath(), row + System.lineSeparator(),
+                            StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                } catch (IOException e) {
+                    LOGGER.warn("[smoketest] linger.tsv: {}", e.toString());
+                }
+            });
+        }
     }
 
     // ------------------------------------------------------------------ M66.5: the stroll
