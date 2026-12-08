@@ -511,7 +511,7 @@ public final class WildlifeGameTests {
         h.succeed();
     }
 
-    /** The sea water bucket picks up vanilla fish like a water bucket; our reef fish need it, freshwater fish refuse it. */
+    /** The sea water bucket picks up vanilla fish like a water bucket; M79: either bucket catches our reef and freshwater fish too. */
     @GameTest(template = EMPTY, timeoutTicks = 100)
     public static void seaWaterBucketCatchesFish(GameTestHelper h) {
         var level = h.getLevel();
@@ -522,23 +522,111 @@ public final class WildlifeGameTests {
         sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
         sp.interactOn(cod, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
         check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(Items.COD_BUCKET), "the sea water bucket did not catch a cod: " + sp.getItemInHand(InteractionHand.MAIN_HAND));
+        // M79: any water bucket catches any water animal (the filled bucket stores no water type)
         var clown = ModEntities.TANKMATES.get(TankmateSpecies.OCELLARIS_CLOWNFISH).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
         sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
         sp.interactOn(clown, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
-        check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(Items.WATER_BUCKET) && clown.isAlive(), "a reef fish went into plain water");
+        check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.TANKMATE_BUCKETS.get(TankmateSpecies.OCELLARIS_CLOWNFISH).get()) && clown.isRemoved(), "a reef fish did not go into plain water");
+        var clown2 = ModEntities.TANKMATES.get(TankmateSpecies.OCELLARIS_CLOWNFISH).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
         sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
-        sp.interactOn(clown, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+        sp.interactOn(clown2, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
         check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.TANKMATE_BUCKETS.get(TankmateSpecies.OCELLARIS_CLOWNFISH).get()), "the clownfish did not go into sea water");
         var neon = ModEntities.TANKMATES.get(TankmateSpecies.NEON_TETRA).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
         sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
         sp.interactOn(neon, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
-        check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.SEA_WATER_BUCKET.get()) && neon.isAlive(), "a freshwater fish went into sea water");
+        check(sp.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.TANKMATE_BUCKETS.get(TankmateSpecies.NEON_TETRA).get()) && neon.isRemoved(), "a freshwater fish did not go into sea water");
+        neon = ModEntities.TANKMATES.get(TankmateSpecies.NEON_TETRA).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
         // a bucket of neons takes the next one of its species
         sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
         sp.interactOn(neon, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
         var neon2 = ModEntities.TANKMATES.get(TankmateSpecies.NEON_TETRA).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
         sp.interactOn(neon2, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
         check(AnimalContainers.fish(sp.getItemInHand(InteractionHand.MAIN_HAND)).size() == 2 && neon2.isRemoved(), "the second neon did not join the bucket");
+        h.succeed();
+    }
+
+    /** M79: a seahorse is caught with a plain water bucket, a freshwater fish with a bucket of sea water, silently. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void anyWaterBucketCatchesSeahorseAndFreshwaterFish(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer sp = player(h);
+        pool(h, 4, 4, 6, 3);
+        BlockPos at = h.absolutePos(new BlockPos(6, 3, 6));
+        var horse = ModEntities.TANKMATES.get(TankmateSpecies.LINED_SEAHORSE).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
+        sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        sp.interactOn(horse, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+        ItemStack held = sp.getItemInHand(InteractionHand.MAIN_HAND);
+        check(horse.isRemoved() && held.getItem() instanceof TankmateBucketItem && AnimalContainers.tankmateSpecies(held) == TankmateSpecies.LINED_SEAHORSE, "the seahorse was not caught with plain water: " + held);
+        var neon = ModEntities.TANKMATES.get(TankmateSpecies.NEON_TETRA).get().spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
+        sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
+        sp.interactOn(neon, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+        held = sp.getItemInHand(InteractionHand.MAIN_HAND);
+        check(neon.isRemoved() && AnimalContainers.tankmateSpecies(held) == TankmateSpecies.NEON_TETRA, "the neon was not caught with sea water: " + held);
+        check(sp.getInventory().getNonEquipmentItems().stream().noneMatch(s -> s.is(ModItems.SEA_WATER_BUCKET.get()) || s.is(Items.WATER_BUCKET)), "a water bucket was left over or duplicated");
+        h.succeed();
+    }
+
+    /** M79: a wild reef animal goes into a plain water bucket, a freshwater one into sea water. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void anyWaterBucketCatchesWildSmallAnimals(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer sp = player(h);
+        pool(h, 4, 4, 6, 3);
+        for (boolean sea : new boolean[] {false, true}) {
+            CritterSpecies kind = sea ? CritterSpecies.RAMSHORN : CritterSpecies.CLEANER_SHRIMP;
+            WildCritterEntity e = WildCritterEntity.of(level, critter(kind, false, CritterGenes.WILD, 9).saveAnimal());
+            e.snapTo(h.absolutePos(new BlockPos(6, 2, 6)), 0, 0);
+            level.addFreshEntity(e);
+            sp.getInventory().clearContent();
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sea ? ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET));
+            sp.interactOn(e, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+            ItemStack held = sp.getItemInHand(InteractionHand.MAIN_HAND);
+            check(e.isRemoved() && held.getItem() instanceof CritterBucketItem && AnimalContainers.critterSpecies(CritterBucketItem.animals(held)) == kind,
+                    kind + " was not caught with the other water bucket: " + held);
+        }
+        h.succeed();
+    }
+
+    /** M79: vanilla fish with both water buckets, also with saltwater.foreignAnimals = REALISTIC (config test: own batch, restored). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m79_foreign_realistic", timeoutTicks = 100)
+    public static void anyWaterBucketCatchesVanillaFishRealistic(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer sp = player(h);
+        var saved = org.overengineer.bettacraft.config.ServerConfig.SALT_FOREIGN.get();
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.ServerConfig.SALT_FOREIGN.set(saved));
+        org.overengineer.bettacraft.config.ServerConfig.SALT_FOREIGN.set(org.overengineer.bettacraft.config.ServerConfig.ForeignSalinity.REALISTIC);
+        pool(h, 4, 4, 6, 3);
+        BlockPos at = h.absolutePos(new BlockPos(6, 3, 6));
+        for (EntityType<? extends net.minecraft.world.entity.Mob> type : List.of(EntityType.COD, EntityType.TROPICAL_FISH, EntityType.SALMON)) {
+            for (boolean sea : new boolean[] {false, true}) {
+                var fish = type.spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
+                sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sea ? ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET));
+                sp.interactOn(fish, InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+                ItemStack held = sp.getItemInHand(InteractionHand.MAIN_HAND);
+                check(fish.isRemoved() && !held.is(Items.WATER_BUCKET) && !held.is(ModItems.SEA_WATER_BUCKET.get()),
+                        type + " with " + (sea ? "sea" : "plain") + " water (REALISTIC) was not caught: " + held);
+            }
+        }
+        h.succeed();
+    }
+
+    /** M79: taking out of a tank is unchanged: with only a bucket of the wrong water the fish stays and the message says why. */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void takeOutStillNeedsTheRightWater(GameTestHelper h) {
+        var level = h.getLevel();
+        ServerPlayer sp = player(h);
+        TankBlockEntity reef = tank(h, 2, 1, 2, 18000, 35F);
+        Vec3 p = Vec3.atCenterOf(h.absolutePos(new BlockPos(3, 2, 3)));
+        TankmateEntity clown = TankmateBreeding.spawn(level, reef, TankmateSpecies.OCELLARIS_CLOWNFISH, TankmateGenes.wild(TankmateSpecies.OCELLARIS_CLOWNFISH), true, LifeStage.ADULT, 0, p);
+        sp.getInventory().clearContent();
+        sp.getInventory().add(new ItemStack(Items.WATER_BUCKET));
+        var err = TankInhabitants.takeOut(sp, reef, clown.getUUID(), false);
+        check(err != null && err.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc && tc.getKey().equals("message.bettacraft.container.needs_sea_water"),
+                "plain water took a reef fish out of a tank: " + err);
+        check(clown.isAlive() && !clown.isRemoved(), "the reef fish was lost");
+        sp.getInventory().clearContent();
+        sp.getInventory().add(new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
+        check(TankInhabitants.takeOut(sp, reef, clown.getUUID(), false) == null, "sea water did not take the reef fish out");
         h.succeed();
     }
 
