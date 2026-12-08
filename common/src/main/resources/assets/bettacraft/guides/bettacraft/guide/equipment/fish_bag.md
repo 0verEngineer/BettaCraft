@@ -25,8 +25,10 @@ item_ids:
   in your hand, or take more of them out of a tank: they go into the container of their species first. Never two species
   in one container. Bags of older versions that hold more stay valid (config `features.equipment.bigContainers`).
 * **Water**: an empty bucket takes 1000 mB of the tank's water along, a bag 100 mB. A **bucket of water** is used as it
-  is and the tank keeps its water, but the water must suit the animal: plain water for freshwater animals, a
-  [bucket of sea water](../saltwater/water.md) for reef animals.
+  is and the tank keeps its water, but when you **take an animal out of a tank or pond** the water must suit it: plain water
+  for freshwater animals, a [bucket of sea water](../saltwater/water.md) for reef animals (the game tells you otherwise). When
+  you **catch an animal in the world**, any bucket of water works, plain or sea water, for every animal: the water simply
+  turns into the right water, and the animal comes into a tank in that tank's water.
 * The tooltip lists every animal inside with its sex, stage, colour and, once [analysed](magnifier.md), its genes. Use
   the bucket or bag on an [aquarium](../aquarium/inhabitants.md) to put the animals in, or on water to release them
   (Bettacraft asks first). Released shrimp, crayfish and snails crawl off and live in the world.
