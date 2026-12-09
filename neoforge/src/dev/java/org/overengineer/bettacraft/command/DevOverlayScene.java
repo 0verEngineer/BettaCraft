@@ -414,19 +414,19 @@ public final class DevOverlayScene {
 
     /** A domestic betta of the first variety (the same on every loader: randomDomestic is not). */
     private static Entity pondBetta(ServerLevel level, BlockPos pos) {
-        BettaEntity b = ModEntities.BETTA.get().create(level);
+        BettaEntity b = ModEntities.BETTA.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (b == null) return null;
         b.setBettaData(org.overengineer.bettacraft.entity.betta.BettaData.create(
                 org.overengineer.bettacraft.genetics.BettaGenome.of(BettaVarietyTable.VARIETIES.getFirst().example(), org.overengineer.bettacraft.genetics.BettaGenome.DEFAULT), true, 0));
-        b.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
+        b.snapTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
         b.setPersistenceRequired();
         return level.addFreshEntity(b) ? b : null;
     }
 
     private static Entity vanilla(ServerLevel level, BlockPos pos, net.minecraft.world.entity.EntityType<?> type) {
-        Entity e = type.create(level);
+        Entity e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (e == null) return null;
-        e.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
+        e.snapTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
         if (e instanceof Mob m) m.setPersistenceRequired();
         return level.addFreshEntity(e) ? e : null;
     }

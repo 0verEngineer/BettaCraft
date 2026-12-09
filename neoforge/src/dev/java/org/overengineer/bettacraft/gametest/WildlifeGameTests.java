@@ -565,7 +565,7 @@ public final class WildlifeGameTests {
         sp.interactOn(neon, InteractionHand.MAIN_HAND);
         held = sp.getItemInHand(InteractionHand.MAIN_HAND);
         check(neon.isRemoved() && AnimalContainers.tankmateSpecies(held) == TankmateSpecies.NEON_TETRA, "the neon was not caught with sea water: " + held);
-        check(sp.getInventory().items.stream().noneMatch(s -> s.is(ModItems.SEA_WATER_BUCKET.get()) || s.is(Items.WATER_BUCKET)), "a water bucket was left over or duplicated");
+        check(sp.getInventory().getNonEquipmentItems().stream().noneMatch(s -> s.is(ModItems.SEA_WATER_BUCKET.get()) || s.is(Items.WATER_BUCKET)), "a water bucket was left over or duplicated");
         h.succeed();
     }
 
@@ -578,7 +578,7 @@ public final class WildlifeGameTests {
         for (boolean sea : new boolean[] {false, true}) {
             CritterSpecies kind = sea ? CritterSpecies.RAMSHORN : CritterSpecies.CLEANER_SHRIMP;
             WildCritterEntity e = WildCritterEntity.of(level, critter(kind, false, CritterGenes.WILD, 9).saveAnimal());
-            e.moveTo(h.absolutePos(new BlockPos(6, 2, 6)), 0, 0);
+            e.snapTo(h.absolutePos(new BlockPos(6, 2, 6)), 0, 0);
             level.addFreshEntity(e);
             sp.getInventory().clearContent();
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sea ? ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET));
