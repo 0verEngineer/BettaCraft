@@ -269,7 +269,7 @@ public final class CatchingGameTests {
         h.succeed();
     }
 
-    /** The water bucket (vanilla bucket pick-up of the fish): the small ones go into their bucket, the big ones refuse it. */
+    /** The water bucket (vanilla bucket pick-up of the fish): the small ones (reef fish too) go into their bucket, the big ones refuse it. */
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 200)
     public static void theWaterBucketNeverLosesABucketOrAFish(GameTestHelper h) {
         ServerPlayer sp = player(h);
@@ -286,9 +286,9 @@ public final class CatchingGameTests {
                         Entity fish = at(h, sp, pl, place, s);
                         prepare(h, sp, w, new ItemStack(Items.WATER_BUCKET), place == Place.POND ? pl.pondAt() : pl.pool());
                         String what = s.id() + " " + place + " " + w.name();
-                        // a reef fish needs sea water: the plain bucket leaves it (checked as "not caught, nothing changed")
+                        // M79: any water bucket catches any small water animal
                         boolean in = click(h, sp, fish, w, new ItemStack(Items.WATER_BUCKET), WATER_BUCKET, what);
-                        boolean expected = !BigAnimals.isBig(fish) && !s.marine();
+                        boolean expected = !BigAnimals.isBig(fish); // M79: reef fish go into plain water too
                         check(in == expected, what + ": " + (in ? "went into the bucket" : "the bucket did not catch it"));
                         done(h, fish);
                     }
