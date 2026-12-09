@@ -4,7 +4,10 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.66.0] - 2026-12-09
+
+Any bucket of water catches any water animal in the world; a handbook section on aquarium plants and corals in ponds; one
+GitHub release per version with every jar.
 
 ### Changed
 - Catching an animal in the world works with any bucket of water: a seahorse or a reef shrimp with a plain water bucket, a
