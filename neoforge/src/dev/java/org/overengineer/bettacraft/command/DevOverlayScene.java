@@ -67,6 +67,14 @@ public final class DevOverlayScene {
             return this;
         }
 
+        /** M79: the eye of the look at an entity, as an offset from the entity's centre (null: {@link #from}). */
+        @Nullable public net.minecraft.world.phys.Vec3 eye;
+
+        Target eye(double dx, double dy, double dz) {
+            eye = new net.minecraft.world.phys.Vec3(dx, dy, dz);
+            return this;
+        }
+
         Target costs(org.overengineer.bettacraft.config.ServerConfig.PowerCosts c) {
             costs = c;
             return this;
@@ -271,6 +279,8 @@ public final class DevOverlayScene {
         // 11 (M71 part D): a pond (7 x 5, 2 deep, a shallow shelf in the west) with its pump, a pond plant of each form, an aquarium
         // plant planted in it, a koi and a goldfish; a small salt pond with a garibaldi beside it
         x += pondStation(level, out, at.offset(x, -2, 0));
+        // M79: fish in a pond seen from outside at an angle, from above and swimming, with and without plants on the water
+        x += pondViewStation(level, out, at.offset(x, -2, 0));
         // 10 (M69.5 point 13): devices without power, the last targets (the smoke sets power.costs EASY for them; the stores are empty):
         // a tank with an external filter (west), a light on it and a water pump in front of it
         var easy = org.overengineer.bettacraft.config.ServerConfig.PowerCosts.EASY;
@@ -368,6 +378,57 @@ public final class DevOverlayScene {
         }
         out.add(new Target("pond_pump_salt", "", salt.pumpPos(), null).from(Direction.UP).plain("^Pond: 18 water blocks, .*").sneak("^Air .*salt 35.0 ppt.*"));
         return 16;
+    }
+
+    /** M79: the views of a pond's fish (see {@link #build}); returns the width. */
+    private static int pondViewStation(ServerLevel level, List<Target> out, BlockPos g) {
+        floor(level, g.offset(-1, 0, -4), g.offset(12, 0, 9));
+        DevPonds.Pond p = DevPonds.pond(level, g, 7, 5, 2, (dx, dz) -> Blocks.SAND.defaultBlockState(), Blocks.DIRT.defaultBlockState(),
+                Blocks.GRASS_BLOCK.defaultBlockState());
+        // fish at (dx, dz) of the water; a water lily over the second koi, a lily pad over the goldfish
+        int[][] pos = {{1, 1}, {3, 1}, {5, 3}, {1, 3}, {3, 3}};
+        String[] names = {"koi_open", "koi_under_lily", "goldfish_under_pad", "cod", "betta"};
+        Entity[] fish = {DevPonds.fish(level, p.bottom(1, 1), TankmateSpecies.KOI, "kohaku", true, 180F),
+                DevPonds.fish(level, p.bottom(3, 1), TankmateSpecies.KOI, "kohaku", false, 180F),
+                DevPonds.fish(level, p.bottom(5, 3), TankmateSpecies.GOLDFISH, "red", false, 180F),
+                vanilla(level, p.bottom(1, 3), net.minecraft.world.entity.EntityType.COD), pondBetta(level, p.bottom(3, 3))};
+        DevPonds.plant(level, p.top(3, 1).above(), org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
+        level.setBlockAndUpdate(p.top(5, 3).above(), Blocks.LILY_PAD.defaultBlockState());
+        DevPonds.settle(level, p, 3);
+        for (int i = 0; i < fish.length; i++) {
+            Entity e = fish[i];
+            if (e == null) continue;
+            DevPonds.freeze(e, 180F);
+            BlockPos at = p.bottom(pos[i][0], pos[i][1]);
+            boolean north = pos[i][1] < 2;
+            // outside: on the ground beside the rim, steeply above the water (the rim is one block high, 4.4 blocks to the fish)
+            double dz = north ? p.nw().getZ() - 1.2 - (at.getZ() + 0.5) : p.nw().getZ() + 6.2 - (at.getZ() + 0.5);
+            String id = "pondview_" + names[i];
+            out.add(new Target(id + "_outside", "", at, e.getUUID()).eye(0, 3.5, dz));
+            // straight down through a lily or a lily pad the overlay shows the plant (the ray's first hit, as for any block): not a view of the fish
+            if (i != 1 && i != 2) out.add(new Target(id + "_above", "", at, e.getUUID()).eye(0.01, 3.1, 0));
+            out.add(new Target(id + "_swim", "", at, e.getUUID()).eye(pos[i][0] > 3 ? -1.8 : 1.8, 0.7, 0));
+        }
+        return 18;
+    }
+
+    /** A domestic betta of the first variety (the same on every loader: randomDomestic is not). */
+    private static Entity pondBetta(ServerLevel level, BlockPos pos) {
+        BettaEntity b = ModEntities.BETTA.get().create(level);
+        if (b == null) return null;
+        b.setBettaData(org.overengineer.bettacraft.entity.betta.BettaData.create(
+                org.overengineer.bettacraft.genetics.BettaGenome.of(BettaVarietyTable.VARIETIES.getFirst().example(), org.overengineer.bettacraft.genetics.BettaGenome.DEFAULT), true, 0));
+        b.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
+        b.setPersistenceRequired();
+        return level.addFreshEntity(b) ? b : null;
+    }
+
+    private static Entity vanilla(ServerLevel level, BlockPos pos, net.minecraft.world.entity.EntityType<?> type) {
+        Entity e = type.create(level);
+        if (e == null) return null;
+        e.moveTo(pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 180F, 0F);
+        if (e instanceof Mob m) m.setPersistenceRequired();
+        return level.addFreshEntity(e) ? e : null;
     }
 
     /** M72: four pond heaters and three pond coolers (seven segments: one more than a filter counts). */
