@@ -391,7 +391,7 @@ public final class DevOverlayScene {
         Entity[] fish = {DevPonds.fish(level, p.bottom(1, 1), TankmateSpecies.KOI, "kohaku", true, 180F),
                 DevPonds.fish(level, p.bottom(3, 1), TankmateSpecies.KOI, "kohaku", false, 180F),
                 DevPonds.fish(level, p.bottom(5, 3), TankmateSpecies.GOLDFISH, "red", false, 180F),
-                vanilla(level, p.bottom(1, 3), net.minecraft.world.entity.EntityType.COD), pondBetta(level, p.bottom(3, 3))};
+                vanilla(level, p.bottom(1, 3), net.minecraft.world.entity.EntityTypes.COD), pondBetta(level, p.bottom(3, 3))};
         DevPonds.plant(level, p.top(3, 1).above(), org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
         level.setBlockAndUpdate(p.top(5, 3).above(), Blocks.LILY_PAD.defaultBlockState());
         DevPonds.settle(level, p, 3);

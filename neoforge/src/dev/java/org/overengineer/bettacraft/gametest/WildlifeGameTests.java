@@ -601,7 +601,7 @@ public final class WildlifeGameTests {
         org.overengineer.bettacraft.config.ServerConfig.SALT_FOREIGN.set(org.overengineer.bettacraft.config.ServerConfig.ForeignSalinity.REALISTIC);
         pool(h, 4, 4, 6, 3);
         BlockPos at = h.absolutePos(new BlockPos(6, 3, 6));
-        for (EntityType<? extends net.minecraft.world.entity.Mob> type : List.of(EntityType.COD, EntityType.TROPICAL_FISH, EntityType.SALMON)) {
+        for (EntityType<? extends net.minecraft.world.entity.Mob> type : List.of(EntityTypes.COD, EntityTypes.TROPICAL_FISH, EntityTypes.SALMON)) {
             for (boolean sea : new boolean[] {false, true}) {
                 var fish = type.spawn(level, at, EntitySpawnReason.SPAWN_ITEM_USE);
                 sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sea ? ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET));
