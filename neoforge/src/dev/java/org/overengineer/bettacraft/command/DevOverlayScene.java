@@ -394,11 +394,12 @@ public final class DevOverlayScene {
                 vanilla(level, p.bottom(1, 3), net.minecraft.world.entity.EntityTypes.COD), pondBetta(level, p.bottom(3, 3))};
         DevPonds.plant(level, p.top(3, 1).above(), org.overengineer.bettacraft.pond.plants.PondPlant.WATER_LILY_WHITE, 2);
         level.setBlockAndUpdate(p.top(5, 3).above(), Blocks.LILY_PAD.defaultBlockState());
+        // frozen before the pond settles: a cod or betta left free swims to the bank, and the swimming view's eye ends in the sand
+        for (Entity e : fish) if (e != null) DevPonds.freeze(e, 180F);
         DevPonds.settle(level, p, 3);
         for (int i = 0; i < fish.length; i++) {
             Entity e = fish[i];
             if (e == null) continue;
-            DevPonds.freeze(e, 180F);
             BlockPos at = p.bottom(pos[i][0], pos[i][1]);
             boolean north = pos[i][1] < 2;
             // outside: on the ground beside the rim, steeply above the water (the rim is one block high, 4.4 blocks to the fish)
