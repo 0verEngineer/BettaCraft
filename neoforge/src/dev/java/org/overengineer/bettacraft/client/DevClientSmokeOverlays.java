@@ -51,6 +51,8 @@ final class DevClientSmokeOverlays {
     private static final Pattern DIGITS = Pattern.compile("\\d[\\d,.]*");
     private static final Pattern AMOUNT = Pattern.compile(".*/ [\\d,]+ (mB|FE)(?!/).*");
 
+    private static final String ONLY = System.getenv().getOrDefault("BETTACRAFT_OVERLAY_ONLY", "");
+
     private record Step(int delay, Runnable action) {}
 
     private final Minecraft mc = Minecraft.getInstance();
@@ -115,6 +117,7 @@ final class DevClientSmokeOverlays {
         for (int i = 0; i < targets.size(); i++) {
             Target t = targets.get(i);
             int n = i;
+            if (!ONLY.isEmpty() && !t.id.startsWith(ONLY)) continue; // M79: BETTACRAFT_OVERLAY_ONLY=pondview: only those targets
             if (t.costs != null && t.costs != now) { // M69.5 point 13: the devices without power (the care steps decide it)
                 var c = t.costs;
                 now = c;
@@ -146,7 +149,8 @@ final class DevClientSmokeOverlays {
                 Entity e = level.getEntity(t.entity);
                 at = e == null ? Vec3.atCenterOf(t.pos) : e.getBoundingBox().getCenter();
                 Direction d = t.from == null ? Direction.NORTH : t.from;
-                if (d == Direction.NORTH && level.getBlockState(t.pos).getBlock() instanceof TankBlock) eye = new Vec3(at.x, at.y, t.pos.getZ() - 0.9);
+                if (t.eye != null) eye = at.add(t.eye);
+                else if (d == Direction.NORTH && level.getBlockState(t.pos).getBlock() instanceof TankBlock) eye = new Vec3(at.x, at.y, t.pos.getZ() - 0.9);
                 else eye = at.add(d.getStepX() * 1.6, d.getStepY() * 1.6, d.getStepZ() * 1.6);
             } else {
                 Direction d = t.from != null ? t.from : free(level, t.pos);
