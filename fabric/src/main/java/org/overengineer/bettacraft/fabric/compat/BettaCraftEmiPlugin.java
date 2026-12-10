@@ -32,6 +32,10 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
             int[] p = screen.panelBounds();
             out.accept(new dev.emi.emi.api.widget.Bounds(p[0], p[1], p[2], p[3]));
         });
+        // M79.5: tanks, cabinets and lights of different glass, wood or colour are different stacks (the key is shared with JEI and REI)
+        var subtypes = dev.emi.emi.api.stack.Comparison.compareData(
+                s -> org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(s.getItemStack()));
+        for (var item : org.overengineer.bettacraft.compat.RecipeViewerSubtypes.items()) registry.setDefaultComparison(item, subtypes);
         EmiRecipeCategory crucible = category("crucible", ModItems.CRUCIBLE.get().getDefaultInstance(), "block.bettacraft.crucible");
         EmiRecipeCategory foodMaker = category("food_maker", ModItems.FOOD_MAKER.get().getDefaultInstance(), "block.bettacraft.food_maker");
         registry.addCategory(crucible);
