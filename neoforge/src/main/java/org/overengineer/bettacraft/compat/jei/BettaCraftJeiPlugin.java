@@ -30,6 +30,27 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
     private static final List<ItemStack> removed = new ArrayList<>();
     private static final java.util.Set<mezz.jei.api.recipe.RecipeType<?>> hiddenCategories = new java.util.HashSet<>();
 
+    /**
+     * M79.5: tanks (glass, style), cabinets (wood or stone) and lights (colour) are separate entries and separate recipe
+     * ingredients (a clear tank is no ingredient of "textured to clean"); the key is shared with REI and EMI.
+     */
+    @Override
+    public void registerItemSubtypes(mezz.jei.api.registration.ISubtypeRegistration registration) {
+        var interpreter = new mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public Object getSubtypeData(ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                String key = org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack);
+                return key.isEmpty() ? null : key;
+            }
+
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
+                return org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack);
+            }
+        };
+        for (Item item : org.overengineer.bettacraft.compat.RecipeViewerSubtypes.items()) registration.registerSubtypeInterpreter(item, interpreter);
+    }
+
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
