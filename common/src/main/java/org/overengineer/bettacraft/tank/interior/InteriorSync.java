@@ -292,6 +292,7 @@ public final class InteriorSync {
             st.fromDisk = false;
             touch(id);
             r.equipment().onChange(r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()), oldState, newState);
+            org.overengineer.bettacraft.tank.TankAeration.onInteriorBlockChanged(id, oldState, newState); // M79.5
             InteriorObstacles.invalidate(id, r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()));
             InteriorGround.invalidate(id, r.localX(pos.getX()), r.localZ(pos.getZ())); // M14: where the small animals walk
             // M13: the root of an aquarium plant vanished (not by a player breaking it): forget the plant
