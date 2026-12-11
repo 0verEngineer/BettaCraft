@@ -41,6 +41,13 @@ public final class InteriorEquipment {
     final LongOpenHashSet airStones = new LongOpenHashSet();
     final Long2IntOpenHashMap power = new Long2IntOpenHashMap();
     final LongOpenHashSet intakeSponges = new LongOpenHashSet();
+    /**
+     * M79.5: the air outlets (air stones, sponge filter anchors) whose block state is ACTIVE, so the care can tell without
+     * loading the interior chunk whether an outlet must switch (the chunks unload when nobody is inside). Unknown in
+     * regions saved before: then every outlet is checked once.
+     */
+    final LongOpenHashSet activeOutlets = new LongOpenHashSet();
+    boolean activeOutletsKnown = true;
     /** M24: plumbing pieces (bulkhead connection, pipes, outlets) -> {@code Plumb} code; bumped version on every change but the outlets' activity. */
     final Long2IntOpenHashMap plumbing = new Long2IntOpenHashMap();
     int plumbingVersion;
@@ -75,6 +82,22 @@ public final class InteriorEquipment {
     public LongOpenHashSet corners() { return corners; }
     public LongOpenHashSet spongeFilters() { return spongeFilters; }
     public LongOpenHashSet airStones() { return airStones; }
+
+    /** M79.5: whether the outlet's block state was ACTIVE at its last change; null when unknown (a region of an older save). */
+    @javax.annotation.Nullable
+    public Boolean outletActive(long key) {
+        return activeOutletsKnown ? activeOutlets.contains(key) : null;
+    }
+
+    /** M79.5: whether {@link #outletActive} is known for every outlet. */
+    public boolean outletsKnown() {
+        return activeOutletsKnown;
+    }
+
+    /** M79.5: every outlet was checked against its block once (an older save). */
+    public void outletsChecked() {
+        activeOutletsKnown = true;
+    }
     public Long2IntOpenHashMap plumbing() { return plumbing; }
     // M25
     public int floorBlocks() { return floorBlocks; }
@@ -162,6 +185,8 @@ public final class InteriorEquipment {
         airStones.clear();
         power.clear();
         intakeSponges.clear();
+        activeOutlets.clear();
+        activeOutletsKnown = true;
     }
 
     /** Applies one block change at interior-local coordinates. */
@@ -189,6 +214,7 @@ public final class InteriorEquipment {
             power.remove(key);
             intakeSponges.remove(key);
         }
+        activeOutlets.remove(key); // M79.5
         if (s.is(ModBlocks.AIR_STONE.get())) airStones.remove(key);
         else if (isAnchor(s, ModBlocks.CORNER_FILTER_SEGMENT.get())) corners.remove(key);
         else if (isAnchor(s, ModBlocks.SPONGE_FILTER_SEGMENT.get())) spongeFilters.remove(key);
@@ -225,6 +251,7 @@ public final class InteriorEquipment {
             if (pw != 10) power.put(key, pw);
             if (s.hasProperty(org.overengineer.bettacraft.equipment.DeviceSegmentBlock.SPONGE) && s.getValue(org.overengineer.bettacraft.equipment.DeviceSegmentBlock.SPONGE)) intakeSponges.add(key);
         }
+        if (org.overengineer.bettacraft.tank.TankAeration.isOutlet(s) && s.getValue(org.overengineer.bettacraft.equipment.DeviceSegmentBlock.ACTIVE)) activeOutlets.add(key); // M79.5
         if (s.is(ModBlocks.AIR_STONE.get())) airStones.add(key);
         else if (isAnchor(s, ModBlocks.CORNER_FILTER_SEGMENT.get())) corners.add(key);
         else if (isAnchor(s, ModBlocks.SPONGE_FILTER_SEGMENT.get())) spongeFilters.add(key);
@@ -373,6 +400,7 @@ public final class InteriorEquipment {
         t.putLongArray("sponge_filters", spongeFilters.toLongArray());
         t.putLongArray("air_stones", airStones.toLongArray());
         t.putLongArray("intake_sponges", intakeSponges.toLongArray());
+        if (activeOutletsKnown) t.putLongArray("active_outlets", activeOutlets.toLongArray()); // M79.5
         long[] pk = new long[power.size()];
         int[] pv = new int[power.size()];
         int j = 0;
@@ -444,6 +472,8 @@ public final class InteriorEquipment {
         for (long l : t.getLongArray("sponge_filters").orElse(new long[0])) spongeFilters.add(l);
         for (long l : t.getLongArray("air_stones").orElse(new long[0])) airStones.add(l);
         for (long l : t.getLongArray("intake_sponges").orElse(new long[0])) intakeSponges.add(l);
+        activeOutletsKnown = t.contains("active_outlets"); // M79.5: absent in older saves
+        for (long l : t.getLongArray("active_outlets").orElse(new long[0])) activeOutlets.add(l);
         long[] pk = t.getLongArray("power_keys").orElse(new long[0]);
         int[] pv = t.getIntArray("power_values").orElse(new int[0]);
         for (int i = 0; i < pk.length && i < pv.length; i++) power.put(pk[i], pv[i]);

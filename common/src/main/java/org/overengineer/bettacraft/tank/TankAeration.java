@@ -167,8 +167,6 @@ public final class TankAeration {
 
     /** Regions whose air outlets changed (placed, broken, regulated): their ACTIVE states are set on the next server tick. */
     private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet OUTLETS_CHANGED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
-    /** Regions with an outlet in an interior chunk that was not loaded when the care set the states: done when it loads. */
-    private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet OUTLETS_SKIPPED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
 
     /** Whether a block is an air outlet of {@link #updateOutlets} (air stone, also the one of a treasure chest; sponge filter). */
     public static boolean isOutlet(BlockState s) {
@@ -186,11 +184,6 @@ public final class TankAeration {
         if (oldState.getBlock() == newState.getBlock() && oldState.hasProperty(DeviceSegmentBlock.ACTIVE)
                 && oldState.setValue(DeviceSegmentBlock.ACTIVE, newState.getValue(DeviceSegmentBlock.ACTIVE)) == newState) return;
         OUTLETS_CHANGED.add(regionId);
-    }
-
-    /** Hook of an interior chunk that loaded: outlets skipped while it was unloaded get their state now. */
-    public static void onInteriorChunkLoaded(int regionId) {
-        if (OUTLETS_SKIPPED.remove(regionId)) OUTLETS_CHANGED.add(regionId);
     }
 
     /** Every server tick: sets the outlets of the regions that changed (their tank must be loaded; else its care does it). */
@@ -221,10 +214,14 @@ public final class TankAeration {
     /** A new world: the region ids of the last one mean nothing. */
     public static void forgetOutletChanges() {
         OUTLETS_CHANGED.clear();
-        OUTLETS_SKIPPED.clear();
     }
 
-    /** Sets the pumps' state and the ACTIVE state of the stones and sponge filters (only where it changes). */
+    /**
+     * Sets the pumps' state and the ACTIVE state of the stones and sponge filters (only where it changes). M79.5: also when
+     * nobody is inside and the interior chunks are unloaded (they used to be skipped, so a stone that was off when its
+     * chunk unloaded stayed off in the miniature until the next visit): the index knows which outlets are on, a chunk is
+     * loaded only for an outlet that must switch.
+     */
     private static void updateOutlets(ServerLevel level, TankBlockEntity c, InteriorRegion r, InteriorEquipment eq, double waterY, Air air) {
         List<org.overengineer.bettacraft.equipment.AirSource> pumps = TankEquipment.airPumps(level, c);
         int outlets = air.stones() + air.spongeFilters();
@@ -240,12 +237,12 @@ public final class TankAeration {
         ServerLevel interior = InteriorManager.interiorLevel(level.getServer());
         if (interior == null) return;
         float surface = (float) (org.overengineer.bettacraft.tank.interior.InteriorRegion.BASE_Y + waterY);
+        boolean unknown = !eq.outletsKnown();
         for (long l : eq.airStones()) {
             BlockPos p = r.toWorld(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l));
-            if (!interior.isLoaded(p)) { // M79.5: caught up when its chunk loads
-                OUTLETS_SKIPPED.add(r.id());
-                continue;
-            }
+            // M79.5: nobody inside, the chunk is not loaded: loaded only when the stone must switch (or its state is unknown)
+            boolean want = air.supply() > 0 && BlockPos.getY(l) < waterY && eq.shareOf(l) > 0;
+            if (!interior.isLoaded(p) && !unknown && eq.outletActive(l) == want) continue;
             BlockState s = interior.getBlockState(p);
             if (!s.hasProperty(DeviceSegmentBlock.ACTIVE)) continue;
             boolean on = air.supply() > 0 && BlockPos.getY(l) < waterY && org.overengineer.bettacraft.equipment.Regulator.share(s) > 0;
@@ -254,15 +251,13 @@ public final class TankAeration {
         }
         for (long l : eq.spongeFilters()) {
             BlockPos p = r.toWorld(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l));
-            if (!interior.isLoaded(p)) {
-                OUTLETS_SKIPPED.add(r.id());
-                continue;
-            }
+            boolean on = air.supply() > 0 && BlockPos.getY(l) < waterY && Features.enabled(Feature.MORE_INTERNAL_FILTERS);
+            if (!interior.isLoaded(p) && !unknown && eq.outletActive(l) == on) continue;
             BlockState s = interior.getBlockState(p);
             if (!s.hasProperty(DeviceSegmentBlock.ACTIVE)) continue;
-            boolean on = air.supply() > 0 && BlockPos.getY(l) < waterY && Features.enabled(Feature.MORE_INTERNAL_FILTERS);
             if (s.getValue(DeviceSegmentBlock.ACTIVE) != on) interior.setBlock(p, s.setValue(DeviceSegmentBlock.ACTIVE, on), Block.UPDATE_CLIENTS);
         }
+        if (unknown) eq.outletsChecked();
     }
 
     /** Sponge filters under water that get air: their number times the supply (each one cleans and aerates by it). */
