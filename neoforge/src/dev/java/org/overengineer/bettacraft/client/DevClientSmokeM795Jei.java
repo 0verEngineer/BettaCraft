@@ -76,6 +76,7 @@ final class DevClientSmokeM795Jei {
             }));
             then(20, () -> check(!Jei.transferRefused(TO_CLEAN), "JEI allows the transfer with a tank without style component"));
             then(1, () -> mc.setScreen(null));
+            if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("fastcraftbook")) fastCraftBook();
         }
         then(1, () -> {
             try {
@@ -90,6 +91,87 @@ final class DevClientSmokeM795Jei {
             }
         });
         then(5, () -> LOGGER.info("[smoketest] M795 jei done: {} problem(s)", problems));
+    }
+
+    /**
+     * Fast Craft Book (only when it is loaded, {@code -Plocal} with its jar in {@code run/local-mods}): in a crafting table
+     * the book must not offer "textured to clean" as craftable with only clear tanks, and must with a textured tank or a
+     * tank without style component. Read through its public debug hooks by reflection (no compile dependency).
+     */
+    private void fastCraftBook() {
+        java.util.function.Consumer<ItemStack[]> setInventory = stacks -> server(p -> {
+            p.closeContainer();
+            p.getInventory().clearContent();
+            for (ItemStack st : stacks) p.getInventory().add(st.copy());
+            var pos = p.blockPosition().above(2);
+            p.level().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState());
+            p.openMenu(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState().getMenuProvider(p.level(), pos));
+        });
+        record Case(String name, ItemStack[] inventory, boolean craftable) {}
+        Case[] cases = {
+                new Case("clear_only", new ItemStack[]{TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, TankStyle.CLEAN, 2)}, false),
+                new Case("textured", new ItemStack[]{TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, TankStyle.CLEAN, 2),
+                        TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, TankStyle.TEXTURED, 1)}, true),
+                new Case("no_style", new ItemStack[]{new ItemStack(ModItems.TANK.get())}, true),
+        };
+        for (Case c : cases) {
+            then(1, () -> setInventory.accept(c.inventory()));
+            // the first case also waits for the book's index (built in the background after joining)
+            then(c == cases[0] ? 400 : 40, () -> {});
+            then(1, () -> {
+                try {
+                    Boolean craftable = Fcb.craftable("|" + TO_CLEAN);
+                    if (craftable == null) {
+                        check(false, "Fast Craft Book (" + c.name() + "): tank_textured_to_clean found in the book's index and list");
+                    } else {
+                        check(craftable == c.craftable(), "Fast Craft Book (" + c.name() + "): tank_textured_to_clean "
+                                + (c.craftable() ? "is" : "is not") + " offered as craftable (book says " + craftable + ")");
+                    }
+                } catch (ReflectiveOperationException e) {
+                    problems++;
+                    LOGGER.error("[smoketest] M795 jei FAIL: Fast Craft Book hooks", e);
+                }
+            });
+            then(20, () -> shot("fcb_" + c.name()));
+        }
+        then(1, () -> server(p -> p.closeContainer()));
+    }
+
+    /** Fast Craft Book's debug hooks by reflection. */
+    private static final class Fcb {
+        /** Whether the book's entry holding the recipe whose key ends with the suffix is craftable; null if it is not listed. */
+        static Boolean craftable(String keySuffix) throws ReflectiveOperationException {
+            Object index = Class.forName("org.overengineer.fastcraftbook.BookRuntime").getMethod("index").invoke(null);
+            Object panel = Class.forName("org.overengineer.fastcraftbook.ui.BookController").getMethod("panel").invoke(null);
+            LOGGER.info("[smoketest] M795 jei Fast Craft Book: index {}, panel {}", index != null, panel != null);
+            if (index == null || panel == null) return null;
+            String[] keys = (String[]) index.getClass().getField("recipeKey").get(index);
+            int recipe = -1;
+            for (int r = 0; r < keys.length; r++) {
+                if (keys[r] != null && keys[r].endsWith(keySuffix)) recipe = r;
+            }
+            LOGGER.info("[smoketest] M795 jei Fast Craft Book: recipe {} ({})", recipe, recipe >= 0 ? keys[recipe] : "-");
+            if (recipe < 0) return null;
+            Class<?> pc = panel.getClass();
+            pc.getMethod("debugSearch", String.class).invoke(panel, "");
+            pc.getMethod("debugRefresh").invoke(panel);
+            int size = (int) pc.getMethod("debugListSize").invoke(panel);
+            for (int i = 0; i < size; i++) {
+                int len = (int) pc.getMethod("debugEntryLength", int.class).invoke(panel, i);
+                for (int k = 0; k < len; k++) {
+                    if ((int) pc.getMethod("debugEntryMember", int.class, int.class).invoke(panel, i, k) == recipe) {
+                        int ps = (int) pc.getMethod("debugPageSize").invoke(panel);
+                        pc.getMethod("debugSetPage", int.class).invoke(panel, i / Math.max(1, ps));
+                        boolean craftable = (boolean) pc.getMethod("debugEntryCraftable", int.class).invoke(panel, i);
+                        LOGGER.info("[smoketest] M795 jei Fast Craft Book: entry {} of {}, craftable {}", i, size, craftable);
+                        return craftable;
+                    }
+                }
+            }
+            // not listed at all: not offered (the book lists what the inventory touches)
+            LOGGER.info("[smoketest] M795 jei Fast Craft Book: the recipe is not in the list of {} entries", size);
+            return false;
+        }
     }
 
     private void check(boolean ok, String what) {
