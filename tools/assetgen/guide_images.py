@@ -1368,8 +1368,9 @@ def m75(out_en: Path, out_de: Path) -> None:
 
 
 # M79.5 scene (DevClientSmokeM795, -Psmoketestm795, GUI scale 4 in a 1280 x 960 window): the menu of six cabinets under one tank
-# with cabinet 6 selected; the whole upper part (strip of the selected cabinet and the list) and the title row with the front button
-M795_MENU = ("bettacraft_m795_menu_selected", (96, 14, 1186, 562), (96, 14, 1186, 160))
+# (the group strip of air pumps, sumps and heaters, page 1, and three rows of the list); the upper part down to the list and the
+# title row with the front button
+M795_MENU = ("bettacraft_m795_menu", (96, 14, 1186, 552), (96, 14, 1186, 160))
 
 
 def m79_5(out_en: Path) -> None:

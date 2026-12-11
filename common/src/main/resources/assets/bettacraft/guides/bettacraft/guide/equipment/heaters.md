@@ -31,6 +31,8 @@ item_ids:
   block is **under the water surface**; the tooltip of the interior button in the menu shows heaters that are dry.
 * **In an external filter:** an [external filter](filters.md) has two heater slots for heaters of any size, for example
   two large ones. They count fully while the filter is attached to the aquarium.
+* **In an aquarium cabinet:** every [cabinet](cabinet.md) under the aquarium has two heater slots of its own (in the group
+  strip of the cabinet menu); they work also without a filter in the cabinet.
 * **Not for ponds:** heaters do nothing for a pond. A pond is heated by [pond heaters](../ponds/pond_heater.md) (256 water
   blocks each), segments of a [multiblock filter](multiblock_filter.md).
 
