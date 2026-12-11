@@ -28,6 +28,7 @@
     "interior.LevelChunkLoadMixin",
     "interior.LevelMixin",
     "interior.MinecraftServerSaveMixin",
+    "interior.ServerLevelEmptyTimeAccessor",
     "interior.ServerLevelEntitiesAccessor",
     "interior.ServerLevelMixin",
     "interior.WaterPlantPlacementMixin",

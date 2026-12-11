@@ -167,6 +167,8 @@ public final class InteriorEventsHandlers {
             InteriorSync.flush(event.getServer());
         }
         if (event.getServer().getTickCount() % 10 == 0) InteriorManager.updateOccupants(event.getServer()); // M15
+        org.overengineer.bettacraft.tank.TankAeration.flushOutletChanges(event.getServer()); // M79.5: a new air stone bubbles at once
+        org.overengineer.bettacraft.tank.VisitedTankCare.tick(event.getServer()); // M79.5: the care goes on while players are inside
         InteriorCleanup.tick(event.getServer()); // M53c
     }
 
@@ -197,6 +199,7 @@ public final class InteriorEventsHandlers {
         DecorItem.clearCache();
         SNEAK_TICKS.clear();
         InteriorManager.clearOccupants();
+        org.overengineer.bettacraft.tank.TankAeration.forgetOutletChanges(); // M79.5
         // M33 part d (hardening): caches by region id or position must not reach the next world of the same game
         org.overengineer.bettacraft.plumbing.interior.InteriorPlumbing.forget();
         org.overengineer.bettacraft.tankmates.TankmateSpots.forgetAll();
