@@ -55,6 +55,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     final it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<java.util.UUID> missing = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<>();
     private boolean crowded;
     long lastCareTick = -1;
+    /** M79.5: game time of the level when this block's ticker last ran (VisitedTankCare drives it when it did not). */
+    long lastServerTick = Long.MIN_VALUE;
     /** Headroom the fill states were last computed with (transient): recomputed after loading or a config change. */
     int appliedHeadroom = -1;
     /** M17: ticks after loading until this block checks once that its controller still knows it (orphan repair). */
