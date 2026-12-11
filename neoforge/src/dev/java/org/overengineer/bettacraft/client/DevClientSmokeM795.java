@@ -1,0 +1,302 @@
+package org.overengineer.bettacraft.client;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.overengineer.bettacraft.client.screen.CabinetScreen;
+import org.overengineer.bettacraft.equipment.CabinetBlock;
+import org.overengineer.bettacraft.equipment.CabinetBlockEntity;
+import org.overengineer.bettacraft.equipment.CabinetMenu;
+import org.overengineer.bettacraft.equipment.FilterHeaters;
+import org.overengineer.bettacraft.equipment.OutletSide;
+import org.overengineer.bettacraft.registry.ModBlocks;
+import org.overengineer.bettacraft.registry.ModItems;
+import org.overengineer.bettacraft.tank.TankBlockEntity;
+import org.overengineer.bettacraft.tank.TankInteractions;
+import org.overengineer.bettacraft.tank.TankMultiblock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * M79.5 client smoke ({@code -Psmoketestm795}, NeoForge and Fabric, background window): a 5 x 2 x 3 tank on an L of six cabinets
+ * (four along the front, two down the west side, stone under the rest), two filters with different outlet sides, one with an
+ * intake sponge. The group menu opened by a click on a cabinet without a filter: every cabinet in the list, the client's copy of
+ * the rows matches the server after scrolling and selecting, the outlet button of a row sets that filter's side only, the German
+ * menu, the intake sponge clicked on a cabinet goes on the next filter without opening the menu, a single cabinet's menu.
+ * Screenshots {@code run/screenshots/bettacraft_m795_*.png}.
+ */
+final class DevClientSmokeM795 {
+    private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
+
+    private record Step(int delay, Runnable action) {}
+
+    private final Minecraft mc = Minecraft.getInstance();
+    private final Deque<Step> steps = new ArrayDeque<>();
+    private int wait;
+    private int problems;
+    private volatile BlockPos base, single;
+    private final List<BlockPos> cabs = new ArrayList<>();
+    private String lang;
+
+    DevClientSmokeM795() {
+        then(1, () -> {
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            lang = mc.options.languageCode;
+            server(this::build);
+        });
+        then(80, () -> {
+            if (base == null) problem("the scene was not built");
+        });
+        then(1, () -> look(base.getX() + 2.5, base.getY() + 3.5, base.getZ() - 6, 0F, 25F));
+        then(40, () -> {
+            mc.options.hideGui = true;
+            shot("scene");
+        });
+        // a click with an empty hand on the second cabinet (no filter): the menu of all six
+        then(5, () -> {
+            mc.options.hideGui = false;
+            server(p -> click(p, cabs.get(1), ItemStack.EMPTY));
+        });
+        then(30, () -> {
+            if (!(mc.screen instanceof CabinetScreen s)) {
+                problem("no cabinet menu: " + mc.screen);
+                return;
+            }
+            CabinetMenu m = s.getMenu();
+            if (m.size() != 6 || m.visibleRows() != 4 || m.selected() != 1) problem("the menu: " + m.size() + " cabinets, " + m.visibleRows() + " rows, selected " + m.selected());
+            if (m.filters() != 2 || m.sponged() != 1) problem("filters / sponges in the menu: " + m.sponged() + "/" + m.filters());
+            if (m.outletSide(0) != OutletSide.BACK || m.outletSide(5) != OutletSide.LEFT) problem("outlet sides: " + m.outletSide(0) + " " + m.outletSide(5));
+            mouseTo(-50, -50);
+            compareRows("opened");
+        });
+        then(5, () -> shot("menu"));
+        // scrolled to the end: the rows show cabinets 3 to 6 (filled from the client's copy, then from the server)
+        then(1, () -> {
+            if (mc.screen instanceof CabinetScreen s) s.scrollForTest(2);
+        });
+        then(10, () -> compareRows("scrolled"));
+        then(1, () -> shot("menu_scrolled"));
+        // cabinet 6 selected: the heaters of its filter above the list
+        then(1, () -> {
+            if (mc.screen instanceof CabinetScreen s) s.selectForTest(5);
+        });
+        then(10, () -> {
+            if (mc.screen instanceof CabinetScreen s && (!s.getMenu().hasFilter() || !s.getMenu().getSlot(CabinetMenu.HEATER0).hasItem())) problem("cabinet 6's heater not shown");
+            compareRows("selected");
+        });
+        then(1, () -> shot("menu_selected"));
+        // the outlet button in the row of cabinet 6 (the last row): its filter only
+        then(1, () -> {
+            if (mc.screen instanceof CabinetScreen s) {
+                double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 3 * CabinetMenu.ROW_H + 5;
+                s.mouseClicked(x, y, 0);
+                s.mouseReleased(x, y, 0);
+            }
+        });
+        then(10, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            OutletSide six = ((CabinetBlockEntity) level.getBlockEntity(cabs.get(5))).outletSetting(), one = ((CabinetBlockEntity) level.getBlockEntity(cabs.get(0))).outletSetting();
+            if (six != OutletSide.RIGHT || one != OutletSide.BACK) problem("the row's outlet button: cabinet 6 " + six + " (want right), cabinet 1 " + one + " (want back)");
+            else LOGGER.info("[smoketest] M79.5 the outlet button of row 6 set its filter to {}", six);
+        }));
+        then(5, () -> {
+            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetScreen.OUTLET_X + 20, s.topForTest() + CabinetScreen.OUTLET_Y + 3 * CabinetMenu.ROW_H + 5);
+        });
+        then(10, () -> shot("menu_outlet_tooltip"));
+        then(1, () -> {
+            mouseTo(-50, -50);
+            quickLanguage("de_de");
+        });
+        then(20, () -> shot("menu_de"));
+        then(1, () -> quickLanguage(lang));
+        then(1, () -> {
+            if (mc.player != null) mc.player.closeContainer();
+        });
+        // the intake sponge on a cabinet without a filter: it goes on cabinet 6's filter (2/2), no menu
+        then(10, () -> server(p -> click(p, cabs.get(2), new ItemStack(ModItems.INTAKE_SPONGE.get()))));
+        then(20, () -> {
+            if (mc.screen != null) problem("the sponge opened a screen: " + mc.screen);
+            server(p -> {
+                CabinetBlockEntity six = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5));
+                if (!six.intakeSponge()) problem("the sponge did not go on cabinet 6's filter");
+                else LOGGER.info("[smoketest] M79.5 the intake sponge went on cabinet 6's filter");
+            });
+            shot("sponge_message");
+        });
+        // a cabinet under no tank: the menu of that one cabinet
+        then(1, () -> look(single.getX() + 0.5, single.getY() + 2, single.getZ() - 2, 0F, 40F)); // the menu closes farther than 8 blocks away
+        then(10, () -> server(p -> click(p, single, ItemStack.EMPTY)));
+        then(30, () -> {
+            if (!(mc.screen instanceof CabinetScreen s) || s.getMenu().size() != 1) problem("a single cabinet's menu: " + mc.screen);
+            mouseTo(-50, -50);
+        });
+        then(5, () -> shot("menu_single"));
+        then(1, () -> {
+            if (mc.player != null) mc.player.closeContainer();
+            LOGGER.info("[smoketest] M79.5 done: {} problem(s)", problems);
+        });
+    }
+
+    /** The client's rows show what the server's cabinets hold. */
+    private void compareRows(String when) {
+        if (!(mc.screen instanceof CabinetScreen s)) {
+            problem(when + ": no cabinet menu");
+            return;
+        }
+        CabinetMenu m = s.getMenu();
+        List<String> shown = new ArrayList<>();
+        for (int r = 0; r < m.visibleRows(); r++) {
+            StringBuilder b = new StringBuilder();
+            for (int k = 0; k < CabinetMenu.PER_ROW; k++) b.append(m.getSlot(CabinetMenu.ROW0 + r * CabinetMenu.PER_ROW + k).getItem().getCount()).append(',');
+            shown.add(b.toString());
+        }
+        int offset = m.offset();
+        server(p -> {
+            List<String> real = new ArrayList<>();
+            for (int r = 0; r < shown.size(); r++) {
+                CabinetBlockEntity c = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(offset + r));
+                StringBuilder b = new StringBuilder();
+                for (int k = 0; k < CabinetMenu.PER_ROW; k++) b.append(c.items().getStackInSlot(k).getCount()).append(',');
+                real.add(b.toString());
+            }
+            if (!real.equals(shown)) problem(when + ": the client's rows " + shown + " differ from the cabinets " + real);
+            else LOGGER.info("[smoketest] M79.5 {}: the rows match the cabinets {}", when, real);
+        });
+    }
+
+    // ------------------------------------------------------------------ the scene
+
+    private void build(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos b = p.blockPosition().offset(6, 1, 8);
+        for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -8), b.offset(9, 6, 5))) level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        cabs.clear();
+        for (int x = 0; x < 4; x++) cabs.add(b.offset(x, 0, 0));
+        cabs.add(b.offset(0, 0, 1));
+        cabs.add(b.offset(0, 0, 2));
+        for (int x = 0; x < 5; x++)
+            for (int z = 0; z < 3; z++) {
+                BlockPos q = b.offset(x, 0, z);
+                if (cabs.contains(q)) level.setBlock(q, ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, z == 0 ? Direction.NORTH : Direction.WEST), 3);
+                else level.setBlock(q, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            }
+        for (BlockPos q : cabs) level.setBlockAndUpdate(q, Block.updateFromNeighbourShapes(level.getBlockState(q), level, q));
+        filter((CabinetBlockEntity) level.getBlockEntity(cabs.get(0)), OutletSide.BACK, true);
+        filter((CabinetBlockEntity) level.getBlockEntity(cabs.get(5)), OutletSide.LEFT, false);
+        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 32), false);
+        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(3))).storage().insertItem(4, new ItemStack(ModItems.BETTA_PELLETS.get(), 12), false);
+        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(4))).storage().insertItem(8, new ItemStack(net.minecraft.world.item.Items.KELP, 9), false);
+        List<BlockPos> blocks = new ArrayList<>();
+        for (int y = 1; y <= 2; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 5; x++) blocks.add(b.offset(x, y, z));
+        for (BlockPos q : blocks) level.setBlock(q, ModBlocks.TANK.get().defaultBlockState(), 3);
+        for (BlockPos q : blocks) TankMultiblock.onTankBlockAdded(level, q, null);
+        TankBlockEntity c = TankMultiblock.getController(level, b.above());
+        if (c == null) {
+            problem("the tank did not form");
+            return;
+        }
+        TankInteractions.changeWater(level, c, 30_000, 0F);
+        c.getTank().setFront(Direction.NORTH);
+        // a cabinet alone, under no tank
+        single = b.offset(8, 0, 0);
+        level.setBlock(single, ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH), 3);
+        base = b;
+    }
+
+    private static void filter(CabinetBlockEntity c, OutletSide side, boolean sponge) {
+        ItemStack f = new ItemStack(ModItems.EXTERNAL_FILTER.get());
+        FilterHeaters.write(f, List.of(new ItemStack(ModItems.HEATER_MEDIUM.get()), ItemStack.EMPTY));
+        c.items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, f);
+        c.setOutletSide(side);
+        c.setIntakeSponge(sponge);
+    }
+
+    /** A right-click on the top of {@code at} with {@code stack} in the main hand, through the game's own path. */
+    private static void click(ServerPlayer p, BlockPos at, ItemStack stack) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false));
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    int problems() {
+        return problems;
+    }
+
+    private void problem(String what) {
+        problems++;
+        LOGGER.error("[smoketest] M79.5 FAIL: {}", what);
+    }
+
+    private void look(double x, double eyeY, double z, float yaw, float pitch) {
+        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+    }
+
+    private void quickLanguage(String code) {
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+    }
+
+    private void mouseTo(int x, int y) {
+        double scale = mc.getWindow().getGuiScale();
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+        try {
+            for (String f : new String[]{"xpos", "ypos"}) {
+                java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
+                fld.setAccessible(true);
+                fld.setDouble(mc.mouseHandler, f.equals("xpos") ? x * scale : y * scale);
+            }
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("[smoketest] M79.5 could not move the mouse: {}", e.toString());
+        }
+    }
+
+    private void then(int delay, Runnable action) {
+        steps.add(new Step(delay, action));
+    }
+
+    boolean tick() {
+        if (mc.player != null && !steps.isEmpty()) {
+            mc.player.getAbilities().flying = true;
+            mc.player.setDeltaMovement(Vec3.ZERO);
+        }
+        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        mc.getToasts().clear();
+        if (steps.isEmpty()) return true;
+        Step st = steps.peek();
+        if (wait < st.delay()) {
+            wait++;
+            return false;
+        }
+        steps.poll();
+        wait = 0;
+        st.action().run();
+        return steps.isEmpty();
+    }
+
+    private void server(Consumer<ServerPlayer> action) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+    }
+
+    private void shot(String name) {
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+    }
+}
