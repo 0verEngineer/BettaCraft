@@ -227,6 +227,11 @@ public final class InfoLines {
             out.add(d.getBooleanOr("has_filter", false) ? Component.translatable("jade.bettacraft.cabinet.filter", d.getIntOr("heaters", 0))
                     : Component.translatable("jade.bettacraft.cabinet.no_filter").withStyle(ChatFormatting.GRAY));
             out.add(Component.translatable("jade.bettacraft.cabinet.storage", d.getIntOr("storage", 0)));
+            if (d.getIntOr("group", 0) > 1) { // M79.5: the cabinets under the tank are one
+                int f = d.getIntOr("group_filters", 0), sp = d.getIntOr("group_sponged", 0);
+                out.add(Component.translatable("jade.bettacraft.cabinet.group", d.getIntOr("group", 0), f).withStyle(ChatFormatting.GRAY));
+                if (f > 0) out.add(Component.translatable("jade.bettacraft.cabinet.group_sponges", sp, f).withStyle(sp < f ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            }
             int[] s = d.getIntArray("sump").orElse(new int[0]); // M49
             if (s.length == 5) {
                 out.add(Component.translatable("jade.bettacraft.cabinet.sump", s[0], s[1], s[2]).withStyle(ChatFormatting.AQUA));
