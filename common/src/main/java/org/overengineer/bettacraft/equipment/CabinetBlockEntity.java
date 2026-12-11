@@ -39,14 +39,17 @@ import org.overengineer.bettacraft.registry.ModDataComponents;
 import org.overengineer.bettacraft.registry.ModItems;
 
 /**
- * Cabinet block entity: the planks it is made of, slot 0 for an external filter (the filter's heaters live in the
- * filter item), nine storage slots (hoppers / pipes reach the storage slots only) and (M29.1) slot 10 for an air pump
- * that drives the air stones and sponge filters of the tank above (its hose goes up with the filter hose).
+ * Cabinet block entity: the planks it is made of, slot 0 for an external filter, nine storage slots (hoppers / pipes reach
+ * the storage slots only), (M29.1) slot 10 for an air pump that drives the air stones and sponge filters of the tank above
+ * (its hose goes up with the filter hose), (M49) slot 11 for a sump and (M79.5) slots 12 and 13 for two heaters or coolers.
+ * M79.5: the heaters belong to the cabinet, not to its filter (they work without one); heaters a filter item brings along
+ * move into the cabinet's free heater slots when it is put in (and when an older cabinet loads).
  */
 public class CabinetBlockEntity extends BlockEntity implements MenuProvider, FilterHost, AirSource, org.overengineer.bettacraft.winding.Windable, org.overengineer.bettacraft.platform.model.ModelDataSource, org.overengineer.bettacraft.platform.BlockEntityLifecycle, org.overengineer.bettacraft.platform.ClientSyncedBlockEntity {
     public static final Identifier DEFAULT_WOOD = Identifier.withDefaultNamespace("oak_planks");
     public static final org.overengineer.bettacraft.platform.model.ModelKey<BlockState> WOOD_STATE = new org.overengineer.bettacraft.platform.model.ModelKey<>("wood_state");
-    public static final int FILTER_SLOT = 0, STORAGE = 9, AIR_PUMP_SLOT = 1 + STORAGE, SUMP_SLOT = 2 + STORAGE, SLOTS = 3 + STORAGE;
+    public static final int FILTER_SLOT = 0, STORAGE = 9, AIR_PUMP_SLOT = 1 + STORAGE, SUMP_SLOT = 2 + STORAGE, HEATER_SLOT0 = 3 + STORAGE,
+            SLOTS = HEATER_SLOT0 + FilterHeaters.SLOTS;
     /** Client-side cabinets currently loaded with a filter (bubbles and sound; never touched on the server). */
     public static final Set<CabinetBlockEntity> CLIENT_FILTERS = Collections.newSetFromMap(new ConcurrentHashMap<>());
     /** M29.1: client-side cabinets currently loaded with an air pump (hum; never touched on the server). */
@@ -103,6 +106,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            if (slot == FILTER_SLOT && level != null && !level.isClientSide) takeFilterHeaters(); // M79.5
             if (slot == AIR_PUMP_SLOT && getStackInSlot(AIR_PUMP_SLOT).isEmpty()) airDriven = 0;
             if ((slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT) && level != null && !level.isClientSide()) {
                 boolean had = slot == SUMP_SLOT && clientHasSump; // M49: the chambers change every few seconds: update the client only when it comes or goes
@@ -117,8 +121,14 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     };
     private final RangedWrapper storage = new RangedWrapper(items, 1, 1 + STORAGE);
 
+    /** Whether {@code slot} is one of the two heater slots (M79.5). */
+    public static boolean isHeaterSlot(int slot) {
+        return slot >= HEATER_SLOT0 && slot < HEATER_SLOT0 + FilterHeaters.SLOTS;
+    }
+
     /** What a slot of the cabinet takes (M79.5: also the client copies of the group menu). */
     public static boolean validFor(int slot, ItemStack stack) {
+        if (isHeaterSlot(slot)) return FilterHeaters.isHeater(stack); // M79.5
         if (slot == AIR_PUMP_SLOT) return stack.is(ModItems.AIR_PUMP.get()); // M29.1
         if (slot == SUMP_SLOT) return Sump.isSump(stack); // M49
         return slot != FILTER_SLOT || stack.is(ModItems.EXTERNAL_FILTER.get());
@@ -126,7 +136,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
 
     /** How many items a slot of the cabinet holds. */
     public static int slotLimit(int slot) {
-        return slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT ? 1 : 64;
+        return slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT || isHeaterSlot(slot) ? 1 : 64;
     }
 
     /** M66.5: the render box of the hose (client), see {@link FilterHost#renderBoxCache}. */
@@ -380,27 +390,57 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         return level != null && level.isClientSide() ? clientHasFilter : !filterItem().isEmpty();
     }
 
+    /** M79.5: the cabinet's own heater slots (slot 0..1). */
     @Override
     public ItemStack heater(int slot) {
-        ItemStack f = filterItem();
-        return f.isEmpty() ? ItemStack.EMPTY : FilterHeaters.read(f).get(slot);
+        return items.getStackInSlot(HEATER_SLOT0 + slot);
     }
 
+    /** M79.5: into a free heater slot of the cabinet (no filter needed). */
     @Override
     public boolean insertHeater(ItemStack heater) {
-        ItemStack f = filterItem();
-        if (f.isEmpty()) return false;
-        NonNullList<ItemStack> list = FilterHeaters.read(f);
-        for (int i = 0; i < list.size(); i++) {
-            if (list.get(i).isEmpty()) {
-                list.set(i, heater.copyWithCount(1));
-                ItemStack nf = f.copy();
-                FilterHeaters.write(nf, list);
-                items.setStackInSlot(FILTER_SLOT, nf);
+        if (!FilterHeaters.isHeater(heater)) return false;
+        for (int i = 0; i < FilterHeaters.SLOTS; i++) {
+            if (items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) {
+                items.setStackInSlot(HEATER_SLOT0 + i, heater.copyWithCount(1));
                 return true;
             }
         }
         return false;
+    }
+
+    /** M79.5: the heaters work without a filter in the cabinet. */
+    @Override
+    public boolean heatersNeedFilter() {
+        return false;
+    }
+
+    /**
+     * M79.5: heaters inside the filter item in the filter slot (put there before, when they lived in the filter) move into the
+     * cabinet's free heater slots; what does not fit stays in the filter item. Returns how many moved.
+     */
+    public int takeFilterHeaters() {
+        ItemStack f = items.getStackInSlot(FILTER_SLOT);
+        if (f.isEmpty()) return 0;
+        NonNullList<ItemStack> list = FilterHeaters.read(f);
+        int moved = 0;
+        for (int k = 0; k < list.size(); k++) {
+            ItemStack h = list.get(k);
+            if (h.isEmpty()) continue;
+            for (int i = 0; i < FilterHeaters.SLOTS; i++) {
+                if (!items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) continue;
+                items.setStackInSlot(HEATER_SLOT0 + i, h.copyWithCount(1));
+                list.set(k, ItemStack.EMPTY);
+                moved++;
+                break;
+            }
+        }
+        if (moved > 0) {
+            ItemStack nf = f.copy();
+            FilterHeaters.write(nf, list);
+            items.setStackInSlot(FILTER_SLOT, nf); // again here: nothing left to move, ends
+        }
+        return moved;
     }
 
     @Nullable
@@ -460,12 +500,13 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         if (tag.contains("items")) {
             items.deserializeNBT(registries, tag.getCompoundOrEmpty("items"));
             if (items.getSlots() != SLOTS) {
-                // M29.1: cabinets of older versions have no air pump slot: keep their items, add the slot
+                // M29.1: cabinets of older versions have no air pump slot (M79.5: no heater slots): keep their items, add the slots
                 java.util.List<ItemStack> kept = new java.util.ArrayList<>();
                 for (int i = 0; i < items.getSlots(); i++) kept.add(items.getStackInSlot(i));
                 items.setSize(SLOTS);
                 for (int i = 0; i < Math.min(kept.size(), SLOTS); i++) items.setStackInSlot(i, kept.get(i));
             }
+            if (level == null || !level.isClientSide) takeFilterHeaters(); // M79.5: heaters of a filter of an older version
         }
         airDriven = Math.max(0, tag.getIntOr("air_driven", 0));
         if (tag.contains("has_filter")) clientHasFilter = tag.getBooleanOr("has_filter", false);

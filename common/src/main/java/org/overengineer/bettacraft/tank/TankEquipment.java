@@ -224,6 +224,16 @@ public final class TankEquipment {
         return out;
     }
 
+    /**
+     * M79.5: everything attached to the tank that holds heaters or coolers: the filters ({@link #filters}) and every cabinet under
+     * it (a cabinet's heaters work without a filter in it).
+     */
+    public static List<FilterHost> heaterHosts(Level level, TankBlockEntity c) {
+        List<FilterHost> out = filters(level, c);
+        for (CabinetBlockEntity cab : cabinets(level, c)) if (!out.contains(cab)) out.add(cab);
+        return out;
+    }
+
     /** M41: the drive adapters on this tank (only with Create). */
     public static List<BlockPos> driveAdapters(Level level, TankBlockEntity c) {
         scanIfNeeded(level, c);
@@ -254,7 +264,7 @@ public final class TankEquipment {
     public static int moveLegacyHeaters(ServerLevel level, TankBlockEntity c) {
         TankData t = c.getTank();
         if (!t.hasLegacyHeaters()) return 0;
-        List<FilterHost> filters = filters(level, c);
+        List<FilterHost> filters = heaterHosts(level, c); // M79.5: also cabinets without a filter
         if (filters.isEmpty()) return 0;
         int moved = 0;
         var legacy = t.legacyHeaters();

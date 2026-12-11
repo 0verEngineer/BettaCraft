@@ -20,22 +20,24 @@ import org.overengineer.bettacraft.equipment.CabinetMenu;
 import org.overengineer.bettacraft.equipment.OutletSide;
 
 /**
- * Cabinet menu. M79.5: every cabinet under the tank in one window. The list (four rows at a time, scrolled with the wheel or the
+ * Cabinet menu. M79.5: every cabinet under the tank in one window. The list (three rows at a time, scrolled with the wheel or the
  * bar): per cabinet its number (click: select it), its filter slot with a mark for the intake sponge, the outlet side of that
- * filter (M22.4; greyed out without a filter or air pump) and its nine storage slots. Above it the selected cabinet: Create
- * shaft (M41), the heaters of its filter, its sump (M49) and air pump (M29.1), the power of its filter (M23), its front and
- * joints (M44, top right); below that the tank's energy (M66) and how many filters of the group have an intake sponge.
+ * filter (M22.4; greyed out without a filter or air pump) and its nine storage slots. Above it the group strip: the air pumps
+ * (M29.1), sumps (M49, each with the button to its chambers) and heaters / coolers of every cabinet, five cabinets a page. At the
+ * top the selected cabinet: Create shaft (M41), the power of its filter (M23), the tank's energy (M66), its front and joints
+ * (M44, top right); right of the inventory title how many filters of the group have an intake sponge.
  */
 public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     private static final Identifier TEXTURE = BettaCraft.id("textures/gui/cabinet.png");
     /** M22.4: the outlet button of the first row (the dev smoke scenes click it). */
     public static final int OUTLET_X = CabinetMenu.ROW_OUTLET_X, OUTLET_Y = CabinetMenu.LIST_Y + 3, OUTLET_W = CabinetMenu.ROW_OUTLET_W, OUTLET_H = 12;
     /** M66: the stored energy under the strip of the selected cabinet. */
-    private static final int ENERGY_X = 8, ENERGY_Y = 40, ENERGY_W = CabinetMenu.WIDTH - 16, INFO_Y = 53;
+    private static final int ENERGY_X = 76, ENERGY_Y = CabinetMenu.DETAIL_Y + 5, ENERGY_W = CabinetMenu.WIDTH - 8 - ENERGY_X;
     /** The number button of a row. */
     public static final int SELECT_X = 7, SELECT_W = 16;
     private static final String NL = "\n";
-    private final List<TankScreen.FitButton> outletButtons = new ArrayList<>(), selectButtons = new ArrayList<>();
+    private final List<TankScreen.FitButton> outletButtons = new ArrayList<>(), selectButtons = new ArrayList<>(), sumpButtons = new ArrayList<>();
+    private TankScreen.FitButton pagePrevious, pageNext;
     private boolean dragging;
 
     public CabinetScreen(CabinetMenu menu, Inventory inv, Component title) {
@@ -51,6 +53,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         super.init();
         outletButtons.clear();
         selectButtons.clear();
+        sumpButtons.clear();
         for (int r = 0; r < menu.visibleRows(); r++) {
             int row = r;
             int y = topPos + CabinetMenu.LIST_Y + r * CabinetMenu.ROW_H + 3;
@@ -74,12 +77,22 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CabinetMenu.BUTTON_FRONT0 + (Minecraft.getInstance().hasShiftDown() ? f.previous() : f.next()).ordinal());
         }));
         jointButton = addRenderableWidget(new JointButton(leftPos + JOINT_X, topPos + FRONT_Y));
-        // M49: opens the chambers of the sump (right of its slot)
-        sumpButton = addRenderableWidget(new TankScreen.FitButton(leftPos + CabinetMenu.SUMP_X + 18, topPos + dy + 3, 18, 12,
-                Component.translatable("gui.bettacraft.cabinet.sump_open"), b -> {
-            if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CabinetMenu.BUTTON_SUMP);
-        }));
-        sumpButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.cabinet.sump_open.tooltip")));
+        // M49: the group strip: right of each sump the button that opens its chambers; M79.5: the pager of the strip
+        for (int k = 0; k < CabinetMenu.GROUP_PAGE; k++) {
+            int col = k;
+            TankScreen.FitButton b = addRenderableWidget(new TankScreen.FitButton(leftPos + CabinetMenu.SUMP_X + k * CabinetMenu.SUMP_STEP + 18,
+                    topPos + CabinetMenu.GROUP_Y + 3, 11, 12, Component.translatable("gui.bettacraft.cabinet.sump_open"), btn -> {
+                int i = menu.pageCabinet(col);
+                if (i >= 0 && minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CabinetMenu.BUTTON_SUMP0 + i);
+            }));
+            b.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.cabinet.sump_open.tooltip")));
+            sumpButtons.add(b);
+        }
+        int py = topPos + CabinetMenu.HEATER_Y + 3;
+        pagePrevious = addRenderableWidget(new TankScreen.FitButton(leftPos + CabinetMenu.PAGER_X, py, 12, 12, Component.literal("<"), b -> page(menu.page() - 1)));
+        pageNext = addRenderableWidget(new TankScreen.FitButton(leftPos + CabinetMenu.WIDTH - 8 - 12, py, 12, 12, Component.literal(">"), b -> page(menu.page() + 1)));
+        pagePrevious.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.cabinet.page.tooltip")));
+        pageNext.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.cabinet.page.tooltip")));
         shownRows = null;
         shownFront = null; // a new button (also after a language change)
         updateRows();
@@ -89,6 +102,17 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     private void select(int i) {
         if (minecraft == null || minecraft.gameMode == null || !menu.selectLocally(i)) return;
         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CabinetMenu.BUTTON_SELECT0 + i);
+    }
+
+    /** M79.5: shows page {@code p} of the group strip. */
+    private void page(int p) {
+        if (minecraft == null || minecraft.gameMode == null || !menu.pageLocally(p)) return;
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CabinetMenu.BUTTON_PAGE0 + menu.page());
+    }
+
+    /** Dev smoke test only: shows a page of the group strip as the player would. */
+    public void pageForTest(int p) {
+        page(p);
     }
 
     /** Shows the list from row {@code row} on. */
@@ -202,7 +226,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     // ------------------------------------------------------------------ M41 Create shaft
 
     /** M41: at the left of the selected cabinet's strip: the side of the Create shaft (Create's shaft icon; click: next side, sneak: back). */
-    public static final int DRIVE_X = 8, DRIVE_S = 18, POWER_X = CabinetMenu.AIR_PUMP_X + 20;
+    public static final int DRIVE_X = 8, DRIVE_S = 18, POWER_X = DRIVE_X + DRIVE_S + 4;
     private DriveButton driveButton;
 
     private final class DriveButton extends net.minecraft.client.gui.components.Button {
@@ -250,8 +274,6 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     }
 
     private TankScreen.FitButton powerBtn;
-    /** M49: the button that opens the sump chambers. */
-    private TankScreen.FitButton sumpButton;
 
     /** M23: the power regulator button of the selected cabinet's filter: click +10 %, sneak + click -10 % (tooltip explains). */
     private TankScreen.FitButton powerButton(int x, int y, int w, int h, int containerId) {
@@ -316,9 +338,11 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     @Override
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && overBar(event.x(), event.y())) {
+        double mouseX = event.x(), mouseY = event.y();
+        int button = event.button();
+        if (button == 0 && overBar(mouseX, mouseY)) {
             dragging = true;
-            dragTo(event.y());
+            dragTo(mouseY);
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -326,8 +350,9 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     @Override
     public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x(), mouseY = event.y();
         if (dragging) {
-            dragTo(event.y());
+            dragTo(mouseY);
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
@@ -350,23 +375,25 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         TankScreen.panel(g, leftPos, topPos, imageWidth, imageHeight);
-        int dy = topPos + CabinetMenu.DETAIL_Y;
-        // the selected cabinet: heaters (with a filter), sump, air pump
-        if (menu.hasFilter()) {
-            for (int i = 0; i < 2; i++) {
-                int x = leftPos + CabinetMenu.HEATER_X + i * 18;
-                slotFrame(g, x - 1, dy - 1);
-                if (!menu.getSlot(CabinetMenu.HEATER0 + i).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, x, dy, 220, 18, 16, 16, 256, 256);
+        // M79.5: the group strip: air pumps, sumps, heaters / coolers of the cabinets of the page
+        int gy = topPos + CabinetMenu.GROUP_Y, hy = topPos + CabinetMenu.HEATER_Y;
+        g.fill(leftPos + 6, gy - 3, leftPos + CabinetMenu.WIDTH - 6, gy - 2, 0xFF9A9A9A);
+        for (int k = 0; k < CabinetMenu.GROUP_PAGE; k++) {
+            if (menu.pageCabinet(k) < 0) continue;
+            int px = leftPos + CabinetMenu.PUMP_X + k * 18;
+            slotFrame(g, px - 1, gy - 1);
+            if (!menu.getSlot(CabinetMenu.AIR_PUMP0 + k).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, px, gy, 220, 50, 16, 16, 256, 256);
+            if (menu.getSlot(CabinetMenu.SUMP0 + k).isActive()) {
+                int sx = leftPos + CabinetMenu.SUMP_X + k * CabinetMenu.SUMP_STEP;
+                slotFrame(g, sx - 1, gy - 1);
+                if (!menu.getSlot(CabinetMenu.SUMP0 + k).hasItem()) g.fill(sx + 2, gy + 5, sx + 14, gy + 13, 0x557AA8C0); // a hint of water
             }
-        } else {
-            g.fill(leftPos + CabinetMenu.HEATER_X - 1, dy - 1, leftPos + CabinetMenu.HEATER_X + 35, dy + 17, 0xFFB4B4B4); // no filter: no heaters
+            for (int h = 0; h < 2; h++) {
+                int hx = leftPos + CabinetMenu.HEATER_X + (k * 2 + h) * 18;
+                slotFrame(g, hx - 1, hy - 1);
+                if (!menu.getSlot(CabinetMenu.HEATER0 + k * 2 + h).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, hx, hy, 220, 18, 16, 16, 256, 256);
+            }
         }
-        if (org.overengineer.bettacraft.equipment.Sump.enabled() || menu.hasSump()) { // M49: the sump slot
-            slotFrame(g, leftPos + CabinetMenu.SUMP_X - 1, dy - 1);
-            if (!menu.hasSump()) g.fill(leftPos + CabinetMenu.SUMP_X + 2, dy + 5, leftPos + CabinetMenu.SUMP_X + 14, dy + 13, 0x557AA8C0); // a hint of water
-        }
-        slotFrame(g, leftPos + CabinetMenu.AIR_PUMP_X - 1, dy - 1);
-        if (!menu.getSlot(CabinetMenu.AIR_PUMP).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + CabinetMenu.AIR_PUMP_X, dy, 220, 50, 16, 16, 256, 256);
         // the list
         for (int r = 0; r < menu.visibleRows(); r++) {
             int i = menu.offset() + r;
@@ -397,19 +424,20 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         g.drawString(font, t, titleLabelX, titleLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(0x404040), false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(0x404040), false);
         EnergyRow.draw(g, font, ENERGY_X, ENERGY_Y, ENERGY_W, menu.energy()); // M66
-        // the selected cabinet (with more than one) and the intake sponges of the group
-        int lx = POWER_X + 44;
-        if (menu.size() > 1) {
-            Component sel = Component.translatable("gui.bettacraft.cabinet.selected", menu.selected() + 1);
-            g.drawString(font, font.plainSubstrByWidth(sel.getString(), CabinetMenu.WIDTH - 8 - lx), lx, CabinetMenu.DETAIL_Y + 5, org.overengineer.bettacraft.client.ClientCompat.textColor(0x404040), false);
+        // M79.5: the page of the group strip
+        if (menu.pages() > 1) {
+            String pg = (menu.page() + 1) + "/" + menu.pages();
+            int mid = (CabinetMenu.PAGER_X + 12 + CabinetMenu.WIDTH - 8 - 12) / 2;
+            g.drawString(font, pg, mid - font.width(pg) / 2, CabinetMenu.HEATER_Y + 5, org.overengineer.bettacraft.client.ClientCompat.textColor(0x404040), false);
         }
         int filters = menu.filters();
         if (filters == 0 && menu.size() == 1) return; // one cabinet without a filter: nothing to count
         Component info = filters == 0 ? Component.translatable("gui.bettacraft.cabinet.no_filters")
                 : Component.translatable("gui.bettacraft.cabinet.sponges", menu.sponged(), filters);
         g.pose().pushMatrix();
-        g.pose().translate(8, INFO_Y);
-        float s = Math.min(0.75F, (CabinetMenu.WIDTH - 16) / (float) Math.max(1, font.width(info)));
+        int ix = inventoryLabelX + font.width(playerInventoryTitle) + 8, infoRoom = CabinetMenu.WIDTH - 8 - ix;
+        float s = Math.min(0.75F, infoRoom / (float) Math.max(1, font.width(info)));
+        g.pose().translate(ix + infoRoom - font.width(info) * s, inventoryLabelY + 1);
         g.pose().scale(s, s);
         g.drawString(font, info, 0, 0, filters > 0 && menu.sponged() < filters ? 0xFF8A5A00 : 0xFF404040, false);
         g.pose().popMatrix();
@@ -422,11 +450,18 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         int i = hoveredSlot.index;
         if (hoveredSlot.hasItem()) return;
         boolean rowFilter = i >= CabinetMenu.ROW0 && i < menu.player0() && (i - CabinetMenu.ROW0) % CabinetMenu.PER_ROW == 0;
-        String key = i == CabinetMenu.AIR_PUMP ? "gui.bettacraft.cabinet.air_pump.tooltip"
-                : i == CabinetMenu.SUMP ? "gui.bettacraft.cabinet.sump.tooltip"
-                : rowFilter ? "gui.bettacraft.cabinet.filter"
-                : i >= CabinetMenu.HEATER0 && i < CabinetMenu.HEATER0 + 2 && menu.hasFilter() ? "gui.bettacraft.cabinet.heaters" : null;
-        if (key != null) g.setTooltipForNextFrame(font, font.split(Component.translatable(key), 180), mouseX, mouseY);
+        // M79.5: a slot of the group strip says whose cabinet it is
+        int col = i < CabinetMenu.SUMP0 ? i - CabinetMenu.AIR_PUMP0 : i < CabinetMenu.HEATER0 ? i - CabinetMenu.SUMP0
+                : i < CabinetMenu.ROW0 ? (i - CabinetMenu.HEATER0) / 2 : -1;
+        String key = i < CabinetMenu.SUMP0 ? "gui.bettacraft.cabinet.air_pump.tooltip"
+                : i < CabinetMenu.HEATER0 ? "gui.bettacraft.cabinet.sump.tooltip"
+                : i < CabinetMenu.ROW0 ? "gui.bettacraft.cabinet.heaters.tooltip"
+                : rowFilter ? "gui.bettacraft.cabinet.filter" : null;
+        if (key == null) return;
+        MutableComponent tip = Component.translatable(key);
+        if (col >= 0 && menu.size() > 1) tip = Component.translatable("gui.bettacraft.cabinet.selected", menu.pageCabinet(col) + 1)
+                .withStyle(ChatFormatting.YELLOW).append(NL).append(tip.withStyle(ChatFormatting.WHITE));
+        g.setTooltipForNextFrame(font, font.split(tip, 180), mouseX, mouseY);
     }
 
     @Override
@@ -434,7 +469,15 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         updateRows();
         updateFront();
         if (driveButton != null) driveButton.update();
-        if (sumpButton != null) sumpButton.visible = menu.hasSump() && org.overengineer.bettacraft.equipment.Sump.enabled();
+        for (int k = 0; k < sumpButtons.size(); k++) {
+            int c = menu.pageCabinet(k);
+            sumpButtons.get(k).visible = c >= 0 && menu.hasSump(c) && org.overengineer.bettacraft.equipment.Sump.enabled();
+        }
+        if (pagePrevious != null) {
+            pagePrevious.visible = pageNext.visible = menu.pages() > 1;
+            pagePrevious.active = menu.page() > 0;
+            pageNext.active = menu.page() < menu.pages() - 1;
+        }
         if (powerBtn != null) {
             powerBtn.visible = Features.enabled(Feature.POWER_REGULATOR) && menu.hasFilter();
             powerBtn.setMessage(Component.literal(menu.power() * 10 + "%"));
