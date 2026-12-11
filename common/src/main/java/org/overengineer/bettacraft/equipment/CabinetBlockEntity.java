@@ -92,14 +92,12 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     private final ItemStackHandler items = new ItemStackHandler(SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            if (slot == AIR_PUMP_SLOT) return stack.is(ModItems.AIR_PUMP.get()); // M29.1
-            if (slot == SUMP_SLOT) return Sump.isSump(stack); // M49
-            return slot != FILTER_SLOT || stack.is(ModItems.EXTERNAL_FILTER.get());
+            return validFor(slot, stack);
         }
 
         @Override
         public int getSlotLimit(int slot) {
-            return slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT ? 1 : 64;
+            return slotLimit(slot);
         }
 
         @Override
@@ -118,6 +116,18 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         }
     };
     private final RangedWrapper storage = new RangedWrapper(items, 1, 1 + STORAGE);
+
+    /** What a slot of the cabinet takes (M79.5: also the client copies of the group menu). */
+    public static boolean validFor(int slot, ItemStack stack) {
+        if (slot == AIR_PUMP_SLOT) return stack.is(ModItems.AIR_PUMP.get()); // M29.1
+        if (slot == SUMP_SLOT) return Sump.isSump(stack); // M49
+        return slot != FILTER_SLOT || stack.is(ModItems.EXTERNAL_FILTER.get());
+    }
+
+    /** How many items a slot of the cabinet holds. */
+    public static int slotLimit(int slot) {
+        return slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT ? 1 : 64;
+    }
 
     /** M66.5: the render box of the hose (client), see {@link FilterHost#renderBoxCache}. */
     private final org.overengineer.bettacraft.util.RenderBoxCache renderBox = new org.overengineer.bettacraft.util.RenderBoxCache();
@@ -409,7 +419,9 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
-        return new CabinetMenu(id, inv, this);
+        // M79.5: this cabinet alone (a client opened by a plain position reads a group of one); the block opens the whole
+        // group with CabinetMenu.open
+        return new CabinetMenu(id, inv, java.util.List.of(this), this);
     }
 
     // ------------------------------------------------------------------ NBT / sync / components
