@@ -89,6 +89,7 @@ final class LangEn {
         LangM73.addAll(a); // M73: the update check
         LangM74.addAll(a); // M74: pump sides, water features
         LangM75.addAll(a); // M75: the substrate trowel
+        LangM795Cab.addAll(a); // M79.5: the cabinets under a tank as one group
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
