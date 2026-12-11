@@ -550,6 +550,17 @@ public final class ModDataGen {
                     uv[k + 2] += shift;
                 }
                 for (int k = 0; k < 4; k++) uv[k] = Math.max(0, Math.min(16, uv[k]));
+                // M79.5: a thin face that lies wholly within one texel of the texture's edge (the dark joints, the sides of
+                // the doors and the plinth) is moved one texel inwards. Iris stores texture coordinates rounded to 1/32768 of
+                // the atlas (half a pixel in a 16384 atlas of a big modpack) and pushes each one towards the middle of its
+                // face: on a face that narrow the far corner landed past the edge, so half of the face showed the next
+                // texture of the atlas (a wood-coloured line between the doors of two cabinets with shaders)
+                for (int k = 0; k < 2; k++) {
+                    float lo = Math.min(uv[k], uv[k + 2]), hi = Math.max(uv[k], uv[k + 2]);
+                    float shift = hi < 1 ? 1 - lo : lo > 15 ? 15 - hi : 0;
+                    uv[k] += shift;
+                    uv[k + 2] += shift;
+                }
                 f.texture(tex).uvs(uv[0], uv[1], uv[2], uv[3]);
                 if (cull.test(d)) f.cullface(d);
             }).end();

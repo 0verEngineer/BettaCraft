@@ -44,7 +44,7 @@ def devSkip = [
     // need Create (no Create for Fabric 1.21.1)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
 ] as Set
-def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795', 'DevClientSmokeM795Jei', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795', 'DevClientSmokeM795Jei', 'DevClientSmokeM795Seam', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 ext.fabricDevSkip = devSkip
 ext.fabricDevClient = devClient
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
@@ -204,6 +204,15 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m795jeionly', 'true'
+            }
+            // M79.5: -Psmoketestm795seam: the cabinet door seam (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm795seam')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m795seamonly', 'true'
+                ['m795packs': 'm795packs', 'm795mats': 'm795mats', 'm795views': 'm795views'].each { k, v ->
+                    if (project.hasProperty(k)) property "bettacraft.smoketest.${v}", project.property(k).toString()
+                }
             }
             // M77: -Psmoketestm77: the plant sway without the vertex budget (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm77')) {
@@ -949,6 +958,12 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm795jei')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795jeionly=true']
+        }
+        if (project.hasProperty('smoketestm795seam')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795seamonly=true']
+            ['m795packs': 'm795packs', 'm795mats': 'm795mats', 'm795views': 'm795views'].each { k, v ->
+                if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${v}=${project.property(k)}".toString()]
+            }
         }
         if (project.hasProperty('smoketestm77')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m77only=true']
