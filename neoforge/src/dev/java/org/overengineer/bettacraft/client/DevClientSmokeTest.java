@@ -199,6 +199,8 @@ final class DevClientSmokeTest {
     private static DevClientSmokeM795 m795;
     private static final boolean M76_ONLY = Boolean.getBoolean("bettacraft.smoketest.m76only"); // M76: the render cost
     private static DevClientSmokeM76 m76;
+    private static final boolean M795_SEAM_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795seamonly"); // M79.5: the cabinet door seam
+    private static DevClientSmokeM795Seam m795seam;
     private static final boolean M77_ONLY = Boolean.getBoolean("bettacraft.smoketest.m77only"); // M77: the plant sway without the budget
     private static DevClientSmokeM77 m77;
     private static final boolean M795_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795jeionly"); // M79.5: JEI / REI / EMI subtypes
@@ -594,6 +596,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M79.5 JEI only)");
                     LOGGER.info(m795.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.5 JEI (" + m795.problems() + " problems)");
                     m795 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M795_SEAM_ONLY) {
+                if (ticks == 60) m795seam = new DevClientSmokeM795Seam();
+                if (m795seam != null && m795seam.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M79.5 seam only)");
+                    LOGGER.info(m795seam.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.5 seam (" + m795seam.problems() + " problems)");
+                    m795seam = null;
                     mc.stop();
                 }
                 return;
