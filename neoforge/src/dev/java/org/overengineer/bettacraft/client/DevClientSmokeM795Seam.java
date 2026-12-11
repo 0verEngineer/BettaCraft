@@ -126,9 +126,12 @@ final class DevClientSmokeM795Seam {
         return new Vec3(left.getX() + 1.0, left.getY() + 0.48, left.getZ() - 0.02);
     }
 
-    /** The west block of pair {@code i} (the pairs stand in a row along x, three blocks apart; the second row has no joints). */
+    /**
+     * The west block of pair {@code i}: one row along x, two blocks between the pairs, first the pairs with joints, then those
+     * without (side by side, so no view of one looks through the other's tanks).
+     */
     private BlockPos pair(int i, boolean joints) {
-        return base.offset(i * 4, 0, joints ? 0 : 8);
+        return base.offset((joints ? i : mats.size() + 1 + i) * 4, 0, 0);
     }
 
     // ------------------------------------------------------------------ guards
