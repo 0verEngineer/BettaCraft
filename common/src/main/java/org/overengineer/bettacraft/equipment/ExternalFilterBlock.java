@@ -114,6 +114,8 @@ public class ExternalFilterBlock extends BaseEntityBlock implements BlockRemoval
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                               BlockHitResult hit) {
+        // M79.5: the intake sponge goes on the filter (its own useOn), it does not open the menu
+        if (stack.getItem() instanceof IntakeSpongeItem) return InteractionResult.PASS;
         if (!FilterHeaters.isHeater(stack)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof ExternalFilterBlockEntity be) {
