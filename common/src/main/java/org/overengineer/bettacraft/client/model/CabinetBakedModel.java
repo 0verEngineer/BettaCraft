@@ -66,7 +66,7 @@ public class CabinetBakedModel extends WrappedModel {
         return w != null ? w : Blocks.OAK_PLANKS.defaultBlockState();
     }
 
-    static TextureAtlasSprite woodSprite(BlockState wood) {
+    public static TextureAtlasSprite woodSprite(BlockState wood) {
         return WOOD_SPRITES.computeIfAbsent(wood, w -> {
             BlockStateModel m = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(w);
             RandomSource r = RandomSource.create(42);
