@@ -58,6 +58,7 @@ public class DeviceEnergy extends EnergyStorage {
     public boolean use(int fe) {
         if (fe <= 0) return true;
         if (energy < fe) return false;
+        if (org.overengineer.bettacraft.tank.VisitedTankCare.driving()) return true; // M79.5: no draw while a visit drives it
         energy -= fe;
         changed.run();
         return true;
