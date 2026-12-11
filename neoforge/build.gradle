@@ -703,6 +703,12 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestm795jei')) {
+                // gradlew runClient -Psmoketestm795jei : M79.5, the recipe viewer (JEI) lists tanks / cabinets / lights as separate entries
+                // and refuses the transfer of tank_textured_to_clean with only clear tanks (run/screenshots/bettacraft_m795jei_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m795jeionly', 'true'
+            }
             if (project.hasProperty('smoketestm42')) {
                 // gradlew runClient -Pintegration -Psmoketestm42 : only the M42 scene (JEI recipe screens of the food maker and the
                 // crucible, a filter medium's information page, the handbook page of the filter media, with every integrated mod)

@@ -38,6 +38,14 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
         registry.addWorkstations(FOOD_MAKER, EntryStacks.of(ModItems.FOOD_MAKER.get()));
     }
 
+    /** M79.5: tanks, cabinets and lights of different glass, wood or colour are different entries (the key is shared with JEI and EMI). */
+    @Override
+    public void registerItemComparators(me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry registry) {
+        for (var item : org.overengineer.bettacraft.compat.RecipeViewerSubtypes.items()) {
+            registry.register((context, stack) -> org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack).hashCode(), item);
+        }
+    }
+
     /** M62: the tank menu grows with the screen beyond its slot frame: REI keeps clear of the whole panel. */
     @Override
     public void registerExclusionZones(me.shedaniel.rei.api.client.registry.screen.ExclusionZones zones) {

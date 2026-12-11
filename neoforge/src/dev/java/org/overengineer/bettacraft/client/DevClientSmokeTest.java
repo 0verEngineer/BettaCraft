@@ -202,6 +202,8 @@ final class DevClientSmokeTest {
     private static DevClientSmokeM76 m76;
     private static final boolean M77_ONLY = Boolean.getBoolean("bettacraft.smoketest.m77only"); // M77: the plant sway without the budget
     private static DevClientSmokeM77 m77;
+    private static final boolean M795_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795jeionly"); // M79.5: JEI / REI / EMI subtypes
+    private static DevClientSmokeM795Jei m795;
     private static DevClientSmokeM75 m75;
     private static DevClientSmokeM72 m72;
     /** M73: -Psmoketestm73 (the update check with canned answers; -PrealUpdateCheck=<version>: against GitHub). */
@@ -578,6 +580,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (overlays only)");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     overlays = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M795_ONLY) {
+                if (ticks == 60) m795 = new DevClientSmokeM795Jei();
+                if (m795 != null && m795.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M79.5 JEI only)");
+                    LOGGER.info(m795.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.5 JEI (" + m795.problems() + " problems)");
+                    m795 = null;
                     mc.stop();
                 }
                 return;
