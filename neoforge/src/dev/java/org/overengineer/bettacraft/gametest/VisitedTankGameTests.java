@@ -332,6 +332,40 @@ public final class VisitedTankGameTests {
     }
 
     /**
+     * The user's case after leaving: nobody is inside, the interior chunk of the stone is unloaded. The stones must still
+     * follow the air (they were skipped in unloaded chunks, so a stone that was off when its chunk unloaded stayed off in
+     * the miniature): the pump taken away switches it off, put back on again, each time with the chunk unloaded before.
+     */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 1400)
+    public static void airStoneFollowsThePumpWithItsChunkUnloaded(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Setup s = build(h, level, 70);
+        ServerLevel in = interior(h);
+        BlockPos pump = s.c().getBlockPos().south();
+        BlockState pumpState = level.getBlockState(pump);
+        long key = BlockPos.asLong(4, 0, 4);
+        java.util.function.Supplier<Boolean> indexed = () -> InteriorManager.equipment(level.getServer(), s.r()).outletActive(key);
+        TestGuards.atEnd(h, () -> level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk()));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Boolean.TRUE.equals(indexed.get()), "the stone bubbles first"))
+                .thenWaitUntil(() -> h.assertFalse(in.isLoaded(s.stone()), "the interior chunk of the stone unloads (nobody inside)"))
+                .thenExecute(() -> {
+                    level.setBlock(pump, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    TankEquipment.invalidate(ctl(s));
+                })
+                .thenWaitUntil(() -> h.assertTrue(Boolean.FALSE.equals(indexed.get()), "without the pump the stone stops though its chunk was unloaded"))
+                .thenExecute(() -> h.assertFalse(active(h, s.stone()), "its block is off"))
+                .thenWaitUntil(() -> h.assertFalse(in.isLoaded(s.stone()), "the interior chunk unloads again"))
+                .thenExecute(() -> {
+                    level.setBlock(pump, pumpState, Block.UPDATE_ALL);
+                    TankEquipment.invalidate(ctl(s));
+                })
+                .thenWaitUntil(() -> h.assertTrue(Boolean.TRUE.equals(indexed.get()), "with the pump back the stone bubbles again though its chunk was unloaded"))
+                .thenExecute(() -> h.assertTrue(active(h, s.stone()), "its block is on"))
+                .thenSucceed();
+    }
+
+    /**
      * The cost: four tanks far from everyone, each with a player inside, 100 ticks: the time spent driving their care
      * (written to the log for the report; a generous bound so a slow CI machine does not fail it).
      */

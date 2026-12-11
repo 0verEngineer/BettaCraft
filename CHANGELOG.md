@@ -32,8 +32,10 @@ recipe viewers tell tank, cabinet and light variants apart; the intake sponge fi
   hold, without drawing them down, since nothing around refills them (a long visit no longer lets filters, heaters or
   lights shut down).
 - Air stones (and sponge filters, treasure chest bubblers) placed in an aquarium's interior while a player is inside now
-  bubble at once; before, a stone taken up and put down elsewhere stayed still for the whole visit. Air outlets in
-  interior chunks that were unloaded when the care ran get their state when the chunk loads.
+  bubble at once; before, a stone taken up and put down elsewhere stayed still for the whole visit. They also follow
+  the air pump while nobody is inside: an outlet that was still when its player left kept standing still in the tank
+  (the care skipped outlets in unloaded interior chunks), and an air pump added, removed or powered while nobody was
+  inside did not switch them.
 - With a shader pack (Iris) in a big modpack, a thin wood-coloured line showed between the doors of two neighbouring
   cabinets (the dark joint borrowed the colour of the next texture in the block atlas). Thin cabinet faces now keep a
   texel away from their texture's edge, and a test checks every block model for this.
