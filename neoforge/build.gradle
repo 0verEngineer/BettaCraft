@@ -495,6 +495,16 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.overlaysonly', 'true'
                 systemProperty 'bettacraft.smoketest.overlay', (project.findProperty('overlay') ?: 'jade').toString()
             }
+            if (project.hasProperty('smoketestm795seam')) {
+                // gradlew runClient -Psmoketestm795seam [-Pshaders -Pm795packs=none,<pack.zip>,...] [-Pm795mats=<block ids>] [-Pm795views=front,near,left,right,above,zoom,far]:
+                // the M79.5 scene (the gap between the doors of two cabinets in stones and woods, with and without joints, per shader
+                // pack; guards: no placeholder quad, no wooden quad on the outermost texels; run/screenshots/bettacraft_m795seam_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m795seamonly', 'true'
+                ['m795packs': 'm795packs', 'm795mats': 'm795mats', 'm795views': 'm795views'].each { k, v ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${v}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm77')) {
                 // gradlew runClient -Psmoketestm77 [-Pshaders -Pm77pack=none|<pack.zip>] [-Pm77parts=room,reef,inside,governor]: the M77 scene
                 // (the plant sway without the vertex budget: every plant in range sways, the time of patching and uploading, the
