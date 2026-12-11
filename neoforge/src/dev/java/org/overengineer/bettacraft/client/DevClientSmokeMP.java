@@ -552,6 +552,34 @@ final class DevClientSmokeMP {
                     send("outletmenu ok");
                 });
             }
+            case "cabgroup" -> whenReady(20, 10, () -> Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen cs
+                    && cs.getMenu().size() == 4, () -> {
+                // M79.5: the menu of the four cabinets under the tank (the server opened it): cabinets and filters as this client sees them
+                if (Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s) send("cabgroup " + s.getMenu().size() + "," + s.getMenu().filters());
+                else send("cabgroup none:" + String.valueOf(Minecraft.getInstance().screen).replace(" ", "_"));
+            });
+            case "cabmove" -> then(10, () -> {
+                // M79.5: Dev1 shift-clicks the kelp in its hand into the group (as the mouse does it)
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s && mc.gameMode != null) {
+                    var m = s.getMenu();
+                    mc.gameMode.handleInventoryMouseClick(m.containerId, m.player0() + 27 + mc.player.getInventory().selected, 0,
+                            net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+                    send("cabmove ok");
+                } else {
+                    send("cabmove none");
+                }
+            });
+            case "cabseen" -> whenReady(10, 20, () -> Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen cs
+                    && cs.getMenu().getSlot(org.overengineer.bettacraft.equipment.CabinetMenu.ROW0 + 1).getItem().getCount() == 7, () -> {
+                // M79.5: Dev2's menu shows the kelp in cabinet 1's first storage slot (row 1)
+                if (Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s) {
+                    var st = s.getMenu().getSlot(org.overengineer.bettacraft.equipment.CabinetMenu.ROW0 + 1).getItem();
+                    send("cabseen " + (st.is(net.minecraft.world.item.Items.KELP) ? st.getCount() : 0));
+                } else {
+                    send("cabseen none");
+                }
+            });
             case "container" -> container(args);
             case "place" -> then(12, () -> {
                 // M15: right-click where the server turned the player (in a tank interior)

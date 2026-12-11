@@ -202,6 +202,9 @@ public final class DevSmokeMP {
             case "cabpump" -> check(name + ": air pump in the cabinet and pump sounds off by default " + (a.length > 1 ? a[1] : "?") + " (expected true,false,false)",
                     a.length > 1 && "true,false,false".equals(a[1])); // M29.1
             case "outletmenu" -> check(name + ": cabinet menu with the outlet button (" + (a.length > 1 ? a[1] : "?") + ")", a.length > 1 && "ok".equals(a[1]));
+            // M79.5: both players in the menu of the four cabinets under one tank; Dev2 sees what Dev1 shift-clicked into it
+            case "cabgroup" -> check(name + ": group menu cabinets,filters " + (a.length > 1 ? a[1] : "?") + " (server 4,1)", a.length > 1 && "4,1".equals(a[1]));
+            case "cabseen" -> check(name + ": kelp Dev1 put into cabinet 1, in Dev2's menu " + (a.length > 1 ? a[1] : "?") + " (server 7)", a.length > 1 && "7".equals(a[1]));
             case "monitor" -> { // M27
                 float temp = TankMultiblock.getController(server.overworld(), monitorMin()) instanceof TankBlockEntity mc ? mc.getTank().waterTemp() : Float.NaN;
                 check(name + ": monitor screen, layout, tank name and live " + (a.length > 1 ? a[1] : "?") + " (server 2x1,auto,MPTank,true)",
@@ -673,6 +676,11 @@ public final class DevSmokeMP {
     }
 
     // ------------------------------------------------------------------ the scenario
+
+    /** M79.5: the first cabinet of the group under the small tank (an L of four). */
+    private static BlockPos cabGroup() {
+        return base.offset(-44, 0, 0);
+    }
 
     private static BlockPos monitorMin() {
         return base.offset(-34, 0, 12);
@@ -1168,6 +1176,46 @@ public final class DevSmokeMP {
             BlockPos at = base.offset(-12, 0, 6);
             say("outlets", "all", at.getX() + "," + at.getY() + "," + at.getZ());
         }, () -> reports.containsKey(P1 + ":outletsright,front") && reports.containsKey(P2 + ":outletsright,front"), 20 * 30));
+        // M79.5: a tank on an L of four cabinets; both players have the group menu open, Dev1 shift-clicks kelp into it (the server
+        // puts it into the first free slot of the group, cabinet 1), Dev2's menu shows it
+        steps.add(new Step("cabinet group", () -> {
+            BlockPos at = cabGroup();
+            ServerLevel level = server.overworld();
+            for (int x = -1; x <= 3; x++) for (int z = -3; z <= 2; z++) level.setBlockAndUpdate(at.offset(x, -1, z), net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState());
+            List<BlockPos> cabs = List.of(at, at.east(), at.east(2), at.south());
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) {
+                BlockPos q = at.offset(x, 0, z);
+                level.setBlockAndUpdate(q, cabs.contains(q) ? ModBlocks.CABINET.get().defaultBlockState().setValue(org.overengineer.bettacraft.equipment.CabinetBlock.FACING,
+                        z == 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.WEST) : net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+            }
+            if (level.getBlockEntity(at.south()) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
+                cab.items().setStackInSlot(org.overengineer.bettacraft.equipment.CabinetBlockEntity.FILTER_SLOT, new ItemStack(org.overengineer.bettacraft.registry.ModItems.EXTERNAL_FILTER.get()));
+            }
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) level.setBlockAndUpdate(at.offset(x, 1, z), ModBlocks.TANK.get().defaultBlockState());
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 2; z++) TankMultiblock.onTankBlockAdded(level, at.offset(x, 1, z), null);
+            for (String n : List.of(P1, P2)) {
+                ServerPlayer p = player(n);
+                if (p == null) continue;
+                p.closeContainer();
+                p.resetFallDistance();
+                p.teleportTo(level, at.getX() + 1.5, at.getY(), at.getZ() - 2.0, 0F, 30F);
+                if (level.getBlockEntity(n.equals(P1) ? at.east() : at.south()) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
+                    org.overengineer.bettacraft.equipment.CabinetMenu.open(p, cab);
+                }
+            }
+            hand(P1, new ItemStack(net.minecraft.world.item.Items.KELP, 7));
+            say("cabgroup", "all", at.getX() + "," + at.getY() + "," + at.getZ());
+        }, () -> reports.containsKey(P1 + ":cabgroup") && reports.containsKey(P2 + ":cabgroup"), 20 * 30));
+        steps.add(new Step("cabinet group move", () -> say("cabmove", P1, ""),
+                () -> reports.containsKey(P1 + ":cabmove") && server.overworld().getBlockEntity(cabGroup()) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab
+                        && cab.storage().getStackInSlot(0).is(net.minecraft.world.item.Items.KELP) && cab.storage().getStackInSlot(0).getCount() == 7, 20 * 30));
+        steps.add(new Step("cabinet group seen", () -> say("cabseen", P2, ""), () -> reports.containsKey(P2 + ":cabseen"), 20 * 30));
+        steps.add(new Step("cabinet group closed", () -> {
+            for (String n : List.of(P1, P2)) {
+                ServerPlayer p = player(n);
+                if (p != null) p.closeContainer();
+            }
+        }, () -> true, 20));
         // M44: a row of four cabinets (the second from the viewer's left fixed to a single door, the last one without joints) and
         // the zombie in glass of the M31 terrarium kept walking: every client sees the fronts and moves the zombie's legs
         steps.add(new Step("m44", () -> {
