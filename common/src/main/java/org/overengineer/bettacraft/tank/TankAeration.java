@@ -163,6 +163,67 @@ public final class TankAeration {
         return Math.min(outlets, pumpShare * ServerConfig.getOr(ServerConfig.AIR_OUTLETS_PER_PUMP, 4));
     }
 
+    // ------------------------------------------------------------------ M79.5: outlets at once
+
+    /** Regions whose air outlets changed (placed, broken, regulated): their ACTIVE states are set on the next server tick. */
+    private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet OUTLETS_CHANGED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
+    /** Regions with an outlet in an interior chunk that was not loaded when the care set the states: done when it loads. */
+    private static final it.unimi.dsi.fastutil.ints.IntOpenHashSet OUTLETS_SKIPPED = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
+
+    /** Whether a block is an air outlet of {@link #updateOutlets} (air stone, also the one of a treasure chest; sponge filter). */
+    public static boolean isOutlet(BlockState s) {
+        return s.is(org.overengineer.bettacraft.registry.ModBlocks.AIR_STONE.get())
+                || s.is(org.overengineer.bettacraft.registry.ModBlocks.SPONGE_FILTER_SEGMENT.get())
+                && s.getValue(org.overengineer.bettacraft.equipment.SegmentBlock.PART) == org.overengineer.bettacraft.equipment.SegmentBlock.Part.ANCHOR;
+    }
+
+    /**
+     * Hook of the interior's block changes: an outlet placed, broken or regulated gets its state on the next server tick,
+     * not only with the next care step (a new air stone starts without air). Only its ACTIVE state changing is our own.
+     */
+    public static void onInteriorBlockChanged(int regionId, BlockState oldState, BlockState newState) {
+        if (!isOutlet(oldState) && !isOutlet(newState)) return;
+        if (oldState.getBlock() == newState.getBlock() && oldState.hasProperty(DeviceSegmentBlock.ACTIVE)
+                && oldState.setValue(DeviceSegmentBlock.ACTIVE, newState.getValue(DeviceSegmentBlock.ACTIVE)) == newState) return;
+        OUTLETS_CHANGED.add(regionId);
+    }
+
+    /** Hook of an interior chunk that loaded: outlets skipped while it was unloaded get their state now. */
+    public static void onInteriorChunkLoaded(int regionId) {
+        if (OUTLETS_SKIPPED.remove(regionId)) OUTLETS_CHANGED.add(regionId);
+    }
+
+    /** Every server tick: sets the outlets of the regions that changed (their tank must be loaded; else its care does it). */
+    public static void flushOutletChanges(net.minecraft.server.MinecraftServer server) {
+        if (OUTLETS_CHANGED.isEmpty()) return;
+        int[] ids = OUTLETS_CHANGED.toIntArray();
+        OUTLETS_CHANGED.clear();
+        for (int id : ids) {
+            InteriorRegion r = InteriorRegions.get(server).get(id);
+            if (r == null || !r.built()) continue;
+            ServerLevel level = server.getLevel(r.tankDimension());
+            if (level == null || !level.isLoaded(r.tankMin())) continue;
+            TankBlockEntity c = TankMultiblock.getController(level, r.tankMin());
+            if (c != null && !c.isRemoved() && c.getTank().regionId() == id) refreshOutlets(level, c);
+        }
+    }
+
+    /** Sets the pumps' and outlets' states of a tank now (what the care step does first, without the oxygen). */
+    public static void refreshOutlets(ServerLevel level, TankBlockEntity c) {
+        TankData t = c.getTank();
+        InteriorRegion r = InteriorRegions.get(level.getServer()).get(t.regionId());
+        if (r == null || !r.built()) return;
+        InteriorEquipment eq = InteriorManager.equipment(level.getServer(), r);
+        double waterY = TankCare.waterLocalHeight(t, r.scale());
+        updateOutlets(level, c, r, eq, waterY, air(level, c, eq, waterY));
+    }
+
+    /** A new world: the region ids of the last one mean nothing. */
+    public static void forgetOutletChanges() {
+        OUTLETS_CHANGED.clear();
+        OUTLETS_SKIPPED.clear();
+    }
+
     /** Sets the pumps' state and the ACTIVE state of the stones and sponge filters (only where it changes). */
     private static void updateOutlets(ServerLevel level, TankBlockEntity c, InteriorRegion r, InteriorEquipment eq, double waterY, Air air) {
         List<org.overengineer.bettacraft.equipment.AirSource> pumps = TankEquipment.airPumps(level, c);
@@ -181,7 +242,10 @@ public final class TankAeration {
         float surface = (float) (org.overengineer.bettacraft.tank.interior.InteriorRegion.BASE_Y + waterY);
         for (long l : eq.airStones()) {
             BlockPos p = r.toWorld(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l));
-            if (!interior.isLoaded(p)) continue;
+            if (!interior.isLoaded(p)) { // M79.5: caught up when its chunk loads
+                OUTLETS_SKIPPED.add(r.id());
+                continue;
+            }
             BlockState s = interior.getBlockState(p);
             if (!s.hasProperty(DeviceSegmentBlock.ACTIVE)) continue;
             boolean on = air.supply() > 0 && BlockPos.getY(l) < waterY && org.overengineer.bettacraft.equipment.Regulator.share(s) > 0;
@@ -190,7 +254,10 @@ public final class TankAeration {
         }
         for (long l : eq.spongeFilters()) {
             BlockPos p = r.toWorld(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l));
-            if (!interior.isLoaded(p)) continue;
+            if (!interior.isLoaded(p)) {
+                OUTLETS_SKIPPED.add(r.id());
+                continue;
+            }
             BlockState s = interior.getBlockState(p);
             if (!s.hasProperty(DeviceSegmentBlock.ACTIVE)) continue;
             boolean on = air.supply() > 0 && BlockPos.getY(l) < waterY && Features.enabled(Feature.MORE_INTERNAL_FILTERS);
