@@ -4,6 +4,40 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+All cabinets under a tank are one group with one menu; the care of an aquarium goes on while you are in its interior;
+recipe viewers tell tank, cabinet and light variants apart; the intake sponge fits on a cabinet with a plain right-click.
+
+### Changed
+- All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
+  or woods). A right-click on any of them opens one menu listing every cabinet: its filter slot, the outlet side of that
+  filter and its nine storage slots (scrolled four at a time). Above the list are the selected cabinet's heaters, sump,
+  air pump, filter power, shaft and front. Every cabinet keeps its own slots; breaking one drops only its own content.
+  Cabinets under no tank stay on their own, and two tanks are two groups.
+- The outlet side belongs to each filter and is set in that filter's row. The button is greyed out in a cabinet without a
+  filter or air pump, where it used to look like it did nothing.
+- A heater or cooler used on a cabinet now goes into a filter of the group with a free heater slot.
+- Jade, WTHIT and The One Probe show the whole group on every cabinet (cabinets, filters, intake sponges).
+
+### Fixed
+- Right-clicking a cabinet or an external filter with the intake sponge opened the menu instead of fitting the sponge. On
+  a cabinet the sponge now goes on the next filter of the group without one ("Intake sponge fitted (2/3 filters
+  protected)"), and the menu shows the same count.
+- The care of an aquarium (water values, feeding, growth and breeding, aeration, its feeders and other devices) no longer
+  stops while players are in its interior. In single player it stopped 15 seconds after entering, and on servers whenever
+  nobody stood near the aquarium; the time inside was lost, or with `simulateUnloadedTime` came as one burst when the
+  player left.
+- During a visit to the interior, an aquarium and its devices keep running on what their FE stores and wound springs
+  hold, without drawing them down, since nothing around refills them (a long visit no longer lets filters, heaters or
+  lights shut down).
+- Air stones (and sponge filters, treasure chest bubblers) placed in an aquarium's interior while a player is inside now
+  bubble at once; before, a stone taken up and put down elsewhere stayed still for the whole visit. Air outlets in
+  interior chunks that were unloaded when the care ran get their state when the chunk loads.
+- JEI, REI and EMI now show tanks of different glass and style (Glass Tank and Clear Glass Tank), cabinets of different
+  wood or stone and coloured tank lights as separate entries. Transferring "textured to clean" with only clear tanks in
+  the inventory is refused, so a clear tank no longer turns into a textured one.
+
 ## [1.66.0] - 2026-12-09
 
 Any bucket of water catches any water animal in the world; a handbook section on aquarium plants and corals in ponds; one
