@@ -32,7 +32,7 @@ Coolers go wherever heaters go:
 
 * **In the interior** as a rod (6, 9 or 12 blocks high at scale 16); it only cools while its lowest block is under water.
 * **In an external filter**, in one of its two slots, also mixed with a heater (for example one heater and one cooler).
-* In the filter of an [aquarium cabinet](cabinet.md).
+* In the heater slots of an [aquarium cabinet](cabinet.md) (also without a filter in it).
 * Not for ponds: a pond is cooled by [pond coolers](../ponds/pond_heater.md) (256 water blocks each), segments of a
   [multiblock filter](multiblock_filter.md).
 
