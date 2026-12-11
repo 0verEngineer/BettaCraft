@@ -955,13 +955,7 @@ def m44(out_en: Path) -> None:
         sheet.paste(s, (0, y))
         y += s.height + 4
     save(sheet, out_en / "cabinet_fronts.png")
-    shot, box = M44_MENU
-    src = SHOTS / f"{shot}.png"
-    if src.exists():
-        im = Image.open(src).convert("RGB").crop(box)
-        save(im.resize((im.width * 2, im.height * 2), Image.NEAREST), out_en / "cabinet_front_menu.png")
-    else:
-        print("missing", src)
+    # M79.5: cabinet_front_menu.png comes from the M79.5 scene now (the menu of a cabinet group), see m79_5
 
 
 # M46 scene (DevClientSmokeM46, -Psmoketestm46): the wild carpet cushions in a swamp pool, the leopard gecko morphs (adults in
@@ -1373,6 +1367,24 @@ def m75(out_en: Path, out_de: Path) -> None:
             print("missing", src)
 
 
+# M79.5 scene (DevClientSmokeM795, -Psmoketestm795, GUI scale 4 in a 1280 x 960 window): the menu of six cabinets under one tank
+# with cabinet 6 selected; the whole upper part (strip of the selected cabinet and the list) and the title row with the front button
+M795_MENU = ("bettacraft_m795_menu_selected", (96, 14, 1186, 562), (96, 14, 1186, 160))
+
+
+def m79_5(out_en: Path) -> None:
+    shot, box, top = M795_MENU
+    src = SHOTS / f"{shot}.png"
+    if not src.exists():
+        print("missing", src)
+        return
+    full = Image.open(src).convert("RGB")
+    im = full.crop(box)
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "cabinet_group_menu.png")
+    im = full.crop(top)
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "cabinet_front_menu.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1387,6 +1399,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m79.5"]:
+        m79_5(out_en)
+        return 0
     if sys.argv[1:] == ["m75"]:
         m75(out_en, out_de)
         return 0
@@ -1442,6 +1457,7 @@ def main() -> int:
         return 0
     if sys.argv[1:] == ["m44"]:
         m44(out_en)
+        m79_5(out_en)
         return 0
     if sys.argv[1:] == ["m41"]:
         m41(out_en)
