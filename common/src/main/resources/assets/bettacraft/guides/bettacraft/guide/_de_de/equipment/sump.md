@@ -14,7 +14,7 @@ item_ids:
 
 Ein **Technikbecken** (Sump) ist ein zweites, kleines Becken im [Unterschrank](cabinet.md) unter dem Aquarium. Das Wasser
 läuft über einen Überlauf hinunter, eine Rücklaufpumpe bringt es wieder hoch. Das Technikbecken kommt in den
-**Technikbecken-Platz** eines Unterschranks (zwischen den Heizer-Plätzen und dem Luftpumpen-Platz).
+**Technikbecken-Platz** eines Unterschranks (in der Gruppen-Leiste des Schrank-Menüs, rechts der Luftpumpen).
 
 * **Mehr Wasser:** Jedes Technikbecken fügt dem Becken **0,5 Blöcke Wasser** hinzu (`sump.sumpWaterBlocks`): Abfall, Nitrat
   und dosierte Werte verteilen sich auf mehr Wasser und ändern sich langsamer, und das Becken hat Platz für mehr Tiere.
