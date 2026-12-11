@@ -25,6 +25,8 @@ Wasseroberfläche, innen und in der Miniatur des Aquariums draußen, und er spru
 * Starke Belüftung **treibt auch CO2 aus**; das wird wichtig, sobald CO2 für die Pflanzen dosiert werden kann.
 * **Leistungsregler:** Rechtsklick auf den Stein oder Schleichen + Mausrad: 0 bis 100 %. Bei 0 % bleibt er still.
 * Nur Steine **unter Wasser** wirken.
+* Ein Stein, den du abbaust und woanders unter Wasser wieder hinstellst, sprudelt sofort wieder; er kommt mit 100 %
+  zurück (die Reglerstellung gehört zum Block, nicht zum Gegenstand).
 
 ## Bezug
 

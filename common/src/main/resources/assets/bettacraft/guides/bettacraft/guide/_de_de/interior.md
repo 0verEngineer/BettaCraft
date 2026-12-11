@@ -27,6 +27,9 @@ und das Aquarium zeigt es als **Miniatur** hinter dem Glas.
   was die anderen bauen, und die Miniatur draußen folgt.
 * Solange jemand drin ist, lässt sich das Aquarium **nicht abbauen**: weder von Hand (keiner seiner Blöcke) noch durch
   Explosionen, und Kolben bewegen Aquarium-Blöcke ohnehin nicht. Die Meldung nennt, wer drin ist.
+* Die **Pflege des Aquariums läuft weiter, während du drin bist**, auch wenn sonst niemand in der Nähe ist: Wasserwerte,
+  Füttern, Wachstum und Zucht, die Luft der Luftsteine und die Bettacraft-Geräte daneben (Futterautomaten, Filter, CO2,
+  Dosierpumpen). Sonst läuft um das Aquarium herum nichts weiter.
 
 ![Der Verlassen-Hinweis unten links](images/interior_leave_hint.png)
 * Bei einem gesperrten Aquarium dürfen nur Besitzer und Operatoren hinein und bauen.
