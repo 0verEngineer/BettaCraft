@@ -24,6 +24,11 @@ public interface FilterHost {
     /** Puts a heater into a free slot; false if there is none (or no filter). */
     boolean insertHeater(ItemStack heater);
 
+    /** M79.5: whether the heaters need a filter to work (a cabinet's heaters do not: they belong to the cabinet). */
+    default boolean heatersNeedFilter() {
+        return true;
+    }
+
     /** M66.5: the client's render box of the filter's hose, worked out once a second (null: every frame). */
     @Nullable
     default org.overengineer.bettacraft.util.RenderBoxCache renderBoxCache() {
@@ -54,21 +59,21 @@ public interface FilterHost {
     default void setIntakeSponge(boolean on) {}
 
     default int heaterBlocks() {
-        if (!hasFilter()) return 0;
+        if (heatersNeedFilter() && !hasFilter()) return 0;
         int sum = 0;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) sum += FilterHeaters.capacity(heater(i));
         return sum;
     }
 
     default int coolerBlocks() {
-        if (!hasFilter()) return 0;
+        if (heatersNeedFilter() && !hasFilter()) return 0;
         int sum = 0;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) sum += FilterHeaters.coolingCapacity(heater(i));
         return sum;
     }
 
     default int coolerCount() {
-        if (!hasFilter()) return 0;
+        if (heatersNeedFilter() && !hasFilter()) return 0;
         int n = 0;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) if (FilterHeaters.isCooler(heater(i))) n++;
         return n;
@@ -76,14 +81,14 @@ public interface FilterHost {
 
     /** Heaters and coolers in the slots. */
     default int heaterCount() {
-        if (!hasFilter()) return 0;
+        if (heatersNeedFilter() && !hasFilter()) return 0;
         int n = 0;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) if (!heater(i).isEmpty()) n++;
         return n;
     }
 
     default int freeHeaterSlots() {
-        return hasFilter() ? FilterHeaters.SLOTS - heaterCount() : 0;
+        return heatersNeedFilter() && !hasFilter() ? 0 : FilterHeaters.SLOTS - heaterCount();
     }
 
     /** Controller of the tank this filter is attached to (also on the client, with the client view). */

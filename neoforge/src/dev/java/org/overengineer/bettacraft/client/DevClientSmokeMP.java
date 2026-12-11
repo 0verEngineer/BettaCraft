@@ -555,7 +555,10 @@ final class DevClientSmokeMP {
             case "cabgroup" -> whenReady(20, 10, () -> Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen cs
                     && cs.getMenu().size() == 4, () -> {
                 // M79.5: the menu of the four cabinets under the tank (the server opened it): cabinets and filters as this client sees them
-                if (Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s) send("cabgroup " + s.getMenu().size() + "," + s.getMenu().filters());
+                if (Minecraft.getInstance().screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s) {
+                    s.scrollForTest(0); // the list from cabinet 1 (three rows: a menu opened at cabinet 4 starts further down)
+                    send("cabgroup " + s.getMenu().size() + "," + s.getMenu().filters());
+                }
                 else send("cabgroup none:" + String.valueOf(Minecraft.getInstance().screen).replace(" ", "_"));
             });
             case "cabmove" -> then(10, () -> {

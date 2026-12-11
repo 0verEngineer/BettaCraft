@@ -6,11 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -27,27 +25,33 @@ import org.overengineer.bettacraft.registry.ModMenus;
 
 /**
  * Cabinet menu. M79.5: it opens every cabinet of the group ({@link CabinetGroup}: all cabinets under one tank) at once. A list
- * of rows, one per cabinet (scrolled four at a time): its filter slot, the outlet side of that filter and its nine storage
- * slots. Above the list the selected cabinet (the clicked one; the number button of a row selects another): the two heater
- * slots of its filter, its sump and air pump, the power regulator of its filter, its Create shaft, front and joints. Each
+ * of rows, one per cabinet (scrolled three at a time; M79.5: four before the group strip took their room): its filter slot, the outlet side of that filter and its nine storage
+ * slots. Above the list the group strip: the air pump, sump and two heater / cooler slots of every cabinet of the group
+ * ({@link #GROUP_PAGE} cabinets at a time, paged), no selection needed. At the top the selected cabinet (the clicked one; the
+ * number button of a row selects another): the power regulator of its filter, its Create shaft, front and joints. Each
  * cabinet keeps its own slots; the menu only shows them together.
  * <p>
- * The slots of the rows and of the selected cabinet are fixed menu slots whose content comes from the cabinet at the scroll
- * position (server) or from the client's copy of that cabinet; scrolling and selecting are menu buttons, after which the server
- * sends the whole content again.
+ * The slots of the rows and of the group strip are fixed menu slots whose content comes from the cabinet at the scroll / page
+ * position (server) or from the client's copy of that cabinet; scrolling, paging and selecting are menu buttons, after which
+ * the server sends the whole content again.
  */
 public class CabinetMenu extends AbstractContainerMenu {
-    /** The panel: width, rows shown at once, the strip of the selected cabinet and the list. */
-    public static final int WIDTH = 274, ROWS = 4, ROW_H = 18, DETAIL_Y = 18, LIST_Y = 64;
-    /** Slot positions of the selected cabinet: the heaters of its filter, its sump, its air pump. */
-    public static final int HEATER_X = 32, HEATER_Y = DETAIL_Y, SUMP_X = 76, SUMP_Y = DETAIL_Y, AIR_PUMP_X = 116, AIR_PUMP_Y = DETAIL_Y;
+    /** The panel: width, rows shown at once, the strip of the selected cabinet, the group strip and the list. */
+    public static final int WIDTH = 274, ROWS = 3, ROW_H = 18, DETAIL_Y = 17, GROUP_Y = 38, LIST_Y = 77;
+    /**
+     * The group strip, {@link #GROUP_PAGE} cabinets at a time: the first line their air pumps, then their sumps (each with the
+     * button that opens its chambers), the second line their heater / cooler slots (two per cabinet), then the pager.
+     */
+    public static final int GROUP_PAGE = 5, PUMP_X = 8, SUMP_X = 106, SUMP_STEP = 30, HEATER_X = 8, HEATER_Y = GROUP_Y + 18, PAGER_X = 196;
     /** Positions in a row: the filter slot, the outlet button between it and the storage, the storage. */
     public static final int ROW_FILTER_X = 26, ROW_OUTLET_X = 45, ROW_OUTLET_W = 46, STORAGE_X = 93, SCROLL_X = 258, SCROLL_W = 8;
     public static final int INV_X = (WIDTH - 162) / 2;
-    /** Menu slot indices: the selected cabinet's filter (hidden: its heaters need it on the client), heaters, air pump, sump, then the rows. */
-    public static final int SELECTED_FILTER = 0, HEATER0 = 1, AIR_PUMP = 3, SUMP = 4, ROW0 = 5, PER_ROW = 1 + CabinetBlockEntity.STORAGE;
-    /** M49: the button that opens the sump's chambers. */
-    public static final int BUTTON_SUMP = 60;
+    /** Menu slot indices: the group strip (air pumps, sumps, heaters of the cabinets of the page), then the rows. */
+    public static final int AIR_PUMP0 = 0, SUMP0 = GROUP_PAGE, HEATER0 = 2 * GROUP_PAGE, ROW0 = 4 * GROUP_PAGE, PER_ROW = 1 + CabinetBlockEntity.STORAGE;
+    /** M49: the button that opens the sump chambers of cabinet i ({@code BUTTON_SUMP0 + i}). */
+    public static final int BUTTON_SUMP0 = 3500;
+    /** M79.5: shows page p of the group strip ({@code BUTTON_PAGE0 + p}). */
+    public static final int BUTTON_PAGE0 = 3000;
     /** M22.4: menu button ids 0..3 set the outlet side ({@link OutletSide} ordinal) of the selected cabinet's filter. */
     public static final int BUTTON_OUTLET0 = 0;
     /** M41: menu buttons: the next / previous side of the Create shaft that the server allows. */
@@ -69,7 +73,7 @@ public class CabinetMenu extends AbstractContainerMenu {
     private final List<BlockPos> positions;
     /** Client: a copy of every cabinet's slots (filled by the server's slot updates of the rows shown). */
     private final ItemStackHandler[] client;
-    private final DataSlot offset = DataSlot.standalone(), selected = DataSlot.standalone();
+    private final DataSlot offset = DataSlot.standalone(), selected = DataSlot.standalone(), page = DataSlot.standalone();
     private final int[] clientInfo;
 
     /** Client: reads the group the server wrote ({@link #open}); a plain position (or nothing) is a group of one. */
@@ -132,17 +136,24 @@ public class CabinetMenu extends AbstractContainerMenu {
         this.clientInfo = new int[size];
         selected.set(Math.max(0, Math.min(size - 1, selectedAtStart)));
         offset.set(Math.max(0, Math.min(size - visible, selected.get() - visible + 1)));
-        // the selected cabinet
-        addSlot(new GroupSlot(this::selectedItems, CabinetBlockEntity.FILTER_SLOT, -10000, -10000) {
-            @Override
-            public boolean isActive() {
-                return false; // its row shows it; here only for the heaters (they live in the filter item)
+        page.set(selected.get() / GROUP_PAGE); // the page with the selected cabinet
+        // the group strip: air pumps (M29.1), sumps (M49), heaters and coolers (M79.5) of the cabinets of the page
+        for (int k = 0; k < GROUP_PAGE; k++) {
+            int col = k;
+            addSlot(new StripSlot(() -> pageItems(col), () -> pageCabinet(col) >= 0, CabinetBlockEntity.AIR_PUMP_SLOT, PUMP_X + k * 18, GROUP_Y));
+        }
+        for (int k = 0; k < GROUP_PAGE; k++) {
+            int col = k;
+            addSlot(new StripSlot(() -> pageItems(col), () -> pageCabinet(col) >= 0 && (Sump.enabled() || hasSump(pageCabinet(col))),
+                    CabinetBlockEntity.SUMP_SLOT, SUMP_X + k * SUMP_STEP, GROUP_Y));
+        }
+        for (int k = 0; k < GROUP_PAGE; k++) {
+            int col = k;
+            for (int h = 0; h < FilterHeaters.SLOTS; h++) {
+                addSlot(new StripSlot(() -> pageItems(col), () -> pageCabinet(col) >= 0, CabinetBlockEntity.HEATER_SLOT0 + h,
+                        HEATER_X + (k * FilterHeaters.SLOTS + h) * 18, HEATER_Y));
             }
-        });
-        FilterItemHeaters heaters = new FilterItemHeaters();
-        for (int i = 0; i < 2; i++) addSlot(new HeaterSlot(heaters, i, HEATER_X + i * 18, HEATER_Y));
-        addSlot(new GroupSlot(this::selectedItems, CabinetBlockEntity.AIR_PUMP_SLOT, AIR_PUMP_X, AIR_PUMP_Y)); // M29.1
-        addSlot(new GroupSlot(this::selectedItems, CabinetBlockEntity.SUMP_SLOT, SUMP_X, SUMP_Y)); // M49
+        }
         // the rows
         for (int r = 0; r < visible; r++) {
             int row = r;
@@ -162,6 +173,7 @@ public class CabinetMenu extends AbstractContainerMenu {
         addDataSlot(serverValue(drive, () -> driveValue(selectedCabinet()))); // M41
         addDataSlot(serverValue(offset, offset::get));
         addDataSlot(serverValue(selected, selected::get));
+        addDataSlot(serverValue(page, page::get));
         for (int i = 0; i < size; i++) {
             int k = i;
             addDataSlot(new DataSlot() {
@@ -247,6 +259,30 @@ public class CabinetMenu extends AbstractContainerMenu {
     /** The selected cabinet (index in the group). */
     public int selected() {
         return Math.max(0, Math.min(size - 1, selected.get()));
+    }
+
+    /** Pages of the group strip. */
+    public int pages() {
+        return Math.max(1, (size + GROUP_PAGE - 1) / GROUP_PAGE);
+    }
+
+    /** The page of the group strip shown. */
+    public int page() {
+        return Math.max(0, Math.min(pages() - 1, page.get()));
+    }
+
+    /** Client: shows page {@code p} of the group strip at once (the screen then tells the server with {@link #BUTTON_PAGE0}). */
+    public boolean pageLocally(int p) {
+        int q = Math.max(0, Math.min(pages() - 1, p));
+        if (q == page()) return false;
+        page.set(q);
+        return true;
+    }
+
+    /** The group index of column {@code col} of the group strip, or -1 when the page has no cabinet there. */
+    public int pageCabinet(int col) {
+        int i = page() * GROUP_PAGE + col;
+        return i < size ? i : -1;
     }
 
     /** Client: shows rows from {@code row} on at once (the screen then tells the server with {@link #BUTTON_SCROLL0}). */
@@ -337,6 +373,48 @@ public class CabinetMenu extends AbstractContainerMenu {
         if (group == null) return client[selected()];
         CabinetBlockEntity c = selectedCabinet();
         return c == null ? NONE : c.items();
+    }
+
+    /** The slots of the cabinet in column {@code col} of the group strip. */
+    private IItemHandlerModifiable pageItems(int col) {
+        int i = pageCabinet(col);
+        if (i < 0) return NONE;
+        if (group == null) return client[i];
+        CabinetBlockEntity c = at(i);
+        return c == null ? NONE : c.items();
+    }
+
+    /** The items of cabinet {@code i} as the menu sees them (client: its copy). */
+    private IItemHandler items(int i) {
+        if (i < 0 || i >= size) return NONE;
+        if (group == null) return client[i];
+        CabinetBlockEntity c = at(i);
+        return c == null ? NONE : c.items();
+    }
+
+    /** M49: a sump sits in cabinet {@code i}. */
+    public boolean hasSump(int i) {
+        return !items(i).getStackInSlot(CabinetBlockEntity.SUMP_SLOT).isEmpty();
+    }
+
+    /** M79.5: a slot of the group strip: shown only where the page has a cabinet (and, for the sumps, where they are on). */
+    private static final class StripSlot extends GroupSlot {
+        private final java.util.function.BooleanSupplier active;
+
+        StripSlot(java.util.function.Supplier<IItemHandlerModifiable> handler, java.util.function.BooleanSupplier active, int index, int x, int y) {
+            super(handler, index, x, y);
+            this.active = active;
+        }
+
+        @Override
+        public boolean isActive() {
+            return active.getAsBoolean();
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return isActive() && super.mayPlace(stack);
+        }
     }
 
     /** A slot whose cabinet follows the scroll position or the selection. */
@@ -448,6 +526,21 @@ public class CabinetMenu extends AbstractContainerMenu {
             c.setOutletSide(OutletSide.byIndex(side));
             return true;
         }
+        if (id >= BUTTON_SUMP0 && id < BUTTON_SUMP0 + size) { // M49: the chambers of cabinet i's sump in their own window
+            CabinetBlockEntity sc = at(id - BUTTON_SUMP0);
+            if (sc == null || !Sump.enabled() || !sc.hasSump() || !(player instanceof ServerPlayer sp)) return false;
+            BlockPos pos = sc.getBlockPos();
+            org.overengineer.bettacraft.platform.Platform.get().openMenu(sp, new SimpleMenuProvider((cid, pinv, p) -> new SumpMenu(cid, pinv, sc),
+                    Component.translatable("gui.bettacraft.sump.title")), b -> b.writeBlockPos(pos));
+            return true;
+        }
+        if (id >= BUTTON_PAGE0 && id < BUTTON_SUMP0) { // M79.5: another page of the group strip
+            int p = id - BUTTON_PAGE0;
+            if (p >= pages()) return false;
+            page.set(p);
+            sendAllDataToRemote(); // the strip shows other cabinets now
+            return true;
+        }
         if (id >= BUTTON_SCROLL0) { // M79.5: the list scrolled
             int o = id - BUTTON_SCROLL0;
             if (o > size - visible) return false;
@@ -465,13 +558,6 @@ public class CabinetMenu extends AbstractContainerMenu {
         CabinetBlockEntity cab = selectedCabinet();
         if (cab == null) return false;
         if (powerButton(id, cab)) return true;
-        if (id == BUTTON_SUMP) { // M49: the chambers of the sump in their own window
-            if (!Sump.enabled() || !cab.hasSump() || !(player instanceof ServerPlayer sp)) return false;
-            BlockPos pos = cab.getBlockPos();
-            org.overengineer.bettacraft.platform.Platform.get().openMenu(sp, new SimpleMenuProvider((cid, pinv, p) -> new SumpMenu(cid, pinv, cab),
-                    Component.translatable("gui.bettacraft.sump.title")), b -> b.writeBlockPos(pos));
-            return true;
-        }
         if (id == BUTTON_DRIVE_NEXT || id == BUTTON_DRIVE_PREVIOUS) { // M41
             if (!org.overengineer.bettacraft.tank.TankDrive.cabinetsEnabled()) return false;
             cab.setDriveSide(nextAllowed(cab.driveSetting(), id == BUTTON_DRIVE_NEXT));
@@ -533,14 +619,9 @@ public class CabinetMenu extends AbstractContainerMenu {
         return true;
     }
 
-    /** Whether the selected cabinet has a filter (its heater slots are open). */
+    /** Whether the selected cabinet has a filter (its power regulator is shown). */
     public boolean hasFilter() {
         return !selectedItems().getStackInSlot(CabinetBlockEntity.FILTER_SLOT).isEmpty();
-    }
-
-    /** M49: a sump sits in the selected cabinet. */
-    public boolean hasSump() {
-        return !selectedItems().getStackInSlot(CabinetBlockEntity.SUMP_SLOT).isEmpty();
     }
 
     /** The first player inventory slot. */
@@ -563,38 +644,49 @@ public class CabinetMenu extends AbstractContainerMenu {
             else slot.setChanged();
             return copy;
         }
-        if (Sump.isSump(s) && !slots.get(SUMP).hasItem() && slots.get(SUMP).mayPlace(s)) { // M49: into the selected cabinet
-            if (!moveItemStackTo(s, SUMP, SUMP + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModItems.AIR_PUMP.get()) && !slots.get(AIR_PUMP).hasItem() && slots.get(AIR_PUMP).mayPlace(s)) { // M29.1
-            if (!moveItemStackTo(s, AIR_PUMP, AIR_PUMP + 1, false)) return ItemStack.EMPTY;
-        } else if (FilterHeaters.isHeater(s) && hasFilter() && (!slots.get(HEATER0).hasItem() || !slots.get(HEATER0 + 1).hasItem())) {
-            if (!moveItemStackTo(s, HEATER0, HEATER0 + 2, false)) return ItemStack.EMPTY;
-        } else {
-            // M79.5: filters into the free filter slots of the group (the selected cabinet first), the rest into the group's
-            // storage (onto stacks first, like a large chest); the client guesses nothing, the server sends the result
-            if (group == null) return ItemStack.EMPTY;
-            ItemStack rest = s.copy();
-            if (rest.is(ModItems.EXTERNAL_FILTER.get())) rest = intoFilterSlots(rest);
-            if (!rest.isEmpty()) rest = intoStorage(rest);
-            if (rest.getCount() == s.getCount()) return ItemStack.EMPTY;
-            slot.setByPlayer(rest.isEmpty() ? ItemStack.EMPTY : rest);
-            return copy;
-        }
-        if (s.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
+        // M79.5: air pumps, sumps and heaters / coolers into the first free slot of the group strip (the cabinets of the page
+        // shown first), filters into the free filter slots of the group (the selected cabinet first), the rest into the group's
+        // storage (onto stacks first, like a large chest); the client guesses nothing, the server sends the result
+        if (group == null) return ItemStack.EMPTY;
+        ItemStack rest = s.copy();
+        if (rest.is(ModItems.AIR_PUMP.get())) rest = intoGroupSlots(rest, CabinetBlockEntity.AIR_PUMP_SLOT, 1, pageFirst());
+        else if (Sump.isSump(rest)) rest = Sump.enabled() ? intoGroupSlots(rest, CabinetBlockEntity.SUMP_SLOT, 1, pageFirst()) : rest;
+        else if (FilterHeaters.isHeater(rest)) rest = intoGroupSlots(rest, CabinetBlockEntity.HEATER_SLOT0, FilterHeaters.SLOTS, pageFirst());
+        else if (rest.is(ModItems.EXTERNAL_FILTER.get())) rest = intoGroupSlots(rest, CabinetBlockEntity.FILTER_SLOT, 1, selectedFirst());
+        if (!rest.isEmpty()) rest = intoStorage(rest);
+        if (rest.getCount() == s.getCount()) return ItemStack.EMPTY;
+        slot.setByPlayer(rest.isEmpty() ? ItemStack.EMPTY : rest);
         return copy;
     }
 
-    /** Server: filters into the selected cabinet's empty filter slot, then the empty ones of the group; returns the rest. */
-    private ItemStack intoFilterSlots(ItemStack s) {
+    /** Server: the cabinets of the group, those of the group strip's page first. */
+    private List<CabinetBlockEntity> pageFirst() {
+        List<CabinetBlockEntity> order = new ArrayList<>();
+        for (int k = 0; k < GROUP_PAGE; k++) {
+            CabinetBlockEntity c = at(pageCabinet(k));
+            if (c != null) order.add(c);
+        }
+        for (int i = 0; i < size; i++) if (at(i) != null && !order.contains(at(i))) order.add(at(i));
+        return order;
+    }
+
+    /** Server: the cabinets of the group, the selected one first. */
+    private List<CabinetBlockEntity> selectedFirst() {
         List<CabinetBlockEntity> order = new ArrayList<>();
         CabinetBlockEntity sel = selectedCabinet();
         if (sel != null) order.add(sel);
         for (int i = 0; i < size; i++) if (at(i) != null && at(i) != sel) order.add(at(i));
+        return order;
+    }
+
+    /** Server: into the empty slots {@code first .. first + n - 1} of the cabinets in {@code order}; returns the rest. */
+    private static ItemStack intoGroupSlots(ItemStack s, int first, int n, List<CabinetBlockEntity> order) {
         ItemStack rest = s.copy();
         for (CabinetBlockEntity c : order) {
+            for (int k = first; k < first + n && !rest.isEmpty(); k++) {
+                if (c.items().getStackInSlot(k).isEmpty()) rest = c.items().insertItem(k, rest, false);
+            }
             if (rest.isEmpty()) break;
-            if (c.items().getStackInSlot(CabinetBlockEntity.FILTER_SLOT).isEmpty()) rest = c.items().insertItem(CabinetBlockEntity.FILTER_SLOT, rest, false);
         }
         return rest;
     }
@@ -625,105 +717,5 @@ public class CabinetMenu extends AbstractContainerMenu {
             if (player.distanceToSqr(c.getBlockPos().getCenter()) <= 64.0) near = true;
         }
         return near;
-    }
-
-    /** The heaters inside the filter item in the selected cabinet's filter slot, as a two-slot container (component in and out). */
-    private final class FilterItemHeaters implements Container {
-        private ItemStack filter() {
-            return selectedItems().getStackInSlot(CabinetBlockEntity.FILTER_SLOT);
-        }
-
-        private void store(NonNullList<ItemStack> list) {
-            ItemStack f = filter().copy();
-            FilterHeaters.write(f, list);
-            selectedItems().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, f);
-        }
-
-        @Override
-        public int getContainerSize() {
-            return 2;
-        }
-
-        @Override
-        public boolean isEmpty() {
-            for (ItemStack s : FilterHeaters.read(filter())) if (!s.isEmpty()) return false;
-            return true;
-        }
-
-        @Override
-        public ItemStack getItem(int slot) {
-            ItemStack f = filter();
-            return f.isEmpty() ? ItemStack.EMPTY : FilterHeaters.read(f).get(slot);
-        }
-
-        @Override
-        public ItemStack removeItem(int slot, int amount) {
-            ItemStack f = filter();
-            if (f.isEmpty() || amount <= 0) return ItemStack.EMPTY;
-            NonNullList<ItemStack> list = FilterHeaters.read(f);
-            ItemStack out = list.get(slot).split(amount);
-            if (!out.isEmpty()) store(list);
-            return out;
-        }
-
-        @Override
-        public ItemStack removeItemNoUpdate(int slot) {
-            return removeItem(slot, 64);
-        }
-
-        @Override
-        public void setItem(int slot, ItemStack stack) {
-            if (filter().isEmpty()) return;
-            NonNullList<ItemStack> list = FilterHeaters.read(filter());
-            list.set(slot, stack);
-            store(list);
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 1;
-        }
-
-        @Override
-        public void setChanged() {
-            CabinetBlockEntity c = selectedCabinet();
-            if (c != null) c.setChanged();
-        }
-
-        @Override
-        public boolean stillValid(Player player) {
-            return true;
-        }
-
-        @Override
-        public boolean canPlaceItem(int slot, ItemStack stack) {
-            return !filter().isEmpty() && FilterHeaters.isHeater(stack);
-        }
-
-        @Override
-        public void clearContent() {
-            if (!filter().isEmpty()) store(NonNullList.withSize(2, ItemStack.EMPTY));
-        }
-    }
-
-    private final class HeaterSlot extends Slot {
-        HeaterSlot(Container c, int index, int x, int y) {
-            super(c, index, x, y);
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return hasFilter() && FilterHeaters.isHeater(stack);
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return 1;
-        }
-
-        @Override
-        public boolean isActive() {
-            return hasFilter();
-        }
     }
 }
