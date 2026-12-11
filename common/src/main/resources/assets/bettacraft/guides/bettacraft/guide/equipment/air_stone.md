@@ -25,6 +25,8 @@ it to the water surface, inside and in the miniature of the aquarium outside, an
 * Strong aeration also **drives out CO2**; that will matter once CO2 can be dosed for the plants.
 * **Power regulator:** right-click the stone or sneak + mouse wheel: 0 to 100 %. At 0 % it stays still.
 * Only stones **under water** work.
+* A stone you take up and put down elsewhere under water bubbles again at once; it comes back at 100 % (the regulator
+  setting stays with the block, not the item).
 
 ## Obtaining
 
