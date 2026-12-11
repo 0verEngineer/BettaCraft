@@ -32,6 +32,7 @@ import org.overengineer.bettacraft.tank.TankCare;
 import org.overengineer.bettacraft.tank.TankEquipment;
 import org.overengineer.bettacraft.tank.TankInteractions;
 import org.overengineer.bettacraft.tank.TankMultiblock;
+import org.overengineer.bettacraft.tank.TankPower;
 import org.overengineer.bettacraft.tank.VisitedTankCare;
 import org.overengineer.bettacraft.tank.interior.InteriorManager;
 import org.overengineer.bettacraft.tank.interior.InteriorRegion;
@@ -192,6 +193,85 @@ public final class VisitedTankGameTests {
     }
 
     /**
+     * Power during a long visit in a level without players: the generators and cables around the tank do not tick, so
+     * nothing refills its FE store. A tank with an external filter and a heater on hard power costs keeps both running
+     * for 600 driven ticks (30 care steps) on a store that holds only three steps of its demand, and draws nothing from it;
+     * back in a ticking level it draws again.
+     */
+    @GameTest(template = EMPTY, batch = BATCH + "_power", timeoutTicks = 1000)
+    public static void poweredTankKeepsRunningDuringALongVisit(GameTestHelper h) {
+        ServerLevel level = h.getLevel().getServer().getLevel(Level.NETHER);
+        PowerSettings saved = PowerSettings.current();
+        TestGuards.atEnd(h, saved::apply);
+        PowerSettings.hard(true);
+        Setup s = build(h, level, 70);
+        BlockPos base = s.c().getBlockPos();
+        level.setBlock(base.east(), ModBlocks.EXTERNAL_FILTER.get().defaultBlockState()
+                .setValue(org.overengineer.bettacraft.equipment.ExternalFilterBlock.FACING, Direction.WEST), Block.UPDATE_ALL);
+        // a heater rod and a cooler rod: the Nether is hotter than the 25 degrees wanted, so the cooler works (the heater's
+        // power switch, TankBlockEntity#heatPowered, covers both)
+        for (var rod : List.of(java.util.Map.entry(s.r().toWorld(8, 0, 8), ModBlocks.HEATER_SEGMENT.get()), java.util.Map.entry(s.r().toWorld(12, 0, 4), ModBlocks.COOLER_SEGMENT.get()))) {
+            for (int y = 0; y < 6; y++) {
+                org.overengineer.bettacraft.equipment.SegmentBlock.Part part = y == 0 ? org.overengineer.bettacraft.equipment.SegmentBlock.Part.ANCHOR
+                        : y == 5 ? org.overengineer.bettacraft.equipment.SegmentBlock.Part.TOP : org.overengineer.bettacraft.equipment.SegmentBlock.Part.MIDDLE;
+                interior(h).setBlock(rod.getKey().above(y), rod.getValue().defaultBlockState().setValue(org.overengineer.bettacraft.equipment.SegmentBlock.PART, part)
+                        .setValue(org.overengineer.bettacraft.equipment.SegmentBlock.SIZE, org.overengineer.bettacraft.equipment.SegmentBlock.Size.MEDIUM), Block.UPDATE_ALL);
+            }
+        }
+        TankEquipment.invalidate(s.c());
+        s.c().getTank().setPowerBuffer(1_000_000);
+        ServerPlayer p = MockPlayers.serverPlayer(h);
+        Runnable markEmpty = () -> ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(Math.max(301, ((ServerLevelEmptyTimeAccessor) level).bettacraft$emptyTime()));
+        TestGuards.atEnd(h, () -> {
+            if (InteriorManager.isInterior(p.level())) InteriorManager.leave(p);
+            p.getServer().getPlayerList().remove(p);
+            level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+        });
+        ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0);
+        long[] demand = {0}, store = {0}, steps = {0, 0};
+        h.startSequence()
+                .thenWaitUntil(() -> { // a ticked care step with a full store
+                    TankBlockEntity c = ctl(s);
+                    h.assertTrue(c.lastDemand() > 0, "the tank uses FE: demand " + c.lastDemand() + ", last care " + TankCare.lastCareTick(c)
+                            + ", ticked by the level " + VisitedTankCare.ticksItself(level, base) + ", empty for " + ((ServerLevelEmptyTimeAccessor) level).bettacraft$emptyTime());
+                })
+                .thenExecute(() -> {
+                    TankBlockEntity c = ctl(s);
+                    h.assertTrue(TankEquipment.filters(level, c).size() == 1, "the external filter is attached");
+                    h.assertTrue(TankPower.heaterDemand(level, c) > 0, "the heater / cooler wants FE: " + TankPower.heaterDemand(level, c));
+                    h.assertTrue(c.filterPowered() && c.heatPowered(), "filter and heater / cooler run with FE");
+                    demand[0] = c.lastDemand();
+                    h.assertTrue(demand[0] > 0, "the tank uses FE");
+                    c.getTank().setPowerBuffer(demand[0] * 20 * 3); // three care steps' worth
+                    store[0] = c.getTank().powerBuffer();
+                    Vec3 front = Vec3.atBottomCenterOf(base.west(2));
+                    p.teleportTo(level, front.x, front.y, front.z, 0, 0);
+                    InteriorManager.enter(p, base);
+                    h.assertTrue(InteriorManager.isInterior(p.level()), "the player is inside");
+                    level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+                    markEmpty.run();
+                    steps[0] = TankCare.lastCareTick(c);
+                })
+                .thenExecuteFor(600, () -> {
+                    markEmpty.run();
+                    TankBlockEntity c = ctl(s);
+                    h.assertTrue(c.filterPowered() && c.heatPowered(), "filter and heater keep running during the visit (store "
+                            + c.getTank().powerBuffer() + " of " + store[0] + ")");
+                })
+                .thenExecute(() -> {
+                    TankBlockEntity c = ctl(s);
+                    h.assertFalse(VisitedTankCare.ticksItself(level, base), "the level did not tick the tank");
+                    h.assertTrue(TankCare.lastCareTick(c) - steps[0] >= 560, "the care ran the whole visit: " + steps[0] + " -> " + TankCare.lastCareTick(c));
+                    h.assertTrue(c.getTank().powerBuffer() == store[0], "nothing drawn while driven: " + c.getTank().powerBuffer() + " of " + store[0]);
+                    InteriorManager.leave(p);
+                    level.getChunkSource().addRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+                })
+                .thenExecuteAfter(45, () -> h.assertTrue(ctl(s).getTank().powerBuffer() < store[0], "a ticking level draws again: "
+                        + ctl(s).getTank().powerBuffer() + " of " + store[0]))
+                .thenSucceed();
+    }
+
+    /**
      * The tank's chunk keeps ticking (another player stands next to it, here the GameTest area): the player inside
      * moves the stone, it bubbles at once; the level ticks the tank itself, the care is not run twice.
      */
@@ -238,6 +318,7 @@ public final class VisitedTankGameTests {
                     if (careTicks.isEmpty() || careTicks.getLast() != t) careTicks.add(t);
                 })
                 .thenExecute(() -> {
+                    careTicks.removeIf(t -> t < 0); // (the stone may have started by its own refresh before the first care step)
                     for (int i = 1; i < careTicks.size(); i++) h.assertTrue(careTicks.get(i) - careTicks.get(i - 1) == 20, "no second care step: " + careTicks);
                     h.assertTrue(careTicks.size() >= 3, "the care ran: " + careTicks);
                     InteriorManager.leave(p);

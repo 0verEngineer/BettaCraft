@@ -78,6 +78,7 @@ public class WindSpring {
     public boolean use(long n) {
         if (n <= 0) return true;
         if (ticks < n) return false;
+        if (org.overengineer.bettacraft.tank.VisitedTankCare.driving()) return true; // M79.5: no draw while a visit drives it
         ticks -= n;
         changed.run();
         return true;

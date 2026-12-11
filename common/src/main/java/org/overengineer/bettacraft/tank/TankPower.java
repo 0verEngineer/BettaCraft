@@ -148,7 +148,8 @@ public final class TankPower {
             c.misterPowered = mistFe <= 0 || buf >= mistFe * n;
             if (mistFe > 0 && c.misterPowered) buf -= mistFe * n;
             c.lastDemand = filterFe + airFe + heatFe + lightFe + mistFe;
-            if (buf != t.powerBuffer()) {
+            // M79.5: a visit drives this step and nothing around refills the store: what it can afford runs, nothing is drawn
+            if (buf != t.powerBuffer() && !VisitedTankCare.driving()) {
                 t.setPowerBuffer(buf);
                 c.setChanged();
             }

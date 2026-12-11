@@ -33,12 +33,21 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegions;
  * those the level did not tick itself. Nothing else of the level ticks (no mobs, no random ticks, no other mods' blocks),
  * so a visit costs about what the care of the tank costs anyway. The game time of the level runs on during the visit, so
  * each care step is the usual 20 ticks, no catch-up burst.
+ * <p>
+ * <b>Power while driven:</b> the generators, cables and Create networks around the tank do not tick, so nothing refills
+ * the stores. While a tick is driven here ({@link #driving()}) the tank and its devices keep the power state they had
+ * and draw nothing: the tank powers what its store can afford (as in a ticked care step) but takes no FE from it
+ * ({@code TankPower.step}); a device's FE store ({@code DeviceEnergy.use}) and
+ * spring ({@code WindSpring.use}) pay a step they can afford without losing it. So a visit never leaves a powered tank
+ * worse off than a ticking level would (an unpowered one stays unpowered).
  */
 public final class VisitedTankCare {
     /** How far around the tank the block entities of its devices are ticked along (feeders on top, cabinets below ...). */
     public static final int REACH = 2;
     /** For the bench and the GameTests: tank care steps driven here, block entities ticked along, time spent. */
     public static volatile long drivenTicks, deviceTicks, nanos;
+    /** Whether a driven tick runs right now (server thread only). */
+    private static boolean driving;
 
     private VisitedTankCare() {}
 
@@ -82,15 +91,25 @@ public final class VisitedTankCare {
                     if (key != null && BettaCraft.MOD_ID.equals(key.getNamespace())) devices.add(be);
                 }
             }
-        TankCare.serverTick(level, c.getBlockPos(), c.getBlockState(), c);
-        drivenTicks++;
-        if (org.overengineer.bettacraft.debug.LogArea.CARE.trace && (now + c.getBlockPos().asLong()) % 20 == 0)
-            org.overengineer.bettacraft.debug.LogArea.CARE.trace("tank {} at {} cared for while players are inside", t.id(), c.getBlockPos());
-        for (BlockEntity be : devices) {
-            if (be.isRemoved()) continue;
-            tickOne(level, be);
-            deviceTicks++;
+        driving = true;
+        try {
+            TankCare.serverTick(level, c.getBlockPos(), c.getBlockState(), c);
+            drivenTicks++;
+            if (org.overengineer.bettacraft.debug.LogArea.CARE.trace && (now + c.getBlockPos().asLong()) % 20 == 0)
+                org.overengineer.bettacraft.debug.LogArea.CARE.trace("tank {} at {} cared for while players are inside", t.id(), c.getBlockPos());
+            for (BlockEntity be : devices) {
+                if (be.isRemoved()) continue;
+                tickOne(level, be);
+                deviceTicks++;
+            }
+        } finally {
+            driving = false;
         }
+    }
+
+    /** Whether the current tick of a tank or device is driven by a visit (then it keeps its power and draws none). */
+    public static boolean driving() {
+        return driving;
     }
 
     /**
