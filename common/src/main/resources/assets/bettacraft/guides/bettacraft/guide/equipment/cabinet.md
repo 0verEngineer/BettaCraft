@@ -28,6 +28,29 @@ The <ItemLink id="bettacraft:cabinet" /> is a stand for the aquarium, made of **
   takes food from the cabinets under it.
 * Broken, the cabinet drops its contents like a chest and keeps its wood, its outlet side and its front.
 
+## All cabinets under one tank
+
+![The menu of five cabinets under one tank: the list with filters, outlet sides and storage](../images/cabinet_group_menu.png)
+
+**Every cabinet directly under a tank belongs to one group**, whatever the shape: a straight row, an L, a ring with normal
+blocks in between, cabinets facing different ways or of different woods. Cabinets under no tank stay on their own, and the
+cabinets of two tanks are two groups even where they touch.
+
+* **One menu for all of them:** right-click any cabinet of the group and the menu lists **every cabinet** of it, one row each
+  (scroll with the mouse wheel or the bar when there are more than four): its number, its **filter slot**, the **outlet side**
+  of that filter and its **nine storage slots**. You can put several filters in through this one menu. Shift-click puts
+  items onto the stacks of the group first, then into the first free slot of any cabinet; a filter goes into the first
+  free filter slot.
+* **The selected cabinet:** the strip above the list shows the cabinet you clicked (its row is highlighted): the two
+  **heater slots** of its filter, its **sump** and **air pump**, the **power** of its filter, its Create shaft and, at the top
+  right, its front. Click the number of another row to show that cabinet there.
+* Every cabinet still keeps its own slots: broken, a cabinet drops only its own content (the menu closes), the others keep
+  theirs. Older worlds keep everything where it was.
+* Below the energy bar the menu shows how many filters of the group have an [intake sponge](intake_sponge.md) (for example
+  **2/3**). Right-click **any** cabinet of the group with an intake sponge and it goes on the next filter without one (the
+  clicked cabinet's own first); a heater on a cabinet goes into a filter of the group with a free heater slot.
+* The overlay (Jade, WTHIT, The One Probe) shows the whole group on every cabinet: filters, heaters, storage and intake sponges.
+
 ## Under the whole tank
 
 ![A 10 x 5 tank on a full area of cabinets from the front and the back, and a ring of cabinets around stone](../images/cabinet_area.png)
@@ -65,11 +88,10 @@ A row of cabinets side by side (facing the same way) shows **one front** instead
 
 ![The cabinet menu with the buttons Front and joints](../images/cabinet_front_menu.png)
 
-The cabinet menu is bigger since 1.55.0 (the text of the front button fits). Under the heater row it shows the **energy** stored in the
-store of the tank the cabinet's filter feeds (with a bar): the filter keeps no energy of its own, what flows into it goes into that store,
+The cabinet menu shows the **energy** stored in the store of the tank the cabinet's filter feeds (with a bar): the filter keeps no energy of its own, what flows into it goes into that store,
 and all the devices of the tank draw from it (see [Power](power.md)).
 
-The button **"Front: Auto"** at the top right of the cabinet menu fixes the front of this one cabinet: **Auto** (from the
+The button **"Front: Auto"** at the top right of the cabinet menu fixes the front of the selected cabinet: **Auto** (from the
 row, the default), **double door, left leaf**, **double door, right leaf**, **single door**, **drawers** or **two doors
 (old)**. Click for the next, sneak + click for the previous one. The small button next to it switches the thin **dark
 joints** between the doors and drawers (on by default; off: planks only). Broken and placed again, the cabinet keeps both
@@ -81,9 +103,11 @@ kept).
 
 ![The four outlet sides: back, left, right and front](../images/cabinet_outlets.png)
 
-The button **"Outlet: back"** in the cabinet menu chooses the tank wall the filter hose goes up, seen from the cabinet
-door: **back** (the default), **left**, **right** or **front** (unusual, but possible). Each cabinet has its own side,
-also several cabinets under one big tank. Click for the next side, sneak + click for the previous one.
+The button **"Outlet: back"** in the row of a cabinet chooses the tank wall the hose of **that cabinet's filter** goes up,
+seen from the cabinet door: **back** (the default), **left**, **right** or **front** (unusual, but possible). Every filter
+has its own side, also several filters under one big tank: set each one in its row. The button is greyed out in a cabinet
+without a filter and without an air pump (it keeps the side for one put in later). Click for the next side, sneak + click
+for the previous one.
 
 * Hose, outlet, water jet and bubbles move to that wall (and the air hose of an air pump in the cabinet with them).
 * The **current** comes from there: floating plants drift away from the outlet, and in front of it the water moves
