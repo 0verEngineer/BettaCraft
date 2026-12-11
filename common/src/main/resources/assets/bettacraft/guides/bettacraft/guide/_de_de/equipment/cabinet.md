@@ -29,6 +29,32 @@ Der <ItemLink id="bettacraft:cabinet" /> ist ein Unterbau für das Aquarium aus 
   Aquarium nimmt Futter aus den Schränken darunter.
 * Abgebaut droppt der Schrank seinen Inhalt wie eine Truhe und behält sein Holz, seine Auslass-Seite und seine Front.
 
+## Alle Schränke unter einem Becken
+
+![Das Menü von fünf Schränken unter einem Becken: die Liste mit Filtern, Auslass-Seiten und Lager](../images/cabinet_group_menu.png)
+
+**Alle Schränke direkt unter einem Becken gehören zu einer Gruppe**, egal in welcher Form: eine gerade Reihe, ein L, ein
+Ring mit normalen Blöcken dazwischen, Schränke in verschiedene Richtungen oder aus verschiedenen Hölzern. Schränke unter
+keinem Becken bleiben für sich, und die Schränke zweier Becken sind zwei Gruppen, auch wo sie sich berühren.
+
+* **Ein Menü für alle:** Rechtsklick auf irgendeinen Schrank der Gruppe, und das Menü listet **jeden Schrank** auf, eine
+  Zeile pro Schrank (bei mehr als vier mit dem Mausrad oder dem Balken scrollen): seine Nummer, sein **Filterplatz**, die
+  **Auslass-Seite** dieses Filters und seine **neun Lagerplätze**. Über dieses eine Menü kannst du mehrere Filter einsetzen.
+  Shift-Klick legt Gegenstände zuerst auf die Stapel der Gruppe, dann in den ersten freien Platz irgendeines Schranks; ein
+  Filter kommt in den ersten freien Filterplatz.
+* **Der gewählte Schrank:** Die Leiste über der Liste zeigt den Schrank, den du angeklickt hast (seine Zeile ist
+  hervorgehoben): die zwei **Heizstab-Plätze** seines Filters, seinen **Sumpf** und seine **Luftpumpe**, die **Leistung**
+  seines Filters, seine Create-Welle und oben rechts seine Front. Ein Klick auf die Nummer einer anderen Zeile zeigt dort
+  diesen Schrank.
+* Jeder Schrank behält seine eigenen Plätze: abgebaut droppt ein Schrank nur seinen eigenen Inhalt (das Menü schließt
+  sich), die anderen behalten ihren. Ältere Welten behalten alles, wo es war.
+* Unter dem Energiebalken zeigt das Menü, wie viele Filter der Gruppe einen [Ansaugschutz](intake_sponge.md) haben (zum
+  Beispiel **2/3**). Rechtsklick mit einem Ansaugschutz auf **irgendeinen** Schrank der Gruppe setzt ihn auf den nächsten
+  Filter ohne einen (zuerst den des angeklickten Schranks); ein Heizstab auf einem Schrank kommt in einen Filter der Gruppe
+  mit freiem Heizstab-Platz.
+* Das Overlay (Jade, WTHIT, The One Probe) zeigt auf jedem Schrank die ganze Gruppe: Filter, Heizstäbe, Lager und
+  Ansaugschutz.
+
 ## Unter dem ganzen Becken
 
 ![Ein 10 × 5 Becken auf einer ganzen Fläche aus Schränken von vorne und von hinten, und ein Ring aus Schränken um Stein](../images/cabinet_area.png)
@@ -69,11 +95,10 @@ jedem Block:
 
 ![Das Schrank-Menü mit den Knöpfen Front und Fugen](../images/cabinet_front_menu.png)
 
-Das Schrank-Menü ist seit 1.55.0 größer (der Text des Front-Knopfs passt hinein). Unter der Heizer-Reihe zeigt es die **Energie** im Speicher
-des Beckens, das der Filter des Schranks versorgt (mit einem Balken): der Filter speichert selbst keine Energie, was in ihn hineinfließt, geht in
+Das Schrank-Menü zeigt die **Energie** im Speicher des Beckens, das der Filter des Schranks versorgt (mit einem Balken): der Filter speichert selbst keine Energie, was in ihn hineinfließt, geht in
 diesen Speicher, und alle Geräte des Beckens ziehen von dort (siehe [Strom](power.md)).
 
-Der Knopf **„Schrankfront: Automatisch“** oben rechts im Schrank-Menü legt die Front dieses einen Schranks fest:
+Der Knopf **„Schrankfront: Automatisch“** oben rechts im Schrank-Menü legt die Front des gewählten Schranks fest:
 **Auto** (aus der Reihe, Standard), **Doppeltür, linker Flügel**, **Doppeltür, rechter Flügel**, **Einzeltür**,
 **Schubladen** oder **zwei Türen (alt)**. Klick: nächste, Schleichen + Klick: vorige. Der kleine Knopf daneben schaltet
 die dünnen **dunklen Fugen** zwischen Türen und Schubladen (standardmäßig an; aus: nur Bretter). Abgebaut und neu gesetzt
@@ -85,9 +110,11 @@ Knöpfe sind ausgeblendet (die Einstellungen bleiben erhalten).
 
 ![Die vier Auslass-Seiten: hinten, links, rechts und vorne](../images/cabinet_outlets.png)
 
-Der Knopf **„Auslass: hinten“** im Schrank-Menü wählt die Beckenwand, an der der Filterschlauch hochgeht, von der
-Schranktür aus gesehen: **hinten** (Standard), **links**, **rechts** oder **vorne** (unüblich, geht aber). Jeder Schrank
-hat seine eigene Seite, auch mehrere Schränke unter einem großen Becken. Klick: nächste Seite, Schleichen + Klick: vorige.
+Der Knopf **„Auslass: hinten“** in der Zeile eines Schranks wählt die Beckenwand, an der der Schlauch **des Filters in
+diesem Schrank** hochgeht, von der Schranktür aus gesehen: **hinten** (Standard), **links**, **rechts** oder **vorne**
+(unüblich, geht aber). Jeder Filter hat seine eigene Seite, auch mehrere Filter unter einem großen Becken: stell jede in
+ihrer Zeile ein. In einem Schrank ohne Filter und ohne Luftpumpe ist der Knopf ausgegraut (die Seite bleibt für ein
+später eingesetztes Gerät gespeichert). Klick: nächste Seite, Schleichen + Klick: vorige.
 
 * Schlauch, Auslass, Wasserstrahl und Blasen wandern an diese Wand.
 * Die **Strömung** kommt von dort: Schwimmpflanzen treiben vom Auslass weg, und vor ihm strömt das Wasser stärker als im
