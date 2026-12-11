@@ -1362,9 +1362,11 @@ public final class TankView {
         out.put("interior", interior(level, t));
         CompoundTag eq = new CompoundTag();
         int blocks = 0, cab = 0, heaters = 0, cap = 0, coolers = 0;
-        for (var f : org.overengineer.bettacraft.tank.TankEquipment.filters(level, controller)) {
-            if (f instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity) cab++;
-            else blocks++;
+        for (var f : org.overengineer.bettacraft.tank.TankEquipment.heaterHosts(level, controller)) { // M79.5: also cabinets without a filter
+            if (f.hasFilter()) {
+                if (f instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity) cab++;
+                else blocks++;
+            }
             heaters += f.heaterCount();
             cap += f.heaterBlocks();
             coolers += f.coolerCount();

@@ -35,7 +35,8 @@ import org.slf4j.LoggerFactory;
  * M79.5 client smoke ({@code -Psmoketestm795}, NeoForge and Fabric, background window): a 5 x 2 x 3 tank on an L of six cabinets
  * (four along the front, two down the west side, stone under the rest), two filters with different outlet sides, one with an
  * intake sponge. The group menu opened by a click on a cabinet without a filter: every cabinet in the list, the client's copy of
- * the rows matches the server after scrolling and selecting, the outlet button of a row sets that filter's side only, the German
+ * the rows matches the server after scrolling and selecting, the group strip shows the air pumps, sumps and heaters of every
+ * cabinet (two pages; heaters also in a cabinet without a filter), the outlet button of a row sets that filter's side only, the German
  * menu, the intake sponge clicked on a cabinet goes on the next filter without opening the menu, a single cabinet's menu.
  * Screenshots {@code run/screenshots/bettacraft_m795_*.png}.
  */
@@ -77,32 +78,56 @@ final class DevClientSmokeM795 {
                 return;
             }
             CabinetMenu m = s.getMenu();
-            if (m.size() != 6 || m.visibleRows() != 4 || m.selected() != 1) problem("the menu: " + m.size() + " cabinets, " + m.visibleRows() + " rows, selected " + m.selected());
+            if (m.size() != 6 || m.visibleRows() != 3 || m.selected() != 1) problem("the menu: " + m.size() + " cabinets, " + m.visibleRows() + " rows, selected " + m.selected());
             if (m.filters() != 2 || m.sponged() != 1) problem("filters / sponges in the menu: " + m.sponged() + "/" + m.filters());
             if (m.outletSide(0) != OutletSide.BACK || m.outletSide(5) != OutletSide.LEFT) problem("outlet sides: " + m.outletSide(0) + " " + m.outletSide(5));
             mouseTo(-50, -50);
             compareRows("opened");
         });
         then(5, () -> shot("menu"));
-        // scrolled to the end: the rows show cabinets 3 to 6 (filled from the client's copy, then from the server)
+        // scrolled to the end: the rows show cabinets 4 to 6 (filled from the client's copy, then from the server)
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) s.scrollForTest(2);
+            if (mc.screen instanceof CabinetScreen s) s.scrollForTest(3);
         });
         then(10, () -> compareRows("scrolled"));
         then(1, () -> shot("menu_scrolled"));
-        // cabinet 6 selected: the heaters of its filter above the list
+        // the group strip, page 1: cabinets 1 to 5 (the heater of cabinet 1's filter, the cooler of cabinet 2 without a filter,
+        // the air pump of cabinet 3, the sump of cabinet 4)
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) s.selectForTest(5);
+            if (!(mc.screen instanceof CabinetScreen s)) return;
+            CabinetMenu m = s.getMenu();
+            if (m.pages() != 2 || m.page() != 0) problem("the strip: " + m.pages() + " pages, page " + m.page());
+            if (!m.getSlot(CabinetMenu.HEATER0).getItem().is(ModItems.HEATER_MEDIUM.get())) problem("cabinet 1's heater not in the strip: " + m.getSlot(CabinetMenu.HEATER0).getItem());
+            if (!m.getSlot(CabinetMenu.HEATER0 + 2).getItem().is(ModItems.COOLER_SMALL.get())) problem("cabinet 2's cooler not in the strip: " + m.getSlot(CabinetMenu.HEATER0 + 2).getItem());
+            if (!m.getSlot(CabinetMenu.AIR_PUMP0 + 2).getItem().is(ModItems.AIR_PUMP.get())) problem("cabinet 3's air pump not in the strip");
+            compareStrip("page 1");
+        });
+        // cabinet 6 selected (its filter's power at the top), the strip's page 2: cabinet 6's heater
+        then(1, () -> {
+            if (mc.screen instanceof CabinetScreen s) {
+                s.selectForTest(5);
+                s.pageForTest(1);
+            }
         });
         then(10, () -> {
-            if (mc.screen instanceof CabinetScreen s && (!s.getMenu().hasFilter() || !s.getMenu().getSlot(CabinetMenu.HEATER0).hasItem())) problem("cabinet 6's heater not shown");
+            if (mc.screen instanceof CabinetScreen s && (!s.getMenu().hasFilter() || !s.getMenu().getSlot(CabinetMenu.HEATER0).getItem().is(ModItems.HEATER_MEDIUM.get())
+                    || s.getMenu().getSlot(CabinetMenu.AIR_PUMP0 + 1).isActive())) problem("page 2 of the strip: cabinet 6's heater, no second column");
             compareRows("selected");
+            compareStrip("page 2");
         });
         then(1, () -> shot("menu_selected"));
+        then(1, () -> {
+            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 20, s.topForTest() + CabinetMenu.HEATER_Y + 8);
+        });
+        then(10, () -> shot("menu_strip_tooltip"));
+        then(1, () -> {
+            mouseTo(-50, -50);
+            if (mc.screen instanceof CabinetScreen s) s.pageForTest(0);
+        });
         // the outlet button in the row of cabinet 6 (the last row): its filter only
         then(1, () -> {
             if (mc.screen instanceof CabinetScreen s) {
-                double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 3 * CabinetMenu.ROW_H + 5;
+                double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5;
                 s.mouseClicked(x, y, 0);
                 s.mouseReleased(x, y, 0);
             }
@@ -114,7 +139,7 @@ final class DevClientSmokeM795 {
             else LOGGER.info("[smoketest] M79.5 the outlet button of row 6 set its filter to {}", six);
         }));
         then(5, () -> {
-            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetScreen.OUTLET_X + 20, s.topForTest() + CabinetScreen.OUTLET_Y + 3 * CabinetMenu.ROW_H + 5);
+            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetScreen.OUTLET_X + 20, s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5);
         });
         then(10, () -> shot("menu_outlet_tooltip"));
         then(1, () -> {
@@ -148,6 +173,32 @@ final class DevClientSmokeM795 {
         then(1, () -> {
             if (mc.player != null) mc.player.closeContainer();
             LOGGER.info("[smoketest] M79.5 done: {} problem(s)", problems);
+        });
+    }
+
+    /** The client's group strip shows what the server's cabinets of the page hold (air pump, sump, heaters). */
+    private void compareStrip(String when) {
+        if (!(mc.screen instanceof CabinetScreen s)) return;
+        CabinetMenu m = s.getMenu();
+        List<String> shown = new ArrayList<>();
+        List<Integer> which = new ArrayList<>();
+        for (int k = 0; k < CabinetMenu.GROUP_PAGE; k++) {
+            if (m.pageCabinet(k) < 0) continue;
+            which.add(m.pageCabinet(k));
+            shown.add(m.getSlot(CabinetMenu.AIR_PUMP0 + k).getItem().getCount() + "," + m.getSlot(CabinetMenu.SUMP0 + k).getItem().getCount() + ","
+                    + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m.getSlot(CabinetMenu.HEATER0 + 2 * k).getItem().getItem()).getPath() + ","
+                    + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m.getSlot(CabinetMenu.HEATER0 + 2 * k + 1).getItem().getItem()).getPath());
+        }
+        server(p -> {
+            List<String> real = new ArrayList<>();
+            for (int i : which) {
+                CabinetBlockEntity c = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(i));
+                real.add(c.items().getStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT).getCount() + "," + c.items().getStackInSlot(CabinetBlockEntity.SUMP_SLOT).getCount() + ","
+                        + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.heater(0).getItem()).getPath() + ","
+                        + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.heater(1).getItem()).getPath());
+            }
+            if (!real.equals(shown)) problem(when + ": the client's strip " + shown + " differs from the cabinets " + real);
+            else LOGGER.info("[smoketest] M79.5 {}: the strip matches the cabinets {}", when, real);
         });
     }
 
@@ -200,6 +251,11 @@ final class DevClientSmokeM795 {
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 32), false);
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(3))).storage().insertItem(4, new ItemStack(ModItems.BETTA_PELLETS.get(), 12), false);
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(4))).storage().insertItem(8, new ItemStack(net.minecraft.world.item.Items.KELP, 9), false);
+        // M79.5: the group strip: a cooler in cabinet 2 (no filter), an air pump in cabinet 3, a sump in cabinet 4
+        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).insertHeater(new ItemStack(ModItems.COOLER_SMALL.get()));
+        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(2))).items().setStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT, new ItemStack(ModItems.AIR_PUMP.get()));
+        if (org.overengineer.bettacraft.equipment.Sump.enabled())
+            ((CabinetBlockEntity) level.getBlockEntity(cabs.get(3))).items().setStackInSlot(CabinetBlockEntity.SUMP_SLOT, new ItemStack(ModItems.SUMP.get()));
         List<BlockPos> blocks = new ArrayList<>();
         for (int y = 1; y <= 2; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 5; x++) blocks.add(b.offset(x, y, z));
         for (BlockPos q : blocks) level.setBlock(q, ModBlocks.TANK.get().defaultBlockState(), 3);
