@@ -19,7 +19,11 @@ The <ItemLink id="bettacraft:cabinet" /> is a stand for the aquarium, made of **
   back: a whole area under a big tank becomes one under-cabinet (see below).
 * **Filter slot:** put an [external filter](filters.md) in. A cabinet directly under the aquarium then counts as an
   attached external filter; the hose runs up the wall of its **outlet side** (see below; the back wall unless you
-  choose another). The two heater slots of the cabinet menu are the heater slots of that filter.
+  choose another).
+* **Two heater slots:** [heaters](heaters.md) or [coolers](coolers.md) in them heat or cool the aquarium above. They
+  belong to the cabinet, not to the filter: they work **without a filter** in the cabinet too, and stay in the cabinet when
+  you take the filter out. A filter that still carries heaters from an older world hands them to the cabinet when it goes
+  in (as far as the two slots have room).
 * **Air pump slot:** an [air pump](air_pump.md) in the cabinet drives the air stones and sponge filters of the
   aquarium above, like one beside it. Its own air hose goes up the wall of the outlet side and into the tank, with or
   without a filter in the cabinet; next to the filter hose when there is one. Every device draws only its own lines: a
@@ -30,25 +34,31 @@ The <ItemLink id="bettacraft:cabinet" /> is a stand for the aquarium, made of **
 
 ## All cabinets under one tank
 
-![The menu of five cabinets under one tank: the list with filters, outlet sides and storage](../images/cabinet_group_menu.png)
+![The menu of six cabinets under one tank: the group strip with air pumps, sumps and heaters, the list with filters, outlet sides and storage](../images/cabinet_group_menu.png)
 
 **Every cabinet directly under a tank belongs to one group**, whatever the shape: a straight row, an L, a ring with normal
 blocks in between, cabinets facing different ways or of different woods. Cabinets under no tank stay on their own, and the
 cabinets of two tanks are two groups even where they touch.
 
 * **One menu for all of them:** right-click any cabinet of the group and the menu lists **every cabinet** of it, one row each
-  (scroll with the mouse wheel or the bar when there are more than four): its number, its **filter slot**, the **outlet side**
+  (scroll with the mouse wheel or the bar when there are more than three): its number, its **filter slot**, the **outlet side**
   of that filter and its **nine storage slots**. You can put several filters in through this one menu. Shift-click puts
   items onto the stacks of the group first, then into the first free slot of any cabinet; a filter goes into the first
   free filter slot.
-* **The selected cabinet:** the strip above the list shows the cabinet you clicked (its row is highlighted): the two
-  **heater slots** of its filter, its **sump** and **air pump**, the **power** of its filter, its Create shaft and, at the top
-  right, its front. Click the number of another row to show that cabinet there.
+* **The group strip** above the list holds the **air pumps**, **sumps** and **heaters / coolers** of all cabinets of the
+  group, five cabinets at a time (the arrows show the next ones; hover a slot to see whose cabinet it is). The first line has
+  the air pump slots, then the sump slots (the small button next to a sump opens its chambers), the second line two heater
+  slots per cabinet. Shift-click puts an air pump, heater, cooler or sump into the first free slot of the group, those shown
+  first.
+* **The selected cabinet:** the line at the top shows the **power** of the filter of the cabinet you clicked (its row is
+  highlighted), its Create shaft and, at the top right, its front. Click the number of another row to show that cabinet
+  there.
 * Every cabinet still keeps its own slots: broken, a cabinet drops only its own content (the menu closes), the others keep
   theirs. Older worlds keep everything where it was.
-* Below the energy bar the menu shows how many filters of the group have an [intake sponge](intake_sponge.md) (for example
+* Next to the selected cabinet the menu shows how many filters of the group have an [intake sponge](intake_sponge.md) (for example
   **2/3**). Right-click **any** cabinet of the group with an intake sponge and it goes on the next filter without one (the
-  clicked cabinet's own first); a heater on a cabinet goes into a filter of the group with a free heater slot.
+  clicked cabinet's own first); a heater or cooler on a cabinet goes into a free heater slot of the group (the clicked
+  cabinet's own first).
 * The overlay (Jade, WTHIT, The One Probe) shows the whole group on every cabinet: filters, heaters, storage and intake sponges.
 
 ## Under the whole tank
