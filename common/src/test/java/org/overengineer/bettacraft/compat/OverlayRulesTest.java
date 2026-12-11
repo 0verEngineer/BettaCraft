@@ -136,8 +136,13 @@ class OverlayRulesTest {
     void cabinetShowsItsFilterAndTank() {
         assertEquals(List.of("jade.bettacraft.cabinet.filter", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short", "jade.bettacraft.filter.tank",
                 "jade.bettacraft.sneak"), keys(view(OverlayRulesTest::deviceView, cabinet(true), false)));
+        // M79.5: a cabinet's heaters work without a filter: then they get their own line
+        assertEquals(List.of("jade.bettacraft.cabinet.no_filter", "jade.bettacraft.filter.heaters", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short",
+                "jade.bettacraft.sneak"), keys(view(OverlayRulesTest::deviceView, cabinet(false), false)));
+        CompoundTag empty = cabinet(false);
+        empty.putInt("heaters", 0);
         assertEquals(List.of("jade.bettacraft.cabinet.no_filter", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short", "jade.bettacraft.sneak"),
-                keys(view(OverlayRulesTest::deviceView, cabinet(false), false)));
+                keys(view(OverlayRulesTest::deviceView, empty, false)));
     }
 
     /** M69.5 point 13: a device that stands still for lack of power says so, sneaking or not; a running one does not. */
