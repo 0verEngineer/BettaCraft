@@ -225,8 +225,9 @@ public final class InfoData {
     /** External filter block or cabinet: heaters, attached tank, storage; null for other block entities. */
     public static CompoundTag filter(ServerLevel level, BlockEntity be) {
         if (!(be instanceof FilterHost host)) return null;
-        // M69.5: a row of joined cabinets is one cabinet: every block of it shows the content of the whole row
-        List<CabinetBlockEntity> row = be instanceof CabinetBlockEntity first ? cabinetRow(level, first) : List.of();
+        // M69.5: a row of joined cabinets is one cabinet: every block of it shows the content of the whole row; M79.5: under a
+        // tank the whole group (every cabinet under that tank, any shape)
+        List<CabinetBlockEntity> row = be instanceof CabinetBlockEntity first ? cabinets(level, first) : List.of();
         FilterHost f = host;
         for (CabinetBlockEntity x : row) {
             if (x.hasFilter()) {
@@ -248,6 +249,11 @@ public final class InfoData {
         out.putInt("coolers", coolers);
         out.putInt("cool", cool);
         if (row.size() > 1) out.putInt("row", row.size());
+        if (be instanceof CabinetBlockEntity first && row.size() > 1 && org.overengineer.bettacraft.equipment.CabinetGroup.tankAbove(level, first) != null) {
+            out.putInt("group", row.size()); // M79.5: the cabinets under the tank, their filters and intake sponges
+            out.putInt("group_filters", org.overengineer.bettacraft.equipment.CabinetGroup.withFilter(row).size());
+            out.putInt("group_sponged", org.overengineer.bettacraft.equipment.CabinetGroup.sponged(row));
+        }
         TankBlockEntity c = FilterHost.tankOf(level, f.tankBlockPos());
         boolean attached = c != null && TankEquipment.filters(level, c).contains(f);
         out.putBoolean("attached", attached);
@@ -298,6 +304,15 @@ public final class InfoData {
             }
         }
         return out;
+    }
+
+    /**
+     * M79.5: the cabinets an overlay shows as one: under a tank its group ({@link org.overengineer.bettacraft.equipment.CabinetGroup}:
+     * every cabinet under that tank), else the row of joined cabinets ({@link #cabinetRow}).
+     */
+    public static List<CabinetBlockEntity> cabinets(net.minecraft.world.level.Level level, CabinetBlockEntity cab) {
+        if (org.overengineer.bettacraft.equipment.CabinetGroup.tankAbove(level, cab) != null) return org.overengineer.bettacraft.equipment.CabinetGroup.of(level, cab);
+        return cabinetRow(level, cab);
     }
 
     /**

@@ -226,10 +226,33 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof CabinetBlockEntity be) {
-            org.overengineer.bettacraft.platform.Platform.get().openMenu(sp, be, buf -> buf.writeBlockPos(pos));
-        }
+        // M79.5: the menu of every cabinet under the tank
+        if (!level.isClientSide && player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof CabinetBlockEntity be) CabinetMenu.open(sp, be);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * M79.5: an intake sponge goes on a filter of the group (its own {@code useOn}), not into the menu; a heater or cooler goes
+     * into a filter of the group with room for it (none with room: the menu opens as before).
+     */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                                  net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof IntakeSpongeItem) return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (!FilterHeaters.isHeater(stack) || !(level.getBlockEntity(pos) instanceof CabinetBlockEntity be)) {
+            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) return net.minecraft.world.ItemInteractionResult.SUCCESS; // the server decides (the client has no filter items)
+        CabinetBlockEntity target = CabinetGroup.nextWithHeaterRoom(CabinetGroup.of(level, be), be);
+        if (target == null) {
+            if (player instanceof ServerPlayer sp) CabinetMenu.open(sp, be); // no filter with room: the menu as before
+            return net.minecraft.world.ItemInteractionResult.CONSUME;
+        }
+        if (target.insertHeater(stack)) {
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            level.playSound(null, pos, net.minecraft.sounds.SoundEvents.METAL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.3F);
+        }
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
     }
 
     @Override

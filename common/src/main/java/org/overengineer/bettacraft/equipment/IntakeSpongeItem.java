@@ -32,6 +32,7 @@ public class IntakeSpongeItem extends Item {
         BlockPos pos = ctx.getClickedPos();
         Player player = ctx.getPlayer();
         if (!Features.enabled(Feature.MORE_INTERNAL_FILTERS)) return InteractionResult.PASS;
+        if (level.getBlockEntity(pos) instanceof CabinetBlockEntity cab) return onCabinet(ctx, cab);
         Regulator.Device d = Regulator.find(level, pos);
         if (d == null || !d.takesSponge()) return InteractionResult.PASS;
         if (d.hasSponge()) {
@@ -44,6 +45,36 @@ public class IntakeSpongeItem extends Item {
         if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
         if (player != null) player.displayClientMessage(Component.translatable("message.bettacraft.intake_sponge.fitted"), true);
+        return InteractionResult.CONSUME;
+    }
+
+    /**
+     * M79.5: on any cabinet under a tank the sponge goes on the next filter of the cabinets under that tank without one (the
+     * clicked cabinet's own filter first) and says how many of them are protected now.
+     */
+    private static InteractionResult onCabinet(UseOnContext ctx, CabinetBlockEntity cab) {
+        Level level = ctx.getLevel();
+        Player player = ctx.getPlayer();
+        if (level.isClientSide) return InteractionResult.SUCCESS; // the server decides (the client does not know the group)
+        List<CabinetBlockEntity> group = CabinetGroup.of(level, cab);
+        int filters = CabinetGroup.withFilter(group).size();
+        if (filters == 0) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.bettacraft.intake_sponge.no_filter").withStyle(ChatFormatting.GOLD), true);
+            return InteractionResult.CONSUME;
+        }
+        CabinetBlockEntity target = CabinetGroup.nextWithoutSponge(group, cab);
+        if (target == null) {
+            if (player != null) player.displayClientMessage(filters > 1 ? Component.translatable("message.bettacraft.intake_sponge.already_all", filters, filters)
+                    : Component.translatable("message.bettacraft.intake_sponge.already"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (player != null && !player.mayUseItemAt(ctx.getClickedPos(), ctx.getClickedFace(), ctx.getItemInHand())) return InteractionResult.FAIL;
+        target.setIntakeSponge(true);
+        if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
+        level.playSound(null, target.getBlockPos(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
+        if (player != null) player.displayClientMessage(filters > 1
+                ? Component.translatable("message.bettacraft.intake_sponge.fitted_group", CabinetGroup.sponged(group), filters)
+                : Component.translatable("message.bettacraft.intake_sponge.fitted"), true);
         return InteractionResult.CONSUME;
     }
 
