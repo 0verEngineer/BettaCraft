@@ -34,6 +34,9 @@ recipe viewers tell tank, cabinet and light variants apart; the intake sponge fi
 - Air stones (and sponge filters, treasure chest bubblers) placed in an aquarium's interior while a player is inside now
   bubble at once; before, a stone taken up and put down elsewhere stayed still for the whole visit. Air outlets in
   interior chunks that were unloaded when the care ran get their state when the chunk loads.
+- With a shader pack (Iris) in a big modpack, a thin wood-coloured line showed between the doors of two neighbouring
+  cabinets (the dark joint borrowed the colour of the next texture in the block atlas). Thin cabinet faces now keep a
+  texel away from their texture's edge, and a test checks every block model for this.
 - JEI, REI and EMI now show tanks of different glass and style (Glass Tank and Clear Glass Tank), cabinets of different
   wood or stone and coloured tank lights as separate entries. Transferring "textured to clean" with only clear tanks in
   the inventory is refused, so a clear tank no longer turns into a textured one.
