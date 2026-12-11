@@ -997,7 +997,8 @@ public final class DevSmokeUpgrade {
                 e.addProperty("wood", cab.woodId().toString());
                 e.addProperty("filter", BuiltInRegistries.ITEM.getKey(cab.filterItem().getItem()).toString());
                 e.addProperty("heater0", BuiltInRegistries.ITEM.getKey(cab.heater(0).getItem()).toString());
-                e.addProperty("items", items(cab.items()));
+                // M79.5: the heaters moved out of the filter item into the cabinet's own slots (12, 13): they are "heater0", not items
+                e.addProperty("items", items(new org.overengineer.bettacraft.platform.item.RangedWrapper(cab.items(), 0, CabinetBlockEntity.HEATER_SLOT0)));
                 // M22.4: a cabinet of an older world keeps its hose on the back wall
                 if (legacy && cab.outletSetting() != org.overengineer.bettacraft.equipment.OutletSide.BACK) {
                     problems.add("cabinet " + p.toShortString() + ": outlet side " + cab.outletSetting() + " instead of the back wall");
