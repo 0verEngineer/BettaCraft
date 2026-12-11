@@ -137,7 +137,10 @@ public final class VisitedTankGameTests {
         TestGuards.atEnd(h, cleanup);
         h.startSequence()
                 // the player stands at the tank: the care runs, the pump drives the stone
-                .thenWaitUntil(() -> h.assertTrue(active(h, s.stone()), "the first air stone bubbles while the tank ticks"))
+                .thenWaitUntil(() -> {
+                    if (emptyLevel) ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0); // a player stands there: the level ticks
+                    h.assertTrue(active(h, s.stone()) && TankCare.lastCareTick(ctl(s)) >= 0, "the first air stone bubbles while the tank ticks itself");
+                })
                 .thenExecute(() -> {
                     Vec3 front = Vec3.atBottomCenterOf(s.c().getBlockPos().west(2));
                     p.teleportTo(level, front.x, front.y, front.z, 0, 0);
@@ -230,7 +233,8 @@ public final class VisitedTankGameTests {
         ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0);
         long[] demand = {0}, store = {0}, steps = {0, 0};
         h.startSequence()
-                .thenWaitUntil(() -> { // a ticked care step with a full store
+                .thenWaitUntil(() -> { // a ticked care step with a full store (a player stands there: the level ticks)
+                    ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0);
                     TankBlockEntity c = ctl(s);
                     h.assertTrue(c.lastDemand() > 0, "the tank uses FE: demand " + c.lastDemand() + ", last care " + TankCare.lastCareTick(c)
                             + ", ticked by the level " + VisitedTankCare.ticksItself(level, base) + ", empty for " + ((ServerLevelEmptyTimeAccessor) level).bettacraft$emptyTime());
