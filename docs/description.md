@@ -225,7 +225,8 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 
 - **Equipment:** internal, external, sponge and corner filters (the external one also one or two blocks below its tank,
   the tank chosen by sneak-click), cabinets of any wood or stone (a row of cabinets gets one front with drawers and double
-  doors; cabinets join to the back too, so even a 10 x 5 tank stands on one under-cabinet, and every cabinet makes the tank's energy store bigger), automatic and clip-on feeders, air pumps with air stones, light bars and LED
+  doors; cabinets join to the back too, so even a 10 x 5 tank stands on one under-cabinet, all cabinets under a tank open as one menu,
+  and every cabinet makes the tank's energy store bigger), automatic and clip-on feeders, air pumps with air stones, light bars and LED
   panels in 16 colours with dimmer and daylight timer.
 - **One pipe system and the multiblock filter:** two pipes for everything, glass and stainless steel, carry water with
   all its values; a line takes its role from the port it reaches (coloured rings, a red short circuit), pipe pliers keep
