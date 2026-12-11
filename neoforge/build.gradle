@@ -511,6 +511,13 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m76only', 'true'
             }
+            if (project.hasProperty('smoketestm795')) {
+                // gradlew runClient -Psmoketestm795: the M79.5 scene (a tank on an L of six cabinets: the group menu opened at a cabinet
+                // without a filter, scrolled, another cabinet selected, the outlet side of one filter, en and de, the intake sponge
+                // clicked on a cabinet, a single cabinet's menu; run/screenshots/bettacraft_m795_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m795only', 'true'
+            }
             if (project.hasProperty('smoketestm75')) {
                 // gradlew runClient -Psmoketestm75: the M75 scene (the substrate trowel in a tank interior: the outlines of 9x9, fill and
                 // removing, the messages, the mixed floor, shift + mouse wheel, the menu en and de; run/screenshots/bettacraft_m75_*.png)
