@@ -102,6 +102,12 @@ public final class InteriorManager {
         if (interior == null || isInterior(player.level())) return;
         ModAttachments.INTERIOR_RETURN.set(player, new InteriorReturn(player.level().dimension(), player.position(),
                 player.getYRot(), player.getXRot(), region));
+        // M79.5: the tank stays loaded from the first tick (else it could unload before the occupants are counted)
+        if (player.level() instanceof ServerLevel tankLevel && tankLevel.dimension().equals(region.tankDimension())) {
+            net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(region.tankMin());
+            tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, cp, 0, cp);
+            if (tankLevel.isLoaded(region.tankMin())) holdTank(tankLevel, region, TankMultiblock.getController(tankLevel, region.tankMin()));
+        }
         BlockPos target = entryPoint(region);
         while (target.getY() < InteriorRegion.BASE_Y + region.sizeY() - 2 && !interior.getBlockState(target).isAir()) target = target.above();
         player.teleportTo(interior, target.getX() + 0.5, target.getY(), target.getZ() + 0.5, player.getYRot(), player.getXRot());
@@ -705,6 +711,9 @@ public final class InteriorManager {
             }
             if (tankLevel != null && tankLevel.isLoaded(r.tankMin())) {
                 TankBlockEntity c = TankMultiblock.getController(tankLevel, r.tankMin());
+                // M79.5: the care goes on during the visit (VisitedTankCare): the whole tank with its animals and the
+                // devices around it stay loaded, also the controller's chunk when it is not the one of the corner
+                if (n > 0) holdTank(tankLevel, r, c);
                 // M17: compared with the tank itself: a tank whose chunk was unloaded meanwhile comes back with 0
                 if (c != null && c.getTank().regionId() == id && c.getTank().occupants() != n) {
                     c.getTank().setOccupants(n);
@@ -714,6 +723,31 @@ public final class InteriorManager {
             if (n == 0) OCCUPANTS.remove(id);
             else OCCUPANTS.put(id, n);
         }
+    }
+
+    /** M79.5: holds the chunks of an occupied tank and of the devices around it (loaded, not ticking). */
+    private static void holdTank(ServerLevel tankLevel, InteriorRegion r, @Nullable TankBlockEntity c) {
+        if (c == null) {
+            BlockPos cp = TankMultiblock.getBE(tankLevel, r.tankMin()) instanceof TankBlockEntity be ? be.getControllerPos() : null;
+            if (cp != null) {
+                net.minecraft.world.level.ChunkPos ch = new net.minecraft.world.level.ChunkPos(cp);
+                tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, ch, 0, ch);
+            }
+            return;
+        }
+        if (c.getTank().regionId() != r.id()) return;
+        int reach = org.overengineer.bettacraft.tank.VisitedTankCare.REACH;
+        BlockPos min = c.getTank().min(), max = c.getTank().max();
+        for (int cx = (min.getX() - reach) >> 4; cx <= (max.getX() + reach) >> 4; cx++)
+            for (int cz = (min.getZ() - reach) >> 4; cz <= (max.getZ() + reach) >> 4; cz++) {
+                net.minecraft.world.level.ChunkPos ch = new net.minecraft.world.level.ChunkPos(cx, cz);
+                tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, ch, 0, ch);
+            }
+    }
+
+    /** M79.5: the ids of the regions players are in now (updated every 10 ticks). */
+    public static it.unimi.dsi.fastutil.ints.IntSet occupiedRegions() {
+        return OCCUPANTS.keySet();
     }
 
     static void clearOccupants() {

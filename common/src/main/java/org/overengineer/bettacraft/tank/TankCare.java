@@ -49,6 +49,7 @@ public final class TankCare {
     private TankCare() {}
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TankBlockEntity be) {
+        be.lastServerTick = level.getGameTime(); // M79.5: VisitedTankCare sees that the level ticked this block
         // M32 part b: a tank block put down by a mover (Create contraption, Sable) first takes its tank along
         if (be.movedFrom != null && level instanceof ServerLevel s) {
             TankMoves.tick(s, pos, be);
@@ -96,6 +97,11 @@ public final class TankCare {
         if ((now / INTERVAL) % (RECONCILE_INTERVAL / INTERVAL) == 0) {
             TankInhabitants.reconcile(server, be);
         }
+    }
+
+    /** M79.5: the game time of the last care step (-1: none yet). */
+    public static long lastCareTick(TankBlockEntity be) {
+        return be.lastCareTick;
     }
 
     /** One care step of {@code dt} game ticks: every system of the tank in its order (also used by GameTests). */

@@ -26,6 +26,9 @@ aquarium shows it as a **miniature** behind the glass.
   the others build, and the miniature outside follows.
 * While anyone is inside, the aquarium **cannot be broken**: not by hand (any of its blocks), not by explosions, and
   pistons cannot move tank blocks anyway. The message names who is inside.
+* The aquarium's **care goes on while you are inside**, also when nobody else is near it: water values, feeding,
+  growth and breeding, the air of the air stones, and the Bettacraft devices next to it (feeders, filters, CO2, dosing
+  pumps) keep running. Nothing else around the aquarium is kept running.
 
 ![The leave hint at the bottom left of the screen](images/interior_leave_hint.png)
 * For a locked aquarium only the owner and operators may enter and build.
