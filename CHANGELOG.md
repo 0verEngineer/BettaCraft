@@ -12,12 +12,16 @@ recipe viewers tell tank, cabinet and light variants apart; the intake sponge fi
 ### Changed
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
   or woods). A right-click on any of them opens one menu listing every cabinet: its filter slot, the outlet side of that
-  filter and its nine storage slots (scrolled four at a time). Above the list are the selected cabinet's heaters, sump,
-  air pump, filter power, shaft and front. Every cabinet keeps its own slots; breaking one drops only its own content.
-  Cabinets under no tank stay on their own, and two tanks are two groups.
+  filter and its nine storage slots (scrolled three at a time). Above the list a strip holds the air pumps, sumps and
+  heaters / coolers of all cabinets of the group (five cabinets a page; shift-click fills the first free one), and at the
+  top the selected cabinet's filter power, shaft and front. Every cabinet keeps its own slots; breaking one drops only its
+  own content. Cabinets under no tank stay on their own, and two tanks are two groups.
+- The two heater slots of a cabinet belong to the cabinet instead of its filter: heaters and coolers work without a filter
+  in the cabinet and stay there when the filter is taken out. Heaters that a cabinet's filter item still carries (older
+  worlds, or a filter that held heaters outside) move into the cabinet's free heater slots.
 - The outlet side belongs to each filter and is set in that filter's row. The button is greyed out in a cabinet without a
   filter or air pump, where it used to look like it did nothing.
-- A heater or cooler used on a cabinet now goes into a filter of the group with a free heater slot.
+- A heater or cooler used on a cabinet now goes into a free heater slot of the group (the clicked cabinet's first).
 - Jade, WTHIT and The One Probe show the whole group on every cabinet (cabinets, filters, intake sponges).
 
 ### Fixed

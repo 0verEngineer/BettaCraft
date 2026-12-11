@@ -130,7 +130,7 @@ final class LangEn {
         a.accept("bettacraft.configuration.mirrorReadinessBonus.tooltip", "Mirror training: a male that flared at a mirror stick during the last in-game day gets ready for a nest this many times faster (1 = no bonus, the mirror is then purely cosmetic)");
         a.accept("tooltip.bettacraft.tank", "Aquarium block. Place several of the same glass next to each other to build a larger tank.");
         a.accept("tooltip.bettacraft.heater.capacity", "Heats up to %s water blocks");
-        a.accept("tooltip.bettacraft.heater.usage", "Place it inside the tank interior (heats while under water) or put it into an external filter");
+        a.accept("tooltip.bettacraft.heater.usage", "Place it inside the tank interior (heats while under water) or put it into an external filter or an under-cabinet");
 
         // M4: external filter, cabinet, sounds
         a.accept("block.bettacraft.external_filter", "External Filter");
@@ -746,9 +746,9 @@ final class LangEn {
         a.accept("info.bettacraft.infusoria", "First food for fry. One bottle feeds 20 fry. Hand feeding gives the bottle back.");
         a.accept("info.bettacraft.artemia_culture", "Hatches into artemia nauplii after one in-game day, but only in light (level 9 or more).");
         a.accept("info.bettacraft.artemia_nauplii", "Food for fry in the second half of the fry stage. One bottle feeds 20 fry.");
-        a.accept("info.bettacraft.heater_small", "Heats up to 16 water blocks towards the target temperature of the tank (default 27 °C).\nPlace it in the tank interior (under water) or into an external filter. Heaters add up.");
-        a.accept("info.bettacraft.heater_medium", "Heats up to 32 water blocks. Place it in the tank interior or into an external filter.");
-        a.accept("info.bettacraft.heater_large", "Heats up to 64 water blocks. Place it in the tank interior or into an external filter.");
+        a.accept("info.bettacraft.heater_small", "Heats up to 16 water blocks towards the target temperature of the tank (default 27 °C).\nPlace it in the tank interior (under water) or into an external filter or an under-cabinet. Heaters add up.");
+        a.accept("info.bettacraft.heater_medium", "Heats up to 32 water blocks. Place it in the tank interior or into an external filter or an under-cabinet.");
+        a.accept("info.bettacraft.heater_large", "Heats up to 64 water blocks. Place it in the tank interior or into an external filter or an under-cabinet.");
         a.accept("info.bettacraft.internal_filter", "Place it in the tank interior: a filter tower with a visible water jet.\nWhile it stands under water it keeps 16 water blocks clean (water quality) and moves the surface (oxygen). Without an intake sponge it sucks in young animals. Right-click or sneak + mouse wheel: power regulator.");
         a.accept("info.bettacraft.external_filter", "Place it next to a tank (facing it) or put it into a cabinet under the tank.\nKeeps 32 water blocks clean and holds two heaters or coolers of any size. It does nothing for a pond (use a multiblock filter there).");
         a.accept("info.bettacraft.feeder", "Place it on top of a tank and fill it with food (also by hopper).\nFeeds 1 to 3 times a day, picks fry food for fry and takes food from cabinets under the tank.");
@@ -1133,10 +1133,10 @@ final class LangEn {
         a.accept("item.bettacraft.cooler_medium", "Medium Aquarium Cooler");
         a.accept("item.bettacraft.cooler_large", "Large Aquarium Cooler");
         a.accept("tooltip.bettacraft.cooler.capacity", "Cools up to %s water blocks");
-        a.accept("tooltip.bettacraft.cooler.usage", "Place it inside the tank interior (cools while under water) or put it into an external filter");
-        a.accept("info.bettacraft.cooler_small", "Cools up to 16 water blocks towards the target temperature of the tank when it is warmer around the tank (deserts, the Nether).\nPlace it in the tank interior (under water) or into an external filter. Coolers add up.");
-        a.accept("info.bettacraft.cooler_medium", "Cools up to 32 water blocks. Place it in the tank interior or into an external filter.");
-        a.accept("info.bettacraft.cooler_large", "Cools up to 64 water blocks. Place it in the tank interior or into an external filter.");
+        a.accept("tooltip.bettacraft.cooler.usage", "Place it inside the tank interior (cools while under water) or put it into an external filter or an under-cabinet");
+        a.accept("info.bettacraft.cooler_small", "Cools up to 16 water blocks towards the target temperature of the tank when it is warmer around the tank (deserts, the Nether).\nPlace it in the tank interior (under water) or into an external filter or an under-cabinet. Coolers add up.");
+        a.accept("info.bettacraft.cooler_medium", "Cools up to 32 water blocks. Place it in the tank interior or into an external filter or an under-cabinet.");
+        a.accept("info.bettacraft.cooler_large", "Cools up to 64 water blocks. Place it in the tank interior or into an external filter or an under-cabinet.");
         a.accept("info.bettacraft.tank_lid", "Lay it on a top block of a tank: that block no longer loses water by evaporation.\nThe feeder and lights cover the block they stand on as well; the light bar can also lie on the lid itself.");
         a.accept("info.bettacraft.larva_tub", "Breeds mosquito larvae under the open sky.\nFill it with a water bucket (or a pipe) and add organic matter: leaves, wheat, rotten flesh or bone meal (also by hopper).\nA batch takes about 2 days, faster at night, in swamps and in the rain. Harvest with a glass bottle or let a hopper below take the larvae.");
         a.accept("info.bettacraft.artemia_hatchery", "Hatches artemia nauplii in the light (level 9 or more).\nPour in salt water bottles, add artemia cysts and glass bottles (also by hopper; emptied salt water bottles are reused).\nA batch takes 1 day. Take the nauplii with an empty hand or let a hopper below take them.");

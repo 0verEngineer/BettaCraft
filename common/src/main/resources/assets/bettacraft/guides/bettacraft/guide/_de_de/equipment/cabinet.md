@@ -20,7 +20,11 @@ Der <ItemLink id="bettacraft:cabinet" /> ist ein Unterbau für das Aquarium aus 
   (siehe unten).
 * **Filterplatz:** Lege einen [Außenfilter](filters.md) hinein. Ein Schrank direkt unter dem Aquarium zählt dann als
   angeschlossener Außenfilter; der Schlauch läuft an der Wand seiner **Auslass-Seite** hoch (siehe unten; an der
-  Rückwand, wenn du keine andere wählst). Die zwei Heizstab-Plätze im Schrank-Menü sind die Heizstab-Plätze dieses Filters.
+  Rückwand, wenn du keine andere wählst).
+* **Zwei Heizstab-Plätze:** [Heizstäbe](heaters.md) oder [Kühler](coolers.md) darin heizen oder kühlen das Aquarium
+  darüber. Sie gehören dem Schrank, nicht dem Filter: sie wirken auch **ohne Filter** im Schrank und bleiben im Schrank, wenn
+  du den Filter herausnimmst. Ein Filter, der aus einer älteren Welt noch Heizstäbe trägt, gibt sie beim Einsetzen an den
+  Schrank ab (soweit die zwei Plätze frei sind).
 * **Luftpumpen-Platz:** Eine [Luftpumpe](air_pump.md) im Schrank treibt die Ausströmer und Schwammfilter des Aquariums
   darüber an, wie eine daneben; ihr eigener Luftschlauch läuft an der Wand der
   Auslass-Seite hoch ins Becken, mit oder ohne Filter im Schrank; neben dem Filterschlauch, wenn es einen gibt. Jedes Gerät zeichnet
@@ -31,27 +35,31 @@ Der <ItemLink id="bettacraft:cabinet" /> ist ein Unterbau für das Aquarium aus 
 
 ## Alle Schränke unter einem Becken
 
-![Das Menü von fünf Schränken unter einem Becken: die Liste mit Filtern, Auslass-Seiten und Lager](../images/cabinet_group_menu.png)
+![Das Menü von sechs Schränken unter einem Becken: die Gruppen-Leiste mit Luftpumpen, Technikbecken und Heizstäben, die Liste mit Filtern, Auslass-Seiten und Lager](../images/cabinet_group_menu.png)
 
 **Alle Schränke direkt unter einem Becken gehören zu einer Gruppe**, egal in welcher Form: eine gerade Reihe, ein L, ein
 Ring mit normalen Blöcken dazwischen, Schränke in verschiedene Richtungen oder aus verschiedenen Hölzern. Schränke unter
 keinem Becken bleiben für sich, und die Schränke zweier Becken sind zwei Gruppen, auch wo sie sich berühren.
 
 * **Ein Menü für alle:** Rechtsklick auf irgendeinen Schrank der Gruppe, und das Menü listet **jeden Schrank** auf, eine
-  Zeile pro Schrank (bei mehr als vier mit dem Mausrad oder dem Balken scrollen): seine Nummer, sein **Filterplatz**, die
+  Zeile pro Schrank (bei mehr als drei mit dem Mausrad oder dem Balken scrollen): seine Nummer, sein **Filterplatz**, die
   **Auslass-Seite** dieses Filters und seine **neun Lagerplätze**. Über dieses eine Menü kannst du mehrere Filter einsetzen.
   Shift-Klick legt Gegenstände zuerst auf die Stapel der Gruppe, dann in den ersten freien Platz irgendeines Schranks; ein
   Filter kommt in den ersten freien Filterplatz.
-* **Der gewählte Schrank:** Die Leiste über der Liste zeigt den Schrank, den du angeklickt hast (seine Zeile ist
-  hervorgehoben): die zwei **Heizstab-Plätze** seines Filters, seinen **Sumpf** und seine **Luftpumpe**, die **Leistung**
-  seines Filters, seine Create-Welle und oben rechts seine Front. Ein Klick auf die Nummer einer anderen Zeile zeigt dort
-  diesen Schrank.
+* **Die Gruppen-Leiste** über der Liste enthält die **Luftpumpen**, **Technikbecken** und **Heizstäbe / Kühler** aller
+  Schränke der Gruppe, fünf Schränke auf einmal (die Pfeile zeigen die nächsten; mit der Maus über einem Platz siehst du,
+  zu welchem Schrank er gehört). Die erste Zeile hat die Luftpumpen-Plätze, dann die Technikbecken-Plätze (der kleine Knopf
+  neben einem Technikbecken öffnet seine Kammern), die zweite Zeile zwei Heizstab-Plätze pro Schrank. Shift-Klick legt eine
+  Luftpumpe, einen Heizstab, Kühler oder ein Technikbecken in den ersten freien Platz der Gruppe, die gezeigten zuerst.
+* **Der gewählte Schrank:** Die Zeile ganz oben zeigt die **Leistung** des Filters des Schranks, den du angeklickt hast
+  (seine Zeile ist hervorgehoben), seine Create-Welle und oben rechts seine Front. Ein Klick auf die Nummer einer anderen
+  Zeile zeigt dort diesen Schrank.
 * Jeder Schrank behält seine eigenen Plätze: abgebaut droppt ein Schrank nur seinen eigenen Inhalt (das Menü schließt
   sich), die anderen behalten ihren. Ältere Welten behalten alles, wo es war.
-* Unter dem Energiebalken zeigt das Menü, wie viele Filter der Gruppe einen [Ansaugschutz](intake_sponge.md) haben (zum
+* Neben dem gewählten Schrank zeigt das Menü, wie viele Filter der Gruppe einen [Ansaugschutz](intake_sponge.md) haben (zum
   Beispiel **2/3**). Rechtsklick mit einem Ansaugschutz auf **irgendeinen** Schrank der Gruppe setzt ihn auf den nächsten
-  Filter ohne einen (zuerst den des angeklickten Schranks); ein Heizstab auf einem Schrank kommt in einen Filter der Gruppe
-  mit freiem Heizstab-Platz.
+  Filter ohne einen (zuerst den des angeklickten Schranks); ein Heizstab oder Kühler auf einem Schrank kommt in einen freien
+  Heizstab-Platz der Gruppe (zuerst den des angeklickten Schranks).
 * Das Overlay (Jade, WTHIT, The One Probe) zeigt auf jedem Schrank die ganze Gruppe: Filter, Heizstäbe, Lager und
   Ansaugschutz.
 

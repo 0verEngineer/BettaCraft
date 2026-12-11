@@ -13,8 +13,8 @@ item_ids:
 ![A reef tank on its cabinets: the sump in a cabinet, a calcium reactor beside it](../images/sump.png)
 
 A **sump** is a second, small tank in the [cabinet](cabinet.md) under the aquarium. The water runs down through an
-overflow into it and a return pump brings it back up. Put the sump into the **sump slot** of a cabinet (between the heater
-slots and the air pump slot).
+overflow into it and a return pump brings it back up. Put the sump into the **sump slot** of a cabinet (in the group strip
+of the cabinet menu, right of the air pumps).
 
 * **More water:** each sump adds **0.5 blocks of water** to the tank (`sump.sumpWaterBlocks`): the waste, the nitrate and
   the dosed values spread over more water and change more slowly, and the tank has room for more animals.
