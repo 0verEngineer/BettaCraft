@@ -1137,6 +1137,8 @@
   "bettacraft.configuration.miniaturePlantSwayTimeBudget.tooltip": "Frame time in milliseconds the swaying plants of the miniatures may take. Over it, every plant is updated a little less often, and only at the limit the sway distance shrinks from the far end; no plant stands still",
   "bettacraft.configuration.miniatureRenderDistance": "Miniature render distance",
   "bettacraft.configuration.miniatureRenderDistance.tooltip": "Distance (blocks) up to which tank interiors are rendered as miniature",
+  "bettacraft.configuration.miniatureShaderFlush": "Flush before miniatures with shaders",
+  "bettacraft.configuration.miniatureShaderFlush.tooltip": "With a shader pack: send the frame's commands so far to the graphics card right before the tank miniatures are drawn, so it does not sit idle. Faster frames with a pack, no effect without one. Turn off if it makes your frames slower",
   "bettacraft.configuration.mirrorReadinessBonus": "Mirror training bonus",
   "bettacraft.configuration.mirrorReadinessBonus.tooltip": "Mirror training: a male that flared at a mirror stick during the last in-game day gets ready for a nest this many times faster (1 = no bonus, the mirror is then purely cosmetic)",
   "bettacraft.configuration.misterFePerTick": "Mister FE per tick",

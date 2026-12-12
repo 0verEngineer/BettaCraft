@@ -122,7 +122,10 @@ weiter weg stehen sie still und kosten fast nichts; das Wiegen klingt über die 
 wiegen ihre Schatten mit), die Bildzeit, die die wiegenden Pflanzen brauchen dürfen (`render.miniaturePlantSwayTimeBudget`,
 0,5 bis 10 ms, Vorgabe 2; darüber wird jede Pflanze etwas seltener neu berechnet, erst an der Grenze schrumpft die
 Wiegeweite von hinten, keine Pflanze steht still; alle drei in den Mod-Einstellungen unter *Darstellung*; im Becken wiegt
-jede sichtbare Pflanze), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
+jede sichtbare Pflanze), mit einem Shaderpack ein Flush direkt vor dem Zeichnen der Miniaturen
+(`render.miniatureShaderFlush`, Vorgabe an: die bisherigen Befehle des Bildes gehen früh an die Grafikkarte, damit sie nicht
+wartet; etwa eine halbe Millisekunde schneller pro Bild mit einem großen Becken im Blick, ohne Pack keine Wirkung; ausschalten,
+falls deine Bilder langsamer werden), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
 `render.swayingPlants`; beide in den Mod-Einstellungen, auch auf einem Server), das
 Glitzern der Wasseroberfläche, das Filtergeräusch, die verbundenen Glastexturen (`render.connectedGlass`) und die Breite
 der Kantenlinien (`render.tankEdgeWidth`, in Pixeln zu 1/16 Block, 0,1 bis 1, Standard 0,25; 0 = keine), die Größe des
