@@ -627,4 +627,10 @@ public class BettaEntity extends AbstractFish {
     protected SoundEvent getHurtSound(DamageSource source) {
         return SoundEvents.TROPICAL_FISH_HURT;
     }
+
+    /** M79.6: drawn at least {@code render.smallAnimalRenderDistance} blocks away, however tiny the hitbox ({@link org.overengineer.bettacraft.entity.RenderReach}). */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distSq) {
+        return org.overengineer.bettacraft.entity.RenderReach.shouldRender(this, distSq);
+    }
 }
