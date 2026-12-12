@@ -23,7 +23,7 @@ import org.overengineer.bettacraft.tank.TankData;
  * bubbles.
  */
 public final class MiniatureJets {
-    private static final float MARGIN = 0.5F / 16F;
+    private static final float MARGIN = MiniatureRenderer.MARGIN;
 
     private MiniatureJets() {}
 
