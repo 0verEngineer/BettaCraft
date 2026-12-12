@@ -404,7 +404,12 @@ public final class PlantMeshRenderer {
      * (inclusive, in the source's coordinates): everything the mesh build needs, so the build itself may run on a worker.
      */
     record Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
-                     int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
+                     int minX, int minY, int minZ, int maxX, int maxY, int maxZ, net.minecraft.core.Direction face) {
+        Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
+                  int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+            this(root, sp, parts, tints, minX, minY, minZ, maxX, maxY, maxZ, net.minecraft.core.Direction.UP);
+        }
+    }
 
     /**
      * The mesh of the plant whose root block is at {@code root} in the coordinates of {@code src}: every block of this
@@ -422,6 +427,8 @@ public final class PlantMeshRenderer {
         java.util.HashSet<Long> seen = new java.util.HashSet<>();
         seen.add(root.asLong());
         BlockState rs = src.get(root.getX(), root.getY(), root.getZ());
+        // M79.6: a plant on a side: searched and built upright (the parts keyed in its upright frame), turned at the end
+        net.minecraft.core.Direction face = org.overengineer.bettacraft.plants.AttachedPlantBlock.attach(rs);
         while (!q.isEmpty() && blocks.size() < MAX_BLOCKS) {
             BlockPos p = q.poll();
             BlockState s = src.get(p.getX(), p.getY(), p.getZ());
@@ -432,15 +439,29 @@ public final class PlantMeshRenderer {
                 for (int dz = -1; dz <= 1; dz++)
                     for (int dx = -1; dx <= 1; dx++) {
                         BlockPos n = p.offset(dx, dy, dz);
-                        if (Math.abs(n.getX() - root.getX()) > REACH || Math.abs(n.getZ() - root.getZ()) > REACH || n.getY() < root.getY() - 4) continue;
+                        int ox = n.getX() - root.getX(), oy = n.getY() - root.getY(), oz = n.getZ() - root.getZ();
+                        if (face != net.minecraft.core.Direction.UP) {
+                            int ux = org.overengineer.bettacraft.plants.PlantAttach.cx(face, ox, oy, oz), uy = org.overengineer.bettacraft.plants.PlantAttach.cy(face, ox, oy, oz),
+                                    uz = org.overengineer.bettacraft.plants.PlantAttach.cz(face, ox, oy, oz);
+                            ox = ux;
+                            oy = uy;
+                            oz = uz;
+                        }
+                        if (Math.abs(ox) > REACH || Math.abs(oz) > REACH || oy < -4) continue;
                         if (seen.add(n.asLong())) q.add(n);
                     }
         }
         Long2ObjectOpenHashMap<PlantPart> parts = new Long2ObjectOpenHashMap<>(blocks.size());
         it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap(blocks.size());
         for (var e : blocks.long2ObjectEntrySet()) {
-            parts.put(e.getLongKey(), e.getValue().getValue(AquaticPlantBlock.PART));
-            tints.put(e.getLongKey(), (int) e.getValue().getValue(AquaticPlantBlock.TINT));
+            long k = e.getLongKey();
+            if (face != net.minecraft.core.Direction.UP) {
+                int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
+                k = BlockPos.asLong(org.overengineer.bettacraft.plants.PlantAttach.cx(face, x, y, z), org.overengineer.bettacraft.plants.PlantAttach.cy(face, x, y, z),
+                        org.overengineer.bettacraft.plants.PlantAttach.cz(face, x, y, z));
+            }
+            parts.put(k, e.getValue().getValue(AquaticPlantBlock.PART));
+            tints.put(k, (int) e.getValue().getValue(AquaticPlantBlock.TINT));
         }
         int minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
         for (long k : blocks.keySet()) {
@@ -453,7 +474,7 @@ public final class PlantMeshRenderer {
         }
         BlockPos r = root.immutable();
         return new Collected(r, sp, parts, tints, r.getX() + minX, r.getY() + minY, r.getZ() + minZ, r.getX() + maxX - 1, r.getY() + maxY - 1,
-                r.getZ() + maxZ - 1);
+                r.getZ() + maxZ - 1, face);
     }
 
     /** M70 (P6): the mesh of collected blocks (pure computation, any thread; with {@link Style#OUTSIDE} it reads the atlas sprites). */
@@ -462,6 +483,7 @@ public final class PlantMeshRenderer {
         PlantMeshBuilder b = new PlantMeshBuilder(root, c.sp(), c.parts(), c.tints(), style);
         b.build();
         Mesh m = b.m;
+        if (c.face() != net.minecraft.core.Direction.UP) turn(m, root, c.face()); // M79.6
         m.rootPos = root;
         m.species = c.sp();
         m.box = new AABB(c.minX(), c.minY(), c.minZ(), c.maxX() + 1, c.maxY() + 1, c.maxZ() + 1).inflate(m.swayMax + 1.5);
@@ -476,6 +498,43 @@ public final class PlantMeshRenderer {
         m.phase = (float) ((Math.floorMod(root.getX(), 16) * 0.37 + Math.floorMod(root.getZ(), 16) * 0.61) % (Math.PI * 2));
         m.prepareSway();
         return m;
+    }
+
+    /**
+     * M79.6: turns a mesh built upright into the frame of the face its plant sits on: the vertices, normals and coral anchors
+     * about the centre of the root block, the light positions about the root. The sway height stays the distance from the
+     * face (the plant sways more away from its rock).
+     */
+    static void turn(Mesh m, BlockPos root, net.minecraft.core.Direction face) {
+        org.joml.Vector3f t = new org.joml.Vector3f();
+        for (Layer l : m.layers) {
+            float[] v = l.v.elements();
+            int n = l.v.size() / STRIDE;
+            for (int i = 0; i < n; i++) {
+                int o = i * STRIDE;
+                org.overengineer.bettacraft.plants.PlantAttach.toWorld(face, t.set(v[o] - 0.5F, v[o + 1] - 0.5F, v[o + 2] - 0.5F));
+                v[o] = t.x + 0.5F;
+                v[o + 1] = t.y + 0.5F;
+                v[o + 2] = t.z + 0.5F;
+                org.overengineer.bettacraft.plants.PlantAttach.toWorld(face, t.set(v[o + 5], v[o + 6], v[o + 7]));
+                v[o + 5] = t.x;
+                v[o + 6] = t.y;
+                v[o + 7] = t.z;
+                org.overengineer.bettacraft.plants.PlantAttach.toWorld(face, t.set(v[o + 9] - 0.5F, v[o + 10] - 0.5F, v[o + 11] - 0.5F));
+                v[o + 9] = t.x + 0.5F;
+                v[o + 10] = t.y + 0.5F;
+                v[o + 11] = t.z + 0.5F;
+            }
+        }
+        m.lightIndex.clear();
+        for (int i = 0; i < m.lightPos.size(); i++) {
+            long k = m.lightPos.getLong(i);
+            int x = BlockPos.getX(k) - root.getX(), y = BlockPos.getY(k) - root.getY(), z = BlockPos.getZ(k) - root.getZ();
+            long w = BlockPos.asLong(root.getX() + org.overengineer.bettacraft.plants.PlantAttach.wx(face, x, y, z),
+                    root.getY() + org.overengineer.bettacraft.plants.PlantAttach.wy(face, x, y, z), root.getZ() + org.overengineer.bettacraft.plants.PlantAttach.wz(face, x, y, z));
+            m.lightPos.set(i, w);
+            m.lightIndex.put(w, i);
+        }
     }
 
     static net.minecraft.client.renderer.texture.TextureAtlasSprite[] miniSprites() {

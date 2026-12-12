@@ -124,10 +124,15 @@ public final class ModBlocks {
         var m = new java.util.EnumMap<org.overengineer.bettacraft.plants.PlantSpecies, DeferredBlock<org.overengineer.bettacraft.plants.AquaticPlantBlock>>(
                 org.overengineer.bettacraft.plants.PlantSpecies.class);
         for (var sp : org.overengineer.bettacraft.plants.PlantSpecies.values()) {
-            m.put(sp, BLOCKS.register(sp.id(), () -> new org.overengineer.bettacraft.plants.AquaticPlantBlock(sp, BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.PLANT).strength(0.2F).sound(SoundType.WET_GRASS).noCollision().noOcclusion().noLootTable()
-                    .isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, box) -> false)
-                    .isRedstoneConductor((s, l, p) -> false).pushReaction(PushReaction.POPPED))));
+            m.put(sp, BLOCKS.register(sp.id(), () -> {
+                var props = BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.PLANT).strength(0.2F).sound(SoundType.WET_GRASS).noCollission().noOcclusion().noLootTable()
+                        .isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
+                        .isRedstoneConductor((s, l, p) -> false).pushReaction(PushReaction.DESTROY);
+                // M79.6: epiphytes and mosses also know the face they sit on
+                return org.overengineer.bettacraft.plants.PlantAttach.attachable(sp) ? new org.overengineer.bettacraft.plants.AttachedPlantBlock(sp, props)
+                        : new org.overengineer.bettacraft.plants.AquaticPlantBlock(sp, props);
+            }));
         }
         return java.util.Collections.unmodifiableMap(m);
     }

@@ -48,6 +48,7 @@ public final class PlantIndex {
         p.room = o.room;
         p.redness = o.redness;
         p.wilt = o.wilt; // M56
+        p.face = o.face; // M79.6
         plants.add(p);
         return p;
     }
