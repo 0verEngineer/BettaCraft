@@ -127,7 +127,7 @@ public final class DevOverlayScene {
         for (int i = 0; i < 3; i++)
             out.add(new Target("cabinet_front_" + i, "cabinet_front", t.offset(i, -1, 0), null).from(Direction.NORTH)
                     .plain("^Filter: 1 heater.*", "^Storage: \\d+ items$", "^Pumps into: Wasserwechsel am Becken$").plainNot(NO_AMOUNTS));
-        out.add(new Target("cabinet_back_0", "cabinet_back", t.offset(0, -1, 1), null).from(Direction.WEST).plain("^No filter$", "^Storage: \\d+ items$"));
+        out.add(new Target("cabinet_back_0", "cabinet_back", t.offset(0, -1, 1), null).from(Direction.WEST).plain("^Filter: .*", "^Storage: \\d+ items$")); // M79.5: a cabinet of a group shows the group's filter
         out.add(new Target("water_change_controller", "", p.get("c_changer"), null).from(Direction.EAST));
         out.add(new Target("level_sensor", "", p.get("c_sensor"), null).from(Direction.NORTH));
         out.add(new Target("drain", "", p.get("c_drain"), null).from(Direction.NORTH));
