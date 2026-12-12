@@ -21,12 +21,12 @@ Eine kleine Orchidee, die auf Holz oder Stein sitzt, mit wenigen breiten Blätte
 |---|---|
 | Lebensraum | tropisch-feucht (Regenwald-Terrarium, Land eines Paludariums) |
 | Wuchsform | Aufsitzerpflanze (Rhizom) |
-| Wächst auf | Stein und Holz (auch Deko), Erde |
+| Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko, Erde |
 | Licht | mittel |
 | Luftfeuchte | 65–100 % |
 | Lufttemperatur | 20–30 °C |
 | Volle Größe | nach etwa 24 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Schere | 1 Steckling(e) pro Schnitt |
 | Gibt Feuchte ab | ja |
 
@@ -34,6 +34,6 @@ Eine kleine Orchidee, die auf Holz oder Stein sitzt, mit wenigen breiten Blätte
 
 * **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
 * **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 6 in diesem Angebot.
-* **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
+* **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).
