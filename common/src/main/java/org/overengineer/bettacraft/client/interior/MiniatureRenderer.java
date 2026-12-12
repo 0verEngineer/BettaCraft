@@ -38,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.client.RenderLevelStageEvent;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 import org.overengineer.bettacraft.config.ClientConfig;
 import org.overengineer.bettacraft.config.ServerConfig;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
@@ -160,18 +161,29 @@ public final class MiniatureRenderer {
         if (!opaque && shadow) return;
         if (shadow) MiniatureStats.opaqueStagesInShadow++;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || hiddenForTest) return;
-        long t0 = System.nanoTime();
+        if (mc.level == null) return;
         Vec3 cam = event.getCamera().getPosition();
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
         boolean main = opaque && !shadow;
+        if (hiddenForTest) {
+            // M79.7: the bench measures the same flush without the miniature too (how much of the gain is the frame's)
+            if (main && flushBeforeDraws(mc, cam, maxDist)) GL11.glFlush();
+            return;
+        }
+        long t0 = System.nanoTime();
         // M77: a continuous clock, not the game time (the server sets that back and forth: the plants stopped for a moment)
         float time = SwayClock.now(mc);
         if (main && org.overengineer.bettacraft.debug.LogArea.RENDER.debug) {
             SwayHitch.frame(mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false), time,
                     event.getPartialTick().getGameTimeDeltaTicks(), mc.isPaused() || !mc.level.tickRateManager().runsNormally());
         }
-        if (main) prepare(mc, event, cam, maxDist, time);
+        if (main) {
+            if (flushBeforeDraws(mc, cam, maxDist)) {
+                GL11.glFlush();
+                MiniatureStats.shaderFlushes++;
+            }
+            prepare(mc, event, cam, maxDist, time);
+        }
         for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
             TankData t = be.getTank();
             if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
@@ -221,6 +233,31 @@ public final class MiniatureRenderer {
         if (!shadow) MiniatureStats.miniatureNanosTotal += dt;
         if (main) MiniatureStats.frames++;
     }
+
+    /**
+     * M79.7: whether the main pass sends the frame's commands so far to the GPU ({@code glFlush}) before the miniatures' draws: only
+     * with a shader pack in use ({@link IrisCompat}), {@code render.miniatureShaderFlush} on and at least one tank with a miniature
+     * in range. Without Threaded Optimization (Sodium turns it off on NVIDIA) the driver holds the frame's commands back until
+     * late and the GPU sits idle while the CPU builds the rest of the frame; with a pack's expensive programs that idle bubble
+     * cost 0.5-0.8 ms per frame. The flush itself does not wait for the GPU (+0.02 ms CPU); without a pack it changes nothing
+     * measurable, so it is left out there. {@link #flushMode} lets the bench compare.
+     */
+    static boolean flushBeforeDraws(Minecraft mc, Vec3 cam, double maxDist) {
+        int mode = flushMode;
+        if (mode == FLUSH_OFF) return false;
+        if (mode == FLUSH_CONFIG && !ClientConfig.miniatureShaderFlush()) return false;
+        if (!IrisCompat.shaderPackInUse()) return false;
+        for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+            TankData t = be.getTank();
+            if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
+            if (box(t).getCenter().distanceToSqr(cam) <= maxDist * maxDist) return true;
+        }
+        return !TRAVELLING.isEmpty();
+    }
+
+    /** M79.7: the flush of {@link #flushBeforeDraws}: as the client config says, always off, always on (dev bench only). */
+    public static final int FLUSH_CONFIG = 0, FLUSH_OFF = 1, FLUSH_ON = 2;
+    public static volatile int flushMode = FLUSH_CONFIG;
 
     /**
      * M70: the main pass decides for every tank in range, nearest first: its light (rebuild on a change), the plant resources

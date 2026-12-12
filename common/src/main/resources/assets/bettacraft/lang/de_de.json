@@ -997,6 +997,8 @@
   "bettacraft.configuration.miniaturePlantSwayDistance.tooltip": "Entfernung (Blöcke) zu einer Pflanze, bis zu der die echten Blätter in einer Miniatur wiegen und die Korallen sich bewegen; jede Pflanze so nah wiegt. Weiter weg (bis zur Entfernung der echten Blätter) stehen sie still. 0 = nie wiegen",
   "bettacraft.configuration.miniaturePlantSwayTimeBudget": "Bildzeit für wiegende Pflanzen (ms)",
   "bettacraft.configuration.miniaturePlantSwayTimeBudget.tooltip": "Bildzeit in Millisekunden, die die wiegenden Pflanzen der Miniaturen brauchen dürfen. Darüber wird jede Pflanze etwas seltener neu berechnet, erst an der Grenze schrumpft die Wiegeweite von hinten; keine Pflanze steht still",
+  "bettacraft.configuration.miniatureShaderFlush": "Flush vor Miniaturen mit Shadern",
+  "bettacraft.configuration.miniatureShaderFlush.tooltip": "Mit einem Shaderpack: die bisherigen Befehle des Bildes direkt vor dem Zeichnen der Miniaturen an die Grafikkarte schicken, damit sie nicht wartet. Schnellere Bilder mit Pack, ohne Pack keine Wirkung. Ausschalten, falls es deine Bilder langsamer macht",
   "bettacraft.configuration.logMiniatureStats": "Miniatur-Statistik ins Log",
   "bettacraft.configuration.logMiniatureStats.tooltip": "Schreibt Bau- und Übertragungsstatistiken der Miniaturen ins Log (zur Fehlersuche)",
   "bettacraft.configuration.sound": "Geräusche",
