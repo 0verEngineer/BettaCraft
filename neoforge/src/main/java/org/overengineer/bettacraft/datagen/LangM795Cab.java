@@ -13,7 +13,7 @@ final class LangM795Cab {
             {"gui.bettacraft.cabinet.group", "%s Cabinets under the Tank"},
             {"gui.bettacraft.cabinet.select", "Cabinet %1$s (at %2$s %3$s %4$s)"},
             {"gui.bettacraft.cabinet.select.tooltip", "Click: show its filter power, shaft and front at the top."},
-            {"gui.bettacraft.cabinet.heaters.tooltip", "Heater or cooler: works on the tank above, also without a filter in the cabinet"},
+            {"gui.bettacraft.cabinet.heaters.tooltip", "Heater or cooler: works on the tank above. The cabinets under a tank hold 2 per external filter in them (%1$s of %2$s places used)"},
             {"gui.bettacraft.cabinet.page.tooltip", "More cabinets: their air pumps, sumps and heaters"},
             {"gui.bettacraft.cabinet.selected", "Cabinet %s"},
             {"gui.bettacraft.cabinet.outlet.of", "Outlet side of the filter in cabinet %s"},

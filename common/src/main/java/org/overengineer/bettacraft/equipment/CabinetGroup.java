@@ -82,7 +82,10 @@ public final class CabinetGroup {
         return null;
     }
 
-    /** The cabinet whose filter takes a heater: {@code clicked} when its filter has room, else the first of the group with room. */
+    /**
+     * The cabinet that takes a heater: {@code clicked} when it has a free heater slot the group may fill, else the first of the
+     * group with one (M79.6: none while the group's places, 2 per external filter, are used).
+     */
     @Nullable
     public static CabinetBlockEntity nextWithHeaterRoom(List<CabinetBlockEntity> group, CabinetBlockEntity clicked) {
         if (clicked.freeHeaterSlots() > 0) return clicked;
