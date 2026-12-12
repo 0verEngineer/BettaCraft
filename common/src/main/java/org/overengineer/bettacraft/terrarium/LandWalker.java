@@ -119,8 +119,8 @@ public final class LandWalker {
 
     /** Ticks of one hop. */
     public static final int HOP_TICKS = 8;
-    /** Distance of the glass the climber keeps (its belly on the glass). */
-    private static final double CLING = TankTerrain.MARGIN + 0.01;
+    /** Distance of the glass the climber keeps (its belly on the glass; M79.9: behind the water's side faces in a paludarium). */
+    private static final double CLING = org.overengineer.bettacraft.tank.TankGlass.WATER + 0.01;
 
     private Activity activity = Activity.REST;
     @Nullable
