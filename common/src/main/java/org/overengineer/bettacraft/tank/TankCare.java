@@ -466,16 +466,11 @@ public final class TankCare {
             return InteractionResult.CONSUME;
         }
         if (feed(server, controller, stack, 1) <= 0) return InteractionResult.CONSUME;
-        ItemStack remainder = org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(stack);
-        // M52c: the particle item before the stack shrinks (a particle of an empty stack throws since 26.1)
-        var shown = net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(stack.copyWithCount(1));
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-            if (!remainder.isEmpty() && !player.getInventory().add(remainder)) player.drop(remainder, false, net.minecraft.util.Prediction.SERVER_ONLY);
-        }
+        ItemStack thrown = stack.copyWithCount(1);
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack);
         // M10: the food lands in the water of the block that was clicked (never in the notch of a free shape)
         Vec3 spot = new TankWaterVolume(tank).surfacePoint(hit, 1.0 / 16, 0.05);
-        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, shown), spot.x, spot.y, spot.z, 10, 0.15, 0.02, 0.15, 0.02);
+        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, thrown), spot.x, spot.y, spot.z, 10, 0.15, 0.02, 0.15, 0.02);
         server.sendParticles(ParticleTypes.BUBBLE, spot.x, spot.y - 0.3, spot.z, 6, 0.2, 0.2, 0.2, 0.01);
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.3F, 1.6F);
         long until = level.getGameTime() + 120;
