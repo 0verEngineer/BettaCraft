@@ -225,6 +225,12 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m796misconly', 'true'
             }
+            // M79.6: -Psmoketestm796epi: epiphytes and mosses on the sides of blocks (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm796epi')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m796epionly', 'true'
+            }
             // M79.5: -Psmoketestm795: the cabinets under a tank as one group (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm795')) {
                 property 'bettacraft.smoketest.world', 'true'
@@ -933,6 +939,9 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm796misc')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796misconly=true']
+        }
+        if (project.hasProperty('smoketestm796epi')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796epionly=true']
         }
         if (project.hasProperty('smoketestm795jei')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795jeionly=true']

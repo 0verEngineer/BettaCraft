@@ -195,6 +195,8 @@ final class DevClientSmokeTest {
     private static final boolean M74_ONLY = Boolean.getBoolean("bettacraft.smoketest.m74only");
     private static DevClientSmokeM74 m74;
     private static final boolean M75_ONLY = Boolean.getBoolean("bettacraft.smoketest.m75only"); // M75: the substrate trowel
+    private static final boolean M796_EPI_ONLY = Boolean.getBoolean("bettacraft.smoketest.m796epionly"); // M79.6: epiphytes on block sides
+    private static DevClientSmokeM796Epi m796epi;
     private static final boolean M795_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795only"); // M79.5: the cabinets under a tank as one group
     private static DevClientSmokeM795 m795;
     private static final boolean M796_MISC_ONLY = Boolean.getBoolean("bettacraft.smoketest.m796misconly"); // M79.6: small animals at a distance
@@ -633,6 +635,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M79.6 misc only)");
                     LOGGER.info(m796misc.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 misc (" + m796misc.problems() + " problems)");
                     m796misc = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M796_EPI_ONLY) {
+                if (ticks == 60) m796epi = new DevClientSmokeM796Epi();
+                if (m796epi != null && m796epi.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M79.6 epi only)");
+                    LOGGER.info(m796epi.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 epi (" + m796epi.problems() + " problems)");
+                    m796epi = null;
                     mc.stop();
                 }
                 return;
