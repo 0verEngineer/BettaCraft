@@ -17,6 +17,8 @@ Epiphytes and mosses sit on the **top or any side** of a solid block in the tank
 
 Full-grown, an epiphyte or moss **spreads** by itself: now and then a young plant grows onto a free side of the same rock or of a block next to it, at the speed of the species' growth (the same light, CO2 and fertilizer make it faster). Trim them or take them out like any other plant. Breaking the rock under a plant leaves the plant where it is. Off with the setting `features.aquaticPlants.epiphyteSides`: epiphytes only on top of stone and wood, growing upright, and they do not spread.
 
+![Java fern, Anubias and moss on the sides of rocks](../images/m796_epiphyte_sides.png)
+
 ## Species
 
 | | Plant | Growth form | Light | Full size |
