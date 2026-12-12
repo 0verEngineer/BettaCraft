@@ -4,6 +4,8 @@ navigation:
   icon: bettacraft:infusoria_culture
   parent: food/live_food.md
   position: 45
+item_ids:
+  - bettacraft:culture_jars
 feature: liveFood.cultureJars
 ---
 
