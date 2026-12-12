@@ -193,8 +193,8 @@ public final class HerpGameTests {
             h.assertTrue(gecko.herpPose().wall() != null, "the pose synced");
             double dx = Math.min(gecko.getX() - t.min().getX(), t.max().getX() + 1 - gecko.getX());
             double dz = Math.min(gecko.getZ() - t.min().getZ(), t.max().getZ() + 1 - gecko.getZ());
-            // M79.6: it clings to the glass' inner face (one pixel in), its body a few hundredths further
-            h.assertTrue(Math.min(dx, dz) < org.overengineer.bettacraft.tank.TankGlass.INNER + 0.07, "at the glass: " + gecko.position());
+            // M79.9: it clings just behind the water's side face (TankGlass.WATER + 0.01), its body a few hundredths further
+            h.assertTrue(Math.min(dx, dz) < org.overengineer.bettacraft.tank.TankGlass.WATER + 0.01 + 0.06, "at the glass: " + gecko.position());
         });
     }
 
