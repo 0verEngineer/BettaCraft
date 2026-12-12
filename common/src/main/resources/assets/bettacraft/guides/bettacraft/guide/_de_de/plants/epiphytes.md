@@ -11,6 +11,12 @@ feature: aquaticPlants.enabled
 
 Aufsitzerpflanzen wachsen an einem Rhizom, das auf **Stein oder Holz** sitzt, nicht im Bodengrund: Felsen, Stämme, Bretter und die Deko. Sie sind langsam und kommen mit wenig Licht aus. Javamoos, Christmas- und Flame-Moos halten sich an jedem festen Block; Riccia wird auf Stein oder Holz gebunden (oder schwimmt an der Oberfläche), die Marimo-Kugel liegt auf dem Boden und rollt mit der Strömung.
 
+## An den Seiten von Blöcken
+
+Aufsitzerpflanzen und Moose sitzen **oben oder an jeder Seite** eines festen Blocks im Innenraum: Steine, Wurzeln, Stämme, Bretter, die Deko und die Seiten eines Bodengrund-Hügels. Mit dem Steckling auf die Fläche rechtsklicken; die Pflanze wächst von dieser Fläche weg, ein Javafarn an der Seite eines Steins steht also seitlich ab und ein Moos an einer Wand bedeckt sie wie eine Matte. Moose hängen auch **unter** einem Block. Am Glas wachsen sie nie (die Wände des Innenraums, Glasblöcke), und das Rhizom einer Aufsitzerpflanze wird nie im Bodengrund vergraben (nicht oben darauf, nur an seinen Seiten).
+
+Ausgewachsen **breiten sich** Aufsitzerpflanzen und Moose selbst aus: ab und zu wächst eine junge Pflanze an einer freien Seite desselben Steins oder eines Blocks daneben an, im Tempo des Wachstums der Art (dasselbe Licht, CO2 und Dünger machen es schneller). Zurückschneiden und herausnehmen wie jede andere Pflanze. Baut man den Stein unter einer Pflanze ab, bleibt die Pflanze, wo sie ist. Aus mit der Einstellung `features.aquaticPlants.epiphyteSides`: Aufsitzerpflanzen nur oben auf Stein und Holz, aufrecht wachsend, ohne sich auszubreiten.
+
 ## Arten
 
 | | Pflanze | Wuchsform | Licht | Volle Größe |

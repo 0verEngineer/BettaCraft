@@ -19,10 +19,10 @@ Teichlebermoos (*Riccia fluitans*): ein Lebermoos aus kleinen, gegabelten Thalli
 | | |
 |---|---|
 | Wuchsform | Moos |
-| Wächst auf | Stein und Holz (auch Deko); oder schwimmend an der Oberfläche |
+| Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko (nicht am Glas); oder schwimmend an der Oberfläche |
 | Licht | viel |
 | Volle Größe | nach etwa 4 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Ableger pro Schnitt | 2 |
 | Schwimmend | ja: von außen auf ein Aquarium anwenden |
 
@@ -37,6 +37,6 @@ Teichlebermoos (*Riccia fluitans*): ein Lebermoos aus kleinen, gegabelten Thalli
 * **Angeln** in Sümpfen: 0,13 % pro Fang (etwa 1 von 793 Fängen), statt des Fischs.
 * **Wilde Schwimmpflanzen abbauen** in Sümpfen: 100 % pro Block (Config `features.aquaticPlants.wildPlants`).
 * **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt.
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

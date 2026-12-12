@@ -1388,6 +1388,23 @@ def m79_5(out_en: Path) -> None:
     save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "cabinet_front_menu.png")
 
 
+# M79.6 part epi (DevClientSmokeM796Epi, -Psmoketestm796epi, 1280 x 960): epiphytes and mosses on the sides of the blocks of a
+# tank interior, inside in front of the stone (Java fern and Anubias on its north face, flame moss on top)
+M796_EPI = ("bettacraft_m796epi_inside_front", (0, 60, 1280, 900))
+
+
+def m79_6_epi(out_en: Path, out_de: Path) -> None:
+    shot, box = M796_EPI
+    src = SHOTS / f"{shot}.png"
+    if not src.exists():
+        print("missing", src)
+        return
+    im = Image.open(src).convert("RGB").crop(box)
+    im = im.resize((im.width * 9 // 16, im.height * 9 // 16), Image.LANCZOS)
+    save(im, out_en / "m796_epiphyte_sides.png")
+    save(im, out_de / "m796_epiphyte_sides.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1402,6 +1419,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m79.6epi"]:
+        m79_6_epi(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m79.5"]:
         m79_5(out_en)
         return 0
