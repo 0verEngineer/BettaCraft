@@ -75,6 +75,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 ![Inside the planted tank at 16 blocks per tank block, the plants swaying](docs/images/bettacraft-tank-interior-swaying.gif)
 
+![A landscape built inside a tank with any blocks: trees, boulders, a stone arch and a mixed substrate, shown outside as the live miniature (Complementary Reimagined shaders)](docs/images/bettacraft-landscape-tank-shaders.jpg)
+
 ![The users tab of the tank menu: the owner, a caretaker and a viewer, each with an alarm waypoint switch](docs/images/bettacraft-menu-users.png)
 
 ![The tank menu with the genes of a betta and the water values, and the handbook page on genetics](docs/images/bettacraft-menus.png)

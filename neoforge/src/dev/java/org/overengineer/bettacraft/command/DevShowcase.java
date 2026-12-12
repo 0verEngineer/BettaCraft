@@ -1001,7 +1001,7 @@ public final class DevShowcase {
         for (BlockPos cp : placed) level.setBlockAndUpdate(cp, Block.updateFromNeighbourShapes(level.getBlockState(cp), level, cp));
     }
 
-    private static List<BlockPos> cuboid(BlockPos min, int sx, int sy, int sz) {
+    static List<BlockPos> cuboid(BlockPos min, int sx, int sy, int sz) {
         List<BlockPos> l = new ArrayList<>();
         for (int y = 0; y < sy; y++) for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) l.add(min.offset(x, y, z));
         return l;
