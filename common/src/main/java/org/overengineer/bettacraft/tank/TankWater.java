@@ -222,7 +222,7 @@ public final class TankWater {
                 if (qualityEnabled()) tank.setWaterQuality(q);
                 carry -= whole;
                 long min = Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * tank.capacityMb());
-                if (tank.waterMb() < min && tank.waterMb() + lost >= min && !tank.inhabitants().isEmpty()) {
+                if (tank.waterMb() < min && tank.waterMb() + lost >= min && TankInhabitants.needsWater(tank)) {
                     TankCare.log(level, c, "log.bettacraft.water_low", String.valueOf(tank.waterMb()));
                 }
             }

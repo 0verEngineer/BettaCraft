@@ -78,6 +78,8 @@ and a cabinet group holds two heaters or coolers per external filter.
   glass): the recipes named only an oak cabinet, a stone brick cabinet and a plain glass tank as their result. JEI now
   shows each recipe with the material and the result cycling together, REI and EMI one recipe per wood, stone and glass.
 - The stone cabinet recipe also matches when another mod checks recipes without a world (crafting grids of other mods).
+- A tank with only small animals (shrimp, snails, crayfish) could be drained dry: the empty bucket, pipes, pumps, the
+  water changer and the aquarist kept the minimum fill only for fish and other entity animals. Small animals count now.
 - The miniature of a tank ends at the inner face of the glass (the glass counts as one pixel thick); the substrate and
   blocks built against the glass no longer run on under the glass rim. The water's side faces moved in with it, so
   blocks at the glass are still not tinted.
