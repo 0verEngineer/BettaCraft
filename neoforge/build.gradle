@@ -729,7 +729,8 @@ neoForge {
             }
             if (project.hasProperty('smoketestm795jei')) {
                 // gradlew runClient -Psmoketestm795jei : M79.5, the recipe viewer (JEI) lists tanks / cabinets / lights as separate entries
-                // and refuses the transfer of tank_textured_to_clean with only clear tanks (run/screenshots/bettacraft_m795jei_*.png)
+                // and refuses the transfer of tank_textured_to_clean with only clear tanks (run/screenshots/bettacraft_m795jei_*.png);
+                // M79.6: every cabinet (each wood and stone) and tank variant of the list has a recipe with that output
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m795jeionly', 'true'
             }
@@ -1137,8 +1138,9 @@ idea {
 //               We've Gone + Oh The Trees You'll Grow + CorgiLib + GeckoLib of ATM10) for runClient, runServer and
 //               runGameTestServer; the GameTest biomeModBiomesMapToTheirWaters and the server smoke then require them;
 //               M38: Twilight Forest of ATM10AA too (its lily pads; ForeignPlantGameTests check the plants of both)
-//   -Pstorage : run/storage-mods (M26 part b: Applied Energistics 2 and Refined Storage 2 of ATM10AA) for runClient,
-//               runServer and runGameTestServer; the GameTests of StorageGameTests then move items with their buses
+//   -Pstorage : run/storage-mods (M26 part b: Applied Energistics 2 and Refined Storage 2 of ATM10AA; M79.6: Sophisticated
+//               Backpacks, Core and Storage) for runClient, runServer and runGameTestServer; the GameTests of StorageGameTests
+//               then move items with their buses, CraftingGridGameTests craft our recipes in their crafting grids
 //   -Pcreate  : run/create-mods (M32 part b: Create 6 (Flywheel, Ponder and Registrate inside), Create Aeronautics (bundled:
 //               Simulated, Aeronautics, Offroad) and Sable of ATM10AA) for runClient, runServer and runGameTestServer;
 //               the GameTests of CreateGameTests then move tanks on pistons, bearings and Sable sub-levels

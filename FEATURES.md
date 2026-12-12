@@ -331,7 +331,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   row of cabinets gets one front with drawers at both ends and double doors between them, or a front of your choice;
   cabinets join to the back as well, so a 10 x 5 tank stands on one under-cabinet, the middle may be normal blocks; all
   cabinets under one tank open as one menu, in any shape, every filter with its own outlet side, the air pumps, sumps and
-  heaters of all of them in one strip),
+  heaters of all of them in one strip; two heaters or coolers per external filter in the cabinets),
   automatic and clip-on feeders, air pumps with air stones (bubble columns), light bar (also lying directly on a lid), LED panel and high-power LED in 16
   colours with dimmer and daylight timer.
 - **One pipe system:** two pipes for everything, glass (50 mB/t) and stainless steel (250 mB/t), carry water with all its

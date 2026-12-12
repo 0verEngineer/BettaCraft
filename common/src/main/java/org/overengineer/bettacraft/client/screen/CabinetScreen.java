@@ -398,6 +398,8 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
                 int hx = leftPos + CabinetMenu.HEATER_X + (k * 2 + h) * 18;
                 slotFrame(g, hx - 1, hy - 1);
                 if (!menu.getSlot(CabinetMenu.HEATER0 + k * 2 + h).hasItem()) g.blit(TEXTURE, hx, hy, 220, 18, 16, 16);
+                // M79.6: a place the group has no filter for (2 per external filter) is greyed out
+                if (!menu.heaterPlaceAllowed(k, h)) g.fill(hx, hy, hx + 16, hy + 16, 0xB0606060);
             }
         }
         // the list
@@ -465,9 +467,21 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
                 : rowFilter ? "gui.bettacraft.cabinet.filter" : null;
         if (key == null) return;
         MutableComponent tip = Component.translatable(key);
+        if (i >= CabinetMenu.HEATER0 && i < CabinetMenu.ROW0) tip = heaterTip(col, (i - CabinetMenu.HEATER0) % 2); // M79.6
         if (col >= 0 && menu.size() > 1) tip = Component.translatable("gui.bettacraft.cabinet.selected", menu.pageCabinet(col) + 1)
                 .withStyle(ChatFormatting.YELLOW).append(NL).append(tip.withStyle(ChatFormatting.WHITE));
         g.renderTooltip(font, font.split(tip, 180), mouseX, mouseY);
+    }
+
+    /**
+     * M79.6: the tooltip of an empty heater place: what it does and how many of the group's places (2 per external filter) are
+     * used; a greyed place says why it takes nothing.
+     */
+    private MutableComponent heaterTip(int col, int h) {
+        int places = menu.heaterPlaces(), used = menu.heaterCount();
+        if (menu.heaterPlaceAllowed(col, h)) return Component.translatable("gui.bettacraft.cabinet.heaters.tooltip", used, places);
+        if (places == 0) return Component.translatable("gui.bettacraft.cabinet.heaters.no_filter").withStyle(ChatFormatting.GOLD);
+        return Component.translatable("gui.bettacraft.cabinet.heaters.no_place", menu.filters(), used, places).withStyle(ChatFormatting.GOLD);
     }
 
     @Override

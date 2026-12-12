@@ -43,9 +43,15 @@ public class StoneCabinetRecipe extends ShapedRecipe {
         return new StoneCabinetRecipe(base.getGroup(), base.category(), base.pattern, shown, base.showNotification());
     }
 
+    /**
+     * M79.6: works in every crafting grid (crafting table, crafter, backpack and storage crafting upgrades, crafting terminals,
+     * mechanical crafters): only the grid's items and the recipes are read; a mod that asks without a level gets the recipes
+     * the slab table was last built from.
+     */
     @Override
-    public boolean matches(CraftingInput input, Level level) {
-        return findStone(input, level.getRecipeManager(), level.registryAccess()) != null;
+    public boolean matches(CraftingInput input, @Nullable Level level) {
+        RecipeManager recipes = level != null ? level.getRecipeManager() : CabinetStones.lastRecipes();
+        return recipes != null && findStone(input, recipes, level != null ? level.registryAccess() : null) != null;
     }
 
     @Override
@@ -58,7 +64,7 @@ public class StoneCabinetRecipe extends ShapedRecipe {
 
     /** The stone of a matching grid (five identical stones, three of their own slabs, a chest), or null. */
     @Nullable
-    public static Item findStone(CraftingInput input, RecipeManager recipes, HolderLookup.Provider registries) {
+    public static Item findStone(CraftingInput input, RecipeManager recipes, @Nullable HolderLookup.Provider registries) {
         if (!Features.enabled(Feature.STONE_CABINETS) || input.width() != 3 || input.height() != 3) return null;
         Item stone = null, slab = null;
         for (int y = 0; y < 3; y++) {

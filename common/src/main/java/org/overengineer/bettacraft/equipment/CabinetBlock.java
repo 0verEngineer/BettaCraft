@@ -182,6 +182,8 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
     @Override
     protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
         refresh(level, pos);
+        // M79.6: after a filter left (and when the cabinet loads): the group's heaters beyond its places go into the storage
+        if (level.getBlockEntity(pos) instanceof CabinetBlockEntity be) CabinetHeaters.enforce(level, be);
     }
 
     @Override
@@ -233,7 +235,8 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
 
     /**
      * M79.5: an intake sponge goes on a filter of the group (its own {@code useOn}), not into the menu; a heater or cooler goes
-     * into a filter of the group with room for it (none with room: the menu opens as before).
+     * into a cabinet of the group with a free heater slot (M79.6: while the group has places, 2 per external filter; none: a
+     * message says why and the menu opens).
      */
     @Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
@@ -243,9 +246,15 @@ public class CabinetBlock extends BaseEntityBlock implements org.overengineer.be
             return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) return net.minecraft.world.ItemInteractionResult.SUCCESS; // the server decides (the client has no filter items)
-        CabinetBlockEntity target = CabinetGroup.nextWithHeaterRoom(CabinetGroup.of(level, be), be);
+        java.util.List<CabinetBlockEntity> group = CabinetGroup.of(level, be);
+        CabinetBlockEntity target = CabinetGroup.nextWithHeaterRoom(group, be);
         if (target == null) {
-            if (player instanceof ServerPlayer sp) CabinetMenu.open(sp, be); // no filter with room: the menu as before
+            // M79.6: no free place (2 per external filter of the group): say why, and the menu as before
+            int places = CabinetHeaters.places(group);
+            player.displayClientMessage(places == 0 ? net.minecraft.network.chat.Component.translatable("gui.bettacraft.cabinet.heaters.no_filter")
+                    : net.minecraft.network.chat.Component.translatable("gui.bettacraft.cabinet.heaters.no_place",
+                    CabinetGroup.withFilter(group).size(), CabinetHeaters.count(group), places), true);
+            if (player instanceof ServerPlayer sp) CabinetMenu.open(sp, be);
             return net.minecraft.world.ItemInteractionResult.CONSUME;
         }
         if (target.insertHeater(stack)) {

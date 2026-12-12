@@ -51,6 +51,15 @@ final class DevClientSmokeM795Jei {
             then(200, () -> {});
             then(1, () -> check(Jei.runtime() != null, "JEI has a runtime"));
             then(1, () -> check(Jei.entries(), "JEI list entries"));
+            // M79.6: every cabinet (each wood and stone) and every tank of the list opens a recipe that makes it
+            then(1, () -> check(Jei.variantRecipes(), "JEI: every cabinet and tank variant of the list has a recipe with that output"));
+            // the recipe page of the cherry cabinet and of a tank of red stained glass (R on the list entry)
+            then(1, () -> Jei.showOutput(org.overengineer.bettacraft.equipment.CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()),
+                    ResourceLocation.withDefaultNamespace("cherry_planks"))));
+            then(30, () -> shot("jei_cherry_cabinet"));
+            then(1, () -> Jei.showOutput(TankBlockItem.of(ModItems.TANK.get(), ResourceLocation.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1)));
+            then(30, () -> shot("jei_red_glass_tank"));
+            then(1, () -> mc.setScreen(null));
             then(1, () -> mc.setScreen(new InventoryScreen(mc.player)));
             then(20, () -> Jei.filter("tank"));
             then(30, () -> shot("jei_list_tank"));
@@ -227,6 +236,29 @@ final class DevClientSmokeM795Jei {
             return fails;
         }
 
+        /**
+         * M79.6: for every cabinet and tank stack of the list, JEI's crafting lookup with that stack as output focus finds a
+         * recipe (the cherry cabinet had none: the recipe's result was an oak cabinet). Returns the number of failures.
+         */
+        static int variantRecipes() {
+            var rt = runtime();
+            var lookupType = mezz.jei.api.constants.RecipeTypes.CRAFTING;
+            int checked = 0, fails = 0;
+            java.util.List<String> missing = new java.util.ArrayList<>();
+            for (ItemStack s : rt.getIngredientManager().getAllItemStacks()) {
+                if (!(s.getItem() instanceof TankBlockItem) && !(s.getItem() instanceof CabinetBlockItem)) continue;
+                checked++;
+                var focus = rt.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                        mezz.jei.api.constants.VanillaTypes.ITEM_STACK, s);
+                boolean found = rt.getRecipeManager().createRecipeLookup(lookupType).limitFocus(java.util.List.of(focus)).get().findAny().isPresent();
+                if (!found) missing.add(s.getHoverName().getString() + " [" + RecipeViewerSubtypes.key(s) + "]");
+            }
+            LOGGER.info("[smoketest] M795 jei variant recipes: {} cabinet / tank stacks checked, {} without a recipe {}", checked, missing.size(), missing);
+            if (checked < 4) fails += fail("only " + checked + " cabinet / tank stacks in JEI's list");
+            if (!missing.isEmpty()) fails += fail("cabinet / tank variants without a recipe: " + missing);
+            return fails;
+        }
+
         private static int fail(String what) {
             LOGGER.error("[smoketest] M795 jei FAIL: {}", what);
             return 1;
@@ -249,6 +281,13 @@ final class DevClientSmokeM795Jei {
             LOGGER.info("[smoketest] M795 jei transfer of {} (inventory {}): {}", recipeId, mc.player.getInventory().items.stream().filter(s -> !s.isEmpty()).map(ItemStack::toString).toList(),
                     error == null ? "possible" : "refused (" + error.getType() + ")");
             return error != null && !error.getType().allowsTransfer;
+        }
+
+        /** The recipe pages that make {@code out} (JEI's R on that stack). */
+        static void showOutput(ItemStack out) {
+            var rt = runtime();
+            rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
+                    mezz.jei.api.constants.VanillaTypes.ITEM_STACK, out));
         }
 
         static void show(ResourceLocation recipeId) {

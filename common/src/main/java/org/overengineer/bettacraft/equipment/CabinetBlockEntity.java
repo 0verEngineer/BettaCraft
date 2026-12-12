@@ -38,8 +38,9 @@ import org.overengineer.bettacraft.registry.ModItems;
  * Cabinet block entity: the planks it is made of, slot 0 for an external filter, nine storage slots (hoppers / pipes reach
  * the storage slots only), (M29.1) slot 10 for an air pump that drives the air stones and sponge filters of the tank above
  * (its hose goes up with the filter hose), (M49) slot 11 for a sump and (M79.5) slots 12 and 13 for two heaters or coolers.
- * M79.5: the heaters belong to the cabinet, not to its filter (they work without one); heaters a filter item brings along
- * move into the cabinet's free heater slots when it is put in (and when an older cabinet loads).
+ * M79.5: the heaters belong to the cabinet, not to its filter; heaters a filter item brings along move into the cabinet's free
+ * heater slots when it is put in (and when an older cabinet loads). M79.6: the group holds two heaters per external filter in
+ * its cabinets ({@link CabinetHeaters}); a cabinet without a filter can hold heaters while the group has places left.
  */
 public class CabinetBlockEntity extends BlockEntity implements MenuProvider, FilterHost, AirSource, org.overengineer.bettacraft.winding.Windable, org.overengineer.bettacraft.platform.model.ModelDataSource, org.overengineer.bettacraft.platform.BlockEntityLifecycle, org.overengineer.bettacraft.platform.ClientSyncedBlockEntity {
     public static final ResourceLocation DEFAULT_WOOD = ResourceLocation.withDefaultNamespace("oak_planks");
@@ -91,7 +92,8 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     private final ItemStackHandler items = new ItemStackHandler(SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return validFor(slot, stack);
+            // M79.6: a heater only while the group has a free place (2 per external filter)
+            return validFor(slot, stack) && (!isHeaterSlot(slot) || level == null || level.isClientSide || CabinetHeaters.room(level, CabinetBlockEntity.this) > 0);
         }
 
         @Override
@@ -102,7 +104,11 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            if (slot == FILTER_SLOT && level != null && !level.isClientSide) takeFilterHeaters(); // M79.5
+            if (slot == FILTER_SLOT && level != null && !level.isClientSide) {
+                takeFilterHeaters(); // M79.5
+                // M79.6: without this filter the group may hold more heaters than its places: checked a tick later
+                if (getStackInSlot(FILTER_SLOT).isEmpty() && level instanceof net.minecraft.server.level.ServerLevel sl) sl.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+            }
             if (slot == AIR_PUMP_SLOT && getStackInSlot(AIR_PUMP_SLOT).isEmpty()) airDriven = 0;
             if ((slot == FILTER_SLOT || slot == AIR_PUMP_SLOT || slot == SUMP_SLOT) && level != null && !level.isClientSide) {
                 boolean had = slot == SUMP_SLOT && clientHasSump; // M49: the chambers change every few seconds: update the client only when it comes or goes
@@ -392,10 +398,11 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         return items.getStackInSlot(HEATER_SLOT0 + slot);
     }
 
-    /** M79.5: into a free heater slot of the cabinet (no filter needed). */
+    /** M79.5: into a free heater slot of the cabinet; M79.6: only while the group has a free place (2 per external filter). */
     @Override
     public boolean insertHeater(ItemStack heater) {
         if (!FilterHeaters.isHeater(heater)) return false;
+        if (level != null && !level.isClientSide && CabinetHeaters.room(level, this) <= 0) return false;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) {
             if (items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) {
                 items.setStackInSlot(HEATER_SLOT0 + i, heater.copyWithCount(1));
@@ -405,10 +412,27 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         return false;
     }
 
-    /** M79.5: the heaters work without a filter in the cabinet. */
+    /**
+     * M79.5: the heaters work without a filter in this cabinet; M79.6: as long as the group has the places for them (the care
+     * loop moves the surplus out before it heats, {@link CabinetHeaters#enforceTank}).
+     */
     @Override
     public boolean heatersNeedFilter() {
         return false;
+    }
+
+    /** M79.6: the heaters and coolers in this cabinet's heater slots. */
+    public int ownHeaterCount() {
+        int n = 0;
+        for (int i = 0; i < FilterHeaters.SLOTS; i++) if (!items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) n++;
+        return n;
+    }
+
+    /** M79.6: the empty heater slots of this cabinet that the group may still fill (server; the own slots on the client). */
+    @Override
+    public int freeHeaterSlots() {
+        int own = FilterHeaters.SLOTS - ownHeaterCount();
+        return level == null || level.isClientSide ? own : Math.min(own, CabinetHeaters.room(level, this));
     }
 
     /**
@@ -420,9 +444,13 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         if (f.isEmpty()) return 0;
         NonNullList<ItemStack> list = FilterHeaters.read(f);
         int moved = 0;
+        // M79.6: at runtime only into the group's free places (this filter brings two); while loading the cabinet's own two
+        // (its filter is there; a surplus of the group is moved out later, CabinetHeaters)
+        int room = level == null || level.isClientSide ? FilterHeaters.SLOTS : CabinetHeaters.room(level, this);
         for (int k = 0; k < list.size(); k++) {
             ItemStack h = list.get(k);
             if (h.isEmpty()) continue;
+            if (moved >= room) break;
             for (int i = 0; i < FilterHeaters.SLOTS; i++) {
                 if (!items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) continue;
                 items.setStackInSlot(HEATER_SLOT0 + i, h.copyWithCount(1));
