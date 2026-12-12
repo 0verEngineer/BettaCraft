@@ -526,6 +526,8 @@ neoForge {
                 // DevShowcaseM796Epi outside, far away and inside; the faces in the client's copy, the meshes; run/screenshots/bettacraft_m796epi_*.png)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m796epionly', 'true'
+                // -Pshaders -Pm796pack=<pack.zip>: the shots with that Iris pack (names end in the pack's letters)
+                if (project.hasProperty('m796pack')) systemProperty 'bettacraft.smoketest.m796pack', project.property('m796pack').toString()
             }
             if (project.hasProperty('smoketestm795')) {
                 // gradlew runClient -Psmoketestm795: the M79.5 scene (a tank on an L of six cabinets: the group menu opened at a cabinet

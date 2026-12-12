@@ -44,11 +44,16 @@ final class DevClientSmokeM796Epi {
     private volatile BlockPos base;
     private volatile InteriorRegion region;
     private volatile List<InteriorPlant> plants = List.of();
+    /** {@code -Pm796pack=<pack.zip>}: the shots with this Iris shader pack (with {@code -Pshaders}); restored at the end. */
+    private static final String PACK = System.getProperty("bettacraft.smoketest.m796pack", "");
+    private String oldPack;
+    private boolean oldEnabled;
 
     DevClientSmokeM796Epi() {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.hideGui = true;
+            if (!PACK.isEmpty()) iris(PACK, true);
             server(this::build);
         });
         then(100, () -> {
@@ -92,6 +97,7 @@ final class DevClientSmokeM796Epi {
         then(1, () -> {
             mc.options.hideGui = false;
             server(InteriorManager::leave);
+            if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
         });
         then(40, () -> LOGGER.info("[smoketest] M79.6 epi done: {} problem(s)", problems));
     }
@@ -212,6 +218,33 @@ final class DevClientSmokeM796Epi {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        String tag = PACK.isEmpty() ? "" : "_" + PACK.replaceAll("[^A-Za-z]", "").toLowerCase(java.util.Locale.ROOT);
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + tag + ".png", mc.getMainRenderTarget(), c -> {});
+    }
+
+    /** Switches Iris (when installed) to a pack; the first call remembers the old settings. */
+    private void iris(String pack, boolean enabled) {
+        Class<?> c;
+        try {
+            c = Class.forName("net.irisshaders.iris.Iris");
+        } catch (Throwable t) {
+            problem("-Pm796pack without Iris (add -Pshaders)");
+            return;
+        }
+        try {
+            Object cfg = c.getMethod("getIrisConfig").invoke(null);
+            if (oldPack == null) {
+                Object name = cfg.getClass().getMethod("getShaderPackName").invoke(cfg);
+                oldPack = name instanceof java.util.Optional<?> o ? o.map(String::valueOf).orElse("") : String.valueOf(name);
+                oldEnabled = (boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+            }
+            if (pack != null) cfg.getClass().getMethod("setShaderPackName", String.class).invoke(cfg, pack);
+            cfg.getClass().getMethod("setShadersEnabled", boolean.class).invoke(cfg, enabled);
+            cfg.getClass().getMethod("save").invoke(cfg);
+            c.getMethod("reload").invoke(null);
+            LOGGER.info("[smoketest] M79.6 epi Iris pack {} ({})", pack, enabled);
+        } catch (Throwable t) {
+            problem("could not switch Iris to " + pack + ": " + t);
+        }
     }
 }
