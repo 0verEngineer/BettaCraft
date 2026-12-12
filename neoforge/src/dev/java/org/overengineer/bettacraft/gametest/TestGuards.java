@@ -43,7 +43,7 @@ public final class TestGuards {
             Map.entry("alexscaves", "aquatic"), Map.entry("iceandfire", "aquatic"), Map.entry("fisheggs", "aquatic"),
             Map.entry("mekanism", "power"), Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
             Map.entry("fluxnetworks", "power"), Map.entry("mekanismcovers", "power"),
-            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"),
+            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"), Map.entry("sophisticatedcore", "storage"),
             Map.entry("create", "create"), Map.entry("sable", "create"),
             Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"), Map.entry("kubejs", "kubejs"),
             Map.entry("cable_facades", "facades"), Map.entry("moderndynamics", "pipes"));
