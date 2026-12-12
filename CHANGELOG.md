@@ -31,6 +31,11 @@ and a cabinet group holds two heaters or coolers per external filter.
 - Taking an animal out of a tank with an empty bucket (or bag) that would scoop the last water while other animals stay
   inside now asks first, in the same screen as emptying a bucket with animals (Cancel / Take it out); a bucket of water
   takes it out without the tank's water. Also for shrimp, snails and crayfish.
+- Miniature shadows with shader packs: new client option `render.miniatureShadows` (off by default) lets the rocks, hills,
+  trees and decoration of the tank miniatures cast shadows, onto the miniature and around the tank. It costs about
+  0.4-0.6 ms per frame with a big decorated tank nearby (Complementary Reimagined, BSL; NeoForge and Fabric); only side
+  and bottom faces within the shadow distance are drawn, the flat substrate and the top faces are left out. The plant leaf
+  shadows (inside tanks and in the miniatures) got their own option `render.miniaturePlantShadows` (on, as before).
 
 ### Changed
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
@@ -53,6 +58,8 @@ and a cabinet group holds two heaters or coolers per external filter.
   heater / cooler places: used / 2 per external filter).
 
 ### Fixed
+- Fabric with Iris: the plant leaves inside tanks and in the miniatures cast no shadows; Iris' shadow pass never reached
+  the stage they are drawn at. It does now.
 - Right-clicking a cabinet or an external filter with the intake sponge opened the menu instead of fitting the sponge. On
   a cabinet the sponge now goes on the next filter of the group without one ("Intake sponge fitted (2/3 filters
   protected)"), and the menu shows the same count.
