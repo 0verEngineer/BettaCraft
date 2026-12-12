@@ -96,6 +96,7 @@ final class DevClientSmokeM796Cult {
                 problem("the sneak clicks did not put two jars down");
             BlockPos four = base.offset(6, 0, 0);
             double[] c = CultureJarsLayout.center(4, 2);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // (creative: the cultures of the sneak clicks are still in the hand)
             int before = count(p, ModItems.ARTEMIA_CULTURE.get());
             click(p, four, c[0], c[1], CultureJarsLayout.HEIGHT / 16.0, ItemStack.EMPTY);
             if (count(p, ModItems.ARTEMIA_CULTURE.get()) != before + 1) problem("the click on the third jar did not take out the artemia");
