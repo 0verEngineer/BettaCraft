@@ -87,9 +87,25 @@ and a cabinet group holds two heaters or coolers per external filter.
 - The stone cabinet recipe also matches when another mod checks recipes without a world (crafting grids of other mods).
 - A tank with only small animals (shrimp, snails, crayfish) could be drained dry: the empty bucket, pipes, pumps, the
   water changer and the aquarist kept the minimum fill only for fish and other entity animals. Small animals count now.
-- The miniature of a tank ends at the inner face of the glass (the glass counts as one pixel thick); the substrate and
-  blocks built against the glass no longer run on under the glass rim. The water's side faces moved in with it, so
-  blocks at the glass are still not tinted.
+- The miniature of a tank ends at the inner face of the glass, a quarter pixel (the width of the edge lines) inside the
+  glass face. The glass has no drawn thickness: with the one pixel first tried, an empty gap opened between the glass and
+  the substrate, and from above the substrate's side face showed in it. The water's side faces follow it, so blocks at
+  the glass are still not tinted.
+- Snails and shrimp on the glass are wholly in the water: they sat in front of the water's side face, a pixel away from
+  the glass, at the bottom with the lower half of the body in the substrate and near a corner partly in the side glass.
+  Now the belly lies on the glass just behind the water, and the body stays above the substrate, below the surface and
+  clear of the side glass. Onto and off the glass they turn at once (for a second they stood upright on the floor or
+  lay flat half in the glass); one that dies on the glass comes off it first, and dead shrimp and crayfish lie on their
+  side on the floor with the legs and claws drawn in instead of sticking into the floor and up into the water.
+- The hired aquarist only comes when you are near one of your own tanks: within 32 blocks, at most 16 blocks above or
+  below it, in the same dimension (one turned up in a cave far from every tank). Server config
+  `hiredAquarist.arrivalRadius`; `/bettacraft aquarist status` says when you are too far away.
+- Mosquito larvae and daphnia lost their glass when used: they now leave an empty glass bottle like infusoria. Every way
+  of feeding gives bottled food's glass back: by hand into the inventory (dropped when it is full; tanks, frogs,
+  terraria, animals of other mods), a feeder into the cabinets under its tank (dropped on top when they are full or
+  missing), food thrown into a pond leaves the bottle floating, the hired aquarist puts the bottles into the chests at his
+  workplace. The food maker keeps one bottle per item it used (it kept one per slot, and only when the slot ran empty),
+  and hoppers take them out of its inputs; a daphnia barrel keeps the jar of daphnia put in as a starter.
 - Trees built in a tank made the frame rate drop near the tank: their leaves were taken for swaying water plants and
   drawn anew on the CPU every frame. Leaves now stand still (a pack can still name them in `#bettacraft:swaying_plants`).
 - Faster miniatures: the substrate's underside is only drawn where the tank's bottom can be seen (half the floor's
