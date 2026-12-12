@@ -216,7 +216,7 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m796perfonly', 'true'
-                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds'].each { k, v ->
+                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds', 'm797window': 'm797window'].each { k, v ->
                     if (project.hasProperty(k)) property "bettacraft.smoketest.${v}", project.property(k).toString()
                 }
             }
@@ -932,7 +932,7 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm796perf')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796perfonly=true']
-            ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds'].each { k, v ->
+            ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds', 'm797window': 'm797window'].each { k, v ->
                 if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${v}=${project.property(k)}".toString()]
             }
         }
