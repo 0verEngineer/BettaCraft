@@ -202,6 +202,8 @@ final class DevClientSmokeTest {
     private static DevClientSmokeM795 m795;
     private static final boolean M796_MISC_ONLY = Boolean.getBoolean("bettacraft.smoketest.m796misconly"); // M79.6: small animals at a distance
     private static DevClientSmokeM796Misc m796misc;
+    private static final boolean M796CULT_ONLY = Boolean.getBoolean("bettacraft.smoketest.m796cultonly"); // M79.6: culture jars on a block
+    private static DevClientSmokeM796Cult m796cult;
     private static final boolean M76_ONLY = Boolean.getBoolean("bettacraft.smoketest.m76only"); // M76: the render cost
     private static DevClientSmokeM76 m76;
     private static final boolean M795_SEAM_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795seamonly"); // M79.5: the cabinet door seam
@@ -646,6 +648,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M79.6 epi only)");
                     LOGGER.info(m796epi.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 epi (" + m796epi.problems() + " problems)");
                     m796epi = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M796CULT_ONLY) {
+                if (ticks == 60) m796cult = new DevClientSmokeM796Cult();
+                if (m796cult != null && m796cult.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M79.6 culture jars only)");
+                    LOGGER.info(m796cult.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 culture jars (" + m796cult.problems() + " problems)");
+                    m796cult = null;
                     mc.stop();
                 }
                 return;

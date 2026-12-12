@@ -36,6 +36,8 @@ Auf ein Riffbecken angewendet, färbt eine Flasche Phytoplankton das Wasser grü
 2. Warte **einen Spieltag**: eine <ItemLink id="bettacraft:rotifers" />.
 3. **Weiterführen:** eine Flasche Rotatorien und zwei Phytoplankton ergeben **zwei** Kulturen.
 
+Beide Kulturen lassen sich zum Reifen [auf einen Block stellen](culture_jars.md) (Schleichen + Rechtsklick auf seine Oberseite).
+
 Rotatorien sind das feinste Aufzuchtfutter (alle Jungfische fressen sie vom ersten Tag an). In ein Riffbecken gefüttert,
 **bleiben sie im Wasser**: Mit Phytoplankton leben sie weiter und vermehren sich, ohne sterben die meisten innerhalb von drei
 Tagen. Das Menü zeigt Rotatorien und Phytoplankton in der Riff-Zeile des Wasser-Tabs.

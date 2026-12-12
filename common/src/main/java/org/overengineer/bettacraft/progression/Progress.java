@@ -143,6 +143,8 @@ public final class Progress {
     public static final String AQUARIST_TEAM = "aquarist_team";
     /** M71: a pond pump found a pond (its water became a working pond for the first time). */
     public static final String POND_FORMED = "pond_formed";
+    /** M79.6: four culture jars set down on one block. */
+    public static final String CULTURE_JARS = "culture_jars";
     /** M71 part D: a koi lives in a working pond near the player. */
     public static final String POND_KOI = "pond_koi";
     /** M51: the breeding events (the hired aquarist comes after one, and after a refusal only after another one). */

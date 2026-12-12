@@ -35,6 +35,8 @@ Used on a reef tank, a bottle of phytoplankton greens the water (you get the bot
 2. Wait **one in-game day**: a <ItemLink id="bettacraft:rotifers" />.
 3. **Keep it going:** one bottle of rotifers and two of phytoplankton make **two** cultures.
 
+Both cultures can be [set down on a block](culture_jars.md) to ripen there (sneak + right-click on its top).
+
 Rotifers are the finest fry food (any fry eats them from the first day). Fed into a reef tank they **stay in the water**: with
 phytoplankton they live on and multiply, without it most die within three days. The menu shows rotifers and phytoplankton in
 the reef line of the water tab.

@@ -181,6 +181,28 @@ public final class InfoData {
     }
 
     /**
+     * M79.6: the culture jars on a block ({@code culture_jars}): per jar its item, the game ticks it still needs, ripe, waiting for
+     * light; {@code culture_jars_off} when the jars rest (their feature off). Null for every other block entity.
+     */
+    public static CompoundTag cultureJars(ServerLevel level, BlockEntity be) {
+        if (!(be instanceof org.overengineer.bettacraft.food.CultureJarsBlockEntity cj) || cj.jars().isEmpty()) return null;
+        CompoundTag out = new CompoundTag();
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        long now = level.getGameTime();
+        for (var j : cj.jars()) {
+            CompoundTag t = new CompoundTag();
+            t.putString("item", j.culture().getItem().getDescriptionId());
+            t.putLong("left", cj.remaining(j, now));
+            t.putBoolean("ripe", j.ripe());
+            t.putBoolean("light", cj.waitsForLight(j, now));
+            list.add(t);
+        }
+        out.put("culture_jars", list);
+        if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.CULTURE_JARS)) out.putBoolean("culture_jars_off", true);
+        return out;
+    }
+
+    /**
      * M72: a part of a multiblock filter: its pump head's state ({@code mbf_*}): chambers, cleaning, problem, its pond heater and
      * cooler segments (and the ignored ones beyond six), the ponds and tanks it runs for; at a segment whether that one counts. Null
      * for other blocks or without a pump head. Also on the client (the pump head syncs all of it): WTHIT has no server data for the
@@ -360,6 +382,8 @@ public final class InfoData {
         else {
             CompoundTag c = culture(level, be);
             if (c != null) out.merge(c);
+            CompoundTag cj = cultureJars(level, be); // M79.6
+            if (cj != null) out.merge(cj);
             CompoundTag sp = spring(level, pos, be);
             if (sp != null) out.merge(sp);
         }

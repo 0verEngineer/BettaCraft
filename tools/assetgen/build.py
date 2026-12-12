@@ -9,6 +9,7 @@ import breeding
 import critters
 import tankmates
 import cultures
+import culture_jars
 import create_drive
 import decor
 import decor_icons
@@ -89,6 +90,7 @@ def main() -> int:
     written += reef_dosing.write_all()  # M25 part c
     written += sump_brackish.write_all()  # M49
     written += live_food.write_all()  # M26 part a
+    written += culture_jars.write_all()  # M79.6: the culture jars on a block
     written += food_maker.write_all()  # M26 part b
     written += monitor.write_all()  # M27
     written += block_items.write_all()  # M29.1

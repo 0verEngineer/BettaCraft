@@ -346,6 +346,7 @@ public final class ModDataGen {
             DataGenM37.blockStates(this); // M37
             DataGenM41.blockStates(this); // M41: the drive adapter (only the model)
             DataGenM47.blockStates(this); // M47: the breeding basin
+            DataGenM796.blockStates(this); // M79.6: the culture jars on a block
             DataGenM27.blockStates(this); // M27
             DataGenM28.blockStates(this); // M28 part c
             DataGenM281.blockStates(this); // M28.1

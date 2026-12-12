@@ -463,6 +463,10 @@ public final class ModBlocks {
     public static final DeferredBlock<org.overengineer.bettacraft.food.LiveCultureBlock> DAPHNIA_BARREL = BLOCKS.register("daphnia_barrel",
             () -> new org.overengineer.bettacraft.food.LiveCultureBlock(org.overengineer.bettacraft.food.LiveCultureBlock.Kind.DAPHNIA, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+    /** M79.6: up to four culture jars set down on a block (no item: the cultures are put down with sneak + right-click). */
+    public static final DeferredBlock<org.overengineer.bettacraft.food.CultureJarsBlock> CULTURE_JARS = BLOCKS.register("culture_jars",
+            () -> new org.overengineer.bettacraft.food.CultureJarsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+                    .strength(0.3F).sound(SoundType.GLASS).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
     /** M26 part a: pumps live food from a breeder through the pipes into tanks. */
     public static final DeferredBlock<org.overengineer.bettacraft.food.LiveFoodPumpBlock> LIVE_FOOD_PUMP = BLOCKS.register("live_food_pump",
             () -> new org.overengineer.bettacraft.food.LiveFoodPumpBlock(BlockBehaviour.Properties.of()
