@@ -105,8 +105,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Aquarists:** an aquarist villager trades plants, animals and food and buys your bred animals; a hired aquarist walks
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
-- **For players and packs:** 403 handbook pages in English and German, 77 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 125 quests, 168 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+- **For players and packs:** 402 handbook pages in English and German, 76 advancements, JEI / REI / EMI pages, an FTB
+  Quests chapter of 124 quests, 168 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -252,7 +252,7 @@ switches it off (no request at all); a dedicated server never asks.
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 125 quests in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 124 quests in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
@@ -320,7 +320,6 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.interior.enabled` | Honey, I Shrunk Myself, Groundwork |
 | `features.interior.substrateTrowel` | Broad Strokes |
 | `features.invertebrates.enabled` | Cleanup Crew, Colony |
-| `features.liveFood.cultureJars` | Jar Shelf |
 | `features.liveFood.cultures` | Cultures |
 | `features.liveFood.enabled` | Microscopic Menu, Wriggling, Food Farm |
 | `features.liveFood.enabled` + `features.breeding.enabled` + `features.bettas.enabled` | Free Swimming, All Grown Up, Designer Fish, Dynasty |
