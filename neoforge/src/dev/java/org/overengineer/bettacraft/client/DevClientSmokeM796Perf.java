@@ -266,11 +266,11 @@ final class DevClientSmokeM796Perf {
             endQuery();
             return;
         }
-        if (st != RenderLevelStageEvent.Stage.AFTER_SKY || IrisCompat.renderingShadowPass()) return;
+        if (st != RenderLevelStageEvent.Stage.AFTER_LEVEL || IrisCompat.renderingShadowPass()) return;
         long now = System.nanoTime();
         if (measuring && lastFrame != 0) frames.add(now - lastFrame);
         lastFrame = now;
-        // the finished queries of earlier frames
+        // the finished queries of earlier frames (AFTER_LEVEL: the stage both loaders post once a frame)
         while (!pendingQueries.isEmpty()) {
             int id = pendingQueries.peek();
             if (org.lwjgl.opengl.GL15.glGetQueryObjecti(id, org.lwjgl.opengl.GL15.GL_QUERY_RESULT_AVAILABLE) == 0) break;
