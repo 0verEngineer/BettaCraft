@@ -565,8 +565,9 @@ final class DevClientSmokeReadme {
         then(1, () -> showcaseShot("sea_giants", 0F, 14F, 0.8, "Riesen des Meeres"));
         then(1, () -> showcaseShot("fresh_giants", 0F, 14F, 0.8, "Süßwasser-Riesen"));
         then(1, () -> showcaseShot("filter_lines", -25F, 38F, 0.85, "Ein Filter, zwei Becken", "Rohrbündel: Zulauf und Rücklauf"));
-        // M79.7: the landscape tank (trees, boulders, an arch and a mixed substrate in the miniature), from the front, a little from above
-        then(1, () -> showcaseShot("landscape", 0F, 15F, 0.7, "Landschaft mit Bäumen"));
+        // M79.7: the landscape tank (trees, boulders, an arch and a mixed substrate in the miniature) up close: low over its floor, nearly
+        // level, from the front
+        then(1, () -> landscapeShot("landscape", 3.0, 1.2, -1.4, 0F, 8F));
         then(1, () -> {
             if (showcaseOrigin == null) return;
             look(showcaseOrigin.getX() + 70, showcaseGround + 44, showcaseOrigin.getZ() - 20, 0F, 50F);
@@ -611,6 +612,17 @@ final class DevClientSmokeReadme {
         Box fb = box;
         steps.addFirst(new Step(140, () -> shot(name)));
         lookAt(new Box(fb.name(), fb.min().below(), fb.max()), yaw, pitch, dist);
+    }
+
+    /** M79.7: a still of the landscape tank from a camera relative to its min corner (x, eye height over its floor, z). */
+    private void landscapeShot(String name, double x, double eye, double z, float yaw, float pitch) {
+        Box b = named.get("Landschaft mit Bäumen");
+        if (b == null) {
+            LOGGER.error("[smoketest] media: no showcase tank named Landschaft mit Bäumen");
+            return;
+        }
+        steps.addFirst(new Step(140, () -> shot(name)));
+        look(b.min().getX() + x, b.min().getY() + eye, b.min().getZ() + z, yaw, pitch);
     }
 
     /** A still of {@code count} tanks of a showcase row from the {@code from}th on (the row found by its header plate). */
