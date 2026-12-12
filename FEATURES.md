@@ -88,6 +88,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   are trimmed with shears and clean the water. The **Marimo** ball rolls with the current. **Floating plants**
   (duckweed, frogbit, salvinia, red root floater, water lettuce, hornwort, Riccia) drift on the surface, grow and
   spread; lily pads stay put.
+- **Epiphytes and mosses on every side:** Java fern, Anubias, Bucephalandra and the mosses sit on the top or any side of
+  a stone, root, log or decoration in the interior (also the sides of the substrate, mosses also under a block, never on
+  the glass), grow away from that face and spread onto free sides nearby once full-grown.
 - **Plants of Minecraft and other mods work too:** kelp, seagrass, lily pads and corals, and the water plants of
   Fintastic, Regions Unexplored, Twilight Forest and Alex's Caves in the interior lower the nitrate and count for
   breeding like a full-grown plant of ours (a little less), without growing and without needs; Fintastic's live rock
@@ -422,7 +425,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 76 advancements, information pages in JEI (and REI and
   EMI on Fabric), tooltips, and an FTB Quests chapter of 124 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 167 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 168 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
