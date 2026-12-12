@@ -30,6 +30,13 @@ final class RegionBlockGetter implements BlockAndTintGetter {
     /** M75: per tank block whether it belongs to the tank (free shapes), or null for a full box ({@link #cells}). */
     @Nullable
     private final boolean[] cells;
+    /**
+     * M79.6: per tank column (x fastest, then z) whether the bottom of the tank there can never be seen (a block under it hides the
+     * tank's bottom face), or null. Below such a column the getter answers a stone, so the substrate's bottom faces (half of the
+     * floor's quads, never visible there) are culled like any face against a solid block.
+     */
+    @Nullable
+    private boolean[] hiddenBottom;
 
     RegionBlockGetter(Long2ObjectOpenHashMap<InteriorSnapshot.Section> sections, int sizeX, int sizeY, int sizeZ, int scale,
                       ClientLevel level, BlockPos tankMin, int tx, int ty, int tz, byte[] light, @Nullable boolean[] cells) {
@@ -61,6 +68,41 @@ final class RegionBlockGetter implements BlockAndTintGetter {
             for (int z = 0; z < tz; z++)
                 for (int x = 0; x < tx; x++) out[(y * tz + z) * tx + x] = t.contains(BlockPos.asLong(min.getX() + x, min.getY() + y, min.getZ() + z));
         return out;
+    }
+
+    /** M79.6: see {@link #hiddenBottom}. */
+    RegionBlockGetter hiddenBottom(@Nullable boolean[] mask) {
+        hiddenBottom = mask;
+        return this;
+    }
+
+    /**
+     * M79.6: per tank column whether a block under the tank hides its bottom face there (render thread; the same test the chunk
+     * mesher uses for the tank's own bottom face), or null when every column shows its bottom.
+     */
+    @Nullable
+    static boolean[] hiddenBottoms(ClientLevel level, org.overengineer.bettacraft.tank.TankData t) {
+        int tx = t.sizeX(), tz = t.sizeZ();
+        boolean[] out = new boolean[tx * tz];
+        boolean any = false;
+        BlockPos min = t.min();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), below = new BlockPos.MutableBlockPos();
+        for (int z = 0; z < tz; z++)
+            for (int x = 0; x < tx; x++) {
+                p.set(min.getX() + x, min.getY(), min.getZ() + z);
+                BlockState tank = level.getBlockState(p);
+                if (!(tank.getBlock() instanceof org.overengineer.bettacraft.tank.TankBlock)) continue; // a free shape's gap: keep the faces
+                below.setWithOffset(p, Direction.DOWN);
+                boolean hidden = !net.minecraft.world.level.block.Block.shouldRenderFace(tank, level, p, Direction.DOWN, below);
+                out[z * tx + x] = hidden;
+                any |= hidden;
+            }
+        return any ? out : null;
+    }
+
+    /** M79.6: a hash of {@link #hiddenBottoms} (0 = none hidden), for the rebuild when it changes. */
+    static int hiddenBottomsHash(@Nullable boolean[] mask) {
+        return mask == null ? 0 : java.util.Arrays.hashCode(mask);
     }
 
     /** M75: the area the plant rooted at interior-local (x, y, z) must stay in. */
@@ -104,8 +146,14 @@ final class RegionBlockGetter implements BlockAndTintGetter {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
+        if (pos.getY() == -2 && hiddenBottom != null && pos.getX() >= 0 && pos.getZ() >= 0 && pos.getX() < sizeX && pos.getZ() < sizeZ
+                && hiddenBottom[Math.min(tz - 1, pos.getZ() / scale) * tx + Math.min(tx - 1, pos.getX() / scale)]) {
+            return BELOW_HIDDEN;
+        }
         return ClientRegion.get(sections, pos.getX(), pos.getY(), pos.getZ(), sizeX, sizeY, sizeZ);
     }
+
+    private static final BlockState BELOW_HIDDEN = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
 
     @Override
     public FluidState getFluidState(BlockPos pos) {

@@ -52,9 +52,11 @@ public final class ClientRegion {
     final Long2IntOpenHashMap cellGeneration = new Long2IntOpenHashMap();
     int pendingJobs;
     int lightKey = Integer.MIN_VALUE;
-    /** M30 part b: the light hash of all tank blocks and when it was taken (game time, -1 = never). */
+    /** M30 part b: the light hash of all tank blocks; -1 = not taken yet (M79.6: taken a slice per frame, {@link #lightCursor}). */
     int lightHash;
     long lightHashAt = -1;
+    /** M79.6: the light hash in the making: the next tank block to read and the hash so far (a slice per frame). */
+    int lightCursor, lightPartial = 1;
     boolean shaderPack;
     int idleTicks;
     /** Stats of the current rebuild wave (logged when it completes). */
