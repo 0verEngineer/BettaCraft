@@ -52,6 +52,7 @@ import org.slf4j.LoggerFactory;
  *     ({@code base}), shown with the flush before their draws ({@code flush}), hidden with the flush ({@code hiddenflush}), the
  *     order rotated every round. Cost = median over the rounds of (window - hidden window of the same round); the flush
  *     only acts with a shader pack. {@code m797flush_<tag>.tsv}.</li>
+ *     <li><b>row</b>: each decorated tank of the bench row from the front (pictures only).</li>
  * </ul>
  * Everything of M79.6 is read by reflection, so the same scene runs on 1.66.0 for the numbers to compare. {@code -Pm796packs=none,<pack.zip>,...}
  * runs the parts once per shader pack (with {@code -Pshaders}); {@code -Pm796tag=<name>} names the pictures and the table;
@@ -119,6 +120,7 @@ final class DevClientSmokeM796Perf {
             if (PARTS.contains("inset")) expand(this::inset);
             if (PARTS.contains("bench")) expand(this::bench);
             if (PARTS.contains("flush")) expand(this::flushBench);
+            if (PARTS.contains("row")) expand(this::rowViews);
         }
         then(1, () -> {
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
@@ -257,6 +259,17 @@ final class DevClientSmokeM796Perf {
         });
     }
 
+    // ------------------------------------------------------------------ the decorated row tanks one by one
+
+    /** {@code -Pm796parts=row}: each decorated 6 x 4 x 4 tank of the bench row from the front, slightly from above (seed {@code 79610 + i}). */
+    private void rowViews() {
+        int[] row = benchTanks.get(1);
+        then(1, () -> look(row[0] + 3, row[1] + 5.5, row[2] - 4.5, 0F, 26F));
+        then(40, () -> {});
+        waitReady("row", false);
+        for (int i = 0; i < 4; i++) view("row" + i + "_seed" + (79610 + i), row[0] + i * 7 + 3, row[1] + 5.5, row[2] - 4.5, 0F, 26F);
+    }
+
     // ------------------------------------------------------------------ M79.7 flush bench
 
     private static final String[] FLUSH_VARIANTS = {"hidden", "base", "flush", "hiddenflush"};
@@ -326,8 +339,8 @@ final class DevClientSmokeM796Perf {
                         f3(median(ws, 0)), f3(cost), f3(q1), f3(q3), f3(hiddenMs));
             }
             writeFlushTable();
-            shot(what + "_flush");
         });
+        then(5, () -> shot(what + "_flush")); // a few frames later: the last window may have hidden the miniatures
     }
 
     private static double median(List<double[]> ws, int i) {
