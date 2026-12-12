@@ -236,6 +236,15 @@ public final class DevOverlayScene {
             out.add(new Target("device_" + BuiltInRegistries.BLOCK.getKey(b).getPath(), "", d, null).from(Direction.NORTH));
             x += 2;
         }
+        // M79.6: culture jars on a block: a ripe one and a fresh one, one line each
+        BlockPos jarAt = at.offset(x, -1, 0);
+        level.setBlockAndUpdate(jarAt.below(), Blocks.STONE.defaultBlockState());
+        DevShowcaseM796.jars(level, jarAt, List.of(org.overengineer.bettacraft.registry.ModItems.INFUSORIA_CULTURE.get(),
+                org.overengineer.bettacraft.registry.ModItems.ROTIFER_CULTURE.get()), 1);
+        String fresh = "^Rotifer Culture: ripe in [\\d.]+ days \\(\\d+ min\\)$";
+        out.add(new Target("culture_jars", "", jarAt, null).from(Direction.UP).plain("^Infusoria Culture: ripe$", fresh)
+                .sneak("^Infusoria Culture: ripe$", fresh));
+        x += 2;
         x += 2;
         // 9: a pool with a wild betta and a wild critter, an aquarist beside it
         BlockPos pool = at.offset(x, -2, 0);
@@ -443,7 +452,8 @@ public final class DevOverlayScene {
         List<Block> out = new ArrayList<>();
         List<String> extra = List.of("tank_light", "led_panel", "high_power_led", "heat_mat", "protein_skimmer", "tank_lid", "air_pump");
         List<String> skip = List.of("tank", "cabinet", "external_filter", "filter_chamber", "filter_pump_head", "filter_inlet", "filter_outlet", "glass_pipe",
-                "stainless_steel_pipe", "filter_pipe_bundle", "water_change_controller", "level_sensor", "reservoir", "drain", "basking_lamp");
+                "stainless_steel_pipe", "filter_pipe_bundle", "water_change_controller", "level_sensor", "reservoir", "drain", "basking_lamp",
+                "culture_jars"); // M79.6: its own target (jars in it)
         for (var e : BuiltInRegistries.BLOCK.entrySet()) {
             ResourceLocation id = e.getKey().location();
             if (!id.getNamespace().equals(BettaCraft.MOD_ID)) continue;
