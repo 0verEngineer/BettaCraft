@@ -23,10 +23,10 @@ public final class DevShowcaseM796Perf {
 
     /** Builds the tank with its min corner at {@code at}; returns that corner. */
     static BlockPos build(ServerLevel level, BlockPos at) {
-        // M79.7: 6 x 4 x 4 of textured glass like the bench row of DevClientSmokeM796Perf (seed 79612 of that row: the trees spread
+        // M79.7: 6 x 4 x 4 of clear glass (the README picture shows the landscape, not the glass) like the bench row of DevClientSmokeM796Perf (seed 79612 of that row: the trees spread
         // around the arch); the README / gallery picture readme_landscape
         TankBlockEntity c = DevShowcase.tank(level, DevShowcase.cuboid(at, 6, 4, 4), at, 0F, true,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("glass"), org.overengineer.bettacraft.tank.TankStyle.TEXTURED);
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("glass"), org.overengineer.bettacraft.tank.TankStyle.CLEAN);
         InteriorRegion r = InteriorManager.ensureRegion(level, c);
         decorate(InteriorManager.interiorLevel(level.getServer()), r, RandomSource.create(79612), true);
         // no animals: no filter (its hose would run through the picture), two white lights on top
@@ -36,6 +36,9 @@ public final class DevShowcaseM796Perf {
         }
         DevShowcase.light(level, at, 6, 4, 1, net.minecraft.world.item.DyeColor.WHITE);
         DevShowcase.light(level, at, 6, 4, 2, net.minecraft.world.item.DyeColor.WHITE);
+        // a light backdrop right behind the glass (the row's dark wall made the landscape grey through the water)
+        for (int x = -2; x < 8; x++)
+            for (int y = -1; y <= 5; y++) level.setBlockAndUpdate(at.offset(x, y, 4), Blocks.SMOOTH_QUARTZ.defaultBlockState());
         DevShowcase.name(level, at, "Landschaft mit Bäumen");
         return at;
     }
