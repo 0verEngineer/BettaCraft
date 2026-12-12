@@ -49,11 +49,33 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
         for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)) {
             registry.addRecipe(new Simple(foodMaker, h.id(), h.value().ingredients(), h.value().result(), false));
         }
+        registerVariants(registry, rm);
         int i = 0;
         for (RecipeViewerInfo.Page p : RecipeViewerInfo.pages()) {
             List<EmiIngredient> stacks = new ArrayList<>();
             for (ItemStack s : p.stacks()) stacks.add(EmiStack.of(s));
             registry.addRecipe(new EmiInfoRecipe(stacks, List.of(Component.translatable(p.key())), BettaCraft.id("/info/" + i++)));
+        }
+    }
+
+    /**
+     * M79.6: one crafting recipe per variant of the cabinet (planks), stone cabinet (stone) and tank (glass) recipes, so every
+     * cabinet and tank of the index finds its recipe; EMI's own recipe of those (one result only) is removed.
+     */
+    private static void registerVariants(EmiRegistry registry, net.minecraft.world.item.crafting.RecipeManager rm) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var registries = level == null ? null : level.registryAccess();
+        for (var h : rm.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            var layout = org.overengineer.bettacraft.compat.RecipeViewerVariants.layout(h.value(), rm, registries);
+            if (layout == null) continue;
+            registry.removeRecipes(h.id());
+            for (var v : layout.variants()) {
+                List<EmiIngredient> in = new ArrayList<>();
+                for (int k = 0; k < 9; k++) in.add(EmiIngredient.of(Ingredient.of(layout.slot(v, k).stream())));
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(h.id().getNamespace(),
+                        "/" + h.id().getPath() + "/" + v.material().getNamespace() + "/" + v.material().getPath());
+                registry.addRecipe(new dev.emi.emi.api.recipe.EmiCraftingRecipe(in, EmiStack.of(v.output()), id, false));
+            }
         }
     }
 
