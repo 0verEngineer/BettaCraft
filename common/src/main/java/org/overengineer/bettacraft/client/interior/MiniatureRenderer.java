@@ -70,8 +70,11 @@ public final class MiniatureRenderer {
     static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/miniature");
     private static final List<ChunkSectionLayer> OPAQUE = List.of(ChunkSectionLayer.SOLID, ChunkSectionLayer.CUTOUT);
     private static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.SOLID, ChunkSectionLayer.CUTOUT, ChunkSectionLayer.TRANSLUCENT);
-    /** Keeps the miniature 0.5 px inside the glass. */
-    static final float MARGIN = 0.5F / 16F;
+    /**
+     * Keeps the miniature inside the glass: M79.6 at the glass' inner face ({@link org.overengineer.bettacraft.tank.TankGlass#INNER},
+     * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim).
+     */
+    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.INNER;
     private static final int MAX_IN_FLIGHT = 6;
     private static final long UPLOAD_BUDGET_NANOS = 3_000_000L;
 

@@ -16,8 +16,8 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
  * lowest tank block when there is no interior; the water surface, the glass and the algae on it.
  */
 public final class TankTerrain implements CritterMovement.Terrain {
-    /** Gap between the glass and the miniature (as in {@code MiniatureRenderer}). */
-    public static final double MARGIN = 0.5 / 16;
+    /** Gap between the outer face of the glass and the miniature (as in {@code MiniatureRenderer}; M79.6: the glass' inner face). */
+    public static final double MARGIN = org.overengineer.bettacraft.tank.TankGlass.INNER;
 
     private final TankData t;
     @Nullable
