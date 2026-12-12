@@ -28,6 +28,10 @@ breed. Small water animals that get into the aquarium without a bucket (spawn eg
 * **Menu:** open the tank menu, select the animal on the *Animals* tab and click *Bucket* or *Fish bag*. You need an
   empty bucket or fish bag in your inventory. A fish bag takes every animal, a bucket only those with a bucket. The button is greyed out if there is not enough water. The *Fish bag*
   button also fills an empty Better Fish Tanks fish bag (-100 mB) or a Fintastic fishnet (no water).
+* **The last water:** an empty bucket (-1000 mB) or bag takes tank water out with the animal. If that would be the last
+  water of the tank while other animals stay inside, nothing happens at first: a small screen asks, like before emptying
+  a bucket with animals. *Cancel* keeps everything, *Take it out* takes the animal and the water. A bucket of water (or one
+  of the same species with room) takes it out without the tank's water. The same goes for the small animals.
 * **Directly:** right-click a fish in the aquarium with a water bucket, like anywhere else.
 
 ## Emptying buckets, bags and bottles

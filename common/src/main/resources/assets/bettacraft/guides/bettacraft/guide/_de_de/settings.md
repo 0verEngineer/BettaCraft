@@ -112,7 +112,9 @@ Die Common-Config `sounds.useVanilla` schaltet die Gerätesounds auf Minecrafts 
 Lautstärke je Geräteart (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`); das Summen
 der Luftpumpen und das Surren der Strömungspumpen sind aus, bis `sound.airPumpSound` bzw. `sound.flowPumpSound` eingeschaltet
 wird. Der Client-Befehl `/bettacraft sounds` (nur NeoForge) spielt alle Gerätesounds nacheinander einmal ab, mit ihrem Namen im Chat. Die Server-Config `tank.protectFromExplosionsAndPistons` legt fest, ob der Bruchschutz
-auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu
+auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu der kleine Tiere wie Jungfische
+sichtbar bleiben (`render.smallAnimalRenderDistance`, 0 bis 64 Blöcke, Vorgabe 8, mal der Entity-Distanz der
+Grafikeinstellungen; Minecraft allein blendet ein Tier mit winziger Hitbox nach zwei, drei Blöcken aus; 0 = wie Minecraft), die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,

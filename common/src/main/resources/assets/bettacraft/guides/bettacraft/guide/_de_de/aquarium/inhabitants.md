@@ -31,6 +31,10 @@ ebenfalls übernommen.
   Eimer. Ist nicht genug Wasser da, ist der Knopf ausgegraut. Der
   Knopf *Fischtüte* füllt auch eine leere Fish Bag von Better Fish Tanks (-100 mB) oder ein Fintastic-Fischnetz (ohne
   Wasser).
+* **Das letzte Wasser:** Ein leerer Eimer (-1000 mB) oder eine Tüte nimmt Beckenwasser mit dem Tier heraus. Wäre das
+  das letzte Wasser des Beckens und sind noch andere Tiere drin, passiert erst nichts: Ein kleines Fenster fragt nach, wie
+  vor dem Ausleeren eines Eimers mit Tieren. *Abbrechen* lässt alles, wie es ist, *Herausnehmen* nimmt Tier und Wasser.
+  Ein Eimer Wasser (oder einer derselben Art mit Platz) nimmt es ohne das Beckenwasser heraus. Für die Kleintiere gilt dasselbe.
 * **Direkt:** Rechtsklicke einen Fisch im Aquarium mit einem Wassereimer, wie überall sonst.
 
 ## Eimer, Beutel und Flaschen ausleeren
