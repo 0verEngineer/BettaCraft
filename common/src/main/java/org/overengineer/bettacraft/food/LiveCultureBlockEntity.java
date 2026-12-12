@@ -236,7 +236,11 @@ public class LiveCultureBlockEntity extends BlockEntity {
         if (s.isEmpty()) return false;
         if (isStarter(s)) {
             if (model.population >= 0.5) return false;
+            // M79.9: daphnia come in a jar too (its glass stays here like that of a bottled food)
+            boolean bottle = org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(s).is(Items.GLASS_BOTTLE);
+            if (bottle && bottles >= MAX_BOTTLES) return false;
             if (!simulate) {
+                if (bottle) bottles++;
                 model.seed(room());
                 setChanged();
                 updateState();
