@@ -18,7 +18,8 @@ import org.overengineer.bettacraft.registry.ModItems;
  * M79.5 in the showcase: a tank of 4 x 2 x 3 on an L of cabinets (three along the front facing north, two down the west side
  * facing west) with stone bricks under the rest, two filters with different outlet sides (front left: back wall, with an
  * intake sponge; the back of the leg: left wall), an air pump and a heater without a filter in two others (the group strip of
- * the menu) and food in the storage of two cabinets. Its menu opens all five cabinets.
+ * the menu) and food in the storage of two cabinets. Its menu opens all five cabinets. M79.6: a cooler in a fourth cabinet uses
+ * the last of the group's four heater places (2 per external filter), the other places show greyed out.
  */
 public final class DevShowcaseM795 {
     private DevShowcaseM795() {}
@@ -48,10 +49,13 @@ public final class DevShowcaseM795 {
         filter(level, cabs.get(4), OutletSide.LEFT, false);
         if (level.getBlockEntity(cabs.get(1)) instanceof CabinetBlockEntity c) c.storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 32), false);
         if (level.getBlockEntity(cabs.get(3)) instanceof CabinetBlockEntity c) c.storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 16), false);
-        // the group strip: an air pump in cabinet 2, a small heater in cabinet 3 (no filter there: a cabinet's heaters need none)
+        // the group strip: an air pump in cabinet 2
         if (level.getBlockEntity(cabs.get(1)) instanceof CabinetBlockEntity c) c.items().setStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT, new ItemStack(ModItems.AIR_PUMP.get()));
-        if (level.getBlockEntity(cabs.get(2)) instanceof CabinetBlockEntity c) c.insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()));
         DevShowcase.tank(level, at, 4, 2, 3, 0F, true);
+        // M79.6: two filters, four heater places (the group's): the two heaters of the filters, a small one in cabinet 3 and a
+        // small cooler in cabinet 4 (no filter in either: the places belong to the group); all four used, the rest greyed out
+        if (level.getBlockEntity(cabs.get(2)) instanceof CabinetBlockEntity c) c.insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()));
+        if (level.getBlockEntity(cabs.get(3)) instanceof CabinetBlockEntity c) c.insertHeater(new ItemStack(ModItems.COOLER_SMALL.get()));
         DevShowcase.name(level, at, "Unterschrank-Gruppe");
         return at;
     }

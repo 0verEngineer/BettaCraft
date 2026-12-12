@@ -228,6 +228,9 @@ public final class InfoLines {
                     : Component.translatable("jade.bettacraft.cabinet.no_filter").withStyle(ChatFormatting.GRAY));
             // M79.5: a cabinet's heaters work without a filter
             if (!d.getBooleanOr("has_filter", false) && d.getIntOr("heaters", 0) > 0) out.add(Component.translatable("jade.bettacraft.filter.heaters", d.getIntOr("heaters", 0), d.getIntOr("heat", 0)));
+            // M79.6: the group's heater / cooler places: 2 per external filter in its cabinets
+            if (d.getIntOr("heater_places", 0) > 0) out.add(Component.translatable("jade.bettacraft.cabinet.heater_places", d.getIntOr("heaters_in", 0), d.getIntOr("heater_places", 0))
+                    .withStyle(ChatFormatting.GRAY));
             out.add(Component.translatable("jade.bettacraft.cabinet.storage", d.getIntOr("storage", 0)));
             if (d.getIntOr("group", 0) > 1) { // M79.5: the cabinets under the tank are one
                 int f = d.getIntOr("group_filters", 0), sp = d.getIntOr("group_sponged", 0);
@@ -381,18 +384,18 @@ public final class InfoLines {
      */
     public static List<Component> cultureJars(CompoundTag d) {
         List<Component> out = new ArrayList<>();
-        if (d == null || !d.contains("culture_jars", Tag.TAG_LIST)) return out;
-        boolean off = d.getBoolean("culture_jars_off");
-        net.minecraft.nbt.ListTag list = d.getList("culture_jars", Tag.TAG_COMPOUND);
+        if (d == null || !org.overengineer.bettacraft.util.NbtCompat.has(d, "culture_jars", Tag.TAG_LIST)) return out;
+        boolean off = d.getBooleanOr("culture_jars_off", false);
+        net.minecraft.nbt.ListTag list = d.getListOrEmpty("culture_jars");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag t = list.getCompound(i);
-            Component name = Component.translatable(t.getString("item"));
+            Component name = Component.translatable(t.getStringOr("item", ""));
             String k = "jade.bettacraft.culture_jars.";
-            if (t.getBoolean("ripe")) out.add(Component.translatable(k + "ripe", name).withStyle(ChatFormatting.GREEN));
+            if (t.getBooleanOr("ripe", false)) out.add(Component.translatable(k + "ripe", name).withStyle(ChatFormatting.GREEN));
             else if (off) out.add(Component.translatable(k + "off", name).withStyle(ChatFormatting.GRAY));
-            else if (t.getBoolean("light")) out.add(Component.translatable(k + "light", name, org.overengineer.bettacraft.food.CultureItem.MIN_LIGHT)
+            else if (t.getBooleanOr("light", false)) out.add(Component.translatable(k + "light", name, org.overengineer.bettacraft.food.CultureItem.MIN_LIGHT)
                     .withStyle(ChatFormatting.GOLD));
-            else out.add(Component.translatable(k + "left", name, org.overengineer.bettacraft.food.CultureItem.timeLeft(t.getLong("left")))
+            else out.add(Component.translatable(k + "left", name, org.overengineer.bettacraft.food.CultureItem.timeLeft(t.getLongOr("left", 0L)))
                     .withStyle(ChatFormatting.AQUA));
         }
         return out;

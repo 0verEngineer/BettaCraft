@@ -33,7 +33,8 @@ Kühler funktionieren überall dort, wo auch Heizer funktionieren:
 * **Im Innenraum** als Stab (6, 9 oder 12 Blöcke hoch bei Maßstab 16); er kühlt nur, solange sein unterster Block unter
   Wasser steht.
 * **Im Außenfilter** in einem der zwei Plätze, auch gemischt mit einem Heizer (zum Beispiel ein Heizer und ein Kühler).
-* In den Heizstab-Plätzen eines [Aquariumschranks](cabinet.md) (auch ohne Filter darin).
+* In den Heizstab-Plätzen eines [Aquariumschranks](cabinet.md): die Schränke unter einem Aquarium fassen 2 Heizstäbe oder
+  Kühler je Außenfilter in ihnen (kein Filter: keiner).
 * Nicht für Teiche: einen Teich kühlen [Teichkühler](../ponds/pond_heater.md) (je 256 Wasserblöcke), Segmente eines
   [Multiblock-Filters](multiblock_filter.md).
 
