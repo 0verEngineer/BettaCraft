@@ -87,6 +87,10 @@ and a cabinet group holds two heaters or coolers per external filter.
   drawn anew on the CPU every frame. Leaves now stand still (a pack can still name them in `#bettacraft:swaying_plants`).
 - Faster miniatures: the substrate's underside is only drawn where the tank's bottom can be seen (half the floor's
   quads), and the once-a-second light check of big tanks is spread over the frames.
+- Faster tank miniatures with shader packs: one flush of the frame's commands right before the miniatures are drawn keeps
+  the graphics card from idling (Complementary / BSL: the biggest tank costs 0.1-0.5 ms per frame instead of 0.6-1.3 ms;
+  measured on NVIDIA, NeoForge and Fabric). No effect without a shader pack. `render.miniatureShaderFlush` (client,
+  default on) turns it off.
 
 ### Development
 - Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
