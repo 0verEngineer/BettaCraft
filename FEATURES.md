@@ -88,6 +88,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   are trimmed with shears and clean the water. The **Marimo** ball rolls with the current. **Floating plants**
   (duckweed, frogbit, salvinia, red root floater, water lettuce, hornwort, Riccia) drift on the surface, grow and
   spread; lily pads stay put.
+- **Epiphytes and mosses on every side:** Java fern, Anubias, Bucephalandra and the mosses sit on the top or any side of
+  a stone, root, log or decoration in the interior (also the sides of the substrate, mosses also under a block, never on
+  the glass), grow away from that face and spread onto free sides nearby once full-grown.
 - **Plants of Minecraft and other mods work too:** kelp, seagrass, lily pads and corals, and the water plants of
   Fintastic, Regions Unexplored, Twilight Forest and Alex's Caves in the interior lower the nitrate and count for
   breeding like a full-grown plant of ours (a little less), without growing and without needs; Fintastic's live rock
@@ -328,7 +331,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   row of cabinets gets one front with drawers at both ends and double doors between them, or a front of your choice;
   cabinets join to the back as well, so a 10 x 5 tank stands on one under-cabinet, the middle may be normal blocks; all
   cabinets under one tank open as one menu, in any shape, every filter with its own outlet side, the air pumps, sumps and
-  heaters of all of them in one strip; two heaters or coolers per external filter in the cabinets),
+  heaters of all of them in one strip),
   automatic and clip-on feeders, air pumps with air stones (bubble columns), light bar (also lying directly on a lid), LED panel and high-power LED in 16
   colours with dimmer and daylight timer.
 - **One pipe system:** two pipes for everything, glass (50 mB/t) and stainless steel (250 mB/t), carry water with all its
@@ -386,10 +389,6 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - **Live food cultures:** tubifex worms in a dish with mud and mulm (or the waste water of a tank), daphnia in a barrel
   with yeast or green water and light, mosquito larvae and artemia; they grow, go stale, crash when crowded or hot. A
   **live food pump** feeds them through the pipes into the tanks on a schedule.
-- **Culture jars on a block:** sneak + right-click puts an infusoria, artemia, rotifer, phytoplankton, green water, cricket
-  or fruit fly culture down on the top of a block, up to four per block like candles; they ripen there (cloudy, full or
-  teeming when ripe), a right-click takes out the jar you point at, a hopper below takes the ripe ones, and the overlays
-  and the tooltip show the time left.
 - **Food maker:** pellets, flakes, granules, algae wafers, fry powder, shrimp food and frozen food from wheat, kelp, fish,
   spider eyes, sugar, eggs, vegetables and live food; runs on a spring wound with the crank (a day per spring) or on FE.
   Hoppers, AE2 and Refined Storage fill and empty it, the feeder and the reservoir.
@@ -422,10 +421,10 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
-- 403 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
+- 402 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
-  Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
-  EMI on Fabric), tooltips, and an FTB Quests chapter of 125 quests for modpacks.
+  Modonomicon book (1.21.11 and 26.x), converted at build time. 76 advancements, information pages in JEI (and REI and
+  EMI on Fabric), tooltips, and an FTB Quests chapter of 124 quests for modpacks.
 - Every feature has its own switch (`features.<group>.enabled` and sub-switches, 168 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
