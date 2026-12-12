@@ -8,6 +8,29 @@ version as release notes.
 
 All cabinets under a tank are one group with one menu; the care of an aquarium goes on while you are in its interior;
 recipe viewers tell tank, cabinet and light variants apart; the intake sponge fits on a cabinet with a plain right-click.
+Culture jars can be set down on blocks, epiphytes and mosses grow on every side, small animals stay visible further away,
+and a cabinet group holds two heaters or coolers per external filter.
+
+### Added
+- Culture jars can be set down: sneak + right-click on the top of a block puts an infusoria, artemia, rotifer,
+  phytoplankton, green water, cricket or fruit fly culture down, up to four per block like candles, kinds mixed. They
+  ripen there like in the inventory (the light-needing ones need light 9+ at the block) and look cloudy, full or teeming
+  when ripe. A right-click takes out the jar you point at (ripe: its food), a hopper below takes the ripe ones, a
+  comparator reads them. Jade, WTHIT and The One Probe show the time left of every jar on a block; the tooltip of a
+  started culture shows its time left and how to set it down. Feature switch `features.liveFood.cultureJars`,
+  advancement and quest "Jar Shelf", handbook page "Culture jars on a block".
+- Epiphytes and mosses on every side: Java fern, Anubias, Bucephalandra, the mosses and the terrarium epiphytes can be
+  put on the top or any side of a solid block in the tank interior (stone, roots, wood, decoration, the sides of the
+  substrate; mosses also under a block; never on the glass, epiphytes never buried in the substrate). They grow away
+  from that face, inside and in the miniature (also with Iris), and once full-grown they spread onto free sides of the
+  same or neighbouring blocks at the speed of their growth. Feature switch `features.aquaticPlants.epiphyteSides` (off:
+  as before); the handbook page "Epiphytes and moss" explains the sides and the spreading.
+- Small animals such as fry stay visible from further away: new client option `render.smallAnimalRenderDistance`
+  (blocks, default 8, scaled by the entity distance of the video settings; 0 = vanilla). Minecraft alone hid an animal
+  with a tiny hitbox two or three blocks from the tank.
+- Taking an animal out of a tank with an empty bucket (or bag) that would scoop the last water while other animals stay
+  inside now asks first, in the same screen as emptying a bucket with animals (Cancel / Take it out); a bucket of water
+  takes it out without the tank's water. Also for shrimp, snails and crayfish.
 
 ### Changed
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
@@ -16,13 +39,18 @@ recipe viewers tell tank, cabinet and light variants apart; the intake sponge fi
   heaters / coolers of all cabinets of the group (five cabinets a page; shift-click fills the first free one), and at the
   top the selected cabinet's filter power, shaft and front. Every cabinet keeps its own slots; breaking one drops only its
   own content. Cabinets under no tank stay on their own, and two tanks are two groups.
-- The two heater slots of a cabinet belong to the cabinet instead of its filter: heaters and coolers work without a filter
-  in the cabinet and stay there when the filter is taken out. Heaters that a cabinet's filter item still carries (older
-  worlds, or a filter that held heaters outside) move into the cabinet's free heater slots.
+- The two heater slots of a cabinet belong to the cabinet instead of its filter. The cabinets under a tank hold two
+  heaters or coolers per external filter in them (one filter: two places, no filter: none); the places belong to the
+  group, so the two of one filter may sit in a cabinet without a filter. Places the group has no filter for are greyed
+  out in the group strip (the tooltip counts them); a heater used on a cabinet or shift-clicked without a free place is
+  refused with a message. When a filter is taken out and the group holds more heaters than places, the surplus goes into
+  the storage of its cabinet (or drops in front of it when that is full); heaters of older worlds beyond the places leave
+  their slots the same way, before they heat. Heaters that a filter item still carries move into free places.
 - The outlet side belongs to each filter and is set in that filter's row. The button is greyed out in a cabinet without a
   filter or air pump, where it used to look like it did nothing.
 - A heater or cooler used on a cabinet now goes into a free heater slot of the group (the clicked cabinet's first).
-- Jade, WTHIT and The One Probe show the whole group on every cabinet (cabinets, filters, intake sponges).
+- Jade, WTHIT and The One Probe show the whole group on every cabinet (cabinets, filters, intake sponges, and the
+  heater / cooler places: used / 2 per external filter).
 
 ### Fixed
 - Right-clicking a cabinet or an external filter with the intake sponge opened the menu instead of fitting the sponge. On
@@ -46,6 +74,15 @@ recipe viewers tell tank, cabinet and light variants apart; the intake sponge fi
 - JEI, REI and EMI now show tanks of different glass and style (Glass Tank and Clear Glass Tank), cabinets of different
   wood or stone and coloured tank lights as separate entries. Transferring "textured to clean" with only clear tanks in
   the inventory is refused, so a clear tank no longer turns into a textured one.
+- JEI, REI and EMI showed no recipe for most cabinets and tanks (for example the cherry cabinet or a tank of stained
+  glass): the recipes named only an oak cabinet, a stone brick cabinet and a plain glass tank as their result. JEI now
+  shows each recipe with the material and the result cycling together, REI and EMI one recipe per wood, stone and glass.
+- The stone cabinet recipe also matches when another mod checks recipes without a world (crafting grids of other mods).
+
+### Development
+- Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
+  recipe in a plain crafting container, the crafter, Sophisticated's crafting upgrade grid and Create's mechanical
+  crafter.
 
 ## [1.66.0] - 2026-12-09
 
