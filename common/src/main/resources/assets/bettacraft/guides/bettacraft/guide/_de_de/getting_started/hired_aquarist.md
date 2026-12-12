@@ -22,8 +22,9 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 ## Wann er kommt
 
 * Jeder Spieler bekommt seinen eigenen Aquaristen. Er kommt, wenn **du** mindestens **3 Becken** besitzt und **etwas
-  gezüchtet** hast (ein Zucht-Fortschritt: ein Betta-Laichen, ein Wurf, junge Garnelen, ein Gelege ...), bei Tag, 10 bis 20
-  Blöcke von dir entfernt; er läuft zu dir.
+  gezüchtet** hast (ein Zucht-Fortschritt: ein Betta-Laichen, ein Wurf, junge Garnelen, ein Gelege ...), bei Tag, während du
+  **in der Nähe eines deiner Becken** bist (höchstens 32 Blöcke, höchstens 16 Blöcke darüber oder darunter,
+  `hiredAquarist.arrivalRadius`; nicht weit weg in einer Höhle), 10 bis 20 Blöcke von dir entfernt; er läuft zu dir.
 * Er bietet seine Arbeit im Chat an, mit zwei Knöpfen **[Einstellen]** und **[Nein, danke]**; ein Rechtsklick auf ihn
   zeigt dasselbe Angebot in seinem Fenster. Er wartet einen Spieltag auf die Antwort.
 * **Abgelehnt** (oder ohne Antwort) geht er. Der nächste kommt nach **5 bis 10 Spieltagen und einer weiteren Zucht**.
@@ -145,7 +146,7 @@ Bett und ein freies Zuchtbecken in der Nähe. Ohne sie wartet er bei dem, der ih
 
 Config `features.aquaristNpc.enabled` (standardmäßig an). Aus: es kommt kein Aquarist, angestellte warten nur (sie arbeiten
 wieder, wenn es an ist), das Beckenmenü zeigt den Knopf nicht. Server-Config `hiredAquarist.*`: nötige Becken
-(`minOwnTanks`, 3), die Wartezeit nach einer Ablehnung (`returnDaysMin` 5, `returnDaysMax` 10), wie lange er auf eine
+(`minOwnTanks`, 3), wie nah an einem davon (`arrivalRadius`, 32), die Wartezeit nach einer Ablehnung (`returnDaysMin` 5, `returnDaysMax` 10), wie lange er auf eine
 Antwort wartet (`offerDays`, 1), Becken und Umkreis (`maxTanksCared` 16, `workRadius` 32, `homeRadius` 32), der Lohn
 (`wage`, `wageEmeralds` 1, `wageFood` 3, `unpaidDaysUntilLeave` 3, `unpaidWorkSpeed` 0,5) und FTB Teams (`ftbTeams`); das
 Team (`features.aquaristNpc.team`, standardmäßig an; aus: kein Freund wird empfohlen, die angestellten bleiben):

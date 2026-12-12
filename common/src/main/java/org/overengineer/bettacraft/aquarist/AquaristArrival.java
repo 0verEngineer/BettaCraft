@@ -40,6 +40,14 @@ public final class AquaristArrival {
             "herp_clutch", "turtle_clutch", "frog_tadpole", "clown_larvae", "banggai_young", "amano_young");
     /** Ticks between two looks whether an aquarist should come. */
     static final int CHECK_EVERY = 200;
+    /** M79.9: how far above or below the player his tank may be (a cave right under the base does not count). */
+    public static final int ARRIVAL_DY = 16;
+
+    /** M79.9: the blocks around the player in which one of his own tanks must stand ({@code hiredAquarist.arrivalRadius}). */
+    public static int arrivalRadius() {
+        return ServerConfig.getOr(ServerConfig.AQUARIST_ARRIVAL_RADIUS, 32);
+    }
+
     /** Arrivals so far (GameTests). */
     public static int arrivals;
 
@@ -63,6 +71,8 @@ public final class AquaristArrival {
             if (r.breedings <= r.breedingsAtLeave) return "breed_again";
         }
         if (org.overengineer.bettacraft.tank.interior.InteriorManager.isInterior(p.level())) return "place";
+        // M79.9: only near one of his own tanks (one came to a player in a cave far from them)
+        if (!rec.anyNear(p.getUUID(), p.level().dimension(), p.blockPosition(), arrivalRadius(), ARRIVAL_DY)) return "far";
         if (!ignoreTime) {
             long t = Math.floorMod(p.level().getOverworldClockTime(), 24000L);
             if (t > 10000L) return "time";

@@ -185,6 +185,15 @@ public final class HiredAquaristGameTests {
             check("breeding".equals(AquaristArrival.whyNot(sp, true)), "three tanks, no breeding: " + AquaristArrival.whyNot(sp, true));
             Progress.award(sp, Progress.SPAWNED);
             check(AquaristArrival.whyNot(sp, true) == null, "after a breeding he may come: " + AquaristArrival.whyNot(sp, true));
+            // M79.9: only near one of his tanks: 40 blocks away or 20 below (a cave under the base) none comes
+            Vec3 home = sp.position();
+            sp.moveTo(home.add(40, 0, 0));
+            check("far".equals(AquaristArrival.whyNot(sp, true)), "40 blocks away: " + AquaristArrival.whyNot(sp, true));
+            sp.moveTo(home.add(0, -20, 0));
+            check("far".equals(AquaristArrival.whyNot(sp, true)), "20 blocks below: " + AquaristArrival.whyNot(sp, true));
+            sp.moveTo(home.add(0, -10, 0));
+            check(AquaristArrival.whyNot(sp, true) == null, "10 blocks below: " + AquaristArrival.whyNot(sp, true));
+            sp.moveTo(home);
             AquaristEntity npc = AquaristArrival.arrive(sp);
             check(npc != null && npc.phase() == AquaristEntity.Phase.OFFERING, "he came and offers his work");
             check(sp.getUUID().equals(npc.employer()) && npc.hasCustomName(), "he offers it to the player, with a first name");
@@ -195,6 +204,46 @@ public final class HiredAquaristGameTests {
             h.succeed();
         } finally {
             cleanup(h, sp.getUUID());
+        }
+    }
+
+    /**
+     * M79.9: he comes only near one of the player's own tanks ({@code hiredAquarist.arrivalRadius}, here 4 blocks): not next to
+     * another player's tank, not far from his own, not more than 16 blocks above or below them, not in another dimension.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_arrival_near", timeoutTicks = 200)
+    public static void arrivesOnlyNearHisOwnTanks(GameTestHelper h) {
+        floor(h);
+        ServerPlayer a = player(h), b = player(h);
+        int radius = ServerConfig.AQUARIST_ARRIVAL_RADIUS.get();
+        try {
+            ServerConfig.AQUARIST_ARRIVAL_RADIUS.set(4);
+            List<TankBlockEntity> mine = new java.util.ArrayList<>(), theirs = new java.util.ArrayList<>();
+            for (int i = 0; i < 3; i++) mine.add(tank(h, 4 + i * 5, 22, a.getUUID()));
+            for (int i = 0; i < 3; i++) theirs.add(tank(h, 4 + i * 5, 4, b.getUUID()));
+            Progress.award(a, Progress.SPAWNED);
+            Progress.award(b, Progress.SPAWNED);
+            Vec3 atMine = Vec3.atBottomCenterOf(mine.get(1).getBlockPos()).add(0, 0, -2), atTheirs = Vec3.atBottomCenterOf(theirs.get(1).getBlockPos()).add(0, 0, 3);
+            a.moveTo(atMine);
+            check(AquaristArrival.whyNot(a, true) == null, "next to his own tank: " + AquaristArrival.whyNot(a, true));
+            a.moveTo(atTheirs);
+            check("far".equals(AquaristArrival.whyNot(a, true)), "next to another player's tank: " + AquaristArrival.whyNot(a, true));
+            b.moveTo(atMine);
+            check("far".equals(AquaristArrival.whyNot(b, true)), "B next to A's tank: " + AquaristArrival.whyNot(b, true));
+            b.moveTo(atTheirs);
+            check(AquaristArrival.whyNot(b, true) == null, "B next to his own: " + AquaristArrival.whyNot(b, true));
+            a.moveTo(atMine.add(0, 17, 0));
+            check("far".equals(AquaristArrival.whyNot(a, true)), "17 blocks above his tanks: " + AquaristArrival.whyNot(a, true));
+            a.moveTo(atMine.add(6, 0, -6));
+            check("far".equals(AquaristArrival.whyNot(a, true)), "8 blocks from his tanks: " + AquaristArrival.whyNot(a, true));
+            AquaristRecords rec = AquaristRecords.get(h.getLevel().getServer());
+            BlockPos pos = BlockPos.containing(atMine);
+            check(rec.anyNear(a.getUUID(), h.getLevel().dimension(), pos, 4, AquaristArrival.ARRIVAL_DY), "the index has his tank there");
+            check(!rec.anyNear(a.getUUID(), net.minecraft.world.level.Level.NETHER, pos, 4, AquaristArrival.ARRIVAL_DY), "not in another dimension");
+            h.succeed();
+        } finally {
+            ServerConfig.AQUARIST_ARRIVAL_RADIUS.set(radius);
+            cleanup(h, a.getUUID(), b.getUUID());
         }
     }
 
