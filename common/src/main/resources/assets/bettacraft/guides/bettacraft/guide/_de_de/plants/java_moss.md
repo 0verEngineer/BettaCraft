@@ -19,10 +19,10 @@ Javamoos (*Taxiphyllum barbieri*) aus Südostasien: feine grüne Triebe, die Ste
 | | |
 |---|---|
 | Wuchsform | Moos |
-| Wächst auf | jedem festen Block |
+| Wächst auf | der Oberseite, einer Seite oder der Unterseite jedes festen Blocks (nicht am Glas) |
 | Licht | wenig |
 | Volle Größe | nach etwa 6 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Ableger pro Schnitt | 2 |
 
 ## Haltung
@@ -39,6 +39,6 @@ Javamoos (*Taxiphyllum barbieri*) aus Südostasien: feine grüne Triebe, die Ste
 * **Schere** an einem wilden Pflanzenbestand in Mangrovensümpfen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
 * **Schere** an einem wilden Pflanzenbestand in üppigen Höhlen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
 * **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Config `features.sources.aquaristVillager`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt.
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

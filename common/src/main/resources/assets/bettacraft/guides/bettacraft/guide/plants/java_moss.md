@@ -19,10 +19,10 @@ Java moss (*Taxiphyllum barbieri*) from South-East Asia: fine green sprigs that 
 | | |
 |---|---|
 | Growth form | moss |
-| Grows on | any solid block |
+| Grows on | the top, a side or the underside of any solid block (not the glass) |
 | Light | low |
 | Full size | after about 6 days |
-| Spreads | no |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Cuttings per trim | 2 |
 
 ## Care
@@ -39,6 +39,6 @@ Java moss (*Taxiphyllum barbieri*) from South-East Asia: fine green sprigs that 
 * **Shears** on a wild plant in mangrove swamps: 100 % per cut (config `features.aquaticPlants.wildPlants`).
 * **Shears** on a wild plant in lush caves: 100 % per cut (config `features.aquaticPlants.wildPlants`).
 * **[Aquarist villager](../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 12 in this offer (config `features.sources.aquaristVillager`).
-* **Cuttings**: shears on a grown plant give 2 cuttings per trim.
+* **Cuttings**: shears on a grown plant give 2 cuttings per trim; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

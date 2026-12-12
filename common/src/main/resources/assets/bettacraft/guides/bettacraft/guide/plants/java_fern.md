@@ -19,10 +19,10 @@ Java fern (*Microsorum pteropus*) from the streams of South-East Asia: long, fir
 | | |
 |---|---|
 | Growth form | epiphyte (rhizome) |
-| Grows on | stone and wood (also decoration) |
+| Grows on | the top or a side of stone, wood and decoration, the sides of the substrate (not the glass, never buried in the substrate) |
 | Light | low |
 | Full size | after about 12 days |
-| Spreads | no |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Cuttings per trim | 1 |
 
 ## Care
@@ -37,6 +37,6 @@ Java fern (*Microsorum pteropus*) from the streams of South-East Asia: long, fir
 * **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
 * **Shears** on a wild plant in mangrove swamps: 100 % per cut (config `features.aquaticPlants.wildPlants`).
 * **[Aquarist villager](../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 12 in this offer (config `features.sources.aquaristVillager`).
-* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it.
+* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).
