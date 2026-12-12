@@ -57,10 +57,12 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        // M52b: clients have no recipe manager since 1.21.2: the recipes our recipe sync sent (crafting.RecipeSync)
-        var synced = org.overengineer.bettacraft.crafting.RecipeSync.client();
-        for (var h : synced.crucible()) registry.add(new Simple(CRUCIBLE, h.value().ingredients(), h.value().result()));
-        for (var h : synced.foodMaker()) registry.add(new Simple(FOOD_MAKER, h.value().ingredients(), h.value().result()));
+        var rm = registry.getRecipeManager();
+        for (var h : rm.getAllRecipesFor(ModRecipes.CRUCIBLE_TYPE.get())) registry.add(new Simple(CRUCIBLE, h.value().ingredients(), h.value().result()));
+        for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)) {
+            registry.add(new Simple(FOOD_MAKER, h.value().ingredients(), h.value().result()));
+        }
+        registerVariants(registry, rm);
         for (RecipeViewerInfo.Page p : RecipeViewerInfo.pages()) {
             BuiltinClientPlugin.getInstance().registerInformation(EntryIngredients.ofItemStacks(p.stacks()), p.stacks().get(0).getHoverName(),
                     lines -> {
@@ -68,6 +70,27 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
                         return lines;
                     });
         }
+    }
+
+    /**
+     * M79.6: one crafting display per variant of the cabinet (planks), stone cabinet (stone) and tank (glass) recipes, so every
+     * cabinet and tank of the list finds its recipe; REI's own display of those recipes (one result only) is hidden.
+     */
+    private static void registerVariants(DisplayRegistry registry, net.minecraft.world.item.crafting.RecipeManager rm) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var registries = level == null ? null : level.registryAccess();
+        for (var h : rm.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            var layout = org.overengineer.bettacraft.compat.RecipeViewerVariants.layout(h.value(), rm, registries);
+            if (layout == null) continue;
+            for (var v : layout.variants()) {
+                List<EntryIngredient> in = new ArrayList<>();
+                for (int i = 0; i < 9; i++) in.add(EntryIngredients.ofItemStacks(layout.slot(v, i)));
+                registry.add(new me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapedDisplay(h, in, List.of(EntryIngredients.of(v.output())), 3, 3));
+            }
+        }
+        registry.registerVisibilityPredicate((category, display) -> display instanceof me.shedaniel.rei.plugin.common.displays.crafting.DefaultShapedDisplay d
+                && d.getOptionalRecipe().map(r -> org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(r.value())).orElse(false)
+                ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
     }
 
     record Simple(CategoryIdentifier<Simple> category, List<EntryIngredient> inputs, List<EntryIngredient> outputs) implements Display {
