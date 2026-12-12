@@ -267,6 +267,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.EXTERNAL_FILTER.get(), org.overengineer.bettacraft.client.render.FilterRenderer::forFilter);
         event.registerBlockEntityRenderer(ModBlockEntities.CABINET.get(), org.overengineer.bettacraft.client.render.FilterRenderer::forCabinet);
         event.registerBlockEntityRenderer(ModBlockEntities.AIR_PUMP.get(), org.overengineer.bettacraft.client.render.AirHoseRenderer::new); // M23
+        event.registerBlockEntityRenderer(ModBlockEntities.CULTURE_JARS.get(), org.overengineer.bettacraft.client.render.CultureJarsRenderer::new); // M79.6
         event.registerBlockEntityRenderer(ModBlockEntities.WATER_FEATURE.get(), org.overengineer.bettacraft.client.render.WaterFeatureRenderer::new); // M74
         event.registerBlockEntityRenderer(ModBlockEntities.THERMO_HYGROMETER.get(), org.overengineer.bettacraft.client.render.ThermoHygrometerRenderer::new); // M31
         event.registerBlockEntityRenderer(ModBlockEntities.MONITOR.get(), org.overengineer.bettacraft.client.render.MonitorRenderer::new); // M27
@@ -312,6 +313,11 @@ public final class ClientSetup {
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.render.WaterFeatureRenderer::onRenderStage); // M74
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.screen.FilterLinkScreen::onRenderStage); // M62
         org.overengineer.bettacraft.platform.client.ClientEvents.ITEM_TOOLTIP.add((stack, ctx, lines, flag) -> ItemHintTooltips.onTooltip(stack, lines));
+        // M79.6: the time left of a culture in its tooltip (the game time of the client's level)
+        org.overengineer.bettacraft.food.CultureItem.clientTime = () -> {
+            var lv = net.minecraft.client.Minecraft.getInstance().level;
+            return lv == null ? -1 : lv.getGameTime();
+        };
     }
 
     /** The resources were reloaded: skins and baked critter models are made again. */

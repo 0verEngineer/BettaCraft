@@ -70,6 +70,11 @@ public final class Schemas {
             .step(0, data -> data)
             .build();
 
+    /** M79.6: culture jars set down on a block: the jars (culture item, ripe). */
+    public static final MigrationChain CULTURE_JARS = MigrationChain.builder("culture_jars")
+            .step(0, data -> data)
+            .build();
+
     /** Cabinet block entity (M4): planks, filter slot and storage. */
     public static final MigrationChain CABINET = MigrationChain.builder("cabinet")
             .step(0, data -> data)
