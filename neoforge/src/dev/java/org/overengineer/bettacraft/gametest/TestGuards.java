@@ -39,11 +39,17 @@ public final class TestGuards {
      * build script; a mod without a build for 26.2 has no group, its tests are skipped).
      */
     private static final Map<String, String> NEOFORGE = Map.ofEntries(
-            Map.entry("betterfishtanks", "compat"), Map.entry("fishofthieves", "compat"), Map.entry("aquaculture", "compat"),
-            Map.entry("naturalist", "aquatic"), Map.entry("livingthings", "aquatic"),
-            Map.entry("powah", "power"), Map.entry("pipez", "power"),
-            Map.entry("ae2", "storage"), Map.entry("moderndynamics", "pipes"));
-    /** Mod id -> the dev group that brings it, Fabric (26.2: no FTB Quests, no Refined Storage, no Critters and Companions). */
+            Map.entry("betterfishtanks", "compat"), Map.entry("fintastic", "compat"), Map.entry("fishofthieves", "compat"),
+            Map.entry("aquaculture", "compat"), Map.entry("naturalist", "compat"),
+            Map.entry("crittersandcompanions", "aquatic"), Map.entry("livingthings", "aquatic"), Map.entry("shiny", "aquatic"),
+            Map.entry("alexscaves", "aquatic"), Map.entry("iceandfire", "aquatic"), Map.entry("fisheggs", "aquatic"),
+            Map.entry("mekanism", "power"), Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
+            Map.entry("fluxnetworks", "power"), Map.entry("mekanismcovers", "power"),
+            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"), Map.entry("sophisticatedcore", "storage"),
+            Map.entry("create", "create"), Map.entry("sable", "create"),
+            Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"), Map.entry("kubejs", "kubejs"),
+            Map.entry("cable_facades", "facades"), Map.entry("moderndynamics", "pipes"));
+    /** Mod id -> the dev group that brings it, Fabric 26.1.2 (no Critters and Companions, no Naturalist). */
     private static final Map<String, String> FABRIC = Map.ofEntries(
             Map.entry("betterfishtanks", "fabricintegration"), Map.entry("fishofthieves", "fabricintegration"),
             Map.entry("naturalist", "fabricintegration"), Map.entry("livingthings", "fabricintegration"));
