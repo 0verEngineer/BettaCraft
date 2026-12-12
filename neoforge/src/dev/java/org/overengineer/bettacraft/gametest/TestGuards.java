@@ -40,10 +40,14 @@ public final class TestGuards {
      * Mekanism (and its covers), Flux Networks, Create and Sable: their tests skip.
      */
     private static final Map<String, String> NEOFORGE = Map.ofEntries(
-            Map.entry("betterfishtanks", "compat"), Map.entry("fishofthieves", "compat"), Map.entry("aquaculture", "compat"),
-            Map.entry("livingthings", "aquatic"), Map.entry("iceandfire", "aquatic"),
-            Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
-            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"),
+            Map.entry("betterfishtanks", "compat"), Map.entry("fintastic", "compat"), Map.entry("fishofthieves", "compat"),
+            Map.entry("aquaculture", "compat"), Map.entry("naturalist", "compat"),
+            Map.entry("crittersandcompanions", "aquatic"), Map.entry("livingthings", "aquatic"), Map.entry("shiny", "aquatic"),
+            Map.entry("alexscaves", "aquatic"), Map.entry("iceandfire", "aquatic"), Map.entry("fisheggs", "aquatic"),
+            Map.entry("mekanism", "power"), Map.entry("enderio", "power"), Map.entry("powah", "power"), Map.entry("pipez", "power"),
+            Map.entry("fluxnetworks", "power"), Map.entry("mekanismcovers", "power"),
+            Map.entry("ae2", "storage"), Map.entry("refinedstorage", "storage"), Map.entry("sophisticatedcore", "storage"),
+            Map.entry("create", "create"), Map.entry("sable", "create"),
             Map.entry("ftbquests", "quests"), Map.entry("ftbteams", "quests"), Map.entry("kubejs", "kubejs"),
             Map.entry("cable_facades", "facades"), Map.entry("moderndynamics", "pipes"));
     /** Mod id -> the dev group that brings it, Fabric 26.1.2 (no Critters and Companions, no Naturalist). */
