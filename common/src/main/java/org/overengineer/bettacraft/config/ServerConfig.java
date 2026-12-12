@@ -295,7 +295,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue SUMP_WATER_BLOCKS, REFUGIUM_NITRATE, CHAETO_DOUBLING_DAYS, CALCIUM_REACTOR_CA, CALCIUM_REACTOR_RUBBLE;
     public static final ModConfigSpec.DoubleValue ARCHER_INSECTS, ARCHER_SPLASH, AMANO_LARVA_DAYS, AMANO_FRESH_LARVA_DAYS, AMANO_LARVA_SURVIVAL, MANGROVE_STAGE_DAYS;
     // M51: the hired aquarist (features.aquaristNpc.enabled)
-    public static final ModConfigSpec.IntValue AQUARIST_MIN_TANKS, AQUARIST_RETURN_MIN, AQUARIST_RETURN_MAX, AQUARIST_MAX_TANKS, AQUARIST_WORK_RADIUS,
+    public static final ModConfigSpec.IntValue AQUARIST_MIN_TANKS, AQUARIST_ARRIVAL_RADIUS, AQUARIST_RETURN_MIN, AQUARIST_RETURN_MAX, AQUARIST_MAX_TANKS, AQUARIST_WORK_RADIUS,
             AQUARIST_HOME_RADIUS, AQUARIST_WAGE_EMERALDS, AQUARIST_WAGE_FOOD, AQUARIST_LEAVE_DAYS;
     /** M69: several aquarists per player (features.aquaristNpc.team). */
     public static final ModConfigSpec.IntValue AQUARIST_MAX_COUNT, AQUARIST_FRIEND_DAYS, AQUARIST_TANKS_PER, AQUARIST_CALM_DAYS, AQUARIST_GRACE_DAYS;
@@ -1269,6 +1269,8 @@ public final class ServerConfig {
         b.comment("M51: the hired aquarist (features.aquaristNpc.enabled): a man or woman who comes to each player with tanks and a first",
                 "breeding, and works for that player when hired (feeding, water changes, algae, plants, moving young, warnings)").push("hiredAquarist");
         AQUARIST_MIN_TANKS = b.comment("Own tanks a player needs (besides a first breeding) before an aquarist comes by").defineInRange("minOwnTanks", 3, 1, 1000);
+        AQUARIST_ARRIVAL_RADIUS = b.comment("M79.9: an aquarist comes only to a player with one of his own tanks within this many blocks (same dimension,",
+                "at most 16 blocks above or below him: not in a cave under the base)").defineInRange("arrivalRadius", 32, 4, 256);
         AQUARIST_RETURN_MIN = b.comment("Fewest in-game days after a refusal (or after an aquarist left) until the next one comes; another breeding",
                 "is needed too").defineInRange("returnDaysMin", 5, 0, 1000);
         AQUARIST_RETURN_MAX = b.comment("Most in-game days after a refusal until the next aquarist comes (a random day between the two)")

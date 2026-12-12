@@ -62,7 +62,7 @@ final class AquaristCommand {
         double wait = Math.max(0, (r.notBefore - p.level().getServer().overworld().getGameTime()) / 24000.0);
         Component reason = why == null ? Component.translatable("message.bettacraft.aquarist.why.none")
                 : Component.translatable("message.bettacraft.aquarist.why." + why, tanks, ServerConfig.getOr(ServerConfig.AQUARIST_MIN_TANKS, 3),
-                String.format(java.util.Locale.ROOT, "%.1f", wait));
+                String.format(java.util.Locale.ROOT, "%.1f", wait), AquaristArrival.arrivalRadius());
         src.sendSuccess(() -> Component.translatable("message.bettacraft.aquarist.status_line", p.getDisplayName(), tanks, r.breedings, r.refused, r.left)
                 .withStyle(ChatFormatting.AQUA), false);
         src.sendSuccess(() -> reason.copy().withStyle(why == null ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
