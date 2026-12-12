@@ -13,21 +13,53 @@ import org.overengineer.bettacraft.network.EmptyConfirmPayload;
 /**
  * M22.1: asks before the animals of a bucket or a bag go into the world ({@code ContainerRules}): the container and what
  * happens, two buttons "Cancel" (focused, also Escape) and "Empty". Only "Empty" tells the server to let them go.
+ * M79.6: the same question before a take-out of the tank menu scoops the last water of the tank ({@link #lastWater}):
+ * "Cancel" and "Take it out", back to the menu either way.
  */
 public final class ConfirmEmptyScreen extends Screen {
     /** M67.5: the box is as high as the wrapped text needs (a long bucket name pushed the text under the buttons). */
     private static final int W = 240, TEXT_TOP = 32, LINE = 10, BUTTONS = 34;
-    private final InteractionHand hand;
     private final ItemStack stack;
+    private final Component text, confirmLabel;
+    private final Runnable onConfirm;
+    @org.jetbrains.annotations.Nullable
+    private final Screen parent;
     /** The last screen opened (smoke tests press its buttons). */
     public static ConfirmEmptyScreen last;
     private Button cancel, empty;
 
     public ConfirmEmptyScreen(InteractionHand hand, ItemStack stack) {
-        super(Component.translatable("gui.bettacraft.confirm_empty.title"));
-        this.hand = hand;
-        this.stack = stack;
+        this(null, stack, Component.translatable("gui.bettacraft.confirm_empty.title"),
+                Component.translatable("gui.bettacraft.confirm_empty.text", stack.getHoverName()),
+                Component.translatable("gui.bettacraft.confirm_empty.empty"), () -> PacketDistributor.sendToServer(new EmptyConfirmPayload(hand)));
+    }
+
+    /** M79.6: a question with its own texts; {@code parent} (may be null) comes back after either button. */
+    public ConfirmEmptyScreen(@org.jetbrains.annotations.Nullable Screen parent, ItemStack icon, Component title, Component text,
+                              Component confirmLabel, Runnable onConfirm) {
+        super(title);
+        this.parent = parent;
+        this.stack = icon;
+        this.text = text;
+        this.confirmLabel = confirmLabel;
+        this.onConfirm = onConfirm;
         last = this;
+    }
+
+    /**
+     * M79.6: the server refused a take-out of the tank menu because it would scoop the last water while other animals stay
+     * ({@code tank.LastWater}): asks over the menu; "Take it out" sends the action again, confirmed.
+     */
+    public static void lastWater(org.overengineer.bettacraft.network.LastWaterPayload p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        Screen parent = mc.screen;
+        if (parent instanceof ConfirmEmptyScreen) return; // already asking
+        org.overengineer.bettacraft.network.TankActionPayload a = p.action();
+        mc.setScreen(new ConfirmEmptyScreen(parent, new ItemStack(net.minecraft.world.item.Items.BUCKET),
+                Component.translatable("gui.bettacraft.last_water.title"), p.text(), Component.translatable("gui.bettacraft.last_water.confirm"),
+                () -> PacketDistributor.sendToServer(new org.overengineer.bettacraft.network.TankActionPayload(a.containerId(),
+                        a.action() | org.overengineer.bettacraft.tank.menu.TankActions.CONFIRMED, a.value(), a.text(), a.target()))));
     }
 
     /** Opens the screen (client thread), unless another screen is open. */
@@ -39,7 +71,7 @@ public final class ConfirmEmptyScreen extends Screen {
     }
 
     private Component text() {
-        return Component.translatable("gui.bettacraft.confirm_empty.text", stack.getHoverName());
+        return text;
     }
 
     /** Height of the box: title, every wrapped line of the text, the buttons. */
@@ -53,15 +85,21 @@ public final class ConfirmEmptyScreen extends Screen {
         int left = (width - W) / 2, top = (height - H) / 2;
         cancel = addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.confirm_empty.cancel"), b -> onClose())
                 .bounds(left + 12, top + H - 28, 94, 20).build());
-        empty = addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.confirm_empty.empty"), b -> confirm())
+        empty = addRenderableWidget(Button.builder(confirmLabel, b -> confirm())
                 .bounds(left + W - 106, top + H - 28, 94, 20).build());
         setInitialFocus(cancel);
     }
 
     /** "Empty": the server lets the animals go (and checks everything again). */
     public void confirm() {
-        PacketDistributor.sendToServer(new EmptyConfirmPayload(hand));
         onClose();
+        onConfirm.run();
+    }
+
+    @Override
+    public void onClose() {
+        if (minecraft != null) minecraft.setScreen(parent);
+        else super.onClose();
     }
 
     public void cancel() {
