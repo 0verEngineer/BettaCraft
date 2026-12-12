@@ -227,6 +227,9 @@ public final class InfoLines {
                     : Component.translatable("jade.bettacraft.cabinet.no_filter").withStyle(ChatFormatting.GRAY));
             // M79.5: a cabinet's heaters work without a filter
             if (!d.getBoolean("has_filter") && d.getInt("heaters") > 0) out.add(Component.translatable("jade.bettacraft.filter.heaters", d.getInt("heaters"), d.getInt("heat")));
+            // M79.6: the group's heater / cooler places: 2 per external filter in its cabinets
+            if (d.getInt("heater_places") > 0) out.add(Component.translatable("jade.bettacraft.cabinet.heater_places", d.getInt("heaters_in"), d.getInt("heater_places"))
+                    .withStyle(ChatFormatting.GRAY));
             out.add(Component.translatable("jade.bettacraft.cabinet.storage", d.getInt("storage")));
             if (d.getInt("group") > 1) { // M79.5: the cabinets under the tank are one
                 int f = d.getInt("group_filters"), sp = d.getInt("group_sponged");

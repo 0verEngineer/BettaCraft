@@ -150,8 +150,14 @@ public class CabinetMenu extends AbstractContainerMenu {
         for (int k = 0; k < GROUP_PAGE; k++) {
             int col = k;
             for (int h = 0; h < FilterHeaters.SLOTS; h++) {
+                int hh = h;
                 addSlot(new StripSlot(() -> pageItems(col), () -> pageCabinet(col) >= 0, CabinetBlockEntity.HEATER_SLOT0 + h,
-                        HEATER_X + (k * FilterHeaters.SLOTS + h) * 18, HEATER_Y));
+                        HEATER_X + (k * FilterHeaters.SLOTS + h) * 18, HEATER_Y) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return super.mayPlace(stack) && heaterPlaceAllowed(col, hh); // M79.6: 2 per external filter of the group
+                    }
+                });
             }
         }
         // the rows
@@ -174,6 +180,7 @@ public class CabinetMenu extends AbstractContainerMenu {
         addDataSlot(serverValue(offset, offset::get));
         addDataSlot(serverValue(selected, selected::get));
         addDataSlot(serverValue(page, page::get));
+        addDataSlot(serverValue(heaters, () -> CabinetHeaters.count(live()))); // M79.6
         for (int i = 0; i < size; i++) {
             int k = i;
             addDataSlot(new DataSlot() {
@@ -318,6 +325,37 @@ public class CabinetMenu extends AbstractContainerMenu {
         return v == INFO_OFF ? null : OutletSide.byIndex(v);
     }
 
+    /** M79.6: the heaters and coolers in the heater slots of the whole group (synced). */
+    private final DataSlot heaters = DataSlot.standalone();
+
+    /** Server: the cabinets of the group that are still there. */
+    private List<CabinetBlockEntity> live() {
+        List<CabinetBlockEntity> out = new ArrayList<>();
+        if (group != null) for (CabinetBlockEntity c : group) if (!c.isRemoved()) out.add(c);
+        return out;
+    }
+
+    /** M79.6: the heaters and coolers in the group. */
+    public int heaterCount() {
+        return group == null ? heaters.get() : CabinetHeaters.count(live());
+    }
+
+    /** M79.6: the heater / cooler places of the group (two per external filter). */
+    public int heaterPlaces() {
+        return CabinetHeaters.PER_FILTER * filters();
+    }
+
+    /**
+     * M79.6: whether heater slot {@code h} of the cabinet in column {@code col} of the group strip may take a heater: a filled
+     * one always (it is one of the group's places), an empty one while the group has a free place.
+     */
+    public boolean heaterPlaceAllowed(int col, int h) {
+        int i = pageCabinet(col);
+        if (i < 0) return false;
+        if (!items(i).getStackInSlot(CabinetBlockEntity.HEATER_SLOT0 + h).isEmpty()) return true;
+        return heaterCount() < heaterPlaces();
+    }
+
     /** Filters in the group and how many of them have an intake sponge. */
     public int filters() {
         int n = 0;
@@ -398,7 +436,7 @@ public class CabinetMenu extends AbstractContainerMenu {
     }
 
     /** M79.5: a slot of the group strip: shown only where the page has a cabinet (and, for the sumps, where they are on). */
-    private static final class StripSlot extends GroupSlot {
+    private static class StripSlot extends GroupSlot {
         private final java.util.function.BooleanSupplier active;
 
         StripSlot(java.util.function.Supplier<IItemHandlerModifiable> handler, java.util.function.BooleanSupplier active, int index, int x, int y) {
@@ -651,9 +689,11 @@ public class CabinetMenu extends AbstractContainerMenu {
         ItemStack rest = s.copy();
         if (rest.is(ModItems.AIR_PUMP.get())) rest = intoGroupSlots(rest, CabinetBlockEntity.AIR_PUMP_SLOT, 1, pageFirst());
         else if (Sump.isSump(rest)) rest = Sump.enabled() ? intoGroupSlots(rest, CabinetBlockEntity.SUMP_SLOT, 1, pageFirst()) : rest;
-        else if (FilterHeaters.isHeater(rest)) rest = intoGroupSlots(rest, CabinetBlockEntity.HEATER_SLOT0, FilterHeaters.SLOTS, pageFirst());
+        boolean heater = FilterHeaters.isHeater(rest);
+        if (heater) rest = intoGroupSlots(rest, CabinetBlockEntity.HEATER_SLOT0, FilterHeaters.SLOTS, pageFirst());
         else if (rest.is(ModItems.EXTERNAL_FILTER.get())) rest = intoGroupSlots(rest, CabinetBlockEntity.FILTER_SLOT, 1, selectedFirst());
-        if (!rest.isEmpty()) rest = intoStorage(rest);
+        // M79.6: a heater without a free place (2 per external filter of the group) is refused, not stored away
+        if (!rest.isEmpty() && !heater) rest = intoStorage(rest);
         if (rest.getCount() == s.getCount()) return ItemStack.EMPTY;
         slot.setByPlayer(rest.isEmpty() ? ItemStack.EMPTY : rest);
         return copy;

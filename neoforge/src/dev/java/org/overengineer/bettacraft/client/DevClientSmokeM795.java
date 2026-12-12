@@ -148,6 +148,37 @@ final class DevClientSmokeM795 {
         });
         then(20, () -> shot("menu_de"));
         then(1, () -> quickLanguage(lang));
+        // M79.6: two filters, four heater places: a fourth heater (cabinet 3) uses the last one, the empty places grey out
+        then(1, () -> server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(2))).insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()))));
+        then(10, () -> {
+            if (!(mc.screen instanceof CabinetScreen s)) return;
+            CabinetMenu m = s.getMenu();
+            if (m.heaterPlaces() != 4 || m.heaterCount() != 4) problem("M79.6 heater places in the menu: " + m.heaterCount() + "/" + m.heaterPlaces() + " (want 4/4)");
+            if (m.heaterPlaceAllowed(3, 0) || !m.heaterPlaceAllowed(0, 0)) problem("M79.6 the empty heater places are not closed / a used one is closed");
+            else LOGGER.info("[smoketest] M79.6 heater places 4/4: the empty ones are closed");
+            mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 6 * 18 + 8, s.topForTest() + CabinetMenu.HEATER_Y + 8); // cabinet 4's first place
+        });
+        then(10, () -> shot("menu_heaters_full"));
+        // cabinet 6's filter taken out: two places for four heaters, two go into the storage of their cabinets
+        then(1, () -> server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, ItemStack.EMPTY)));
+        then(10, () -> server(p -> {
+            int n = 0, stored = 0;
+            for (BlockPos c : cabs) {
+                CabinetBlockEntity be = (CabinetBlockEntity) p.serverLevel().getBlockEntity(c);
+                n += be.ownHeaterCount();
+                for (int k = 1; k <= CabinetBlockEntity.STORAGE; k++) if (FilterHeaters.isHeater(be.items().getStackInSlot(k))) stored += be.items().getStackInSlot(k).getCount();
+            }
+            if (n != 2 || stored != 2) problem("M79.6 after taking a filter out: " + n + " heaters in slots (want 2), " + stored + " in storage (want 2)");
+            else LOGGER.info("[smoketest] M79.6 a filter out: the two surplus heaters went into the storage");
+        }));
+        then(10, () -> {
+            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 4 * 18 + 8, s.topForTest() + CabinetMenu.HEATER_Y + 8);
+        });
+        then(10, () -> shot("menu_filter_out"));
+        then(1, () -> {
+            mouseTo(-50, -50);
+            server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, new ItemStack(ModItems.EXTERNAL_FILTER.get())));
+        });
         then(1, () -> {
             if (mc.player != null) mc.player.closeContainer();
         });

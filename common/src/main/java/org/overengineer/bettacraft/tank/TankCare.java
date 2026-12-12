@@ -113,6 +113,7 @@ public final class TankCare {
         TankPower.step(server, be, dt);
         TankDrive.step(server, be, dt); // M41: Create's rotation refills the buffer with what the devices took
         org.overengineer.bettacraft.equipment.Sump.step(server, be, dt / 24000.0); // M49: the water of the sumps, their media and refugia
+        org.overengineer.bettacraft.equipment.CabinetHeaters.enforceTank(server, be); // M79.6: 2 heaters per external filter of the cabinets
         updateTemperature(server, be, dt / 24000.0);
         TankWater.step(server, be, dt / 24000.0);
         TankNitrate.step(server, be, dt / 24000.0); // M24: nitrate rises, water changes lower it

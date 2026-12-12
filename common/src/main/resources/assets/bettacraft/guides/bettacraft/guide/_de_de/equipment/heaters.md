@@ -32,7 +32,8 @@ item_ids:
 * **Im Außenfilter:** Ein [Außenfilter](filters.md) hat zwei Plätze für Heizstäbe beliebiger Größe, zum Beispiel zwei
   große. Sie zählen voll, solange der Filter am Aquarium angeschlossen ist.
 * **Im Aquariumschrank:** Jeder [Unterschrank](cabinet.md) unter dem Aquarium hat zwei eigene Heizstab-Plätze (in der
-  Gruppen-Leiste des Schrank-Menüs); sie wirken auch ohne Filter im Schrank.
+  Gruppen-Leiste des Schrank-Menüs). Die Schränke unter einem Aquarium fassen 2 Heizstäbe oder Kühler **je Außenfilter** in
+  ihnen (kein Filter: keiner); die Plätze eines Filters dürfen auch in einem Schrank ohne Filter genutzt werden.
 * **Nicht für Teiche:** Heizstäbe tun für einen Teich nichts. Einen Teich heizen [Teichheizer](../ponds/pond_heater.md) (je 256
   Wasserblöcke), Segmente eines [Multiblock-Filters](multiblock_filter.md).
 
