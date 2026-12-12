@@ -287,6 +287,19 @@ public final class CritterRenderer {
         return (int) c[1];
     }
 
+    /**
+     * M79.9: how far a body on its side (rolled 80 degrees) is raised, as a share of the length: the lowest corner of the body
+     * group of {@code tools/assetgen/critters.py}'s model after the roll (half its width times sin 80 less its belly's height
+     * times cos 80).
+     */
+    static float sideLift(CritterSpecies.Model m) {
+        return switch (m) {
+            case CRAYFISH -> 0.123F;
+            case SHRIMP -> 0.096F;
+            default -> 0.12F;
+        };
+    }
+
     /** Turns the pose so that the model stands on the floor (heading {@code yaw}) or lies with its belly on the glass. */
     private static void orient(PoseStack pose, byte face, float yaw) {
         if (face >= Critter.GLASS_SOUTH && face <= Critter.GLASS_EAST) {
@@ -337,9 +350,11 @@ public final class CritterRenderer {
         float size = Math.max(0.3F, k.clientSize);
         float s = (float) (k.species.length() * size);
         if (k.buried) pose.translate(0, -s * 0.45F, 0);
-        if (!alive && !k.species.isSnail()) {
-            // on its side
-            pose.translate(0, s * 0.12F, 0);
+        boolean side = !alive && !k.species.isSnail();
+        if (side) {
+            // on its side; M79.9: raised so the lowest edge of its body lies on the floor, the legs, claws and feelers drawn in
+            // to the body (they stuck into the floor on one side and up into the water on the other)
+            pose.translate(0, s * sideLift(m), 0);
             pose.mulPose(Axis.ZP.rotationDegrees(80F));
         }
         pose.scale(s, -s, -s);
@@ -348,6 +363,9 @@ public final class CritterRenderer {
         // animation of the groups
         ModelPart legs = group(m, "legs"), ant = group(m, "antennae"), tent = group(m, "tentacles"), eggs = group(m, "eggs"), horns = group(m, "horns");
         ModelPart foot = group(m, "foot");
+        ModelPart claws = group(m, "claws");
+        float drawnIn = side ? 0.45F : 1F;
+        for (ModelPart limb : new ModelPart[]{legs, claws, ant}) if (limb != null) limb.xScale = drawnIn;
         if (legs != null && lod < 2) animateLegs(m, phase, walking && lod == 0, alive && lod == 0); // M70 D2: further away the legs stay at rest
         if (ant != null) {
             ant.yRot = lod == 0 ? Mth.sin(phase * 0.35F) * 0.18F : 0F;
@@ -468,6 +486,9 @@ public final class CritterRenderer {
         vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURES.get(m)));
         bodyPart.render(pose, vc, light, OverlayTexture.NO_OVERLAY, argb(0xE8E0D2));
         ModelPart claws = group(m, "claws");
-        if (claws != null) claws.render(pose, vc, light, OverlayTexture.NO_OVERLAY, argb(0xE0D8CA));
+        if (claws != null) {
+            claws.xScale = 1F; // M79.9: a dead animal drawn before draws them in
+            claws.render(pose, vc, light, OverlayTexture.NO_OVERLAY, argb(0xE0D8CA));
+        }
     }
 }

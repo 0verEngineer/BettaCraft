@@ -10,8 +10,12 @@ import java.util.random.RandomGenerator;
  * update to the next. Pure logic (unit-tested): the tank and interior lookups are behind {@link Terrain}.
  */
 public final class CritterMovement {
-    /** Distance of an animal on the glass from the outer face of the tank block (the glass is 1/16 thick). */
-    public static final double GLASS_INSET = org.overengineer.bettacraft.tank.TankGlass.INNER + 0.004;
+    /**
+     * Distance of an animal on the glass from the outer face of the tank block. M79.9: just behind the water's side faces
+     * ({@link org.overengineer.bettacraft.tank.TankGlass#WATER}), so the animal is in the water (it sat in the glass' inset, in front
+     * of the water, before).
+     */
+    public static final double GLASS_INSET = org.overengineer.bettacraft.tank.TankGlass.WATER + 0.004;
     /** Highest point an animal on the glass goes to, below the water surface. */
     public static final double BELOW_SURFACE = 0.03;
     /** Shrimp jump through the water at this speed (blocks per second). */
@@ -123,6 +127,20 @@ public final class CritterMovement {
         return GLASS_INSET + Math.min(MAX_MARGIN - GLASS_INSET, s.length() * reach(s.model()));
     }
 
+    /**
+     * M79.9: how far the drawn animal reaches from its pivot (the belly under its middle) in the plane it lies on, in any heading
+     * (blocks, its size included). On the glass the pivot stays this far above the substrate, below the water surface and away
+     * from a side glass, so no part of it sticks into the substrate, out of the water or into the glass.
+     */
+    public static double extent(Critter c) {
+        return c.species.length() * c.size() * reach(c.species.model()) + 0.01;
+    }
+
+    /** M79.9: the lowest pivot height of an animal on the glass above the ground {@code g} there (NaN: the tank's floor). */
+    static double glassLow(Critter c, Terrain t, double g) {
+        return (Double.isFinite(g) ? g : t.minY() + TankTerrain.FLOOR) + extent(c);
+    }
+
     /** M67.5: the largest margin (blocks), so a floor one block wide keeps a strip of 0.16 blocks to walk on. */
     static final double MAX_MARGIN = 0.42;
 
@@ -212,7 +230,8 @@ public final class CritterMovement {
     public static void step(Critter c, Terrain t, RandomGenerator rnd) {
         if (!t.known(c.x, c.z)) return; // M74: the ground is not known yet (after a start): it waits where it is
         if (!c.alive()) {
-            // the body sinks to the floor
+            // the body sinks to the floor; M79.9: one that died on the glass first comes off it (half of it lay in the glass)
+            if (c.onGlass()) offGlass(c);
             c.face = Critter.FLOOR;
             double g = t.groundAt(c.x, c.y + 0.01, c.z);
             if (Double.isFinite(g)) c.y = Math.max(g, c.y - 0.15);
@@ -235,8 +254,8 @@ public final class CritterMovement {
             default -> floor(c, t, rnd);
         }
         // the water went down below an animal on the glass: it slides down
-        double top = t.surface() - BELOW_SURFACE - 0.02;
-        if (c.onGlass() && c.y > top && !laying(c, t)) c.y = Math.max(top, c.y - 0.2);
+        double top = t.surface() - BELOW_SURFACE - extent(c);
+        if (c.onGlass() && c.y > top && !laying(c, t)) c.y = Math.max(Math.max(top, glassLow(c, t, t.ground(c.x, c.z))), c.y - 0.2);
     }
 
     /** An apple snail on her way up to lay a clutch above the water line. */
@@ -362,7 +381,35 @@ public final class CritterMovement {
         c.goalFace = 0;
         if (dir == 0 || dir == 2) c.z = plane(c.goalBx, c.goalBz, dir);
         else c.x = plane(c.goalBx, c.goalBz, dir);
+        // M79.9: onto the glass in one step: the pivot at the glass, high enough that the body is above the substrate, and
+        // sideways clear of a side glass (clients snap to it with the new face)
+        c.y = Math.max(c.y, glassLow(c, t, t.ground(c.x, c.z)));
+        alongGlass(c, t, dir);
         glassTarget(c, t, rnd);
+    }
+
+    /** M79.9: keeps the animal on the glass of {@code dir} sideways that far from a corner that its body stays in the tank. */
+    private static void alongGlass(Critter c, Terrain t, int dir) {
+        int bx = (int) Math.floor(c.x - stepX(dir) * 0.01), bz = (int) Math.floor(c.z - stepZ(dir) * 0.01), by = (int) Math.floor(c.y + 0.01);
+        double m = Math.min(0.5, extent(c) + GLASS_INSET);
+        if (dir == 0 || dir == 2) {
+            double lo = wall(t, bx - 1, by, bz, dir) ? Double.NEGATIVE_INFINITY : bx + m, hi = wall(t, bx + 1, by, bz, dir) ? Double.POSITIVE_INFINITY : bx + 1 - m;
+            c.x = Math.max(lo, Math.min(hi, c.x));
+            c.tx = Math.max(lo, Math.min(hi, c.tx)); // the target too (one that grew on the glass)
+        } else {
+            double lo = wall(t, bx, by, bz - 1, dir) ? Double.NEGATIVE_INFINITY : bz + m, hi = wall(t, bx, by, bz + 1, dir) ? Double.POSITIVE_INFINITY : bz + 1 - m;
+            c.z = Math.max(lo, Math.min(hi, c.z));
+            c.tz = Math.max(lo, Math.min(hi, c.tz));
+        }
+    }
+
+    /** Off the glass onto the floor: a step away from the glass, to where its body clears the glass in any heading. */
+    private static void offGlass(Critter c) {
+        int dir = c.face - Critter.GLASS_SOUTH;
+        double away = margin(c.species) - GLASS_INSET + 0.01;
+        c.x -= stepX(dir) * away;
+        c.z -= stepZ(dir) * away;
+        c.face = Critter.FLOOR;
     }
 
     /** A new spot higher up on the same glass column (or above the water for a laying apple snail). */
@@ -370,9 +417,10 @@ public final class CritterMovement {
         int dir = Critter.GLASS_SOUTH <= c.face ? c.face - Critter.GLASS_SOUTH : 0;
         int bx = (int) Math.floor(c.x - stepX(dir) * 0.01), bz = (int) Math.floor(c.z - stepZ(dir) * 0.01);
         double g = t.ground(c.x, c.z);
-        double low = Double.isFinite(g) ? g : t.minY() + 0.05;
+        double low = glassLow(c, t, g);
         double top = columnTop(t, bx, (int) Math.floor(c.y + 0.01), bz, dir);
-        double high = Math.min(top - c.species.length() * 0.5, t.surface() - BELOW_SURFACE - c.species.length() * 0.4);
+        double e = extent(c);
+        double high = Math.min(top - e, t.surface() - BELOW_SURFACE - e);
         if (laying(c, t)) high = Math.min(top - 0.05, t.airTop());
         if (high <= low + 0.05) {
             c.ty = low;
@@ -380,7 +428,8 @@ public final class CritterMovement {
             c.tz = c.z;
             return;
         }
-        double m = c.species.length() * 0.5 + 0.05;
+        // M79.9: sideways the body's reach plus the glass from the block's edge (a side glass at a corner)
+        double m = Math.min(0.5, e + GLASS_INSET);
         double u = rnd.nextDouble() * Math.max(0, 1 - 2 * m) + m;
         if (dir == 0 || dir == 2) {
             c.tx = bx + u;
@@ -400,6 +449,19 @@ public final class CritterMovement {
     }
 
     private static void glass(Critter c, Terrain t, RandomGenerator rnd) {
+        // M79.9: on the plane of its glass and above the substrate every step (animals saved on the old plane, the glass of
+        // 1.66.0 and before was one pixel thick, and those that grew on the glass)
+        int face = c.face - Critter.GLASS_SOUTH;
+        int pbx = (int) Math.floor(c.x - stepX(face) * 0.01), pbz = (int) Math.floor(c.z - stepZ(face) * 0.01);
+        if (face == 0 || face == 2) c.z = c.tz = plane(pbx, pbz, face);
+        else c.x = c.tx = plane(pbx, pbz, face);
+        double g0 = t.ground(c.x, c.z);
+        if (Double.isFinite(g0)) {
+            double low = glassLow(c, t, g0);
+            c.y = Math.max(c.y, low);
+            c.ty = Math.max(c.ty, low);
+        }
+        alongGlass(c, t, face);
         if (c.idle > 0) {
             c.idle--;
             return;
@@ -407,13 +469,9 @@ public final class CritterMovement {
         double dx = c.tx - c.x, dy = c.ty - c.y, dz = c.tz - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d < 0.02) {
             double g = t.ground(c.x, c.z);
-            if (Double.isFinite(g) && c.y <= g + 0.02) {
+            if (Double.isFinite(g) && c.y <= glassLow(c, t, g) + 0.02) {
                 // back down on the floor: a step away from the glass (to where it can walk)
-                int dir = c.face - Critter.GLASS_SOUTH;
-                double away = margin(c.species) - GLASS_INSET + 0.01;
-                c.x -= stepX(dir) * away;
-                c.z -= stepZ(dir) * away;
-                c.face = Critter.FLOOR;
+                offGlass(c);
                 double g2 = t.ground(c.x, c.z);
                 c.y = Double.isFinite(g2) ? g2 : g;
                 rest(c, rnd);
@@ -425,7 +483,7 @@ public final class CritterMovement {
                 // down again
                 c.tx = c.x;
                 c.tz = c.z;
-                c.ty = Double.isFinite(g) ? g : c.y;
+                c.ty = Double.isFinite(g) ? glassLow(c, t, g) : c.y;
             } else {
                 glassTarget(c, t, rnd);
             }

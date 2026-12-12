@@ -18,6 +18,8 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
 public final class TankTerrain implements CritterMovement.Terrain {
     /** Gap between the outer face of the glass and the miniature (as in {@code MiniatureRenderer}; M79.6: the glass' inner face). */
     public static final double MARGIN = org.overengineer.bettacraft.tank.TankGlass.INNER;
+    /** M79.9: the lowest ground of an animal, the water's bottom face (the miniature's floor lies a quarter pixel lower). */
+    static final double FLOOR = org.overengineer.bettacraft.tank.TankGlass.WATER;
 
     private final TankData t;
     @Nullable
@@ -69,14 +71,15 @@ public final class TankTerrain implements CritterMovement.Terrain {
         if (ix < 0 || iz < 0 || ix >= sx || iz >= sz) return Double.NaN;
         int low = lowest[iz * sx + ix];
         if (low == Integer.MAX_VALUE) return Double.NaN;
-        if (region == null || server == null) return low + MARGIN;
+        // M79.9: on the bare bottom at least at the water's bottom face (TankGlass.WATER), so the whole animal is in the water
+        if (region == null || server == null) return low + FLOOR;
         double fx = (sx - 2 * MARGIN) / region.sizeX(), fy = (t.sizeY() - 2 * MARGIN) / region.sizeY(), fz = (sz - 2 * MARGIN) / region.sizeZ();
         int lx = (int) Math.floor((x - minX - MARGIN) / fx), lz = (int) Math.floor((z - minZ - MARGIN) / fz);
         lx = Math.max(0, Math.min(region.sizeX() - 1, lx));
         lz = Math.max(0, Math.min(region.sizeZ() - 1, lz));
         int top16 = InteriorGround.top16(server, region, lx, lz);
         double y = t.min().getY() + MARGIN + top16 / 16.0 * fy;
-        return Math.max(low + MARGIN * 0.5, y);
+        return Math.max(low + FLOOR, y);
     }
 
     /** M21: the floor under an overhang or in a cave at the height y (see {@link CritterMovement.Terrain#groundAt}). */
@@ -96,7 +99,7 @@ public final class TankTerrain implements CritterMovement.Terrain {
         int f16 = InteriorGround.floor16(server, region, lx, lz, from16);
         if (f16 < 0) return ground(x, z);
         double g = t.min().getY() + MARGIN + f16 / 16.0 * fy;
-        return Math.max(low + MARGIN * 0.5, g);
+        return Math.max(low + FLOOR, g);
     }
 
     /**
@@ -138,7 +141,7 @@ public final class TankTerrain implements CritterMovement.Terrain {
             int from16 = (int) Math.floor((y + 1e-3 - t.min().getY() - MARGIN) / fy * 16);
             int f16 = InteriorGround.floor16(server, region, lx, lz, from16);
             if (f16 < 0) return Double.NaN;
-            g = Math.max(low + MARGIN * 0.5, t.min().getY() + MARGIN + f16 / 16.0 * fy);
+            g = Math.max(low + FLOOR, t.min().getY() + MARGIN + f16 / 16.0 * fy);
         }
         return Double.isFinite(g) && g > y + depth ? g : Double.NaN;
     }
