@@ -48,6 +48,10 @@ import org.slf4j.LoggerFactory;
  *     boulders, arches, walls, fences and lanterns, and a row of four 6 x 4 x 4 tanks decorated the same way. At every view
  *     the frame time with the miniatures and without them (their cost, GPU included), the render-thread time of the miniature
  *     passes and the cells rebuilt while measuring; {@code m796perf_<tag>.tsv} in the game directory.</li>
+ *     <li><b>flush</b> (M79.7): the same views; per round one window each of: miniatures hidden, shown without the flush
+ *     ({@code base}), shown with the flush before their draws ({@code flush}), hidden with the flush ({@code hiddenflush}), the
+ *     order rotated every round. Cost = median over the rounds of (window - hidden window of the same round); the flush
+ *     only acts with a shader pack. {@code m797flush_<tag>.tsv}.</li>
  * </ul>
  * Everything of M79.6 is read by reflection, so the same scene runs on 1.66.0 for the numbers to compare. {@code -Pm796packs=none,<pack.zip>,...}
  * runs the parts once per shader pack (with {@code -Pshaders}); {@code -Pm796tag=<name>} names the pictures and the table;
@@ -114,6 +118,7 @@ final class DevClientSmokeM796Perf {
             });
             if (PARTS.contains("inset")) expand(this::inset);
             if (PARTS.contains("bench")) expand(this::bench);
+            if (PARTS.contains("flush")) expand(this::flushBench);
         }
         then(1, () -> {
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
@@ -122,7 +127,9 @@ final class DevClientSmokeM796Perf {
             ClientEvents.RENDER_LEVEL.remove(frameHook);
             ClientEvents.RENDER_LEVEL.remove(beginHook);
             MiniatureRenderer.hiddenForTest = false;
+            flushMode(0);
             writeTable();
+            if (PARTS.contains("flush")) writeFlushTable();
         });
         then(5, () -> LOGGER.info("[smoketest] M79.6 perf done: {} problem(s)", problems));
     }
@@ -248,6 +255,96 @@ final class DevClientSmokeM796Perf {
                     Double.isNaN(cells) ? "-" : String.valueOf((long) cells)));
             shot(what);
         });
+    }
+
+    // ------------------------------------------------------------------ M79.7 flush bench
+
+    private static final String[] FLUSH_VARIANTS = {"hidden", "base", "flush", "hiddenflush"};
+    private static final int FLUSH_WINDOW = Integer.getInteger("bettacraft.smoketest.m797window", 30);
+    private final List<String> flushTable = new ArrayList<>();
+
+    private void flushBench() {
+        int[] big = benchTanks.get(0);
+        int[] row = benchTanks.get(1);
+        flushStretch("big_front", big[0] + big[3] / 2.0, big[1] + big[4] + 3, big[2] - 14, 0F, 22F);
+        flushStretch("big_above", big[0] + big[3] / 2.0, big[1] + big[4] + 22, big[2] + big[5] / 2.0 - 10, 0F, 62F);
+        flushStretch("big_far", big[0] + big[3] / 2.0, big[1] + big[4] + 8, big[2] - 44, 0F, 12F);
+        flushStretch("row_front", row[0] + 13, row[1] + 2.4, row[2] - 5, 0F, 18F);
+    }
+
+    /** M79.7: {@code MiniatureRenderer.flushMode} (0 = as the client config says, 1 = off, 2 = on), by reflection (older jars lack it). */
+    private static void flushMode(int mode) {
+        try {
+            MiniatureRenderer.class.getField("flushMode").setInt(null, mode);
+        } catch (ReflectiveOperationException e) {
+            // a version without the flush
+        }
+    }
+
+    private void flushStretch(String what, double x, double eyeY, double z, float yaw, float pitch) {
+        then(1, () -> look(x, eyeY, z, yaw, pitch));
+        then(60, () -> {});
+        waitReady(what, false);
+        then(40, () -> {});
+        java.util.Map<String, List<double[]>> results = new java.util.LinkedHashMap<>();
+        for (String v : FLUSH_VARIANTS) results.put(v, new ArrayList<>());
+        double[] flushMark = new double[1];
+        then(1, () -> flushMark[0] = stat("shaderFlushes"));
+        for (int round = 0; round < ROUNDS; round++) {
+            for (int k = 0; k < FLUSH_VARIANTS.length; k++) {
+                String v = FLUSH_VARIANTS[(k + round) % FLUSH_VARIANTS.length];
+                then(1, () -> {
+                    MiniatureRenderer.hiddenForTest = v.startsWith("hidden");
+                    flushMode(v.endsWith("flush") ? 2 : 1);
+                });
+                then(6, () -> {
+                    frames.clear();
+                    measuring = true;
+                });
+                then(FLUSH_WINDOW, () -> {
+                    measuring = false;
+                    results.get(v).add(new double[] {summary(frames)[0], frames.size()});
+                });
+            }
+        }
+        then(1, () -> {
+            MiniatureRenderer.hiddenForTest = false;
+            flushMode(0);
+            List<double[]> hidden = results.get("hidden");
+            double hiddenMs = median(hidden, 0);
+            double flushes = stat("shaderFlushes") - flushMark[0];
+            for (String v : FLUSH_VARIANTS) {
+                List<double[]> ws = results.get(v);
+                double[] diffs = new double[ws.size()];
+                for (int r = 0; r < ws.size(); r++) diffs[r] = ws.get(r)[0] - hidden.get(r)[0];
+                java.util.Arrays.sort(diffs);
+                double cost = diffs[diffs.length / 2], q1 = diffs[diffs.length / 4], q3 = diffs[Math.min(diffs.length - 1, diffs.length * 3 / 4)];
+                long n = ws.stream().mapToLong(w -> (long) w[1]).sum();
+                flushTable.add(String.join("	", TAG, packName, what, v, f3(median(ws, 0)), f3(hiddenMs), f3(cost), f3(q1), f3(q3), String.valueOf(n),
+                        String.valueOf((long) flushes)));
+                LOGGER.info("[smoketest] M79.7 flush {} {} {}: frame {} ms, cost {} ms (IQR {}..{}) against hidden {} ms", packName, what, v,
+                        f3(median(ws, 0)), f3(cost), f3(q1), f3(q3), f3(hiddenMs));
+            }
+            writeFlushTable();
+            shot(what + "_flush");
+        });
+    }
+
+    private static double median(List<double[]> ws, int i) {
+        double[] a = ws.stream().mapToDouble(w -> w[i]).sorted().toArray();
+        return a.length == 0 ? Double.NaN : a[a.length / 2];
+    }
+
+    private void writeFlushTable() {
+        try {
+            File f = new File(mc.gameDirectory, "m797flush_" + TAG + ".tsv");
+            List<String> lines = new ArrayList<>();
+            lines.add("tag	pack	view	variant	frame_ms	hidden_ms	cost_ms	cost_q1	cost_q3	frames	flushes");
+            lines.addAll(flushTable);
+            Files.write(f.toPath(), lines, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            LOGGER.warn("[smoketest] M79.7 flush table: {}", e.toString());
+        }
     }
 
     // ------------------------------------------------------------------ frame times and GPU timer queries
