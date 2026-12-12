@@ -19,10 +19,10 @@ Flame moss (*Taxiphyllum* sp. "Flame"): upright, twisted tufts like little green
 | | |
 |---|---|
 | Growth form | moss |
-| Grows on | any solid block |
+| Grows on | the top, a side or the underside of any solid block (not the glass) |
 | Light | low |
 | Full size | after about 8 days |
-| Spreads | no |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Cuttings per trim | 2 |
 
 ## Care
@@ -36,6 +36,6 @@ Flame moss (*Taxiphyllum* sp. "Flame"): upright, twisted tufts like little green
 * **Fishing** in rivers: 0.1 % per catch (about 1 in 1033 catches), instead of the fish.
 * **Shears** on a wild plant in rivers: 100 % per cut (config `features.aquaticPlants.wildPlants`).
 * **Shears** on a wild plant in lush caves: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Cuttings**: shears on a grown plant give 2 cuttings per trim.
+* **Cuttings**: shears on a grown plant give 2 cuttings per trim; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

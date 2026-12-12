@@ -21,18 +21,18 @@ A lichen of pale, finely branched tufts (often sold as "lichen moss"); it dries 
 |---|---|
 | Habitat | tropical and humid (rainforest terrarium, the land of a paludarium) |
 | Growth form | moss |
-| Grows on | any solid block |
+| Grows on | the top, a side or the underside of any solid block (not the glass) |
 | Light | medium |
 | Humidity | 40–100 % |
 | Air temperature | 10–26 °C |
 | Full size | after about 20 days |
-| Spreads | it creeps on |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Shears | divides the clump (half of it as a plant) |
 | Humidity it gives | yes |
 
 ## Obtaining
 
 * **Shears** on a wild plant in lush caves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
-* **Division**: shears divide the clump (half of it as a plant); breaking a piece of it divides it too; it also spreads by itself (it creeps on).
+* **Division**: shears divide the clump (half of it as a plant); breaking a piece of it divides it too; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).
