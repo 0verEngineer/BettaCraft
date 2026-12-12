@@ -52,6 +52,8 @@ import org.slf4j.LoggerFactory;
  *     ({@code base}), shown with the flush before their draws ({@code flush}), hidden with the flush ({@code hiddenflush}), the
  *     order rotated every round. Cost = median over the rounds of (window - hidden window of the same round); the flush
  *     only acts with a shader pack. {@code m797flush_<tag>.tsv}.</li>
+ *     <li><b>shadow</b> (M79.8): the same views and rounds with hidden, {@code base} (no voxel shadows) and {@code shadow} (the voxels
+ *     in the Iris shadow pass); {@code m798shadow_<tag>.tsv} and before / after pictures.</li>
  *     <li><b>row</b>: each decorated tank of the bench row from the front (pictures only).</li>
  * </ul>
  * Everything of M79.6 is read by reflection, so the same scene runs on 1.66.0 for the numbers to compare. {@code -Pm796packs=none,<pack.zip>,...}
@@ -120,6 +122,7 @@ final class DevClientSmokeM796Perf {
             if (PARTS.contains("inset")) expand(this::inset);
             if (PARTS.contains("bench")) expand(this::bench);
             if (PARTS.contains("flush")) expand(this::flushBench);
+            if (PARTS.contains("shadow")) expand(this::shadowBench);
             if (PARTS.contains("row")) expand(this::rowViews);
         }
         then(1, () -> {
@@ -130,8 +133,9 @@ final class DevClientSmokeM796Perf {
             ClientEvents.RENDER_LEVEL.remove(beginHook);
             MiniatureRenderer.hiddenForTest = false;
             flushMode(0);
+            shadowMode(0);
             writeTable();
-            if (PARTS.contains("flush")) writeFlushTable();
+            if (PARTS.contains("flush") || PARTS.contains("shadow")) writeFlushTable(tableName);
         });
         then(5, () -> LOGGER.info("[smoketest] M79.6 perf done: {} problem(s)", problems));
     }
@@ -276,7 +280,34 @@ final class DevClientSmokeM796Perf {
     private static final int FLUSH_WINDOW = Integer.getInteger("bettacraft.smoketest.m797window", 30);
     private final List<String> flushTable = new ArrayList<>();
 
+    /** M79.8: hidden, shown without the voxel shadows, shown with them (the flush as the config says, on). */
+    private void shadowBench() {
+        variants = new String[] {"hidden", "base", "shadow"};
+        apply = v -> {
+            MiniatureRenderer.hiddenForTest = v.equals("hidden");
+            flushMode(0);
+            shadowMode(v.equals("shadow") ? 2 : 1);
+        };
+        tableName = "m798shadow_";
+        flushViews();
+    }
+
     private void flushBench() {
+        variants = FLUSH_VARIANTS;
+        apply = v -> {
+            MiniatureRenderer.hiddenForTest = v.startsWith("hidden");
+            flushMode(v.endsWith("flush") ? 2 : 1);
+            shadowMode(1);
+        };
+        tableName = "m797flush_";
+        flushViews();
+    }
+
+    private String[] variants = FLUSH_VARIANTS;
+    private java.util.function.Consumer<String> apply = v -> {};
+    private String tableName = "m797flush_";
+
+    private void flushViews() {
         int[] big = benchTanks.get(0);
         int[] row = benchTanks.get(1);
         flushStretch("big_front", big[0] + big[3] / 2.0, big[1] + big[4] + 3, big[2] - 14, 0F, 22F);
@@ -286,6 +317,14 @@ final class DevClientSmokeM796Perf {
     }
 
     /** M79.7: {@code MiniatureRenderer.flushMode} (0 = as the client config says, 1 = off, 2 = on), by reflection (older jars lack it). */
+    private static void shadowMode(int mode) {
+        try {
+            MiniatureRenderer.class.getField("shadowMode").setInt(null, mode);
+        } catch (ReflectiveOperationException e) {
+            // a version without the voxel shadows
+        }
+    }
+
     private static void flushMode(int mode) {
         try {
             MiniatureRenderer.class.getField("flushMode").setInt(null, mode);
@@ -299,17 +338,22 @@ final class DevClientSmokeM796Perf {
         then(60, () -> {});
         waitReady(what, false);
         then(40, () -> {});
+        String[] vs = variants;
+        java.util.function.Consumer<String> ap = apply;
+        String tn = tableName;
         java.util.Map<String, List<double[]>> results = new java.util.LinkedHashMap<>();
-        for (String v : FLUSH_VARIANTS) results.put(v, new ArrayList<>());
+        for (String v : vs) results.put(v, new ArrayList<>());
         double[] flushMark = new double[1];
-        then(1, () -> flushMark[0] = stat("shaderFlushes"));
+        double[] shadowMark = new double[2];
+        then(1, () -> {
+            flushMark[0] = stat("shaderFlushes");
+            shadowMark[0] = stat("shadowVoxelDraws");
+            shadowMark[1] = stat("shadowVoxelNanos");
+        });
         for (int round = 0; round < ROUNDS; round++) {
-            for (int k = 0; k < FLUSH_VARIANTS.length; k++) {
-                String v = FLUSH_VARIANTS[(k + round) % FLUSH_VARIANTS.length];
-                then(1, () -> {
-                    MiniatureRenderer.hiddenForTest = v.startsWith("hidden");
-                    flushMode(v.endsWith("flush") ? 2 : 1);
-                });
+            for (int k = 0; k < vs.length; k++) {
+                String v = vs[(k + round) % vs.length];
+                then(1, () -> ap.accept(v));
                 then(6, () -> {
                     frames.clear();
                     measuring = true;
@@ -323,24 +367,35 @@ final class DevClientSmokeM796Perf {
         then(1, () -> {
             MiniatureRenderer.hiddenForTest = false;
             flushMode(0);
+            shadowMode(0);
             List<double[]> hidden = results.get("hidden");
             double hiddenMs = median(hidden, 0);
             double flushes = stat("shaderFlushes") - flushMark[0];
-            for (String v : FLUSH_VARIANTS) {
+            double sDraws = stat("shadowVoxelDraws") - shadowMark[0], sMs = (stat("shadowVoxelNanos") - shadowMark[1]) / 1e6;
+            for (String v : vs) {
                 List<double[]> ws = results.get(v);
                 double[] diffs = new double[ws.size()];
                 for (int r = 0; r < ws.size(); r++) diffs[r] = ws.get(r)[0] - hidden.get(r)[0];
                 java.util.Arrays.sort(diffs);
                 double cost = diffs[diffs.length / 2], q1 = diffs[diffs.length / 4], q3 = diffs[Math.min(diffs.length - 1, diffs.length * 3 / 4)];
                 long n = ws.stream().mapToLong(w -> (long) w[1]).sum();
-                flushTable.add(String.join("	", TAG, packName, what, v, f3(median(ws, 0)), f3(hiddenMs), f3(cost), f3(q1), f3(q3), String.valueOf(n),
-                        String.valueOf((long) flushes)));
+                flushTable.add(String.join("\t", TAG, packName, what, v, f3(median(ws, 0)), f3(hiddenMs), f3(cost), f3(q1), f3(q3), String.valueOf(n),
+                        String.valueOf((long) flushes), String.valueOf((long) sDraws), f3(sMs)));
                 LOGGER.info("[smoketest] M79.7 flush {} {} {}: frame {} ms, cost {} ms (IQR {}..{}) against hidden {} ms", packName, what, v,
                         f3(median(ws, 0)), f3(cost), f3(q1), f3(q3), f3(hiddenMs));
             }
-            writeFlushTable();
+            writeFlushTable(tn);
         });
-        then(5, () -> shot(what + "_flush")); // a few frames later: the last window may have hidden the miniatures
+        if (tn.startsWith("m798")) {
+            // before / after pictures of the voxel shadows
+            then(1, () -> shadowMode(1));
+            then(8, () -> shot(what + "_noshadow"));
+            then(1, () -> shadowMode(2));
+            then(8, () -> shot(what + "_shadow"));
+            then(1, () -> shadowMode(0));
+        } else {
+            then(5, () -> shot(what + "_flush"));
+        } // a few frames later: the last window may have hidden the miniatures
     }
 
     private static double median(List<double[]> ws, int i) {
@@ -348,11 +403,11 @@ final class DevClientSmokeM796Perf {
         return a.length == 0 ? Double.NaN : a[a.length / 2];
     }
 
-    private void writeFlushTable() {
+    private void writeFlushTable(String name) {
         try {
-            File f = new File(mc.gameDirectory, "m797flush_" + TAG + ".tsv");
+            File f = new File(mc.gameDirectory, name + TAG + ".tsv");
             List<String> lines = new ArrayList<>();
-            lines.add("tag	pack	view	variant	frame_ms	hidden_ms	cost_ms	cost_q1	cost_q3	frames	flushes");
+            lines.add("tag\tpack\tview\tvariant\tframe_ms\thidden_ms\tcost_ms\tcost_q1\tcost_q3\tframes\tflushes\tshadow_voxel_draws\tshadow_voxel_cpu_ms");
             lines.addAll(flushTable);
             Files.write(f.toPath(), lines, StandardCharsets.UTF_8);
         } catch (Exception e) {
