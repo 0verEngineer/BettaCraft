@@ -745,4 +745,10 @@ public class TankmateEntity extends AbstractFish {
     protected SoundEvent getAmbientSound() {
         return SoundEvents.TROPICAL_FISH_AMBIENT;
     }
+
+    /** M79.6: drawn at least {@code render.smallAnimalRenderDistance} blocks away, however tiny the hitbox ({@link org.overengineer.bettacraft.entity.RenderReach}). */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distSq) {
+        return org.overengineer.bettacraft.entity.RenderReach.shouldRender(this, distSq);
+    }
 }
