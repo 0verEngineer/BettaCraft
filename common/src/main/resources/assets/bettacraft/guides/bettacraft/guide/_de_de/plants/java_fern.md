@@ -19,10 +19,10 @@ Javafarn (*Microsorum pteropus*) aus den Bächen Südostasiens: lange, feste Wed
 | | |
 |---|---|
 | Wuchsform | Aufsitzerpflanze (Rhizom) |
-| Wächst auf | Stein und Holz (auch Deko) |
+| Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko, den Seiten des Bodengrunds (nicht am Glas, nie im Bodengrund vergraben) |
 | Licht | wenig |
 | Volle Größe | nach etwa 12 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Ableger pro Schnitt | 1 |
 
 ## Haltung
@@ -37,6 +37,6 @@ Javafarn (*Microsorum pteropus*) aus den Bächen Südostasiens: lange, feste Wed
 * **Schere** an einem wilden Pflanzenbestand in Dschungelgewässern: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
 * **Schere** an einem wilden Pflanzenbestand in Mangrovensümpfen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
 * **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Config `features.sources.aquaristVillager`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie.
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

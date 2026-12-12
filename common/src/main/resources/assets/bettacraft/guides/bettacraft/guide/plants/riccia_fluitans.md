@@ -19,10 +19,10 @@ Crystalwort (*Riccia fluitans*): a liverwort of small, forked thalli; tied onto 
 | | |
 |---|---|
 | Growth form | moss |
-| Grows on | stone and wood (also decoration); or floating on the surface |
+| Grows on | the top or a side of stone, wood and decoration (not the glass); or floating on the surface |
 | Light | strong |
 | Full size | after about 4 days |
-| Spreads | no |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Cuttings per trim | 2 |
 | Floating | yes: use it on a tank from outside |
 
@@ -37,6 +37,6 @@ Crystalwort (*Riccia fluitans*): a liverwort of small, forked thalli; tied onto 
 * **Fishing** in swamps: 0.13 % per catch (about 1 in 793 catches), instead of the fish.
 * **Breaking wild floating plants** in swamps: 100 % per block (config `features.aquaticPlants.wildPlants`).
 * **Shears** on a wild plant in rivers: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Cuttings**: shears on a grown plant give 2 cuttings per trim.
+* **Cuttings**: shears on a grown plant give 2 cuttings per trim; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

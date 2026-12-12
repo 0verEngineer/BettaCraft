@@ -19,10 +19,10 @@ item_ids:
 | | |
 |---|---|
 | Wuchsform | Aufsitzerpflanze (Rhizom) |
-| Wächst auf | Stein und Holz (auch Deko) |
+| Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko, den Seiten des Bodengrunds (nicht am Glas, nie im Bodengrund vergraben) |
 | Licht | mittel |
 | Volle Größe | nach etwa 30 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Ableger pro Schnitt | 1 |
 
 ## Haltung
@@ -34,6 +34,6 @@ item_ids:
 
 * **Angeln** in Dschungelgewässern: 0,07 % pro Fang (etwa 1 von 1460 Fängen), statt des Fischs.
 * **Schere** an einem wilden Pflanzenbestand in Dschungelgewässern: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie.
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).
