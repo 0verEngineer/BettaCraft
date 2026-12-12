@@ -65,6 +65,9 @@ final class FabricCapabilities {
                 (be, side) -> be.automation());
         fluids(ModBlockEntities.CULTURE_TUB.get(),
                 (be, side) -> be.fluid());
+        // M79.6: culture jars on a block: hoppers below take the ripe ones
+        items(ModBlockEntities.CULTURE_JARS.get(),
+                (be, side) -> be.automation());
         // M26: live food cultures (starters, food and mud in; the harvest and empty bottles out; water from pipes) and the
         // live food pump (its empty bottles out; FE while the pumps need it)
         items(ModBlockEntities.LIVE_CULTURE.get(),
