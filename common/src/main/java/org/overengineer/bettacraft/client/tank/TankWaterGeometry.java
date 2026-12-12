@@ -35,9 +35,10 @@ public final class TankWaterGeometry {
     public static final float INSET = 0.5F / 16F;
     /**
      * M65: the outer side faces (north, south, east, west): a quarter pixel behind the front of the miniature's blocks (M79.6: those
-     * stand at the glass' inner face, {@link org.overengineer.bettacraft.tank.TankGlass#INNER}).
+     * stand at the glass' inner face, {@link org.overengineer.bettacraft.tank.TankGlass#INNER}; M79.9 a quarter pixel thick, so this is
+     * half a pixel again, {@link org.overengineer.bettacraft.tank.TankGlass#WATER}, the same as the bottom's {@link #INSET}).
      */
-    public static final float SIDE_INSET = (float) org.overengineer.bettacraft.tank.TankGlass.INNER + 0.25F / 16F;
+    public static final float SIDE_INSET = (float) org.overengineer.bettacraft.tank.TankGlass.WATER;
     /** Dev smoke test only (the M65 guard's "before" pictures): the side faces where the miniature's blocks are. */
     public static volatile boolean oldSideInsetForTest;
 
