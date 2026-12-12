@@ -11,7 +11,7 @@ import java.util.random.RandomGenerator;
  */
 public final class CritterMovement {
     /** Distance of an animal on the glass from the outer face of the tank block (the glass is 1/16 thick). */
-    public static final double GLASS_INSET = 1.0 / 16 + 0.004;
+    public static final double GLASS_INSET = org.overengineer.bettacraft.tank.TankGlass.INNER + 0.004;
     /** Highest point an animal on the glass goes to, below the water surface. */
     public static final double BELOW_SURFACE = 0.03;
     /** Shrimp jump through the water at this speed (blocks per second). */

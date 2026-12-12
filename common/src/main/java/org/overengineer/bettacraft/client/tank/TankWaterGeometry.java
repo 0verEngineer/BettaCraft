@@ -25,7 +25,7 @@ import net.minecraft.core.Direction;
  * that glass piece the water is the farther one and is drawn first.
  * <p>
  * M65, water drawn over blocks that stand inside against the glass (a paludarium's land, a back wall built in the tank,
- * the substrate): the miniature is drawn {@code MiniatureRenderer.MARGIN} (0.5 px) inside the glass, exactly where the water's
+ * the substrate): the miniature is drawn {@code MiniatureRenderer.MARGIN} (then 0.5 px, M79.6 one pixel) inside the glass, exactly where the water's
  * side faces were, so the water won the depth test on the front of every block at the glass and tinted it. The side faces
  * now lie {@link #SIDE_INSET} inside the glass, a quarter pixel behind the front of those blocks: the blocks (drawn before
  * the translucent water) hide the water where they stand, and the water stays everywhere else. A quarter pixel is far more
@@ -33,14 +33,17 @@ import net.minecraft.core.Direction;
  */
 public final class TankWaterGeometry {
     public static final float INSET = 0.5F / 16F;
-    /** M65: the outer side faces (north, south, east, west): a quarter pixel behind the front of the miniature's blocks. */
-    public static final float SIDE_INSET = INSET + 0.25F / 16F;
-    /** Dev smoke test only (the M65 guard's "before" pictures): the side faces at {@link #INSET} again, where the miniature is. */
+    /**
+     * M65: the outer side faces (north, south, east, west): a quarter pixel behind the front of the miniature's blocks (M79.6: those
+     * stand at the glass' inner face, {@link org.overengineer.bettacraft.tank.TankGlass#INNER}).
+     */
+    public static final float SIDE_INSET = (float) org.overengineer.bettacraft.tank.TankGlass.INNER + 0.25F / 16F;
+    /** Dev smoke test only (the M65 guard's "before" pictures): the side faces where the miniature's blocks are. */
     public static volatile boolean oldSideInsetForTest;
 
-    /** The inset of the outer side faces ({@link #SIDE_INSET}; {@link #INSET} for the M65 guard's old way). */
+    /** The inset of the outer side faces ({@link #SIDE_INSET}; the miniature's margin for the M65 guard's old way). */
     public static float sideInset() {
-        return oldSideInsetForTest ? INSET : SIDE_INSET;
+        return oldSideInsetForTest ? (float) org.overengineer.bettacraft.tank.TankGlass.INNER : SIDE_INSET;
     }
 
     private TankWaterGeometry() {}

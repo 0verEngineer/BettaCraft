@@ -58,7 +58,9 @@ the aquarium. A 2x1x1 aquarium has an interior of 32x16x16 blocks. Servers can c
 
 The miniature is built in the background and updated block by block. Block entities like chests or signs are not
 shown. Very large builds stop at a limit (`interior.maxRenderedBlocks`); the tooltip of the interior button in the menu then says
-"Render limit reached".
+"Render limit reached". The miniature ends at the inner face of the glass (the glass counts as one pixel thick), like the
+water: the substrate and the blocks built against the glass do not reach under the glass rim. Trees and leaves built in the
+interior stand still in the miniature; only water plants sway.
 
 ## Disk space
 
