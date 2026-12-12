@@ -86,8 +86,23 @@ final class DevClientSmokeM796Misc {
             mc.options.fov().set(fov);
         });
         then(20, () -> shot("fry_8_wide"));
+        // the question before an empty bucket takes the last water (M79.6 item 4), as the server's payload opens it
         then(1, () -> {
             mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.lastWater(new org.overengineer.bettacraft.network.LastWaterPayload(
+                    new org.overengineer.bettacraft.network.TankActionPayload(0, org.overengineer.bettacraft.tank.menu.TankActions.TAKE_OUT, 0, "", java.util.Optional.empty()),
+                    net.minecraft.network.chat.Component.translatable("gui.bettacraft.last_water.text", "Ember Tetra", 3)));
+        });
+        then(10, () -> {
+            var sc = org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.last;
+            if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen) || sc == null || !sc.textAboveButtons()) problem("the last-water question: " + mc.screen);
+            shot("last_water_question");
+        });
+        then(1, () -> {
+            if (mc.screen instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen sc) sc.cancel();
+        });
+        then(5, () -> {
+            if (mc.screen != null) problem("Cancel left a screen open: " + mc.screen);
             LOGGER.info("[smoketest] M79.6 misc done ({} problems)", problems);
         });
     }
