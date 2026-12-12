@@ -384,9 +384,9 @@ public final class FabricClientSmoke implements ClientModInitializer {
             if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m796perfonly")) {
                 LOGGER.info("[smoketest] fabric client in world: M79.6 perf scene");
                 m796perf = new DevClientSmokeM796Perf();
-                stage = 7962;
+                stage = 7963;
             }
-            if (stage == 7962) {
+            if (stage == 7963) {
                 if (m796perf.tick()) {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
