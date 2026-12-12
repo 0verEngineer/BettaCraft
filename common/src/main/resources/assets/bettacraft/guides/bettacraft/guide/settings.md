@@ -112,7 +112,9 @@ see [Reporting bugs](settings/bug_reports.md)). The common config
 device (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`); the hum of the air pumps
 and the whir of the flow pumps are off until `sound.airPumpSound` or `sound.flowPumpSound` is switched on. The client
 command `/bettacraft sounds` (NeoForge only) plays every device sound once, one after another, with its name in the chat. The server config `tank.protectFromExplosionsAndPistons`
-decides whether the break protection also stops explosions and pistons. The **client config** has the animation and miniature distances, the distance up to which the
+decides whether the break protection also stops explosions and pistons. The **client config** has the animation and miniature distances, the distance up to which small animals such as fry stay
+visible (`render.smallAnimalRenderDistance`, 0 to 64 blocks, default 8, times the entity distance of the video settings;
+Minecraft alone hides an animal with a tiny hitbox after two or three blocks; 0 = like Minecraft), the distance up to which the
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
 default 12, measured to each plant; every plant this close sways, further away they stand still at almost no cost; the
