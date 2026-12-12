@@ -1387,8 +1387,8 @@ def m79_5(out_en: Path) -> None:
 
 
 # M79.6 part epi (DevClientSmokeM796Epi, -Psmoketestm796epi, 1280 x 960): epiphytes and mosses on the sides of the blocks of a
-# tank interior, inside in front of the stone (Java fern and Anubias on its north face, flame moss on top)
-M796_EPI = ("bettacraft_m796epi_inside_front", (0, 60, 1280, 900))
+# tank, seen through the front glass of the miniature (Java fern and Anubias on the stone, mosses on the log and under the roof)
+M796_EPI = ("bettacraft_m796epi_outside_front_near", (0, 140, 1280, 820))
 
 
 def m79_6_epi(out_en: Path, out_de: Path) -> None:

@@ -17,6 +17,8 @@ Aufsitzerpflanzen und Moose sitzen **oben oder an jeder Seite** eines festen Blo
 
 Ausgewachsen **breiten sich** Aufsitzerpflanzen und Moose selbst aus: ab und zu wächst eine junge Pflanze an einer freien Seite desselben Steins oder eines Blocks daneben an, im Tempo des Wachstums der Art (dasselbe Licht, CO2 und Dünger machen es schneller). Zurückschneiden und herausnehmen wie jede andere Pflanze. Baut man den Stein unter einer Pflanze ab, bleibt die Pflanze, wo sie ist. Aus mit der Einstellung `features.aquaticPlants.epiphyteSides`: Aufsitzerpflanzen nur oben auf Stein und Holz, aufrecht wachsend, ohne sich auszubreiten.
 
+![Javafarn, Anubias und Moos an den Seiten von Steinen](../images/m796_epiphyte_sides.png)
+
 ## Arten
 
 | | Pflanze | Wuchsform | Licht | Volle Größe |
