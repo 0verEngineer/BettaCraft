@@ -217,7 +217,8 @@ public final class MiniatureRenderer {
     private static final List<ChunkSectionLayer> LAYERS = List.of(ChunkSectionLayer.SOLID, ChunkSectionLayer.CUTOUT, ChunkSectionLayer.TRANSLUCENT);
     /**
      * Keeps the miniature inside the glass: M79.6 at the glass' inner face ({@link org.overengineer.bettacraft.tank.TankGlass#INNER},
-     * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim).
+     * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim). M79.9: a quarter
+     * pixel (the glass is drawn without thickness: a pixel left an empty gap in which the substrate's side face showed from above).
      */
     public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.INNER;
     private static final int MAX_IN_FLIGHT = 6;
