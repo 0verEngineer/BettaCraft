@@ -21,7 +21,9 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 ## When he comes
 
 * Each player gets his own aquarist. He comes when **you** own at least **3 tanks** and **bred something** (any breeding
-  advancement: a betta spawn, a litter, young shrimp, a clutch ...), by day, 10 to 20 blocks from you; he walks up to you.
+  advancement: a betta spawn, a litter, young shrimp, a clutch ...), by day, while you are **near one of your tanks** (within
+  32 blocks, at most 16 blocks above or below it, `hiredAquarist.arrivalRadius`; not far away in a cave), 10 to 20 blocks from
+  you; he walks up to you.
 * He offers his work in the chat with two buttons, **[Hire]** and **[No, thanks]**; right-click him for the same offer in
   his window. He waits one in-game day for the answer.
 * **Refused** (or not answered), he leaves. The next one comes after **5 to 10 in-game days and another breeding**. The
@@ -137,7 +139,7 @@ friend after 5 to 10 days and another breeding. When the team is full the tab sa
 ## Settings
 
 Config `features.aquaristNpc.enabled` (on by default). Off: no aquarist comes, hired ones only wait (they work again when
-it is on), the tank menu hides the button. Server config `hiredAquarist.*`: tanks needed (`minOwnTanks`, 3), the wait
+it is on), the tank menu hides the button. Server config `hiredAquarist.*`: tanks needed (`minOwnTanks`, 3), how near one of them (`arrivalRadius`, 32), the wait
 after a refusal (`returnDaysMin` 5, `returnDaysMax` 10), how long he waits for an answer (`offerDays`, 1), tanks and radius
 (`maxTanksCared` 16, `workRadius` 32, `homeRadius` 32), the wage (`wage`, `wageEmeralds` 1, `wageFood` 3,
 `unpaidDaysUntilLeave` 3, `unpaidWorkSpeed` 0.5) and FTB Teams (`ftbTeams`); the team (`features.aquaristNpc.team`, on by
