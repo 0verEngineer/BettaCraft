@@ -39,7 +39,8 @@
     "LivingRendererMixin",
     "MouseScrollMixin",
     "PickBlockMixin",
-    "RenderDataMixin"
+    "RenderDataMixin",
+    "ShadowStageMixin"
   ],
   "injectors": {
     "defaultRequire": 1
