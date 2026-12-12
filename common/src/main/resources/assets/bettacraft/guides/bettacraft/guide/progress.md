@@ -94,6 +94,7 @@ big animals and the technology. Every advancement below also shows what it is fo
 | <ItemImage id="minecraft:redstone_torch" /> | ↳ **Fish Transport with Power** | The filter and heater of a travelling tank run on the power of its contraption or airship |
 | <ItemImage id="bettacraft:betta_bucket" /> | **Labyrinth Fish** | Catch a wild betta in a swamp with a bucket or a fish bag |
 | <ItemImage id="bettacraft:swamp_water_bottle" /> | **Murky Waters** | Fill a glass bottle with swamp water |
+| <ItemImage id="bettacraft:infusoria_culture" /> | ↳ **Jar Shelf** | Set four culture jars down on one block (sneak + right-click on its top) |
 | <ItemImage id="bettacraft:artemia_nauplii" /> | ↳ **Microscopic Menu** | Culture infusoria or hatch artemia nauplii for fry |
 | <ItemImage id="bettacraft:mosquito_larvae" /> | ↳ **Live Food** | Hatch mosquito larvae |
 | <ItemImage id="bettacraft:larva_tub" /> | ↳ **Larva Farmer** | Take live food out of a larva tub or an artemia hatchery |
