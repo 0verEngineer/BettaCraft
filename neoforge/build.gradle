@@ -462,12 +462,12 @@ neoForge {
                 }
             }
             if (project.hasProperty('smoketestm796perf')) {
-                // M79.6: gradlew runClient -Psmoketestm796perf [-Pshaders -Pm796packs=none,<pack.zip>,...] [-Pm796parts=inset,bench] [-Pm796tag=<name>]
+                // M79.6: gradlew runClient -Psmoketestm796perf [-Pshaders -Pm796packs=none,<pack.zip>,...] [-Pm796parts=inset,bench,flush] [-Pm796tag=<name>]
                 // [-Pm796jfr=true]: the substrate inset at the glass (pictures) and the miniature frame-time bench (the biggest tank, a
                 // big mixed substrate with trees and decoration; with and without the miniatures; run/m796perf_<tag>.tsv)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m796perfonly', 'true'
-                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds'].each { k, v ->
+                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds', 'm797window': 'm797window'].each { k, v ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${v}", project.property(k).toString()
                 }
             }
