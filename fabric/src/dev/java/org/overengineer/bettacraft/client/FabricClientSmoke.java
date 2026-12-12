@@ -53,6 +53,7 @@ public final class FabricClientSmoke implements ClientModInitializer {
     private static DevClientSmokeM75 m75;
     private static DevClientSmokeM795 m795;
     private static DevClientSmokeM796Misc m796misc;
+    private static DevClientSmokeM796Epi m796epi;
     private static DevClientSmokeM76 m76;
     private static DevClientSmokeM77 m77;
     private static DevClientSmokeM795Jei m795;
@@ -415,6 +416,20 @@ public final class FabricClientSmoke implements ClientModInitializer {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
                     LOGGER.info(m796misc.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 misc (" + m796misc.problems() + " problems)");
+                    mc.stop();
+                }
+                return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m796epionly")) {
+                LOGGER.info("[smoketest] fabric client in world: M79.6 epi scene");
+                m796epi = new DevClientSmokeM796Epi();
+                stage = 7961;
+            }
+            if (stage == 7961) {
+                if (m796epi.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(m796epi.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M79.6 epi (" + m796epi.problems() + " problems)");
                     mc.stop();
                 }
                 return;
