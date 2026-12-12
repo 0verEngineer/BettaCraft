@@ -94,6 +94,7 @@ Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 | <ItemImage id="minecraft:redstone_torch" /> | ↳ **Fischtransport mit Strom** | Filter und Heizer eines reisenden Beckens laufen mit dem Strom seiner Contraption oder seines Luftschiffs |
 | <ItemImage id="bettacraft:betta_bucket" /> | **Labyrinthfisch** | Fange einen wilden Betta im Sumpf mit einem Eimer oder einer Fischtüte |
 | <ItemImage id="bettacraft:swamp_water_bottle" /> | **Trübes Wasser** | Fülle eine Glasflasche mit Sumpfwasser |
+| <ItemImage id="bettacraft:infusoria_culture" /> | ↳ **Gläserregal** | Stelle vier Kulturgläser auf einen Block (Schleichen + Rechtsklick auf seine Oberseite) |
 | <ItemImage id="bettacraft:artemia_nauplii" /> | ↳ **Mikroskopisches Menü** | Setze Infusorien an oder lass Artemia-Nauplien für Jungfische schlüpfen |
 | <ItemImage id="bettacraft:mosquito_larvae" /> | ↳ **Lebendfutter** | Lass Mückenlarven schlüpfen |
 | <ItemImage id="bettacraft:larva_tub" /> | ↳ **Larvenfarm** | Nimm Lebendfutter aus einem Larvenbottich oder Artemia-Zuchtbecken |
