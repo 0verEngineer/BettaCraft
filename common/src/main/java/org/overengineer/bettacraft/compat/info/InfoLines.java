@@ -375,6 +375,29 @@ public final class InfoLines {
         return out;
     }
 
+    /**
+     * M79.6: the culture jars on a block, one line per jar: the time it still needs, ripe, or waiting for light (9+); resting while
+     * their switch is off. The same with and without sneaking.
+     */
+    public static List<Component> cultureJars(CompoundTag d) {
+        List<Component> out = new ArrayList<>();
+        if (d == null || !d.contains("culture_jars", Tag.TAG_LIST)) return out;
+        boolean off = d.getBoolean("culture_jars_off");
+        net.minecraft.nbt.ListTag list = d.getList("culture_jars", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag t = list.getCompound(i);
+            Component name = Component.translatable(t.getString("item"));
+            String k = "jade.bettacraft.culture_jars.";
+            if (t.getBoolean("ripe")) out.add(Component.translatable(k + "ripe", name).withStyle(ChatFormatting.GREEN));
+            else if (off) out.add(Component.translatable(k + "off", name).withStyle(ChatFormatting.GRAY));
+            else if (t.getBoolean("light")) out.add(Component.translatable(k + "light", name, org.overengineer.bettacraft.food.CultureItem.MIN_LIGHT)
+                    .withStyle(ChatFormatting.GOLD));
+            else out.add(Component.translatable(k + "left", name, org.overengineer.bettacraft.food.CultureItem.timeLeft(t.getLong("left")))
+                    .withStyle(ChatFormatting.AQUA));
+        }
+        return out;
+    }
+
     /** Larva tub and artemia hatchery (M9). M69.5: its water only with {@code details} (sneaking), like every amount of water. */
     public static List<Component> culture(CompoundTag d, boolean details) {
         List<Component> out = new ArrayList<>();
@@ -474,6 +497,7 @@ public final class InfoLines {
         if (t.contains("has_filter")) out.addAll(filter(t, details)); // with the spring
         else {
             out.addAll(culture(t, details));
+            out.addAll(cultureJars(t)); // M79.6
             out.addAll(spring(t, details));
         }
         if (org.overengineer.bettacraft.plumbing.Pipes.isPipe(state)) out.addAll(pipe(level, pos, state, d));

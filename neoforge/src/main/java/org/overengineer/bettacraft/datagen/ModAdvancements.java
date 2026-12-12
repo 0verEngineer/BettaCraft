@@ -57,7 +57,9 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
             // M71
             "pond_formed", "pond_koi",
             // M75
-            "substrate_trowel"};
+            "substrate_trowel",
+            // M79.6
+            "culture_jars"};
 
     /** Generation a betta must reach for "Dynasty". */
     static final int DYNASTY_GENERATION = 5;
@@ -166,6 +168,8 @@ final class ModAdvancements extends net.minecraft.data.advancements.AdvancementS
         simple(swamp, "fry_food", ModItems.ARTEMIA_NAUPLII.get(), AdvancementType.TASK,
                 "fry_food", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(net.minecraft.core.registries.BuiltInRegistries.ITEM, 
                         ModItems.INFUSORIA.get(), ModItems.ARTEMIA_NAUPLII.get())));
+        // M79.6: four culture jars on one block
+        event(swamp, "culture_jars", ModItems.INFUSORIA_CULTURE.get(), AdvancementType.TASK, Progress.CULTURE_JARS);
         m45(filled, inserted, tank, interior, larvae);
     }
 
