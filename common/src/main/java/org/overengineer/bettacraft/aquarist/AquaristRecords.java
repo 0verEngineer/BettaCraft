@@ -313,6 +313,21 @@ public final class AquaristRecords extends SavedData {
         return n;
     }
 
+    /**
+     * M79.9: whether a tank of {@code owner} stands in {@code dimension} within {@code radius} blocks of {@code center} (horizontally)
+     * and at most {@code dy} blocks above or below it (its controller, as last seen by the care loop). No list, no sorting: the
+     * aquarist's arrival asks it for every player every 200 ticks.
+     */
+    public boolean anyNear(UUID owner, ResourceKey<Level> dimension, BlockPos center, int radius, int dy) {
+        long r2 = (long) radius * radius;
+        for (TankEntry e : tanks.values()) {
+            if (!owner.equals(e.owner()) || !e.dimension().equals(dimension)) continue;
+            long dx = e.pos().getX() - center.getX(), dz = e.pos().getZ() - center.getZ();
+            if (dx * dx + dz * dz <= r2 && Math.abs(e.pos().getY() - center.getY()) <= dy) return true;
+        }
+        return false;
+    }
+
     /** Index entries in {@code dimension} within {@code radius} blocks of {@code center}, nearest first. */
     public List<TankEntry> near(ResourceKey<Level> dimension, BlockPos center, int radius) {
         List<TankEntry> out = new ArrayList<>();

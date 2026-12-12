@@ -13,6 +13,8 @@ final class LangM51 {
         a.accept("bettacraft.configuration.hiredAquarist", "Hired aquarist");
         a.accept("bettacraft.configuration.minOwnTanks", "Own tanks before he comes");
         a.accept("bettacraft.configuration.minOwnTanks.tooltip", "Own tanks a player needs (besides a first breeding) before an aquarist comes by");
+        a.accept("bettacraft.configuration.arrivalRadius", "Arrival near own tanks");
+        a.accept("bettacraft.configuration.arrivalRadius.tooltip", "An aquarist comes only to a player with one of his own tanks within this many blocks (same dimension, at most 16 blocks above or below)");
         a.accept("bettacraft.configuration.returnDaysMin", "Return after at least (days)");
         a.accept("bettacraft.configuration.returnDaysMin.tooltip", "Fewest in-game days after a refusal (or after an aquarist left) until the next one comes; another breeding is needed too");
         a.accept("bettacraft.configuration.returnDaysMax", "Return after at most (days)");
@@ -179,6 +181,7 @@ final class LangM51 {
         a.accept("message.bettacraft.aquarist.why.breed_again", "The next aquarist comes after another breeding.");
         a.accept("message.bettacraft.aquarist.why.place", "Not inside a tank interior.");
         a.accept("message.bettacraft.aquarist.why.time", "He comes by day.");
+        a.accept("message.bettacraft.aquarist.why.far", "He comes only near one of your tanks (within %4$s blocks).");
         a.accept("log.bettacraft.aquarist.fed", "%s fed (%s items)");
         a.accept("log.bettacraft.aquarist.algae", "%s scraped the algae off %s glass faces");
         a.accept("log.bettacraft.aquarist.water", "%s changed %s %% of the water (%s mB)");
