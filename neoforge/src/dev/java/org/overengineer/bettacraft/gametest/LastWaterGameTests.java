@@ -155,4 +155,43 @@ public final class LastWaterGameTests {
             sp.getServer().getPlayerList().remove(sp);
         }
     }
+
+    /**
+     * A tank with only small animals (a snail, no entity) keeps its minimum fill: the empty bucket used on the tank (the
+     * player's right-click) and a pipe or pump (the tank's fluid handler) stop there. Before, only entity inhabitants
+     * counted and such a tank could be drained dry.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 100)
+    public static void smallAnimalsAloneKeepTheMinimumFill(GameTestHelper h) {
+        TankBlockEntity c = CritterGameTests.tank(h, 14, 1, 2, 1, 2, 1, 2000);
+        ServerPlayer sp = MockPlayers.serverPlayer(h, true);
+        try {
+            c.getTank().setOwner(sp.getUUID());
+            Critter k = TankCritters.add(h.getLevel(), c, CritterSpecies.ZEBRA_NERITE, CritterGenes.pure(0, 0.5F), true, CritterSpecies.ZEBRA_NERITE.juvenileDays() + 1);
+            check(k != null && c.getTank().inhabitants().isEmpty(), "only a snail in the tank");
+            check(org.overengineer.bettacraft.tank.TankInhabitants.needsWater(c.getTank()), "a snail needs the water");
+            sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            net.minecraft.core.BlockPos top = h.absolutePos(new net.minecraft.core.BlockPos(14, 2, 2));
+            for (int i = 0; i < 2; i++) {
+                sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+                sp.gameMode.useItemOn(sp, h.getLevel(), sp.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(top).add(0, 0.5, 0), net.minecraft.core.Direction.UP, top, false));
+            }
+            check(c.getTank().waterMb() == 1000, "the bucket stops at half (minimum fill): " + c.getTank().waterMb());
+            check(sp.getMainHandItem().is(Items.BUCKET), "the second bucket stays empty");
+            org.overengineer.bettacraft.platform.fluid.IFluidHandler f =
+                    org.overengineer.bettacraft.platform.Platform.get().fluidHandler(h.getLevel(), top, net.minecraft.core.Direction.UP);
+            check(f != null, "the tank has a fluid handler");
+            org.overengineer.bettacraft.platform.fluid.FluidStack got = f.drain(1000, org.overengineer.bettacraft.platform.fluid.IFluidHandler.FluidAction.EXECUTE);
+            check(got.isEmpty() && c.getTank().waterMb() == 1000, "a pipe takes nothing below the minimum fill: " + got.getAmount());
+            check(c.getTank().critters().contains(k) && k.alive(), "the snail is still in water");
+            // without the snail the tank may be emptied
+            c.getTank().critters().clear();
+            got = f.drain(1000, org.overengineer.bettacraft.platform.fluid.IFluidHandler.FluidAction.EXECUTE);
+            check(got.getAmount() == 1000 && c.getTank().waterMb() == 0, "an empty tank drains dry: " + got.getAmount());
+            h.succeed();
+        } finally {
+            sp.getServer().getPlayerList().remove(sp);
+        }
+    }
 }
