@@ -65,6 +65,11 @@ public final class TankActions {
     public static final int WAYPOINT_ALL = 25;
     /** M74: the pond menu sets the role of a pump side: value = side ({@code Direction.get3DDataValue()}) * 4 + role ({@code PondFaceRole}). */
     public static final int POND_FACE_ROLE = 26;
+    /**
+     * M79.6: flag on a take-out action ({@link #TAKE_OUT}, {@link #TAKE_CRITTER}, {@link #TAKE_CRITTER_ONE}) the player
+     * confirmed in the question of {@link org.overengineer.bettacraft.tank.LastWater} (the last water of the tank).
+     */
+    public static final int CONFIRMED = 1 << 20;
 
     /** M22.3: bits of the value of {@link #TAKE_CRITTER}: 0-1 how many (one best, one worst, a full container), 2-3 the sex, 4 a bucket. */
     public static int critterValue(int mode, int sex, boolean bucket) {
@@ -78,6 +83,13 @@ public final class TankActions {
     public static void handle(ServerPlayer player, TankActionPayload p) {
         // M76: spectators may open the menus (vanilla lets them) but change nothing (also the pond menu below)
         if (player.isSpectator()) return;
+        if ((p.action() & CONFIRMED) != 0) { // M79.6: the player confirmed taking the last water
+            TankActionPayload plain = new TankActionPayload(p.containerId(), p.action() & ~CONFIRMED, p.value(), p.text(), p.target());
+            if (plain.action() == TAKE_OUT || plain.action() == TAKE_CRITTER || plain.action() == TAKE_CRITTER_ONE) {
+                org.overengineer.bettacraft.tank.LastWater.confirmed(player, () -> handle(player, plain));
+            }
+            return;
+        }
         if (player.containerMenu instanceof org.overengineer.bettacraft.pond.PondMenu) { // M71 part D: the pond menu shares the payload
             org.overengineer.bettacraft.pond.PondActions.handle(player, p);
             return;
@@ -202,7 +214,13 @@ public final class TankActions {
                 return; // M17: unknown action ids do nothing at all
             }
         }
-        if (error != null) {
+        Component question = org.overengineer.bettacraft.tank.LastWater.takeQuestion(player); // M79.6
+        if (question != null) {
+            // nothing was taken: the client asks the player (like before emptying a bucket with animals)
+            org.overengineer.bettacraft.platform.network.PacketDistributor.sendToPlayer(player,
+                    new org.overengineer.bettacraft.network.LastWaterPayload(p, question));
+            if (error != null) player.sendOverlayMessage(error.copy().withStyle(ChatFormatting.GOLD));
+        } else if (error != null) {
             player.sendOverlayMessage(error.copy().withStyle(ChatFormatting.RED));
         } else {
             // M17: only a change goes to the clients near the tank (a refused action sent the whole tank view to all)
