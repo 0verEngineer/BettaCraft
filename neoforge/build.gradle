@@ -534,6 +534,12 @@ neoForge {
                 // -Pshaders -Pm796pack=<pack.zip>: the shots with that Iris pack (names end in the pack's letters)
                 if (project.hasProperty('m796pack')) systemProperty 'bettacraft.smoketest.m796pack', project.property('m796pack').toString()
             }
+            if (project.hasProperty('smoketestm796cult')) {
+                // gradlew runClient -Psmoketestm796cult: the M79.6 culture jars (a shelf with one to four jars per block, fresh and ripe, a
+                // hopper under them, a sneak click and a take-out click, the tooltip en and de; run/screenshots/bettacraft_m796cult_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m796cultonly', 'true'
+            }
             if (project.hasProperty('smoketestm795')) {
                 // gradlew runClient -Psmoketestm795: the M79.5 scene (a tank on an L of six cabinets: the group menu opened at a cabinet
                 // without a filter, scrolled, another cabinet selected, the outlet side of one filter, en and de, the intake sponge
