@@ -478,6 +478,14 @@ public final class TankInhabitants {
         return new AABB(mn.getX(), mn.getY(), mn.getZ(), mx.getX() + 1, mx.getY() + 1, mx.getZ() + 1);
     }
 
+    /**
+     * M79.6: animals depend on the tank's water: an inhabitant (entity) or a living small animal (shrimp, snail, crayfish).
+     * Then no drain (bucket, pipe, pump, water changer, aquarist) takes it below the minimum fill.
+     */
+    public static boolean needsWater(TankData tank) {
+        return !tank.inhabitants().isEmpty() || org.overengineer.bettacraft.critters.TankCritters.alive(tank) > 0;
+    }
+
     /** Living entities that belong to this tank and are inside it. */
     public static List<Entity> liveInhabitants(ServerLevel level, TankData tank) {
         UUID id = tank.id();

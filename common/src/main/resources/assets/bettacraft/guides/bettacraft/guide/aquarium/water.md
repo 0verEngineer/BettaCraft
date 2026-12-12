@@ -22,7 +22,8 @@ places of the world is not changed.
 | Taking a fish out with a fish bag (menu) | −100 mB |
 
 * Animals can be put in from **50 %** fill (`tank.minFillToInsert`).
-* While animals live in it, you cannot drain the aquarium below that level.
+* While animals live in it (also only shrimp, snails or crayfish), you cannot drain the aquarium below that level: not
+  with an empty bucket, not by pipes, pumps, the water changer or the aquarist.
 * The aquarium is open at the top but the walls are closed: the water does not flow out.
 * You can swim in big aquariums yourself. The inhabitants cannot jump out: the top acts as a lid for them, but not for
   players.
