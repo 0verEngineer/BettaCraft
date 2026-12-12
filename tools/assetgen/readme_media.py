@@ -76,6 +76,8 @@ STILLS = {
     'readme_ponds_salt': ('bettacraft-pond-salt', None, 1280),
     'readme_ponds_winter': ('bettacraft-pond-winter', None, 1280),
     'readme_ponds_turtles': ('bettacraft-turtle-paludarium', None, 1280),
+    # M79.7: the landscape tank of the showcase (trees, boulders, an arch and a mixed substrate in the miniature)
+    'readme_landscape': ('bettacraft-landscape-tank', None, 1280),
 }
 # M43: every still of the room and the showcase also with Complementary Reimagined (suffix _shaders)
 for _k, (_n, _b, _w) in list(STILLS.items()):

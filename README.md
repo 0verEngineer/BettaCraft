@@ -34,6 +34,10 @@ run filters, lights, CO2 and reef dosing, and breed new colours with real Mendel
     <td><img src="docs/images/bettacraft-tank-interior.jpg" alt="Inside the planted tank at 16 blocks per tank block"></td>
   </tr>
   <tr>
+    <td><img src="docs/images/bettacraft-landscape-tank.jpg" alt="A landscape built inside a tank: trees, boulders, a stone arch and a mixed substrate, seen outside as the miniature"></td>
+    <td><img src="docs/images/bettacraft-landscape-tank-shaders.jpg" alt="The same landscape tank with Complementary Reimagined shaders"></td>
+  </tr>
+  <tr>
     <td><img src="docs/images/bettacraft-terrarium-plants.jpg" alt="A rainforest terrarium full of terrarium plants with crested geckos"></td>
     <td><img src="docs/images/bettacraft-swamp-frogs.jpg" alt="A swamp paludarium: Minecraft frogs between pitcher plants and sedges, dwarf clawed frogs and a betta under lily pads"></td>
   </tr>

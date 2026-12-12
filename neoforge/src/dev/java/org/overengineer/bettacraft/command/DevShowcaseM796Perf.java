@@ -13,7 +13,7 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
 import org.overengineer.bettacraft.tank.interior.Substrate;
 
 /**
- * M79.6 in the showcase: after the cabinet group of the row "Lichtfarben" a tank of 6 x 2 x 3 laid out like a landscape: a
+ * M79.6 in the showcase: after the cabinet group of the row "Lichtfarben" a tank of 6 x 4 x 4 (M79.7; was 6 x 2 x 3) laid out like a landscape: a
  * mixed substrate in patches (sand, gravel, coarse and rooted dirt, red sand, clay, moss), substrate hills, trees of five
  * woods, boulders, an arch and decoration (walls, fences, stairs, slabs, lanterns, pots, chains, candles). The miniature of
  * such a tank was slow (every leaf swayed on the CPU); the same layout fills the bench tanks of {@code DevClientSmokeM796Perf}.
@@ -23,9 +23,19 @@ public final class DevShowcaseM796Perf {
 
     /** Builds the tank with its min corner at {@code at}; returns that corner. */
     static BlockPos build(ServerLevel level, BlockPos at) {
-        TankBlockEntity c = DevShowcase.tank(level, at, 6, 2, 3, 0F, true);
+        // M79.7: 6 x 4 x 4 of textured glass like the bench row of DevClientSmokeM796Perf (seed 79612 of that row: the trees spread
+        // around the arch); the README / gallery picture readme_landscape
+        TankBlockEntity c = DevShowcase.tank(level, DevShowcase.cuboid(at, 6, 4, 4), at, 0F, true,
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("glass"), org.overengineer.bettacraft.tank.TankStyle.TEXTURED);
         InteriorRegion r = InteriorManager.ensureRegion(level, c);
-        decorate(InteriorManager.interiorLevel(level.getServer()), r, RandomSource.create(79600), true);
+        decorate(InteriorManager.interiorLevel(level.getServer()), r, RandomSource.create(79612), true);
+        // no animals: no filter (its hose would run through the picture), two white lights on top
+        if (level.getBlockEntity(at.below()) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
+            cab.items().setStackInSlot(org.overengineer.bettacraft.equipment.CabinetBlockEntity.FILTER_SLOT, net.minecraft.world.item.ItemStack.EMPTY);
+            cab.setChanged();
+        }
+        DevShowcase.light(level, at, 6, 4, 1, net.minecraft.world.item.DyeColor.WHITE);
+        DevShowcase.light(level, at, 6, 4, 2, net.minecraft.world.item.DyeColor.WHITE);
         DevShowcase.name(level, at, "Landschaft mit Bäumen");
         return at;
     }
