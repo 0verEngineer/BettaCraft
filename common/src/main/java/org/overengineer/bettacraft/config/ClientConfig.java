@@ -30,6 +30,10 @@ public final class ClientConfig {
      * terrain queued so far to the GPU early instead of holding the frame's commands back (0.5-0.8 ms per frame measured).
      */
     public static final ModConfigSpec.BooleanValue MINIATURE_SHADER_FLUSH;
+    /** M79.8: with a shader pack, the rocks, hills, trees and decoration of the miniatures cast shadows (the voxels in the shadow pass). Off by default: about 0.x ms per frame. */
+    public static final ModConfigSpec.BooleanValue MINIATURE_SHADOWS;
+    /** M79.8: with a shader pack, the plant leaves inside tanks and in the miniatures cast shadows (as before; now switchable). */
+    public static final ModConfigSpec.BooleanValue PLANT_SHADOWS;
     public static final ModConfigSpec.BooleanValue LOG_MINIATURE_STATS;
     /** M22.1: this player sees the plants and corals with real shapes (with features.visuals.plantMeshes on), else the old blocks. */
     public static final ModConfigSpec.BooleanValue PLANT_MESHES;
@@ -87,6 +91,11 @@ public final class ClientConfig {
         MINIATURE_SHADER_FLUSH = b.comment("With a shader pack (Iris): send the commands of the frame so far to the graphics card right before the tank miniatures "
                         + "are drawn, so it does not sit idle (faster frames with a pack; no effect without one). Turn off if it makes your frames slower")
                 .define("miniatureShaderFlush", true);
+        MINIATURE_SHADOWS = b.comment("With a shader pack (Iris): the rocks, hills, trees and decoration of the tank miniatures cast shadows, like the plant leaves do. "
+                        + "Costs frame time in the shadow pass (off by default)")
+                .define("miniatureShadows", false);
+        PLANT_SHADOWS = b.comment("With a shader pack (Iris): the plant leaves inside tanks and in the tank miniatures cast shadows. Off: they cast none (a little faster)")
+                .define("miniaturePlantShadows", true);
         PLANT_MESHES = b.comment("Aquarium plants and corals with real leaves, polyps and tentacles that move in the water, inside the tank and in the "
                 + "miniature (off: the old block look, only for you; the pack switch features.visuals.plantMeshes turns it off for everyone)").define("plantMeshes", true);
         SWAYING_PLANTS = b.comment("Kelp, seagrass, corals and the water plants of other mods sway in the miniature outside the tank, the roots of the floating plants in the water (off: they stand still, only "
@@ -166,6 +175,16 @@ public final class ClientConfig {
     /** M79.7: the flush before the miniatures with a shader pack (on while the client config is not loaded). */
     public static boolean miniatureShaderFlush() {
         return CommonConfig.getOr(MINIATURE_SHADER_FLUSH, true);
+    }
+
+    /** M79.8: the voxel shadows of the miniatures with a shader pack (on while the client config is not loaded). */
+    public static boolean miniatureShadows() {
+        return CommonConfig.getOr(MINIATURE_SHADOWS, false);
+    }
+
+    /** M79.8: the plant leaf shadows with a shader pack (on while the client config is not loaded). */
+    public static boolean plantShadows() {
+        return CommonConfig.getOr(PLANT_SHADOWS, true);
     }
 
     private static String boostText;

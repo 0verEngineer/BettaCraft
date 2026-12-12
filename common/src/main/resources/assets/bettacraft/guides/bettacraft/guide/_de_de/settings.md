@@ -125,7 +125,9 @@ Wiegeweite von hinten, keine Pflanze steht still; alle drei in den Mod-Einstellu
 jede sichtbare Pflanze), mit einem Shaderpack ein Flush direkt vor dem Zeichnen der Miniaturen
 (`render.miniatureShaderFlush`, Vorgabe an: die bisherigen Befehle des Bildes gehen früh an die Grafikkarte, damit sie nicht
 wartet; etwa eine halbe Millisekunde schneller pro Bild mit einem großen Becken im Blick, ohne Pack keine Wirkung; ausschalten,
-falls deine Bilder langsamer werden), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
+falls deine Bilder langsamer werden), mit einem Shaderpack die Schatten der Pflanzenblätter in Becken und in den Miniaturen
+(`render.miniaturePlantShadows`, Vorgabe an) und die Schatten von Steinen, Hügeln, Bäumen und Deko der Miniatur
+(`render.miniatureShadows`, Vorgabe aus: kostet etwa eine halbe Millisekunde pro Bild mit einem großen dekorierten Becken in der Nähe), die Pflanzen-Optik und die wippenden Wasserpflanzen nur für diesen Spieler (`render.plantMeshes`,
 `render.swayingPlants`; beide in den Mod-Einstellungen, auch auf einem Server), das
 Glitzern der Wasseroberfläche, das Filtergeräusch, die verbundenen Glastexturen (`render.connectedGlass`) und die Breite
 der Kantenlinien (`render.tankEdgeWidth`, in Pixeln zu 1/16 Block, 0,1 bis 1, Standard 0,25; 0 = keine), die Größe des
