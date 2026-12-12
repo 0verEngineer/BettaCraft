@@ -305,12 +305,27 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
     private void make(FoodMakerRecipe r) {
         int[] take = r.take(inputs());
         if (take == null) return;
+        java.util.List<ItemStack> empties = new java.util.ArrayList<>();
         for (int i = 0; i < INPUTS; i++) {
             if (take[i] <= 0) continue;
-            ItemStack s = items.getStackInSlot(i);
-            ItemStack rem = org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(s);
+            // M79.9: one bottle per item used (it was one for the whole slot, and only when the slot ran empty)
+            ItemStack rem = org.overengineer.bettacraft.food.FoodBottles.empties(items.getStackInSlot(i), take[i]);
             items.extractItem(i, take[i], false);
-            if (items.getStackInSlot(i).isEmpty() && !rem.isEmpty()) items.setStackInSlot(i, rem);
+            if (!rem.isEmpty()) empties.add(rem);
+        }
+        for (ItemStack rem : empties) {
+            // into an input slot with bottles or an empty one (hoppers take them out there), the rest on top of the machine
+            for (int i = 0; i < INPUTS && !rem.isEmpty(); i++) {
+                ItemStack in = items.getStackInSlot(i);
+                if (in.isEmpty()) {
+                    items.setStackInSlot(i, rem.split(rem.getMaxStackSize()));
+                } else if (ItemStack.isSameItemSameComponents(in, rem) && in.getCount() < in.getMaxStackSize()) {
+                    int n = Math.min(rem.getCount(), in.getMaxStackSize() - in.getCount());
+                    items.setStackInSlot(i, in.copyWithCount(in.getCount() + n));
+                    rem.shrink(n);
+                }
+            }
+            if (!rem.isEmpty() && level != null) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, rem);
         }
         ItemStack out = items.getStackInSlot(OUTPUT);
         if (out.isEmpty()) items.setStackInSlot(OUTPUT, r.result().copy());
@@ -364,7 +379,9 @@ public class FoodMakerBlockEntity extends BlockEntity implements MenuProvider, o
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return slot == OUTPUT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                // M79.9: and the empty bottles that bottled food left in the inputs
+                boolean bottles = slot < INPUTS && items.getStackInSlot(slot).is(net.minecraft.world.item.Items.GLASS_BOTTLE);
+                return slot == OUTPUT || bottles ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
 
             @Override

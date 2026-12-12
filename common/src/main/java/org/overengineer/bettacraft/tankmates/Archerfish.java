@@ -99,8 +99,8 @@ public final class Archerfish {
         if (!enabled() || !stack.is(ModTags.SMALL_FEEDER_INSECTS)) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!(level instanceof ServerLevel server)) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
         TankBlockEntity c = org.overengineer.bettacraft.tank.TankMultiblock.getController(level, pos);
-        if (c == null || release(server, c, stack, 1) <= 0) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        if (c == null || release(server, c, stack, 1) <= 0) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack); // M79.9: the same for every food
         player.sendOverlayMessage(Component.translatable("message.bettacraft.archerfish.flies").withStyle(ChatFormatting.GREEN));
         return net.minecraft.world.InteractionResult.CONSUME;
     }
