@@ -375,6 +375,7 @@ public final class DevShowcase {
         }
         LOGGER.info("[showcase] M75 substrate trowel tank at {}", DevShowcaseM75.build(level, at)); // M75: a mixed trowel floor and a trowel in a chest
         LOGGER.info("[showcase] M79.5 cabinet group at {}", DevShowcaseM795.build(level, at.east(6 + GAP))); // M79.5: a tank on an L of cabinets
+        LOGGER.info("[showcase] M79.6 landscape at {}", DevShowcaseM796.build(level, at.east(6 + GAP + 4 + GAP))); // M79.6: trees, mixed substrate, decoration
         // 9: glass types, styles and free shapes
         at = startRow(level, "Glas und Formen");
         glassAndShapes(level, at);
