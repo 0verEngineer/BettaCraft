@@ -52,6 +52,23 @@ final class MiniatureMesh implements AutoCloseable {
     MiniatureSway.Data sway;
     long vertexBytes;
     int quads;
+    /**
+     * M79.8: per {@code MiniatureRenderer.OPAQUE} layer, the quads at the start of {@link #buffers} that cast shadows: the side
+     * and bottom faces of everything but the floor (the top faces and the flattened substrate are built after them); what the
+     * shadow pass draws, 0 = nothing.
+     */
+    int[] shadowQuads = new int[2];
+    /** M79.8 (1.21.11): per opaque layer, the first {@link #shadowQuads} quads of its buffer as a draw of their own (made once, never closed). */
+    private final Buffer[] shadowParts = new Buffer[2];
+
+    /** M79.8: the shadow part of {@code whole}, the buffer of opaque layer {@code layer}: its first {@code quads} quads. */
+    Buffer shadowPart(int layer, Buffer whole, int quads) {
+        Buffer b = shadowParts[layer];
+        if (b == null || b.vertices() != whole.vertices() || b.indexCount() != quads * 6) {
+            shadowParts[layer] = b = new Buffer(whole.vertices(), whole.firstIndex(), quads * 6, whole.format());
+        }
+        return b;
+    }
     /** Interior-local bounds of the cell (for frustum culling): min x/y/z, size in blocks. */
     int minX, minY, minZ, extent;
 

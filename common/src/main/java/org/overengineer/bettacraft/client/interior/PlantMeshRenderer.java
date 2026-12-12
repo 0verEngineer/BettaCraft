@@ -677,7 +677,8 @@ public final class PlantMeshRenderer {
     public static void onRenderStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
         if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
-            if (shadows && IrisCompat.renderingShadowPass()) renderShadow(event);
+            // M79.8: render.miniaturePlantShadows off: nothing in the shadow pass
+            if (shadows && org.overengineer.bettacraft.config.ClientConfig.plantShadows() && IrisCompat.renderingShadowPass()) renderShadow(event);
             return;
         }
         if (stage != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
