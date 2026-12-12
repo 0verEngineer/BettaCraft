@@ -569,6 +569,8 @@ public final class TankCritters {
         if (found == null) return Component.translatable(bucket ? "message.bettacraft.tank.need_bucket" : "message.bettacraft.tank.need_bag");
         long cost = found.waterMb();
         if (cost > 0 && t.waterMb() < cost) return Component.translatable("message.bettacraft.tank.not_enough_water");
+        Component lastWater = org.overengineer.bettacraft.tank.LastWater.check(level, t, player, cost, null, k, name(k)); // M79.6
+        if (lastWater != null) return lastWater;
         org.overengineer.bettacraft.containers.AnimalContainers.putCritter(player, found, k.saveAnimal(), bucket);
         if (cost > 0) TankInteractions.changeWater(level, c, -cost);
         t.critters().remove(k);

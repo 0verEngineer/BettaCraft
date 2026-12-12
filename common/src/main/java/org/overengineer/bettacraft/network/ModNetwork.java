@@ -11,7 +11,7 @@ import org.overengineer.bettacraft.tank.interior.InteriorSync;
 import org.overengineer.bettacraft.tank.menu.TankActions;
 
 public final class ModNetwork {
-    public static final String VERSION = "21"; // M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
+    public static final String VERSION = "22"; // M79.6: the last-water question; M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
 
     private ModNetwork() {}
 
@@ -35,6 +35,11 @@ public final class ModNetwork {
         r.playToClient(InteriorLeavePayload.TYPE, InteriorLeavePayload.STREAM_CODEC, ModNetwork::onInteriorLeave); // M15
         r.playToClient(ServerSettingsPayload.TYPE, ServerSettingsPayload.STREAM_CODEC, ModNetwork::onServerSettings); // M21.8
         r.playToServer(EmptyConfirmPayload.TYPE, EmptyConfirmPayload.STREAM_CODEC, ModNetwork::onEmptyConfirm); // M22.1
+        r.playToClient(LastWaterPayload.TYPE, LastWaterPayload.STREAM_CODEC, (p, ctx) -> { // M79.6
+            if (org.overengineer.bettacraft.platform.Platform.get().isClient()) {
+                ctx.enqueueWork(() -> org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.lastWater(p));
+            }
+        });
         r.playToClient(MonitorDataPayload.TYPE, MonitorDataPayload.STREAM_CODEC, ModNetwork::onMonitorData); // M27
         r.playToServer(MonitorLayoutPayload.TYPE, MonitorLayoutPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.monitor.MonitorBlockEntity.applyLayout(sp, p.pos(), p.layout());

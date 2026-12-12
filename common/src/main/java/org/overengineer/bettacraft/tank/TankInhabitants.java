@@ -775,6 +775,8 @@ public final class TankInhabitants {
         }
         ItemStack container = player.getInventory().getItem(slot);
         if (tank.waterMb() < cost) return Component.translatable("message.bettacraft.tank.not_enough_water");
+        Component lastWater = LastWater.check(level, tank, player, cost, e, null, e.getName()); // M79.6: asks first
+        if (lastWater != null) return lastWater;
         release(e);
         net.minecraft.sounds.SoundEvent pickup = bucketable != null ? bucketable.getPickupSound() : SoundEvents.BUCKET_FILL_FISH;
         if (ours != null && ours.mode() == org.overengineer.bettacraft.containers.AnimalContainers.Mode.ADD && tm != null) {
