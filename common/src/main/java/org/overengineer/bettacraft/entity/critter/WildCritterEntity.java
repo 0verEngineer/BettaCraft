@@ -500,4 +500,10 @@ public class WildCritterEntity extends WaterAnimal {
     protected float getSoundVolume() {
         return 0.3F;
     }
+
+    /** M79.6: drawn at least {@code render.smallAnimalRenderDistance} blocks away, however tiny the hitbox ({@link org.overengineer.bettacraft.entity.RenderReach}). */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distSq) {
+        return org.overengineer.bettacraft.entity.RenderReach.shouldRender(this, distSq);
+    }
 }

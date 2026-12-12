@@ -7,6 +7,11 @@ public final class ClientConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.IntValue ANIMATION_DISTANCE;
+    /**
+     * M79.6: our animals are drawn at least this far away (blocks, times the entity distance of the video settings), also
+     * when vanilla's rule (hitbox size x 64) would hide a tiny one (fry) after two or three blocks. 0 = vanilla.
+     */
+    public static final ModConfigSpec.IntValue SMALL_ANIMAL_RENDER_DISTANCE;
     public static final ModConfigSpec.BooleanValue FILTER_SOUND;
     public static final ModConfigSpec.BooleanValue WATER_SURFACE_ANIMATION;
     public static final ModConfigSpec.IntValue MINIATURE_RENDER_DISTANCE;
@@ -61,6 +66,9 @@ public final class ClientConfig {
                 .define("checkForUpdates", true);
         b.comment("Rendering of tanks, fish and interior miniatures").push("render");
         ANIMATION_DISTANCE = b.comment("Fish further away than this (blocks) are not animated").defineInRange("animationDistance", 48, 8, 256);
+        SMALL_ANIMAL_RENDER_DISTANCE = b.comment("Minimum distance (blocks) up to which small animals (fry, tiny fish, frogs) are drawn, times the entity distance",
+                        "of the video settings (vanilla hides an animal with a tiny hitbox after a few blocks). 0 = vanilla")
+                .defineInRange("smallAnimalRenderDistance", 8, 0, 64);
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
         MINIATURE_RENDER_DISTANCE = b.comment("Distance (blocks) up to which tank interiors are rendered as miniature").defineInRange("miniatureRenderDistance", 64, 8, 512);
         MINIATURE_PLANT_MESH_DISTANCE = b.comment("Distance (blocks) up to which the miniature of a tank shows the plants with real leaves (like inside, features.visuals.plantMeshes); further away they are drawn as pixels again. 0 = always as pixels")
@@ -126,6 +134,11 @@ public final class ClientConfig {
 
     public static boolean swayingPlants() {
         return CommonConfig.getOr(SWAYING_PLANTS, true);
+    }
+
+    /** M79.6: the minimum render distance of our animals in blocks (8 while the client config is not loaded). */
+    public static int smallAnimalRenderDistance() {
+        return CommonConfig.getOr(SMALL_ANIMAL_RENDER_DISTANCE, 8);
     }
 
     /** M70: the plant distances and the budget (defaults while the client config is not loaded). */
