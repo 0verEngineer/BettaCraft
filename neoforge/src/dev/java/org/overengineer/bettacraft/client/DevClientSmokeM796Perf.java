@@ -124,6 +124,7 @@ final class DevClientSmokeM796Perf {
             if (PARTS.contains("flush")) expand(this::flushBench);
             if (PARTS.contains("shadow")) expand(this::shadowBench);
             if (PARTS.contains("row")) expand(this::rowViews);
+            if (PARTS.contains("pictures")) expand(this::shadowPictures);
         }
         then(1, () -> {
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
@@ -274,6 +275,38 @@ final class DevClientSmokeM796Perf {
         for (int i = 0; i < 4; i++) view("row" + i + "_seed" + (79610 + i), row[0] + i * 7 + 3, row[1] + 5.5, row[2] - 4.5, 0F, 26F);
     }
 
+    // ------------------------------------------------------------------ M79.8 shadow pictures
+
+    /**
+     * {@code -Pm796parts=pictures}: the planted, decorated tank from the front and from above, each with no shadows of ours, with
+     * the plant shadows only (the default) and with the plant and the voxel shadows ({@code m798_<view>_<case>}).
+     */
+    private void shadowPictures() {
+        int[] t = benchTanks.get(2);
+        then(1, () -> look(t[0] + 2, t[1] + 3.4, t[2] - 2.6, 0F, 32F));
+        then(40, () -> {});
+        waitReady("pictures", false);
+        double[][] views = {{t[0] + 2, t[1] + 3.4, t[2] - 2.6, 0, 32}, {t[0] + 2, t[1] + 5.5, t[2] + 1.5, 0, 89.9}};
+        String[] names = {"front", "above"};
+        for (int v = 0; v < views.length; v++) {
+            double[] w = views[v];
+            String n = names[v];
+            then(1, () -> look(w[0], w[1], w[2], (float) w[3], (float) w[4]));
+            then(30, () -> {});
+            then(1, () -> {
+                org.overengineer.bettacraft.client.interior.PlantMeshRenderer.shadows = false;
+                shadowMode(1);
+            });
+            then(12, () -> shot("m798_" + n + "_none"));
+            then(1, () -> org.overengineer.bettacraft.client.interior.PlantMeshRenderer.shadows = true);
+            then(12, () -> shot("m798_" + n + "_plants"));
+            then(1, () -> shadowMode(2));
+            then(12, () -> shot("m798_" + n + "_both"));
+            then(1, () -> shadowMode(0));
+        }
+        then(1, () -> LOGGER.info("[smoketest] M79.8 shadow pictures: plant shadow passes {}, voxel shadow draws {}", plantShadowPasses(), stat("shadowVoxelDraws")));
+    }
+
     // ------------------------------------------------------------------ M79.7 flush bench
 
     private static final String[] FLUSH_VARIANTS = {"hidden", "base", "flush", "hiddenflush"};
@@ -317,6 +350,15 @@ final class DevClientSmokeM796Perf {
     }
 
     /** M79.7: {@code MiniatureRenderer.flushMode} (0 = as the client config says, 1 = off, 2 = on), by reflection (older jars lack it). */
+    /** M79.8: the Iris shadow passes the plant leaves were drawn in ({@code PlantMeshRenderer.shadowPasses}; NaN without). */
+    private static double plantShadowPasses() {
+        try {
+            return ((Number) Class.forName("org.overengineer.bettacraft.client.interior.PlantMeshRenderer").getField("shadowPasses").get(null)).doubleValue();
+        } catch (ReflectiveOperationException e) {
+            return Double.NaN;
+        }
+    }
+
     private static void shadowMode(int mode) {
         try {
             MiniatureRenderer.class.getField("shadowMode").setInt(null, mode);
@@ -344,11 +386,13 @@ final class DevClientSmokeM796Perf {
         java.util.Map<String, List<double[]>> results = new java.util.LinkedHashMap<>();
         for (String v : vs) results.put(v, new ArrayList<>());
         double[] flushMark = new double[1];
-        double[] shadowMark = new double[2];
+        double[] shadowMark = new double[4];
         then(1, () -> {
             flushMark[0] = stat("shaderFlushes");
             shadowMark[0] = stat("shadowVoxelDraws");
             shadowMark[1] = stat("shadowVoxelNanos");
+            shadowMark[2] = stat("shadowVoxelQuads");
+            shadowMark[3] = plantShadowPasses();
         });
         for (int round = 0; round < ROUNDS; round++) {
             for (int k = 0; k < vs.length; k++) {
@@ -372,6 +416,7 @@ final class DevClientSmokeM796Perf {
             double hiddenMs = median(hidden, 0);
             double flushes = stat("shaderFlushes") - flushMark[0];
             double sDraws = stat("shadowVoxelDraws") - shadowMark[0], sMs = (stat("shadowVoxelNanos") - shadowMark[1]) / 1e6;
+            double sQuads = stat("shadowVoxelQuads") - shadowMark[2], plantPasses = plantShadowPasses() - shadowMark[3];
             for (String v : vs) {
                 List<double[]> ws = results.get(v);
                 double[] diffs = new double[ws.size()];
@@ -380,7 +425,7 @@ final class DevClientSmokeM796Perf {
                 double cost = diffs[diffs.length / 2], q1 = diffs[diffs.length / 4], q3 = diffs[Math.min(diffs.length - 1, diffs.length * 3 / 4)];
                 long n = ws.stream().mapToLong(w -> (long) w[1]).sum();
                 flushTable.add(String.join("\t", TAG, packName, what, v, f3(median(ws, 0)), f3(hiddenMs), f3(cost), f3(q1), f3(q3), String.valueOf(n),
-                        String.valueOf((long) flushes), String.valueOf((long) sDraws), f3(sMs)));
+                        String.valueOf((long) flushes), String.valueOf((long) sDraws), f3(sMs), String.valueOf((long) sQuads), String.valueOf((long) plantPasses)));
                 LOGGER.info("[smoketest] M79.7 flush {} {} {}: frame {} ms, cost {} ms (IQR {}..{}) against hidden {} ms", packName, what, v,
                         f3(median(ws, 0)), f3(cost), f3(q1), f3(q3), f3(hiddenMs));
             }
@@ -407,7 +452,7 @@ final class DevClientSmokeM796Perf {
         try {
             File f = new File(mc.gameDirectory, name + TAG + ".tsv");
             List<String> lines = new ArrayList<>();
-            lines.add("tag\tpack\tview\tvariant\tframe_ms\thidden_ms\tcost_ms\tcost_q1\tcost_q3\tframes\tflushes\tshadow_voxel_draws\tshadow_voxel_cpu_ms");
+            lines.add("tag\tpack\tview\tvariant\tframe_ms\thidden_ms\tcost_ms\tcost_q1\tcost_q3\tframes\tflushes\tshadow_voxel_draws\tshadow_voxel_cpu_ms\tshadow_voxel_quads\tplant_shadow_passes");
             lines.addAll(flushTable);
             Files.write(f.toPath(), lines, StandardCharsets.UTF_8);
         } catch (Exception e) {
@@ -618,9 +663,31 @@ final class DevClientSmokeM796Perf {
             decorate(in, r, RandomSource.create(79610 + i), true);
         }
         benchTanks.add(new int[] {rmin.getX(), rmin.getY(), rmin.getZ(), 27, 4, 4});
+        // M79.8: a planted, decorated tank away from the bench views, for the pictures of the plant and voxel shadows (only for them:
+        // the timed parts keep their scene)
+        if (PARTS.contains("pictures")) buildPictureTank(level, p, in);
         built = true;
         LOGGER.info("[smoketest] M79.6 perf scene at {}: {} tanks, big tank region {} ({}x{}x{}, scale {}), {} interior blocks placed in it",
                 origin, regionIds.size(), br.id(), br.sizeX(), br.sizeY(), br.sizeZ(), br.scale(), bigBlocks);
+    }
+
+    private void buildPictureTank(ServerLevel level, ServerPlayer p, ServerLevel in) {
+        BlockPos pmin = origin.offset(-24, 1, 16);
+        TankBlockEntity pc = tank(level, p, boxBlocks(pmin, 4, 3, 3), pmin, ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN, 1.0F, "M798 shadows");
+        InteriorRegion pr = InteriorManager.ensureRegion(level, pc);
+        reg(pr, pmin, 4, 3, 3);
+        decorate(in, pr, RandomSource.create(79612), true);
+        org.overengineer.bettacraft.plants.PlantSpecies[] species = {org.overengineer.bettacraft.plants.PlantSpecies.VALLISNERIA,
+                org.overengineer.bettacraft.plants.PlantSpecies.AMAZON_SWORD, org.overengineer.bettacraft.plants.PlantSpecies.ROTALA,
+                org.overengineer.bettacraft.plants.PlantSpecies.JAVA_FERN};
+        for (int k = 0; k < 10; k++) {
+            int px = 6 + (k * 23) % 52, pz = 8 + (k * 17) % 34;
+            int py = 0;
+            while (py < pr.sizeY() && !in.getBlockState(pr.toWorld(px, py, pz)).isAir()) py++;
+            var sp = species[k % species.length];
+            org.overengineer.bettacraft.plants.InteriorPlants.plantAt(in, pr, sp, px, py, pz, sp.stages(), 79800 + k);
+        }
+        benchTanks.add(new int[] {pmin.getX(), pmin.getY(), pmin.getZ(), 4, 3, 3});
     }
 
     private void reg(InteriorRegion r, BlockPos min, int sx, int sy, int sz) {
