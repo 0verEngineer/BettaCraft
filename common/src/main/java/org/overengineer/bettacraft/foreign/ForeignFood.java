@@ -60,7 +60,7 @@ public final class ForeignFood {
         ForeignCare.feed(List.of(pick), 1, null);
         ItemStack one = stack.copyWithCount(1);
         String id = stack.getDescriptionId();
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack); // M79.9: a bottled food gives its glass back
         server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, one), pick.getX(), pick.getY() + pick.getBbHeight() * 0.5, pick.getZ(), 6, 0.1, 0.05, 0.1, 0.02);
         level.playSound(null, pick.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.5F, 1.2F);
         TankCare.log(server, c, "log.bettacraft.turtle.greens", TankCare.nameArg(pick), "@" + id);

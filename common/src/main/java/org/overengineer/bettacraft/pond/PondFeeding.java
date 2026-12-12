@@ -86,7 +86,10 @@ public final class PondFeeding {
                 if (n <= 0) break;
                 fed += n;
                 what = stack.getDescriptionId();
+                // M79.9: a bottled food leaves its glass floating there
+                ItemStack e = org.overengineer.bettacraft.food.FoodBottles.empties(stack, 1);
                 stack.shrink(1);
+                if (!e.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, item.getX(), item.getY() + 0.2, item.getZ(), e);
             }
             if (stack.isEmpty()) item.discard();
             else item.setItem(stack);
@@ -129,7 +132,8 @@ public final class PondFeeding {
                 if (!hungry) break;
             }
             if (used > 0) {
-                items.extractItem(i, used, false);
+                ItemStack e = org.overengineer.bettacraft.food.FoodBottles.empties(items.extractItem(i, used, false), used);
+                org.overengineer.bettacraft.food.FoodBottles.store(level, feeder.getBlockPos(), e, org.overengineer.bettacraft.food.FoodBottles.shelvesOf(level, feeder.getBlockPos(), null)); // M79.9
                 break;
             }
         }

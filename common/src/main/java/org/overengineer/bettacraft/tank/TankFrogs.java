@@ -87,9 +87,10 @@ public final class TankFrogs {
         if (frogs.isEmpty()) return false;
         int n = feed(level, c, kind, BettaFood.fishPerItem(kind), true, true);
         if (n <= 0) return false;
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        ItemStack shown = stack.copyWithCount(1);
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack); // M79.9: a bottled food gives its glass back
         for (DwarfFrogEntity f : frogs) {
-            level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, stack.copyWithCount(1)),
+            level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, shown),
                     f.getX(), f.getY() + 0.2, f.getZ(), 6, 0.05, 0.05, 0.05, 0.01);
         }
         return true;

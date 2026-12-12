@@ -99,7 +99,7 @@ public final class Archerfish {
         if (!(level instanceof ServerLevel server)) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         TankBlockEntity c = org.overengineer.bettacraft.tank.TankMultiblock.getController(level, pos);
         if (c == null || release(server, c, stack, 1) <= 0) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!player.getAbilities().instabuild) stack.shrink(1);
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack); // M79.9: the same for every food
         player.displayClientMessage(Component.translatable("message.bettacraft.archerfish.flies").withStyle(ChatFormatting.GREEN), true);
         return net.minecraft.world.ItemInteractionResult.CONSUME;
     }

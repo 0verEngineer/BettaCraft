@@ -442,7 +442,9 @@ public final class AquaristWork {
 
     /** Feeds from his bag like a feeder does (live food first; every fish once). */
     static void feed(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
-        IItemHandler items = npc.bag();
+        // M79.9: the bottles of bottled food go into the chests at his workplace (dropped at the tank when they are full)
+        java.util.List<ItemStack> empties = new java.util.ArrayList<>();
+        IItemHandler items = new org.overengineer.bettacraft.food.FoodBottles.Collecting(npc.bag(), empties);
         Set<UUID> fed = new HashSet<>();
         int used = 0;
         for (boolean live : new boolean[]{true, false}) {
@@ -461,6 +463,7 @@ public final class AquaristWork {
         }
         used += org.overengineer.bettacraft.terrarium.TerrariumFood.feedFromFeeder(level, c, items);
         used += org.overengineer.bettacraft.foreign.ForeignFood.feedFromFeeder(level, c, items);
+        org.overengineer.bettacraft.food.FoodBottles.storeAll(level, c.getTank().max(), empties, chests(level, npc));
         if (used > 0) {
             c.getTank().setAquaristDone(AquaristTask.FEED.id(), feedKey(level.getDayTime(), npc.taskLevel(AquaristTask.FEED)));
             TankCare.log(level, c, "log.bettacraft.aquarist.fed", npc.logName(), String.valueOf(used));

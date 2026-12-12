@@ -146,7 +146,8 @@ public final class LiveFoodGameTests {
         h.assertTrue(b.insertOne(new ItemStack(ModItems.DAPHNIA.get()), false) && b.insertOne(new ItemStack(ModItems.DAPHNIA.get()), false), "two starters");
         h.assertTrue("hungry".equals(b.blocker(level)), "needs food: " + b.blocker(level));
         h.assertTrue(b.automation().insertItem(LiveCultureBlockEntity.INPUT, new ItemStack(ModItems.GREEN_WATER_BOTTLE.get()), false).isEmpty(), "green water");
-        h.assertTrue(b.bottles() == 1 && b.automation().extractItem(LiveCultureBlockEntity.BOTTLES, 4, false).is(Items.GLASS_BOTTLE), "its bottle comes out");
+        // M79.9: the daphnia come in jars too: the two starters' glasses and the green water's bottle
+        h.assertTrue(b.bottles() == 3 && b.automation().extractItem(LiveCultureBlockEntity.BOTTLES, 4, false).getCount() == 3, "the bottles come out: " + b.bottles());
         b.insertOne(new ItemStack(ModItems.YEAST.get()), false);
         h.assertTrue(b.blocker(level) == null, "lit, fed: " + b.blocker(level) + " light " + level.getMaxLocalRawBrightness(h.absolutePos(new BlockPos(2, 2, 2))));
         double p = b.model().population;
