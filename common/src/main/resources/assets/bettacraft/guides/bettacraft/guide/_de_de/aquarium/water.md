@@ -22,7 +22,8 @@ Stellen der Welt bleibt unverändert.
 | Fisch mit Fischtüte entnehmen (Menü) | −100 mB |
 
 * Tiere lassen sich ab **50 %** Füllung einsetzen (`tank.minFillToInsert`).
-* Solange Tiere darin leben, kannst du das Aquarium nicht unter diese Grenze ablassen.
+* Solange Tiere darin leben (auch nur Garnelen, Schnecken oder Krebse), kannst du das Aquarium nicht unter diese Grenze
+  ablassen: weder mit einem leeren Eimer noch über Rohre, Pumpen, den Wasserwechsler oder den Aquaristen.
 * Das Aquarium ist oben offen, aber die Wände sind dicht: Das Wasser fließt nicht aus.
 * In großen Aquarien kannst du selbst schwimmen. Die Bewohner können nicht herausspringen: Die Oberseite wirkt für sie
   wie ein Deckel, für Spieler nicht.

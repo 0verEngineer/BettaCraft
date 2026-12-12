@@ -200,7 +200,7 @@ public final class AquaristWork {
     /** mB he changes at this level (never below the minimum fill while animals live in the tank). */
     static long waterAmount(TankData t, int lvl) {
         long amount = Math.round(t.capacityMb() * WATER_SHARE[Math.max(1, Math.min(3, lvl)) - 1]);
-        long min = t.inhabitants().isEmpty() ? 0 : Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb());
+        long min = !TankInhabitants.needsWater(t) ? 0 : Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb());
         return Math.max(0, Math.min(amount, t.waterMb() - min));
     }
 

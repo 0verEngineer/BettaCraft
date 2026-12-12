@@ -110,8 +110,9 @@ public final class TankInteractions {
                 return ItemInteractionResult.CONSUME;
             }
             double minFill = org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5);
-            if (tank.waterMb() - TankData.MB_PER_BLOCK < minFill * tank.capacityMb() && !TankInhabitants.liveInhabitants(server, tank).isEmpty()) {
-                // keep the inhabitants in water
+            if (tank.waterMb() - TankData.MB_PER_BLOCK < minFill * tank.capacityMb() && (!TankInhabitants.liveInhabitants(server, tank).isEmpty()
+                    || org.overengineer.bettacraft.critters.TankCritters.alive(tank) > 0)) {
+                // keep the inhabitants in water (M79.6: the small animals too)
                 player.displayClientMessage(Component.translatable("message.bettacraft.tank.keep_water", Math.round(minFill * 100)), true);
                 return ItemInteractionResult.CONSUME;
             }
