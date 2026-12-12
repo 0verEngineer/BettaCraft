@@ -179,7 +179,7 @@ class TankWaterGeometryTest {
         }
     }
 
-    /** M65: the sides 0.75 px inside the glass, bottom and top 0.5 px. */
+    /** M65: the sides a quarter pixel behind the miniature (M79.6: 1.25 px inside the glass), bottom and top 0.5 px. */
     private static float inset(Direction d) {
         return d.getAxis() == Direction.Axis.Y ? TankWaterGeometry.INSET : TankWaterGeometry.SIDE_INSET;
     }
@@ -207,13 +207,13 @@ class TankWaterGeometryTest {
     }
 
     /**
-     * M65: the miniature is drawn 0.5 px inside the glass (MiniatureRenderer.MARGIN); the water's side faces must lie behind the
+     * M65: the miniature is drawn inside the glass (MiniatureRenderer.MARGIN, M79.6 at its inner face); the water's side faces must lie behind the
      * front of its blocks there, by at least a quarter pixel (what the depth buffer resolves within the miniature's distance),
      * or the water is drawn over the blocks that stand against the glass.
      */
     @Test
     void sideFacesLieBehindTheMiniaturesBlocksAtTheGlass() {
-        float miniatureMargin = 0.5F / 16F;
+        float miniatureMargin = (float) org.overengineer.bettacraft.tank.TankGlass.INNER; // M79.6: the glass' inner face
         assertTrue(TankWaterGeometry.SIDE_INSET - miniatureMargin >= 0.25F / 16F - E);
         for (Direction d : Direction.Plane.HORIZONTAL) {
             TankWaterGeometry.Body b = TankWaterGeometry.body(0, 10, false);

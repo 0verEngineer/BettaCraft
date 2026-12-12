@@ -61,8 +61,8 @@ public final class InteriorPlants {
     public static final double HIDING_FULL_AT = 0.08;
     /** How far (interior blocks) a new plant must stay from the root of another one. */
     public static final int MIN_ROOT_DISTANCE = 2;
-    /** Keeps the miniature 0.5 px inside the glass, like {@code MiniatureRenderer}. */
-    public static final double MARGIN = 0.5 / 16;
+    /** Keeps the miniature inside the glass, like {@code MiniatureRenderer} (M79.6: at the glass' inner face). */
+    public static final double MARGIN = org.overengineer.bettacraft.tank.TankGlass.INNER;
     /** Reach of shears aimed from outside into the miniature (world blocks). */
     public static final double OUTSIDE_REACH = 8;
 

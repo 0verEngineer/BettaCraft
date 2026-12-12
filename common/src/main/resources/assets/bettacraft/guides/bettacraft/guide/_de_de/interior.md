@@ -60,7 +60,9 @@ abgetrennt.
 
 Die Miniatur wird im Hintergrund gebaut und Block für Block aktualisiert. Block-Entities wie Truhen oder Schilder werden
 nicht gezeigt. Sehr große Bauten enden an einem Limit (`interior.maxRenderedBlocks`); der Tooltip des Innenraum-Knopfs im Menü meldet
-dann „Render-Limit erreicht“.
+dann „Render-Limit erreicht“. Die Miniatur endet an der Innenseite des Glases (das Glas gilt als ein Pixel dick), wie das
+Wasser: Bodengrund und Blöcke, die am Glas gebaut sind, reichen nicht unter den Glasrand. Bäume und Laub im Innenraum stehen
+in der Miniatur still; nur Wasserpflanzen schwanken.
 
 ## Speicherplatz
 
