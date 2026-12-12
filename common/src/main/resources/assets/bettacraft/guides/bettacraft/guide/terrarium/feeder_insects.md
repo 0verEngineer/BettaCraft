@@ -22,6 +22,9 @@ The insect eaters of the terrarium eat live insects, bred at home like the live 
   gecko. A **fruit fly culture** (a glass bottle with an apple, sweet berries or a melon slice makes two) becomes fruit
   flies after a day.
 
+Both cultures can also be [set down on a block](../food/culture_jars.md) (sneak + right-click on its top), up to
+four per block; a hopper below takes the ripe ones.
+
 Right-click the tank with them: the hungriest animal that eats them takes one. A [feeder](../equipment/feeder.md) feeds
 them too. The tags `#bettacraft:feeder_insects` and `#bettacraft:small_feeder_insects` let modpacks add their own.
 

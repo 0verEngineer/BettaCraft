@@ -33,7 +33,8 @@ Infusorien sind winzige Einzeller, die in Wasser mit Pflanzenresten wachsen.
 
 1. Mische eine <ItemLink id="bettacraft:swamp_water_bottle" /> mit **Seegras oder beliebigem Laub**: ein
    <ItemLink id="bettacraft:infusoria_culture" />.
-2. Warte **einen Ingame-Tag**. Der Ansatz reift im Inventar, in einer Truhe oder auf dem Boden.
+2. Warte **einen Ingame-Tag**. Der Ansatz reift im Inventar, in einer Truhe, auf dem Boden oder
+   [auf einem Block hingestellt](culture_jars.md) (Schleichen + Rechtsklick auf die Oberseite eines Blocks).
 3. Er wird zu einer <ItemLink id="bettacraft:infusoria" />.
 
 ## Artemia-Nauplien
