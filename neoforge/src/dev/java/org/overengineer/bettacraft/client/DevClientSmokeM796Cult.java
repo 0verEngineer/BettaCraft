@@ -166,7 +166,7 @@ final class DevClientSmokeM796Cult {
         List<String> text = lines.stream().map(Component::getString).toList();
         LOGGER.info("[smoketest] M79.6 cult tooltip ({}): {}", which, text);
         String left = which.equals("de") ? "Reif in " : "Ripe in ";
-        String place = which.equals("de") ? "Schleichen + Rechtsklick" : "Sneak + right-click";
+        String place = which.equals("de") ? "stellt das Glas hin" : "puts the jar down";
         if (text.stream().noneMatch(t -> t.startsWith(left) && t.contains("(") && !t.contains("tooltip."))) problem("no time left in the tooltip (" + which + "): " + text);
         if (text.stream().noneMatch(t -> t.startsWith(place))) problem("no placing hint in the tooltip (" + which + "): " + text);
     }
