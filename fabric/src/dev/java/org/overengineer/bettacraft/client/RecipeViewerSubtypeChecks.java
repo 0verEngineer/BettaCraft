@@ -29,6 +29,11 @@ final class RecipeViewerSubtypeChecks {
         return TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, style, 1);
     }
 
+    /** A cabinet or tank stack (the items whose recipe result depends on the material, M79.6). */
+    private static boolean variant(ItemStack s) {
+        return s.getItem() instanceof TankBlockItem || s.getItem() instanceof org.overengineer.bettacraft.equipment.CabinetBlockItem;
+    }
+
     private static net.minecraft.world.item.crafting.Ingredient toCleanIngredient() {
         var holder = Minecraft.getInstance().level.getRecipeManager().byKey(BettaCraft.id("tank_textured_to_clean")).orElseThrow();
         return holder.value().getIngredients().get(0);
@@ -59,6 +64,21 @@ final class RecipeViewerSubtypeChecks {
                     .filter(e -> e.getValue() instanceof ItemStack s && s.getItem() instanceof TankBlockItem).count();
             log.info("[smoketest] M795 REI tank entries in the list: {}", tanks);
             f += check(log, "REI", tanks > 1, "REI lists more than one tank entry");
+            // M79.6: every cabinet and tank entry of the list has a visible display whose output is that variant
+            var registry = me.shedaniel.rei.api.client.registry.display.DisplayRegistry.getInstance();
+            java.util.List<me.shedaniel.rei.api.common.display.Display> displays = new java.util.ArrayList<>();
+            for (var list : registry.getAll().values()) for (var d : list) if (registry.isDisplayVisible(d)) displays.add(d);
+            java.util.List<String> missing = new java.util.ArrayList<>();
+            int checked = 0;
+            for (var e : me.shedaniel.rei.api.client.registry.entry.EntryRegistry.getInstance().getEntryStacks().toList()) {
+                if (!(e.getValue() instanceof ItemStack s) || !variant(s)) continue;
+                checked++;
+                boolean found = displays.stream().anyMatch(d -> d.getOutputEntries().stream()
+                        .anyMatch(out -> me.shedaniel.rei.api.common.util.EntryIngredients.testFuzzy(out, e)));
+                if (!found) missing.add(s.getHoverName().getString() + " [" + org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(s) + "]");
+            }
+            log.info("[smoketest] M795 REI variant recipes: {} cabinet / tank entries checked, {} without a recipe {}", checked, missing.size(), missing);
+            f += check(log, "REI", checked >= 4 && missing.isEmpty(), "every cabinet and tank variant of the list has a display with that output");
             return f;
         }
     }
@@ -74,6 +94,19 @@ final class RecipeViewerSubtypeChecks {
             var in = dev.emi.emi.api.stack.EmiIngredient.of(toCleanIngredient());
             f += check(log, "EMI", in.getEmiStacks().stream().anyMatch(s -> s.isEqual(textured)), "the ingredient of textured_to_clean matches a textured tank");
             f += check(log, "EMI", in.getEmiStacks().stream().noneMatch(s -> s.isEqual(clean)), "the ingredient of textured_to_clean does not match a clear tank");
+            // M79.6: every cabinet and tank of the index has a recipe whose output is that variant
+            java.util.List<String> missing = new java.util.ArrayList<>();
+            int checked = 0;
+            for (var e : dev.emi.emi.api.EmiApi.getIndexStacks()) {
+                ItemStack s = e.getItemStack();
+                if (!variant(s)) continue;
+                checked++;
+                if (dev.emi.emi.api.EmiApi.getRecipeManager().getRecipesByOutput(e).isEmpty()) {
+                    missing.add(s.getHoverName().getString() + " [" + org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(s) + "]");
+                }
+            }
+            log.info("[smoketest] M795 EMI variant recipes: {} cabinet / tank stacks checked, {} without a recipe {}", checked, missing.size(), missing);
+            f += check(log, "EMI", checked >= 4 && missing.isEmpty(), "every cabinet and tank variant of the index has a recipe with that output");
             return f;
         }
     }

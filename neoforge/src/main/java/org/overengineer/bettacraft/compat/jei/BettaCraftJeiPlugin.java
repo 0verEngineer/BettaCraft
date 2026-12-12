@@ -169,10 +169,16 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
                 });
     }
 
-    /** M21.7: the stone cabinet recipe with matching stones, slabs and cabinets. */
+    /**
+     * M21.7: the stone cabinet recipe with matching stones, slabs and cabinets; M79.6: also the wooden cabinet (every planks)
+     * and the tank (every glass), so each cabinet and tank of the list finds its recipe.
+     */
     @Override
     public void registerVanillaCategoryExtensions(mezz.jei.api.registration.IVanillaCategoryExtensionRegistration registration) {
-        registration.getCraftingCategory().addExtension(org.overengineer.bettacraft.equipment.StoneCabinetRecipe.class, new StoneCabinetJei());
+        var crafting = registration.getCraftingCategory();
+        crafting.addExtension(org.overengineer.bettacraft.equipment.StoneCabinetRecipe.class, new VariantCraftingJei<>());
+        crafting.addExtension(org.overengineer.bettacraft.equipment.CabinetRecipe.class, new VariantCraftingJei<>());
+        crafting.addExtension(org.overengineer.bettacraft.tank.TankRecipe.class, new VariantCraftingJei<>());
     }
 
     /** M24: the crucible. */
