@@ -121,7 +121,10 @@ default 12, measured to each plant; every plant this close sways, further away t
 sway fades out over the last two blocks; with a shader pack their shadows sway along), the frame time the swaying plants
 may take (`render.miniaturePlantSwayTimeBudget`, 0.5 to 10 ms, default 2; over it every plant is updated a little less
 often, and only at the limit the sway distance shrinks from the far end, no plant stands still; all three in the Mod
-settings under *Rendering*; inside a tank every plant in view sways), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
+settings under *Rendering*; inside a tank every plant in view sways), with a shader pack one flush right before the
+miniatures are drawn (`render.miniatureShaderFlush`, on by default: the commands of the frame so far go to the graphics card
+early, so it does not sit idle; about half a millisecond faster per frame with a big tank in view, no effect without a pack;
+turn it off if your frames get slower), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
 both in the Mod settings, also on a server), the water surface glitter,
 the filter sound, the connected glass textures (`render.connectedGlass`) and the width of the tank edge lines
 (`render.tankEdgeWidth`, in pixels of 1/16 block, 0.1 to 1, default 0.25; 0 = none), the size of the name sign

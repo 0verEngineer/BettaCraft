@@ -25,6 +25,11 @@ public final class ClientConfig {
      * (and only at the limit the sway distance shrinks), none stands still. Replaces the vertex budget of M70.
      */
     public static final ModConfigSpec.DoubleValue MINIATURE_PLANT_SWAY_TIME_BUDGET;
+    /**
+     * M79.7: with a shader pack, one {@code glFlush} right before the miniatures' draws in the main pass: the driver hands the
+     * terrain queued so far to the GPU early instead of holding the frame's commands back (0.5-0.8 ms per frame measured).
+     */
+    public static final ModConfigSpec.BooleanValue MINIATURE_SHADER_FLUSH;
     public static final ModConfigSpec.BooleanValue LOG_MINIATURE_STATS;
     /** M22.1: this player sees the plants and corals with real shapes (with features.visuals.plantMeshes on), else the old blocks. */
     public static final ModConfigSpec.BooleanValue PLANT_MESHES;
@@ -79,6 +84,9 @@ public final class ClientConfig {
         MINIATURE_PLANT_SWAY_TIME_BUDGET = b.comment("Frame time (milliseconds) the swaying plants of the miniatures may take. Over it, every plant is updated a "
                         + "little less often (and only at the limit the sway distance shrinks from the far end); no plant stands still")
                 .defineInRange("miniaturePlantSwayTimeBudget", 2.0, 0.5, 10.0);
+        MINIATURE_SHADER_FLUSH = b.comment("With a shader pack (Iris): send the commands of the frame so far to the graphics card right before the tank miniatures "
+                        + "are drawn, so it does not sit idle (faster frames with a pack; no effect without one). Turn off if it makes your frames slower")
+                .define("miniatureShaderFlush", true);
         PLANT_MESHES = b.comment("Aquarium plants and corals with real leaves, polyps and tentacles that move in the water, inside the tank and in the "
                 + "miniature (off: the old block look, only for you; the pack switch features.visuals.plantMeshes turns it off for everyone)").define("plantMeshes", true);
         SWAYING_PLANTS = b.comment("Kelp, seagrass, corals and the water plants of other mods sway in the miniature outside the tank, the roots of the floating plants in the water (off: they stand still, only "
@@ -153,6 +161,11 @@ public final class ClientConfig {
     /** M77: the time budget of the swaying miniature plants, in milliseconds. */
     public static double plantSwayTimeBudget() {
         return CommonConfig.getOr(MINIATURE_PLANT_SWAY_TIME_BUDGET, 2.0);
+    }
+
+    /** M79.7: the flush before the miniatures with a shader pack (on while the client config is not loaded). */
+    public static boolean miniatureShaderFlush() {
+        return CommonConfig.getOr(MINIATURE_SHADER_FLUSH, true);
     }
 
     private static String boostText;
