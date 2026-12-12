@@ -161,7 +161,8 @@ public final class ModItems {
     public static final DeferredItem<Item> SALT_WATER_BOTTLE = ITEMS.register("salt_water_bottle",
             () -> new org.overengineer.bettacraft.containers.PourableBottleItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> BETTA_PELLETS = ITEMS.registerSimpleItem("betta_pellets");
-    public static final DeferredItem<Item> MOSQUITO_LARVAE = ITEMS.registerSimpleItem("mosquito_larvae");
+    /** M79.9: in a jar: used, it leaves an empty glass bottle (it vanished before). */
+    public static final DeferredItem<Item> MOSQUITO_LARVAE = ITEMS.register("mosquito_larvae", () -> new Item(new Item.Properties().craftRemainder(Items.GLASS_BOTTLE)));
 
     // fry food (M2)
     public static final DeferredItem<Item> INFUSORIA = ITEMS.register("infusoria",
@@ -449,7 +450,8 @@ public final class ModItems {
     // M26 part a: live food cultures and the live food pump
     public static final DeferredItem<org.overengineer.bettacraft.food.LiveFoodItem> TUBIFEX = ITEMS.register("tubifex",
             () -> new org.overengineer.bettacraft.food.LiveFoodItem(new Item.Properties()));
-    public static final DeferredItem<Item> DAPHNIA = ITEMS.registerSimpleItem("daphnia");
+    /** M79.9: in a jar like the mosquito larvae: used, it leaves an empty glass bottle. */
+    public static final DeferredItem<Item> DAPHNIA = ITEMS.register("daphnia", () -> new Item(new Item.Properties().craftRemainder(Items.GLASS_BOTTLE)));
     /** Mulm washed out of dirty filter media: food for the tubifex dish. */
     public static final DeferredItem<Item> MULM = ITEMS.registerSimpleItem("mulm");
     public static final DeferredItem<Item> GREEN_WATER_BOTTLE = ITEMS.register("green_water_bottle",

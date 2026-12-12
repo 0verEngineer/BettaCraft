@@ -111,6 +111,10 @@ public final class FoodMakerGameTests {
         run(level, m, batch);
         h.assertTrue(m.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).is(ModItems.FROZEN_MOSQUITO_LARVAE.get())
                 && m.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).getCount() == 4, "frozen larvae: " + m.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT));
+        // M79.9: one bottle per larva stays in the inputs, and hoppers take them out there
+        h.assertTrue(m.items().getStackInSlot(0).is(Items.GLASS_BOTTLE) && m.items().getStackInSlot(0).getCount() == 4, "four bottles: " + m.items().getStackInSlot(0));
+        ItemStack bottlesOut = cap.extractItem(0, 64, false);
+        h.assertTrue(bottlesOut.is(Items.GLASS_BOTTLE) && bottlesOut.getCount() == 4, "hoppers take the bottles: " + bottlesOut);
         // redstone pauses it
         m.items().setStackInSlot(0, new ItemStack(ModItems.MOSQUITO_LARVAE.get(), 4));
         m.items().setStackInSlot(1, new ItemStack(Items.ICE));
