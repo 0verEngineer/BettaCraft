@@ -102,6 +102,7 @@ public final class CabinetStones {
     public static void clear() {
         SLABS.clear();
         ALL.clear();
+        last = null;
     }
 
     /** Whether {@code stack} may be the stone of a cabinet (the slab is checked separately, {@link #slabFor}). */
@@ -154,9 +155,19 @@ public final class CabinetStones {
         return isStoneMaterial(m.getBlock()) ? m : null;
     }
 
+    /** M79.6: the recipe manager the slab table was last asked for (a mod that matches recipes without a level), or null. */
+    @Nullable
+    private static volatile RecipeManager last;
+
+    @Nullable
+    public static RecipeManager lastRecipes() {
+        return last;
+    }
+
     /** The slab of the same stone, or null if the recipes have none. */
     @Nullable
-    public static Item slabFor(RecipeManager recipes, HolderLookup.Provider registries, Item stone) {
+    public static Item slabFor(RecipeManager recipes, @Nullable HolderLookup.Provider registries, Item stone) {
+        last = recipes;
         return SLABS.computeIfAbsent(recipes, rm -> build(rm, registries)).get(stone);
     }
 
@@ -176,7 +187,7 @@ public final class CabinetStones {
 
     private record Candidate(Item slab, boolean crafting, int score) {}
 
-    private static Map<Item, Item> build(RecipeManager rm, HolderLookup.Provider registries) {
+    private static Map<Item, Item> build(RecipeManager rm, @Nullable HolderLookup.Provider registries) {
         Map<Item, List<Candidate>> cands = new HashMap<>();
         for (RecipeHolder<CraftingRecipe> h : org.overengineer.bettacraft.crafting.RecipeCompat.byType(rm, RecipeType.CRAFTING)) {
             if (!(h.value() instanceof ShapedRecipe r) || r instanceof CabinetRecipe || r instanceof StoneCabinetRecipe) continue;
