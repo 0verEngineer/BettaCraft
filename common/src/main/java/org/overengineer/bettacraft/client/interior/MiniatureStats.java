@@ -74,5 +74,11 @@ public final class MiniatureStats {
      */
     public static long swayFrames, swayFramesStale, swayFramesOrder, swayWorkNanosTotal, swayUploadNanosTotal, swayUploadBytesTotal;
 
+    /**
+     * M79.6: running totals of the miniature cells uploaded to the GPU (each one a rebuilt cell) and the render-thread time of
+     * those uploads (ns); the bench takes differences over a stretch.
+     */
+    public static long cellsUploaded, uploadNanosTotal;
+
     private MiniatureStats() {}
 }

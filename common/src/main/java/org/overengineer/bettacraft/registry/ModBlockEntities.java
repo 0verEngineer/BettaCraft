@@ -107,11 +107,11 @@ public final class ModBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.food.LiveCultureBlockEntity>> LIVE_CULTURE = BLOCK_ENTITIES.register("live_culture",
-            () -> BlockEntityType.Builder.of(org.overengineer.bettacraft.food.LiveCultureBlockEntity::new, ModBlocks.TUBIFEX_DISH.get(), ModBlocks.DAPHNIA_BARREL.get()).build(null));
+            () -> new BlockEntityType<>(org.overengineer.bettacraft.food.LiveCultureBlockEntity::new, java.util.Set.of(ModBlocks.TUBIFEX_DISH.get(), ModBlocks.DAPHNIA_BARREL.get())));
     /** M79.6: culture jars on a block. */
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.food.CultureJarsBlockEntity>> CULTURE_JARS = BLOCK_ENTITIES.register("culture_jars",
-            () -> BlockEntityType.Builder.of(org.overengineer.bettacraft.food.CultureJarsBlockEntity::new, ModBlocks.CULTURE_JARS.get()).build(null));
+            () -> new BlockEntityType<>(org.overengineer.bettacraft.food.CultureJarsBlockEntity::new, java.util.Set.of(ModBlocks.CULTURE_JARS.get())));
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.food.LiveFoodPumpBlockEntity>> LIVE_FOOD_PUMP = BLOCK_ENTITIES.register("live_food_pump",
             () -> new BlockEntityType<>(org.overengineer.bettacraft.food.LiveFoodPumpBlockEntity::new, java.util.Set.of(ModBlocks.LIVE_FOOD_PUMP.get())));

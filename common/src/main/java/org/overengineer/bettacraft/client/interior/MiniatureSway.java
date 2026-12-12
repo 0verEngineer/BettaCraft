@@ -147,12 +147,14 @@ public final class MiniatureSway {
 
     /**
      * The automatic detection: a plant (a bush, a growing plant like kelp or a coral plant; no full cube) that stands in
-     * water (a water plant or waterlogged) and lets light through (drawn as a cross or a plant model).
+     * water (a water plant or waterlogged) and lets light through (drawn as a cross or a plant model). M79.6: not leaves (they are
+     * in {@code replaceable_by_trees} and waterloggable: the leaves of every tree built in a tank swayed, drawn anew on the CPU in
+     * every frame near the tank, the frame time of decorated tanks); a pack can still name them in {@code #bettacraft:swaying_plants}.
      */
     static boolean autoDetect(BlockState s) {
         var b = s.getBlock();
         boolean plant = b instanceof VegetationBlock || b instanceof GrowingPlantBlock || b instanceof BaseCoralPlantTypeBlock
-                || s.is(BlockTags.CORALS) || s.is(BlockTags.WALL_CORALS) || s.is(BlockTags.REPLACEABLE_BY_TREES) && !s.canOcclude();
+                || s.is(BlockTags.CORALS) || s.is(BlockTags.WALL_CORALS) || s.is(BlockTags.REPLACEABLE_BY_TREES) && !s.canOcclude() && !s.is(BlockTags.LEAVES);
         if (!plant || s.canOcclude()) return false;
         // a water plant (its fluid is water), one that can stand in water (waterlogged), or one allowed in the dry interior
         return s.getFluidState().is(FluidTags.WATER) || s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
