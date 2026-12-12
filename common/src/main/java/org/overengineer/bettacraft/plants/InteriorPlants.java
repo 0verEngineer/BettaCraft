@@ -82,6 +82,27 @@ public final class InteriorPlants {
                 .setValue(AquaticPlantBlock.TINT, s.tinted() ? Math.max(0, Math.min(PlantColors.MAX_TINT, tint)) : 0);
     }
 
+    /** M79.6: the state of a block of a plant sitting on face {@code face} (up: as before; only attached plant blocks know the face). */
+    public static BlockState state(PlantSpecies s, PlantPart part, int tint, Direction face) {
+        BlockState st = state(s, part, tint);
+        return st.hasProperty(AttachedPlantBlock.ATTACH) ? st.setValue(AttachedPlantBlock.ATTACH, face) : st;
+    }
+
+    /** M79.6: the world offset of a block of a plant's (upright) shape, turned to the face the plant sits on. */
+    public static BlockPos offset(InteriorPlant p, PlantShapes.Voxel v) {
+        return p.face == Direction.UP ? new BlockPos(v.x(), v.y(), v.z()) : PlantAttach.toWorld(p.face, v.x(), v.y(), v.z());
+    }
+
+    /** M79.6: whether a block of the shape is placed at all (a plant on a side or below a block does not reach into its support). */
+    public static boolean placed(InteriorPlant p, PlantShapes.Voxel v) {
+        return p.face == Direction.UP || v.y() >= 0;
+    }
+
+    /** M79.6: whether the plant spreads by itself once full-grown (epiphytes and mosses over the sides of blocks with the switch on). */
+    public static boolean spreads(PlantSpecies s) {
+        return s.spreads() || PlantAttach.active(s);
+    }
+
     @Nullable
     public static PlantSpecies speciesOf(BlockState s) {
         return s.getBlock() instanceof AquaticPlantBlock b ? b.species() : null;
@@ -131,6 +152,7 @@ public final class InteriorPlants {
 
     /** Room up to the water surface for a plant (fixed once it begins to grow). */
     static int room(double waterLocal, InteriorRegion r, InteriorPlant p) {
+        if (p.face != Direction.UP) return PlantAttach.sideRoom(r.scale()); // M79.6: a plant on a side grows away from it
         // M56: a terrarium plant has the room up to the lid; an aquarium plant above the water (emersed) at most a tank block
         if (p.species.land()) return Math.max(2, r.sizeY() - p.y);
         if (waterLocal > 0 && p.y + 0.5 >= waterLocal) return Math.max(2, Math.min(r.sizeY() - p.y, r.scale()));
@@ -152,6 +174,7 @@ public final class InteriorPlants {
             if (!support.is(ModTags.REEF_SURFACES) || face == Direction.DOWN && s.form() != PlantSpecies.Form.POLYPS) return "needs_reef_rock";
             return null;
         }
+        if (PlantAttach.active(s)) return sideProblem(s, level, supportPos, support, face); // M79.6
         switch (s.form()) {
             case EPIPHYTE -> {
                 if (face == Direction.DOWN || !support.is(ModTags.EPIPHYTE_SURFACES)) return "needs_hardscape";
@@ -168,6 +191,25 @@ public final class InteriorPlants {
                 if (face != Direction.UP || !(floor || hardscape || support.is(ModTags.PLANT_SUBSTRATE))) return "needs_substrate";
             }
         }
+        return null;
+    }
+
+    /**
+     * M79.6: epiphytes and mosses with {@code features.aquaticPlants.epiphyteSides}: the top or any side of a solid block of
+     * the interior (stone, roots, wood, decoration, the sides of substrate), never the glass (the walls of the interior, glass
+     * blocks); epiphytes not on top of the substrate (their rhizome must not be buried) and not below a block, mosses also
+     * hanging below one and on the floor as before.
+     */
+    @Nullable
+    static String sideProblem(PlantSpecies s, ServerLevel level, BlockPos supportPos, BlockState support, Direction face) {
+        if (support.isAir() || support.getBlock() instanceof AquaticPlantBlock || support.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) return "needs_support";
+        if (support.is(ModBlocks.INTERIOR_WALL.get()) || support.is(org.overengineer.bettacraft.platform.Tags.Blocks.GLASS_BLOCKS)
+                || support.is(net.minecraft.tags.BlockTags.IMPERMEABLE)) return "no_glass";
+        boolean epiphyte = s.form() == PlantSpecies.Form.EPIPHYTE || s.onlyOnHardscape();
+        if (epiphyte && face == Direction.DOWN) return "needs_support";
+        boolean floor = Substrate.isFloor(support);
+        if (epiphyte && face == Direction.UP && (floor || support.is(ModTags.PLANT_SUBSTRATE))) return "not_in_substrate";
+        if (!floor && !support.isFaceSturdy(level, supportPos, face) && !support.is(ModTags.EPIPHYTE_SURFACES)) return "needs_support";
         return null;
     }
 
@@ -227,7 +269,8 @@ public final class InteriorPlants {
             return false;
         }
         InteriorPlant p = r.plants().add(s, lx, ly, lz, level.getRandom().nextLong(), 0);
-        level.setBlock(pos, state(s, PlantPart.CUTTING, 0), Block.UPDATE_ALL);
+        if (PlantAttach.active(s)) p.face = face; // M79.6: it grows away from the face it was put on
+        level.setBlock(pos, state(s, PlantPart.CUTTING, 0, p.face), Block.UPDATE_ALL);
         if (stage > 0) {
             p.room = room(waterLocal(level.getServer(), r), r, p);
             p.target = Math.min(stage, s.stages());
@@ -480,7 +523,7 @@ public final class InteriorPlants {
                             TankCare.log(level, c, "log.bettacraft.aquatic_grown", "@" + item(p.species, 0).getDescriptionId());
                         }
                     }
-                } else if (spread && p.species.spreads()) {
+                } else if (spread && spreads(p.species)) {
                     double every = p.species.form() == PlantSpecies.Form.ROSETTE ? 3.0 : p.species.form() == PlantSpecies.Form.STEM ? 1.5 : 1.0;
                     p.progress += days * rate / (dps * every);
                     if (p.progress >= 1) {
@@ -520,6 +563,7 @@ public final class InteriorPlants {
             if (n != null) {
                 changed++;
                 TankCare.log(level, c, n.species.propagation() == PlantSpecies.Propagation.OFFSET ? "log.bettacraft.terrarium_plant.offset"
+                        : PlantAttach.active(n.species) ? "log.bettacraft.aquatic_spread_side"
                         : n.species.form() == PlantSpecies.Form.STEM ? "log.bettacraft.aquatic_side_shoot" : "log.bettacraft.aquatic_runner",
                         "@" + item(n.species, 0).getDescriptionId());
             }
@@ -543,7 +587,7 @@ public final class InteriorPlants {
                             "@" + item(p.species, 0).getDescriptionId());
                 }
             }
-        } else if (spread && p.species.spreads()) {
+        } else if (spread && spreads(p.species)) {
             double every = p.species.form() == PlantSpecies.Form.ROSETTE || p.species.form() == PlantSpecies.Form.CACTUS ? 3.0
                     : p.species.form() == PlantSpecies.Form.STEM ? 1.5 : 1.0;
             p.progress += days * rate / (dps * every);
@@ -704,10 +748,11 @@ public final class InteriorPlants {
     static void loadChunks(ServerLevel interior, InteriorRegion r, InteriorPlant p, PlantShapes.Shape shape) {
         int minX = 0, maxX = 0, minZ = 0, maxZ = 0;
         for (PlantShapes.Voxel v : shape.all()) {
-            minX = Math.min(minX, v.x());
-            maxX = Math.max(maxX, v.x());
-            minZ = Math.min(minZ, v.z());
-            maxZ = Math.max(maxZ, v.z());
+            BlockPos o = offset(p, v); // M79.6
+            minX = Math.min(minX, o.getX());
+            maxX = Math.max(maxX, o.getX());
+            minZ = Math.min(minZ, o.getZ());
+            maxZ = Math.max(maxZ, o.getZ());
         }
         int wx = r.originX() + p.x, wz = r.originZ() + p.z;
         for (int cx = (wx + minX) >> 4; cx <= (wx + maxX) >> 4; cx++)
@@ -738,17 +783,18 @@ public final class InteriorPlants {
         }
         int to = p.target;
         Long2ObjectOpenHashMap<PlantPart> want = new Long2ObjectOpenHashMap<>();
-        if (to > 0) for (PlantShapes.Voxel v : shape.at(to)) want.put(root.offset(v.x(), v.y(), v.z()).asLong(), v.part());
+        if (to > 0) for (PlantShapes.Voxel v : shape.at(to)) if (placed(p, v)) want.put(root.offset(offset(p, v)).asLong(), v.part());
         // what goes: blocks of the stages above the target
         if (p.stage > to) {
             for (PlantShapes.Voxel v : shape.at(p.stage)) {
-                BlockPos at = root.offset(v.x(), v.y(), v.z());
+                if (!placed(p, v)) continue;
+                BlockPos at = root.offset(offset(p, v));
                 if (want.containsKey(at.asLong()) || at.equals(root)) continue;
                 if (interior.getBlockState(at).is(block) && !claimedByOther(r, p, at)) interior.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
         // the root, then everything reachable from it
-        BlockState rootState = state(p.species, to == 0 ? PlantPart.CUTTING : PlantPart.ROOT, p.tint);
+        BlockState rootState = state(p.species, to == 0 ? PlantPart.CUTTING : PlantPart.ROOT, p.tint, p.face);
         if (interior.getBlockState(root) != rootState) interior.setBlock(root, rootState, Block.UPDATE_CLIENTS);
         int count = 1, surface = 0;
         if (to > 0) {
@@ -774,7 +820,7 @@ public final class InteriorPlants {
                             boolean ours = now.is(block) && now.getValue(AquaticPlantBlock.PART) != PlantPart.ROOT
                                     && now.getValue(AquaticPlantBlock.PART) != PlantPart.CUTTING;
                             if (!now.isAir() && !ours) continue; // decoration, another species, another root
-                            BlockState st = state(p.species, part, p.tint);
+                            BlockState st = state(p.species, part, p.tint, p.face);
                             if (now != st) interior.setBlock(m, st, Block.UPDATE_CLIENTS);
                             count++;
                             if (part.surface() || m.getY() >= topY && p.species.form() == PlantSpecies.Form.STEM) surface++;
@@ -796,7 +842,9 @@ public final class InteriorPlants {
             if (Math.abs(o.x - lx) > 48 || Math.abs(o.z - lz) > 48 || Math.abs(o.y - ly) > 64) continue;
             if (o.x == lx && o.y == ly && o.z == lz) return true;
             for (PlantShapes.Voxel v : shape(r, o).at(o.stage)) {
-                if (o.x + v.x() == lx && o.y + v.y() == ly && o.z + v.z() == lz) return true;
+                if (!placed(o, v)) continue;
+                BlockPos d = offset(o, v);
+                if (o.x + d.getX() == lx && o.y + d.getY() == ly && o.z + d.getZ() == lz) return true;
             }
         }
         return false;
@@ -813,7 +861,9 @@ public final class InteriorPlants {
             if (o.x == lx && o.y == ly && o.z == lz) return o;
             if (Math.abs(o.x - lx) > 48 || Math.abs(o.z - lz) > 48 || Math.abs(o.y - ly) > 64 || o.stage <= 0) continue;
             for (PlantShapes.Voxel v : shape(r, o).at(o.stage)) {
-                if (o.x + v.x() == lx && o.y + v.y() == ly && o.z + v.z() == lz) {
+                if (!placed(o, v)) continue;
+                BlockPos dv = offset(o, v);
+                if (o.x + dv.getX() == lx && o.y + dv.getY() == ly && o.z + dv.getZ() == lz) {
                     int d = Math.abs(o.x - lx) + Math.abs(o.y - ly) + Math.abs(o.z - lz);
                     if (d < bestD) {
                         bestD = d;
@@ -834,7 +884,8 @@ public final class InteriorPlants {
         BlockPos root = r.toWorld(p.x, p.y, p.z);
         AquaticPlantBlock block = block(p.species);
         for (PlantShapes.Voxel v : shape.at(Math.max(p.stage, 1))) {
-            BlockPos at = root.offset(v.x(), v.y(), v.z());
+            if (!placed(p, v)) continue;
+            BlockPos at = root.offset(offset(p, v));
             if (at.equals(root) && keepRoot) continue;
             if (interior.getBlockState(at).is(block) && !claimedByOther(r, p, at)) {
                 interior.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -848,6 +899,7 @@ public final class InteriorPlants {
     @Nullable
     static InteriorPlant offshoot(ServerLevel interior, InteriorRegion r, InteriorPlant p) {
         if (r.plants().size() >= maxPerTank()) return null;
+        if (PlantAttach.active(p.species)) return offshootOnSides(interior, r, p); // M79.6
         var rnd = interior.getRandom();
         int[] dist = p.species.propagation() == PlantSpecies.Propagation.OFFSET ? new int[]{2, 4} : switch (p.species.form()) { // M56: offsets stay close
             case STEM -> new int[]{2, 4};
@@ -884,6 +936,66 @@ public final class InteriorPlants {
         return null;
     }
 
+    /**
+     * M79.6: an epiphyte or moss spreads onto a free side (or the top) of the same or a neighbouring block: a free place a
+     * few interior blocks from it with a support next to it that it may sit on ({@link #supportProblem}), on the same side of
+     * the water surface as the plant. Reproducible: the random numbers come from the plant's seed and the plant count of the
+     * tank (the same tank grows the same way).
+     */
+    @Nullable
+    static InteriorPlant offshootOnSides(ServerLevel interior, InteriorRegion r, InteriorPlant p) {
+        net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create(p.seed * 31L + r.plants().nextId() * 0x9E3779B97F4A7C15L);
+        double u = Math.max(0.5, r.scale() / 16.0);
+        int far = Math.max(MIN_ROOT_DISTANCE + 1, (int) Math.round(4 * u));
+        double wl = waterLocal(interior.getServer(), r);
+        boolean above = wl > 0 && p.y + 0.5 >= wl;
+        Direction[] faces = Direction.values().clone();
+        for (int attempt = 0; attempt < 24; attempt++) {
+            int dx = rnd.nextInt(2 * far + 1) - far, dy = rnd.nextInt(2 * far + 1) - far, dz = rnd.nextInt(2 * far + 1) - far;
+            if (Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz))) < MIN_ROOT_DISTANCE) continue;
+            int x = p.x + dx, y = p.y + dy, z = p.z + dz;
+            if (y < 0 || (wl > 0 && y + 0.5 >= wl) != above) continue;
+            BlockPos at = r.toWorld(x, y, z);
+            if (!r.containsShapeInterior(at) || tooClose(r, x, y, z, null)) continue;
+            int cx = at.getX() >> 4, cz = at.getZ() >> 4;
+            if (interior.getChunkSource().getChunkNow(cx, cz) == null) {
+                ChunkPos cp = new ChunkPos(cx, cz);
+                interior.getChunkSource().addRegionTicket(InteriorPreparation.TICKET, cp, 0, cp);
+                interior.getChunk(cx, cz);
+                chunkLoads++;
+            }
+            if (!interior.getBlockState(at).isAir()) continue;
+            // the faces in a random order (the top is as likely as each side)
+            for (int i = faces.length - 1; i > 0; i--) {
+                int j = rnd.nextInt(i + 1);
+                Direction t = faces[i];
+                faces[i] = faces[j];
+                faces[j] = t;
+            }
+            Direction face = null;
+            for (Direction f : faces) {
+                BlockPos sp = at.relative(f.getOpposite());
+                if (!r.containsShapeInterior(sp) && !r.containsShell(sp)) continue;
+                if (supportProblem(p.species, interior, sp, interior.getBlockState(sp), f) == null) {
+                    face = f;
+                    break;
+                }
+            }
+            if (face == null) continue;
+            InteriorPlant n = r.plants().add(p.species, x, y, z, rnd.nextLong(), 0);
+            n.face = face;
+            n.room = room(wl, r, n);
+            n.target = 1;
+            n.tint = p.tint;
+            n.redness = p.redness;
+            interior.setBlock(at, state(p.species, PlantPart.CUTTING, p.tint, face), Block.UPDATE_CLIENTS);
+            apply(interior, r, n);
+            if (org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug) org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug("{} spread to {}", p, n);
+            return n;
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------ tests and smoke scenes
 
     /**
@@ -892,12 +1004,19 @@ public final class InteriorPlants {
      */
     @Nullable
     public static InteriorPlant plantAt(ServerLevel interior, InteriorRegion r, PlantSpecies s, int lx, int ly, int lz, int stage, long seed) {
+        return plantAt(interior, r, s, lx, ly, lz, stage, seed, Direction.UP);
+    }
+
+    /** M79.6: {@link #plantAt} on a face of the block next to it (up: on top as before; only epiphytes and mosses turn). */
+    @Nullable
+    public static InteriorPlant plantAt(ServerLevel interior, InteriorRegion r, PlantSpecies s, int lx, int ly, int lz, int stage, long seed, Direction face) {
         BlockPos at = r.toWorld(lx, ly, lz);
         int cx = at.getX() >> 4, cz = at.getZ() >> 4;
         interior.getChunk(cx, cz);
         if (!interior.getBlockState(at).canBeReplaced()) return null;
         InteriorPlant p = r.plants().add(s, lx, ly, lz, seed, 0);
-        interior.setBlock(at, state(s, PlantPart.CUTTING, 0), Block.UPDATE_CLIENTS);
+        if (PlantAttach.attachable(s)) p.face = face;
+        interior.setBlock(at, state(s, PlantPart.CUTTING, 0, p.face), Block.UPDATE_CLIENTS);
         p.room = room(waterLocal(interior.getServer(), r), r, p);
         p.target = Math.max(0, Math.min(stage, s.stages()));
         apply(interior, r, p);

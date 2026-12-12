@@ -394,10 +394,13 @@ public final class GuideGen {
         Table tb = new Table();
         tb.row(t("Growth form", "Wuchsform"), p.rolls() ? t("ball of algae (lies loose)", "Algenkugel (liegt lose)") : form(p.form()));
         tb.row(t("Grows on", "Wächst auf"), p.marine() ? t("reef rock, live rock", "Riffgestein, lebendem Gestein") : switch (p.form()) {
-            case EPIPHYTE -> t("stone and wood (also decoration)", "Stein und Holz (auch Deko)");
-            case MOSS -> p.onlyOnHardscape() ? t("stone and wood (also decoration); or floating on the surface", "Stein und Holz (auch Deko); oder schwimmend an der Oberfläche")
+            // M79.6: on the top or any side of a block (features.aquaticPlants.epiphyteSides)
+            case EPIPHYTE -> t("the top or a side of stone, wood and decoration, the sides of the substrate (not the glass, never buried in the substrate)",
+                    "der Oberseite oder einer Seite von Stein, Holz und Deko, den Seiten des Bodengrunds (nicht am Glas, nie im Bodengrund vergraben)");
+            case MOSS -> p.onlyOnHardscape() ? t("the top or a side of stone, wood and decoration (not the glass); or floating on the surface",
+                    "der Oberseite oder einer Seite von Stein, Holz und Deko (nicht am Glas); oder schwimmend an der Oberfläche")
                     : p.rolls() ? t("the floor or any solid block (it lies there and rolls with the current)", "dem Boden oder jedem festen Block (liegt dort und rollt mit der Strömung)")
-                    : t("any solid block", "jedem festen Block");
+                    : t("the top, a side or the underside of any solid block (not the glass)", "der Oberseite, einer Seite oder der Unterseite jedes festen Blocks (nicht am Glas)");
             default -> p.alsoOnHardscape() ? t("substrate (sand, gravel, dirt, the interior floor), also stone and wood",
                     "Bodengrund (Sand, Kies, Erde, Innenboden), auch Stein und Holz")
                     : t("substrate (sand, gravel, dirt, the interior floor)", "Bodengrund (Sand, Kies, Erde, Innenboden)");
@@ -468,8 +471,8 @@ public final class GuideGen {
         tb.row(t("Habitat", "Lebensraum"), habitat(p.habitat()));
         tb.row(t("Growth form", "Wuchsform"), form(p.form()));
         tb.row(t("Grows on", "Wächst auf"), switch (p.form()) {
-            case EPIPHYTE -> t("stone and wood (also decoration), soil", "Stein und Holz (auch Deko), Erde");
-            case MOSS -> t("any solid block", "jedem festen Block");
+            case EPIPHYTE -> t("the top or a side of stone, wood and decoration, soil", "der Oberseite oder einer Seite von Stein, Holz und Deko, Erde");
+            case MOSS -> t("the top, a side or the underside of any solid block (not the glass)", "der Oberseite, einer Seite oder der Unterseite jedes festen Blocks (nicht am Glas)");
             default -> t("soil, sand or gravel on the land (above the water)", "Erde, Sand oder Kies auf dem Land (über dem Wasser)");
         });
         tb.row(t("Light", "Licht"), light(p.light()));
@@ -515,6 +518,13 @@ public final class GuideGen {
     }
 
     private String spreads(PlantSpecies p) {
+        // M79.6: epiphytes and mosses onto free sides nearby
+        if (org.overengineer.bettacraft.plants.PlantAttach.attachable(p)) {
+            return p.propagation() == PlantSpecies.Propagation.OFFSET
+                    ? t("offsets onto free sides nearby (config `features.aquaticPlants.epiphyteSides`)", "Ableger auf freie Seiten in der Nähe (Einstellung `features.aquaticPlants.epiphyteSides`)")
+                    : t("onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)",
+                    "auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)");
+        }
         if (!p.spreads()) return t("no", "nein");
         if (p.land()) { // M56
             if (p.propagation() == PlantSpecies.Propagation.OFFSET) return t("offsets around it", "Ableger rundherum");
@@ -661,7 +671,7 @@ public final class GuideGen {
                 case CUTTING -> bold(t("Cuttings", "Stecklinge")) + t(": shears on a grown plant give " + p.cuttingsPerTrim(p.trimStages()) + " cutting(s) per trim",
                         ": eine Schere an einer gewachsenen Pflanze gibt " + p.cuttingsPerTrim(p.trimStages()) + " Steckling(e) pro Schnitt");
             };
-            if (p.spreads()) s += t("; it also spreads by itself (" + spreads(p) + ")", "; sie breitet sich auch selbst aus (" + spreads(p) + ")");
+            if (p.spreads() || org.overengineer.bettacraft.plants.PlantAttach.attachable(p)) s += t("; it also spreads by itself (" + spreads(p) + ")", "; sie breitet sich auch selbst aus (" + spreads(p) + ")");
             return s;
         }
         if (kind.equals("plant")) {
@@ -671,7 +681,7 @@ public final class GuideGen {
                     + n + (n == 1 ? " cutting" : " cuttings") + " per trim", ": eine Schere an " + (p.marine() ? "einer gewachsenen Koralle" : "einer gewachsenen Pflanze")
                     + " gibt " + n + " Ableger pro Schnitt");
             if (p.form() == PlantSpecies.Form.EPIPHYTE) s += t("; breaking a rhizome piece divides it", "; ein abgebautes Rhizomstück teilt sie");
-            if (p.spreads()) s += t("; it also spreads by itself (" + spreads(p) + ")", "; sie breitet sich auch selbst aus (" + spreads(p) + ")");
+            if (p.spreads() || org.overengineer.bettacraft.plants.PlantAttach.attachable(p)) s += t("; it also spreads by itself (" + spreads(p) + ")", "; sie breitet sich auch selbst aus (" + spreads(p) + ")");
             return s;
         }
         if (kind.equals("floating")) {

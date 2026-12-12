@@ -41,7 +41,7 @@ final class LangM32d {
         q(a, "dynasty", "Dynasty", "Raise a betta of the fifth generation.");
         q(a, "interior", "Honey, I Shrunk Myself", "Sneak and right-click a tank to step into its interior, a world of its own at 16 blocks per tank block.");
         q(a, "substrate", "Groundwork", "Lay substrate on the interior floor: sneak and right-click it with sand, gravel or soil.");
-        q(a, "plants", "Green Thumb", "Plant aquarium plants in the substrate. Plants take up waste and give the fish cover.");
+        q(a, "plants", "Green Thumb", "Plant aquarium plants in the substrate, and tie Java fern, Anubias and the mosses onto the top or a side of stones and roots: they grow away from it and spread over the free sides around. Plants take up waste and give the fish cover.");
         q(a, "co2", "Fizz", "Plants need CO2: a bio CO2 bottle with yeast beside the tank makes them grow faster, a CO2 cylinder even more. Too much CO2 harms the fish, so watch the values.");
         q(a, "sea_water", "Salt Water", "Mix sea salt into reverse osmosis water, or bring sea water from the ocean, for a reef tank.");
         q(a, "skimmer", "Clean Reef", "A protein skimmer and live rock keep salt water clean.");

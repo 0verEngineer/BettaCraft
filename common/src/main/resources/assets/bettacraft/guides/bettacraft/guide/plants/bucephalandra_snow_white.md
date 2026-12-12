@@ -19,10 +19,10 @@ item_ids:
 | | |
 |---|---|
 | Growth form | epiphyte (rhizome) |
-| Grows on | stone and wood (also decoration) |
+| Grows on | the top or a side of stone, wood and decoration, the sides of the substrate (not the glass, never buried in the substrate) |
 | Light | medium |
 | Full size | after about 26 days |
-| Spreads | no |
+| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
 | Cuttings per trim | 1 |
 | Colour | greenish; white to pink only in strong light (fully under an LED panel or a high-power LED) |
 
@@ -35,6 +35,6 @@ item_ids:
 
 * **Fishing** in rivers: 0.03 % per catch (about 1 in 3100 catches), instead of the fish.
 * **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it.
+* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

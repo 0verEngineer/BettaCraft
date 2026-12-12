@@ -11,6 +11,14 @@ feature: aquaticPlants.enabled
 
 Epiphytes grow on a rhizome that sits on **stone or wood**, not in the substrate: rocks, logs, planks and the decoration. They are slow and content with little light. Java moss, Christmas moss and flame moss hold on to any solid block; Riccia is tied onto stone or wood (or floats on the surface), the Marimo ball lies on the floor and rolls with the current.
 
+## On the sides of blocks
+
+Epiphytes and mosses sit on the **top or any side** of a solid block in the tank interior: rocks, roots, logs, planks, the decoration and the sides of a heap of substrate. Right-click the face with the cutting; the plant grows away from that face, so a Java fern on the side of a rock stands out sideways and a moss on a wall covers it like a mat. Mosses also hang **below** a block. They never grow on the glass (the walls of the interior, glass blocks), and an epiphyte's rhizome is never buried in the substrate (not on top of it, only at its sides).
+
+Full-grown, an epiphyte or moss **spreads** by itself: now and then a young plant grows onto a free side of the same rock or of a block next to it, at the speed of the species' growth (the same light, CO2 and fertilizer make it faster). Trim them or take them out like any other plant. Breaking the rock under a plant leaves the plant where it is. Off with the setting `features.aquaticPlants.epiphyteSides`: epiphytes only on top of stone and wood, growing upright, and they do not spread.
+
+![Java fern, Anubias and moss on the sides of rocks](../images/m796_epiphyte_sides.png)
+
 ## Species
 
 | | Plant | Growth form | Light | Full size |

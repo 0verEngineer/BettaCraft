@@ -19,10 +19,10 @@ Christmas-Moos (*Vesicularia montagnei*) aus Asien: flache Wedel in Etagen wie k
 | | |
 |---|---|
 | Wuchsform | Moos |
-| Wächst auf | jedem festen Block |
+| Wächst auf | der Oberseite, einer Seite oder der Unterseite jedes festen Blocks (nicht am Glas) |
 | Licht | wenig |
 | Volle Größe | nach etwa 8 Tagen |
-| Breitet sich aus | nein |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
 | Ableger pro Schnitt | 2 |
 
 ## Haltung
@@ -36,6 +36,6 @@ Christmas-Moos (*Vesicularia montagnei*) aus Asien: flache Wedel in Etagen wie k
 * **Angeln** in Flüssen: 0,1 % pro Fang (etwa 1 von 1033 Fängen), statt des Fischs.
 * **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
 * **Schere** an einem wilden Pflanzenbestand in üppigen Höhlen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt.
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).
