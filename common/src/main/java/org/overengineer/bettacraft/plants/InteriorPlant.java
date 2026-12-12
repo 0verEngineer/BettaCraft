@@ -38,6 +38,11 @@ public final class InteriorPlant {
     public int shapeVersion = PlantShapes.VERSION;
     /** M56: how far a terrarium plant languishes in a bad climate (at 1 it loses a stage, {@link LandPlants#wilt}). */
     public double wilt;
+    /**
+     * M79.6: the face of the block the plant sits on ({@link PlantAttach}): up for a plant on top (every plant before M79.6),
+     * a side for an epiphyte or moss on the side of a block, down for a moss hanging under one. Its shape grows away from it.
+     */
+    public net.minecraft.core.Direction face = net.minecraft.core.Direction.UP;
 
     public InteriorPlant(int id, PlantSpecies species, int x, int y, int z, long seed, int stage) {
         this.id = id;
@@ -74,6 +79,7 @@ public final class InteriorPlant {
         t.putDouble("redness", redness);
         t.putInt("shape", shapeVersion);
         if (wilt > 0) t.putDouble("wilt", wilt); // M56
+        if (face != net.minecraft.core.Direction.UP) t.putString("face", face.getSerializedName()); // M79.6
         return t;
     }
 
@@ -86,19 +92,23 @@ public final class InteriorPlant {
         InteriorPlant pl = new InteriorPlant(t.getIntOr("id", 0), s, p[0], p[1], p[2], t.getLongOr("seed", 0L),
                 Math.max(0, Math.min(s.stages(), t.getIntOr("stage", 0))));
         pl.target = t.contains("target") ? Math.max(0, Math.min(s.stages(), t.getIntOr("target", 0))) : pl.stage;
-        pl.progress = t.getDoubleOr("progress", 0d);
+        pl.progress = t.getDoubleOr("progress", 0D);
         pl.tint = t.getIntOr("tint", 0);
         pl.blocks = Math.max(1, t.getIntOr("blocks", 0));
         pl.surface = t.getIntOr("surface", 0);
         pl.room = t.getIntOr("room", 0);
-        pl.redness = t.getDoubleOr("redness", 0d);
+        pl.redness = t.getDoubleOr("redness", 0D);
         pl.shapeVersion = t.contains("shape") ? t.getIntOr("shape", 0) : 1;
-        pl.wilt = t.getDoubleOr("wilt", 0d);
+        pl.wilt = t.getDoubleOr("wilt", 0D);
+        if (t.contains("face")) { // M79.6
+            net.minecraft.core.Direction f = net.minecraft.core.Direction.byName(t.getStringOr("face", ""));
+            if (f != null) pl.face = f;
+        }
         return pl;
     }
 
     @Override
     public String toString() {
-        return species.id() + "#" + id + "@" + x + "," + y + "," + z + " stage " + stage + (target != stage ? "->" + target : "");
+        return species.id() + "#" + id + "@" + x + "," + y + "," + z + (face != net.minecraft.core.Direction.UP ? " on " + face.getSerializedName() : "") + " stage " + stage + (target != stage ? "->" + target : "");
     }
 }
