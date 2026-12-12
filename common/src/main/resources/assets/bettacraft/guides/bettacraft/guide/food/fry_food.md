@@ -32,7 +32,8 @@ Infusoria are tiny single-celled animals that grow in water with plant matter.
 
 1. Mix a <ItemLink id="bettacraft:swamp_water_bottle" /> with **seagrass or any leaves**: an
    <ItemLink id="bettacraft:infusoria_culture" />.
-2. Wait **one in-game day**. The culture ripens in your inventory, in a chest or on the ground.
+2. Wait **one in-game day**. The culture ripens in your inventory, in a chest, on the ground or
+   [set down on a block](culture_jars.md) (sneak + right-click on the top of a block).
 3. It turns into a <ItemLink id="bettacraft:infusoria" />.
 
 ## Artemia nauplii

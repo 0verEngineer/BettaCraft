@@ -26,7 +26,8 @@ hält eine Kultur davon, ohne Fische darin.
 2. Die Kultur mit ein paar **Daphnien** starten: eine Flasche Sumpfwasser bringt manchmal welche mit
    (`liveFood.bottleDaphniaChance`).
 3. Mit **Hefe** oder **Grünwasser** füttern (`#bettacraft:daphnia_food`; Grünwasser nährt mehr). Grünwasser: Sumpfwasser
-   mit Knochenmehl ergibt einen Grünwasser-Ansatz, der nach einem Tag im Licht grün wird. Von Hand behältst du die leere
+   mit Knochenmehl ergibt einen Grünwasser-Ansatz, der nach einem Tag im Licht grün wird (auch
+   [auf einem Block hingestellt](culture_jars.md)). Von Hand behältst du die leere
    Flasche, aus einem Trichter bleibt sie im Fass (ein Trichter darunter holt sie heraus).
 4. Es braucht **Licht** 9 oder mehr und keine **heiße Sonne**: in einem heißen Biom (Wüste, Savanne, Tafelberge) stirbt
    ein Fass unter freiem Himmel am Tag, also in den Schatten mit einer Lampe stellen. Im Nether ist es immer zu heiß.

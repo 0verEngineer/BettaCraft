@@ -1388,6 +1388,21 @@ def m79_5(out_en: Path) -> None:
     save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "cabinet_front_menu.png")
 
 
+# M79.6 scene (DevClientSmokeM796Cult, -Psmoketestm796cult, 1280 x 960): culture jars on a shelf, one to four per block, fresh
+# next to ripe (close up of the shelf, without the sky)
+M796_JARS = ("bettacraft_m796cult_close_four", (0, 280, 1280, 680))
+
+
+def m79_6(out_en: Path) -> None:
+    shot, box = M796_JARS
+    src = SHOTS / f"{shot}.png"
+    if not src.exists():
+        print("missing", src)
+        return
+    im = Image.open(src).convert("RGB").crop(box)
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "culture_jars.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1402,6 +1417,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m79.6"]:
+        m79_6(out_en)
+        return 0
     if sys.argv[1:] == ["m79.5"]:
         m79_5(out_en)
         return 0
