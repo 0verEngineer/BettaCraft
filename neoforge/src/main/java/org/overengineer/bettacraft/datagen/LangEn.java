@@ -696,6 +696,9 @@ final class LangEn {
         a.accept("bettacraft.configuration.miniaturePlantSwayTimeBudget", "Frame time for swaying plants (ms)");
         a.accept("bettacraft.configuration.miniaturePlantSwayTimeBudget.tooltip",
                 "Frame time in milliseconds the swaying plants of the miniatures may take. Over it, every plant is updated a little less often, and only at the limit the sway distance shrinks from the far end; no plant stands still");
+        a.accept("bettacraft.configuration.miniatureShaderFlush", "Flush before miniatures with shaders");
+        a.accept("bettacraft.configuration.miniatureShaderFlush.tooltip",
+                "With a shader pack: send the frame's commands so far to the graphics card right before the tank miniatures are drawn, so it does not sit idle. Faster frames with a pack, no effect without one. Turn off if it makes your frames slower");
         a.accept("bettacraft.configuration.logMiniatureStats", "Log miniature statistics");
         a.accept("bettacraft.configuration.logMiniatureStats.tooltip", "Write mesh build and sync statistics of tank miniatures to the log (for debugging)");
         a.accept("bettacraft.configuration.sound", "Sounds");

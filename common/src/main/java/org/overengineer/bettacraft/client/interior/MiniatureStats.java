@@ -80,5 +80,8 @@ public final class MiniatureStats {
      */
     public static long cellsUploaded, uploadNanosTotal;
 
+    /** M79.7: running total of the flushes before the miniatures' draws (shader pack in use, {@code render.miniatureShaderFlush}). */
+    public static long shaderFlushes;
+
     private MiniatureStats() {}
 }
