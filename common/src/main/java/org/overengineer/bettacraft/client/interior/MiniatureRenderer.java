@@ -385,14 +385,28 @@ public final class MiniatureRenderer {
      * When the light around the tank changes, the miniature is lit again. Three tank blocks are checked every frame; M30 part b:
      * once a second the light of every tank block (a hash): the meshes keep the light of the moment they were built, so a cell
      * built before the world's light reached its tank block (a tank built in freshly loaded chunks, where the client gets the
-     * light later) stayed dark for good when the three checked blocks were lit already (the dark floor stripes).
+     * light later) stayed dark for good when the three checked blocks were lit already (the dark floor stripes). M79.6: that hash
+     * is worked out a slice per frame (a twentieth of the tank's blocks; a big tank has 16384, all at once took milliseconds in one
+     * frame every second), and it covers which tank columns hide their bottom ({@link RegionBlockGetter#hiddenBottoms}).
      */
     private static int lightKey(Minecraft mc, TankData t, ClientRegion region) {
         BlockPos c = t.min().offset(t.sizeX() / 2, t.sizeY() / 2, t.sizeZ() / 2);
-        long now = mc.level.getGameTime();
-        if (region.lightHashAt < 0 || now - region.lightHashAt >= 20 || now < region.lightHashAt) {
-            region.lightHashAt = now;
-            region.lightHash = lightHash(mc, t);
+        int total = t.sizeX() * t.sizeY() * t.sizeZ();
+        if (region.lightHashAt < 0 || region.lightCursor > total) {
+            // the first time (or the tank changed size): all at once, the first meshes need it
+            region.lightHashAt = 0;
+            region.lightHash = lightHash(mc, t, 0, total, 1) * 31 + RegionBlockGetter.hiddenBottomsHash(RegionBlockGetter.hiddenBottoms(mc.level, t));
+            region.lightCursor = 0;
+            region.lightPartial = 1;
+        } else {
+            int n = Math.min(total - region.lightCursor, Math.max(64, (total + 19) / 20));
+            region.lightPartial = lightHash(mc, t, region.lightCursor, n, region.lightPartial);
+            region.lightCursor += n;
+            if (region.lightCursor >= total) {
+                region.lightHash = region.lightPartial * 31 + RegionBlockGetter.hiddenBottomsHash(RegionBlockGetter.hiddenBottoms(mc.level, t));
+                region.lightCursor = 0;
+                region.lightPartial = 1;
+            }
         }
         return mc.level.getBrightness(LightLayer.BLOCK, c) * 31 + mc.level.getBrightness(LightLayer.SKY, c)
                 + mc.level.getBrightness(LightLayer.BLOCK, t.min()) * 961 + mc.level.getBrightness(LightLayer.SKY, t.max()) * 29791
@@ -401,15 +415,19 @@ public final class MiniatureRenderer {
 
     /** M30 part b: a hash of the block and sky light of all tank blocks. */
     static int lightHash(Minecraft mc, TankData t) {
-        int h = 1;
+        return lightHash(mc, t, 0, t.sizeX() * t.sizeY() * t.sizeZ(), 1);
+    }
+
+    /** M79.6: the hash {@code h} continued over {@code n} tank blocks from block index {@code from} (x fastest, then z, then y). */
+    static int lightHash(Minecraft mc, TankData t, int from, int n, int h) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         BlockPos min = t.min();
-        for (int y = 0; y < t.sizeY(); y++)
-            for (int z = 0; z < t.sizeZ(); z++)
-                for (int x = 0; x < t.sizeX(); x++) {
-                    p.set(min.getX() + x, min.getY() + y, min.getZ() + z);
-                    h = h * 31 + (mc.level.getBrightness(LightLayer.BLOCK, p) << 4 | mc.level.getBrightness(LightLayer.SKY, p));
-                }
+        int sx = t.sizeX(), sz = t.sizeZ();
+        for (int i = from; i < from + n; i++) {
+            int x = i % sx, z = (i / sx) % sz, y = i / (sx * sz);
+            p.set(min.getX() + x, min.getY() + y, min.getZ() + z);
+            h = h * 31 + (mc.level.getBrightness(LightLayer.BLOCK, p) << 4 | mc.level.getBrightness(LightLayer.SKY, p));
+        }
         return h;
     }
 
@@ -458,6 +476,8 @@ public final class MiniatureRenderer {
             light = RegionBlockGetter.captureLight(level, t.min(), t.sizeX(), t.sizeY(), t.sizeZ());
         }
         boolean[] cells = RegionBlockGetter.cells(t);
+        // M79.6: the substrate's bottom faces only where the tank's bottom can be seen (a travelling tank keeps them all)
+        boolean[] hidden = daylight ? null : RegionBlockGetter.hiddenBottoms(level, t);
         if (region.pendingJobs == 0) {
             region.waveStart = System.nanoTime();
             region.waveWorkerNanos = 0;
@@ -480,7 +500,7 @@ public final class MiniatureRenderer {
             boolean shade = !region.shaderPack;
             region.jobLevel.put(cell, plantLevel);
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
-                    t.sizeX(), t.sizeY(), t.sizeZ(), light, cells);
+                    t.sizeX(), t.sizeY(), t.sizeZ(), light, cells).hiddenBottom(hidden);
             int id = region.id;
             // M77: the near tanks (level 2) under a shader pack in the entity format: the pack lights their leaves as before M77
             Builders out = new Builders(plantLevel >= 1, !shade && plantLevel >= 2);
@@ -711,8 +731,10 @@ public final class MiniatureRenderer {
                     if (r.plantLevel >= 1 && MiniaturePlants.builtLevel(region) >= 1) region.plantBytes = MiniaturePlants.staticBytes(region);
                 }
                 region.waveCells++;
+                MiniatureStats.cellsUploaded++;
             } finally {
                 r.free();
+                MiniatureStats.uploadNanosTotal += System.nanoTime() - u0;
                 if (region != null) {
                     region.waveUploadNanos += System.nanoTime() - u0;
                     if (region.pendingJobs == 0 && region.dirtyCells.isEmpty() && region.waveCells > 0) logWave(region);
