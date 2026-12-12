@@ -161,7 +161,11 @@ public final class PathfindingGameTests {
         double top = terrain.ground(x, z), floor = terrain.groundAt(x, terrain.ground(t.min().getX() + 0.15, t.min().getZ() + 0.15) + 0.1, z);
         h.assertTrue(top > floor + 0.3, "under the roof the floor is lower than the top: " + floor + " / " + top);
         SplittableRandom rnd = new SplittableRandom(21);
-        double[] spot = terrain.shelter(t.min().getX() + 0.15, terrain.ground(t.min().getX() + 0.15, t.min().getZ() + 0.15), t.min().getZ() + 0.15, 1.5, rnd);
+        // a search samples 16 random spots; a few searches (the animals search again and again) find the table
+        double[] spot = null;
+        for (int n = 0; n < 6 && spot == null; n++) {
+            spot = terrain.shelter(t.min().getX() + 0.15, terrain.ground(t.min().getX() + 0.15, t.min().getZ() + 0.15), t.min().getZ() + 0.15, 1.5, rnd);
+        }
         h.assertTrue(spot != null, "a sheltered spot under the table");
         int under = 0;
         for (int n = 0; n < 6; n++) {
