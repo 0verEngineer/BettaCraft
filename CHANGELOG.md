@@ -78,6 +78,13 @@ and a cabinet group holds two heaters or coolers per external filter.
   glass): the recipes named only an oak cabinet, a stone brick cabinet and a plain glass tank as their result. JEI now
   shows each recipe with the material and the result cycling together, REI and EMI one recipe per wood, stone and glass.
 - The stone cabinet recipe also matches when another mod checks recipes without a world (crafting grids of other mods).
+- The miniature of a tank ends at the inner face of the glass (the glass counts as one pixel thick); the substrate and
+  blocks built against the glass no longer run on under the glass rim. The water's side faces moved in with it, so
+  blocks at the glass are still not tinted.
+- Trees built in a tank made the frame rate drop near the tank: their leaves were taken for swaying water plants and
+  drawn anew on the CPU every frame. Leaves now stand still (a pack can still name them in `#bettacraft:swaying_plants`).
+- Faster miniatures: the substrate's underside is only drawn where the tank's bottom can be seen (half the floor's
+  quads), and the once-a-second light check of big tanks is spread over the frames.
 
 ### Development
 - Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
