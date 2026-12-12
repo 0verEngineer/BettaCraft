@@ -1,124 +1,1044 @@
 {
   "variants": {
-    "part=cutting,tint=0": {
+    "attach=down,part=cutting,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 180
+    },
+    "attach=down,part=cutting,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 180
+    },
+    "attach=down,part=cutting,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 180
+    },
+    "attach=down,part=cutting,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 180
+    },
+    "attach=down,part=leaf,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=leaf,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=leaf,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=leaf,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=mat,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 180
+    },
+    "attach=down,part=mat,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 180
+    },
+    "attach=down,part=mat,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 180
+    },
+    "attach=down,part=mat,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 180
+    },
+    "attach=down,part=moss,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 180
+    },
+    "attach=down,part=moss,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 180
+    },
+    "attach=down,part=moss,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 180
+    },
+    "attach=down,part=moss,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 180
+    },
+    "attach=down,part=pad,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 180
+    },
+    "attach=down,part=pad,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 180
+    },
+    "attach=down,part=pad,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 180
+    },
+    "attach=down,part=pad,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 180
+    },
+    "attach=down,part=rhizome,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=rhizome,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=rhizome,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=rhizome,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=ribbon,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 180
+    },
+    "attach=down,part=ribbon,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 180
+    },
+    "attach=down,part=ribbon,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 180
+    },
+    "attach=down,part=ribbon,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 180
+    },
+    "attach=down,part=root,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=root,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=root,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=root,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 180
+    },
+    "attach=down,part=stem,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 180
+    },
+    "attach=down,part=stem,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 180
+    },
+    "attach=down,part=stem,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 180
+    },
+    "attach=down,part=stem,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 180
+    },
+    "attach=down,part=top,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=top,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=top,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=down,part=top,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 180
+    },
+    "attach=east,part=cutting,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=cutting,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=cutting,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=cutting,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=leaf,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=leaf,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=leaf,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=leaf,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=mat,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=mat,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=mat,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=mat,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=moss,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=moss,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=moss,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=moss,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=pad,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=pad,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=pad,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=pad,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=rhizome,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=rhizome,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=rhizome,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=rhizome,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=ribbon,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=ribbon,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=ribbon,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=ribbon,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=root,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=root,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=root,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=root,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=stem,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=stem,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=stem,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=stem,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=top,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=top,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=top,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=east,part=top,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 90
+    },
+    "attach=north,part=cutting,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90
+    },
+    "attach=north,part=cutting,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90
+    },
+    "attach=north,part=cutting,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90
+    },
+    "attach=north,part=cutting,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90
+    },
+    "attach=north,part=leaf,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=leaf,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=leaf,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=leaf,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=mat,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90
+    },
+    "attach=north,part=mat,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90
+    },
+    "attach=north,part=mat,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90
+    },
+    "attach=north,part=mat,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90
+    },
+    "attach=north,part=moss,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90
+    },
+    "attach=north,part=moss,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90
+    },
+    "attach=north,part=moss,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90
+    },
+    "attach=north,part=moss,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90
+    },
+    "attach=north,part=pad,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90
+    },
+    "attach=north,part=pad,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90
+    },
+    "attach=north,part=pad,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90
+    },
+    "attach=north,part=pad,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90
+    },
+    "attach=north,part=rhizome,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=rhizome,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=rhizome,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=rhizome,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=ribbon,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90
+    },
+    "attach=north,part=ribbon,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90
+    },
+    "attach=north,part=ribbon,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90
+    },
+    "attach=north,part=ribbon,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90
+    },
+    "attach=north,part=root,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=root,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=root,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=root,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90
+    },
+    "attach=north,part=stem,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90
+    },
+    "attach=north,part=stem,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90
+    },
+    "attach=north,part=stem,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90
+    },
+    "attach=north,part=stem,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90
+    },
+    "attach=north,part=top,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=top,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=top,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=north,part=top,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90
+    },
+    "attach=south,part=cutting,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=cutting,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=cutting,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=cutting,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=leaf,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=leaf,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=leaf,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=leaf,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=mat,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=mat,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=mat,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=mat,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=moss,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=moss,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=moss,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=moss,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=pad,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=pad,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=pad,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=pad,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=rhizome,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=rhizome,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=rhizome,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=rhizome,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=ribbon,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=ribbon,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=ribbon,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=ribbon,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=root,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=root,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=root,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=root,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=stem,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=stem,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=stem,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=stem,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=top,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=top,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=top,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=south,part=top,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 180
+    },
+    "attach=up,part=cutting,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_cutting"
     },
-    "part=cutting,tint=1": {
+    "attach=up,part=cutting,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_cutting"
     },
-    "part=cutting,tint=2": {
+    "attach=up,part=cutting,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_cutting"
     },
-    "part=cutting,tint=3": {
+    "attach=up,part=cutting,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_cutting"
     },
-    "part=leaf,tint=0": {
+    "attach=up,part=leaf,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=leaf,tint=1": {
+    "attach=up,part=leaf,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=leaf,tint=2": {
+    "attach=up,part=leaf,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=leaf,tint=3": {
+    "attach=up,part=leaf,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=mat,tint=0": {
+    "attach=up,part=mat,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_mat"
     },
-    "part=mat,tint=1": {
+    "attach=up,part=mat,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_mat"
     },
-    "part=mat,tint=2": {
+    "attach=up,part=mat,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_mat"
     },
-    "part=mat,tint=3": {
+    "attach=up,part=mat,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_mat"
     },
-    "part=moss,tint=0": {
+    "attach=up,part=moss,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_moss"
     },
-    "part=moss,tint=1": {
+    "attach=up,part=moss,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_moss"
     },
-    "part=moss,tint=2": {
+    "attach=up,part=moss,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_moss"
     },
-    "part=moss,tint=3": {
+    "attach=up,part=moss,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_moss"
     },
-    "part=pad,tint=0": {
+    "attach=up,part=pad,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_pad"
     },
-    "part=pad,tint=1": {
+    "attach=up,part=pad,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_pad"
     },
-    "part=pad,tint=2": {
+    "attach=up,part=pad,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_pad"
     },
-    "part=pad,tint=3": {
+    "attach=up,part=pad,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_pad"
     },
-    "part=rhizome,tint=0": {
+    "attach=up,part=rhizome,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=rhizome,tint=1": {
+    "attach=up,part=rhizome,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=rhizome,tint=2": {
+    "attach=up,part=rhizome,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=rhizome,tint=3": {
+    "attach=up,part=rhizome,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=ribbon,tint=0": {
+    "attach=up,part=ribbon,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_ribbon"
     },
-    "part=ribbon,tint=1": {
+    "attach=up,part=ribbon,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_ribbon"
     },
-    "part=ribbon,tint=2": {
+    "attach=up,part=ribbon,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_ribbon"
     },
-    "part=ribbon,tint=3": {
+    "attach=up,part=ribbon,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_ribbon"
     },
-    "part=root,tint=0": {
+    "attach=up,part=root,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=root,tint=1": {
+    "attach=up,part=root,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=root,tint=2": {
+    "attach=up,part=root,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=root,tint=3": {
+    "attach=up,part=root,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_rhizome"
     },
-    "part=stem,tint=0": {
+    "attach=up,part=stem,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_stem"
     },
-    "part=stem,tint=1": {
+    "attach=up,part=stem,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_stem"
     },
-    "part=stem,tint=2": {
+    "attach=up,part=stem,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_stem"
     },
-    "part=stem,tint=3": {
+    "attach=up,part=stem,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_stem"
     },
-    "part=top,tint=0": {
+    "attach=up,part=top,tint=0": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=top,tint=1": {
+    "attach=up,part=top,tint=1": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=top,tint=2": {
+    "attach=up,part=top,tint=2": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
     },
-    "part=top,tint=3": {
+    "attach=up,part=top,tint=3": {
       "model": "bettacraft:block/anubias_nana_petite_leaf"
+    },
+    "attach=west,part=cutting,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=cutting,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=cutting,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=cutting,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_cutting",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=leaf,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=leaf,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=leaf,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=leaf,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=mat,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=mat,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=mat,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=mat,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_mat",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=moss,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=moss,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=moss,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=moss,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_moss",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=pad,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=pad,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=pad,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=pad,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_pad",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=rhizome,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=rhizome,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=rhizome,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=rhizome,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=ribbon,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=ribbon,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=ribbon,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=ribbon,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_ribbon",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=root,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=root,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=root,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=root,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_rhizome",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=stem,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=stem,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=stem,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=stem,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_stem",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=top,tint=0": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=top,tint=1": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=top,tint=2": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
+    },
+    "attach=west,part=top,tint=3": {
+      "model": "bettacraft:block/anubias_nana_petite_leaf",
+      "x": 90,
+      "y": 270
     }
   }
 }
