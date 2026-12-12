@@ -219,6 +219,19 @@
 			y: 0.0d
 		},
 		{
+			dependencies: ["61414968449F2D18"],
+			description: ["{\"translate\":\"quest.bettacraft.culture_jars.desc\"}"],
+			id: "4ECD312A437B5759",
+			rewards: [{ id: "642917D2197359A0", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature:liveFood.cultureJars", "bettacraft_feature:breeding.enabled", "bettacraft_feature:bettas.enabled"],
+			tasks: [
+				{ advancement: "bettacraft:culture_jars", criterion: "", id: "28C2D09B2150D8FE", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.culture_jars.title\"}",
+			x: 13.2d,
+			y: -1.2d
+		},
+		{
 			dependencies: ["7FD751D21437F1EE"],
 			description: ["{\"translate\":\"quest.bettacraft.grown_up.desc\"}"],
 			id: "01E489221BBC716C",

@@ -1386,21 +1386,19 @@ def m79_5(out_en: Path) -> None:
     save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "cabinet_front_menu.png")
 
 
-# M79.6 part epi (DevClientSmokeM796Epi, -Psmoketestm796epi, 1280 x 960): epiphytes and mosses on the sides of the blocks of a
-# tank, seen through the front glass of the miniature (Java fern and Anubias on the stone, mosses on the log and under the roof)
-M796_EPI = ("bettacraft_m796epi_outside_front_near", (0, 140, 1280, 820))
+# M79.6 scene (DevClientSmokeM796Cult, -Psmoketestm796cult, 1280 x 960): culture jars on a shelf, one to four per block, fresh
+# next to ripe (close up of the shelf, without the sky)
+M796_JARS = ("bettacraft_m796cult_close_four", (0, 280, 1280, 680))
 
 
-def m79_6_epi(out_en: Path, out_de: Path) -> None:
-    shot, box = M796_EPI
+def m79_6(out_en: Path) -> None:
+    shot, box = M796_JARS
     src = SHOTS / f"{shot}.png"
     if not src.exists():
         print("missing", src)
         return
     im = Image.open(src).convert("RGB").crop(box)
-    im = im.resize((im.width * 9 // 16, im.height * 9 // 16), Image.LANCZOS)
-    save(im, out_en / "m796_epiphyte_sides.png")
-    save(im, out_de / "m796_epiphyte_sides.png")
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "culture_jars.png")
 
 
 def save(im: Image.Image, path: Path) -> None:
@@ -1417,8 +1415,8 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
-    if sys.argv[1:] == ["m79.6epi"]:
-        m79_6_epi(out_en, out_de)
+    if sys.argv[1:] == ["m79.6"]:
+        m79_6(out_en)
         return 0
     if sys.argv[1:] == ["m79.5"]:
         m79_5(out_en)

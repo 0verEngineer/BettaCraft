@@ -26,7 +26,8 @@ culture of them, with no fish in it.
 2. Start the culture with a few **daphnia**: a bottle of swamp water sometimes brings some up with it
    (`liveFood.bottleDaphniaChance`).
 3. Feed **yeast** or **green water** (`#bettacraft:daphnia_food`; green water feeds more). Green water: swamp water with
-   bone meal gives a green water culture, which turns green in the light after a day. By hand you keep the empty bottle,
+   bone meal gives a green water culture, which turns green in the light after a day (also
+   [set down on a block](culture_jars.md)). By hand you keep the empty bottle,
    from a hopper it stays in the barrel (a hopper below takes it out).
 4. It needs **light** 9 or more and no **hot sun**: in a hot biome (desert, savanna, badlands) a barrel under the open sky
    dies by day, so put it in the shade with a lamp. In the Nether it is always too hot.
