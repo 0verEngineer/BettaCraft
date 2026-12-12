@@ -144,7 +144,9 @@ public class CultureItem extends Item {
                     : Component.translatable(needsLight ? "tooltip.bettacraft.culture.ready_light" : "tooltip.bettacraft.culture.ready", MIN_LIGHT))
                     .withStyle(ChatFormatting.AQUA));
         }
-        if (org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.CULTURE_JARS))
-            tooltip.add(Component.translatable("tooltip.bettacraft.culture.place", CultureJarsBlock.MAX_JARS).withStyle(ChatFormatting.DARK_GRAY));
+        if (org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.CULTURE_JARS)) {
+            tooltip.add(Component.translatable("tooltip.bettacraft.culture.place").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.bettacraft.culture.place2", CultureJarsBlock.MAX_JARS).withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }
