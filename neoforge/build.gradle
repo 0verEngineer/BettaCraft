@@ -531,6 +531,15 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m76only', 'true'
             }
+            if (project.hasProperty('smoketestm799')) {
+                // gradlew runClient -Psmoketestm799 [-Pm799tag=<name>]: the M79.9 scene (snails and shrimp on all four glass walls, at the
+                // corners and the substrate, dead ones, the step onto and off the glass as frames; three tanks: clear and textured glass
+                // with sand, textured with a bare floor; guards: every animal in the water, clear of glass and substrate;
+                // run/screenshots/bettacraft_m799_<tag>_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m799only', 'true'
+                if (project.hasProperty('m799tag')) systemProperty 'bettacraft.smoketest.m799tag', project.property('m799tag').toString()
+            }
             if (project.hasProperty('smoketestm796misc')) {
                 // gradlew runClient -Psmoketestm796misc: the M79.6 scene of the minimum render distance of small animals (ember tetra
                 // fry 7 blocks away, drawn with render.smallAnimalRenderDistance 8, gone at 0; run/screenshots/bettacraft_m796misc_*.png)
