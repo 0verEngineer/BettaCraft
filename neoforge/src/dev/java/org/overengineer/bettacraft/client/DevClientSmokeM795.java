@@ -282,8 +282,8 @@ final class DevClientSmokeM795 {
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 32), false);
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(3))).storage().insertItem(4, new ItemStack(ModItems.BETTA_PELLETS.get(), 12), false);
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(4))).storage().insertItem(8, new ItemStack(net.minecraft.world.item.Items.KELP, 9), false);
-        // M79.5: the group strip: a cooler in cabinet 2 (no filter), an air pump in cabinet 3, a sump in cabinet 4
-        ((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).insertHeater(new ItemStack(ModItems.COOLER_SMALL.get()));
+        // M79.5: the group strip: a cooler in cabinet 2 (no filter; below, once the tank makes the cabinets one group), an air
+        // pump in cabinet 3, a sump in cabinet 4
         ((CabinetBlockEntity) level.getBlockEntity(cabs.get(2))).items().setStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT, new ItemStack(ModItems.AIR_PUMP.get()));
         if (org.overengineer.bettacraft.equipment.Sump.enabled())
             ((CabinetBlockEntity) level.getBlockEntity(cabs.get(3))).items().setStackInSlot(CabinetBlockEntity.SUMP_SLOT, new ItemStack(ModItems.SUMP.get()));
@@ -296,6 +296,8 @@ final class DevClientSmokeM795 {
             problem("the tank did not form");
             return;
         }
+        // M79.6: the group's two filters give four heater places; the cooler in cabinet 2 uses one of them
+        if (!((CabinetBlockEntity) level.getBlockEntity(cabs.get(1))).insertHeater(new ItemStack(ModItems.COOLER_SMALL.get()))) problem("M79.6 the cooler found no place in cabinet 2");
         TankInteractions.changeWater(level, c, 30_000, 0F);
         c.getTank().setFront(Direction.NORTH);
         // a cabinet alone, under no tank
