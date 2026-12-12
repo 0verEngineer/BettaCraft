@@ -238,7 +238,10 @@ public final class ModDataGen {
                         return models().withExistingParent(n, modLoc("block/" + template)).texture("tex", modLoc("block/" + tex))
                                 .renderType("cutout_mipped");
                     });
-                    return ConfiguredModel.builder().modelFile(m).build();
+                    // M79.6: an epiphyte or moss on a side: the model turned away from the face it sits on
+                    var face = org.overengineer.bettacraft.plants.AttachedPlantBlock.attach(state);
+                    return ConfiguredModel.builder().modelFile(m).rotationX(org.overengineer.bettacraft.plants.PlantAttach.modelX(face))
+                            .rotationY(org.overengineer.bettacraft.plants.PlantAttach.modelY(face)).build();
                 });
             }
         }

@@ -540,7 +540,8 @@ public final class InteriorManager {
         }
         for (var pl : src.plants().all()) {
             int[] q = turnLocal(old, moved, s, map, pl.x, pl.y, pl.z);
-            target.plants().adopt(pl, q[0], q[1], q[2]);
+            var np = target.plants().adopt(pl, q[0], q[1], q[2]);
+            np.face = rot.rotate(pl.face); // M79.6: a plant on a side turns with its blocks
         }
         for (var c : moved.herpClutches()) {
             BlockPos e = BlockPos.of(c.interior);
