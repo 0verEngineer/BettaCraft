@@ -99,6 +99,110 @@ class CritterSimTest {
         assertTrue(onRock > 0, "they walk on the decoration");
     }
 
+    /**
+     * M79.9: every part of a climber stays in the water: on the glass its belly lies just behind the water's side face, its
+     * pivot is its reach above the substrate, below the surface and away from a side glass; it gets onto and off the glass in one
+     * step (no step with the glass pose on the floor); on the floor it keeps its margin from every glass.
+     */
+    @Test
+    void everyPartOfAClimberStaysInTheWater() {
+        Box t = new Box();
+        t.rockTop = 0.6;
+        Random rnd = new Random(79);
+        List<Critter> all = new ArrayList<>();
+        int id = 1;
+        for (CritterSpecies s : CritterSpecies.values()) {
+            if (!s.climbsGlass()) continue;
+            for (int i = 0; i < 3; i++) {
+                Critter c = adult(id++, s, i % 2 == 0);
+                if (i == 2) c.age = s.juvenileDays() * 0.3; // a young one: smaller
+                c.x = 1.0 + i * 0.6;
+                c.z = 1.0;
+                all.add(c);
+            }
+        }
+        double w = org.overengineer.bettacraft.tank.TankGlass.WATER;
+        int glassSteps = 0, onto = 0;
+        for (int sec = 0; sec < 3000; sec++) {
+            for (Critter c : all) {
+                boolean was = c.onGlass();
+                double px = c.x, pz = c.z, py = c.y;
+                byte pf = c.face;
+                CritterMovement.step(c, t, rnd);
+                double e = CritterMovement.extent(c);
+                String who = c.species + " at " + c.x + " " + c.y + " " + c.z + " face " + c.face + " (was " + px + " " + py + " " + pz + " face " + pf + ")";
+                if (c.onGlass()) {
+                    glassSteps++;
+                    int dir = CritterMovement.dir(c.face);
+                    double fromGlass = switch (dir) {
+                        case 0 -> 2 - c.z;
+                        case 2 -> c.z;
+                        case 1 -> c.x;
+                        default -> 4 - c.x;
+                    };
+                    assertTrue(fromGlass >= w && Math.abs(fromGlass - CritterMovement.GLASS_INSET) < 1e-9, "on the glass behind the water's face: " + who);
+                    double g = t.ground(c.x, c.z);
+                    assertTrue(c.y - e >= g - 1e-9, "its body above the substrate: " + who);
+                    assertTrue(c.y + e <= t.surface() - CritterMovement.BELOW_SURFACE + 1e-9, "its body under the water: " + who);
+                    double along = dir == 0 || dir == 2 ? c.x : c.z, end = dir == 0 || dir == 2 ? 4 : 2;
+                    assertTrue(along - e >= CritterMovement.GLASS_INSET - 1e-9 && end - along - e >= CritterMovement.GLASS_INSET - 1e-9, "clear of the side glass: " + who);
+                    if (!was) {
+                        onto++;
+                        assertTrue(Math.abs(c.x - px) < 0.5 && Math.abs(c.z - pz) < 0.5, "onto the glass from its foot: " + who);
+                    }
+                } else if (c.face == Critter.FLOOR && was) {
+                    double m = CritterMovement.GLASS_INSET + e - 0.01; // its body (a young one is smaller than the species' margin)
+                    assertTrue(c.x >= m - 1e-9 && 4 - c.x >= m - 1e-9 && c.z >= m - 1e-9 && 2 - c.z >= m - 1e-9, "off the glass clear of it: " + who);
+                }
+            }
+        }
+        assertTrue(glassSteps > 1000 && onto > 20, "they climbed the glass (" + glassSteps + " steps, " + onto + " times onto it)");
+    }
+
+    /** M79.9: an animal that dies on the glass comes off it (its body lay half in the glass) and sinks to the floor. */
+    @Test
+    void anAnimalThatDiesOnTheGlassComesOffIt() {
+        Box t = new Box();
+        Critter c = adult(1, CritterSpecies.TYLOMELANIA, true);
+        c.face = Critter.GLASS_SOUTH;
+        c.x = 1.5;
+        c.z = CritterMovement.plane(1, 1, 0);
+        c.y = 1.0;
+        c.dead = 0;
+        assertFalse(c.alive());
+        Random rnd = new Random(1);
+        for (int i = 0; i < 40; i++) CritterMovement.step(c, t, rnd);
+        assertEquals(Critter.FLOOR, c.face);
+        assertTrue(2 - c.z >= CritterMovement.margin(c.species) - 1e-9, "clear of the glass: " + c.z);
+        assertEquals(1.0 / 32, c.y, 1e-9, "on the floor");
+    }
+
+    /** M79.9: onto or off the glass the client snaps (position and yaw): no second of the glass pose on the floor. */
+    @Test
+    void clientsSnapWhenTheFaceChanges() {
+        Critter old = adult(1, CritterSpecies.ZEBRA_NERITE, true);
+        old.x = 1.5;
+        old.z = 1.8;
+        old.yaw = 170;
+        CritterSync.adopt(List.of(), List.of(old), 0, 20);
+        Critter onGlass = adult(1, CritterSpecies.ZEBRA_NERITE, true);
+        onGlass.face = Critter.GLASS_SOUTH;
+        onGlass.x = 1.5;
+        onGlass.z = CritterMovement.plane(1, 1, 0);
+        onGlass.y = 0.2;
+        onGlass.yaw = 0;
+        CritterSync.adopt(List.of(old), List.of(onGlass), 100, 20);
+        assertEquals(onGlass.z, onGlass.renderZ(101, 20), 1e-9);
+        assertEquals(onGlass.y, onGlass.renderY(101, 20), 1e-9);
+        assertEquals(0F, onGlass.renderYaw(101, 20), 1e-4F);
+        // along the floor it still glides
+        Critter moved = adult(1, CritterSpecies.ZEBRA_NERITE, true);
+        moved.x = 1.6;
+        moved.z = 1.8;
+        CritterSync.adopt(List.of(old), List.of(moved), 100, 20);
+        assertEquals(1.55, moved.renderX(110, 20), 1e-9);
+    }
+
     @Test
     void nerivesGoForTheAlgaeAndTrumpetSnailsDigInByDay() {
         Box t = new Box();

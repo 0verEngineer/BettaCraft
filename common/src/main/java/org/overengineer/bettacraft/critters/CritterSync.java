@@ -133,11 +133,16 @@ public final class CritterSync {
             // a jump onto/off the glass or a big step: no gliding through the glass corner
             double d = Math.abs(c.x - c.px) + Math.abs(c.y - c.py) + Math.abs(c.z - c.pz);
             c.moving = d > 0.002;
-            c.lerpStart = d > 2 ? Long.MIN_VALUE : now;
+            // M79.9: onto or off the glass (or round a corner onto another glass) the pose turns at once, so the position and
+            // the yaw (on the glass the heading in its plane, on the floor in the world) jump with it: gliding, the animal stood
+            // upright on the floor for a second, or lay flat with half of it in the glass
+            boolean turned = o.face != c.face && (o.onGlass() || c.onGlass());
+            c.lerpStart = d > 2 || turned ? Long.MIN_VALUE : now;
             if (c.lerpStart == Long.MIN_VALUE) {
                 c.px = c.x;
                 c.py = c.y;
                 c.pz = c.z;
+                c.pyaw = c.yaw;
             }
         }
     }
