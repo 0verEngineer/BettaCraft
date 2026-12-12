@@ -32,9 +32,12 @@ public final class ModelSwaps {
 
     private ModelSwaps() {}
 
-    /** The extra (standalone) models to load (M68: none; the bundle's arms are made in code, {@link PipeQuads}). */
+    /**
+     * The extra (standalone) models to load (M68: the bundle's arms are made in code, {@link PipeQuads}; M79.6: the culture jars,
+     * {@link org.overengineer.bettacraft.client.render.CultureJarsRenderer}).
+     */
     public static List<ResourceLocation> extraModels() {
-        return new ArrayList<>();
+        return new ArrayList<>(org.overengineer.bettacraft.client.render.CultureJarsRenderer.models());
     }
 
     /** Before a new bake: forget sprites and the list (the blocks exist by then). */
