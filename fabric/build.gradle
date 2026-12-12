@@ -45,7 +45,7 @@ def devSkip = [
     // need Create (no Create for Fabric 1.21.1 or 1.21.11)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests', 'CreateDeviceGameTests',
 ] as Set
-def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM62a', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795Jei', 'DevClientSmokeM795', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
+def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM62a', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795Jei', 'DevClientSmokeM795', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevClientSmokeM799', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook'] as Set
 ext.fabricDevSkip = devSkip
 ext.fabricDevClient = devClient
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
@@ -226,6 +226,13 @@ loom {
                 ['m77pack': 'm77pack', 'm77parts': 'm77parts', 'm77stretch': 'm77stretch'].each { k, v ->
                     if (project.hasProperty(k)) property "bettacraft.smoketest.${v}", project.property(k).toString()
                 }
+            }
+            // M79.9: -Psmoketestm799 [-Pm799tag=<name>]: small animals on the glass (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm799')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m799only', 'true'
+                if (project.hasProperty('m799tag')) property 'bettacraft.smoketest.m799tag', project.property('m799tag').toString()
             }
             // M79.6: -Psmoketestm796misc: the minimum render distance of small animals (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm796misc')) {
@@ -921,6 +928,10 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm796misc')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796misconly=true']
+        }
+        if (project.hasProperty('smoketestm799')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m799only=true']
+            if (project.hasProperty('m799tag')) l += ["-Dbettacraft.smoketest.m799tag=${project.property('m799tag')}".toString()]
         }
         if (project.hasProperty('smoketestm796epi')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796epionly=true']
