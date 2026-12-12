@@ -72,6 +72,141 @@ import org.slf4j.LoggerFactory;
 public final class MiniatureRenderer {
     static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/miniature");
     private static final List<RenderType> OPAQUE = List.of(RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout());
+    /** M79.8: the index of each {@link #OPAQUE} layer (for {@link MiniatureMesh#shadowQuads}). */
+    private static final it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<RenderType> SHADOW_LAYER = new it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap<>();
+
+    static {
+        for (int i = 0; i < OPAQUE.size(); i++) SHADOW_LAYER.put(OPAQUE.get(i), i);
+    }
+
+    /**
+     * M79.8, worker thread: splits what a block writes into a cell's opaque layer before its floor. The quads that face up are
+     * held back and written after the others ({@link #flush}), so the buffer starts with the quads the shadow pass draws
+     * ({@link #vertices} of them). Under a light from above a ray that passes through a closed solid leaves it through a side
+     * or a bottom face, never a top face: the top faces add nothing to the shadow map (they are about half of the quads).
+     * Takes both ways the block renderers write a vertex (the bulk call, and position, colour, uv, overlay, light and normal
+     * one by one) and writes every vertex on unchanged.
+     */
+    private static final class ShadowSplit implements com.mojang.blaze3d.vertex.VertexConsumer {
+        private com.mojang.blaze3d.vertex.VertexConsumer to;
+        /** Vertices written straight through (side and bottom faces): the shadow part of the buffer. */
+        int vertices;
+        // the quad being collected: per vertex x, y, z, u, v, nx, ny, nz and colour, overlay, light
+        private final float[] qf = new float[32];
+        private final int[] qi = new int[12];
+        private int n;
+        private boolean open;
+        private final it.unimi.dsi.fastutil.floats.FloatArrayList upF = new it.unimi.dsi.fastutil.floats.FloatArrayList();
+        private final it.unimi.dsi.fastutil.ints.IntArrayList upI = new it.unimi.dsi.fastutil.ints.IntArrayList();
+
+        ShadowSplit to(com.mojang.blaze3d.vertex.VertexConsumer to) {
+            this.to = to;
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) {
+            close();
+            open = true;
+            int f = n * 8, i = n * 3;
+            qf[f] = x;
+            qf[f + 1] = y;
+            qf[f + 2] = z;
+            qf[f + 3] = qf[f + 4] = qf[f + 5] = qf[f + 6] = qf[f + 7] = 0F;
+            qi[i] = -1;
+            qi[i + 1] = qi[i + 2] = 0;
+            return this;
+        }
+
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            close();
+            int f = n * 8, i = n * 3;
+            qf[f] = x;
+            qf[f + 1] = y;
+            qf[f + 2] = z;
+            qf[f + 3] = u;
+            qf[f + 4] = v;
+            qf[f + 5] = nx;
+            qf[f + 6] = ny;
+            qf[f + 7] = nz;
+            qi[i] = color;
+            qi[i + 1] = overlay;
+            qi[i + 2] = light;
+            if (++n == 4) quad();
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) {
+            if (open) qi[n * 3] = net.minecraft.util.FastColor.ARGB32.color(a, r, g, b);
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) {
+            if (open) {
+                qf[n * 8 + 3] = u;
+                qf[n * 8 + 4] = v;
+            }
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int u, int v) {
+            if (open) qi[n * 3 + 1] = (u & 0xFFFF) | v << 16;
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int u, int v) {
+            if (open) qi[n * 3 + 2] = (u & 0xFFFF) | v << 16;
+            return this;
+        }
+
+        @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
+            if (open) {
+                qf[n * 8 + 5] = x;
+                qf[n * 8 + 6] = y;
+                qf[n * 8 + 7] = z;
+            }
+            return this;
+        }
+
+        /** The vertex written one call at a time is complete. */
+        private void close() {
+            if (!open) return;
+            open = false;
+            if (++n == 4) quad();
+        }
+
+        private void quad() {
+            n = 0;
+            if (qf[6] > 0.9F && qf[14] > 0.9F && qf[22] > 0.9F && qf[30] > 0.9F) {
+                upF.addElements(upF.size(), qf, 0, 32);
+                upI.addElements(upI.size(), qi, 0, 12);
+                return;
+            }
+            for (int k = 0; k < 4; k++) emit(qf, k * 8, qi, k * 3);
+            vertices += 4;
+        }
+
+        private void emit(float[] f, int fo, int[] i, int io) {
+            to.addVertex(f[fo], f[fo + 1], f[fo + 2], i[io], f[fo + 3], f[fo + 4], i[io + 1], i[io + 2], f[fo + 5], f[fo + 6], f[fo + 7]);
+        }
+
+        /** Before the floor (and at the end of the cell): the held-back top faces after the shadow part. */
+        void flush() {
+            close();
+            for (int k = 0; k < n; k++) emit(qf, k * 8, qi, k * 3); // never more than an unfinished quad
+            n = 0;
+            float[] f = upF.elements();
+            int[] i = upI.elements();
+            for (int v = 0, count = upF.size() / 8; v < count; v++) emit(f, v * 8, i, v * 3);
+            upF.clear();
+            upI.clear();
+        }
+    }
     private static final List<RenderType> LAYERS = List.of(RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout(), RenderType.translucent());
     /**
      * Keeps the miniature inside the glass: M79.6 at the glass' inner face ({@link org.overengineer.bettacraft.tank.TankGlass#INNER},
@@ -103,7 +238,7 @@ public final class MiniatureRenderer {
     private record Result(int regionId, long cell, int generation, Map<RenderType, MeshData> data, Map<RenderType, MeshData> plantData,
                           Map<RenderType, MeshData> swayData, MiniatureSway.Data sway, int plantLevel, int plantRoots,
                           MiniaturePlants.CellPlants plants, List<ByteBufferBuilder> memory, int quads, int blocks, long workerNanos,
-                          int minX, int minY, int minZ) {
+                          int minX, int minY, int minZ, int[] shadowQuads) {
         void free() {
             for (ByteBufferBuilder m : memory) m.close();
             // M77: a template nobody took over (the cell was superseded or the world left)
@@ -155,6 +290,11 @@ public final class MiniatureRenderer {
 
     public static void onRenderStage(RenderLevelStageEvent event) {
         RenderLevelStageEvent.Stage stage = event.getStage();
+        if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            // M79.8: the voxels cast their shadows (Iris posts no AFTER_BLOCK_ENTITIES in its shadow pass); off: nothing at all
+            if (voxelShadows() && !hiddenForTest && IrisCompat.renderingShadowPass()) renderShadowVoxels(event);
+            return;
+        }
         boolean opaque = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
         if (!opaque && stage != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         boolean shadow = IrisCompat.renderingShadowPass();
@@ -255,9 +395,119 @@ public final class MiniatureRenderer {
         return !TRAVELLING.isEmpty();
     }
 
+
+    /** M79.8: whether the voxels go into the shadow pass ({@code render.miniatureShadows}, or the bench's {@link #shadowMode}). */
+    private static boolean voxelShadows() {
+        int mode = shadowMode;
+        return mode == FLUSH_ON || mode == FLUSH_CONFIG && ClientConfig.miniatureShadows();
+    }
+
+    /** M79.8: a tank whose voxels go into this shadow pass: its region, its uniforms, its corner relative to the camera and its scale. */
+    private static final class ShadowTank {
+        ClientRegion region;
+        FogSafe fog;
+        float ox, oy, oz, fx, fy, fz;
+    }
+
+    private static final List<ShadowTank> SHADOW_TANKS = new ArrayList<>();
+    private static final List<ShadowTank> SHADOW_POOL = new ArrayList<>();
+    private static final Matrix4f SHADOW_MVP = new Matrix4f();
+    private static final org.joml.FrustumIntersection SHADOW_FRUSTUM = new org.joml.FrustumIntersection();
+
+    /**
+     * M79.8: the Iris shadow pass ({@code AFTER_CUTOUT_BLOCKS}, with {@code render.miniatureShadows}): the rocks, hills, trees and
+     * decoration of the miniatures cast shadows, onto the miniature itself and around the tank, like the plant leaves do
+     * ({@link MiniaturePlants#renderShadow}). As little as possible: tanks and cells outside the shadow frustum (the pass's
+     * projection times its model-view, which also ends at the pack's shadow distance) are left out; of a cell only the start
+     * of its buffer ({@link MiniatureMesh#shadowQuads}): its side and bottom faces, not its top faces ({@link ShadowSplit}) and
+     * not its floor (the flat substrate at the bottom shades nothing that can be seen); nothing of a cell that has none of
+     * those; each layer set up once, the uniforms once per tank;
+     * no allocation per draw. The main camera's frustum does not apply (a caster outside the view still shades into it).
+     */
+    private static void renderShadowVoxels(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        long t0 = System.nanoTime();
+        Vec3 cam = event.getCamera().getPosition();
+        double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
+        Matrix4f view = event.getModelViewMatrix();
+        Matrix4f proj = RenderSystem.getProjectionMatrix();
+        SHADOW_FRUSTUM.set(SHADOW_MVP.set(proj).mul(view));
+        SHADOW_POOL.addAll(SHADOW_TANKS);
+        SHADOW_TANKS.clear();
+        for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+            TankData t = be.getTank();
+            if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
+            if (org.overengineer.bettacraft.client.render.TravellingTankRenderer.travelling(be)) continue;
+            ClientRegion region = ClientInteriorCache.get(t.regionId());
+            if (region == null || region.meshes.isEmpty()) continue;
+            if (box(t).getCenter().distanceToSqr(cam) > maxDist * maxDist) continue; // as in the main pass: no miniature, no shadow
+            BlockPos min = t.min();
+            float x = (float) (min.getX() - cam.x), y = (float) (min.getY() - cam.y), z = (float) (min.getZ() - cam.z);
+            if (!SHADOW_FRUSTUM.testAab(x, y, z, x + t.sizeX(), y + t.sizeY(), z + t.sizeZ())) continue;
+            ShadowTank st = SHADOW_POOL.isEmpty() ? new ShadowTank() : SHADOW_POOL.removeLast();
+            st.region = region;
+            st.fx = (t.sizeX() - 2 * MARGIN) / region.sizeX;
+            st.fy = (t.sizeY() - 2 * MARGIN) / region.sizeY;
+            st.fz = (t.sizeZ() - 2 * MARGIN) / region.sizeZ;
+            st.ox = x + MARGIN;
+            st.oy = y + MARGIN;
+            st.oz = z + MARGIN;
+            st.fog = new FogSafe(view, null, st.ox, st.oy, st.oz, st.fx, st.fy, st.fz);
+            SHADOW_TANKS.add(st);
+        }
+        if (SHADOW_TANKS.isEmpty()) return;
+        int glMode = VertexFormat.Mode.QUADS.asGLMode;
+        int draws = 0;
+        long quads = 0;
+        for (int li = 0; li < OPAQUE.size(); li++) {
+            RenderType rt = OPAQUE.get(li);
+            ShaderInstance shader = null;
+            boolean setUp = false;
+            for (ShadowTank st : SHADOW_TANKS) {
+                boolean tankApplied = false;
+                for (MiniatureMesh m : st.region.meshes.values()) {
+                    int q = m.shadowQuads[li];
+                    if (q == 0) continue;
+                    VertexBuffer vb = m.buffers.get(rt);
+                    if (vb == null) continue;
+                    float x0 = st.ox + m.minX * st.fx, y0 = st.oy + Math.max(-1, m.minY) * st.fy, z0 = st.oz + m.minZ * st.fz;
+                    if (!SHADOW_FRUSTUM.testAab(x0, y0, z0, x0 + m.extent * st.fx, y0 + (m.extent + 1) * st.fy, z0 + m.extent * st.fz)) continue;
+                    if (!setUp) {
+                        setUp = true;
+                        rt.setupRenderState();
+                        shader = RenderSystem.getShader();
+                    }
+                    if (shader == null) break;
+                    if (!tankApplied) {
+                        tankApplied = true;
+                        st.fog.apply(shader, proj);
+                        shader.apply();
+                    }
+                    vb.bind();
+                    // the cell's quads before its floor (the sequential quad indices: the first q quads are the first q * 6 indices)
+                    RenderSystem.drawElements(glMode, q * 6, RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).type().asGLType);
+                    draws++;
+                    quads += q;
+                }
+                if (setUp && shader == null) break;
+            }
+            if (setUp) {
+                if (shader != null) shader.clear();
+                VertexBuffer.unbind();
+                rt.clearRenderState();
+            }
+        }
+        MiniatureStats.shadowVoxelDraws += draws;
+        MiniatureStats.shadowVoxelQuads += quads;
+        MiniatureStats.shadowVoxelNanos += System.nanoTime() - t0;
+    }
+
     /** M79.7: the flush of {@link #flushBeforeDraws}: as the client config says, always off, always on (dev bench only). */
     public static final int FLUSH_CONFIG = 0, FLUSH_OFF = 1, FLUSH_ON = 2;
     public static volatile int flushMode = FLUSH_CONFIG;
+    /** M79.8: the voxel shadows of {@link #renderShadowVoxels}: as the client config says, always off, always on (dev bench only). */
+    public static volatile int shadowMode = FLUSH_CONFIG;
 
     /**
      * M70: the main pass decides for every tank in range, nearest first: its light (rebuild on a change), the plant resources
@@ -522,7 +772,7 @@ public final class MiniatureRenderer {
                     DONE.add(build(id, cell, gen, map, getter, plantLevel, shade));
                 } catch (Throwable e) {
                     org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("mesh_job", "Miniature mesh job failed for region {} cell {}", id, cell, e); // M57: at most once a minute
-                    DONE.add(new Result(id, cell, gen, Map.of(), Map.of(), Map.of(), null, 0, 0, null, List.of(), 0, 0, 0, 0, 0, 0));
+                    DONE.add(new Result(id, cell, gen, Map.of(), Map.of(), Map.of(), null, 0, 0, null, List.of(), 0, 0, 0, 0, 0, 0, new int[OPAQUE.size()]));
                 }
             });
         }
@@ -565,8 +815,16 @@ public final class MiniatureRenderer {
                     if (f != null) list.add(f);
                 }
             }
+        // M79.8: the floor sections last, so the quads before them (counted per layer) are what casts a shadow
+        list.sort(java.util.Comparator.comparingInt(s -> s.sy() == InteriorSnapshot.FLOOR_SY ? 1 : 0));
+        Map<RenderType, ShadowSplit> counters = new IdentityHashMap<>();
+        boolean floorPhase = false;
         for (InteriorSnapshot.Section s : list) {
             boolean floor = s.sy() == InteriorSnapshot.FLOOR_SY;
+            if (floor && !floorPhase) {
+                floorPhase = true;
+                for (ShadowSplit c : counters.values()) c.flush();
+            }
             for (int i = 0; i < InteriorSnapshot.SECTION_VOLUME; i++) {
                 int pi = s.indices()[i];
                 if (pi == 0) continue;
@@ -612,7 +870,9 @@ public final class MiniatureRenderer {
                         } else {
                             ps.translate(lx, ly, lz);
                         }
-                        org.overengineer.bettacraft.platform.client.ClientPlatform.get().renderBatched(brd, state, pos, getter, ps, bb, true, rand, md, rt);
+                        com.mojang.blaze3d.vertex.VertexConsumer out = bb;
+                        if (!floor && !plant && !sway && SHADOW_LAYER.containsKey(layer)) out = counters.computeIfAbsent(layer, k -> new ShadowSplit()).to(bb);
+                        org.overengineer.bettacraft.platform.client.ClientPlatform.get().renderBatched(brd, state, pos, getter, ps, out, true, rand, md, rt);
                         ps.popPose();
                     }
                     blocks++;
@@ -621,6 +881,7 @@ public final class MiniatureRenderer {
                 }
             }
         }
+        if (!floorPhase) for (ShadowSplit c : counters.values()) c.flush();
         Map<RenderType, MeshData> data = new IdentityHashMap<>();
         Map<RenderType, MeshData> plantData = new IdentityHashMap<>();
         Map<RenderType, MeshData> swayStatic = new IdentityHashMap<>();
@@ -645,8 +906,10 @@ public final class MiniatureRenderer {
             if (plants.memory() != null) mem.add(plants.memory());
             if (plants.restMemory() != null) mem.add(plants.restMemory());
         }
+        int[] shadowQuads = new int[OPAQUE.size()];
+        for (var e : counters.entrySet()) shadowQuads[SHADOW_LAYER.getInt(e.getKey())] = e.getValue().vertices / 4;
         return new Result(regionId, cell, gen, data, plantData, swayStatic, swayData != null && swayData.quads() > 0 ? swayData : null, plantLevel,
-                roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32);
+                roots.size(), plants, mem, quads, blocks, System.nanoTime() - t0, cx * 32, cy * 32 - InteriorRegion.BASE_Y, cz * 32, shadowQuads);
     }
 
     /** Render thread: uploads finished meshes within the frame budget. */
@@ -672,6 +935,7 @@ public final class MiniatureRenderer {
                     mesh.minZ = r.minZ;
                     mesh.extent = 32;
                     mesh.sway = r.sway;
+                    mesh.shadowQuads = r.shadowQuads;
                     for (int pass = 0; pass < 3; pass++) {
                         for (RenderType layer : LAYERS) {
                             MeshData d = (pass == 0 ? r.data : pass == 1 ? r.plantData : r.swayData).get(layer);

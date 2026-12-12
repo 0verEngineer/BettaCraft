@@ -699,6 +699,12 @@ final class LangEn {
         a.accept("bettacraft.configuration.miniatureShaderFlush", "Flush before miniatures with shaders");
         a.accept("bettacraft.configuration.miniatureShaderFlush.tooltip",
                 "With a shader pack: send the frame's commands so far to the graphics card right before the tank miniatures are drawn, so it does not sit idle. Faster frames with a pack, no effect without one. Turn off if it makes your frames slower");
+        a.accept("bettacraft.configuration.miniatureShadows", "Miniature shadows with shaders");
+        a.accept("bettacraft.configuration.miniatureShadows.tooltip",
+                "With a shader pack: the rocks, hills, trees and decoration of the tank miniatures cast shadows, like the plant leaves do. Costs frame time in the shadow pass, so it is off by default");
+        a.accept("bettacraft.configuration.miniaturePlantShadows", "Plant shadows with shaders");
+        a.accept("bettacraft.configuration.miniaturePlantShadows.tooltip",
+                "With a shader pack: the plant leaves inside tanks and in the tank miniatures cast shadows. Off: they cast none, which is a little faster");
         a.accept("bettacraft.configuration.logMiniatureStats", "Log miniature statistics");
         a.accept("bettacraft.configuration.logMiniatureStats.tooltip", "Write mesh build and sync statistics of tank miniatures to the log (for debugging)");
         a.accept("bettacraft.configuration.sound", "Sounds");

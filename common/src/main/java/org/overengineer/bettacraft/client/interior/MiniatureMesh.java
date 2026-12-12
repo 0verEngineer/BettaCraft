@@ -16,6 +16,12 @@ final class MiniatureMesh implements AutoCloseable {
     MiniatureSway.Data sway;
     long vertexBytes;
     int quads;
+    /**
+     * M79.8: per {@code MiniatureRenderer.OPAQUE} layer, the quads at the start of {@link #buffers} that cast shadows: the side
+     * and bottom faces of everything but the floor (the top faces and the flattened substrate are built after them); what the
+     * shadow pass draws, 0 = nothing.
+     */
+    int[] shadowQuads = new int[3];
     /** Interior-local bounds of the cell (for frustum culling): min x/y/z, size in blocks. */
     int minX, minY, minZ, extent;
 

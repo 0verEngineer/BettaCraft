@@ -83,5 +83,8 @@ public final class MiniatureStats {
     /** M79.7: running total of the flushes before the miniatures' draws (shader pack in use, {@code render.miniatureShaderFlush}). */
     public static long shaderFlushes;
 
+    /** M79.8: running totals of the voxel draws in the Iris shadow pass, their quads and their render-thread time (ns). */
+    public static long shadowVoxelDraws, shadowVoxelQuads, shadowVoxelNanos;
+
     private MiniatureStats() {}
 }

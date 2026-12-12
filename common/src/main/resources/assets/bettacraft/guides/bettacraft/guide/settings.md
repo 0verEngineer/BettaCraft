@@ -124,7 +124,9 @@ often, and only at the limit the sway distance shrinks from the far end, no plan
 settings under *Rendering*; inside a tank every plant in view sways), with a shader pack one flush right before the
 miniatures are drawn (`render.miniatureShaderFlush`, on by default: the commands of the frame so far go to the graphics card
 early, so it does not sit idle; about half a millisecond faster per frame with a big tank in view, no effect without a pack;
-turn it off if your frames get slower), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
+turn it off if your frames get slower), with a shader pack the shadows of the plant leaves inside tanks and in the miniatures
+(`render.miniaturePlantShadows`, on by default) and the shadows of the miniature's rocks, hills, trees and decoration
+(`render.miniatureShadows`, off by default: it costs about half a millisecond per frame with a big decorated tank nearby), the plant look and the swaying water plants for this player alone (`render.plantMeshes`, `render.swayingPlants`;
 both in the Mod settings, also on a server), the water surface glitter,
 the filter sound, the connected glass textures (`render.connectedGlass`) and the width of the tank edge lines
 (`render.tankEdgeWidth`, in pixels of 1/16 block, 0.1 to 1, default 0.25; 0 = none), the size of the name sign
