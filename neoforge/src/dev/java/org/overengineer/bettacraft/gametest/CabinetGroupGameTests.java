@@ -45,11 +45,14 @@ import org.overengineer.bettacraft.tank.TankEquipment;
  * group, a cabinet beside the tank stays alone, two tanks are two groups even when their cabinets touch; the overlay shows the
  * group. The intake sponge fitted like a player does it (the real click through {@code ServerPlayerGameMode.useItemOn}): on a
  * free-standing external filter and on any cabinet of the group (the next filter without one), without opening the menu; a
- * heater on a cabinet goes into a free heater slot of the group (a cabinet's heaters need no filter). The group menu shows every
+ * heater on a cabinet goes into a free heater slot of the group (M79.6: while the group has places, 2 per external filter in its
+ * cabinets; none left: refused with a message, the menu opens). The group menu shows every
  * cabinet, scrolls, puts slot clicks and shift-clicks into the right cabinet, sets the outlet side of each filter on its own, works
  * for two players at once and closes when a cabinet is broken, which drops only that cabinet's content. The group strip shows the
  * air pumps, sumps and heaters of every cabinet (paged), shift-clicks fill its first free slot, heaters in a cabinet without a
- * filter heat the tank, and the heaters an older cabinet kept in its filter item move into its own slots.
+ * filter heat the tank while the group has the places for them, and the heaters an older cabinet kept in its filter item move
+ * into its own slots. M79.6: a filter taken out leaves surplus heaters in the cabinet's storage (a full storage drops them),
+ * heaters of an older world beyond the places leave their slots at the next care step and never heat.
  */
 @GameTestHolder(BettaCraft.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -202,7 +205,7 @@ public final class CabinetGroupGameTests {
             click(sp, cabs.get(1).getBlockPos());
             h.assertTrue(sp.getMainHandItem().getCount() == 4, "all have one: nothing used");
             h.assertTrue(sp.containerMenu == sp.inventoryMenu, "no cabinet menu opened by the sponge: " + sp.containerMenu);
-            // a heater on a cabinet without a filter goes into that cabinet (its heaters need no filter), more into the next ones
+            // a heater on a cabinet without a filter goes into that cabinet (the group's three filters give six places), more into the next ones
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HEATER_MEDIUM.get(), 4));
             click(sp, cabs.get(1).getBlockPos());
             h.assertTrue(cabs.get(1).heaterCount() == 1 && sp.getMainHandItem().getCount() == 3, "the heater went into cabinet 2: " + cabs.get(1).heaterCount());
@@ -387,8 +390,18 @@ public final class CabinetGroupGameTests {
             CabinetMenu m = (CabinetMenu) sp.containerMenu;
             int p0 = m.player0();
             h.assertTrue(m.size() == 12 && m.pages() == 3 && m.page() == 0, "twelve cabinets, three pages: " + m.size() + " / " + m.pages());
-            // shift-click four heaters: cabinets 1 and 2 (no filter needed), two each
+            // M79.6: no filter in the group: no heater place, the strip refuses heaters
             sp.getInventory().setItem(0, new ItemStack(ModItems.HEATER_SMALL.get(), 4));
+            m.clicked(p0 + 27, 0, ClickType.QUICK_MOVE, sp);
+            h.assertTrue(sp.getInventory().getItem(0).getCount() == 4 && cabs.stream().allMatch(c -> c.heaterCount() == 0), "no filter: shift-click refused");
+            h.assertTrue(m.heaterPlaces() == 0 && !m.heaterPlaceAllowed(0, 0) && !m.getSlot(CabinetMenu.HEATER0).mayPlace(new ItemStack(ModItems.HEATER_SMALL.get())),
+                    "no filter: every heater place is closed");
+            // two filters (cabinets 3 and 7): four places for the whole group
+            cabs.get(2).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter());
+            cabs.get(6).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter());
+            m.broadcastChanges();
+            h.assertTrue(m.heaterPlaces() == 4 && m.heaterPlaceAllowed(0, 0), "two filters: four places: " + m.heaterPlaces());
+            // shift-click four heaters: cabinets 1 and 2 (the page first; the places are the group's), two each
             for (int k = 0; k < 4; k++) m.clicked(p0 + 27, 0, ClickType.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(0).heaterCount() == 2 && cabs.get(1).heaterCount() == 2 && cabs.get(2).heaterCount() == 0 && sp.getInventory().getItem(0).isEmpty(),
                     "heaters into cabinets 1 and 2: " + cabs.get(0).heaterCount() + "/" + cabs.get(1).heaterCount());
@@ -397,8 +410,13 @@ public final class CabinetGroupGameTests {
             int small = ((org.overengineer.bettacraft.equipment.HeaterItem) ModItems.HEATER_SMALL.get()).capacityBlocks();
             h.assertTrue(Math.abs(heat - 4 * small) < 1e-6, "the four heaters in cabinets without a filter heat the tank: " + heat);
             h.assertTrue(TankEquipment.heaterHosts(level, tk[0]).size() == 12, "every cabinet holds heaters");
-            // a cooler into a strip slot of the page
+            // all four places used: a cooler is refused, the free slots are closed
             m.setCarried(new ItemStack(ModItems.COOLER_SMALL.get()));
+            m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ClickType.PICKUP, sp);
+            h.assertTrue(cabs.get(4).coolerCount() == 0 && !m.getCarried().isEmpty() && !m.heaterPlaceAllowed(4, 1) && m.heaterPlaceAllowed(0, 0),
+                    "four of four places used: the cooler stays on the cursor");
+            // a third filter (cabinet 5): two more places
+            cabs.get(4).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter());
             m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ClickType.PICKUP, sp);
             h.assertTrue(cabs.get(4).coolerCount() == 1 && m.getCarried().isEmpty(), "the cooler went into cabinet 5");
             // the next page: cabinets 6 to 10
@@ -455,14 +473,32 @@ public final class CabinetGroupGameTests {
             CabinetBlockEntity c = cabs.get(2);
             h.assertTrue(c.hasFilter() && c.heaterCount() == 2 && c.coolerCount() == 1, "the cabinet took the heater and the cooler: " + c.heaterCount());
             h.assertTrue(org.overengineer.bettacraft.equipment.FilterHeaters.read(c.filterItem()).stream().allMatch(ItemStack::isEmpty), "the filter item is empty now");
+            h.assertTrue(org.overengineer.bettacraft.tank.TankCare.rawCoolerBlocks(level, tk[0].getTank()) > 0, "its cooler counts");
             m.clicked(CabinetMenu.ROW0 + 2 * CabinetMenu.PER_ROW, 0, ClickType.PICKUP, sp); // the filter taken out again
-            h.assertTrue(!c.hasFilter() && c.heaterCount() == 2 && m.getCarried().is(ModItems.EXTERNAL_FILTER.get()), "the heaters stay in the cabinet");
-            h.assertTrue(org.overengineer.bettacraft.tank.TankCare.rawCoolerBlocks(level, tk[0].getTank()) > 0, "its cooler still counts without the filter");
+            h.assertTrue(!c.hasFilter() && m.getCarried().is(ModItems.EXTERNAL_FILTER.get()), "the filter is out");
             m.setCarried(ItemStack.EMPTY);
             sp.closeContainer();
         } finally {
             sp.getServer().getPlayerList().remove(sp);
         }
+        // M79.6: without a filter the group has no heater place: a tick later both are in the cabinet's storage
+        h.runAfterDelay(3, () -> {
+            CabinetBlockEntity c = cabs.get(2);
+            h.assertTrue(c.heaterCount() == 0, "no heater left in its slots: " + c.heaterCount());
+            h.assertTrue(storageCount(c, ModItems.HEATER_MEDIUM.get()) == 1 && storageCount(c, ModItems.COOLER_SMALL.get()) == 1, "both went into its storage");
+            h.assertTrue(org.overengineer.bettacraft.tank.TankCare.rawCoolerBlocks(level, tk[0].getTank()) == 0, "the cooler counts no more");
+            loadOldCabinet(h, level, cabs, withHeaters);
+            h.succeed();
+        });
+    }
+
+    private static int storageCount(CabinetBlockEntity c, Item item) {
+        int n = 0;
+        for (int k = 1; k <= CabinetBlockEntity.STORAGE; k++) if (c.items().getStackInSlot(k).is(item)) n += c.items().getStackInSlot(k).getCount();
+        return n;
+    }
+
+    private static void loadOldCabinet(GameTestHelper h, ServerLevel level, List<CabinetBlockEntity> cabs, ItemStack withHeaters) {
         // an older cabinet: 12 slots, the heaters in its filter item
         CabinetBlockEntity old = new CabinetBlockEntity(cabs.get(4).getBlockPos(), cabs.get(4).getBlockState());
         old.items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, withHeaters.copy()); // (no level: nothing moves yet)
@@ -476,6 +512,74 @@ public final class CabinetGroupGameTests {
         h.assertTrue(loaded.heaterCount() == 2 && loaded.coolerCount() == 1 && loaded.filterItem().is(ModItems.EXTERNAL_FILTER.get()),
                 "after loading the heaters are the cabinet's: " + loaded.heaterCount());
         h.assertTrue(org.overengineer.bettacraft.equipment.FilterHeaters.read(loaded.filterItem()).stream().allMatch(ItemStack::isEmpty), "and not in the filter item any more");
+    }
+
+    /**
+     * M79.6: a heater used on a cabinet (the real click) while the group's places are used: refused, a message, the menu opens;
+     * one filter in the group gives two places, wherever in the group the heaters go.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_cabgroup", timeoutTicks = 100)
+    public static void heaterClickRefusedWithoutAFreePlace(GameTestHelper h) {
+        TankBlockEntity[] tk = new TankBlockEntity[1];
+        List<CabinetBlockEntity> cabs = lTank(h, 4, 4, tk);
+        ServerPlayer sp = player(h, new BlockPos(5, 1, 4));
+        try {
+            sp.teleportTo(h.absolutePos(new BlockPos(5, 1, 3)).getX() + 0.5, h.absolutePos(new BlockPos(5, 1, 3)).getY(), h.absolutePos(new BlockPos(5, 1, 3)).getZ() + 0.5);
+            sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HEATER_MEDIUM.get(), 4));
+            click(sp, cabs.get(1).getBlockPos());
+            h.assertTrue(cabs.stream().allMatch(c -> c.heaterCount() == 0) && sp.getMainHandItem().getCount() == 4, "no filter: the heater is refused");
+            h.assertTrue(sp.containerMenu instanceof CabinetMenu, "and the menu opens: " + sp.containerMenu);
+            sp.closeContainer();
+            cabs.get(4).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter()); // one filter in cabinet 5
+            click(sp, cabs.get(1).getBlockPos());
+            click(sp, cabs.get(1).getBlockPos());
+            h.assertTrue(cabs.get(1).heaterCount() == 2 && sp.getMainHandItem().getCount() == 2 && sp.containerMenu == sp.inventoryMenu,
+                    "one filter: two places, both in the clicked cabinet 2 (no filter of its own): " + cabs.get(1).heaterCount());
+            click(sp, cabs.get(0).getBlockPos());
+            h.assertTrue(cabs.get(0).heaterCount() == 0 && sp.getMainHandItem().getCount() == 2 && sp.containerMenu instanceof CabinetMenu,
+                    "both places used: the third is refused: " + cabs.get(0).heaterCount());
+            sp.closeContainer();
+            h.assertTrue(CabinetGroup.nextWithHeaterRoom(cabs, cabs.get(0)) == null && cabs.get(0).freeHeaterSlots() == 0, "no cabinet has room");
+        } finally {
+            sp.getServer().getPlayerList().remove(sp);
+        }
+        h.succeed();
+    }
+
+    /**
+     * M79.6: heaters of an older world (M79.5 let a cabinet hold two without a filter): beyond the group's places they leave
+     * their slots at the next care step, before they heat: into their cabinet's storage, out in front of it when that is full.
+     * The heaters of the cabinet with the filter stay.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_cabgroup", timeoutTicks = 100)
+    public static void heatersBeyondThePlacesOfAnOlderWorldLeaveAtTheNextCareStep(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        TankBlockEntity[] tk = new TankBlockEntity[1];
+        List<CabinetBlockEntity> cabs = lTank(h, 4, 4, tk);
+        // as an M79.5 world left them: one filter (cabinet 4), two heaters in every cabinet (set directly, no rule then)
+        cabs.get(3).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter());
+        for (CabinetBlockEntity c : cabs) {
+            c.items().setStackInSlot(CabinetBlockEntity.HEATER_SLOT0, new ItemStack(ModItems.HEATER_SMALL.get()));
+            c.items().setStackInSlot(CabinetBlockEntity.HEATER_SLOT0 + 1, new ItemStack(ModItems.HEATER_SMALL.get()));
+        }
+        // cabinet 5's storage is full: its heaters drop out in front of it
+        for (int k = 1; k <= CabinetBlockEntity.STORAGE; k++) cabs.get(4).items().setStackInSlot(k, new ItemStack(Items.COBBLESTONE, 64));
+        org.overengineer.bettacraft.tank.TankCare.care(level, tk[0], 20);
+        h.assertTrue(cabs.get(3).heaterCount() == 2, "the cabinet with the filter keeps its two: " + cabs.get(3).heaterCount());
+        int total = 0;
+        for (CabinetBlockEntity c : cabs) total += c.heaterCount();
+        h.assertTrue(total == 2, "two places, two heaters left in slots: " + total);
+        for (int i : new int[]{0, 1, 2}) h.assertTrue(storageCount(cabs.get(i), ModItems.HEATER_SMALL.get()) == 2, "cabinet " + (i + 1) + "'s two are in its storage");
+        BlockPos p5 = cabs.get(4).getBlockPos();
+        int dropped = 0;
+        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(p5).inflate(2))) if (e.getItem().is(ModItems.HEATER_SMALL.get())) dropped += e.getItem().getCount();
+        h.assertTrue(dropped == 2, "cabinet 5's storage is full: its two dropped out: " + dropped);
+        int small = ((org.overengineer.bettacraft.equipment.HeaterItem) ModItems.HEATER_SMALL.get()).capacityBlocks();
+        double heat = org.overengineer.bettacraft.tank.TankCare.filterHeaterBlocks(level, tk[0].getTank());
+        h.assertTrue(Math.abs(heat - 2 * small) < 1e-6, "only the two kept heat: " + heat);
+        // the overlay of the group: two of two places
+        CompoundTag d = InfoData.filter(level, cabs.get(0));
+        h.assertTrue(d.getInt("heater_places") == 2 && d.getInt("heaters_in") == 2, "overlay: 2/2 places: " + d);
         h.succeed();
     }
 }

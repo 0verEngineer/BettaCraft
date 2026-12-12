@@ -271,6 +271,10 @@ public final class InfoData {
         out.putInt("coolers", coolers);
         out.putInt("cool", cool);
         if (row.size() > 1) out.putInt("row", row.size());
+        if (!row.isEmpty()) { // M79.6: the group's heater places (2 per external filter) and how many are used
+            out.putInt("heater_places", org.overengineer.bettacraft.equipment.CabinetHeaters.places(row));
+            out.putInt("heaters_in", org.overengineer.bettacraft.equipment.CabinetHeaters.count(row));
+        }
         if (be instanceof CabinetBlockEntity first && row.size() > 1 && org.overengineer.bettacraft.equipment.CabinetGroup.tankAbove(level, first) != null) {
             out.putInt("group", row.size()); // M79.5: the cabinets under the tank, their filters and intake sponges
             out.putInt("group_filters", org.overengineer.bettacraft.equipment.CabinetGroup.withFilter(row).size());

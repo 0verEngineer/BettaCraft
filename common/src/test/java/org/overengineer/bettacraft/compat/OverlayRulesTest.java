@@ -139,6 +139,12 @@ class OverlayRulesTest {
         // M79.5: a cabinet's heaters work without a filter: then they get their own line
         assertEquals(List.of("jade.bettacraft.cabinet.no_filter", "jade.bettacraft.filter.heaters", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short",
                 "jade.bettacraft.sneak"), keys(view(OverlayRulesTest::deviceView, cabinet(false), false)));
+        // M79.6: the group's heater places (2 per external filter): their own line after the filter
+        CompoundTag places = cabinet(true);
+        places.putInt("heater_places", 2);
+        places.putInt("heaters_in", 1);
+        assertEquals(List.of("jade.bettacraft.cabinet.filter", "jade.bettacraft.cabinet.heater_places", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short",
+                "jade.bettacraft.filter.tank", "jade.bettacraft.sneak"), keys(view(OverlayRulesTest::deviceView, places, false)));
         CompoundTag empty = cabinet(false);
         empty.putInt("heaters", 0);
         assertEquals(List.of("jade.bettacraft.cabinet.no_filter", "jade.bettacraft.cabinet.storage", "jade.bettacraft.store_short", "jade.bettacraft.sneak"),
