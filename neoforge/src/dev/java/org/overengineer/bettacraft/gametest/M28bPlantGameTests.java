@@ -67,7 +67,8 @@ public final class M28bPlantGameTests {
         BlockPos stone = r.toWorld(8, 0, 8), floor = r.toWorld(20, -1, 8);
         in.setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
         h.assertTrue(InteriorPlants.supportProblem(PlantSpecies.RICCIA, in, stone, in.getBlockState(stone), Direction.UP) == null, "Riccia on stone");
-        h.assertTrue("needs_hardscape".equals(InteriorPlants.supportProblem(PlantSpecies.RICCIA, in, floor, in.getBlockState(floor), Direction.UP)),
+        // M79.6: with features.aquaticPlants.epiphyteSides "not_in_substrate", without it "needs_hardscape"
+        h.assertTrue(InteriorPlants.supportProblem(PlantSpecies.RICCIA, in, floor, in.getBlockState(floor), Direction.UP) != null,
                 "Riccia not on the floor: " + InteriorPlants.supportProblem(PlantSpecies.RICCIA, in, floor, in.getBlockState(floor), Direction.UP));
         h.assertTrue(InteriorPlants.supportProblem(PlantSpecies.CHRISTMAS_MOSS, in, floor, in.getBlockState(floor), Direction.UP) == null,
                 "Christmas moss on the floor");
