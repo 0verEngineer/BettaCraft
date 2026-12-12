@@ -106,6 +106,7 @@ QUESTS = [
     ("spawned", [adv("spawned")], ["nest"], 10.00, 0.00, 75, None),
     ("fry_food", [adv("fry_food")], ["spawned"], 12.00, 0.00, 75, None),
     ("fry_free", [adv("fry_free")], ["fry_food"], 14.00, 0.00, 100, None),
+    ("culture_jars", [adv("culture_jars")], ["fry_food"], 13.25, -1.25, 50, None),  # M79.6: four culture jars on one block
     ("grown_up", [adv("grown_up")], ["fry_free"], 16.00, 0.00, 100, None),
     ("variety", [adv("variety_bred")], ["grown_up"], 18.00, 0.00, 150, None),
     ("dynasty", [adv("dynasty")], ["variety"], 20.00, 0.00, 250, "hexagon"),
@@ -266,7 +267,7 @@ OWN_FEATURES = {
     "decor": ["DECOR"], "floating_plants": ["FLOATING_PLANTS"], "algae": ["ALGAE"], "fertilizer": ["FERTILIZER"],
     "fertilizer_dosing": ["FERTILIZER_DOSING"],
     "mosquito_larvae": ["LIVE_FOOD"], "food_bred": ["LIVE_FOOD"], "cultures": ["LIVE_FOOD_CULTURES"],
-    "live_food_pump": ["LIVE_FOOD_PUMP"],
+    "live_food_pump": ["LIVE_FOOD_PUMP"], "culture_jars": ["CULTURE_JARS"],
     "tankmates": ["TANKMATES"], "guppy_strain": ["LIVEBEARER_GENETICS"], "community_fish": ["COMMUNITY_FISH"],
     "cichlids": ["CICHLIDS"], "puffers": ["PUFFERS"], "barbs_loaches": ["BARBS_AND_LOACHES"], "gouramis": ["GOURAMIS"],
     "critters": ["INVERTEBRATES"], "frogs": ["FROGS"],
