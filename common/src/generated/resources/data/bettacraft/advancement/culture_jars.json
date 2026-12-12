@@ -1,0 +1,30 @@
+{
+  "parent": "bettacraft:swamp_water",
+  "criteria": {
+    "event": {
+      "conditions": {
+        "event": "culture_jars"
+      },
+      "trigger": "bettacraft:event"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.bettacraft.culture_jars.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "bettacraft:infusoria_culture"
+    },
+    "title": {
+      "translate": "advancements.bettacraft.culture_jars.title"
+    }
+  },
+  "requirements": [
+    [
+      "event"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

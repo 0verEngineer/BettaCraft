@@ -91,6 +91,7 @@ final class LangEn {
         LangM75.addAll(a); // M75: the substrate trowel
         LangM795Cab.addAll(a); // M79.5: the cabinets under a tank as one group
         LangM796Misc.addAll(a); // M79.6: the minimum render distance of small animals, the last water of a tank
+        LangM796Cult.addAll(a); // M79.6: culture jars set down on a block
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
