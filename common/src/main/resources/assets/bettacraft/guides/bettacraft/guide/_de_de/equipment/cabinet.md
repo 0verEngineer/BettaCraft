@@ -22,9 +22,13 @@ Der <ItemLink id="bettacraft:cabinet" /> ist ein Unterbau für das Aquarium aus 
   angeschlossener Außenfilter; der Schlauch läuft an der Wand seiner **Auslass-Seite** hoch (siehe unten; an der
   Rückwand, wenn du keine andere wählst).
 * **Zwei Heizstab-Plätze:** [Heizstäbe](heaters.md) oder [Kühler](coolers.md) darin heizen oder kühlen das Aquarium
-  darüber. Sie gehören dem Schrank, nicht dem Filter: sie wirken auch **ohne Filter** im Schrank und bleiben im Schrank, wenn
-  du den Filter herausnimmst. Ein Filter, der aus einer älteren Welt noch Heizstäbe trägt, gibt sie beim Einsetzen an den
-  Schrank ab (soweit die zwei Plätze frei sind).
+  darüber. Die Schränke unter einem Aquarium (seine Schrank-Gruppe, siehe unten) fassen **2 Heizstäbe oder Kühler je
+  Außenfilter** in ihnen: ein Filter in der Gruppe gibt zwei Plätze, drei Filter sechs, kein Filter keinen. Die Plätze gehören
+  der ganzen Gruppe: die zwei eines Filters dürfen auch in einem Schrank ohne Filter sitzen. Ein Heizstab-Platz, für den die
+  Gruppe keinen Platz hat, ist **ausgegraut** (sein Tooltip sagt, wie viele Plätze belegt sind). Nimmst du einen Filter heraus
+  und die Gruppe hat mehr Heizstäbe als Plätze, kommt der Überschuss ins **Lager** seines Schranks (ist es voll, fällt er vor
+  dem Schrank heraus). Ein Filter, der aus einer älteren Welt noch Heizstäbe trägt, gibt sie beim Einsetzen an den Schrank ab
+  (soweit Plätze frei sind).
 * **Luftpumpen-Platz:** Eine [Luftpumpe](air_pump.md) im Schrank treibt die Ausströmer und Schwammfilter des Aquariums
   darüber an, wie eine daneben; ihr eigener Luftschlauch läuft an der Wand der
   Auslass-Seite hoch ins Becken, mit oder ohne Filter im Schrank; neben dem Filterschlauch, wenn es einen gibt. Jedes Gerät zeichnet
@@ -51,6 +55,7 @@ keinem Becken bleiben für sich, und die Schränke zweier Becken sind zwei Grupp
   zu welchem Schrank er gehört). Die erste Zeile hat die Luftpumpen-Plätze, dann die Technikbecken-Plätze (der kleine Knopf
   neben einem Technikbecken öffnet seine Kammern), die zweite Zeile zwei Heizstab-Plätze pro Schrank. Shift-Klick legt eine
   Luftpumpe, einen Heizstab, Kühler oder ein Technikbecken in den ersten freien Platz der Gruppe, die gezeigten zuerst.
+  Heizstab-Plätze, für die die Gruppe keinen freien Platz hat (2 je Außenfilter), sind ausgegraut.
 * **Der gewählte Schrank:** Die Zeile ganz oben zeigt die **Leistung** des Filters des Schranks, den du angeklickt hast
   (seine Zeile ist hervorgehoben), seine Create-Welle und oben rechts seine Front. Ein Klick auf die Nummer einer anderen
   Zeile zeigt dort diesen Schrank.
@@ -59,9 +64,10 @@ keinem Becken bleiben für sich, und die Schränke zweier Becken sind zwei Grupp
 * Neben dem gewählten Schrank zeigt das Menü, wie viele Filter der Gruppe einen [Ansaugschutz](intake_sponge.md) haben (zum
   Beispiel **2/3**). Rechtsklick mit einem Ansaugschutz auf **irgendeinen** Schrank der Gruppe setzt ihn auf den nächsten
   Filter ohne einen (zuerst den des angeklickten Schranks); ein Heizstab oder Kühler auf einem Schrank kommt in einen freien
-  Heizstab-Platz der Gruppe (zuerst den des angeklickten Schranks).
-* Das Overlay (Jade, WTHIT, The One Probe) zeigt auf jedem Schrank die ganze Gruppe: Filter, Heizstäbe, Lager und
-  Ansaugschutz.
+  Heizstab-Platz der Gruppe (zuerst den des angeklickten Schranks). Ohne freien Platz wird er mit einer Meldung abgelehnt,
+  und das Menü öffnet sich.
+* Das Overlay (Jade, WTHIT, The One Probe) zeigt auf jedem Schrank die ganze Gruppe: Filter, Heizstäbe, die Heizstab-Plätze
+  (belegt / 2 je Filter), Lager und Ansaugschutz.
 
 ## Unter dem ganzen Becken
 

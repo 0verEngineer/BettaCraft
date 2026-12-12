@@ -292,6 +292,22 @@ public final class TankEquipment {
         return out;
     }
 
+    /**
+     * M79.6: whether every position under the tank is loaded and every cabinet there is in the scan (a cabinet of a chunk that
+     * loaded after the last scan is not): only then is the cabinet group complete (the heater rule ejects nothing otherwise).
+     */
+    public static boolean cabinetsComplete(Level level, TankBlockEntity c) {
+        scanIfNeeded(level, c);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < c.equipmentFaces.length; i++) {
+            if (c.equipmentFaceDirs[i] != Direction.DOWN.get3DDataValue()) continue;
+            p.set(c.equipmentFaces[i]);
+            if (!level.isLoaded(p)) return false;
+            if (level.getBlockState(p).getBlock() instanceof CabinetBlock && !c.cabinetCache.contains(p)) return false;
+        }
+        return true;
+    }
+
     /** Number of filter blocks next to the tank (without cabinet filters). */
     public static int filterBlockCount(Level level, TankBlockEntity c) {
         int n = 0;

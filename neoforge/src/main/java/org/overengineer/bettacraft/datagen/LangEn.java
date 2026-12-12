@@ -92,6 +92,7 @@ final class LangEn {
         LangM795Cab.addAll(a); // M79.5: the cabinets under a tank as one group
         LangM796Misc.addAll(a); // M79.6: the minimum render distance of small animals, the last water of a tank
         LangM796Cult.addAll(a); // M79.6: culture jars set down on a block
+        LangM796Cab.addAll(a); // M79.6: 2 heaters per external filter of the cabinet group
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
