@@ -19,6 +19,8 @@ import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.equipment.CabinetBlock;
 import org.overengineer.bettacraft.equipment.CabinetBlockEntity;
 import org.overengineer.bettacraft.equipment.FeederBlockEntity;
+import org.overengineer.bettacraft.food.CultureTubBlockEntity;
+import org.overengineer.bettacraft.food.LiveCultureBlockEntity;
 import org.overengineer.bettacraft.registry.ModBlocks;
 import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.tank.TankBlockEntity;
@@ -122,5 +124,137 @@ public final class FoodBottleGameTests {
         check(used2 > 0, "the feeder fed larvae again");
         check(droppedBottles(h, new BlockPos(1, 4, 1), 2) == used2, used2 + " used, dropped " + droppedBottles(h, new BlockPos(1, 4, 1), 2));
         h.succeed();
+    }
+    // ------------------------------------------------------------------ M79.9 F4: no bottle from nowhere
+
+    /** The larva tub fills its larvae into glass bottles like the hatchery: none in it, no batch; bottles by hand and by hopper. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void larvaTubNeedsGlassBottles(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos rel = new BlockPos(4, 8, 4);
+        h.setBlock(rel, ModBlocks.LARVA_TUB.get().defaultBlockState());
+        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestAssertException("no larva tub");
+        tub.setWater(1000);
+        check(tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT, 2), false).isEmpty(), "wheat in");
+        check("bottles".equals(tub.blocker(level)), "without bottles it waits: " + tub.blocker(level));
+        check(tub.advance(level, 10.0) == 0 && tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).isEmpty(), "no larvae without bottles");
+        // a bottle by hand goes into the bottle slot (it was a tool before and the larvae came with a bottle of their own)
+        ServerPlayer sp = MockPlayers.serverPlayer(h);
+        sp.getAbilities().instabuild = false; // survival: bottles are used
+        ItemStack hand = new ItemStack(Items.GLASS_BOTTLE, 2);
+        sp.setItemInHand(InteractionHand.MAIN_HAND, hand);
+        check(tub.use(level, sp, InteractionHand.MAIN_HAND, hand), "the bottles go in");
+        check(hand.isEmpty() && tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() == 2, "two bottles in the tub: " + hand);
+        // and by hopper / pipe (the automation view)
+        check(tub.automation().isItemValid(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE)), "hoppers may put bottles in");
+        check(tub.automation().insertItem(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 2), false).isEmpty(), "two more by hopper");
+        if ("sky".equals(tub.blocker(level))) {
+            com.mojang.logging.LogUtils.getLogger().info("larvaTubNeedsGlassBottles: no open sky at the test position, the batch is not checked");
+            h.succeed();
+            return;
+        }
+        int yield = tub.batchYield();
+        check(tub.advance(level, tub.batchDays() * 1.01) == 1, "one batch: " + tub.blocker(level));
+        ItemStack out = tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT);
+        check(out.is(ModItems.MOSQUITO_LARVAE.get()) && out.getCount() == Math.min(yield, 4), "larvae: " + out);
+        check(tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() == 4 - out.getCount(), "one bottle per larva: "
+                + tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES));
+        // taken with an empty hand
+        tub.takeOrShow(level, sp);
+        int got = 0;
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(ModItems.MOSQUITO_LARVAE.get())) got += sp.getInventory().getItem(i).getCount();
+        check(got == out.getCount() || got == yield, "taken by hand: " + got);
+        h.succeed();
+    }
+
+    /** The net fills daphnia into glass bottles: the barrel's first, then the player's; without any it takes none. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void daphniaNetNeedsGlassBottles(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        LiveCultureBlockEntity b = LiveFoodGameTests.culture(h, new BlockPos(2, 1, 2), false);
+        b.setWater(4000);
+        b.model().population = 0.8;
+        int ready = b.model().harvestable(b.room());
+        check(ready >= 6, "daphnia to take: " + ready);
+        ServerPlayer sp = MockPlayers.serverPlayer(h);
+        sp.getAbilities().instabuild = false; // survival: bottles are used
+        ItemStack net = new ItemStack(ModItems.AQUARIUM_NET.get());
+        sp.setItemInHand(InteractionHand.MAIN_HAND, net);
+        // no bottle anywhere: nothing taken
+        check(b.use(level, sp, InteractionHand.MAIN_HAND, net), "the net is used");
+        check(countOf(sp, ModItems.DAPHNIA.get()) == 0 && b.model().harvestable(b.room()) == ready, "no daphnia without a bottle");
+        // a hopper does not get them either
+        check(b.automation().getStackInSlot(LiveCultureBlockEntity.OUTPUT).isEmpty()
+                && b.automation().extractItem(LiveCultureBlockEntity.OUTPUT, 16, false).isEmpty(), "no daphnia for a hopper without bottles");
+        // two bottles in the inventory: two daphnia, the bottles are used
+        sp.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 2));
+        check(b.use(level, sp, InteractionHand.MAIN_HAND, net), "the net is used again");
+        check(countOf(sp, ModItems.DAPHNIA.get()) == 2 && bottles(sp) == 0, "two daphnia in two bottles: " + countOf(sp, ModItems.DAPHNIA.get()) + ", bottles " + bottles(sp));
+        // bottles put into the barrel (by hand, by hopper) are used first
+        ItemStack hand = new ItemStack(Items.GLASS_BOTTLE, 3);
+        sp.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        sp.setShiftKeyDown(true);
+        check(b.use(level, sp, InteractionHand.MAIN_HAND, hand) && hand.isEmpty() && b.bottles() == 3, "three bottles by hand: " + b.bottles());
+        sp.setShiftKeyDown(false);
+        check(b.automation().insertItem(LiveCultureBlockEntity.INPUT, new ItemStack(Items.GLASS_BOTTLE, 2), false).isEmpty() && b.bottles() == 5, "two by hopper: " + b.bottles());
+        sp.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 4));
+        check(b.harvest(level, sp, LiveCultureBlockEntity.NET_PORTIONS), "the net scoops");
+        check(countOf(sp, ModItems.DAPHNIA.get()) == 6 && b.bottles() == 1 && bottles(sp) == 4, "the barrel's bottles first: barrel " + b.bottles() + ", player " + bottles(sp));
+        // a hopper below gets as many as there are bottles, and the bottles stay in the barrel for the daphnia
+        check(b.automation().extractItem(LiveCultureBlockEntity.BOTTLES, 4, false).isEmpty(), "the bottles stay");
+        ItemStack hop = b.automation().extractItem(LiveCultureBlockEntity.OUTPUT, 16, false);
+        check(hop.is(ModItems.DAPHNIA.get()) && hop.getCount() == 1 && b.bottles() == 0, "one daphnia for one bottle: " + hop);
+        h.succeed();
+    }
+
+    /** Mosquito larvae from mud need an empty bottle of the player who digs (it is used); without one nothing drops. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void mudLarvaeNeedAGlassBottle(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer sp = MockPlayers.serverPlayer(h);
+        sp.getAbilities().instabuild = false; // survival: bottles are used
+        BlockPos at = h.absolutePos(new BlockPos(2, 2, 2));
+        java.util.function.Supplier<net.minecraft.world.level.storage.loot.LootContext> ctx = () -> new net.minecraft.world.level.storage.loot.LootContext.Builder(
+                new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(at))
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, net.minecraft.world.level.block.Blocks.MUD.defaultBlockState())
+                        .withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, sp)
+                        .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK)).create(java.util.Optional.empty());
+        ItemStack larvae = new ItemStack(ModItems.MOSQUITO_LARVAE.get());
+        var loot = new it.unimi.dsi.fastutil.objects.ObjectArrayList<ItemStack>();
+        org.overengineer.bettacraft.world.LootChanges.addItem(loot, ctx.get(), larvae);
+        check(loot.isEmpty(), "no larvae without a bottle: " + loot);
+        sp.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 2));
+        org.overengineer.bettacraft.world.LootChanges.addItem(loot, ctx.get(), larvae);
+        check(loot.size() == 1 && loot.get(0).is(ModItems.MOSQUITO_LARVAE.get()) && bottles(sp) == 1, "larvae for one bottle: " + loot + ", bottles " + bottles(sp));
+        // tubifex come without glass
+        loot.clear();
+        org.overengineer.bettacraft.world.LootChanges.addItem(loot, ctx.get(), new ItemStack(ModItems.TUBIFEX.get()));
+        check(loot.size() == 1 && bottles(sp) == 1, "tubifex need no bottle");
+        h.succeed();
+    }
+
+    /** The rotifer cultures are mixed in empty bottles: the recipes give back as many bottles as they take (no bottle from nowhere). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void rotiferCulturesTakeTheirBottles(GameTestHelper h) {
+        var rm = h.getLevel().getRecipeManager();
+        for (String id : new String[]{"rotifer_culture_start", "rotifer_culture"}) {
+            var holder = rm.byKey(BettaCraft.id(id)).orElseThrow(() -> new GameTestAssertException("no recipe " + id));
+            int empty = 0, filled = 0;
+            for (var ing : holder.value().getIngredients()) {
+                if (ing.test(new ItemStack(Items.GLASS_BOTTLE))) empty++;
+                else if (ing.getItems().length > 0 && org.overengineer.bettacraft.food.FoodBottles.bottled(ing.getItems()[0])) filled++;
+            }
+            int out = holder.value().getResultItem(h.getLevel().registryAccess()).getCount();
+            check(empty == out, id + ": " + empty + " empty + " + filled + " filled bottles in, " + filled + " back + " + out + " cultures out");
+        }
+        h.succeed();
+    }
+
+    private static int countOf(ServerPlayer sp, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(item)) n += sp.getInventory().getItem(i).getCount();
+        return n;
     }
 }

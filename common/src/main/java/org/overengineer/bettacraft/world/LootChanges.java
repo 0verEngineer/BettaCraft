@@ -22,6 +22,26 @@ import org.overengineer.bettacraft.tank.plants.TankPlants;
 public final class LootChanges {
     private LootChanges() {}
 
+    /**
+     * M52: an item added by {@code bettacraft:add_item} (mud -> mosquito larvae, tubifex). M79.9: a food that comes in a glass bottle
+     * (the larvae) needs an empty bottle of the player who broke the block, one is used; without one (or without a player: an
+     * explosion, a machine) nothing is added and the player is told.
+     */
+    public static ObjectArrayList<ItemStack> addItem(ObjectArrayList<ItemStack> loot, LootContext context, ItemStack item) {
+        if (!org.overengineer.bettacraft.food.FoodBottles.bottled(item)) {
+            loot.add(item.copy());
+            return loot;
+        }
+        if (!(context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player player)) return loot;
+        if (org.overengineer.bettacraft.food.FoodBottles.takeEmptyBottle(player)) {
+            loot.add(item.copy());
+        } else {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.no_bottle", item.getHoverName())
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        }
+        return loot;
+    }
+
     /** M9: artemia cysts from sand of the right kind, with the server config's chance. */
     public static ObjectArrayList<ItemStack> artemiaSand(ObjectArrayList<ItemStack> loot, LootContext context, ItemStack item) {
         BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);

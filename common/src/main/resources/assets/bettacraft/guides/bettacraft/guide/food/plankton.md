@@ -30,10 +30,11 @@ Used on a reef tank, a bottle of phytoplankton greens the water (you get the bot
 
 ## Rotifers
 
-1. **Start:** a bottle of phytoplankton with a bottle of [infusoria](fry_food.md) (rotifers live in it): a
-   <ItemLink id="bettacraft:rotifer_culture" />. The aquarist sells cultures too.
+1. **Start:** a bottle of phytoplankton with a bottle of [infusoria](fry_food.md) (rotifers live in it) and an empty
+   glass bottle: a <ItemLink id="bettacraft:rotifer_culture" /> (the two bottles come back). The aquarist sells cultures too.
 2. Wait **one in-game day**: a <ItemLink id="bettacraft:rotifers" />.
-3. **Keep it going:** one bottle of rotifers and two of phytoplankton make **two** cultures.
+3. **Keep it going:** one bottle of rotifers, two of phytoplankton and two empty bottles make **two** cultures (the three
+   bottles come back).
 
 Both cultures can be [set down on a block](culture_jars.md) to ripen there (sneak + right-click on its top).
 

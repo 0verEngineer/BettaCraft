@@ -19,11 +19,13 @@ den Füllstand.
 1. Mit einem **Wassereimer** füllen (fasst 1000 mB, Rohre können ihn auch füllen).
 2. **Organisches** hineingeben: Laub, Weizen, verrottetes Fleisch oder Knochenmehl (`#bettacraft:larva_tub_food`). Im
    Schleichen kommt ein ganzer Stapel hinein.
-3. Nach etwa **2 Spieltagen** ergibt eine Runde 3 Mückenlarven und verbraucht ein organisches Item und 250 mB Wasser.
-   **Nachts** geht es 1,5-mal so schnell, im **Sumpf** 1,3-mal und im **Regen** 1,3-mal.
-4. Mit einer **Glasflasche** ernten (Rechtsklick; die Flasche bleibt leer) oder einen Trichter darunter die Larven nehmen lassen.
+3. **Leere Glasflaschen** hineingeben (Rechtsklick, Trichter oder Rohr): Die Larven werden darin abgefüllt, eine Flasche
+   je Larve. Ohne Flaschen wartet der Bottich.
+4. Nach etwa **2 Spieltagen** ergibt eine Runde 3 Mückenlarven und verbraucht ein organisches Item, 250 mB Wasser und
+   3 Flaschen. **Nachts** geht es 1,5-mal so schnell, im **Sumpf** 1,3-mal und im **Regen** 1,3-mal.
+5. Die Larven mit **leerer Hand** nehmen (Rechtsklick) oder einen Trichter darunter nehmen lassen.
 
-Rechtsklick mit leerer Hand zeigt den Zustand; Jade, The One Probe und WTHIT zeigen dasselbe (`foodBreeding.*`).
+Rechtsklick mit leerer Hand zeigt den Zustand, wenn nichts fertig ist; Jade, The One Probe und WTHIT zeigen dasselbe (`foodBreeding.*`).
 
 ## Bezug
 
