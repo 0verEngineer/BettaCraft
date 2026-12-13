@@ -67,6 +67,10 @@
   "quest.7FD751D21437F1EE.quest_desc": [
     "{\"translate\":\"quest.bettacraft.fry_free.desc\"}"
   ],
+  "quest.4ECD312A437B5759.title": "{\"translate\":\"quest.bettacraft.culture_jars.title\"}",
+  "quest.4ECD312A437B5759.quest_desc": [
+    "{\"translate\":\"quest.bettacraft.culture_jars.desc\"}"
+  ],
   "quest.01E489221BBC716C.title": "{\"translate\":\"quest.bettacraft.grown_up.title\"}",
   "quest.01E489221BBC716C.quest_desc": [
     "{\"translate\":\"quest.bettacraft.grown_up.desc\"}"
