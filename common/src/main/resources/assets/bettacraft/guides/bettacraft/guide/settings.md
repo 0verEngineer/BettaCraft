@@ -16,7 +16,7 @@ navigation:
 | `tank.maxEntities` | 64 | animals per aquarium |
 | `tank.hardCapPerWaterBlock` | 6 | adults per water block at most |
 | `tank.overcrowdedPerWaterBlock` | 2 | adults per water block from which the fish get stressed |
-| `tank.minFillToInsert` | 0.5 | fill needed to put animals in |
+| `tank.minFillToInsert` | 0.25 | fill needed to put animals in |
 | `inhabitants.allow`, `inhabitants.deny` | empty | animals always / never allowed in aquariums (`modid:name`, `modid:*`) |
 | `inhabitants.maxHitbox` | 0.8 | largest animal (hitbox width and height in blocks) |
 | `inhabitants.refuseHostile` | true | no hostile mobs in aquariums |

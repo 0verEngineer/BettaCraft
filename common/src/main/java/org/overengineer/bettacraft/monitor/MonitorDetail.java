@@ -53,7 +53,7 @@ public final class MonitorDetail {
         // ---- warnings (like the menu)
         List<CompoundTag> warn = new ArrayList<>();
         long minInsert = Math.round(org.overengineer.bettacraft.config.ServerConfig.getOr(
-                org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb());
+                org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25) * t.capacityMb());
         if (t.waterMb() < minInsert) warn.add(w("monitor.bettacraft.warn.low_water", WARNING));
         if (TankWater.qualityEnabled()) {
             WaterQuality.State st = WaterQuality.state(t.waterQuality(), TankWater.params());

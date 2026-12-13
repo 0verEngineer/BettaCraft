@@ -23,7 +23,7 @@ Stellen der Welt bleibt unverändert.
 | Fisch mit Eimer entnehmen (Menü) | −1000 mB |
 | Fisch mit Fischtüte entnehmen (Menü) | −100 mB |
 
-* Tiere lassen sich ab **50 %** Füllung einsetzen (`tank.minFillToInsert`).
+* Tiere lassen sich ab **25 %** Füllung einsetzen (`tank.minFillToInsert`).
 * Solange Tiere darin leben (auch nur Garnelen, Schnecken oder Krebse), kannst du das Aquarium nicht unter diese Grenze
   ablassen: weder mit einem leeren Eimer oder einer leeren Flasche noch über Rohre, Pumpen, den Wasserwechsler oder den Aquaristen.
 * Das Aquarium ist oben offen, aber die Wände sind dicht: Das Wasser fließt nicht aus.

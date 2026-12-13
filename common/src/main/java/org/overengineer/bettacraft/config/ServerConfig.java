@@ -121,6 +121,8 @@ public final class ServerConfig {
     // drops
     public static final ModConfigSpec.DoubleValue DROPS_ARTEMIA_FROM_SAND_CHANCE;
     /** M35.1: 0.02 became 0.08 (one jar is one culture now); M46: halved to 0.04. */
+    /** M79.9: the minimum fill of a tank with animals (tank.minFillToInsert); 0.5 before (a two-block tank could not take a bucket out). */
+    public static final double MIN_FILL = 0.25, MIN_FILL_OLD = 0.5;
     public static final double ARTEMIA_SAND_CHANCE = 0.04, ARTEMIA_SAND_CHANCE_OLD = 0.02, ARTEMIA_SAND_CHANCE_M35 = 0.08;
 
     // water quality (M9)
@@ -426,7 +428,8 @@ public final class ServerConfig {
         TANK_MAX_ENTITIES = b.comment("Maximum number of inhabitant entities per tank").defineInRange("maxEntities", 64, 1, 1024);
         TANK_HARD_CAP_PER_WATER_BLOCK = b.comment("Hard limit of adult animals per water block").defineInRange("hardCapPerWaterBlock", 6, 1, 64);
         TANK_OVERCROWDED_PER_WATER_BLOCK = b.comment("Adults per water block from which health starts to drop").defineInRange("overcrowdedPerWaterBlock", 2, 1, 64);
-        TANK_MIN_FILL_TO_INSERT = b.comment("Minimum fill fraction before inhabitants can be inserted").defineInRange("minFillToInsert", 0.5, 0.0, 1.0);
+        TANK_MIN_FILL_TO_INSERT = b.comment("Minimum fill fraction before inhabitants can be inserted; a tank with animals is not drained below it (M79.9: 0.25, was 0.5)")
+                .defineInRange("minFillToInsert", MIN_FILL, 0.0, 1.0);
         TANK_WATER_HEADROOM = b.comment("Air gap below the top glass of a full tank in 1/16 block (the top layer holds the same water, it only looks less full); 0 = water up to the rim").defineInRange("waterHeadroom", 1, 0, 8);
         // M21.5
         PROTECT_FROM_EXPLOSIONS_AND_PISTONS = b.comment("Break protection (switch in the tank menu) also stops explosions and pistons (false: it only stops players breaking the tank)")

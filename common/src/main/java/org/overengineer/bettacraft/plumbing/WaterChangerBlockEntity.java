@@ -439,7 +439,7 @@ public class WaterChangerBlockEntity extends BlockEntity implements org.overengi
 
     private static long minFill(TankData t) {
         // like the empty bucket: never below the minimum fill while animals live in the tank
-        return !org.overengineer.bettacraft.tank.TankInhabitants.needsWater(t) ? 0 : Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb());
+        return !org.overengineer.bettacraft.tank.TankInhabitants.needsWater(t) ? 0 : Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25) * t.capacityMb());
     }
 
     /** One step of the running change: mB changed, or 0 / a negative reason ({@link #reason}). */

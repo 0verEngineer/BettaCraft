@@ -115,6 +115,23 @@ public final class FeatureMigration {
         return done;
     }
 
+    static final List<String> MIN_FILL = List.of("tank", "minFillToInsert");
+
+    /**
+     * M79.9: the minimum fill went from 0.5 to 0.25. As {@link #migrateServerM46}: a file still holding 0.5 whose comment still
+     * names 0.5 as the default (written by a version whose default it was) gets 0.25, once; a value set later or by hand stays.
+     */
+    public static List<String> migrateServerM799(CommentedConfig config) {
+        List<String> done = new ArrayList<>();
+        if (!(config.get(MIN_FILL) instanceof Number n) || Math.abs(n.doubleValue() - ServerConfig.MIN_FILL_OLD) > 1e-9) return done;
+        String comment = config.getComment(MIN_FILL);
+        if (comment == null || !java.util.regex.Pattern.compile("Default:\\s*0?\\.5\\b").matcher(comment).find()) return done;
+        config.set(MIN_FILL, ServerConfig.MIN_FILL);
+        config.setComment(MIN_FILL, comment.replaceAll("Default:(\\s*)0?\\.5\\b", "Default:$1" + ServerConfig.MIN_FILL));
+        done.add("tank.minFillToInsert " + n + " -> " + ServerConfig.MIN_FILL + " (the old default; a tank of two blocks could not take a bucket out)");
+        return done;
+    }
+
     /** M67: the power switches of each device group before M67 (section, key), replaced by {@code power.costs}. */
     public static final List<List<String>> OLD_POWER_SWITCHES = List.of(List.of("power", "heaterRequiresEnergy"), List.of("power", "filterRequiresEnergy"),
             List.of("power", "lightRequiresEnergy"), List.of("aeration", "airPumpRequiresEnergy"), List.of("pipes", "pumpsRequireEnergy"),
@@ -180,6 +197,7 @@ public final class FeatureMigration {
         migrateFile(file, FeatureMigration::migrateServer, ".pre-m35.1", "Migrated {} settings of {} (M35.1):");
         migrateFile(file, c -> migrateServerM46((CommentedConfig) c), ".pre-m46", "Migrated {} settings of {} (M46):");
         migrateFile(file, FeatureMigration::migrateServerM67, ".pre-m67", "Migrated {} settings of {} (M67, power.costs):");
+        migrateFile(file, c -> migrateServerM799((CommentedConfig) c), ".pre-m79.9", "Migrated {} settings of {} (M79.9):");
     }
 
     /** Migrates the common config file in place (if it exists and has old keys); never throws. */
