@@ -329,6 +329,48 @@ public final class FoodBottleGameTests {
         h.succeed();
     }
 
+    /** M79.9 (7): the larva tub's water is clear until the first organic matter and stays green from then on; old tubs on load. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void larvaTubWaterTurnsGreenForGood(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var fouled = org.overengineer.bettacraft.food.CultureTubBlock.FOULED;
+        BlockPos rel = new BlockPos(6, 1, 6);
+        h.setBlock(rel, ModBlocks.LARVA_TUB.get().defaultBlockState());
+        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestAssertException("no larva tub");
+        tub.setWater(1000);
+        check(!tub.fouled() && !level.getBlockState(h.absolutePos(rel)).getValue(fouled), "a new tub is clear");
+        check(tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT), false).isEmpty(), "wheat in by hopper");
+        check(tub.fouled() && level.getBlockState(h.absolutePos(rel)).getValue(fouled), "organic matter turns it green");
+        tub.items().setStackInSlot(CultureTubBlockEntity.INPUT, ItemStack.EMPTY);
+        tub.setWater(0);
+        tub.setWater(1000);
+        check(tub.fouled() && level.getBlockState(h.absolutePos(rel)).getValue(fouled), "green for good, also emptied and refilled");
+        // a tub of an older version (no flag saved): with organic matter it is green, an empty one clear
+        var reg = level.registryAccess();
+        tub.items().setStackInSlot(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT));
+        net.minecraft.nbt.CompoundTag old = tub.saveWithoutMetadata(reg);
+        old.remove("fouled");
+        BlockPos rel2 = new BlockPos(8, 1, 6);
+        h.setBlock(rel2, ModBlocks.LARVA_TUB.get().defaultBlockState());
+        CultureTubBlockEntity tub2 = (CultureTubBlockEntity) level.getBlockEntity(h.absolutePos(rel2));
+        tub2.loadWithComponents(old, reg);
+        check(tub2.fouled(), "an old tub with organic matter loads green");
+        BlockPos rel3 = new BlockPos(10, 1, 6);
+        h.setBlock(rel3, ModBlocks.LARVA_TUB.get().defaultBlockState());
+        CultureTubBlockEntity tub3 = (CultureTubBlockEntity) level.getBlockEntity(h.absolutePos(rel3));
+        net.minecraft.nbt.CompoundTag empty = tub3.saveWithoutMetadata(reg);
+        empty.remove("fouled");
+        tub3.loadWithComponents(empty, reg);
+        check(!tub3.fouled(), "an empty old tub loads clear");
+        // the hatchery stays as it is
+        BlockPos rel4 = new BlockPos(12, 1, 6);
+        h.setBlock(rel4, ModBlocks.ARTEMIA_HATCHERY.get().defaultBlockState());
+        CultureTubBlockEntity hatch = (CultureTubBlockEntity) level.getBlockEntity(h.absolutePos(rel4));
+        hatch.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(ModItems.ARTEMIA_CYSTS.get()), false);
+        check(!level.getBlockState(h.absolutePos(rel4)).getValue(fouled), "the hatchery is not marked");
+        h.succeed();
+    }
+
     private static int countOf(ServerPlayer sp, net.minecraft.world.item.Item item) {
         int n = 0;
         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(item)) n += sp.getInventory().getItem(i).getCount();

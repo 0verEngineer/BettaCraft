@@ -44,6 +44,8 @@ and a cabinet group holds two heaters or coolers per external filter.
   is more than half hungry: bettas, tankmates, terrarium animals and animals of other mods with a profile.
 
 ### Changed
+- The larva tub's water is clear until organic matter goes in for the first time and stays green from then on (it was always
+  green); tubs of older worlds with organic matter, a batch begun or larvae in them are green. The artemia hatchery is as before.
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
   or woods). A right-click on any of them opens one menu listing every cabinet: its filter slot, the outlet side of that
   filter and its nine storage slots (scrolled three at a time). Above the list a strip holds the air pumps, sumps and
