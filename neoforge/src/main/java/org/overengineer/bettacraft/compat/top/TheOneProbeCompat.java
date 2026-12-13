@@ -61,7 +61,9 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
         // looking through the glass at an animal shows the animal, not the tank block
         probe.registerBlockDisplayOverride((mode, info, player, level, state, data) -> {
             // M69.5: a bundle of pipes is called so (TOP's header named it after the item it drops: "Glass Pipe")
-            if (state.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBundleBlock && OverlayProvider.shows(OverlayProvider.Overlay.TOP)) {
+            // M79.9: so are the culture jars set down on a block (TOP named them after the jar a pick-block gives: "Infusoria Culture")
+            if ((state.getBlock() instanceof org.overengineer.bettacraft.plumbing.PipeBundleBlock || state.getBlock() instanceof org.overengineer.bettacraft.food.CultureJarsBlock)
+                    && OverlayProvider.shows(OverlayProvider.Overlay.TOP)) {
                 IProbeInfo head = info.horizontal();
                 head.item(org.overengineer.bettacraft.plumbing.PipeBundleBlock.pipeItem(true)); // 1.21.11: the clone item of a bundle needs the player's pick
                 IProbeInfo names = head.vertical();

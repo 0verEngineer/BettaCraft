@@ -95,11 +95,13 @@ public final class InfoData {
                 i.putString("stage", b.stage());
                 i.putFloat("health", Math.min(b.health().healthFraction(p), b.getHealth() / b.getMaxHealth()));
                 i.putBoolean("sick", b.health().isSick());
+                if (b.health().satiation(p) < HUNGRY_BELOW) i.putBoolean("hungry", true); // M79.9
             } else if (e instanceof org.overengineer.bettacraft.entity.tankmate.TankmateEntity m) {
                 i.putString("sex", m.isFemale() ? "female" : "male");
                 i.putString("stage", m.lifeStage().id());
                 i.putFloat("health", Math.min(m.health().healthFraction(p), m.getHealth() / m.getMaxHealth()));
                 i.putBoolean("sick", m.health().isSick());
+                if (m.health().satiation(org.overengineer.bettacraft.entity.tankmate.TankmateCare.params(m.species())) < HUNGRY_BELOW) i.putBoolean("hungry", true);
                 // M21.6: guppies and endlers with their genes: the genome, the client names the strain
                 var lb = m.livebearerGenome();
                 if (lb != null) {
@@ -108,6 +110,7 @@ public final class InfoData {
                 }
             } else if (e instanceof LivingEntity le) {
                 i.putFloat("health", le.getHealth() / le.getMaxHealth());
+                if (hungry(le)) i.putBoolean("hungry", true); // M79.9
             }
             list.add(i);
         }
@@ -726,6 +729,21 @@ public final class InfoData {
             return;
         }
         out.putString("spring_hours", org.overengineer.bettacraft.winding.Winding.hours(w.windStore()));
+    }
+
+    /** M79.9: an animal of the tank's list counts as hungry below half of its satiation (more than half of its hunger scale). */
+    static final float HUNGRY_BELOW = 0.5F;
+
+    /**
+     * M79.9: whether an animal of the list (not a betta or tankmate) is more than half hungry: a terrarium animal by its days since
+     * the last meal against the days it starves after, an animal of another mod with a profile by its health timers; an animal
+     * without hunger (a Minecraft pet without a profile) never.
+     */
+    static boolean hungry(LivingEntity e) {
+        if (e instanceof org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity a) return a.satiation() < HUNGRY_BELOW;
+        var profile = org.overengineer.bettacraft.foreign.ForeignProfiles.of(e.getType());
+        if (profile == null) return false;
+        return org.overengineer.bettacraft.foreign.ForeignCare.health(e).satiation(org.overengineer.bettacraft.foreign.ForeignCare.params(profile)) < HUNGRY_BELOW;
     }
 
     /** Betta: care state (only meaningful in a tank), stage progress, genotype, generation. */
