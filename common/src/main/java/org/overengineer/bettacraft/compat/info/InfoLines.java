@@ -390,7 +390,7 @@ public final class InfoLines {
         boolean off = d.getBooleanOr("culture_jars_off", false);
         net.minecraft.nbt.ListTag list = d.getListOrEmpty("culture_jars");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag t = list.getCompound(i);
+            CompoundTag t = list.getCompoundOrEmpty(i);
             Component name = Component.translatable(t.getStringOr("item", ""));
             String k = "jade.bettacraft.culture_jars.";
             if (t.getBooleanOr("ripe", false)) out.add(Component.translatable(k + "ripe", name).withStyle(ChatFormatting.GREEN));
@@ -469,7 +469,7 @@ public final class InfoLines {
             }
         }
         // M69.5: sneaking shows the genes and the generation (or that they are unknown): the hint, as for the tank
-        if (!details && (d.getBooleanOr("genes_unknown", false) || d.getCompoundOrEmpty("genotype").isPresent())) out.add(sneakHint());
+        if (!details && (d.getBooleanOr("genes_unknown", false) || d.getCompound("genotype").isPresent())) out.add(sneakHint());
         return out;
     }
 
@@ -597,7 +597,7 @@ public final class InfoLines {
         Component st = Component.translatable(LifeStage.byId(stage.isEmpty() ? LifeStage.ADULT.id() : stage).translationKey());
         if (d.contains("sex")) out.add(Component.translatable("gui.bettacraft.fish.sex_stage", BettaTooltip.sex(female), st));
         else if (!stage.isEmpty() && !LifeStage.ADULT.id().equals(stage)) out.add(st.copy());
-        if (d.getCompoundOrEmpty("lb").isPresent()) {
+        if (d.getCompound("lb").isPresent()) {
             var lb = org.overengineer.bettacraft.genetics.livebearer.LivebearerGenome.load(d.getCompoundOrEmpty("lb"), d.getBooleanOr("endler", false));
             out.add(org.overengineer.bettacraft.genetics.livebearer.LivebearerText.name(lb.express(female)).withStyle(ChatFormatting.GOLD));
         }

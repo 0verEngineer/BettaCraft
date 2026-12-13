@@ -21,7 +21,7 @@ final class RecipeViewerSubtypeChecks {
     static int run(Logger log) {
         int fails = 0;
         if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) fails += Rei.run(log);
-        if (FabricLoader.getInstance().isModLoaded("emi")) fails += Emi.run(log);
+        // EMI has no build for Minecraft 1.21.11 (its plugin is left out of this branch)
         return fails;
     }
 
@@ -35,8 +35,10 @@ final class RecipeViewerSubtypeChecks {
     }
 
     private static net.minecraft.world.item.crafting.Ingredient toCleanIngredient() {
-        var holder = Minecraft.getInstance().level.getRecipeManager().byKey(BettaCraft.id("tank_textured_to_clean")).orElseThrow();
-        return holder.value().getIngredients().get(0);
+        // 1.21.11: the client has no recipes (the smoke runs in a single player world: the server's)
+        var holder = Minecraft.getInstance().getSingleplayerServer().getRecipeManager()
+                .byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, BettaCraft.id("tank_textured_to_clean"))).orElseThrow();
+        return holder.value().placementInfo().ingredients().get(0);
     }
 
     private static int check(Logger log, String viewer, boolean ok, String what) {
@@ -79,34 +81,6 @@ final class RecipeViewerSubtypeChecks {
             }
             log.info("[smoketest] M795 REI variant recipes: {} cabinet / tank entries checked, {} without a recipe {}", checked, missing.size(), missing);
             f += check(log, "REI", checked >= 4 && missing.isEmpty(), "every cabinet and tank variant of the list has a display with that output");
-            return f;
-        }
-    }
-
-    private static final class Emi {
-        static int run(Logger log) {
-            int f = 0;
-            var textured = dev.emi.emi.api.stack.EmiStack.of(tank(TankStyle.TEXTURED));
-            var clean = dev.emi.emi.api.stack.EmiStack.of(tank(TankStyle.CLEAN));
-            var old = dev.emi.emi.api.stack.EmiStack.of(new ItemStack(ModItems.TANK.get()));
-            f += check(log, "EMI", !textured.isEqual(clean), "a clear tank is not a textured one");
-            f += check(log, "EMI", textured.isEqual(old), "a tank without style is a textured one");
-            var in = dev.emi.emi.api.stack.EmiIngredient.of(toCleanIngredient());
-            f += check(log, "EMI", in.getEmiStacks().stream().anyMatch(s -> s.isEqual(textured)), "the ingredient of textured_to_clean matches a textured tank");
-            f += check(log, "EMI", in.getEmiStacks().stream().noneMatch(s -> s.isEqual(clean)), "the ingredient of textured_to_clean does not match a clear tank");
-            // M79.6: every cabinet and tank of the index has a recipe whose output is that variant
-            java.util.List<String> missing = new java.util.ArrayList<>();
-            int checked = 0;
-            for (var e : dev.emi.emi.api.EmiApi.getIndexStacks()) {
-                ItemStack s = e.getItemStack();
-                if (!variant(s)) continue;
-                checked++;
-                if (dev.emi.emi.api.EmiApi.getRecipeManager().getRecipesByOutput(e).isEmpty()) {
-                    missing.add(s.getHoverName().getString() + " [" + org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(s) + "]");
-                }
-            }
-            log.info("[smoketest] M795 EMI variant recipes: {} cabinet / tank stacks checked, {} without a recipe {}", checked, missing.size(), missing);
-            f += check(log, "EMI", checked >= 4 && missing.isEmpty(), "every cabinet and tank variant of the index has a recipe with that output");
             return f;
         }
     }

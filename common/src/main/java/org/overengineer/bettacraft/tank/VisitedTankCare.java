@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
@@ -87,7 +87,7 @@ public final class VisitedTankCare {
                 if (levelTicks && chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && level.shouldTickBlocksAt(ChunkPos.asLong(cx, cz))) continue;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (be instanceof TankBlockEntity || be.isRemoved() || !box.isInside(be.getBlockPos())) continue;
-                    ResourceLocation key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
+                    Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
                     if (key != null && BettaCraft.MOD_ID.equals(key.getNamespace())) devices.add(be);
                 }
             }

@@ -9,7 +9,8 @@
   "category": "misc",
   "ingredients": [
     "bettacraft:phytoplankton",
-    "bettacraft:infusoria"
+    "bettacraft:infusoria",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "count": 1,

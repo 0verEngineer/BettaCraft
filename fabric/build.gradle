@@ -979,9 +979,6 @@ def prodProps = { boolean client ->
         if (project.hasProperty('smoketestm795jei')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795jeionly=true']
         }
-        if (project.hasProperty('smoketestm795')) {
-            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795only=true']
-        }
         if (project.hasProperty('smoketestm795seam')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m795seamonly=true']
             ['m795packs': 'm795packs', 'm795mats': 'm795mats', 'm795views': 'm795views'].each { k, v ->

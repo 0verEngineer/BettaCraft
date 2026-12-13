@@ -31,6 +31,9 @@
     "rei_client": [
       "org.overengineer.bettacraft.fabric.compat.BettaCraftReiPlugin"
     ],
+    "rei_common": [
+      "org.overengineer.bettacraft.fabric.compat.BettaCraftReiCommonPlugin"
+    ],
     "theoneprobe": [
       "org.overengineer.bettacraft.fabric.compat.TopFabricPlugin"
     ]

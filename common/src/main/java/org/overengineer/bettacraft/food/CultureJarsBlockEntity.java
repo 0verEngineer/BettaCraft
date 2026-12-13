@@ -150,7 +150,7 @@ public class CultureJarsBlockEntity extends BlockEntity {
     /** The block state follows the number of jars; the clients get the jars. */
     private void changed() {
         setChanged();
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
         BlockState s = getBlockState();
         if (s.hasProperty(CultureJarsBlock.JARS) && !jars.isEmpty() && s.getValue(CultureJarsBlock.JARS) != jars.size()) {
             level.setBlock(worldPosition, s.setValue(CultureJarsBlock.JARS, jars.size()), Block.UPDATE_ALL);
@@ -202,29 +202,34 @@ public class CultureJarsBlockEntity extends BlockEntity {
     // ------------------------------------------------------------------ NBT
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        CompoundTag tag = new CompoundTag();
+        HolderLookup.Provider registries = org.overengineer.bettacraft.util.NbtCompat.registries(this);
+        super.saveAdditional(output);
         Schemas.CULTURE_JARS.stamp(tag);
         ListTag list = new ListTag();
         for (Jar j : jars) {
             CompoundTag t = new CompoundTag();
-            t.put("item", j.culture.save(registries));
+            t.put("item", org.overengineer.bettacraft.util.NbtCompat.saveStack(registries, j.culture));
             t.putBoolean("ripe", j.ripe);
             list.add(t);
         }
         tag.put("jars", list);
+        org.overengineer.bettacraft.util.NbtCompat.write(output, tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag raw, HolderLookup.Provider registries) {
-        super.loadAdditional(raw, registries);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        CompoundTag raw = org.overengineer.bettacraft.util.NbtCompat.read(input);
+        HolderLookup.Provider registries = input.lookup();
+        super.loadAdditional(input);
         CompoundTag tag = Schemas.CULTURE_JARS.migrate(raw);
         jars.clear();
-        ListTag list = tag.getList("jars", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("jars");
         for (int i = 0; i < list.size() && jars.size() < CultureJarsLayout.MAX; i++) {
-            CompoundTag t = list.getCompound(i);
-            ItemStack s = ItemStack.parseOptional(registries, t.getCompound("item"));
-            if (s.getItem() instanceof CultureItem) jars.add(new Jar(s, t.getBoolean("ripe")));
+            CompoundTag t = list.getCompoundOrEmpty(i);
+            ItemStack s = org.overengineer.bettacraft.util.NbtCompat.parseOptionalStack(registries, t.getCompoundOrEmpty("item"));
+            if (s.getItem() instanceof CultureItem) jars.add(new Jar(s, t.getBooleanOr("ripe", false)));
         }
     }
 

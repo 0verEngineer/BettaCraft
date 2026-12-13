@@ -24,10 +24,14 @@ import org.overengineer.bettacraft.registry.ModRecipes;
 public final class RecipeSync {
     private static volatile Client client = Client.EMPTY;
 
-    /** What the client got: the food maker and crucible recipes (sorted by id) and the stone cabinet pairs. */
+    /**
+     * What the client got: the food maker and crucible recipes (sorted by id), the stone cabinet pairs and (M79.6) the crafting
+     * recipes whose result depends on the material (cabinet, stone cabinet, tank: the recipe viewers show one recipe per variant,
+     * {@link org.overengineer.bettacraft.compat.RecipeViewerVariants}).
+     */
     public record Client(List<RecipeHolder<FoodMakerRecipe>> foodMaker, List<RecipeHolder<CrucibleRecipe>> crucible,
-                         List<CabinetStones.Pair> stones) {
-        static final Client EMPTY = new Client(List.of(), List.of(), List.of());
+                         List<CabinetStones.Pair> stones, List<RecipeHolder<?>> variants) {
+        static final Client EMPTY = new Client(List.of(), List.of(), List.of(), List.of());
     }
 
     private RecipeSync() {}
@@ -37,6 +41,7 @@ public final class RecipeSync {
         List<RecipeHolder<?>> recipes = new ArrayList<>();
         recipes.addAll(RecipeCompat.byType(rm, ModRecipes.FOOD_MAKER_TYPE.get()));
         recipes.addAll(RecipeCompat.byType(rm, ModRecipes.CRUCIBLE_TYPE.get()));
+        for (RecipeHolder<?> h : rm.getRecipes()) if (org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(h.value())) recipes.add(h); // M79.6
         recipes.sort(Comparator.comparing(h -> h.id().identifier().toString()));
         List<Item> stones = new ArrayList<>(), slabs = new ArrayList<>();
         for (CabinetStones.Pair p : CabinetStones.all(rm, server.registryAccess())) {
@@ -64,15 +69,17 @@ public final class RecipeSync {
     public static void accept(RecipeSyncPayload p) {
         List<RecipeHolder<FoodMakerRecipe>> food = new ArrayList<>();
         List<RecipeHolder<CrucibleRecipe>> crucible = new ArrayList<>();
+        List<RecipeHolder<?>> variants = new ArrayList<>();
         for (RecipeHolder<?> h : p.recipes()) {
             if (h.value() instanceof FoodMakerRecipe) food.add((RecipeHolder<FoodMakerRecipe>) h);
             else if (h.value() instanceof CrucibleRecipe) crucible.add((RecipeHolder<CrucibleRecipe>) h);
+            else if (org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(h.value())) variants.add(h);
         }
         List<CabinetStones.Pair> stones = new ArrayList<>();
         for (int i = 0; i < Math.min(p.stones().size(), p.slabs().size()); i++) {
             stones.add(new CabinetStones.Pair(p.stones().get(i), p.slabs().get(i)));
         }
-        client = new Client(List.copyOf(food), List.copyOf(crucible), List.copyOf(stones));
+        client = new Client(List.copyOf(food), List.copyOf(crucible), List.copyOf(stones), List.copyOf(variants));
     }
 
     /** Client: forget them (left the server). */

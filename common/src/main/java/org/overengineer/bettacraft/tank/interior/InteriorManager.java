@@ -106,7 +106,7 @@ public final class InteriorManager {
         // M79.5: the tank stays loaded from the first tick (else it could unload before the occupants are counted)
         if (player.level() instanceof ServerLevel tankLevel && tankLevel.dimension().equals(region.tankDimension())) {
             net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(region.tankMin());
-            tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, cp, 0, cp);
+            tankLevel.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.OCCUPIED_TANK.get(), cp, 0);
             if (tankLevel.isLoaded(region.tankMin())) holdTank(tankLevel, region, TankMultiblock.getController(tankLevel, region.tankMin()));
         }
         BlockPos target = entryPoint(region);
@@ -731,7 +731,7 @@ public final class InteriorManager {
             BlockPos cp = TankMultiblock.getBE(tankLevel, r.tankMin()) instanceof TankBlockEntity be ? be.getControllerPos() : null;
             if (cp != null) {
                 net.minecraft.world.level.ChunkPos ch = new net.minecraft.world.level.ChunkPos(cp);
-                tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, ch, 0, ch);
+                tankLevel.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.OCCUPIED_TANK.get(), ch, 0);
             }
             return;
         }
@@ -741,7 +741,7 @@ public final class InteriorManager {
         for (int cx = (min.getX() - reach) >> 4; cx <= (max.getX() + reach) >> 4; cx++)
             for (int cz = (min.getZ() - reach) >> 4; cz <= (max.getZ() + reach) >> 4; cz++) {
                 net.minecraft.world.level.ChunkPos ch = new net.minecraft.world.level.ChunkPos(cx, cz);
-                tankLevel.getChunkSource().addRegionTicket(OCCUPIED_TICKET, ch, 0, ch);
+                tankLevel.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.OCCUPIED_TANK.get(), ch, 0);
             }
     }
 

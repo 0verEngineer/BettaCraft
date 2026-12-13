@@ -1,16 +1,16 @@
 package org.overengineer.bettacraft.gametest;
 
 import java.util.Optional;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.critters.Critter;
 import org.overengineer.bettacraft.critters.CritterGenes;
@@ -37,13 +37,13 @@ public final class LastWaterGameTests {
     private LastWaterGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** A player at the tank with its menu open and only {@code container} in the inventory. */
     private static TankMenu menu(GameTestHelper h, ServerPlayer sp, TankBlockEntity c, ItemStack container) {
         Vec3 at = Vec3.atBottomCenterOf(c.getBlockPos().west());
-        sp.teleportTo(h.getLevel(), at.x, at.y, at.z, 0, 0);
+        sp.teleportTo(h.getLevel(), at.x, at.y, at.z, java.util.Set.of(), 0, 0, false);
         TankMenu menu = new TankMenu(1234, sp.getInventory(), c);
         sp.containerMenu = menu;
         sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // creative keeps the empty bucket
@@ -63,7 +63,7 @@ public final class LastWaterGameTests {
 
     private static int count(ServerPlayer sp, net.minecraft.world.item.Item item) {
         int n = 0;
-        for (ItemStack s : sp.getInventory().items) if (s.is(item)) n += s.getCount();
+        for (ItemStack s : sp.getInventory().getNonEquipmentItems()) if (s.is(item)) n += s.getCount();
         return n;
     }
 
@@ -99,7 +99,7 @@ public final class LastWaterGameTests {
             check(count(sp, ModItems.BETTA_BUCKET.get()) == 1 && count(sp, Items.BUCKET) == 0, "a betta bucket instead of the empty one");
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 
@@ -129,7 +129,7 @@ public final class LastWaterGameTests {
             check(LastWater.takeQuestion(sp) == null, "no question pending");
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 
@@ -152,7 +152,7 @@ public final class LastWaterGameTests {
             check(count(sp, ModItems.CRITTER_BUCKET.get()) == 1, "a critter bucket");
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 
@@ -193,7 +193,7 @@ public final class LastWaterGameTests {
             check(got.getAmount() == 500 && c.getTank().waterMb() == 0, "an empty tank drains dry: " + got.getAmount());
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 }

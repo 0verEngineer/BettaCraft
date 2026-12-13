@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -154,7 +154,7 @@ final class DevClientSmokeM799 {
         BlockPos m = tanks.get(0);
         BlockPos tub = m.offset(-3, 0, -4), hatch = m.offset(-1, 0, -4);
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             level.setBlockAndUpdate(tub, ModBlocks.LARVA_TUB.get().defaultBlockState());
             level.setBlockAndUpdate(hatch, ModBlocks.ARTEMIA_HATCHERY.get().defaultBlockState());
             if (level.getBlockEntity(tub) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) t.setWater(1000);
@@ -163,16 +163,16 @@ final class DevClientSmokeM799 {
         then(1, () -> look(tub.getX() + 1.5, tub.getY() + 2.2, tub.getZ() - 1.2, 0F, 50F));
         then(40, () -> shot("tub_clear"));
         then(1, () -> server(p -> {
-            if (fouled(p.serverLevel(), tub)) problem("the new larva tub's water is green");
-            if (p.serverLevel().getBlockEntity(tub) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) {
+            if (fouled(p.level(), tub)) problem("the new larva tub's water is green");
+            if (p.level().getBlockEntity(tub) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) {
                 t.automation().insertItem(org.overengineer.bettacraft.food.CultureTubBlockEntity.INPUT, new net.minecraft.world.item.ItemStack(
                         net.minecraft.world.item.Items.WHEAT), false);
             }
         }));
         then(30, () -> shot("tub_fouled"));
         then(1, () -> server(p -> {
-            if (!fouled(p.serverLevel(), tub)) problem("the larva tub's water did not turn green with organic matter");
-            if (fouled(p.serverLevel(), hatch)) problem("the hatchery's water is marked green");
+            if (!fouled(p.level(), tub)) problem("the larva tub's water did not turn green with organic matter");
+            if (fouled(p.level(), hatch)) problem("the hatchery's water is marked green");
         }));
     }
 
@@ -253,9 +253,9 @@ final class DevClientSmokeM799 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-8, 0, 24);
@@ -303,7 +303,7 @@ final class DevClientSmokeM799 {
             edgeTanks.add(min);
         }
         // the animals once the interior is there (the ground under them)
-        p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount() + 20, () -> {
+        p.level().getServer().schedule(new net.minecraft.server.TickTask(p.level().getServer().getTickCount() + 20, () -> {
             for (BlockPos min : tanks) arrange(level, min);
             built = true;
         }));
@@ -320,7 +320,7 @@ final class DevClientSmokeM799 {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(style);
             }
         }
@@ -408,7 +408,7 @@ final class DevClientSmokeM799 {
 
     /** One onto the west glass (at its foot, the goal set), one off it (at the bottom, arrived): they move on the next step. */
     private void stage(ServerPlayer p, BlockPos min) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         TankBlockEntity c = TankMultiblock.getController(level, min);
         if (c == null) return;
         TankData t = c.getTank();
@@ -445,7 +445,7 @@ final class DevClientSmokeM799 {
 
     /** Every animal of the scene where the rule wants it: in the water, clear of the glass and the substrate. */
     private void guards(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         double water = TankWaterGeometry.SIDE_INSET;
         int checked = 0;
         for (BlockPos min : tanks) {
@@ -496,7 +496,7 @@ final class DevClientSmokeM799 {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     /** A step that plans its steps when it runs (the scene's tanks exist only then), in front of the steps still waiting. */
@@ -519,7 +519,7 @@ final class DevClientSmokeM799 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -543,6 +543,6 @@ final class DevClientSmokeM799 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m799_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m799_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

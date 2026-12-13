@@ -475,7 +475,8 @@ public class CultureTubBlockEntity extends BlockEntity {
         tag.putInt("water", water);
         tag.putDouble("progress", progress);
         tag.putBoolean("fouled", fouled);
-        if (!opened.isEmpty()) tag.put("opened_jar", opened.save(registries));
+        if (!opened.isEmpty()) tag.put("opened_jar", NbtCompat.saveStack(registries, opened));
+        NbtCompat.write(output, tag);
     }
 
     @Override
@@ -490,7 +491,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         }
         water = Math.max(0, Math.min(WATER_CAPACITY, tag.getIntOr("water", 0)));
         progress = Math.max(0, Math.min(1, tag.getDoubleOr("progress", 0D)));
-        opened = tag.contains("opened_jar") ? ItemStack.parseOptional(registries, tag.getCompoundOrEmpty("opened_jar")) : ItemStack.EMPTY;
+        opened = tag.contains("opened_jar") ? NbtCompat.parseOptionalStack(registries, tag.getCompoundOrEmpty("opened_jar")) : ItemStack.EMPTY;
         // M79.9: a tub of an older version counts as fouled when it has organic matter, a batch begun or larvae in it
         fouled = tag.contains("fouled") ? tag.getBooleanOr("fouled", false)
                 : !items.getStackInSlot(INPUT).isEmpty() || progress > 0 || !items.getStackInSlot(OUTPUT).isEmpty() || !opened.isEmpty();

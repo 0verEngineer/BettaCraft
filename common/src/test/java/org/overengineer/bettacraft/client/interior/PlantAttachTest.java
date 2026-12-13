@@ -25,7 +25,7 @@ class PlantAttachTest {
     void turnsAreInverseRotationsWithUpOnTheFace() {
         for (Direction f : Direction.values()) {
             BlockPos up = PlantAttach.toWorld(f, 0, 1, 0);
-            assertEquals(f.getNormal(), up, "up of " + f);
+            assertEquals(f.getUnitVec3i(), up, "up of " + f);
             for (int x = -3; x <= 3; x++)
                 for (int y = -3; y <= 3; y++)
                     for (int z = -3; z <= 3; z++) {

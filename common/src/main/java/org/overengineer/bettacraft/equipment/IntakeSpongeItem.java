@@ -58,7 +58,7 @@ public class IntakeSpongeItem extends Item {
     private static InteractionResult onCabinet(UseOnContext ctx, CabinetBlockEntity cab) {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
-        if (level.isClientSide) return InteractionResult.SUCCESS; // the server decides (the client does not know the group)
+        if (level.isClientSide()) return InteractionResult.SUCCESS; // the server decides (the client does not know the group)
         List<CabinetBlockEntity> group = CabinetGroup.of(level, cab);
         int filters = CabinetGroup.withFilter(group).size();
         if (filters == 0) {
