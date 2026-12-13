@@ -140,6 +140,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.STEEL_LEADER.get());
                 out.accept(ModItems.ALGAE_SCRAPER.get());
                 out.accept(ModItems.SUBSTRATE_TROWEL.get()); // M75
+                out.accept(ModItems.TANK_DIVIDER.get()); // M80
                 // floating plants (M12)
                 for (var p : ModItems.FLOATING_PLANTS.values()) out.accept(p.get());
                 for (var p : ModItems.AQUATIC_PLANTS.values()) out.accept(p.get());

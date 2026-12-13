@@ -56,7 +56,6 @@ import org.overengineer.bettacraft.tank.TankBlockItem;
 import org.overengineer.bettacraft.tank.TankInhabitants;
 import org.overengineer.bettacraft.tank.TankInteractions;
 import org.overengineer.bettacraft.tank.TankMultiblock;
-import org.overengineer.bettacraft.tank.TankSeparation;
 import org.overengineer.bettacraft.tank.TankStyle;
 import org.overengineer.bettacraft.tank.TankUsers;
 import org.overengineer.bettacraft.tankmates.TankmateSpecies;
@@ -73,8 +72,8 @@ import org.slf4j.LoggerFactory;
  *     still scrolls. Positions checked, screenshots before / after.</li>
  *     <li>recipes: one crafting recipe per material in JEI (REI / EMI by {@code RecipeViewerM80Checks} on Fabric): the cherry
  *     cabinet shows cherry planks and the cherry slab, the stone brick cabinet and the red glass tank their own.</li>
- *     <li>tanks: tank blocks placed by the client while sneaking with the key "Do not join tanks" held stay apart (the key's state
- *     goes to the server), the action bar hint, two equal stocked tanks side by side from several angles.</li>
+ *     <li>tanks: the client holds the tank divider at a seam of a clear tank: the red outline, the click separates it (through
+ *     the client's own use path, no menu opens), the green outline; two equal stocked tanks side by side from several angles.</li>
  * </ul>
  * Screenshots {@code run/screenshots/bettacraft_m80_*.png}.
  */
@@ -475,40 +474,38 @@ final class DevClientSmokeM80 {
     // ------------------------------------------------------------------ part tanks
 
     private void tanksPart() {
-        // the client places tank blocks itself, sneaking, the first two with the key held: they stay apart from tank A
-        then(1, () -> server(p -> {
-            p.setItemInHand(InteractionHand.MAIN_HAND, TankBlockItem.of(ModItems.TANK.get(), ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN, 16));
-            p.teleportTo(p.serverLevel(), placeAt.getX() + 1.5, placeAt.getY() + 1.2, placeAt.getZ() - 2.5, 0F, 35F);
-        }));
-        then(10, () -> mc.options.keyShift.setDown(true)); // sneaking: a click on a tank block places on it instead of opening the menu
-        then(5, () -> TankSeparationClient.heldForTest = true);
-        then(3, () -> clientPlace(placeAt.east(2))); // on the floor, against A's east side
-        then(15, () -> shot("tanks_hint")); // the action bar hint
-        then(1, () -> clientPlace(placeAt.east(2).above())); // on top of the first one (a tank block: needs sneaking)
-        then(5, () -> TankSeparationClient.heldForTest = null);
-        then(5, () -> clientPlace(placeAt.east(3))); // normally: joins the blocks placed apart, not A
-        then(5, () -> clientPlace(placeAt.east(3).above()));
-        then(5, () -> mc.options.keyShift.setDown(false));
-        then(10, () -> server(p -> {
+        // the client holds the tank divider and points at the front glass of a clear 4 x 2 x 2 tank near the seam between its
+        // second and third column: the plane is outlined red; the click separates it; the outline turns green (joins)
+        then(1, () -> server(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TANK_DIVIDER.get()))));
+        then(1, () -> aimAtSeam());
+        then(25, () -> {
+            if (TankDividerClient.lastCells.isEmpty() || TankDividerClient.lastJoins) problem("no red outline at the seam (cells " + TankDividerClient.lastCells.size() + ", joins " + TankDividerClient.lastJoins + ")");
+            else LOGGER.info("[smoketest] M80 divider: red outline over {} blocks", TankDividerClient.lastCells.size());
+            shot("divider_red");
+        });
+        then(1, this::clientClickSeam);
+        then(15, () -> shot("divider_hint"));
+        then(5, () -> server(p -> {
             ServerLevel level = p.serverLevel();
-            TankBlockEntity a = TankMultiblock.getController(level, placeAt), b = TankMultiblock.getController(level, placeAt.east(2));
-            if (a == null || b == null) {
-                problem("placed by the client: tank A " + a + ", tank B " + b);
-                return;
-            }
-            if (a == b) problem("the blocks placed with the key joined tank A");
-            else if (b.getTank().memberCount() != 4 || a.getTank().memberCount() != 4)
-                problem("placed by the client: A " + a.getTank().memberCount() + " blocks, B " + b.getTank().memberCount() + " (want 4 + 4)");
-            else LOGGER.info("[smoketest] M80 the blocks the client placed with the key stay apart: A 4 blocks, B 4 blocks");
-            if (level.getBlockState(placeAt.east(2)).getValue(TankBlock.CONNECTION.get(Direction.WEST))) problem("no glass wall between A and B");
+            TankBlockEntity w = TankMultiblock.getController(level, placeAt), e = TankMultiblock.getController(level, placeAt.offset(2, 0, 0));
+            if (w == null || e == null || w == e) problem("the client's divider click did not separate the tank");
+            else if (w.getTank().memberCount() != 8 || e.getTank().memberCount() != 8) problem("separated into " + w.getTank().memberCount() + " + " + e.getTank().memberCount() + " blocks (want 8 + 8)");
+            else LOGGER.info("[smoketest] M80 the client's divider click separated the tank: 8 + 8 blocks, water {} + {}", w.getTank().waterMb(), e.getTank().waterMb());
         }));
-        then(1, () -> look(placeAt.getX() + 2, placeAt.getY() + 1.6, placeAt.getZ() - 3.2, 0F, 18F));
-        then(25, () -> shot("tanks_placed"));
-        // the showcase pair (two equal stocked clear tanks), from the front, above, the side and close to the wall between them
+        then(1, () -> aimAtSeam());
+        then(25, () -> {
+            if (TankDividerClient.lastCells.isEmpty() || !TankDividerClient.lastJoins) problem("no green outline at the separated seam (cells " + TankDividerClient.lastCells.size() + ", joins " + TankDividerClient.lastJoins + ")");
+            else LOGGER.info("[smoketest] M80 divider: green outline over {} blocks", TankDividerClient.lastCells.size());
+            shot("divider_green");
+        });
+        then(1, () -> server(p -> p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
         then(1, () -> {
             mc.options.hideGui = true;
-            look(pairCorner.getX() + 2, pairCorner.getY() + 1.4, pairCorner.getZ() - 3.4, 0F, 12F);
+            look(placeAt.getX() + 2, placeAt.getY() + 1.4, placeAt.getZ() - 3.4, 0F, 12F);
         });
+        then(25, () -> shot("divider_after"));
+        // the showcase pair (made with the divider, stocked afterwards), from the front, above, the side and close to the wall
+        then(1, () -> look(pairCorner.getX() + 2, pairCorner.getY() + 1.4, pairCorner.getZ() - 3.4, 0F, 12F));
         then(40, () -> shot("pair_front"));
         then(1, () -> look(pairCorner.getX() + 2, pairCorner.getY() + 4.6, pairCorner.getZ() - 1.2, 0F, 70F));
         then(25, () -> shot("pair_above"));
@@ -519,12 +516,27 @@ final class DevClientSmokeM80 {
         then(1, () -> mc.options.hideGui = false);
     }
 
-    /** A right-click of the client's player on the top of the block below {@code at} (the game's own path to the server). */
-    private void clientPlace(BlockPos at) {
+    /** The point on the front (north) glass of the divider tank just west of the seam between its x 1 and x 2 columns, lower row. */
+    private Vec3 seamPoint() {
+        return new Vec3(placeAt.getX() + 1.93, placeAt.getY() + 0.5, placeAt.getZ());
+    }
+
+    /** The player's eye 2.6 blocks in front of the seam point, looking straight at it. */
+    private void aimAtSeam() {
+        Vec3 t = seamPoint(), eye = t.add(0.3, 0.4, -2.6);
+        Vec3 d = t.subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        look(eye.x, eye.y, eye.z, yaw, pitch);
+    }
+
+    /** A right-click of the client's player with the divider at the seam point (the game's own path to the server). */
+    private void clientClickSeam() {
         if (mc.player == null || mc.gameMode == null) return;
-        BlockPos below = at.below();
-        var r = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(below).add(0, 0.5, 0), Direction.UP, below, false));
-        LOGGER.info("[smoketest] M80 client placed at {} (key held {}): {}", at, TankSeparationClient.held(), r);
+        BlockPos at = placeAt.offset(1, 0, 0);
+        var r = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(seamPoint(), Direction.NORTH, at, false));
+        LOGGER.info("[smoketest] M80 client clicked the divider at {}: {}, screen {}", seamPoint(), r, mc.screen);
+        if (mc.screen != null) problem("the divider opened a screen: " + mc.screen);
     }
 
     // ------------------------------------------------------------------ the scene
@@ -604,8 +616,9 @@ final class DevClientSmokeM80 {
             }
         }
         BlockPos pa = b.offset(24, 1, 9); // clear of the aquarist's tanks (x 15..21, z -3 and 5)
-        tank(level, pa, 2, 2, 1, me);
-        for (int x = 2; x < 4; x++) level.setBlock(pa.offset(x, -1, 0), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+        TankBlockEntity dt = tank(level, pa, 4, 2, 2, me); // the tank the client separates with the divider
+        org.overengineer.bettacraft.command.DevShowcaseM80.floor(level, org.overengineer.bettacraft.tank.interior.InteriorManager.interiorLevel(level.getServer()), dt,
+                Blocks.SAND.defaultBlockState());
         placeAt = pa;
         // 4. the ponds of the M71 row (the garden pond's menu)
         if (parts.contains("scroll")) {

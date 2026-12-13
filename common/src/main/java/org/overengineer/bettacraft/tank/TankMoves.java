@@ -347,7 +347,7 @@ public final class TankMoves {
                 o.movedFrom = null;
                 o.moveWait = 0;
                 o.moveRotation = null;
-                o.setSeparation(TankSeparation.turn(o.separation(), map)); // M80: the marked faces turn with the tank
+                o.setSeparatedFaces(TankSeparation.turn(o.separatedFaces(), map)); // M80: the marked faces turn with the tank
                 landed.add(q);
             } else {
                 missing.add(q);
