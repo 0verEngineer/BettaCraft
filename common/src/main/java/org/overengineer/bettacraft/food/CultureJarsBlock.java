@@ -67,10 +67,6 @@ public class CultureJarsBlock extends BaseEntityBlock implements org.overenginee
         registerDefaultState(stateDefinition.any().setValue(JARS, 1));
     }
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(CultureJarsBlock::new);
-    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
@@ -134,7 +130,7 @@ public class CultureJarsBlock extends BaseEntityBlock implements org.overenginee
         int i = CultureJarsLayout.pick(be.jars().size(), (at.x - pos.getX()) * 16.0, (at.z - pos.getZ()) * 16.0);
         ItemStack out = be.takeOut(i);
         if (!out.isEmpty()) {
-            if (!player.getInventory().add(out)) player.drop(out, false);
+            if (!player.getInventory().add(out)) player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
             level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.6F, 1.3F);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }

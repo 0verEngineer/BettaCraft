@@ -71,7 +71,7 @@ public final class FoodBottles {
 
     /** Into the player's inventory, dropped at his feet when it is full. */
     public static void give(Player player, ItemStack empties) {
-        if (!empties.isEmpty() && !player.getInventory().add(empties)) player.drop(empties, false);
+        if (!empties.isEmpty() && !player.getInventory().add(empties)) player.drop(empties, false, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 
     /** Into the containers in this order (where there is room), the rest dropped on top of {@code at}. */

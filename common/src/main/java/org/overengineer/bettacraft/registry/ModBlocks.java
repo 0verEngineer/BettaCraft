@@ -127,8 +127,8 @@ public final class ModBlocks {
             m.put(sp, BLOCKS.register(sp.id(), () -> {
                 var props = BlockBehaviour.Properties.of()
                         .mapColor(MapColor.PLANT).strength(0.2F).sound(SoundType.WET_GRASS).noCollision().noOcclusion().noLootTable()
-                        .isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)
-                        .isRedstoneConductor((s, l, p) -> false).pushReaction(PushReaction.DESTROY);
+                        .isValidSpawn((s, l, p, e) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p, box) -> false)
+                        .isRedstoneConductor((s, l, p) -> false).pushReaction(PushReaction.POPPED);
                 // M79.6: epiphytes and mosses also know the face they sit on
                 return org.overengineer.bettacraft.plants.PlantAttach.attachable(sp) ? new org.overengineer.bettacraft.plants.AttachedPlantBlock(sp, props)
                         : new org.overengineer.bettacraft.plants.AquaticPlantBlock(sp, props);
@@ -466,7 +466,7 @@ public final class ModBlocks {
     /** M79.6: up to four culture jars set down on a block (no item: the cultures are put down with sneak + right-click). */
     public static final DeferredBlock<org.overengineer.bettacraft.food.CultureJarsBlock> CULTURE_JARS = BLOCKS.register("culture_jars",
             () -> new org.overengineer.bettacraft.food.CultureJarsBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
-                    .strength(0.3F).sound(SoundType.GLASS).noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
+                    .strength(0.3F).sound(SoundType.GLASS).noOcclusion().noLootTable().pushReaction(PushReaction.POPPED)));
     /** M26 part a: pumps live food from a breeder through the pipes into tanks. */
     public static final DeferredBlock<org.overengineer.bettacraft.food.LiveFoodPumpBlock> LIVE_FOOD_PUMP = BLOCKS.register("live_food_pump",
             () -> new org.overengineer.bettacraft.food.LiveFoodPumpBlock(BlockBehaviour.Properties.of()

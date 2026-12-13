@@ -45,7 +45,7 @@ public final class TestGuards {
             Map.entry("naturalist", "aquatic"), Map.entry("livingthings", "aquatic"),
             Map.entry("powah", "power"), Map.entry("pipez", "power"),
             Map.entry("ae2", "storage"), Map.entry("sophisticatedcore", "storage"), Map.entry("moderndynamics", "pipes"));
-    /** Mod id -> the dev group that brings it, Fabric (26.2: no FTB Quests, no Refined Storage, no Critters and Companions). */
+    /** Mod id -> the dev group that brings it, Fabric 26.3 (no FTB Quests, Critters and Companions or Refined Storage there). */
     private static final Map<String, String> FABRIC = Map.ofEntries(
             Map.entry("betterfishtanks", "fabricintegration"), Map.entry("fishofthieves", "fabricintegration"),
             Map.entry("naturalist", "fabricintegration"), Map.entry("livingthings", "fabricintegration"));

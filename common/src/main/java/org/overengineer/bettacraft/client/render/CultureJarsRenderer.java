@@ -56,7 +56,7 @@ public class CultureJarsRenderer extends LegacyBlockEntityRenderer<CultureJarsBl
             ps.translate(c[0] / 16.0 - 0.5, 0, c[1] / 16.0 - 0.5);
             // a small turn per place so the jars do not stand in a grid (fixed: they do not turn when one is taken out)
             ps.translate(0.5, 0, 0.5);
-            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) ((c[0] * 37 + c[1] * 11) % 40 - 20)));
+            ps.rotate(com.mojang.math.Axis.YP.rotationDegrees((float) ((c[0] * 37 + c[1] * 11) % 40 - 20)));
             ps.translate(-0.5, 0, -0.5);
             BlockStateModel content = ClientPlatform.get().standaloneModel(content(kind, j.ripe()));
             drawModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockItemSheet()), content, light);

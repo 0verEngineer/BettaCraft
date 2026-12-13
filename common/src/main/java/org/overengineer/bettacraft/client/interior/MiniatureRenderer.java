@@ -150,6 +150,11 @@ public final class MiniatureRenderer {
         }
 
         @Override
+        public com.mojang.blaze3d.vertex.VertexConsumer setUv3(float u, float v) {
+            return this; // not in the block format
+        }
+
+        @Override
         public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) {
             if (open) {
                 qf[n * 8 + 3] = u;
@@ -346,7 +351,7 @@ public final class MiniatureRenderer {
         boolean main = opaque && !shadow;
         if (hiddenForTest) {
             // M79.7: the bench measures the same flush without the miniature too (how much of the gain is the frame's)
-            if (main && flushBeforeDraws(mc, cam, maxDist)) GL11.glFlush();
+            if (main && flushBeforeDraws(mc, cam, maxDist)) glFlush();
             return;
         }
         long t0 = System.nanoTime();
@@ -358,7 +363,7 @@ public final class MiniatureRenderer {
         }
         if (main) {
             if (flushBeforeDraws(mc, cam, maxDist)) {
-                GL11.glFlush();
+                glFlush();
                 MiniatureStats.shaderFlushes++;
             }
             prepare(mc, event, cam, maxDist, time);
@@ -480,7 +485,7 @@ public final class MiniatureRenderer {
             SHADOW_BY_LAYER.clear();
             for (int li = 0; li < OPAQUE.size(); li++) {
                 ChunkSectionLayer rt = OPAQUE.get(li);
-                com.mojang.blaze3d.vertex.VertexFormat format = rt.vertexFormat();
+                com.mojang.renderpearl.api.vertex.VertexFormat format = drawFormat(rt);
                 List<MiniatureMesh.Buffer> l = SHADOW_LISTS.get(li);
                 l.clear();
                 for (MiniatureMesh m : region.meshes.values()) {
@@ -504,13 +509,32 @@ public final class MiniatureRenderer {
                 drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, SHADOW_BY_LAYER);
             }
         }
-        if (shadowBenchFlush) GL11.glFlush(); // M79.11 M0 (bench only): option A, the shadow map's commands sent at once
+        if (shadowBenchFlush) glFlush(); // M79.11 M0 (bench only): option A, the shadow map's commands sent at once
         MiniatureStats.shadowVoxelApplies += applies;
         MiniatureStats.shadowVoxelSetupNanos += setupNanos;
         MiniatureStats.shadowVoxelDraws += draws;
         MiniatureStats.shadowVoxelQuads += quads;
         MiniatureStats.shadowVoxelNanos += System.nanoTime() - t0;
     }
+
+    /**
+     * M79.7, 26.3: {@code glFlush} only with the OpenGL backend (26.3 also renders with Vulkan, where there is no GL context; the
+     * flush is then left out). On 26.3 our stage runs right before the main level pass (see {@code LevelDraws}): the flush sends
+     * the frame's commands up to that pass, the miniatures' draws follow in it.
+     */
+    private static void glFlush() {
+        Boolean gl = openGl;
+        if (gl == null) {
+            try {
+                openGl = gl = RenderSystem.getDevice().getClass().getName().contains(".opengl.");
+            } catch (RuntimeException e) {
+                return; // no device yet
+            }
+        }
+        if (gl) GL11.glFlush();
+    }
+
+    private static Boolean openGl;
 
     /** M79.7: the flush of {@link #flushBeforeDraws}: as the client config says, always off, always on (dev bench only). */
     public static final int FLUSH_CONFIG = 0, FLUSH_OFF = 1, FLUSH_ON = 2;
@@ -1244,51 +1268,6 @@ public final class MiniatureRenderer {
         Matrix4f lin = new Matrix4f(view).scale(fx, fy, fz);
         org.joml.Vector3d offset = new org.joml.Vector3d((originX - cam.x + MARGIN) / fx, (originY - cam.y + MARGIN) / fy, (originZ - cam.z + MARGIN) / fz);
         drawAt(lin, offset, cam, (fx + fy + fz) / 3F, byLayer, depthOffset, plain);
-    }
-
-    /**
-     * M79.9 (2c): the polygon offset of the miniature's blocks (the same as vanilla's layering of decals): pulls them a few depth
-     * steps towards the camera, so a block at the glass wins against the water face in its plane; everything else of the miniature
-     * lies at least a sixteenth of a block behind the water's faces, far beyond these few steps.
-     */
-    static final float GLASS_OFFSET_FACTOR = 1F, GLASS_OFFSET_UNITS = 10F; // 26.2: reversed depth (near is 1), vanilla's decal offset is +1, +10
-
-    /**
-     * M79.9 (2c), 26.1 and 26.2: the terrain pipelines of the three layers with that polygon offset (a pipeline's depth bias:
-     * {@code glPolygonOffset(factor, units)} while it is bound, the same call as 1.21.1's {@code RenderSystem.polygonOffset}).
-     * Built like the layers' own pipelines; Iris draws them with the shader pack's terrain programs of those
-     * ({@link IrisCompat#copyPipeline}).
-     */
-    static final class OffsetPipelines {
-        private static final com.mojang.blaze3d.pipeline.DepthStencilState DEPTH = new com.mojang.blaze3d.pipeline.DepthStencilState(
-                com.mojang.blaze3d.pipeline.DepthStencilState.DEFAULT.depthTest(), true, GLASS_OFFSET_FACTOR, GLASS_OFFSET_UNITS);
-        static final com.mojang.blaze3d.pipeline.RenderPipeline SOLID = copied(ChunkSectionLayer.SOLID,
-                com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
-                        .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_solid")).withDepthStencilState(DEPTH).build());
-        static final com.mojang.blaze3d.pipeline.RenderPipeline CUTOUT = copied(ChunkSectionLayer.CUTOUT,
-                com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
-                        .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_cutout")).withShaderDefine("ALPHA_CUTOUT", 0.5F)
-                        .withDepthStencilState(DEPTH).build());
-        static final com.mojang.blaze3d.pipeline.RenderPipeline TRANSLUCENT = copied(ChunkSectionLayer.TRANSLUCENT,
-                com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
-                        .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_translucent"))
-                        .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT))
-                        .withShaderDefine("ALPHA_CUTOUT", 0.01F).withDepthStencilState(DEPTH).build());
-
-        private OffsetPipelines() {}
-
-        private static com.mojang.blaze3d.pipeline.RenderPipeline copied(ChunkSectionLayer layer, com.mojang.blaze3d.pipeline.RenderPipeline p) {
-            IrisCompat.copyPipeline(layer.pipeline(), p);
-            return p;
-        }
-
-        static com.mojang.blaze3d.pipeline.RenderPipeline of(ChunkSectionLayer layer) {
-            return switch (layer) {
-                case SOLID -> SOLID;
-                case CUTOUT -> CUTOUT;
-                case TRANSLUCENT -> TRANSLUCENT;
-            };
-        }
     }
 
     /** M67.5: the draw for the linear part {@code lin} and the camera vector {@code offset} (region units). */
