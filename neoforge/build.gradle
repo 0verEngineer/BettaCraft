@@ -533,6 +533,7 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m799only', 'true'
                 if (project.hasProperty('m799tag')) systemProperty 'bettacraft.smoketest.m799tag', project.property('m799tag').toString()
+                ['m799parts', 'm799pack'].each { k -> if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString() }
             }
             if (project.hasProperty('smoketestm796misc')) {
                 // gradlew runClient -Psmoketestm796misc: the M79.6 scene of the minimum render distance of small animals (ember tetra

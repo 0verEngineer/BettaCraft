@@ -233,6 +233,7 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m799only', 'true'
                 if (project.hasProperty('m799tag')) property 'bettacraft.smoketest.m799tag', project.property('m799tag').toString()
+                ['m799parts', 'm799pack'].each { k -> if (project.hasProperty(k)) property "bettacraft.smoketest.${k}", project.property(k).toString() }
             }
             // M79.6: -Psmoketestm796misc: the minimum render distance of small animals (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm796misc')) {
@@ -932,6 +933,7 @@ def prodProps = { boolean client ->
         if (project.hasProperty('smoketestm799')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m799only=true']
             if (project.hasProperty('m799tag')) l += ["-Dbettacraft.smoketest.m799tag=${project.property('m799tag')}".toString()]
+            ['m799parts', 'm799pack'].each { k -> if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${k}=${project.property(k)}".toString()] }
         }
         if (project.hasProperty('smoketestm796epi')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m796epionly=true']
