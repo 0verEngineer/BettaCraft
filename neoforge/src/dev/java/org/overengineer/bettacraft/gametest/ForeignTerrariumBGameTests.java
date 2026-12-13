@@ -205,7 +205,7 @@ public final class ForeignTerrariumBGameTests {
     }
 
     /**
-     * Fish in a paludarium (a third of water, half land): an aquarium with a third of water refuses a fish by the fill rule, the
+     * Fish in a paludarium (a third of water, half land): an aquarium with a fifth of water refuses a fish by the fill rule, the
      * paludarium takes ours (a betta), vanilla (a tropical fish, M16) and the fish of the other mods with a profile (Fintastic,
      * Aquaculture, Koi, Naturalist, as far as installed) by its water part; water too shallow for a fish is refused. In the tank
      * they stay in the water part: a fish of another mod pushed into the land is put back into the open water.
@@ -213,9 +213,9 @@ public final class ForeignTerrariumBGameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m35b_fish", timeoutTicks = 300)
     public static void fishLiveInThePaludariumWaterPart(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        TankBlockEntity aq = CritterGameTests.tank(h, 20, 2, 2, 4, 3, 4, 4 * 3 * 4 * 1000L / 3);
+        TankBlockEntity aq = CritterGameTests.tank(h, 20, 2, 2, 4, 3, 4, 4 * 3 * 4 * 1000L / 5); // M79.9: a fifth (the minimum fill is a quarter)
         Component no = TankInhabitants.insert(level, aq, new ItemStack(Items.TROPICAL_FISH_BUCKET), EntityType.TROPICAL_FISH, null, false);
-        h.assertTrue(says(no, "message.bettacraft.tank.too_little_water"), "an aquarium with a third of water refuses: " + (no == null ? "-" : no.getString()));
+        h.assertTrue(says(no, "message.bettacraft.tank.too_little_water"), "an aquarium with a fifth of water refuses: " + (no == null ? "-" : no.getString()));
         TankBlockEntity c = paludarium(h, 2, 2, 12, 3, 6, 0, 0.5, Blocks.SAND.defaultBlockState());
         TankData t = c.getTank();
         { // a solid bank under the land layer (the helper's land is a floating layer: open water under it)

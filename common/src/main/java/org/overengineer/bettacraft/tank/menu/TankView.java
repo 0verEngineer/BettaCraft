@@ -1275,7 +1275,7 @@ public final class TankView {
         out.putBoolean("has_bag", bagMb >= 0);
         out.putLong("bag_mb", Math.max(0, bagMb));
         out.putLong("min_insert", Math.round(org.overengineer.bettacraft.config.ServerConfig.getOr(
-                org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb()));
+                org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25) * t.capacityMb()));
 
         BettaHealth.Params p = BettaCare.params();
         ListTag inh = new ListTag();

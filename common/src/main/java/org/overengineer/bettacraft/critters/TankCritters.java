@@ -441,7 +441,7 @@ public final class TankCritters {
     public static Component insert(ServerLevel level, TankBlockEntity c, List<CompoundTag> animals, @Nullable Player player, long addMb) {
         TankData t = c.getTank();
         if (player != null && !TankInhabitants.canModify(player, t)) return Component.translatable("message.bettacraft.tank.locked");
-        double minFill = ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5);
+        double minFill = ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25);
         if (t.capacityMb() <= 0 || t.waterMb() < minFill * t.capacityMb()) {
             return Component.translatable("message.bettacraft.tank.too_little_water", Math.round(minFill * 100));
         }
