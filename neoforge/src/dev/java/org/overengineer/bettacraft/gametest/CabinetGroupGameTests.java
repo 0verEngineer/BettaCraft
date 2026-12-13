@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -247,31 +247,31 @@ public final class CabinetGroupGameTests {
             h.assertTrue(m.clickMenuButton(sp, CabinetMenu.BUTTON_SCROLL0 + 2) && m.offset() == 2, "scrolled to the end");
             // a slot click lands in the cabinet of that row
             m.setCarried(new ItemStack(Items.KELP, 5));
-            m.clicked(row + 2 * per + 1, 0, ClickType.PICKUP, sp);
+            m.clicked(row + 2 * per + 1, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(4).storage().getStackInSlot(0).is(Items.KELP) && m.getCarried().isEmpty(), "the kelp is in cabinet 5: " + cabs.get(4).storage().getStackInSlot(0));
             m.setCarried(filter());
-            m.clicked(row + per, 0, ClickType.PICKUP, sp);
+            m.clicked(row + per, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(3).hasFilter() && !cabs.get(1).hasFilter(), "a filter put into the row of cabinet 4");
             // shift-clicks from the inventory: onto the stack in cabinet 3 first, then the first free slot of the group
             sp.getInventory().setItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 20));
-            m.clicked(p0 + 27, 0, ClickType.QUICK_MOVE, sp);
+            m.clicked(p0 + 27, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(2).storage().getStackInSlot(3).getCount() == 30 && sp.getInventory().getItem(0).isEmpty(), "pellets onto the stack in cabinet 3");
             sp.getInventory().setItem(1, new ItemStack(Items.COBBLESTONE, 64));
-            m.clicked(p0 + 28, 0, ClickType.QUICK_MOVE, sp);
+            m.clicked(p0 + 28, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(0).storage().getStackInSlot(0).is(Items.COBBLESTONE) && cabs.get(0).storage().getStackInSlot(0).getCount() == 64,
                     "cobblestone into the first free slot (cabinet 1, out of view): " + cabs.get(0).storage().getStackInSlot(0));
             sp.getInventory().setItem(2, new ItemStack(ModItems.EXTERNAL_FILTER.get(), 2));
-            m.clicked(p0 + 29, 0, ClickType.QUICK_MOVE, sp);
+            m.clicked(p0 + 29, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(1).hasFilter() && cabs.get(0).hasFilter() && sp.getInventory().getItem(2).isEmpty(),
                     "two filters: the selected cabinet 2 first, then cabinet 1");
             // shift-click out of a row: into the inventory
-            m.clicked(row + 2 * per + 1, 0, ClickType.QUICK_MOVE, sp);
+            m.clicked(row + 2 * per + 1, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(4).storage().getStackInSlot(0).isEmpty() && sp.getInventory().countItem(Items.KELP) == 5, "the kelp came back");
             // the group strip: the air pump slot of cabinet 5, no selection needed
             h.assertTrue(m.clickMenuButton(sp, CabinetMenu.BUTTON_SELECT0 + 4) && m.selected() == 4, "cabinet 5 selected");
             h.assertTrue(m.pages() == 1 && m.pageCabinet(4) == 4 && m.pageCabinet(0) == 0, "one page, all five in the strip");
             m.setCarried(new ItemStack(ModItems.AIR_PUMP.get()));
-            m.clicked(CabinetMenu.AIR_PUMP0 + 4, 0, ClickType.PICKUP, sp);
+            m.clicked(CabinetMenu.AIR_PUMP0 + 4, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(4).hasAirPump() && !cabs.get(1).hasAirPump(), "the air pump went into cabinet 5");
             m.broadcastChanges();
             // a second player in the menu of the same group sees the same and fills it too
@@ -281,7 +281,7 @@ public final class CabinetGroupGameTests {
             h.assertTrue(m2.clickMenuButton(other, CabinetMenu.BUTTON_SCROLL0) && m2.offset() == 0 && m.offset() == 2, "each menu scrolls on its own");
             h.assertTrue(m2.clickMenuButton(other, CabinetMenu.BUTTON_SCROLL0 + 2) && m2.offset() == 2, "the second menu at the end too");
             m2.setCarried(new ItemStack(Items.SAND, 7));
-            m2.clicked(row + 2 * per + 1 + 8, 0, ClickType.PICKUP, other); // row 3 = cabinet 5, its last slot
+            m2.clicked(row + 2 * per + 1 + 8, 0, ContainerInput.PICKUP, other); // row 3 = cabinet 5, its last slot
             h.assertTrue(cabs.get(4).storage().getStackInSlot(8).getCount() == 7, "the second player put sand into cabinet 5");
             h.assertTrue(m.getSlot(row + 2 * per + 1 + 8).getItem().getCount() == 7, "the first player's menu shows it");
             m.broadcastChanges();
@@ -392,7 +392,7 @@ public final class CabinetGroupGameTests {
             h.assertTrue(m.size() == 12 && m.pages() == 3 && m.page() == 0, "twelve cabinets, three pages: " + m.size() + " / " + m.pages());
             // M79.6: no filter in the group: no heater place, the strip refuses heaters
             sp.getInventory().setItem(0, new ItemStack(ModItems.HEATER_SMALL.get(), 4));
-            m.clicked(p0 + 27, 0, ClickType.QUICK_MOVE, sp);
+            m.clicked(p0 + 27, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(sp.getInventory().getItem(0).getCount() == 4 && cabs.stream().allMatch(c -> c.heaterCount() == 0), "no filter: shift-click refused");
             h.assertTrue(m.heaterPlaces() == 0 && !m.heaterPlaceAllowed(0, 0) && !m.getSlot(CabinetMenu.HEATER0).mayPlace(new ItemStack(ModItems.HEATER_SMALL.get())),
                     "no filter: every heater place is closed");
@@ -402,7 +402,7 @@ public final class CabinetGroupGameTests {
             m.broadcastChanges();
             h.assertTrue(m.heaterPlaces() == 4 && m.heaterPlaceAllowed(0, 0), "two filters: four places: " + m.heaterPlaces());
             // shift-click four heaters: cabinets 1 and 2 (the page first; the places are the group's), two each
-            for (int k = 0; k < 4; k++) m.clicked(p0 + 27, 0, ClickType.QUICK_MOVE, sp);
+            for (int k = 0; k < 4; k++) m.clicked(p0 + 27, 0, ContainerInput.QUICK_MOVE, sp);
             h.assertTrue(cabs.get(0).heaterCount() == 2 && cabs.get(1).heaterCount() == 2 && cabs.get(2).heaterCount() == 0 && sp.getInventory().getItem(0).isEmpty(),
                     "heaters into cabinets 1 and 2: " + cabs.get(0).heaterCount() + "/" + cabs.get(1).heaterCount());
             h.assertTrue(m.getSlot(CabinetMenu.HEATER0 + 3).getItem().is(ModItems.HEATER_SMALL.get()), "the strip shows cabinet 2's second heater");
@@ -412,22 +412,22 @@ public final class CabinetGroupGameTests {
             h.assertTrue(TankEquipment.heaterHosts(level, tk[0]).size() == 12, "every cabinet holds heaters");
             // all four places used: a cooler is refused, the free slots are closed
             m.setCarried(new ItemStack(ModItems.COOLER_SMALL.get()));
-            m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ClickType.PICKUP, sp);
+            m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(4).coolerCount() == 0 && !m.getCarried().isEmpty() && !m.heaterPlaceAllowed(4, 1) && m.heaterPlaceAllowed(0, 0),
                     "four of four places used: the cooler stays on the cursor");
             // a third filter (cabinet 5): two more places
             cabs.get(4).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, filter());
-            m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ClickType.PICKUP, sp);
+            m.clicked(CabinetMenu.HEATER0 + 4 * 2 + 1, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(4).coolerCount() == 1 && m.getCarried().isEmpty(), "the cooler went into cabinet 5");
             // the next page: cabinets 6 to 10
             h.assertTrue(m.clickMenuButton(sp, CabinetMenu.BUTTON_PAGE0 + 1) && m.page() == 1 && m.pageCabinet(0) == 5, "page 2");
             h.assertTrue(!m.clickMenuButton(sp, CabinetMenu.BUTTON_PAGE0 + 3), "not past the last page");
             m.setCarried(new ItemStack(ModItems.AIR_PUMP.get()));
-            m.clicked(CabinetMenu.AIR_PUMP0, 0, ClickType.PICKUP, sp);
+            m.clicked(CabinetMenu.AIR_PUMP0, 0, ContainerInput.PICKUP, sp);
             h.assertTrue(cabs.get(5).hasAirPump() && !cabs.get(0).hasAirPump(), "the air pump went into cabinet 6");
             // shift-clicked air pumps: the free ones of the page first, then the rest of the group
             sp.getInventory().setItem(1, new ItemStack(ModItems.AIR_PUMP.get(), 5));
-            for (int k = 0; k < 5; k++) m.clicked(p0 + 28, 0, ClickType.QUICK_MOVE, sp);
+            for (int k = 0; k < 5; k++) m.clicked(p0 + 28, 0, ContainerInput.QUICK_MOVE, sp);
             int pumps = 0;
             for (CabinetBlockEntity c : cabs) if (c.hasAirPump()) pumps++;
             h.assertTrue(pumps == 6 && cabs.get(9).hasAirPump() && cabs.get(0).hasAirPump() && !cabs.get(1).hasAirPump() && sp.getInventory().getItem(1).isEmpty(),
@@ -440,7 +440,7 @@ public final class CabinetGroupGameTests {
             // a sump (where they are on): shift-clicked into the first free sump slot, its chambers button
             if (org.overengineer.bettacraft.equipment.Sump.enabled()) {
                 sp.getInventory().setItem(2, new ItemStack(ModItems.SUMP.get()));
-                m.clicked(p0 + 29, 0, ClickType.QUICK_MOVE, sp);
+                m.clicked(p0 + 29, 0, ContainerInput.QUICK_MOVE, sp);
                 h.assertTrue(cabs.get(10).hasSump() && sp.getInventory().getItem(2).isEmpty(), "the sump went into cabinet 11 (the page shown)");
                 h.assertTrue(m.clickMenuButton(sp, CabinetMenu.BUTTON_SUMP0 + 10) && sp.containerMenu instanceof org.overengineer.bettacraft.equipment.SumpMenu, "its chambers open");
                 h.assertTrue(!m.clickMenuButton(sp, CabinetMenu.BUTTON_SUMP0 + 3), "no sump in cabinet 4: nothing opens");
@@ -469,12 +469,12 @@ public final class CabinetGroupGameTests {
             CabinetMenu.open(sp, cabs.get(0));
             CabinetMenu m = (CabinetMenu) sp.containerMenu;
             m.setCarried(withHeaters.copy());
-            m.clicked(CabinetMenu.ROW0 + 2 * CabinetMenu.PER_ROW, 0, ClickType.PICKUP, sp); // the filter slot of cabinet 3
+            m.clicked(CabinetMenu.ROW0 + 2 * CabinetMenu.PER_ROW, 0, ContainerInput.PICKUP, sp); // the filter slot of cabinet 3
             CabinetBlockEntity c = cabs.get(2);
             h.assertTrue(c.hasFilter() && c.heaterCount() == 2 && c.coolerCount() == 1, "the cabinet took the heater and the cooler: " + c.heaterCount());
             h.assertTrue(org.overengineer.bettacraft.equipment.FilterHeaters.read(c.filterItem()).stream().allMatch(ItemStack::isEmpty), "the filter item is empty now");
             h.assertTrue(org.overengineer.bettacraft.tank.TankCare.rawCoolerBlocks(level, tk[0].getTank()) > 0, "its cooler counts");
-            m.clicked(CabinetMenu.ROW0 + 2 * CabinetMenu.PER_ROW, 0, ClickType.PICKUP, sp); // the filter taken out again
+            m.clicked(CabinetMenu.ROW0 + 2 * CabinetMenu.PER_ROW, 0, ContainerInput.PICKUP, sp); // the filter taken out again
             h.assertTrue(!c.hasFilter() && m.getCarried().is(ModItems.EXTERNAL_FILTER.get()), "the filter is out");
             m.setCarried(ItemStack.EMPTY);
             sp.closeContainer();

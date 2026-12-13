@@ -62,22 +62,22 @@ public class IntakeSpongeItem extends Item {
         List<CabinetBlockEntity> group = CabinetGroup.of(level, cab);
         int filters = CabinetGroup.withFilter(group).size();
         if (filters == 0) {
-            if (player != null) player.displayClientMessage(Component.translatable("message.bettacraft.intake_sponge.no_filter").withStyle(ChatFormatting.GOLD), true);
+            if (player != null) player.sendOverlayMessage(Component.translatable("message.bettacraft.intake_sponge.no_filter").withStyle(ChatFormatting.GOLD));
             return InteractionResult.CONSUME;
         }
         CabinetBlockEntity target = CabinetGroup.nextWithoutSponge(group, cab);
         if (target == null) {
-            if (player != null) player.displayClientMessage(filters > 1 ? Component.translatable("message.bettacraft.intake_sponge.already_all", filters, filters)
-                    : Component.translatable("message.bettacraft.intake_sponge.already"), true);
+            if (player != null) player.sendOverlayMessage(filters > 1 ? Component.translatable("message.bettacraft.intake_sponge.already_all", filters, filters)
+                    : Component.translatable("message.bettacraft.intake_sponge.already"));
             return InteractionResult.CONSUME;
         }
         if (player != null && !player.mayUseItemAt(ctx.getClickedPos(), ctx.getClickedFace(), ctx.getItemInHand())) return InteractionResult.FAIL;
         target.setIntakeSponge(true);
         if (player == null || !player.getAbilities().instabuild) ctx.getItemInHand().shrink(1);
         level.playSound(null, target.getBlockPos(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
-        if (player != null) player.displayClientMessage(filters > 1
+        if (player != null) player.sendOverlayMessage(filters > 1
                 ? Component.translatable("message.bettacraft.intake_sponge.fitted_group", CabinetGroup.sponged(group), filters)
-                : Component.translatable("message.bettacraft.intake_sponge.fitted"), true);
+                : Component.translatable("message.bettacraft.intake_sponge.fitted"));
         return InteractionResult.CONSUME;
     }
 

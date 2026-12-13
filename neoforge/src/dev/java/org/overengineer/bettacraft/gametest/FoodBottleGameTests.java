@@ -246,7 +246,7 @@ public final class FoodBottleGameTests {
                 if (ing.test(new ItemStack(Items.GLASS_BOTTLE))) empty++;
                 else if (!org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing).isEmpty() && org.overengineer.bettacraft.food.FoodBottles.bottled(org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing).getFirst())) filled++;
             }
-            int out = ((net.minecraft.world.item.crafting.CraftingRecipe) holder.value()).assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY, h.getLevel().registryAccess()).getCount();
+            int out = ((net.minecraft.world.item.crafting.CraftingRecipe) holder.value()).assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY).getCount();
             check(empty == out, id + ": " + empty + " empty + " + filled + " filled bottles in, " + filled + " back + " + out + " cultures out");
         }
         h.succeed();

@@ -36,8 +36,8 @@ public final class LootChanges {
         if (org.overengineer.bettacraft.food.FoodBottles.takeEmptyBottle(player)) {
             loot.add(item.copy());
         } else {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.no_bottle", item.getHoverName())
-                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.no_bottle", item.getHoverName())
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
         }
         return loot;
     }

@@ -32,7 +32,7 @@ public class AddItemLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        return org.overengineer.bettacraft.world.LootChanges.addItem(loot, context, item); // M79.9: bottled food needs a bottle
+        return org.overengineer.bettacraft.world.LootChanges.addItem(loot, context, item.create()); // M79.9: bottled food needs a bottle
     }
 
     @Override

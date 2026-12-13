@@ -105,7 +105,7 @@ public final class InteriorManager {
                 player.getYRot(), player.getXRot(), region));
         // M79.5: the tank stays loaded from the first tick (else it could unload before the occupants are counted)
         if (player.level() instanceof ServerLevel tankLevel && tankLevel.dimension().equals(region.tankDimension())) {
-            net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(region.tankMin());
+            net.minecraft.world.level.ChunkPos cp = net.minecraft.world.level.ChunkPos.containing(region.tankMin());
             tankLevel.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.OCCUPIED_TANK.get(), cp, 0);
             if (tankLevel.isLoaded(region.tankMin())) holdTank(tankLevel, region, TankMultiblock.getController(tankLevel, region.tankMin()));
         }
@@ -730,7 +730,7 @@ public final class InteriorManager {
         if (c == null) {
             BlockPos cp = TankMultiblock.getBE(tankLevel, r.tankMin()) instanceof TankBlockEntity be ? be.getControllerPos() : null;
             if (cp != null) {
-                net.minecraft.world.level.ChunkPos ch = new net.minecraft.world.level.ChunkPos(cp);
+                net.minecraft.world.level.ChunkPos ch = net.minecraft.world.level.ChunkPos.containing(cp);
                 tankLevel.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.OCCUPIED_TANK.get(), ch, 0);
             }
             return;
