@@ -46,6 +46,10 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private Tab tab = Tab.OVERVIEW;
     private int scroll;
     private int listScroll;
+    /** M80: the scroll bars of the text tabs and of the animal list (drag the thumb, click the track; the wheel as before). */
+    private final ScrollBar textBar = ScrollBar.thin(0xFF202020, 0xFF9AA4AE, 8, () -> scroll, v -> scroll = v);
+    private final ScrollBar listBar = ScrollBar.thin(0xFF202020, 0xFF9AA4AE, 8, () -> listScroll, v -> listScroll = v);
+    private final List<ScrollBar> bars = List.of(textBar, listBar);
     @Nullable
     private UUID selected;
     private final List<Button> tabs = new ArrayList<>();
@@ -210,6 +214,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         int button = event.button();
+        if (getChildAt(mx, my).isEmpty() && ScrollBar.press(bars, mx, my, button)) return true; // M80
         PondMenuView v = view();
         if (v != null && tab == Tab.INHABITANTS && button == 0) {
             int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
@@ -223,6 +228,28 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
+        if (ScrollBar.drag(bars, my)) return true; // M80
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
+        if (ScrollBar.release(bars)) return true; // M80
+        return super.mouseReleased(event);
+    }
+
+    /** M80 dev smoke test only: the scroll bar of the open tab that has something to scroll (null if none). */
+    public ScrollBar scrollBarForTest() {
+        for (ScrollBar b : bars) if (b.active()) return b;
+        return null;
     }
 
     private static int listRows() {
@@ -244,6 +271,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
+        ScrollBar.beginFrame(bars); // M80
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) g.setComponentTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
     }
@@ -316,16 +344,11 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             int k = i + scroll;
             g.text(font, wrapped.get(k), x + indents.get(k), y + i * ROW, org.overengineer.bettacraft.client.ClientCompat.textColor(colors.get(k)), false);
         }
-        scrollbar(g, wrapped.size(), visible, scroll);
+        scrollbar(g, wrapped.size(), visible);
     }
 
-    private void scrollbar(GuiGraphicsExtractor g, int total, int rows, int at) {
-        if (total <= rows) return;
-        int top = CY + 2, h = CH - 4, x = CX + CW - 4;
-        int bh = Math.max(8, h * rows / total);
-        int by = top + (h - bh) * at / Math.max(1, total - rows);
-        g.fill(x, top, x + 2, top + h, 0xFF202020);
-        g.fill(x, by, x + 2, by + bh, 0xFF9AA4AE);
+    private void scrollbar(GuiGraphicsExtractor g, int total, int rows) {
+        textBar.layoutAndDraw(g, leftPos, topPos, CX + CW - 4, CY + 2, 2, CH - 4, total, rows, false);
     }
 
     private static String f1(double v) {
@@ -470,13 +493,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
             fitLine(g, name, x + 1, ry, color, LIST_W - 3);
         }
-        if (v.inhabitants.size() > rows) {
-            int top = CY + 2, h = CH - 4, bx = CX + LIST_W + 1;
-            int bh = Math.max(8, h * rows / v.inhabitants.size());
-            int by = top + (h - bh) * listScroll / Math.max(1, v.inhabitants.size() - rows);
-            g.fill(bx, top, bx + 2, top + h, 0xFF202020);
-            g.fill(bx, by, bx + 2, by + bh, 0xFF9AA4AE);
-        }
+        listBar.layoutAndDraw(g, leftPos, topPos, CX + LIST_W + 1, CY + 2, 2, CH - 4, v.inhabitants.size(), rows, false);
         if (sel == null) return;
         int dx = CX + LIST_W + 9, dw = CW - LIST_W - 13;
         int dy = CY + 4;
