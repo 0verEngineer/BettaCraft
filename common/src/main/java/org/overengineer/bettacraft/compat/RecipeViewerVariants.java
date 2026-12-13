@@ -28,8 +28,10 @@ import org.overengineer.bettacraft.tank.TankStyle;
  * M79.6: the variants of our crafting recipes whose result depends on the material (the wooden cabinet: its planks, the stone
  * cabinet: its stone and slab, the tank: its glass). The recipe JSON has one result only (an oak cabinet, a stone brick cabinet,
  * a plain glass tank); since M79.5 the recipe viewers tell the variants apart ({@link RecipeViewerSubtypes}), so a cherry cabinet
- * had no recipe in JEI, REI or EMI. JEI shows each recipe once with the material and the result cycling together (a focus
- * link); REI and EMI get one recipe per variant. Shared by the three plugins.
+ * had no recipe in JEI, REI or EMI. M80: all three show one crafting recipe per material (each planks, stone, glass) and hide
+ * the recipe itself; the wooden cabinet shows the slab of its own wood (found through the world's recipes like the stone
+ * cabinet's, {@link CabinetStones#slabFor}; a wood without a slab recipe shows any wooden slab). Only the display: the real
+ * recipe still takes any wooden slab with any planks. Shared by the three plugins.
  */
 public final class RecipeViewerVariants {
     /** The cabinet's planks / stones and the tank's glass in the 3x3 grid (pattern {@code SSS/PCP/PPP}, {@code GGG/GIG/III}). */
@@ -44,17 +46,53 @@ public final class RecipeViewerVariants {
      * The grid of a recipe of ours with material variants: {@code base} has the items of every slot (the recipe's own
      * ingredients, for the slots no variant sets), {@code variants} at least one entry. Null for every other recipe.
      */
-    public record Layout(List<List<ItemStack>> base, List<Variant> variants) {
+    public record Layout(List<java.util.Optional<Ingredient>> ingredients, List<List<ItemStack>> base, List<Variant> variants) {
         /** The stacks a viewer shows in slot {@code i} of variant {@code v}. */
         public List<ItemStack> slot(Variant v, int i) {
             ItemStack s = v.slots().get(i);
             return s != null ? List.of(s) : base.get(i);
         }
 
-        /** Whether some variant sets slot {@code i} (JEI links those slots with the result). */
-        public boolean linked(int i) {
-            return variants.getFirst().slots().containsKey(i);
+        /** M80: the nine ingredients of variant {@code v}: its own stacks, the recipe's ingredient in the other slots. */
+        public List<java.util.Optional<Ingredient>> grid(Variant v) {
+            List<java.util.Optional<Ingredient>> out = new ArrayList<>(9);
+            for (int i = 0; i < 9; i++) {
+                ItemStack s = v.slots().get(i);
+                out.add(s != null ? java.util.Optional.of(Ingredient.of(s.getItem())) : ingredients.get(i));
+            }
+            return out;
         }
+    }
+
+    /**
+     * M80: the recipe of each variant as a plain shaped crafting recipe (JEI shows those in its crafting category, its
+     * transfer fills the grid with them; the real recipe crafts them). Ids {@code <recipe>/<material namespace>/<material path>}
+     * under the {@code bettacraft} namespace of the recipe viewer ({@code jei/...}).
+     */
+    public static List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> displayRecipes(
+            @Nullable RecipeManager recipes, @Nullable HolderLookup.Provider registries) {
+        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> out = new ArrayList<>();
+        // ports: a client has no recipe manager; the recipes came with our recipe sync (crafting.RecipeSync)
+        java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> all = recipes != null ? recipes.getRecipes()
+                : org.overengineer.bettacraft.crafting.RecipeSync.client().variants();
+        for (var h : all) {
+            if (!(h.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) continue;
+            Layout layout = layout(shaped, recipes, registries);
+            if (layout == null) continue;
+            for (Variant v : layout.variants()) {
+                var pattern = new net.minecraft.world.item.crafting.ShapedRecipePattern(3, 3, layout.grid(v), java.util.Optional.empty());
+                var recipe = new net.minecraft.world.item.crafting.ShapedRecipe(shaped.group(), shaped.category(), pattern, v.output());
+                out.add(new net.minecraft.world.item.crafting.RecipeHolder<>(displayId(h.id(), v), recipe));
+            }
+        }
+        return out;
+    }
+
+    /** M80: the id of a variant's display recipe. */
+    public static net.minecraft.resources.ResourceKey<Recipe<?>> displayId(net.minecraft.resources.ResourceKey<Recipe<?>> recipe, Variant v) {
+        Identifier id = recipe.identifier();
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, Identifier.fromNamespaceAndPath(id.getNamespace(),
+                "viewer/" + id.getPath() + "/" + v.material().getNamespace() + "/" + v.material().getPath()));
     }
 
     /** Whether the recipe is one of ours with variants (the plugins replace its plain entry). */
@@ -70,6 +108,7 @@ public final class RecipeViewerVariants {
         if (ing.size() != 9) return null;
         List<List<ItemStack>> base = new ArrayList<>();
         for (java.util.Optional<Ingredient> in : ing) base.add(org.overengineer.bettacraft.crafting.RecipeCompat.stacks(in));
+        List<java.util.Optional<Ingredient>> ingredients = List.copyOf(ing);
         List<Variant> variants = new ArrayList<>();
         if (recipe instanceof StoneCabinetRecipe) {
             // 1.21.11: a client has no recipes; the stones came with our recipe sync (crafting.RecipeSync)
@@ -85,9 +124,14 @@ public final class RecipeViewerVariants {
                 variants.add(new Variant(slots, CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()), id), id));
             }
         } else if (recipe instanceof CabinetRecipe) {
+            java.util.Optional<Ingredient> slabs = ing.get(CABINET_SLABS[0]);
             for (Item planks : blockItems(ing.get(CABINET_MATERIAL[0]))) {
                 Identifier id = BuiltInRegistries.BLOCK.getKey(((BlockItem) planks).getBlock());
                 Map<Integer, ItemStack> slots = new LinkedHashMap<>();
+                // M80: the slab of this wood (that the recipe takes); none: the recipe's own slab slots (any wooden slab)
+                // (ports: a client has no recipes; the slabs of the woods came with our recipe sync)
+                Item slab = recipes != null ? CabinetStones.slabFor(recipes, registries, planks) : org.overengineer.bettacraft.crafting.RecipeSync.client().woodSlab(planks);
+                if (slab != null && slabs.isPresent() && slabs.get().test(new ItemStack(slab))) for (int i : CABINET_SLABS) slots.put(i, new ItemStack(slab));
                 for (int i : CABINET_MATERIAL) slots.put(i, new ItemStack(planks));
                 variants.add(new Variant(slots, CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()), id), id));
             }
@@ -100,7 +144,7 @@ public final class RecipeViewerVariants {
                 variants.add(new Variant(slots, TankBlockItem.of(ModItems.TANK.get(), id, TankStyle.TEXTURED, Math.max(1, count)), id));
             }
         }
-        return variants.isEmpty() ? null : new Layout(base, variants);
+        return variants.isEmpty() ? null : new Layout(ingredients, base, variants);
     }
 
     /** The count of the recipe's result (1.21.11: from its display; the result field is not public). */
