@@ -5049,7 +5049,7 @@
   "message.bettacraft.tank.refused.too_big": "%s is far too big for any tank",
   "message.bettacraft.tank.refused.unsuitable": "%s does not live in a Bettacraft tank",
   "message.bettacraft.tank.rejected": "%s cannot live in this tank",
-  "message.bettacraft.tank.separated": "Placed apart: this block joins none of the tanks next to it (break it to change that)",
+  "message.bettacraft.tank.separated": "Placed apart: joins no tank next to it",
   "message.bettacraft.tank.split": "The tank was split into %s tanks",
   "message.bettacraft.tank.take_out_by_menu": "%s lives in this tank: take it out with the tank menu (Bucket or Fish bag)",
   "message.bettacraft.tank.too_big": "%s is too big for an aquarium",

@@ -32,6 +32,22 @@ around a corner, a T, a U, steps, a tower on a wide tank.
 * The dark edge lines run along every outer edge, also along the **inner corner** of an L.
 * Servers can switch free shapes off (`tank.freeShapes = false`): then aquariums are cuboids, as before.
 
+## Two aquariums side by side
+
+Two aquariums of the same glass and style can stand **right next to each other** with a glass wall between them: hold the key
+**Do not join tanks** (left **Alt**, change it in Controls under Bettacraft) while you place a tank block. That block joins none
+of the tank blocks next to it that were placed without the key; the action bar says "Placed apart".
+
+* Hold the key for every block of the new aquarium that touches the other one (its wall along the old one); those blocks join
+  each other. Place the rest normally: it joins them as usual.
+* It also works while sneaking (sneak to put a tank block onto a tank block instead of opening its menu).
+* A block placed later against both aquariums joins only one of them, never both.
+* The separation stays with the block (also through saving and loading); **break the block** to undo it. Placed again
+  without the key it joins its neighbours.
+* Servers can switch it off (`features.equipment.separateTanks`).
+
+![Two equal clear aquariums right next to each other, gravel in one, sand in the other, a glass wall between them](../images/tanks_side_by_side.png)
+
 ![The inner corner of an L-shaped aquarium](../images/shape_corner.png)
 
 ## Water
