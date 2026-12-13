@@ -85,9 +85,9 @@ final class DevClientSmokeM80 {
 
     private final Minecraft mc = Minecraft.getInstance();
     private final Deque<Step> steps = new ArrayDeque<>();
-    private final String parts = System.getProperty("bettacraft.smoketest.m80parts", "scroll,recipes,tanks");
+    private final String parts = System.getProperty("bettacraft.smoketest.m80parts", "scroll,fit,recipes,tanks");
     private int wait, problems;
-    private volatile BlockPos base, tank, cabinet, homeBasin, pairCorner, placeAt;
+    private volatile BlockPos base, tank, cabinet, homeBasin, pairCorner, placeAt, monitor;
     private final List<BlockPos> aquaristTanks = new ArrayList<>();
     private volatile Map<String, BlockPos> ponds;
     private volatile AquaristEntity npc;
@@ -107,6 +107,11 @@ final class DevClientSmokeM80 {
             then(1, () -> server(this::setupAquarist)); // after the basin and the bed have their point of interest tickets
             then(5, () -> scale(4)); // the default scale of the 1280 x 960 window: the smallest menus, the most scrolling
             scrollPart();
+            then(1, () -> scale(oldScale));
+        }
+        if (parts.contains("fit") && parts.contains("scroll")) {
+            then(5, () -> scale(4));
+            fitPart();
             then(1, () -> scale(oldScale));
         }
         if (parts.contains("recipes")) recipePart();
@@ -150,9 +155,7 @@ final class DevClientSmokeM80 {
             drag(name, () -> mc.screen instanceof PondScreen s ? s.scrollBarForTest() : null);
         }
         closeAll();
-        // the hired aquarist: his tank list and the species list of a rearing tank (GUI scale 3: his menus are 344 wide, wider
-        // than the 320 of scale 4 in the 1280 window, so their bars would be off the screen)
-        then(1, () -> scale(3));
+        // the hired aquarist: his tank list and the species list of a rearing tank
         then(1, () -> server(p -> p.teleportTo(p.serverLevel(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, 0F, 10F)));
         then(10, () -> server(p -> AquaristMenu.open(p, npc)));
         then(25, () -> {
@@ -172,6 +175,106 @@ final class DevClientSmokeM80 {
         drag("aquarist_species", () -> mc.screen instanceof AquaristSpeciesScreen s ? s.scrollBarForTest() : null);
         then(1, () -> mc.setScreen(null));
         closeAll();
+    }
+
+    // ------------------------------------------------------------------ part fit
+
+    /**
+     * Every menu with a scroll bar (and the monitor editor) at the smallest screen: GUI scale 4 in the 1280 x 960 window is
+     * 320 x 240 scaled pixels, the least Minecraft allows. The panel, every visible button and the active scroll bar lie inside
+     * the screen (and the bar inside the panel). Screenshots {@code bettacraft_m80_fit_*}.
+     */
+    private void fitPart() {
+        then(1, () -> LOGGER.info("[smoketest] M80 fit: the screen is {} x {} scaled", mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+        then(1, () -> near(tank));
+        then(6, () -> openTank(tank));
+        for (int[] t : new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}}) {
+            then(t[0] == 0 ? 20 : 1, () -> {
+                if (mc.screen instanceof TankScreen s) s.selectTabForTest(t[0]);
+            });
+            then(6, () -> fits("tank_tab" + t[0]));
+        }
+        closeAll();
+        then(1, () -> server(p -> click(p, cabinet, ItemStack.EMPTY)));
+        then(25, () -> fits("cabinet"));
+        closeAll();
+        then(1, () -> openPond("garden_pump"));
+        for (int t = 0; t < PondScreen.tabCountForTest(); t++) {
+            int tab = t;
+            then(t == 0 ? 20 : 1, () -> {
+                if (mc.screen instanceof PondScreen s) s.selectTabForTest(tab);
+            });
+            then(6, () -> fits("pond_tab" + tab));
+        }
+        closeAll();
+        then(1, () -> server(p -> p.teleportTo(p.serverLevel(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, 0F, 10F)));
+        then(10, () -> server(p -> AquaristMenu.open(p, npc)));
+        for (int t = 0; t < 4; t++) {
+            int tab = t;
+            then(t == 0 ? 25 : 1, () -> {
+                if (mc.screen instanceof AquaristScreen s) {
+                    s.showTabForTest(tab);
+                    if (tab == 2) s.selectFirstTankForTest(); // the task buttons of a selected tank
+                }
+            });
+            then(6, () -> fits("aquarist_tab" + tab));
+        }
+        then(1, () -> {
+            if (mc.screen instanceof AquaristScreen s) {
+                s.showTabForTest(1);
+                s.openSpeciesForTest();
+            }
+        });
+        then(10, () -> fits("aquarist_species"));
+        then(1, () -> mc.setScreen(null));
+        closeAll();
+        then(1, () -> near(monitor));
+        then(10, () -> mc.setScreen(new org.overengineer.bettacraft.client.screen.MonitorEditorScreen(monitor)));
+        then(10, () -> fits("monitor_editor"));
+        then(1, () -> mc.setScreen(null));
+    }
+
+    /** The open screen fits the screen: its panel, its visible buttons and fields, its active scroll bar (inside the panel too). */
+    private void fits(String name) {
+        Screen s = mc.screen;
+        if (s == null) {
+            problem("fit " + name + ": no screen open");
+            return;
+        }
+        mouseTo(-50, -50);
+        int sw = s.width, sh = s.height;
+        List<String> out = new ArrayList<>();
+        int[] panel = null;
+        for (String m : new String[]{"panelBoundsForTest", "panelBounds"}) {
+            try {
+                panel = (int[]) s.getClass().getMethod(m).invoke(s);
+                break;
+            } catch (ReflectiveOperationException ignored) {
+                // the next name, or a screen without a panel (the monitor editor fills the screen)
+            }
+        }
+        if (panel != null && (panel[0] < 0 || panel[1] < 0 || panel[0] + panel[2] > sw || panel[1] + panel[3] > sh)) {
+            out.add("panel " + java.util.Arrays.toString(panel) + " outside " + sw + " x " + sh);
+        }
+        for (var c : s.children()) {
+            if (!(c instanceof net.minecraft.client.gui.components.AbstractWidget w) || !w.visible) continue;
+            if (w.getX() < 0 || w.getY() < 0 || w.getX() + w.getWidth() > sw || w.getY() + w.getHeight() > sh) {
+                out.add("'" + w.getMessage().getString() + "' at " + w.getX() + "," + w.getY() + " " + w.getWidth() + "x" + w.getHeight());
+            }
+        }
+        try {
+            ScrollBar b = (ScrollBar) s.getClass().getMethod("scrollBarForTest").invoke(s);
+            if (b != null && b.active()) {
+                int[] r = b.boundsForTest();
+                if (r[0] < 0 || r[1] < 0 || r[0] + r[2] > sw || r[1] + r[3] > sh) out.add("scroll bar " + java.util.Arrays.toString(r) + " off the screen");
+                if (panel != null && (r[0] < panel[0] || r[0] + r[2] > panel[0] + panel[2])) out.add("scroll bar " + java.util.Arrays.toString(r) + " outside the panel");
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // a screen without a scroll bar
+        }
+        if (!out.isEmpty()) problem("fit " + name + " (" + sw + " x " + sh + "): " + out);
+        else LOGGER.info("[smoketest] M80 fit {}: inside {} x {} (panel {})", name, sw, sh, panel == null ? "-" : java.util.Arrays.toString(panel));
+        shot("fit_" + name);
     }
 
     private void tankArea(String name, Consumer<TankScreen> open) {
@@ -516,6 +619,9 @@ final class DevClientSmokeM80 {
                 if (e instanceof Mob m) SmokeFreeze.freeze(m, true);
             }
         }
+        // 5. a monitor for its editor
+        monitor = b.offset(-2, 1, -2);
+        level.setBlock(monitor, ModBlocks.MONITOR.get().defaultBlockState(), 3);
         base = b;
         LOGGER.info("[smoketest] M80 scene at {}: {} fish, aquarist tanks {}", b, fish, aquaristTanks.size());
     }
