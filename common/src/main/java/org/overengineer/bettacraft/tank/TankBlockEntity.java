@@ -231,6 +231,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         moveWait = 0;
         tripLog = null;
         stowed = new net.minecraft.nbt.ListTag();
+        separated = 0; // M80: a copy's separation belonged to where the original stood
         setController(null, null);
     }
 
@@ -241,6 +242,33 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
 
     private Identifier glass = DEFAULT_GLASS;
     private TankStyle style = TankStyle.TEXTURED;
+    /**
+     * M80: the faces of this block that join no tank (bit = {@link net.minecraft.core.Direction#get3DDataValue}) and, bit 6,
+     * whether it was placed with the "do not join" key held ({@link TankSeparation}). Saved with the block (server only), gone
+     * when the block is broken.
+     */
+    private byte separated;
+
+    /** M80: the faces of this block that join no tank (see {@link TankSeparation}). */
+    public int separatedFaces() {
+        return separated & 0x3F;
+    }
+
+    /** M80: whether this block was placed with the "do not join" key held (blocks placed so join each other). */
+    public boolean placedApart() {
+        return (separated & TankSeparation.PLACED_APART) != 0;
+    }
+
+    /** M80: the separation bits (faces, bit 6 {@link TankSeparation#PLACED_APART}). */
+    public int separation() {
+        return separated & 0x7F;
+    }
+
+    public void setSeparation(int bits) {
+        if ((byte) (bits & 0x7F) == separated) return;
+        separated = (byte) (bits & 0x7F);
+        setChanged();
+    }
     @Nullable
     private BlockPos controllerPos;
     @Nullable
@@ -345,6 +373,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         Identifier g = Identifier.tryParse(tag.getStringOr("glass", ""));
         glass = g == null ? DEFAULT_GLASS : g;
         style = TankStyle.byId(tag.getStringOr("style", ""));
+        separated = (byte) (tag.getByteOr(TankSeparation.KEY, (byte) 0) & 0x7F); // M80: missing (older worlds) = joins every neighbour
         if (tag.contains(PowerLook.MASK_KEY)) PowerLook.apply(this, tag.getByteOr(PowerLook.MASK_KEY, (byte) 0)); // M69.5: only in the update tag
         int[] c = tag.getIntArray("controller").orElse(new int[0]);
         controllerPos = c.length == 3 ? new BlockPos(c[0], c[1], c[2]) : null;
@@ -396,6 +425,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         HolderLookup.Provider registries = NbtCompat.registries(this);
         super.saveAdditional(output);
         writeCommon(tag);
+        if (separated != 0) tag.putByte(TankSeparation.KEY, separated); // M80 (server only, not in the update tag)
         if (movedFrom != null) {
             // M76.2 (M3): saved (chunk unloaded) while it waits for its tank after a move: it keeps the place it came from, the
             // rotation and the trip, so the move goes on after loading (with "at" = here its tank's data was lost as an orphan)
