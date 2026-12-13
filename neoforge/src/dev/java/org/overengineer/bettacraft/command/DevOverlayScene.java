@@ -168,7 +168,7 @@ public final class DevOverlayScene {
         DevShowcase.betta(level, u, BettaVarietyTable.VARIETIES.get(1).example(), true);
         DevShowcase.frog(level, u);
         out.add(new Target("tank_unnamed", "", ut.offset(2, 1, 0), null).from(Direction.NORTH).plain("^Aquarium – \\d+ ?% \\(.*\\)$", "^Sneak for details.*")
-                .plainNot(NO_AMOUNTS).sneak("^Water: [\\d,]+ / [\\d,]+ mB$"));
+                .plainNot(NO_AMOUNTS).sneak("^Water: [\\d,]+ / [\\d,]+ mB$", "^\\s*♀ .* hungry$")); // M79.9: the female betta is hungry
         out.add(new Target("external_filter", "", ef, null).from(Direction.NORTH).plain("^Heaters: 1 .*", "^Pumps into the tank$").plainNot(NO_AMOUNTS));
         List<Entity> bettas = new ArrayList<>();
         for (Entity e : TankInhabitants.liveInhabitants(level, u.getTank())) if (e instanceof BettaEntity) bettas.add(e);
@@ -179,6 +179,8 @@ public final class DevOverlayScene {
             out.add(new Target("betta_named", "", ut, bettas.getFirst().getUUID()).plain("^Indigo.*", "^Betta \\(.*\\)$", "^. (Female|Male), .*", "^Health .*", "^Sneak for details$"));
         }
         if (bettas.size() > 1) {
+            // M79.9: more than half hungry (three quarters of the days until hunger makes it sick): "hungry" in the tank's list
+            ((BettaEntity) bettas.get(1)).health().feedPoorly(org.overengineer.bettacraft.entity.betta.BettaCare.params().daysUntilSick() * 0.75);
             place(bettas.get(1), ut, 1, 0);
             out.add(new Target("betta_female", "", ut.east(), bettas.get(1).getUUID()).plain("^Betta \\(.*\\)$", "^. Female, .*"));
         }

@@ -212,6 +212,8 @@ public final class InfoLines {
                 }
                 line.append(" ").append(pct(e.getFloat("health")));
                 if (e.getBoolean("sick")) line.append(" ").append(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
+                // M79.9: more than half hungry
+                if (e.getBoolean("hungry")) line.append(" ").append(Component.translatable("jade.bettacraft.betta.hungry").withStyle(ChatFormatting.GOLD));
                 out.add(line);
             }
         }

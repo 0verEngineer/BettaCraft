@@ -40,6 +40,8 @@ and a cabinet group holds two heaters or coolers per external filter.
   marine tank), a water, salt water or swamp water bottle pours 250 mB in, mixed like a bucket (nitrate, waste, chemistry,
   salinity, temperature). Small tanks with animals can now get a water change by hand: a bucket took them below the
   minimum fill. The minimum fill and the small animals' protection apply as to buckets; ponds stay as they are (real water).
+- The animal list of a tank in the info overlays (Jade, WTHIT, The One Probe; sneaking) says "hungry" behind an animal that
+  is more than half hungry: bettas, tankmates, terrarium animals and animals of other mods with a profile.
 
 ### Changed
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
@@ -62,6 +64,7 @@ and a cabinet group holds two heaters or coolers per external filter.
   heater / cooler places: used / 2 per external filter).
 
 ### Fixed
+- The One Probe named culture jars set down on a block after the first jar ("Infusoria Culture"); it says "Culture Jars" now.
 - Fabric with Iris: the plant leaves inside tanks and in the miniatures cast no shadows; Iris' shadow pass never reached
   the stage they are drawn at. It does now.
 - Right-clicking a cabinet or an external filter with the intake sponge opened the menu instead of fitting the sponge. On
