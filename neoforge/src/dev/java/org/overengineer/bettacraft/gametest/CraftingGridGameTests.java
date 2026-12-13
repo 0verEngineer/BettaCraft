@@ -169,11 +169,12 @@ public final class CraftingGridGameTests {
     public static void ourRecipesCraftInSophisticatedCraftingUpgradeGrid(GameTestHelper h) throws Exception {
         if (!TestGuards.needs(h, "sophisticatedcore")) return;
         ServerLevel level = h.getLevel();
-        Class<?> handlerClass = Class.forName("net.neoforged.neoforge.items.ItemStackHandler");
+        // 1.21.11: Sophisticated's grid takes NeoForge's transfer API (a ResourceHandler of items) and its lookup any RecipeInput
+        Class<?> handlerClass = Class.forName("net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler");
         Class<?> gridClass = Class.forName("net.p3pp3rf1y.sophisticatedcore.upgrades.crafting.CraftingItemHandler");
         Constructor<?> make = gridClass.getConstructor(java.util.function.Supplier.class, java.util.function.Consumer.class);
         Method lookup = Class.forName("net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper").getMethod("safeGetRecipesFor",
-                RecipeType.class, CraftingInput.class, net.minecraft.world.level.Level.class);
+                RecipeType.class, net.minecraft.world.item.crafting.RecipeInput.class, net.minecraft.world.level.Level.class);
         for (Craft c : crafts()) {
             Object inventory = handlerClass.getConstructor(int.class).newInstance(9);
             java.util.function.Supplier<Object> supply = () -> inventory;
