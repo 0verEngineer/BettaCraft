@@ -40,7 +40,7 @@ final class DevClientSmokeM795Jei {
 
     DevClientSmokeM795Jei() {
         LOGGER.info("[smoketest] M795 jei scene, jei {}", jei);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> org.overengineer.bettacraft.client.DevHud.setHidden(mc, false));
         then(1, () -> server(p -> {
             p.getInventory().clearContent();
             p.getInventory().add(TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, TankStyle.CLEAN, 2));
@@ -59,8 +59,8 @@ final class DevClientSmokeM795Jei {
             then(30, () -> shot("jei_cherry_cabinet"));
             then(1, () -> Jei.showOutput(TankBlockItem.of(ModItems.TANK.get(), Identifier.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1)));
             then(30, () -> shot("jei_red_glass_tank"));
-            then(1, () -> mc.setScreen(null));
-            then(1, () -> mc.setScreen(new InventoryScreen(mc.player)));
+            then(1, () -> mc.gui.setScreen(null));
+            then(1, () -> mc.gui.setScreen(new InventoryScreen(mc.player)));
             then(20, () -> Jei.filter("tank"));
             then(30, () -> shot("jei_list_tank"));
             then(1, () -> Jei.filter("cabinet"));
@@ -72,19 +72,19 @@ final class DevClientSmokeM795Jei {
             then(1, () -> check(Jei.transferRefused(TO_CLEAN), "JEI refuses the transfer of tank_textured_to_clean with only clear tanks"));
             then(1, () -> Jei.show(TO_CLEAN));
             then(30, () -> shot("jei_transfer_clear_only"));
-            then(1, () -> mc.setScreen(new InventoryScreen(mc.player)));
+            then(1, () -> mc.gui.setScreen(new InventoryScreen(mc.player)));
             then(1, () -> server(p -> p.getInventory().add(TankBlockItem.of(ModItems.TANK.get(), TankBlockEntity.DEFAULT_GLASS, TankStyle.TEXTURED, 1))));
             then(20, () -> check(!Jei.transferRefused(TO_CLEAN), "JEI allows the transfer with a textured tank in the inventory"));
             then(1, () -> Jei.show(TO_CLEAN));
             then(30, () -> shot("jei_transfer_textured"));
-            then(1, () -> mc.setScreen(new InventoryScreen(mc.player)));
+            then(1, () -> mc.gui.setScreen(new InventoryScreen(mc.player)));
             // a tank made before M11 has no style component and counts as textured
             then(1, () -> server(p -> {
                 p.getInventory().clearContent();
                 p.getInventory().add(new ItemStack(ModItems.TANK.get()));
             }));
             then(20, () -> check(!Jei.transferRefused(TO_CLEAN), "JEI allows the transfer with a tank without style component"));
-            then(1, () -> mc.setScreen(null));
+            then(1, () -> mc.gui.setScreen(null));
             if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("fastcraftbook")) fastCraftBook();
         }
         then(1, () -> {
@@ -309,7 +309,7 @@ final class DevClientSmokeM795Jei {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -333,7 +333,7 @@ final class DevClientSmokeM795Jei {
     }
 
     private void shot(String name) {
-        mc.getToastManager().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m795" + name + ".png", mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
+        mc.gui.toastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

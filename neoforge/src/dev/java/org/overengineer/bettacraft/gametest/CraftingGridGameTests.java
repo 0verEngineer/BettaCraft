@@ -79,7 +79,7 @@ public final class CraftingGridGameTests {
     private static List<Craft> crafts() {
         Item cs = Items.BIRCH_SLAB, cp = Items.CHERRY_PLANKS, ch = Items.CHEST;
         Item ss = Items.DEEPSLATE_BRICK_SLAB, sp = Items.DEEPSLATE_BRICKS;
-        Item g = Items.RED_STAINED_GLASS, ir = Items.IRON_INGOT;
+        Item g = Items.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.RED), ir = Items.IRON_INGOT;
         List<Craft> out = new ArrayList<>();
         out.add(new Craft("cherry cabinet", grid(cs, Items.OAK_SLAB, cs, cp, ch, cp, cp, cp, cp), CabinetRecipe.class,
                 r -> r.is(ModItems.CABINET.get()) && CabinetBlockItem.getWood(r).equals(blockId(cp))));

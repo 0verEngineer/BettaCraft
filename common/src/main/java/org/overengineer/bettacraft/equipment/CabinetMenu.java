@@ -754,7 +754,7 @@ public class CabinetMenu extends AbstractContainerMenu {
         boolean near = false;
         for (CabinetBlockEntity c : group) {
             if (c.isRemoved()) return false; // a cabinet of the group was broken: its slots dropped, the menu closes
-            if (player.distanceToSqr(c.getBlockPos().getCenter()) <= 64.0) near = true;
+            if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(c.getBlockPos())) <= 64.0) near = true;
         }
         return near;
     }

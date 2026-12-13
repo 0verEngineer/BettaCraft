@@ -64,7 +64,7 @@ final class DevClientSmokeM796Misc {
         // the camera 7 blocks south of the tank's middle, at the height of the fry
         then(1, () -> look(base.getX() + 1.5, base.getY() + 1.0, base.getZ() + 2 + DISTANCE, 180F, 0F));
         then(40, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             ClientConfig.SMALL_ANIMAL_RENDER_DISTANCE.set(8);
             mc.options.fov().set(30);
         });
@@ -88,28 +88,28 @@ final class DevClientSmokeM796Misc {
         then(20, () -> shot("fry_8_wide"));
         // the question before an empty bucket takes the last water (M79.6 item 4), as the server's payload opens it
         then(1, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.lastWater(new org.overengineer.bettacraft.network.LastWaterPayload(
                     new org.overengineer.bettacraft.network.TankActionPayload(0, org.overengineer.bettacraft.tank.menu.TankActions.TAKE_OUT, 0, "", java.util.Optional.empty()),
                     net.minecraft.network.chat.Component.translatable("gui.bettacraft.last_water.text", "Ember Tetra", 3)));
         });
         then(10, () -> {
             var sc = org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen.last;
-            if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen) || sc == null || !sc.textAboveButtons()) problem("the last-water question: " + mc.screen);
+            if (!(mc.gui.screen() instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen) || sc == null || !sc.textAboveButtons()) problem("the last-water question: " + mc.gui.screen());
             shot("last_water_question");
         });
         then(1, () -> {
-            if (mc.screen instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen sc) sc.cancel();
+            if (mc.gui.screen() instanceof org.overengineer.bettacraft.client.screen.ConfirmEmptyScreen sc) sc.cancel();
         });
         then(5, () -> {
-            if (mc.screen != null) problem("Cancel left a screen open: " + mc.screen);
+            if (mc.gui.screen() != null) problem("Cancel left a screen open: " + mc.gui.screen());
             LOGGER.info("[smoketest] M79.6 misc done ({} problems)", problems);
         });
     }
 
     /** Every fry on the client is drawn at the camera's distance with the option at {@code option} blocks (0: none of them). */
     private void checkEntities(int option) {
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
         List<String> seen = new ArrayList<>();
         int fry = 0, drawnFry = 0, vanillaFry = 0;
         for (Entity e : mc.level.entitiesForRendering()) {
@@ -132,7 +132,7 @@ final class DevClientSmokeM796Misc {
 
     /** The entities the level renderer drew in the last frame ("E: drawn/total" of the debug screen). */
     private int renderedEntities() {
-        String s = mc.levelRenderer.getEntityStatistics();
+        String s = mc.levelExtractor.entityStatistics();
         try {
             return Integer.parseInt(s.substring(s.indexOf("E: ") + 3, s.indexOf('/')));
         } catch (RuntimeException e) {
@@ -200,8 +200,8 @@ final class DevClientSmokeM796Misc {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -220,6 +220,6 @@ final class DevClientSmokeM796Misc {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796misc_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796misc_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

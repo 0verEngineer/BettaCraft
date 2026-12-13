@@ -285,7 +285,7 @@ public final class EpiphyteSideGameTests {
             check(p != null && p.face == Direction.UP, "fern beside the stone grows upright as before: " + p);
             check(in.getBlockState(stone.north()).getValue(AttachedPlantBlock.ATTACH) == Direction.UP, "its blocks are upright");
             BlockPos wool = r.toWorld(24, 4, 10);
-            in.setBlock(wool, Blocks.WHITE_WOOL.defaultBlockState(), 3);
+            in.setBlock(wool, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState(), 3);
             use(sp, in, wool, Direction.NORTH, InteriorPlants.item(PlantSpecies.ANUBIAS_NANA, 0));
             check(r.plants().size() == 1, "no Anubias on wool: " + r.plants().all());
         } finally {

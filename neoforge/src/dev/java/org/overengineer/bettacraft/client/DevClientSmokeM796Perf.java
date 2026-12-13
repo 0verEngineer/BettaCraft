@@ -108,10 +108,10 @@ final class DevClientSmokeM796Perf {
             }
         });
         then(1, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             mc.options.framerateLimit().set(260);
             mc.options.enableVsync().set(false);
-            mc.getWindow().updateVsync(false);
+            mc.options.enableVsync().set(false);
             mc.options.fovEffectScale().set(0.0);
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
         });
@@ -734,7 +734,7 @@ final class DevClientSmokeM796Perf {
             public void run() {
                 // the tanks within the miniature distance of the camera (the others are not meshed)
                 boolean ready = !regionIds.isEmpty();
-                Vec3 cam = mc.gameRenderer.getMainCamera().position();
+                Vec3 cam = mc.gameRenderer.mainCamera().position();
                 int near = 0;
                 for (int i = 0; i < regionIds.size(); i++) {
                     double[] c = regionCentres.get(i);
@@ -986,7 +986,7 @@ final class DevClientSmokeM796Perf {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -1010,7 +1010,7 @@ final class DevClientSmokeM796Perf {
     }
 
     private void shot(String name) {
-        mc.getToastManager().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796perf_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
+        mc.gui.toastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796perf_" + TAG + "_" + packName + "_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

@@ -38,12 +38,12 @@ final class DataGenM48 {
         // M79.9: mixed in an empty bottle of its own: the bottles of the ingredients come back (a culture came with a free bottle)
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get())
                 .requires(ModItems.PHYTOPLANKTON.get()).requires(ModItems.INFUSORIA.get()).requires(Items.GLASS_BOTTLE)
-                .unlockedBy("has_phytoplankton", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.PHYTOPLANKTON.get()))
+                .unlockedBy("has_phytoplankton", net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.PHYTOPLANKTON.get()))
                 .save(out, RecipeCompat.key(BettaCraft.id("rotifer_culture_start")));
         // ... then the culture goes on: a bottle of rotifers on two of phytoplankton makes two cultures (in two empty bottles)
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get(), 2)
                 .requires(ModItems.ROTIFERS.get()).requires(ModItems.PHYTOPLANKTON.get(), 2).requires(Items.GLASS_BOTTLE, 2) // M79.9
-                .unlockedBy("has_rotifers", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.ROTIFERS.get()))
+                .unlockedBy("has_rotifers", net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.ROTIFERS.get()))
                 .save(out, RecipeCompat.key(BettaCraft.id("rotifer_culture")));
     }
 

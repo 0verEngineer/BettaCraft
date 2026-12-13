@@ -52,7 +52,7 @@ final class DevClientSmokeM796Epi {
     DevClientSmokeM796Epi() {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             if (!PACK.isEmpty()) iris(PACK, true);
             server(this::build);
         });
@@ -95,7 +95,7 @@ final class DevClientSmokeM796Epi {
         then(1, () -> server(p -> stand(p, 51, 6, 2, 44, 2, 6)));
         then(60, () -> shot("inside_heap"));
         then(1, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             server(InteriorManager::leave);
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
         });
@@ -193,8 +193,8 @@ final class DevClientSmokeM796Epi {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -219,7 +219,7 @@ final class DevClientSmokeM796Epi {
 
     private void shot(String name) {
         String tag = PACK.isEmpty() ? "" : "_" + PACK.replaceAll("[^A-Za-z]", "").toLowerCase(java.util.Locale.ROOT);
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + tag + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + tag + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 
     /** Switches Iris (when installed) to a pack; the first call remembers the old settings. */

@@ -53,10 +53,10 @@ public final class ConfirmEmptyScreen extends Screen {
     public static void lastWater(org.overengineer.bettacraft.network.LastWaterPayload p) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        Screen parent = mc.screen;
+        Screen parent = mc.gui.screen();
         if (parent instanceof ConfirmEmptyScreen) return; // already asking
         org.overengineer.bettacraft.network.TankActionPayload a = p.action();
-        mc.setScreen(new ConfirmEmptyScreen(parent, new ItemStack(net.minecraft.world.item.Items.BUCKET),
+        mc.gui.setScreen(new ConfirmEmptyScreen(parent, new ItemStack(net.minecraft.world.item.Items.BUCKET),
                 Component.translatable("gui.bettacraft.last_water.title"), p.text(), Component.translatable("gui.bettacraft.last_water.confirm"),
                 () -> PacketDistributor.sendToServer(new org.overengineer.bettacraft.network.TankActionPayload(a.containerId(),
                         a.action() | org.overengineer.bettacraft.tank.menu.TankActions.CONFIRMED, a.value(), a.text(), a.target()))));
@@ -103,7 +103,7 @@ public final class ConfirmEmptyScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
         else super.onClose();
     }
 
