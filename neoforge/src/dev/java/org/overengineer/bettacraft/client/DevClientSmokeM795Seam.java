@@ -8,10 +8,10 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -143,7 +143,7 @@ final class DevClientSmokeM795Seam {
         int states = 0, quads = 0, edge = 0;
         Map<String, Integer> edgeKinds = new java.util.TreeMap<>();
         for (BlockState s : ModBlocks.CABINET.get().getStateDefinition().getPossibleStates()) {
-            BlockStateModel model = mc.getBlockRenderer().getBlockModel(s);
+            BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(s);
             DynamicModel dyn = dynamic(model);
             if (dyn == null) {
                 problems++;
@@ -157,7 +157,7 @@ final class DevClientSmokeM795Seam {
                 for (Direction side : new Direction[] {null, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN}) {
                     for (BakedQuad q : dyn.quads(s, side, r, data, null)) {
                         quads++;
-                        TextureAtlasSprite sp = q.sprite();
+                        TextureAtlasSprite sp = q.materialInfo().sprite();
                         if (sp.contents().name().equals(CabinetBakedModel.PLACEHOLDER)) {
                             problems++;
                             LOGGER.error("[smoketest] M79.5 seam FAIL: placeholder quad in {} wood {} side {} dir {}", s, w, side, q.direction());
@@ -194,7 +194,7 @@ final class DevClientSmokeM795Seam {
      * its sprite with {@code unit} texels per step; null when every corner stays inside the sprite, else where it went.
      */
     private static String leaves(BakedQuad q, float unit) {
-        TextureAtlasSprite sp = q.sprite();
+        TextureAtlasSprite sp = q.materialInfo().sprite();
         int[] v = org.overengineer.bettacraft.platform.client.ClientPlatform.get().vertices(q); // the 1.21.1 layout
         int stride = v.length / 4;
         float w = sp.contents().width(), h = sp.contents().height();
@@ -280,10 +280,10 @@ final class DevClientSmokeM795Seam {
     private void build(ServerPlayer p) {
         ServerLevel level = p.level();
         base = p.blockPosition().offset(-20, 3, 60);
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, p.level().getServer());
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_WEATHER, false, p.level().getServer());
-        level.setWeatherParameters(6000, 0, false, false);
+        level.getServer().setWeatherParameters(6000, 0, false, false);
         for (int i = 0; i < mats.size(); i++) {
             for (boolean joints : new boolean[] {true, false}) {
                 BlockPos at = pair(i, joints);

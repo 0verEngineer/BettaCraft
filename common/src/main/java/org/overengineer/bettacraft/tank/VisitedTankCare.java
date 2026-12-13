@@ -77,14 +77,14 @@ public final class VisitedTankCare {
         // the whole tank with its animals must be there (the inhabitant check would miss animals of an unloaded chunk)
         for (int cx = t.min().getX() >> 4; cx <= t.max().getX() >> 4; cx++)
             for (int cz = t.min().getZ() >> 4; cz <= t.max().getZ() >> 4; cz++)
-                if (level.getChunkSource().getChunkNow(cx, cz) == null || !level.areEntitiesLoaded(ChunkPos.asLong(cx, cz))) return;
+                if (level.getChunkSource().getChunkNow(cx, cz) == null || !level.areEntitiesLoaded(ChunkPos.pack(cx, cz))) return;
         List<BlockEntity> devices = new ArrayList<>();
         boolean levelTicks = levelTicksBlockEntities(level);
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
             for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
                 LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
                 if (chunk == null) continue;
-                if (levelTicks && chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && level.shouldTickBlocksAt(ChunkPos.asLong(cx, cz))) continue;
+                if (levelTicks && chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && level.shouldTickBlocksAt(ChunkPos.pack(cx, cz))) continue;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (be instanceof TankBlockEntity || be.isRemoved() || !box.isInside(be.getBlockPos())) continue;
                     Identifier key = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
@@ -130,6 +130,6 @@ public final class VisitedTankCare {
     public static boolean ticksItself(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         return chunk != null && levelTicksBlockEntities(level) && chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING)
-                && level.shouldTickBlocksAt(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+                && level.shouldTickBlocksAt(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
     }
 }

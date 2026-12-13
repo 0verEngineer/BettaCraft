@@ -256,7 +256,7 @@ final class DevClientSmokeM799 {
         ServerLevel level = p.level();
         ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-8, 0, 24);
         for (int x = -4; x < 32; x++)

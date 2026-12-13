@@ -130,8 +130,8 @@ public final class FabricWorld {
 
     private static void apply(Modifier m, ObjectArrayList<ItemStack> loot, LootContext context) {
         switch (m.type()) {
-            case "bettacraft:add_item" -> org.overengineer.bettacraft.world.LootChanges.addItem(loot, context, m.item()); // M79.9
-            case "bettacraft:artemia_sand" -> org.overengineer.bettacraft.world.LootChanges.artemiaSand(loot, context, m.item());
+            case "bettacraft:add_item" -> { if (m.item() != null) org.overengineer.bettacraft.world.LootChanges.addItem(loot, context, m.item().create()); } // M79.9
+            case "bettacraft:artemia_sand" -> { if (m.item() != null) org.overengineer.bettacraft.world.LootChanges.artemiaSand(loot, context, m.item().create()); }
             case "bettacraft:fishing_floating_plants" -> org.overengineer.bettacraft.world.LootChanges.floatingPlants(loot, context);
             case "bettacraft:fishing_aquatic_plants" -> org.overengineer.bettacraft.world.AquaticPlantFishing.apply(loot, context);
             default -> {

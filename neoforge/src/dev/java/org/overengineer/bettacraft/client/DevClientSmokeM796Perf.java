@@ -784,7 +784,7 @@ final class DevClientSmokeM796Perf {
         ServerLevel level = p.level();
         ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         DevClientWorldTour.clearWeather(level);
         origin = p.blockPosition().offset(-30, 0, 60);
         // one stone floor under everything, cleared above (first: it must not clear the tanks)

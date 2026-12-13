@@ -92,8 +92,8 @@ final class RegionBlockGetter implements BlockAndTintGetter {
                 p.set(min.getX() + x, min.getY(), min.getZ() + z);
                 BlockState tank = level.getBlockState(p);
                 if (!(tank.getBlock() instanceof org.overengineer.bettacraft.tank.TankBlock)) continue; // a free shape's gap: keep the faces
-                below.setWithOffset(p, Direction.DOWN);
-                boolean hidden = !net.minecraft.world.level.block.Block.shouldRenderFace(tank, level.getBlockState(below), Direction.DOWN);
+                below.setWithOffset(p, net.minecraft.core.Direction.DOWN);
+                boolean hidden = !net.minecraft.world.level.block.Block.shouldRenderFace(tank, level.getBlockState(below), net.minecraft.core.Direction.DOWN);
                 out[z * tx + x] = hidden;
                 any |= hidden;
             }

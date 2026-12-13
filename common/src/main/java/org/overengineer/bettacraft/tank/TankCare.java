@@ -470,7 +470,7 @@ public final class TankCare {
         org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack);
         // M10: the food lands in the water of the block that was clicked (never in the notch of a free shape)
         Vec3 spot = new TankWaterVolume(tank).surfacePoint(hit, 1.0 / 16, 0.05);
-        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, thrown), spot.x, spot.y, spot.z, 10, 0.15, 0.02, 0.15, 0.02);
+        server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(thrown)), spot.x, spot.y, spot.z, 10, 0.15, 0.02, 0.15, 0.02);
         server.sendParticles(ParticleTypes.BUBBLE, spot.x, spot.y - 0.3, spot.z, 6, 0.2, 0.2, 0.2, 0.01);
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.3F, 1.6F);
         long until = level.getGameTime() + 120;

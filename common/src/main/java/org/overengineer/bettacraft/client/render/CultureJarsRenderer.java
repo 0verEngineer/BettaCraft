@@ -5,10 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.resources.Identifier;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.food.CultureJarsBlockEntity;
@@ -60,9 +59,23 @@ public class CultureJarsRenderer extends LegacyBlockEntityRenderer<CultureJarsBl
             ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) ((c[0] * 37 + c[1] * 11) % 40 - 20)));
             ps.translate(-0.5, 0, -0.5);
             BlockStateModel content = ClientPlatform.get().standaloneModel(content(kind, j.ripe()));
-            ModelBlockRenderer.renderModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), content, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
-            ModelBlockRenderer.renderModel(ps.last(), buffers.getBuffer(Sheets.translucentItemSheet()), glass, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
+            drawModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), content, light);
+            drawModel(ps.last(), buffers.getBuffer(Sheets.translucentItemSheet()), glass, light);
             ps.popPose();
+        }
+    }
+
+    private static final net.minecraft.core.Direction[] SIDES = {null, net.minecraft.core.Direction.DOWN, net.minecraft.core.Direction.UP,
+            net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST};
+
+    /** 26.1: every quad of a baked model into {@code vc}, white, with the block's light (ModelBlockRenderer has no static model draw any more). */
+    private static void drawModel(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc, BlockStateModel model, int light) {
+        com.mojang.blaze3d.vertex.QuadInstance qi = new com.mojang.blaze3d.vertex.QuadInstance();
+        qi.setLightCoords(light);
+        qi.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+        net.minecraft.util.RandomSource rand = net.minecraft.util.RandomSource.create(42L);
+        for (net.minecraft.core.Direction d : SIDES) {
+            for (var q : ClientPlatform.get().quads(model, null, d, rand, null)) vc.putBakedQuad(pose, q, qi);
         }
     }
 }

@@ -66,7 +66,7 @@ public final class VisitedTankGameTests {
         // 3000 blocks away: never loaded by another test; the chunk's middle, so the tank and its pump share one chunk
         ChunkPos chunk = new ChunkPos((origin.getX() >> 4) + 190, (origin.getZ() >> 4) + 190);
         level.getChunkSource().addTicketWithRadius(NEAR, chunk, 1);
-        level.getChunk(chunk.x, chunk.z); // loads it now
+        level.getChunk(chunk.x(), chunk.z()); // loads it now
         BlockPos base = new BlockPos(chunk.getMinBlockX() + 8, y, chunk.getMinBlockZ() + 8);
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 3, 2))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, -1, 2))) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
@@ -426,7 +426,7 @@ public final class VisitedTankGameTests {
 
     private static Setup buildAt(GameTestHelper h, ServerLevel level, ChunkPos chunk, int y) {
         level.getChunkSource().addTicketWithRadius(NEAR, chunk, 1);
-        level.getChunk(chunk.x, chunk.z);
+        level.getChunk(chunk.x(), chunk.z());
         BlockPos base = new BlockPos(chunk.getMinBlockX() + 8, y, chunk.getMinBlockZ() + 8);
         level.setBlock(base, ModBlocks.TANK.get().defaultBlockState(), Block.UPDATE_ALL);
         TankMultiblock.onTankBlockAdded(level, base, null);

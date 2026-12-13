@@ -69,7 +69,7 @@ final class MiniatureMesh implements AutoCloseable {
     Buffer shadowPart(int layer, Buffer whole, int quads) {
         Buffer b = shadowParts[layer];
         if (b == null || b.vertices() != whole.vertices() || b.indexCount() != quads * 6) {
-            shadowParts[layer] = b = new Buffer(whole.vertices(), whole.firstIndex(), quads * 6, whole.format());
+            shadowParts[layer] = b = new Buffer(whole.vertices(), quads * 6, whole.format(), whole.firstIndex());
         }
         return b;
     }

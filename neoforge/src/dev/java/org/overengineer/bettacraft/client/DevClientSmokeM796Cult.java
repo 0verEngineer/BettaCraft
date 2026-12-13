@@ -51,7 +51,7 @@ final class DevClientSmokeM796Cult {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             lang = mc.options.languageCode;
-            server(p -> p.level().setDayTime(6000));
+            server(p -> org.overengineer.bettacraft.gametest.framework.DevTime.set(p.level(), 6000));
             server(this::build);
         });
         then(80, () -> {

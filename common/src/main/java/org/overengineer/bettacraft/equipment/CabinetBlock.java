@@ -246,9 +246,9 @@ public class CabinetBlock extends BaseEntityBlock implements BlockRemoval, org.o
         if (target == null) {
             // M79.6: no free place (2 per external filter of the group): say why, and the menu as before
             int places = CabinetHeaters.places(group);
-            player.displayClientMessage(places == 0 ? net.minecraft.network.chat.Component.translatable("gui.bettacraft.cabinet.heaters.no_filter")
+            player.sendOverlayMessage(places == 0 ? net.minecraft.network.chat.Component.translatable("gui.bettacraft.cabinet.heaters.no_filter")
                     : net.minecraft.network.chat.Component.translatable("gui.bettacraft.cabinet.heaters.no_place",
-                    CabinetGroup.withFilter(group).size(), CabinetHeaters.count(group), places), true);
+                    CabinetGroup.withFilter(group).size(), CabinetHeaters.count(group), places));
             if (player instanceof ServerPlayer sp) CabinetMenu.open(sp, be);
             return net.minecraft.world.InteractionResult.CONSUME;
         }
