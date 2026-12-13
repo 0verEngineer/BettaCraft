@@ -22,7 +22,7 @@ values the pack changes itself still win, and `presetKeep` keeps single defaults
 ## FTB Quests chapter
 
 `config/ftbquests/quests/chapters/bettacraft.json5` (Minecraft 26.x; FTB Quests of 1.21.x: `bettacraft.snbt`) is the
-chapter **Bettacraft**: 125 quests in
+chapter **Bettacraft**: 126 quests in
 branches from the first tank:
 
 1. **The first tank:** build it, fill it, a heater, a filter and a light.
