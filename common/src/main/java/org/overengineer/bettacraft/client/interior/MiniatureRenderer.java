@@ -213,7 +213,7 @@ public final class MiniatureRenderer {
      * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim). M79.9: a quarter
      * pixel (the glass is drawn without thickness: a pixel left an empty gap in which the substrate's side face showed from above).
      */
-    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.INNER;
+    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2b): behind the water's faces
     private static final int MAX_IN_FLIGHT = 6;
     private static final long UPLOAD_BUDGET_NANOS = 3_000_000L;
 

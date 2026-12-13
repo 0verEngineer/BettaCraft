@@ -60,9 +60,10 @@ abgetrennt.
 
 Die Miniatur wird im Hintergrund gebaut und Block für Block aktualisiert. Block-Entities wie Truhen oder Schilder werden
 nicht gezeigt. Sehr große Bauten enden an einem Limit (`interior.maxRenderedBlocks`); der Tooltip des Innenraum-Knopfs im Menü meldet
-dann „Render-Limit erreicht“. Die Miniatur endet an der Innenseite des Glases (das Glas gilt als ein Viertelpixel dick, so breit wie die Kantenlinien), wie das
-Wasser: Bodengrund und Blöcke, die am Glas gebaut sind, reichen bis ans Glas, ohne Spalt davor. Schnecken und Garnelen an der
-Scheibe und am Boden bleiben ganz im Wasser. Bäume und Laub im Innenraum stehen
+dann „Render-Limit erreicht“. Die Miniatur endet knapp hinter dem Wasser am Glas (das Glas gilt als ein Viertelpixel dick, so breit wie die Kantenlinien, die
+Flächen des Wassers liegen einen Viertelpixel weiter innen und die Miniatur einen Viertelpixel dahinter): Bodengrund und Blöcke, die am
+Glas gebaut sind, ragen nie über das Wasser hinaus, unter der Wasserlinie sieht man sie wie alles andere im Becken durch das Wasser.
+Schnecken und Garnelen an der Scheibe und am Boden bleiben ganz im Wasser. Bäume und Laub im Innenraum stehen
 in der Miniatur still; nur Wasserpflanzen schwanken.
 
 ## Speicherplatz
