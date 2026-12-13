@@ -30,6 +30,11 @@ import net.minecraft.core.Direction;
  * now lie {@link #SIDE_INSET} inside the glass, a quarter pixel behind the front of those blocks: the blocks (drawn before
  * the translucent water) hide the water where they stand, and the water stays everywhere else. A quarter pixel is far more
  * than the depth buffer resolves within the miniature's render distance.
+ * <p>
+ * M79.9 (2b): that left the substrate a quarter pixel in front of the water body, so it stuck out of the water (from above at
+ * the rim, at the sides and corners). Now the miniature lies a quarter pixel behind the water's side and bottom faces
+ * ({@link org.overengineer.bettacraft.tank.TankGlass#MINIATURE}): the same distance the other way round, the water in front of
+ * everything under the water line (it tints the blocks at the glass like everything else in the tank, no z-fighting).
  */
 public final class TankWaterGeometry {
     public static final float INSET = 0.5F / 16F;
@@ -42,9 +47,12 @@ public final class TankWaterGeometry {
     /** Dev smoke test only (the M65 guard's "before" pictures): the side faces where the miniature's blocks are. */
     public static volatile boolean oldSideInsetForTest;
 
-    /** The inset of the outer side faces ({@link #SIDE_INSET}; the miniature's margin for the M65 guard's old way). */
+    /**
+     * The inset of the outer side faces ({@link #SIDE_INSET}; for the M65 guard's old way the miniature's margin, the plane of the
+     * blocks at the glass: M79.9 (2b) {@link org.overengineer.bettacraft.tank.TankGlass#MINIATURE}, a quarter pixel behind the faces).
+     */
     public static float sideInset() {
-        return oldSideInsetForTest ? (float) org.overengineer.bettacraft.tank.TankGlass.INNER : SIDE_INSET;
+        return oldSideInsetForTest ? (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE : SIDE_INSET;
     }
 
     private TankWaterGeometry() {}

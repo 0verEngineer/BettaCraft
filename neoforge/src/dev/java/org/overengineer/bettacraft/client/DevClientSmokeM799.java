@@ -50,6 +50,10 @@ import org.slf4j.LoggerFactory;
 final class DevClientSmokeM799 {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
     private static final String TAG = System.getProperty("bettacraft.smoketest.m799tag", "run");
+    /** {@code -Pm799parts}: climbers (the animals on the glass), tub (the larva tub's water), edge (the substrate at the glass). */
+    private static final String PARTS = System.getProperty("bettacraft.smoketest.m799parts", "climbers,tub,edge");
+    /** {@code -Pm799pack=<pack.zip>} (with {@code -Pshaders}): the scene with this Iris shader pack. */
+    private static final String PACK = System.getProperty("bettacraft.smoketest.m799pack", "");
 
     private record Step(int delay, Runnable action) {}
 
@@ -58,6 +62,8 @@ final class DevClientSmokeM799 {
     private int wait, problems;
     /** Min corners of the three tanks (set by the server thread). */
     private final List<BlockPos> tanks = new ArrayList<>();
+    /** Point 2b: the substrate edge tanks (clear glass on sand, on gravel, a clear paludarium with land at the glass; textured glass on sand). */
+    private final List<BlockPos> edgeTanks = new ArrayList<>();
     private volatile boolean built;
 
     DevClientSmokeM799() {
@@ -76,12 +82,22 @@ final class DevClientSmokeM799 {
             mc.options.fovEffectScale().set(0.0);
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
         });
+        if (!PACK.isEmpty()) {
+            then(1, () -> iris(PACK.equals("none") ? null : PACK, !PACK.equals("none")));
+            then(120, () -> {});
+        }
         // the server's steps put the animals where the movement wants them (or leave them, 1.66.0): three seconds
         then(80, () -> server(this::guards));
         then(40, () -> {});
-        expand(this::views);
-        expand(this::transition);
-        expand(this::tubColour);
+        if (PARTS.contains("climbers")) {
+            expand(this::views);
+            expand(this::transition);
+        }
+        if (PARTS.contains("tub")) expand(this::tubColour);
+        if (PARTS.contains("edge")) expand(this::edgeViews);
+        if (!PACK.isEmpty()) then(1, () -> {
+            if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
+        });
         then(5, () -> LOGGER.info("[smoketest] M79.9 climbers done: {} problem(s)", problems));
     }
 
@@ -160,6 +176,62 @@ final class DevClientSmokeM799 {
         }));
     }
 
+    /**
+     * Point 2b: the substrate (and the paludarium's land) at the glass against the water: from the side at the substrate, from
+     * above at the rim, at the corners at a flat angle, close; {@code edge_<tank>_<view>} (no animals in these tanks).
+     */
+    private void edgeViews() {
+        // the user: clear glass (TankStyle.CLEAN, as the landscape media) shows the strip; textured glass only as a second row
+        String[] names = {"clear_sand", "clear_gravel", "clear_paludarium", "textured_sand"};
+        for (int i = 0; i < edgeTanks.size(); i++) {
+            BlockPos m = edgeTanks.get(i);
+            String n = "edge_" + names[i];
+            double x0 = m.getX(), y0 = m.getY(), z0 = m.getZ();
+            then(1, () -> look(x0 + 2, y0 + 1, z0 - 2.5, 0F, 10F));
+            then(60, () -> {});
+            view(n + "_side", x0 + 1.5, y0 + 0.25, z0 - 0.5, 0F, 20F);
+            view(n + "_side_close", x0 + 1.2, y0 + 0.16, z0 - 0.22, 0F, 30F);
+            view(n + "_rim", x0 + 2, y0 + 2.45, z0 + 0.05, 0F, 72F);
+            view(n + "_rim_close", x0 + 1.5, y0 + 2.2, z0 - 0.02, 0F, 80F);
+            view(n + "_corner", x0 - 0.45, y0 + 0.3, z0 - 0.45, -45F, 22F);
+            view(n + "_corner_flat", x0 - 0.9, y0 + 0.2, z0 + 0.04, -88F, 8F);
+            view(n + "_top", x0 + 2, y0 + 4.2, z0 - 1.6, 0F, 55F);
+            if (i == 2) {
+                // the land at the glass above and below the water line
+                view(n + "_waterline", x0 + 1.0, y0 + 0.95, z0 - 0.7, 0F, 12F);
+                view(n + "_waterline_close", x0 + 0.8, y0 + 0.9, z0 - 0.3, 0F, 12F);
+            }
+        }
+    }
+
+    private String oldPack;
+    private boolean oldEnabled;
+
+    /** Switches Iris (when installed) to a pack; the first call remembers the old settings (as the M79.6 perf scene). */
+    private void iris(String pack, boolean enabled) {
+        Class<?> c;
+        try {
+            c = Class.forName("net.irisshaders.iris.Iris");
+        } catch (Throwable t) {
+            return;
+        }
+        try {
+            Object cfg = c.getMethod("getIrisConfig").invoke(null);
+            if (oldPack == null) {
+                Object name = cfg.getClass().getMethod("getShaderPackName").invoke(cfg);
+                oldPack = name instanceof java.util.Optional<?> o ? o.map(String::valueOf).orElse("") : String.valueOf(name);
+                oldEnabled = (boolean) cfg.getClass().getMethod("areShadersEnabled").invoke(cfg);
+            }
+            if (pack != null) cfg.getClass().getMethod("setShaderPackName", String.class).invoke(cfg, pack);
+            cfg.getClass().getMethod("setShadersEnabled", boolean.class).invoke(cfg, enabled);
+            cfg.getClass().getMethod("save").invoke(cfg);
+            c.getMethod("reload").invoke(null);
+            LOGGER.info("[smoketest] M79.9 Iris pack {} ({})", pack, enabled);
+        } catch (Throwable t) {
+            LOGGER.warn("[smoketest] M79.9 could not switch Iris to {}", pack, t);
+        }
+    }
+
     private static boolean fouled(ServerLevel level, BlockPos pos) {
         var s = level.getBlockState(pos);
         var prop = s.getBlock().getStateDefinition().getProperty("fouled");
@@ -196,6 +268,26 @@ final class DevClientSmokeM799 {
                     }
             }
             tanks.add(min);
+        }
+        // point 2b: the substrate edge tanks, south of the climbers (no animals)
+        for (int i = 0; i < 4; i++) {
+            BlockPos min = origin.offset(i * 8, 1, 6);
+            TankBlockEntity c = tank(level, p, min, i < 3 ? TankStyle.CLEAN : TankStyle.TEXTURED);
+            InteriorRegion r = InteriorManager.ensureRegion(level, c);
+            var ground = i == 1 ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
+            for (int x = 0; x < r.sizeX(); x++)
+                for (int z = 0; z < r.sizeZ(); z++) {
+                    Substrate.set(in, new BlockPos(r.originX() + x, InteriorRegion.FLOOR_Y, r.originZ() + z), ground, false);
+                    for (int y = 0; y < 3; y++) in.setBlock(r.toWorld(x, y, z), ground, 2);
+                }
+            if (i == 2) {
+                // a paludarium: half the water, land in the west half up to a block and a half, against the glass
+                TankInteractions.changeWater(level, c, -14000); // 10,000 of 24,000 mB: the surface at about 0.8 blocks
+                for (int x = 0; x < r.sizeX() / 2; x++)
+                    for (int z = 0; z < r.sizeZ(); z++)
+                        for (int y = 0; y < 24; y++) in.setBlock(r.toWorld(x, y, z), y == 23 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 2);
+            }
+            edgeTanks.add(min);
         }
         // the animals once the interior is there (the ground under them)
         p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount() + 20, () -> {
