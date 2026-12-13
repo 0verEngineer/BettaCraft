@@ -54,9 +54,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - **Multiblock tanks** of any glass and any connected shape (box, L, T, steps ...), up to 16x16x16 (configurable to
   64; big tanks up to 32x16x32), with the connected texture of the glass or perfectly clear. Real vanilla water, filled
   bucket by bucket, rendered clear (also with Sodium and Iris). The animals are real entities.
-- **Tanks side by side:** hold the key "Do not join tanks" (left Alt) while placing a tank block and it joins none of the
-  tanks next to it, so two equal tanks stand right next to each other with a glass wall between them (also while
-  sneaking; break the block to join it again).
+- **Tanks side by side:** the **tank divider** separates a tank along a plane into two (a click on the glass near the
+  edge where the wall shall be, outlined red before the click; only without animals, the water is shared by volume) or
+  joins two separated tanks again (outlined green). Blocks added later at the separated plane never join across it.
 - **Interior:** sneak and right-click with an empty hand to step inside a pocket dimension at 16 blocks per tank block
   and build with any block: substrates, equipment and 29 decorations (castle, wrecks, skull, aquascaping stones such
   as Seiryu, dragon stone and holey rock, roots, mangrove stilt roots, clay tubes that are spawning caves, a diving helmet,
@@ -430,10 +430,10 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
-- 403 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
+- 404 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
-  EMI on Fabric), tooltips, and an FTB Quests chapter of 125 quests for modpacks.
+  EMI on Fabric), tooltips, and an FTB Quests chapter of 126 quests for modpacks.
 - Every feature has its own switch (`features.<group>.enabled` and sub-switches, 170 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
