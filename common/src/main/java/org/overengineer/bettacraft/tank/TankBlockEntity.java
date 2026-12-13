@@ -239,9 +239,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     private ResourceLocation glass = DEFAULT_GLASS;
     private TankStyle style = TankStyle.TEXTURED;
     /**
-     * M80: the faces of this block that join no tank (bit = {@link net.minecraft.core.Direction#get3DDataValue}) and, bit 6,
-     * whether it was placed with the "do not join" key held ({@link TankSeparation}). Saved with the block (server only), gone
-     * when the block is broken.
+     * M80: the faces of this block that join no tank (bit = {@link net.minecraft.core.Direction#get3DDataValue}), separated with
+     * the tank divider ({@link TankSeparation}). Saved with the block (server only), gone when the block is broken.
      */
     private byte separated;
 
@@ -250,19 +249,9 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         return separated & 0x3F;
     }
 
-    /** M80: whether this block was placed with the "do not join" key held (blocks placed so join each other). */
-    public boolean placedApart() {
-        return (separated & TankSeparation.PLACED_APART) != 0;
-    }
-
-    /** M80: the separation bits (faces, bit 6 {@link TankSeparation#PLACED_APART}). */
-    public int separation() {
-        return separated & 0x7F;
-    }
-
-    public void setSeparation(int bits) {
-        if ((byte) (bits & 0x7F) == separated) return;
-        separated = (byte) (bits & 0x7F);
+    public void setSeparatedFaces(int mask) {
+        if ((byte) (mask & 0x3F) == separated) return;
+        separated = (byte) (mask & 0x3F);
         setChanged();
     }
     @Nullable
@@ -367,7 +356,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
         ResourceLocation g = ResourceLocation.tryParse(tag.getString("glass"));
         glass = g == null ? DEFAULT_GLASS : g;
         style = TankStyle.byId(tag.getString("style"));
-        separated = (byte) (tag.getByte(TankSeparation.KEY) & 0x7F); // M80: missing (older worlds) = joins every neighbour
+        separated = (byte) (tag.getByte(TankSeparation.KEY) & 0x3F); // M80: missing (older worlds) = joins every neighbour; other bits are ignored
         if (tag.contains(PowerLook.MASK_KEY)) PowerLook.apply(this, tag.getByte(PowerLook.MASK_KEY)); // M69.5: only in the update tag
         int[] c = tag.getIntArray("controller");
         controllerPos = c.length == 3 ? new BlockPos(c[0], c[1], c[2]) : null;

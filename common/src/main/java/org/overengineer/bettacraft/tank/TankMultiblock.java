@@ -60,8 +60,21 @@ public final class TankMultiblock {
 
     // ------------------------------------------------------------------ adding
 
+    /** M80: the block a tank block is being placed against (server thread; read once by {@link #onTankBlockAdded}). */
+    @Nullable
+    private static BlockPos anchorFor, anchor;
+
+    /** M80: a tank block is placed at {@code pos} against the block at {@code against} (from its placement context). */
+    public static void noteAnchor(BlockPos pos, BlockPos against) {
+        anchorFor = pos.immutable();
+        anchor = against.immutable();
+    }
+
     public static void onTankBlockAdded(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player) {
         TankBlockEntity be = getBE(level, pos);
+        BlockPos against = pos.equals(anchorFor) ? anchor : null;
+        anchorFor = null;
+        anchor = null;
         if (be == null || be.getControllerPos() != null) return;
 
         Map<BlockPos, TankBlockEntity> candidates = new LinkedHashMap<>();
@@ -72,7 +85,7 @@ public final class TankMultiblock {
             if (!level.isLoaded(n)) continue;
             TankBlockEntity nbe = getBE(level, n);
             if (nbe == null) continue;
-            if (TankSeparation.blocked(level, pos, d)) continue; // M80: placed apart (the "do not join" key)
+            if (TankSeparation.blocked(level, pos, d)) continue; // M80: a separated seam (tank divider)
             if (!be.sameMaterial(nbe)) {
                 otherGlass = true;
                 continue;
@@ -87,9 +100,13 @@ public final class TankMultiblock {
             if (c != null && c.isController()) candidates.putIfAbsent(cp.immutable(), c);
         }
 
-        List<TankBlockEntity> chosen = chooseMerge(level, pos, new ArrayList<>(candidates.values()));
+        // M80: at a separated seam the block joins the tank of the block it was placed against
+        TankBlockEntity preferred = against == null ? null : getController(level, against);
+        boolean[] separatedOut = new boolean[1];
+        List<TankBlockEntity> chosen = chooseMerge(level, pos, new ArrayList<>(candidates.values()), preferred, separatedOut);
         if (chosen.isEmpty()) {
             install(level, newTank(List.of(pos), ServerConfig.defaultScale(), player));
+            TankSeparation.inherit(level, pos);
             if (player != null) {
                 if (!candidates.isEmpty()) {
                     player.displayClientMessage(notJoinedMessage(), true);
@@ -102,7 +119,8 @@ public final class TankMultiblock {
             return;
         }
         merge(level, chosen, pos);
-        if (player != null && chosen.size() < candidates.size()) {
+        TankSeparation.inherit(level, pos); // M80 (F16): the plane between two separated tanks stays separated
+        if (player != null && chosen.size() < candidates.size() && !separatedOut[0]) {
             player.displayClientMessage(notJoinedMessage(), true);
         }
     }
@@ -146,16 +164,19 @@ public final class TankMultiblock {
      * cuboid). Every neighbour touches the new block, so the union is always connected. M80: two tanks that touch across a
      * face marked "do not join" ({@link TankSeparation}) are never joined through the new block.
      */
-    private static List<TankBlockEntity> chooseMerge(ServerLevel level, BlockPos pos, List<TankBlockEntity> candidates) {
+    private static List<TankBlockEntity> chooseMerge(ServerLevel level, BlockPos pos, List<TankBlockEntity> candidates,
+                                                     @Nullable TankBlockEntity preferred, boolean[] separatedOut) {
         int n = candidates.size();
         List<TankBlockEntity> best = List.of();
         long bestCount = -1;
+        boolean bestPreferred = false;
         int[] apart = new int[n]; // M80: bit j of apart[i]: tanks i and j touch across a marked face
         for (int i = 0; i < n; i++)
             for (int j = i + 1; j < n; j++) {
                 if (TankSeparation.apart(level, candidates.get(i).getTank(), candidates.get(j).getTank())) {
                     apart[i] |= 1 << j;
                     apart[j] |= 1 << i;
+                    separatedOut[0] = true;
                 }
             }
         masks:
@@ -169,13 +190,16 @@ public final class TankMultiblock {
                     count += candidates.get(i).getTank().memberCount();
                 }
             }
-            if (count <= bestCount) continue;
+            // M80: a subset with the tank of the block it was placed against wins over a larger one without it
+            boolean withPreferred = preferred != null && subset.contains(preferred);
+            if (withPreferred != bestPreferred ? !withPreferred : count <= bestCount) continue;
             int scale = subset.getFirst().getTank().scale();
             // M30: with big tanks, tanks of different scales join (the finer interiors are shrunk, InteriorRescale)
             if (!Features.enabled(Feature.BIG_TANKS) && subset.stream().anyMatch(c -> c.getTank().scale() != scale)) continue;
             if (freeShapes() ? fitsAsShape(pos, subset) : fitsAsCuboid(pos, subset)) {
                 best = subset;
                 bestCount = count;
+                bestPreferred = withPreferred;
             }
         }
         return best;
@@ -212,7 +236,8 @@ public final class TankMultiblock {
         return (long) sx * sy * sz == count;
     }
 
-    private static void merge(ServerLevel level, List<TankBlockEntity> controllers, BlockPos extra) {
+    /** Joins the tanks and the new block {@code extra} (M80: null joins only the tanks, the tank divider). */
+    private static void merge(ServerLevel level, List<TankBlockEntity> controllers, @Nullable BlockPos extra) {
         List<TankData> olds = new ArrayList<>();
         List<BlockPos> all = new ArrayList<>();
         long water = 0, power = 0;
@@ -245,7 +270,8 @@ public final class TankMultiblock {
             for (long l : t.members()) all.add(BlockPos.of(l));
             if (main == null || t.memberCount() > main.memberCount()) main = t;
         }
-        all.add(extra.immutable());
+        if (extra != null) all.add(extra.immutable());
+        else extra = main.anchor(); // M80: drops (a second breeding box, heaters that do not fit) at the bigger tank
         TankData merged = TankData.create(all, mergedScale(olds, all, main.scale()));
         merged.setId(main.id());
         merged.copySettingsFrom(main);
@@ -465,7 +491,82 @@ public final class TankMultiblock {
             return;
         }
 
-        List<List<BlockPos>> pieces = pieces(remaining);
+        List<List<BlockPos>> pieces = pieces(level, remaining);
+        splitInto(level, t, pieces, pos);
+    }
+
+    /**
+     * M80: the tank divider separated the whole plane of the tank between {@code pos} and its neighbour across {@code d}: every
+     * face of the tank in that plane is marked, the tank falls apart into its pieces ({@link #splitInto}). Returns the number of
+     * tanks it is now; 1 when it is still connected around the plane (the marks are taken back then).
+     */
+    public static int splitAt(ServerLevel level, TankBlockEntity controller, BlockPos pos, Direction d) {
+        TankData t = controller.getTank();
+        List<TankSeparation.Seam> plane = new ArrayList<>();
+        Direction.Axis axis = d.getAxis();
+        int at = pos.get(axis);
+        for (long l : t.members()) {
+            BlockPos q = BlockPos.of(l);
+            if (q.get(axis) == at && t.contains(q.relative(d))) plane.add(new TankSeparation.Seam(q, d));
+        }
+        for (TankSeparation.Seam sm : plane) TankSeparation.mark(level, sm.pos(), sm.dir(), true);
+        List<List<BlockPos>> pieces = pieces(level, new LongOpenHashSet(t.members()));
+        if (pieces.size() < 2) {
+            for (TankSeparation.Seam sm : plane) TankSeparation.mark(level, sm.pos(), sm.dir(), false);
+            return 1;
+        }
+        splitInto(level, t, pieces, pos);
+        if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Divider split tank {} at {} {} into {}", t.id(), pos, d, pieces.size());
+        return pieces.size();
+    }
+
+    /**
+     * M80: the tank divider joins two separated tanks again: the marks between them go, the tanks merge like a block placed
+     * between them (water, animals, plants and devices of both). Null when they joined, else why not (the size limit, the scale).
+     */
+    @Nullable
+    public static Component joinAt(ServerLevel level, TankBlockEntity a, TankBlockEntity b) {
+        List<TankBlockEntity> both = List.of(a, b);
+        if (!Features.enabled(Feature.BIG_TANKS) && a.getTank().scale() != b.getTank().scale()) {
+            return Component.translatable("message.bettacraft.tank_divider.scale").withStyle(net.minecraft.ChatFormatting.GOLD);
+        }
+        BlockPos probe = a.getTank().anchor();
+        boolean fits;
+        if (freeShapes()) {
+            fits = fitsUnion(both, false);
+        } else {
+            fits = fitsUnion(both, true);
+        }
+        if (!fits) return notJoinedMessage().copy().withStyle(net.minecraft.ChatFormatting.GOLD);
+        for (TankSeparation.Seam sm : TankSeparation.seams(level, a.getTank(), b.getTank(), false)) TankSeparation.mark(level, sm.pos(), sm.dir(), false);
+        merge(level, both, null);
+        if (org.overengineer.bettacraft.debug.LogArea.TANK.debug) org.overengineer.bettacraft.debug.LogArea.TANK.debug("Divider joined two tanks at {}", probe);
+        return null;
+    }
+
+    /** M80: whether the union of the tanks fits the size limit (and is a cuboid when {@code cuboid}). */
+    private static boolean fitsUnion(List<TankBlockEntity> tanks, boolean cuboid) {
+        long count = 0;
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (TankBlockEntity c : tanks) {
+            TankData t = c.getTank();
+            count += t.memberCount();
+            BlockPos mn = t.min(), mx = t.max();
+            minX = Math.min(minX, mn.getX()); minY = Math.min(minY, mn.getY()); minZ = Math.min(minZ, mn.getZ());
+            maxX = Math.max(maxX, mx.getX()); maxY = Math.max(maxY, mx.getY()); maxZ = Math.max(maxZ, mx.getZ());
+        }
+        if (!cuboid) return TankShape.fits(new int[]{minX, minY, minZ, maxX, maxY, maxZ}, ServerConfig.maxSize(0), ServerConfig.maxSize(1), ServerConfig.maxSize(2));
+        int sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
+        if (sx > ServerConfig.maxSize(0) || sy > ServerConfig.maxSize(1) || sz > ServerConfig.maxSize(2)) return false;
+        return (long) sx * sy * sz == count;
+    }
+
+    /**
+     * Installs the pieces of tank {@code t} as tanks of their own (a block was taken out, M80: or a plane separated): the water
+     * by the volume of each piece's layers, the first piece keeps id, equipment, power and the inhabitant list, the interior is
+     * split between the pieces, plants and small animals stay where they are. Drops and messages at {@code pos}.
+     */
+    private static void splitInto(ServerLevel level, TankData t, List<List<BlockPos>> pieces, BlockPos pos) {
         // M10: every piece keeps the water of its own blocks (per layer); the removed block's water is gone
         List<List<Long>> asLongs = new ArrayList<>();
         for (List<BlockPos> piece : pieces) asLongs.add(piece.stream().map(BlockPos::asLong).toList());
@@ -532,8 +633,17 @@ public final class TankMultiblock {
      * The largest part comes first (it keeps id, equipment, power and the inhabitant list).
      */
     public static List<List<BlockPos>> pieces(LongSet remaining) {
+        return pieces(remaining, TankShape.components(remaining));
+    }
+
+    /** M80: as above, also apart at the faces separated with the tank divider ({@link TankSeparation#blocked}). */
+    public static List<List<BlockPos>> pieces(ServerLevel level, LongSet remaining) {
+        return pieces(remaining, TankShape.components(remaining, (p, d) -> TankSeparation.blocked(level, BlockPos.of(p), d)));
+    }
+
+    private static List<List<BlockPos>> pieces(LongSet remaining, List<LongSet> components) {
         List<List<BlockPos>> out = new ArrayList<>();
-        for (LongSet comp : TankShape.components(remaining)) {
+        for (LongSet comp : components) {
             if (freeShapes()) {
                 List<BlockPos> l = new ArrayList<>();
                 for (long p : comp) l.add(BlockPos.of(p));

@@ -312,6 +312,19 @@
 			y: -4.2d
 		},
 		{
+			dependencies: ["5C6C5D793BB24640"],
+			description: ["{\"translate\":\"quest.bettacraft.tank_divider.desc\"}"],
+			id: "35125E44392CE11A",
+			rewards: [{ id: "7B08228651DC2EFB", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature:equipment.separateTanks"],
+			tasks: [
+				{ id: "3672C75EE8C563FD", item: { count: 1, id: "bettacraft:tank_divider" }, type: "item" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.tank_divider.title\"}",
+			x: -0.2d,
+			y: -1.2d
+		},
+		{
 			dependencies: ["658550899CE36974"],
 			description: ["{\"translate\":\"quest.bettacraft.plants.desc\"}"],
 			id: "75D3903D1DF5B32F",

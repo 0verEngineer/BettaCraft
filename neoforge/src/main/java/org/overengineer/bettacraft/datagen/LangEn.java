@@ -89,6 +89,7 @@ final class LangEn {
         LangM73.addAll(a); // M73: the update check
         LangM74.addAll(a); // M74: pump sides, water features
         LangM75.addAll(a); // M75: the substrate trowel
+        LangM80.addAll(a); // M80: the tank divider
         LangM795Cab.addAll(a); // M79.5: the cabinets under a tank as one group
         LangM796Misc.addAll(a); // M79.6: the minimum render distance of small animals, the last water of a tank
         LangM796Cab.addAll(a); // M79.6: 2 heaters per external filter of the cabinet group
@@ -261,10 +262,6 @@ final class LangEn {
         a.accept("message.bettacraft.tank.unloaded", "The neighbouring tank is not completely loaded");
         a.accept("message.bettacraft.tank.other_glass", "Tanks only connect when they are made of the same glass in the same style");
         a.accept("message.bettacraft.tank.split", "The tank was split into %s tanks");
-        // M80: the "do not join tanks" key
-        a.accept("message.bettacraft.tank.separated", "Placed apart: joins no tank next to it");
-        a.accept("key.bettacraft.separate_tanks", "Do not join tanks");
-        a.accept("key.categories.bettacraft", "Bettacraft");
         a.accept("message.bettacraft.tank.full", "The tank is full");
         a.accept("message.bettacraft.tank.not_enough_water", "There is not enough water in the tank");
         a.accept("message.bettacraft.tank.not_formed", "This tank is not ready (its controller is not loaded)");
