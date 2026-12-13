@@ -19,7 +19,7 @@ with the magnifier.
 * **Right-click a tank** with the magnifier: every animal in it that is not analysed yet is analysed at once.
 * **Tank menu**: select a fish (or a shrimp, crayfish or snail in the [list of small animals](../aquarium/menu.md))
   and press **Analyse**; the magnifier must be in your inventory.
-* Every analysed animal uses the magnifier once: 64 uses, repaired at the anvil with glass panes.
+* Every analysed animal uses the magnifier once: 1024 uses, repaired at the anvil with glass panes.
 
 The result stays with the animal for good: in the tank list, after moving it into another tank, and in the tooltips of
 buckets and bags, which list every animal with its genes. Until then they show "genes not analysed". The breeding

@@ -29,7 +29,7 @@ them next to each other: tanks made of the same glass join into one large aquari
 ## 4. Fill it with water
 
 Right-click the aquarium with water buckets. Each bucket adds 1000 mB, the water rises from the bottom.
-Animals may move in once the aquarium is at least half full.
+Animals may move in once the aquarium is at least a quarter full.
 
 ## 5. Put the betta in
 

@@ -106,7 +106,7 @@ public final class TankFluid implements IFluidHandler {
     private long drainable(TankBlockEntity c) {
         TankData t = c.getTank();
         if (!TankInhabitants.needsWater(t)) return t.waterMb(); // M79.6: small animals count too
-        long min = Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5) * t.capacityMb());
+        long min = Math.round(ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25) * t.capacityMb());
         return Math.max(0, t.waterMb() - min);
     }
 
