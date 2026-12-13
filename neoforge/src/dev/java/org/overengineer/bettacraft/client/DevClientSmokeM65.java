@@ -395,15 +395,17 @@ final class DevClientSmokeM65 {
                 guard(true, "wall " + pack + " " + view + ": not checked (the blocks are too small on screen)");
                 return;
             }
-            if (old[0] >= 0 && old[0] < 5 && now[0] < 5) {
+            if (old[0] >= 0 && old[0] < 5) {
                 // the water does not show on the blocks even the old way (a shader pack that draws the water almost clear there)
                 guard(true, String.format(Locale.ROOT, "wall %s %s: not checked (the water shows on the blocks neither way: old way %.2f %%, now %.2f %%)",
                         pack, view, old[0], now[0]));
                 return;
             }
-            // M79.9 (2b): the water lies in front of the blocks at the glass (they stood out of it): on them the water must show as
-            // it does beside them, over all of them (the old way, the faces in the blocks' plane, fights and covers them in patches)
-            boolean blocks = now[0] >= 20 && (now[1] < 0 || now[0] >= 0.8 * now[1]);
+            // on the blocks: like the dry picture (at most the noise of two dry pictures plus a little), or, with shader packs whose
+            // light and shadows change with the water around (BSL), at least ten times cleaner than the old way; beside them: water.
+            // M79.9 (2c): the water now lies in the plane of the blocks at the glass; the miniature's polygon offset keeps it off them
+            // (the old way: drawn without the offset, the water wins and tints them)
+            boolean blocks = now[0] <= 1.0 + 2 * noise[0] || now[0] <= 6.0 && now[0] <= old[0] * 0.1;
             boolean water = now[1] < 0 || now[1] >= 20;
             boolean ok = blocks && water;
             if (!ok) problems++;
