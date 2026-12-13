@@ -109,7 +109,7 @@ final class DevClientSmokeM796Misc {
 
     /** Every fry on the client is drawn at the camera's distance with the option at {@code option} blocks (0: none of them). */
     private void checkEntities(int option) {
-        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 cam = mc.gameRenderer.getMainCamera().position();
         List<String> seen = new ArrayList<>();
         int fry = 0, drawnFry = 0, vanillaFry = 0;
         for (Entity e : mc.level.entitiesForRendering()) {
@@ -144,7 +144,7 @@ final class DevClientSmokeM796Misc {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         BlockPos b = p.blockPosition().offset(-1, 1, -14);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, -1, -4), b.offset(6, 5, 12)))
             level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -170,7 +170,7 @@ final class DevClientSmokeM796Misc {
                 continue;
             }
             e.health().feed();
-            e.moveTo(at.x, at.y, at.z, 0F, 0F); // facing the camera's side
+            e.snapTo(at.x, at.y, at.z, 0F, 0F); // facing the camera's side
             SmokeFreeze.freeze(e, true);
         }
         base = b;
@@ -188,7 +188,7 @@ final class DevClientSmokeM796Misc {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -201,7 +201,7 @@ final class DevClientSmokeM796Misc {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -220,6 +220,6 @@ final class DevClientSmokeM796Misc {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796misc_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796misc_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

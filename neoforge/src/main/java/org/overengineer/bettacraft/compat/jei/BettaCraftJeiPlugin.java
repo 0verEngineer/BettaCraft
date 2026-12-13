@@ -42,11 +42,6 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
                 String key = org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack);
                 return key.isEmpty() ? null : key;
             }
-
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack stack, mezz.jei.api.ingredients.subtypes.UidContext context) {
-                return org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack);
-            }
         };
         for (Item item : org.overengineer.bettacraft.compat.RecipeViewerSubtypes.items()) registration.registerSubtypeInterpreter(item, interpreter);
     }

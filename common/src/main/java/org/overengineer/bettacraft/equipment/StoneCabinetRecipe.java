@@ -52,7 +52,7 @@ public class StoneCabinetRecipe extends ShapedRecipe {
      */
     @Override
     public boolean matches(CraftingInput input, @Nullable Level level) {
-        RecipeManager recipes = level != null ? level.getRecipeManager() : CabinetStones.lastRecipes();
+        RecipeManager recipes = level instanceof net.minecraft.server.level.ServerLevel sl ? sl.recipeAccess() : CabinetStones.lastRecipes();
         return recipes != null && findStone(input, recipes, level != null ? level.registryAccess() : null) != null;
     }
 

@@ -960,7 +960,7 @@ public final class InteriorPlants {
             int cx = at.getX() >> 4, cz = at.getZ() >> 4;
             if (interior.getChunkSource().getChunkNow(cx, cz) == null) {
                 ChunkPos cp = new ChunkPos(cx, cz);
-                interior.getChunkSource().addRegionTicket(InteriorPreparation.TICKET, cp, 0, cp);
+                interior.getChunkSource().addTicketWithRadius(org.overengineer.bettacraft.registry.ModTickets.INTERIOR.get(), cp, 0);
                 interior.getChunk(cx, cz);
                 chunkLoads++;
             }

@@ -51,7 +51,7 @@ final class DevClientSmokeM796Cult {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             lang = mc.options.languageCode;
-            server(p -> p.serverLevel().setDayTime(6000));
+            server(p -> p.level().setDayTime(6000));
             server(this::build);
         });
         then(80, () -> {
@@ -87,12 +87,12 @@ final class DevClientSmokeM796Cult {
         // a jar put down with the player's sneak click (on the free block), then the third of four taken out by a click on it
         then(1, () -> server(p -> {
             BlockPos free = base.offset(0, -1, 2);
-            p.serverLevel().setBlockAndUpdate(free, Blocks.STONE_BRICKS.defaultBlockState());
+            p.level().setBlockAndUpdate(free, Blocks.STONE_BRICKS.defaultBlockState());
             p.setShiftKeyDown(true);
             click(p, free, 8, 8, 1.0, new ItemStack(ModItems.ARTEMIA_CULTURE.get(), 2));
             click(p, free.above(), 8, 8, CultureJarsLayout.HEIGHT / 16.0, p.getMainHandItem());
             p.setShiftKeyDown(false);
-            if (!(p.serverLevel().getBlockEntity(free.above()) instanceof CultureJarsBlockEntity be) || be.jars().size() != 2)
+            if (!(p.level().getBlockEntity(free.above()) instanceof CultureJarsBlockEntity be) || be.jars().size() != 2)
                 problem("the sneak clicks did not put two jars down");
             BlockPos four = base.offset(6, 0, 0);
             double[] c = CultureJarsLayout.center(4, 2);
@@ -112,9 +112,9 @@ final class DevClientSmokeM796Cult {
         // the tooltip of a started culture (half way): the time left and how to put it down
         then(1, () -> server(p -> {
             ItemStack s = new ItemStack(ModItems.ARTEMIA_CULTURE.get(), 3);
-            s.set(ModDataComponents.CULTURE_START.get(), p.serverLevel().getGameTime() - 12_000L);
+            s.set(ModDataComponents.CULTURE_START.get(), p.level().getGameTime() - 12_000L);
             p.getInventory().setItem(0, s);
-            p.getInventory().selected = 0;
+            p.getInventory().setSelectedSlot(0);
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // the survival inventory (the creative one has other slots)
         }));
         then(10, () -> {
@@ -141,7 +141,7 @@ final class DevClientSmokeM796Cult {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         BlockPos b = p.blockPosition().offset(-3, 0, 5);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -2, -6), b.offset(14, 6, 5)))
             level.setBlock(q, q.getY() < b.getY() - 1 ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -186,7 +186,7 @@ final class DevClientSmokeM796Cult {
     /** A right-click at pixel ({@code px}, {@code pz}) of the top of {@code at} with {@code stack} in the main hand, the game's own path. */
     private static void click(ServerPlayer p, BlockPos at, double px, double pz, double top, ItemStack stack) {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(new Vec3(at.getX() + px / 16.0, at.getY() + top, at.getZ() + pz / 16.0), Direction.UP, at, false));
     }
 
@@ -202,19 +202,19 @@ final class DevClientSmokeM796Cult {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void quickLanguage(String code) {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void mouseTo(int x, int y) {
         double scale = mc.getWindow().getGuiScale();
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), x * scale, y * scale);
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
@@ -236,7 +236,7 @@ final class DevClientSmokeM796Cult {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -255,6 +255,6 @@ final class DevClientSmokeM796Cult {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796cult_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796cult_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

@@ -9,7 +9,8 @@
   "category": "misc",
   "ingredients": [
     "bettacraft:phytoplankton",
-    "bettacraft:infusoria"
+    "bettacraft:infusoria",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "id": "bettacraft:rotifer_culture"

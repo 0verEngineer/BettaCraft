@@ -2,7 +2,7 @@ package org.overengineer.bettacraft.command;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,7 +38,7 @@ final class DevShowcaseM799 {
                 }
             }
         ServerLevel in = InteriorManager.interiorLevel(level.getServer());
-        ResourceLocation glass = ResourceLocation.withDefaultNamespace("glass");
+        Identifier glass = Identifier.withDefaultNamespace("glass");
         int x = 0;
         // 1: one block on sand (the user's tank)
         clear(level, in, base.offset(x, 1, 0), 1, 1, 1, Blocks.SAND.defaultBlockState(), glass, "Klar: 1 Block, Sand", false);
@@ -61,7 +61,7 @@ final class DevShowcaseM799 {
         return base;
     }
 
-    private static TankBlockEntity clear(ServerLevel level, ServerLevel in, BlockPos min, int sx, int sy, int sz, BlockState ground, ResourceLocation glass,
+    private static TankBlockEntity clear(ServerLevel level, ServerLevel in, BlockPos min, int sx, int sy, int sz, BlockState ground, Identifier glass,
                                          String name, boolean paludarium) {
         List<BlockPos> blocks = DevShowcase.cuboid(min, sx, sy, sz);
         TankBlockEntity c = DevShowcase.tank(level, blocks, min, 0F, true, glass, TankStyle.CLEAN);

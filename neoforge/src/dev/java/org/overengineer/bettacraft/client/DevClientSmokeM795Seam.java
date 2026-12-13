@@ -11,14 +11,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -55,14 +55,14 @@ final class DevClientSmokeM795Seam {
 
     private final Minecraft mc = Minecraft.getInstance();
     private final Deque<Step> steps = new ArrayDeque<>();
-    private final List<ResourceLocation> mats = new ArrayList<>();
+    private final List<Identifier> mats = new ArrayList<>();
     private BlockPos base;
     private int wait, problems;
     private String packName = "default";
     private int oldFov = 70;
 
     DevClientSmokeM795Seam() {
-        for (String m : MATS.split(",")) if (!m.isBlank()) mats.add(ResourceLocation.parse(m.trim().contains(":") ? m.trim() : "minecraft:" + m.trim()));
+        for (String m : MATS.split(",")) if (!m.isBlank()) mats.add(Identifier.parse(m.trim().contains(":") ? m.trim() : "minecraft:" + m.trim()));
         LOGGER.info("[smoketest] M79.5 seam scene: materials {}, views {}, packs '{}'", mats, VIEWS, PACKS);
         then(1, () -> server(this::build));
         then(1, () -> {
@@ -139,11 +139,11 @@ final class DevClientSmokeM795Seam {
     /** No placeholder quad in any state, and no quad whose texture coordinates leave its sprite after Iris' rounding. */
     private void audit() {
         RandomSource r = RandomSource.create(42);
-        List<ResourceLocation> woods = new ArrayList<>(mats);
+        List<Identifier> woods = new ArrayList<>(mats);
         int states = 0, quads = 0, edge = 0;
         Map<String, Integer> edgeKinds = new java.util.TreeMap<>();
         for (BlockState s : ModBlocks.CABINET.get().getStateDefinition().getPossibleStates()) {
-            BakedModel model = mc.getBlockRenderer().getBlockModel(s);
+            BlockStateModel model = mc.getBlockRenderer().getBlockModel(s);
             DynamicModel dyn = dynamic(model);
             if (dyn == null) {
                 problems++;
@@ -151,16 +151,16 @@ final class DevClientSmokeM795Seam {
                 return;
             }
             states++;
-            for (ResourceLocation w : woods) {
-                BlockState wood = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(w).defaultBlockState();
+            for (Identifier w : woods) {
+                BlockState wood = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(w).defaultBlockState();
                 ModelValues data = ModelValues.builder().with(CabinetBlockEntity.WOOD_STATE, wood).build();
                 for (Direction side : new Direction[] {null, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN}) {
                     for (BakedQuad q : dyn.quads(s, side, r, data, null)) {
                         quads++;
-                        TextureAtlasSprite sp = q.getSprite();
+                        TextureAtlasSprite sp = q.sprite();
                         if (sp.contents().name().equals(CabinetBakedModel.PLACEHOLDER)) {
                             problems++;
-                            LOGGER.error("[smoketest] M79.5 seam FAIL: placeholder quad in {} wood {} side {} dir {}", s, w, side, q.getDirection());
+                            LOGGER.error("[smoketest] M79.5 seam FAIL: placeholder quad in {} wood {} side {} dir {}", s, w, side, q.direction());
                             continue;
                         }
                         // Iris keeps texture coordinates as 15-bit fractions of the atlas, rounded and pushed towards the
@@ -170,7 +170,7 @@ final class DevClientSmokeM795Seam {
                             if (out != null) {
                                 edge++;
                                 String k = s.getValue(CabinetBlock.FRONT) + (s.getValue(CabinetBlock.JOINTS) ? "/joints" : "") + (s.getValue(CabinetBlock.COVERED) ? "/covered" : "")
-                                        + "/" + q.getDirection() + "/" + sp.contents().name().getPath().replaceAll(".*/", "") + "/unit " + unit + " " + out;
+                                        + "/" + q.direction() + "/" + sp.contents().name().getPath().replaceAll(".*/", "") + "/unit " + unit + " " + out;
                                 edgeKinds.merge(k, 1, Integer::sum);
                             }
                         }
@@ -194,8 +194,8 @@ final class DevClientSmokeM795Seam {
      * its sprite with {@code unit} texels per step; null when every corner stays inside the sprite, else where it went.
      */
     private static String leaves(BakedQuad q, float unit) {
-        TextureAtlasSprite sp = q.getSprite();
-        int[] v = q.getVertices();
+        TextureAtlasSprite sp = q.sprite();
+        int[] v = org.overengineer.bettacraft.platform.client.ClientPlatform.get().vertices(q); // the 1.21.1 layout
         int stride = v.length / 4;
         float w = sp.contents().width(), h = sp.contents().height();
         float[] us = new float[4], vs = new float[4];
@@ -216,15 +216,15 @@ final class DevClientSmokeM795Seam {
 
     /** Logs the textures next to each material's sprite in the block atlas (where a bleeding edge takes its colour from). */
     private void neighbours() {
-        TextureAtlas atlas = mc.getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
-        Map<ResourceLocation, TextureAtlasSprite> all = null;
+        TextureAtlas atlas = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS);
+        Map<Identifier, TextureAtlasSprite> all = null;
         for (java.lang.reflect.Field f : TextureAtlas.class.getDeclaredFields()) {
             if (!Map.class.isAssignableFrom(f.getType())) continue;
             try {
                 f.setAccessible(true);
                 Object o = f.get(atlas);
                 if (o instanceof Map<?, ?> m && !m.isEmpty() && m.values().iterator().next() instanceof TextureAtlasSprite) {
-                    @SuppressWarnings("unchecked") Map<ResourceLocation, TextureAtlasSprite> mm = (Map<ResourceLocation, TextureAtlasSprite>) m;
+                    @SuppressWarnings("unchecked") Map<Identifier, TextureAtlasSprite> mm = (Map<Identifier, TextureAtlasSprite>) m;
                     all = mm;
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
@@ -234,7 +234,7 @@ final class DevClientSmokeM795Seam {
         if (all == null) return;
         List<TextureAtlasSprite> sprites = new ArrayList<>();
         sprites.add(atlas.getSprite(org.overengineer.bettacraft.BettaCraft.id("block/cabinet_trim")));
-        for (ResourceLocation w : mats) sprites.add(CabinetBakedModel.woodSprite(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(w).defaultBlockState()));
+        for (Identifier w : mats) sprites.add(CabinetBakedModel.woodSprite(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(w).defaultBlockState()));
         for (TextureAtlasSprite sp : sprites) {
             Object w = sp.contents().name();
             List<String> near = new ArrayList<>();
@@ -250,7 +250,9 @@ final class DevClientSmokeM795Seam {
         }
     }
 
-    private static DynamicModel dynamic(BakedModel model) {
+    private static DynamicModel dynamic(BlockStateModel model) {
+        DynamicModel pd = org.overengineer.bettacraft.platform.client.ClientPlatform.get().dynamic(model);
+        if (pd != null) return pd;
         if (model instanceof DynamicModel d) return d;
         for (String name : new String[] {"dynamic"}) {
             try {
@@ -276,11 +278,11 @@ final class DevClientSmokeM795Seam {
     // ------------------------------------------------------------------ building
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         base = p.blockPosition().offset(-20, 3, 60);
         level.setDayTime(6000);
-        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.server);
-        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, p.server);
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, p.level().getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_WEATHER, false, p.level().getServer());
         level.setWeatherParameters(6000, 0, false, false);
         for (int i = 0; i < mats.size(); i++) {
             for (boolean joints : new boolean[] {true, false}) {
@@ -295,7 +297,7 @@ final class DevClientSmokeM795Seam {
         }
     }
 
-    private static void cabinet(ServerLevel level, BlockPos at, ResourceLocation wood, boolean joints) {
+    private static void cabinet(ServerLevel level, BlockPos at, Identifier wood, boolean joints) {
         level.setBlockAndUpdate(at, ModBlocks.CABINET.get().defaultBlockState().setValue(CabinetBlock.FACING, Direction.NORTH));
         if (level.getBlockEntity(at) instanceof CabinetBlockEntity cab) {
             cab.setWood(wood);
@@ -364,7 +366,7 @@ final class DevClientSmokeM795Seam {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -395,7 +397,7 @@ final class DevClientSmokeM795Seam {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m795seam_" + name + ".png", mc.getMainRenderTarget(), c -> LOGGER.info("[smoketest] {}", c.getString()));
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795seam_" + name + ".png", mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

@@ -1433,7 +1433,7 @@ public final class MiniatureRenderer {
         float tx = min.getX() - o.getX() + MARGIN, ty = min.getY() - o.getY() + MARGIN, tz = min.getZ() - o.getZ() + MARGIN;
         Matrix4f lin = new Matrix4f(modelView).mul(rot).scale(fx, fy, fz);
         org.joml.Vector3d offset = new org.joml.Vector3d((tx + c.x) / fx, (ty + c.y) / fy, (tz + c.z) / fz);
-        drawAt(lin, offset, Minecraft.getInstance().gameRenderer.getMainCamera().position(), (fx + fy + fz) / 3F, byLayer);
+        drawAt(lin, offset, Minecraft.getInstance().gameRenderer.getMainCamera().position(), (fx + fy + fz) / 3F, byLayer, false, null);
     }
 
     /** Releases everything of a region (render thread). */
