@@ -106,7 +106,7 @@ public final class RecipeViewerVariants {
     /** The count of the recipe's result (1.21.11: from its display; the result field is not public). */
     private static int resultCount(net.minecraft.world.item.crafting.ShapedRecipe recipe) {
         for (var d : recipe.display()) {
-            if (d.result() instanceof net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay s) return s.stack().getCount();
+            if (d.result() instanceof net.minecraft.world.item.crafting.display.SlotDisplay.ItemStackSlotDisplay s) return s.stack().count();
         }
         return 1;
     }

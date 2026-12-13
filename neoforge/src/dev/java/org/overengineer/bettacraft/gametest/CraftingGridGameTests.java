@@ -115,7 +115,7 @@ public final class CraftingGridGameTests {
     private static void check(GameTestHelper h, Craft c, String grid, Optional<? extends RecipeHolder<?>> found, CraftingInput input) {
         h.assertTrue(found.isPresent(), grid + ": no recipe for the " + c.name());
         h.assertTrue(c.recipe().isInstance(found.get().value()), grid + ": the " + c.name() + " found " + found.get().id());
-        ItemStack r = ((CraftingRecipe) found.get().value()).assemble(input, h.getLevel().registryAccess());
+        ItemStack r = ((CraftingRecipe) found.get().value()).assemble(input);
         h.assertTrue(c.result().test(r), grid + ": the " + c.name() + " made " + r + " " + r.getComponents());
     }
 

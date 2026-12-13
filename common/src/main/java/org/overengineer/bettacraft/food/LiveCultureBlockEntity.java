@@ -462,7 +462,7 @@ public class LiveCultureBlockEntity extends BlockEntity {
             }
             if (!player.getAbilities().instabuild) stack.shrink(k);
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.5F, 1.2F);
-            player.displayClientMessage(Component.translatable("message.bettacraft.live_culture.bottles", bottles, MAX_BOTTLES), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.live_culture.bottles", bottles, MAX_BOTTLES));
             return true;
         }
         if (isStarter(stack) || isFood(stack) || tubifex() && stack.is(Items.MUD)) {
@@ -497,7 +497,7 @@ public class LiveCultureBlockEntity extends BlockEntity {
             fromPlayer = Math.min(want - fromBarrel, countBottles(player));
             want = fromBarrel + fromPlayer;
             if (want <= 0) {
-                player.displayClientMessage(Component.translatable("message.bettacraft.live_culture.needs_bottle").withStyle(ChatFormatting.GOLD), true);
+                player.sendOverlayMessage(Component.translatable("message.bettacraft.live_culture.needs_bottle").withStyle(ChatFormatting.GOLD));
                 return true;
             }
         }

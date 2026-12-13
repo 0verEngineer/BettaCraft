@@ -41,9 +41,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     private boolean dragging;
 
     public CabinetScreen(CabinetMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        imageWidth = CabinetMenu.WIDTH;
-        imageHeight = CabinetMenu.height(menu.visibleRows());
+        super(menu, inv, title, CabinetMenu.WIDTH, CabinetMenu.height(menu.visibleRows()));
         inventoryLabelX = CabinetMenu.INV_X;
         inventoryLabelY = CabinetMenu.invY(menu.visibleRows()) - 11;
     }
@@ -510,7 +508,6 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
             g.item(sponge, 0, 0);
             g.pose().popMatrix();
         }
-        renderTooltip(g, mouseX, mouseY);
         if (energyTipForTest || EnergyRow.over(mouseX - leftPos, mouseY - topPos, ENERGY_X, ENERGY_Y, ENERGY_W)) EnergyRow.tooltip(g, font, energyTipForTest ? leftPos + 10 : mouseX, energyTipForTest ? topPos + 60 : mouseY, menu.energy(), "gui.bettacraft.filter.energy_tooltip.cabinet");
     }
 

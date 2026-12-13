@@ -109,7 +109,7 @@ final class DevClientSmokeM796Epi {
     private void build(ServerPlayer p) {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         BlockPos b = p.blockPosition().offset(-1, 0, 6);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -6), b.offset(8, 5, 6))) {
             level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);

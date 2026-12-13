@@ -185,8 +185,8 @@ public class CultureJarsBlock extends BaseEntityBlock implements org.overenginee
         boolean adding = at.getBlock() instanceof CultureJarsBlock;
         if (adding) {
             if (at.getValue(JARS) >= MAX_JARS) {
-                if (!level.isClientSide()) player.displayClientMessage(Component.translatable("message.bettacraft.culture_jars.full", MAX_JARS)
-                        .withStyle(ChatFormatting.GOLD), true);
+                if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.bettacraft.culture_jars.full", MAX_JARS)
+                        .withStyle(ChatFormatting.GOLD));
                 return InteractionResult.FAIL;
             }
         } else if (!at.canBeReplaced() || !at.getFluidState().isEmpty() || !supports(level, target.below())) {
