@@ -36,15 +36,15 @@ final class DataGenM48 {
                 .unlockedBy("has_salt_water", hasSaltWater).save(out, RecipeCompat.key(BettaCraft.id("phytoplankton_culture_kelp")));
         // rotifers: a starter from an infusoria culture (rotifers live in it) on phytoplankton ...
         // M79.9: mixed in an empty bottle of its own: the bottles of the ingredients come back (a culture came with a free bottle)
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get())
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get())
                 .requires(ModItems.PHYTOPLANKTON.get()).requires(ModItems.INFUSORIA.get()).requires(Items.GLASS_BOTTLE)
-                .unlockedBy("has_phytoplankton", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.PHYTOPLANKTON.get()))
-                .save(out, BettaCraft.id("rotifer_culture_start"));
+                .unlockedBy("has_phytoplankton", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.PHYTOPLANKTON.get()))
+                .save(out, RecipeCompat.key(BettaCraft.id("rotifer_culture_start")));
         // ... then the culture goes on: a bottle of rotifers on two of phytoplankton makes two cultures (in two empty bottles)
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get(), 2)
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.ROTIFER_CULTURE.get(), 2)
                 .requires(ModItems.ROTIFERS.get()).requires(ModItems.PHYTOPLANKTON.get(), 2).requires(Items.GLASS_BOTTLE, 2) // M79.9
-                .unlockedBy("has_rotifers", net.minecraft.advancements.critereon.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.ROTIFERS.get()))
-                .save(out, BettaCraft.id("rotifer_culture"));
+                .unlockedBy("has_rotifers", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.ROTIFERS.get()))
+                .save(out, RecipeCompat.key(BettaCraft.id("rotifer_culture")));
     }
 
     static void itemTags(Function<TagKey<Item>, ObjTags.Appender<Item>> tag) {

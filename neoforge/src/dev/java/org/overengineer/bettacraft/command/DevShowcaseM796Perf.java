@@ -26,7 +26,7 @@ public final class DevShowcaseM796Perf {
         // M79.7: 6 x 4 x 4 of clear glass (the README picture shows the landscape, not the glass) like the bench row of DevClientSmokeM796Perf (seed 79612 of that row: the trees spread
         // around the arch); the README / gallery picture readme_landscape
         TankBlockEntity c = DevShowcase.tank(level, DevShowcase.cuboid(at, 6, 4, 4), at, 0F, true,
-                net.minecraft.resources.ResourceLocation.withDefaultNamespace("glass"), org.overengineer.bettacraft.tank.TankStyle.CLEAN);
+                net.minecraft.resources.Identifier.withDefaultNamespace("glass"), org.overengineer.bettacraft.tank.TankStyle.CLEAN);
         InteriorRegion r = InteriorManager.ensureRegion(level, c);
         decorate(InteriorManager.interiorLevel(level.getServer()), r, RandomSource.create(79612), true);
         // no animals: no filter (its hose would run through the picture), two white lights on top
@@ -136,7 +136,7 @@ public final class DevShowcaseM796Perf {
         // decoration: walls, fences, stairs, slabs, lanterns, flower pots, chains, candles
         BlockState[] deco = {Blocks.COBBLESTONE_WALL.defaultBlockState(), Blocks.OAK_FENCE.defaultBlockState(), Blocks.STONE_BRICK_STAIRS.defaultBlockState(),
                 Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState(), Blocks.LANTERN.defaultBlockState(), Blocks.FLOWER_POT.defaultBlockState(),
-                Blocks.POTTED_FERN.defaultBlockState(), Blocks.CHAIN.defaultBlockState(), Blocks.CANDLE.defaultBlockState(), Blocks.BRICK_WALL.defaultBlockState(),
+                Blocks.POTTED_FERN.defaultBlockState(), Blocks.IRON_CHAIN.defaultBlockState(), Blocks.CANDLE.defaultBlockState(), Blocks.BRICK_WALL.defaultBlockState(),
                 Blocks.SPRUCE_FENCE.defaultBlockState(), Blocks.POLISHED_ANDESITE_STAIRS.defaultBlockState(), Blocks.BAMBOO_MOSAIC.defaultBlockState()};
         int pieces = Math.max(20, area / 40);
         for (int d = 0; d < pieces; d++) {

@@ -1,8 +1,8 @@
 package org.overengineer.bettacraft.datagen;
 
 import net.minecraft.core.Direction;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import org.overengineer.bettacraft.datagen.model.BlockModelBuilder;
+import org.overengineer.bettacraft.datagen.model.BlockStateProvider;
 import org.overengineer.bettacraft.client.render.CultureJarsRenderer;
 import org.overengineer.bettacraft.registry.ModBlocks;
 

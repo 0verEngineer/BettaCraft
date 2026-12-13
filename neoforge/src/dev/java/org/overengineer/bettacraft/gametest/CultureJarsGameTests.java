@@ -3,7 +3,7 @@ package org.overengineer.bettacraft.gametest;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
@@ -61,7 +61,7 @@ public final class CultureJarsGameTests {
 
     /** A right-click of {@code sp} with what it holds at the point {@code (px, pz)} (pixels) of the top of the block at {@code abs}. */
     private static void click(ServerPlayer sp, BlockPos abs, double px, double pz, double top) {
-        sp.gameMode.useItemOn(sp, sp.serverLevel(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
+        sp.gameMode.useItemOn(sp, sp.level(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(new Vec3(abs.getX() + px / 16.0, abs.getY() + top, abs.getZ() + pz / 16.0), Direction.UP, abs, false));
     }
 
@@ -80,7 +80,7 @@ public final class CultureJarsGameTests {
     }
 
     private static CultureJarsBlockEntity jars(GameTestHelper h, BlockPos rel) {
-        return h.getBlockEntity(rel) instanceof CultureJarsBlockEntity be ? be : null;
+        return h.getLevel().getBlockEntity(h.absolutePos(rel)) instanceof CultureJarsBlockEntity be ? be : null;
     }
 
     /** A culture whose time is long over (ripe at its next step, in light where it needs it). */
@@ -133,7 +133,7 @@ public final class CultureJarsGameTests {
         BlockPos side = new BlockPos(6, 1, 2);
         h.setBlock(side, Blocks.STONE);
         BlockPos sideAbs = h.absolutePos(side);
-        sp.gameMode.useItemOn(sp, sp.serverLevel(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
+        sp.gameMode.useItemOn(sp, sp.level(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(sideAbs).add(0, 0, -0.5), Direction.NORTH, sideAbs, false));
         h.assertTrue(h.getBlockState(side.north()).isAir() && sp.getMainHandItem().getCount() == 1, "no jar on the side of a block");
         h.succeed();
@@ -223,7 +223,7 @@ public final class CultureJarsGameTests {
         be.ripen(level);
         h.assertTrue(be.jars().get(0).ripe() && !be.jars().get(1).ripe(), "the rotifers ripe, the crickets not");
         h.succeedWhen(() -> {
-            HopperBlockEntity hb = (HopperBlockEntity) h.getBlockEntity(hopper);
+            HopperBlockEntity hb = h.getBlockEntity(hopper, HopperBlockEntity.class);
             int rot = 0, other = 0;
             for (int i = 0; i < hb.getContainerSize(); i++) {
                 ItemStack s = hb.getItem(i);
@@ -248,7 +248,7 @@ public final class CultureJarsGameTests {
         be.add(new ItemStack(ModItems.CRICKET_CULTURE.get()), level.getGameTime());
         be.ripen(level);
         CompoundTag info = InfoData.block(level, h.absolutePos(at));
-        h.assertTrue(info != null && info.getList("culture_jars", 10).size() == 3, "the overlay data has the three jars: " + info);
+        h.assertTrue(info != null && info.getListOrEmpty("culture_jars").size() == 3, "the overlay data has the three jars: " + info);
         // the stone below goes: the jars fall off and drop
         h.setBlock(stone, Blocks.AIR);
         h.assertTrue(h.getBlockState(at).isAir(), "without the stone the jars cannot stand");

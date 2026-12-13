@@ -32,7 +32,7 @@ public final class LootChanges {
             loot.add(item.copy());
             return loot;
         }
-        if (!(context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player player)) return loot;
+        if (!(context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.player.Player player)) return loot;
         if (org.overengineer.bettacraft.food.FoodBottles.takeEmptyBottle(player)) {
             loot.add(item.copy());
         } else {

@@ -8,7 +8,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * miniature are built upright and turned the same way. Old worlds have no such property: their blocks load as {@code up}.
  */
 public class AttachedPlantBlock extends AquaticPlantBlock {
-    public static final DirectionProperty ATTACH = DirectionProperty.create("attach");
+    public static final EnumProperty<Direction> ATTACH = EnumProperty.create("attach", Direction.class);
 
     private final Map<Direction, Map<PlantPart, VoxelShape>> shapes = new EnumMap<>(Direction.class);
 

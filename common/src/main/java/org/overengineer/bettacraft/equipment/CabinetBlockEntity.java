@@ -97,7 +97,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             // M79.6: a heater only while the group has a free place (2 per external filter)
-            return validFor(slot, stack) && (!isHeaterSlot(slot) || level == null || level.isClientSide || CabinetHeaters.room(level, CabinetBlockEntity.this) > 0);
+            return validFor(slot, stack) && (!isHeaterSlot(slot) || level == null || level.isClientSide() || CabinetHeaters.room(level, CabinetBlockEntity.this) > 0);
         }
 
         @Override
@@ -108,7 +108,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            if (slot == FILTER_SLOT && level != null && !level.isClientSide) {
+            if (slot == FILTER_SLOT && level != null && !level.isClientSide()) {
                 takeFilterHeaters(); // M79.5
                 // M79.6: without this filter the group may hold more heaters than its places: checked a tick later
                 if (getStackInSlot(FILTER_SLOT).isEmpty() && level instanceof net.minecraft.server.level.ServerLevel sl) sl.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
@@ -406,7 +406,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     @Override
     public boolean insertHeater(ItemStack heater) {
         if (!FilterHeaters.isHeater(heater)) return false;
-        if (level != null && !level.isClientSide && CabinetHeaters.room(level, this) <= 0) return false;
+        if (level != null && !level.isClientSide() && CabinetHeaters.room(level, this) <= 0) return false;
         for (int i = 0; i < FilterHeaters.SLOTS; i++) {
             if (items.getStackInSlot(HEATER_SLOT0 + i).isEmpty()) {
                 items.setStackInSlot(HEATER_SLOT0 + i, heater.copyWithCount(1));
@@ -436,7 +436,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
     @Override
     public int freeHeaterSlots() {
         int own = FilterHeaters.SLOTS - ownHeaterCount();
-        return level == null || level.isClientSide ? own : Math.min(own, CabinetHeaters.room(level, this));
+        return level == null || level.isClientSide() ? own : Math.min(own, CabinetHeaters.room(level, this));
     }
 
     /**
@@ -450,7 +450,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
         int moved = 0;
         // M79.6: at runtime only into the group's free places (this filter brings two); while loading the cabinet's own two
         // (its filter is there; a surplus of the group is moved out later, CabinetHeaters)
-        int room = level == null || level.isClientSide ? FilterHeaters.SLOTS : CabinetHeaters.room(level, this);
+        int room = level == null || level.isClientSide() ? FilterHeaters.SLOTS : CabinetHeaters.room(level, this);
         for (int k = 0; k < list.size(); k++) {
             ItemStack h = list.get(k);
             if (h.isEmpty()) continue;
@@ -534,7 +534,7 @@ public class CabinetBlockEntity extends BlockEntity implements MenuProvider, Fil
                 items.setSize(SLOTS);
                 for (int i = 0; i < Math.min(kept.size(), SLOTS); i++) items.setStackInSlot(i, kept.get(i));
             }
-            if (level == null || !level.isClientSide) takeFilterHeaters(); // M79.5: heaters of a filter of an older version
+            if (level == null || !level.isClientSide()) takeFilterHeaters(); // M79.5: heaters of a filter of an older version
         }
         airDriven = Math.max(0, tag.getIntOr("air_driven", 0));
         if (tag.contains("has_filter")) clientHasFilter = tag.getBooleanOr("has_filter", false);

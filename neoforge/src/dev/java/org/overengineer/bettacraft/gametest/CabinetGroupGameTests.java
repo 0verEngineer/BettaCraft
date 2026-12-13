@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.compat.info.InfoData;
 import org.overengineer.bettacraft.compat.info.InfoLines;
@@ -78,7 +78,7 @@ public final class CabinetGroupGameTests {
         TankEquipment.invalidate(t);
         tankOut[0] = t;
         List<CabinetBlockEntity> out = new ArrayList<>();
-        for (BlockPos p : cabs) out.add((CabinetBlockEntity) h.getBlockEntity(p));
+        for (BlockPos p : cabs) out.add(h.getBlockEntity(p, CabinetBlockEntity.class));
         return out;
     }
 
@@ -112,7 +112,7 @@ public final class CabinetGroupGameTests {
 
     /** A right-click of {@code sp} with what it holds on the top of the block at {@code abs}, as the game sends it. */
     private static void click(ServerPlayer sp, BlockPos abs) {
-        sp.gameMode.useItemOn(sp, sp.serverLevel(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
+        sp.gameMode.useItemOn(sp, sp.level(), sp.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(abs).add(0, 0.5, 0), Direction.UP, abs, false));
     }
 
@@ -126,7 +126,7 @@ public final class CabinetGroupGameTests {
         // a cabinet beside the tank, joined to the front row (same facing): under no tank, so alone
         h.setBlock(new BlockPos(3, 1, 4), cabinet(Direction.NORTH));
         shapes(h, List.of(new BlockPos(3, 1, 4), new BlockPos(4, 1, 4)));
-        CabinetBlockEntity beside = (CabinetBlockEntity) h.getBlockEntity(new BlockPos(3, 1, 4));
+        CabinetBlockEntity beside = h.getBlockEntity(new BlockPos(3, 1, 4), CabinetBlockEntity.class);
         h.assertTrue(h.getBlockState(new BlockPos(3, 1, 4)).getValue(CabinetBlock.LEFT) || h.getBlockState(new BlockPos(3, 1, 4)).getValue(CabinetBlock.RIGHT),
                 "the cabinet beside the tank joins the front row (texture)");
         List<BlockPos> want = positions(cabs);
@@ -143,7 +143,7 @@ public final class CabinetGroupGameTests {
         cabs.get(3).storage().insertItem(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 5), false);
         CompoundTag first = InfoData.filter(level, cabs.get(0));
         for (CabinetBlockEntity c : cabs) h.assertTrue(InfoData.filter(level, c).equals(first), "the same overlay on " + c.getBlockPos() + ": " + InfoData.filter(level, c) + " / " + first);
-        h.assertTrue(first.getInt("group") == 5 && first.getInt("group_filters") == 2 && first.getInt("group_sponged") == 1 && first.getInt("storage") == 15,
+        h.assertTrue(first.getIntOr("group", 0) == 5 && first.getIntOr("group_filters", 0) == 2 && first.getIntOr("group_sponged", 0) == 1 && first.getIntOr("storage", 0) == 15,
                 "the overlay counts the group: " + first);
         List<String> lines = InfoLines.filter(first, false).stream().map(net.minecraft.network.chat.Component::getString).toList();
         h.assertTrue(lines.stream().anyMatch(l -> l.contains("5")) && lines.size() >= 4, "the group lines: " + lines);
@@ -163,9 +163,9 @@ public final class CabinetGroupGameTests {
         TankBlockEntity a = SeahorseGameTests.tank(h, 2, 2, 4, 2, 2, 2, 8000, 0F, 25F);
         TankBlockEntity b = SeahorseGameTests.tank(h, 5, 2, 4, 2, 2, 2, 8000, 0F, 25F);
         h.assertTrue(a != b, "two tanks");
-        List<CabinetBlockEntity> ga = CabinetGroup.of(level, (CabinetBlockEntity) h.getBlockEntity(row.get(1)));
-        List<CabinetBlockEntity> gb = CabinetGroup.of(level, (CabinetBlockEntity) h.getBlockEntity(row.get(3)));
-        List<CabinetBlockEntity> gm = CabinetGroup.of(level, (CabinetBlockEntity) h.getBlockEntity(row.get(2)));
+        List<CabinetBlockEntity> ga = CabinetGroup.of(level, h.getBlockEntity(row.get(1), CabinetBlockEntity.class));
+        List<CabinetBlockEntity> gb = CabinetGroup.of(level, h.getBlockEntity(row.get(3), CabinetBlockEntity.class));
+        List<CabinetBlockEntity> gm = CabinetGroup.of(level, h.getBlockEntity(row.get(2), CabinetBlockEntity.class));
         h.assertTrue(positions(ga).equals(List.of(h.absolutePos(row.get(0)), h.absolutePos(row.get(1)))), "tank A: its two cabinets " + positions(ga));
         h.assertTrue(positions(gb).equals(List.of(h.absolutePos(row.get(3)), h.absolutePos(row.get(4)))), "tank B: its two cabinets " + positions(gb));
         h.assertTrue(gm.size() == 1, "the cabinet between them is alone: " + positions(gm));
@@ -182,7 +182,7 @@ public final class CabinetGroupGameTests {
         // a free-standing external filter
         BlockPos fp = new BlockPos(20, 1, 20);
         h.setBlock(fp, ModBlocks.EXTERNAL_FILTER.get().defaultBlockState());
-        ExternalFilterBlockEntity ef = (ExternalFilterBlockEntity) h.getBlockEntity(fp);
+        ExternalFilterBlockEntity ef = h.getBlockEntity(fp, ExternalFilterBlockEntity.class);
         ServerPlayer sp = player(h, fp);
         try {
             ItemStack sponges = new ItemStack(ModItems.INTAKE_SPONGE.get(), 8);
@@ -220,7 +220,7 @@ public final class CabinetGroupGameTests {
             h.assertTrue(sp.containerMenu instanceof CabinetMenu m && m.size() == 5 && m.selected() == 3, "the group menu, cabinet 4 selected: " + sp.containerMenu);
             sp.closeContainer();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -301,8 +301,8 @@ public final class CabinetGroupGameTests {
             h.assertTrue(!m.stillValid(sp) && !m2.stillValid(other), "the menus close (no slot of the broken cabinet stays reachable)");
             h.assertTrue(m.getSlot(row + 2 * per + 1 + 8).getItem().isEmpty() && !m.getSlot(row + 2 * per + 1 + 8).mayPickup(sp), "its slots are empty and closed");
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
-            other.getServer().getPlayerList().remove(other);
+            sp.level().getServer().getPlayerList().remove(sp);
+            other.level().getServer().getPlayerList().remove(other);
         }
         h.succeed();
     }
@@ -346,12 +346,12 @@ public final class CabinetGroupGameTests {
             for (CabinetBlockEntity c : List.of(front, leg)) {
                 CompoundTag saved = c.saveWithFullMetadata(level.registryAccess());
                 CabinetBlockEntity copy = new CabinetBlockEntity(c.getBlockPos(), c.getBlockState());
-                copy.loadWithComponents(saved, level.registryAccess());
+                copy.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), saved));
                 h.assertTrue(copy.outletSetting() == c.outletSetting() && copy.filterItem().is(ModItems.EXTERNAL_FILTER.get()), "kept after loading: " + c.getBlockPos());
             }
             sp.closeContainer();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -368,7 +368,7 @@ public final class CabinetGroupGameTests {
         TankEquipment.invalidate(t);
         tankOut[0] = t;
         List<CabinetBlockEntity> out = new ArrayList<>();
-        for (BlockPos p : cabs) out.add((CabinetBlockEntity) h.getBlockEntity(p));
+        for (BlockPos p : cabs) out.add(h.getBlockEntity(p, CabinetBlockEntity.class));
         out.sort(CabinetGroup.ORDER);
         return out;
     }
@@ -447,7 +447,7 @@ public final class CabinetGroupGameTests {
             }
             sp.closeContainer();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -479,7 +479,7 @@ public final class CabinetGroupGameTests {
             m.setCarried(ItemStack.EMPTY);
             sp.closeContainer();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         // M79.6: without a filter the group has no heater place: a tick later both are in the cabinet's storage
         h.runAfterDelay(3, () -> {
@@ -503,11 +503,11 @@ public final class CabinetGroupGameTests {
         CabinetBlockEntity old = new CabinetBlockEntity(cabs.get(4).getBlockPos(), cabs.get(4).getBlockState());
         old.items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, withHeaters.copy()); // (no level: nothing moves yet)
         CompoundTag tag = old.saveWithFullMetadata(level.registryAccess());
-        CompoundTag items = tag.getCompound("items");
+        CompoundTag items = tag.getCompoundOrEmpty("items");
         items.putInt("Size", 12);
         h.assertTrue(org.overengineer.bettacraft.equipment.FilterHeaters.read(old.filterItem()).get(0).is(ModItems.HEATER_MEDIUM.get()), "the old layout: heaters in the filter item");
         CabinetBlockEntity loaded = new CabinetBlockEntity(old.getBlockPos(), old.getBlockState());
-        loaded.loadWithComponents(tag, level.registryAccess());
+        loaded.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), tag));
         h.assertTrue(loaded.items().getSlots() == CabinetBlockEntity.SLOTS, "the new slots are there: " + loaded.items().getSlots());
         h.assertTrue(loaded.heaterCount() == 2 && loaded.coolerCount() == 1 && loaded.filterItem().is(ModItems.EXTERNAL_FILTER.get()),
                 "after loading the heaters are the cabinet's: " + loaded.heaterCount());
@@ -541,7 +541,7 @@ public final class CabinetGroupGameTests {
             sp.closeContainer();
             h.assertTrue(CabinetGroup.nextWithHeaterRoom(cabs, cabs.get(0)) == null && cabs.get(0).freeHeaterSlots() == 0, "no cabinet has room");
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -579,7 +579,7 @@ public final class CabinetGroupGameTests {
         h.assertTrue(Math.abs(heat - 2 * small) < 1e-6, "only the two kept heat: " + heat);
         // the overlay of the group: two of two places
         CompoundTag d = InfoData.filter(level, cabs.get(0));
-        h.assertTrue(d.getInt("heater_places") == 2 && d.getInt("heaters_in") == 2, "overlay: 2/2 places: " + d);
+        h.assertTrue(d.getIntOr("heater_places", 0) == 2 && d.getIntOr("heaters_in", 0) == 2, "overlay: 2/2 places: " + d);
         h.succeed();
     }
 }

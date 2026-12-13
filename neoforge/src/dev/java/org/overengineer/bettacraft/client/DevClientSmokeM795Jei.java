@@ -5,7 +5,7 @@ import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
  */
 final class DevClientSmokeM795Jei {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
-    private static final ResourceLocation TO_CLEAN = BettaCraft.id("tank_textured_to_clean");
+    private static final Identifier TO_CLEAN = BettaCraft.id("tank_textured_to_clean");
 
     private record Step(int delay, Runnable action) {}
 
@@ -55,9 +55,9 @@ final class DevClientSmokeM795Jei {
             then(1, () -> check(Jei.variantRecipes(), "JEI: every cabinet and tank variant of the list has a recipe with that output"));
             // the recipe page of the cherry cabinet and of a tank of red stained glass (R on the list entry)
             then(1, () -> Jei.showOutput(org.overengineer.bettacraft.equipment.CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()),
-                    ResourceLocation.withDefaultNamespace("cherry_planks"))));
+                    Identifier.withDefaultNamespace("cherry_planks"))));
             then(30, () -> shot("jei_cherry_cabinet"));
-            then(1, () -> Jei.showOutput(TankBlockItem.of(ModItems.TANK.get(), ResourceLocation.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1)));
+            then(1, () -> Jei.showOutput(TankBlockItem.of(ModItems.TANK.get(), Identifier.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1)));
             then(30, () -> shot("jei_red_glass_tank"));
             then(1, () -> mc.setScreen(null));
             then(1, () -> mc.setScreen(new InventoryScreen(mc.player)));
@@ -265,9 +265,9 @@ final class DevClientSmokeM795Jei {
         }
 
         /** Whether JEI's transfer handler of the player's crafting grid refuses (only checks, nothing moves) the recipe. */
-        static boolean transferRefused(ResourceLocation recipeId) {
+        static boolean transferRefused(Identifier recipeId) {
             Minecraft mc = Minecraft.getInstance();
-            var holder = mc.level.getRecipeManager().byKey(recipeId).orElseThrow();
+            var holder = mc.getSingleplayerServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeId)).orElseThrow(); // 1.21.11: the client has no recipes
             @SuppressWarnings("unchecked")
             var category = (mezz.jei.api.recipe.category.IRecipeCategory<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>>)
                     runtime().getRecipeManager().getRecipeCategory(mezz.jei.api.constants.RecipeTypes.CRAFTING);
@@ -278,7 +278,7 @@ final class DevClientSmokeM795Jei {
             var menu = mc.player.inventoryMenu;
             var handler = runtime().getRecipeTransferManager().getRecipeTransferHandler(menu, category).orElseThrow();
             var error = handler.transferRecipe(menu, crafting, layout.getRecipeSlotsView(), mc.player, false, false);
-            LOGGER.info("[smoketest] M795 jei transfer of {} (inventory {}): {}", recipeId, mc.player.getInventory().items.stream().filter(s -> !s.isEmpty()).map(ItemStack::toString).toList(),
+            LOGGER.info("[smoketest] M795 jei transfer of {} (inventory {}): {}", recipeId, mc.player.getInventory().getNonEquipmentItems().stream().filter(s -> !s.isEmpty()).map(ItemStack::toString).toList(),
                     error == null ? "possible" : "refused (" + error.getType() + ")");
             return error != null && !error.getType().allowsTransfer;
         }
@@ -290,9 +290,11 @@ final class DevClientSmokeM795Jei {
                     mezz.jei.api.constants.VanillaTypes.ITEM_STACK, out));
         }
 
-        static void show(ResourceLocation recipeId) {
+        static void show(Identifier recipeId) {
             var rt = runtime();
-            var out = Minecraft.getInstance().level.getRecipeManager().byKey(recipeId).orElseThrow().value().getResultItem(Minecraft.getInstance().level.registryAccess());
+            var server = Minecraft.getInstance().getSingleplayerServer(); // 1.21.11: the client has no recipes
+            var recipe = server.getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeId)).orElseThrow().value();
+            var out = recipe.display().getFirst().result().resolveForFirstStack(net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(server.overworld()));
             rt.getRecipesGui().show(rt.getJeiHelpers().getFocusFactory().createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT,
                     mezz.jei.api.constants.VanillaTypes.ITEM_STACK, out));
         }
@@ -331,7 +333,7 @@ final class DevClientSmokeM795Jei {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m795" + name + ".png", mc.getMainRenderTarget(), c -> LOGGER.info("[smoketest] {}", c.getString()));
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795" + name + ".png", mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

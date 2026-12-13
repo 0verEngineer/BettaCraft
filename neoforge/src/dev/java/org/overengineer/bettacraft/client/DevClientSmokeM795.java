@@ -128,12 +128,13 @@ final class DevClientSmokeM795 {
         then(1, () -> {
             if (mc.screen instanceof CabinetScreen s) {
                 double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5;
-                s.mouseClicked(x, y, 0);
-                s.mouseReleased(x, y, 0);
+                var ev = new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(0, 0));
+                s.mouseClicked(ev, false);
+                s.mouseReleased(ev);
             }
         });
         then(10, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             OutletSide six = ((CabinetBlockEntity) level.getBlockEntity(cabs.get(5))).outletSetting(), one = ((CabinetBlockEntity) level.getBlockEntity(cabs.get(0))).outletSetting();
             if (six != OutletSide.RIGHT || one != OutletSide.BACK) problem("the row's outlet button: cabinet 6 " + six + " (want right), cabinet 1 " + one + " (want back)");
             else LOGGER.info("[smoketest] M79.5 the outlet button of row 6 set its filter to {}", six);
@@ -149,7 +150,7 @@ final class DevClientSmokeM795 {
         then(20, () -> shot("menu_de"));
         then(1, () -> quickLanguage(lang));
         // M79.6: two filters, four heater places: a fourth heater (cabinet 3) uses the last one, the empty places grey out
-        then(1, () -> server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(2))).insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()))));
+        then(1, () -> server(p -> ((CabinetBlockEntity) p.level().getBlockEntity(cabs.get(2))).insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()))));
         then(10, () -> {
             if (!(mc.screen instanceof CabinetScreen s)) return;
             CabinetMenu m = s.getMenu();
@@ -160,11 +161,11 @@ final class DevClientSmokeM795 {
         });
         then(10, () -> shot("menu_heaters_full"));
         // cabinet 6's filter taken out: two places for four heaters, two go into the storage of their cabinets
-        then(1, () -> server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, ItemStack.EMPTY)));
+        then(1, () -> server(p -> ((CabinetBlockEntity) p.level().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, ItemStack.EMPTY)));
         then(10, () -> server(p -> {
             int n = 0, stored = 0;
             for (BlockPos c : cabs) {
-                CabinetBlockEntity be = (CabinetBlockEntity) p.serverLevel().getBlockEntity(c);
+                CabinetBlockEntity be = (CabinetBlockEntity) p.level().getBlockEntity(c);
                 n += be.ownHeaterCount();
                 for (int k = 1; k <= CabinetBlockEntity.STORAGE; k++) if (FilterHeaters.isHeater(be.items().getStackInSlot(k))) stored += be.items().getStackInSlot(k).getCount();
             }
@@ -177,7 +178,7 @@ final class DevClientSmokeM795 {
         then(10, () -> shot("menu_filter_out"));
         then(1, () -> {
             mouseTo(-50, -50);
-            server(p -> ((CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, new ItemStack(ModItems.EXTERNAL_FILTER.get())));
+            server(p -> ((CabinetBlockEntity) p.level().getBlockEntity(cabs.get(5))).items().setStackInSlot(CabinetBlockEntity.FILTER_SLOT, new ItemStack(ModItems.EXTERNAL_FILTER.get())));
         });
         then(1, () -> {
             if (mc.player != null) mc.player.closeContainer();
@@ -187,7 +188,7 @@ final class DevClientSmokeM795 {
         then(20, () -> {
             if (mc.screen != null) problem("the sponge opened a screen: " + mc.screen);
             server(p -> {
-                CabinetBlockEntity six = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(5));
+                CabinetBlockEntity six = (CabinetBlockEntity) p.level().getBlockEntity(cabs.get(5));
                 if (!six.intakeSponge()) problem("the sponge did not go on cabinet 6's filter");
                 else LOGGER.info("[smoketest] M79.5 the intake sponge went on cabinet 6's filter");
             });
@@ -223,7 +224,7 @@ final class DevClientSmokeM795 {
         server(p -> {
             List<String> real = new ArrayList<>();
             for (int i : which) {
-                CabinetBlockEntity c = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(i));
+                CabinetBlockEntity c = (CabinetBlockEntity) p.level().getBlockEntity(cabs.get(i));
                 real.add(c.items().getStackInSlot(CabinetBlockEntity.AIR_PUMP_SLOT).getCount() + "," + c.items().getStackInSlot(CabinetBlockEntity.SUMP_SLOT).getCount() + ","
                         + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.heater(0).getItem()).getPath() + ","
                         + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.heater(1).getItem()).getPath());
@@ -250,7 +251,7 @@ final class DevClientSmokeM795 {
         server(p -> {
             List<String> real = new ArrayList<>();
             for (int r = 0; r < shown.size(); r++) {
-                CabinetBlockEntity c = (CabinetBlockEntity) p.serverLevel().getBlockEntity(cabs.get(offset + r));
+                CabinetBlockEntity c = (CabinetBlockEntity) p.level().getBlockEntity(cabs.get(offset + r));
                 StringBuilder b = new StringBuilder();
                 for (int k = 0; k < CabinetMenu.PER_ROW; k++) b.append(c.items().getStackInSlot(k).getCount()).append(',');
                 real.add(b.toString());
@@ -263,7 +264,7 @@ final class DevClientSmokeM795 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         BlockPos b = p.blockPosition().offset(6, 1, 8);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -8), b.offset(9, 6, 5))) level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         cabs.clear();
@@ -317,7 +318,7 @@ final class DevClientSmokeM795 {
     /** A right-click on the top of {@code at} with {@code stack} in the main hand, through the game's own path. */
     private static void click(ServerPlayer p, BlockPos at, ItemStack stack) {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false));
     }
 
@@ -333,19 +334,19 @@ final class DevClientSmokeM795 {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void quickLanguage(String code) {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void mouseTo(int x, int y) {
         double scale = mc.getWindow().getGuiScale();
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), x * scale, y * scale);
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
@@ -367,7 +368,7 @@ final class DevClientSmokeM795 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -386,6 +387,6 @@ final class DevClientSmokeM795 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m795_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

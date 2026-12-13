@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -734,7 +734,7 @@ final class DevClientSmokeM796Perf {
             public void run() {
                 // the tanks within the miniature distance of the camera (the others are not meshed)
                 boolean ready = !regionIds.isEmpty();
-                Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+                Vec3 cam = mc.gameRenderer.getMainCamera().position();
                 int near = 0;
                 for (int i = 0; i < regionIds.size(); i++) {
                     double[] c = regionCentres.get(i);
@@ -781,9 +781,9 @@ final class DevClientSmokeM796Perf {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         DevClientWorldTour.clearWeather(level);
         origin = p.blockPosition().offset(-30, 0, 60);
@@ -797,7 +797,7 @@ final class DevClientSmokeM796Perf {
         };
         for (int i = 0; i < kinds.length; i++) {
             BlockPos min = origin.offset(i * 7, 1, 0);
-            TankBlockEntity c = tank(level, p, boxBlocks(min, 3, 2, 3), min, ResourceLocation.withDefaultNamespace((String) kinds[i][0]), (TankStyle) kinds[i][1],
+            TankBlockEntity c = tank(level, p, boxBlocks(min, 3, 2, 3), min, Identifier.withDefaultNamespace((String) kinds[i][0]), (TankStyle) kinds[i][1],
                     (float) kinds[i][2], "M796 inset " + kinds[i][0]);
             InteriorRegion r = InteriorManager.ensureRegion(level, c);
             reg(r, min, 3, 2, 3);
@@ -809,7 +809,7 @@ final class DevClientSmokeM796Perf {
         BlockPos lmin = origin.offset(kinds.length * 7, 1, 0);
         List<BlockPos> lblocks = new ArrayList<>();
         for (BlockPos b : boxBlocks(lmin, 4, 2, 4)) if (!(b.getX() - lmin.getX() >= 2 && b.getZ() - lmin.getZ() < 2)) lblocks.add(b);
-        TankBlockEntity lc = tank(level, p, lblocks, lmin, ResourceLocation.withDefaultNamespace("glass"), TankStyle.TEXTURED, 1.0F, "M796 inset L");
+        TankBlockEntity lc = tank(level, p, lblocks, lmin, Identifier.withDefaultNamespace("glass"), TankStyle.TEXTURED, 1.0F, "M796 inset L");
         InteriorRegion lr = InteriorManager.ensureRegion(level, lc);
         reg(lr, lmin, 4, 2, 4);
         insetTanks.add(new int[] {lmin.getX(), lmin.getY(), lmin.getZ(), 4, 2, 4});
@@ -818,7 +818,7 @@ final class DevClientSmokeM796Perf {
 
         // the bench: the biggest tank and a row of four
         BlockPos bmin = origin.offset(0, 1, 40);
-        TankBlockEntity bc = tank(level, p, boxBlocks(bmin, 32, 8, 32), bmin, ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN, 1.0F, "M796 bench big");
+        TankBlockEntity bc = tank(level, p, boxBlocks(bmin, 32, 8, 32), bmin, Identifier.withDefaultNamespace("glass"), TankStyle.CLEAN, 1.0F, "M796 bench big");
         InteriorRegion br = InteriorManager.ensureRegion(level, bc);
         reg(br, bmin, 32, 8, 32);
         benchTanks.add(new int[] {bmin.getX(), bmin.getY(), bmin.getZ(), 32, 8, 32});
@@ -826,7 +826,7 @@ final class DevClientSmokeM796Perf {
         BlockPos rmin = origin.offset(0, 1, 16);
         for (int i = 0; i < 4; i++) {
             BlockPos m = rmin.offset(i * 7, 0, 0);
-            TankBlockEntity c = tank(level, p, boxBlocks(m, 6, 4, 4), m, ResourceLocation.withDefaultNamespace("glass"), TankStyle.TEXTURED, 1.0F, "M796 bench row " + i);
+            TankBlockEntity c = tank(level, p, boxBlocks(m, 6, 4, 4), m, Identifier.withDefaultNamespace("glass"), TankStyle.TEXTURED, 1.0F, "M796 bench row " + i);
             InteriorRegion r = InteriorManager.ensureRegion(level, c);
             reg(r, m, 6, 4, 4);
             decorate(in, r, RandomSource.create(79610 + i), true);
@@ -842,7 +842,7 @@ final class DevClientSmokeM796Perf {
 
     private void buildPictureTank(ServerLevel level, ServerPlayer p, ServerLevel in) {
         BlockPos pmin = origin.offset(-24, 1, 16);
-        TankBlockEntity pc = tank(level, p, boxBlocks(pmin, 4, 3, 3), pmin, ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN, 1.0F, "M798 shadows");
+        TankBlockEntity pc = tank(level, p, boxBlocks(pmin, 4, 3, 3), pmin, Identifier.withDefaultNamespace("glass"), TankStyle.CLEAN, 1.0F, "M798 shadows");
         InteriorRegion pr = InteriorManager.ensureRegion(level, pc);
         reg(pr, pmin, 4, 3, 3);
         decorate(in, pr, RandomSource.create(79612), true);
@@ -881,7 +881,7 @@ final class DevClientSmokeM796Perf {
             }
     }
 
-    private static TankBlockEntity tank(ServerLevel level, ServerPlayer p, List<BlockPos> blocks, BlockPos min, ResourceLocation glassId, TankStyle style,
+    private static TankBlockEntity tank(ServerLevel level, ServerPlayer p, List<BlockPos> blocks, BlockPos min, Identifier glassId, TankStyle style,
                                         float fill, String name) {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
@@ -904,7 +904,7 @@ final class DevClientSmokeM796Perf {
     }
 
     private static int decorate(ServerLevel in, InteriorRegion r, RandomSource rand, boolean dense) {
-        return org.overengineer.bettacraft.command.DevShowcaseM796.decorate(in, r, rand, dense);
+        return org.overengineer.bettacraft.command.DevShowcaseM796Perf.decorate(in, r, rand, dense);
     }
 
     /** Blocks standing inside against the glass: a stone brick wall along the north glass, a log column in the north-west corner. */
@@ -962,8 +962,8 @@ final class DevClientSmokeM796Perf {
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
-            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
-            else p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
+            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
+            else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -1010,8 +1010,7 @@ final class DevClientSmokeM796Perf {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796perf_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(),
-                c -> LOGGER.info("[smoketest] {}", c.getString()));
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796perf_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

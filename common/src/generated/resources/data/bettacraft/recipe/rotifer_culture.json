@@ -9,7 +9,9 @@
   "ingredients": [
     "bettacraft:rotifers",
     "bettacraft:phytoplankton",
-    "bettacraft:phytoplankton"
+    "bettacraft:phytoplankton",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle"
   ],
   "result": {
     "count": 2,

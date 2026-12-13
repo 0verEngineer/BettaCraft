@@ -2,7 +2,7 @@ package org.overengineer.bettacraft.compat;
 
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,11 +34,11 @@ public final class RecipeViewerSubtypes {
     }
 
     /** Glass id and style; a missing style is textured ({@code null} here, as {@code stack.get} gives it). */
-    public static String tankKey(ResourceLocation glass, TankStyle style) {
+    public static String tankKey(Identifier glass, TankStyle style) {
         return glass + "|" + (style == null ? TankStyle.TEXTURED : style).getSerializedName();
     }
 
-    public static String cabinetKey(ResourceLocation wood) {
+    public static String cabinetKey(Identifier wood) {
         return wood.toString();
     }
 
