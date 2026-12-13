@@ -201,7 +201,8 @@ public final class VisitedTankGameTests {
      * for 600 driven ticks (30 care steps) on a store that holds only three steps of its demand, and draws nothing from it;
      * back in a ticking level it draws again.
      */
-    @GameTest(template = EMPTY, batch = BATCH + "_power", timeoutTicks = 1000)
+    // ports: 2000 ticks (under the load of the full parallel suite the first care step came late and the 1000 ran out)
+    @GameTest(template = EMPTY, batch = BATCH + "_power", timeoutTicks = 2000)
     public static void poweredTankKeepsRunningDuringALongVisit(GameTestHelper h) {
         ServerLevel level = h.getLevel().getServer().getLevel(Level.NETHER);
         PowerSettings saved = PowerSettings.current();
