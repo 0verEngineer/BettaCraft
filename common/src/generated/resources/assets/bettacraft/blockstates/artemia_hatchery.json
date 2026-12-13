@@ -1,33 +1,63 @@
 {
   "variants": {
-    "ready=false,water=0": {
+    "fouled=false,ready=false,water=0": {
       "model": "bettacraft:block/artemia_hatchery"
     },
-    "ready=false,water=1": {
+    "fouled=false,ready=false,water=1": {
       "model": "bettacraft:block/artemia_hatchery_water1"
     },
-    "ready=false,water=2": {
+    "fouled=false,ready=false,water=2": {
       "model": "bettacraft:block/artemia_hatchery_water2"
     },
-    "ready=false,water=3": {
+    "fouled=false,ready=false,water=3": {
       "model": "bettacraft:block/artemia_hatchery_water3"
     },
-    "ready=false,water=4": {
+    "fouled=false,ready=false,water=4": {
       "model": "bettacraft:block/artemia_hatchery_water4"
     },
-    "ready=true,water=0": {
+    "fouled=false,ready=true,water=0": {
       "model": "bettacraft:block/artemia_hatchery"
     },
-    "ready=true,water=1": {
+    "fouled=false,ready=true,water=1": {
       "model": "bettacraft:block/artemia_hatchery_water1_ready"
     },
-    "ready=true,water=2": {
+    "fouled=false,ready=true,water=2": {
       "model": "bettacraft:block/artemia_hatchery_water2_ready"
     },
-    "ready=true,water=3": {
+    "fouled=false,ready=true,water=3": {
       "model": "bettacraft:block/artemia_hatchery_water3_ready"
     },
-    "ready=true,water=4": {
+    "fouled=false,ready=true,water=4": {
+      "model": "bettacraft:block/artemia_hatchery_water4_ready"
+    },
+    "fouled=true,ready=false,water=0": {
+      "model": "bettacraft:block/artemia_hatchery"
+    },
+    "fouled=true,ready=false,water=1": {
+      "model": "bettacraft:block/artemia_hatchery_water1"
+    },
+    "fouled=true,ready=false,water=2": {
+      "model": "bettacraft:block/artemia_hatchery_water2"
+    },
+    "fouled=true,ready=false,water=3": {
+      "model": "bettacraft:block/artemia_hatchery_water3"
+    },
+    "fouled=true,ready=false,water=4": {
+      "model": "bettacraft:block/artemia_hatchery_water4"
+    },
+    "fouled=true,ready=true,water=0": {
+      "model": "bettacraft:block/artemia_hatchery"
+    },
+    "fouled=true,ready=true,water=1": {
+      "model": "bettacraft:block/artemia_hatchery_water1_ready"
+    },
+    "fouled=true,ready=true,water=2": {
+      "model": "bettacraft:block/artemia_hatchery_water2_ready"
+    },
+    "fouled=true,ready=true,water=3": {
+      "model": "bettacraft:block/artemia_hatchery_water3_ready"
+    },
+    "fouled=true,ready=true,water=4": {
       "model": "bettacraft:block/artemia_hatchery_water4_ready"
     }
   }
