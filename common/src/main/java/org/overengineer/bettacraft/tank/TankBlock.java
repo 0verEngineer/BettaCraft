@@ -272,6 +272,8 @@ public class TankBlock extends BaseEntityBlock implements BlockRemoval, org.over
             }
             return null;
         }
+        // M80: the block it is placed against: at a separated seam it joins that block's tank (TankMultiblock#onTankBlockAdded)
+        if (!context.getLevel().isClientSide) TankMultiblock.noteAnchor(context.getClickedPos(), context.getClickedPos().relative(context.getClickedFace().getOpposite()));
         return defaultBlockState();
     }
 
@@ -319,18 +321,9 @@ public class TankBlock extends BaseEntityBlock implements BlockRemoval, org.over
             copied.forgetPackedData();
         }
         if (level instanceof ServerLevel server && !org.overengineer.bettacraft.tank.interior.InteriorManager.isInterior(level)) {
-            // M80: placed with the "do not join" key held: this block joins none of the tank blocks next to it
-            int apart = 0;
-            if (level.getBlockEntity(pos) instanceof TankBlockEntity placed) {
-                placed.setSeparation(0); // a creative copy with data never brings the marks of the block it was copied from
-                if (placer instanceof ServerPlayer sp && TankSeparation.holds(sp) && placed.getControllerPos() == null) {
-                    apart = TankSeparation.separate(server, pos, placed);
-                }
-            }
+            // M80: a creative copy with data never brings the separated faces of the block it was copied from
+            if (level.getBlockEntity(pos) instanceof TankBlockEntity placed) placed.setSeparatedFaces(0);
             TankMultiblock.onTankBlockAdded(server, pos, placer instanceof ServerPlayer sp ? sp : null);
-            if (apart != 0 && placer instanceof ServerPlayer sp) {
-                sp.displayClientMessage(Component.translatable("message.bettacraft.tank.separated").withStyle(net.minecraft.ChatFormatting.AQUA), true);
-            }
             TankBlockEntity c = TankMultiblock.getController(level, pos);
             if (c != null) org.overengineer.bettacraft.progression.Progress.award(placer instanceof ServerPlayer sp ? sp : null, org.overengineer.bettacraft.progression.Progress.TANK_BUILT, c.getTank().memberCount());
             if (c != null && c.getTank().memberCount() == 1 && placer != null) {
