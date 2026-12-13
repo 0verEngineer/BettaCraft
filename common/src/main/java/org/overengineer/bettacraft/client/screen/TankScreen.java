@@ -138,6 +138,17 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private int listScroll, logScroll;
     /** M66: the text tabs (water, devices, plants, climate, sump) scroll by pixels: the scroll, and the bottom of what the last frame drew. */
     private int textScroll, drawBottom;
+    /** M80: the scroll bars of the lists and texts (drag the thumb, click the track; the wheel as before), one per scrolling area. */
+    private final ScrollBar critterBar = ScrollBar.thin(6, () -> groupScroll, v -> groupScroll = v);
+    private final ScrollBar inhabitantBar = ScrollBar.thin(6, () -> listScroll, v -> listScroll = v);
+    private final ScrollBar userBar = ScrollBar.thin(6, () -> userScroll, v -> userScroll = v);
+    private final ScrollBar logBar = ScrollBar.thin(8, () -> logScroll, v -> logScroll = v);
+    private final ScrollBar breedBar = ScrollBar.thin(8, () -> breedScroll, v -> breedScroll = v);
+    private final ScrollBar textBar = ScrollBar.thin(8, () -> textScroll, v -> {
+        textScroll = v;
+        updateWidgets();
+    });
+    private final List<ScrollBar> bars = List.of(critterBar, inhabitantBar, userBar, logBar, breedBar, textBar);
     @Nullable
     private List<Component> pendingTooltip;
     /** M24: tooltip of the nitrate line in the water tab and its y. */
@@ -848,6 +859,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         int button = event.button();
+        if (getChildAt(mx, my).isEmpty() && ScrollBar.press(bars, mx, my, button)) return true; // M80 (a button on the bar wins)
         TankView v = view();
         if (tab == Tab.INHABITANTS && v != null && critterPage) {
             int lx = leftPos + ox + 10, ly = topPos + oy + 20;
@@ -897,6 +909,28 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
+        if (ScrollBar.drag(bars, my)) return true; // M80
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        double mx = event.x(), my = event.y();
+        int button = event.button();
+        if (ScrollBar.release(bars)) return true; // M80
+        return super.mouseReleased(event);
+    }
+
+    /** M80 dev smoke test only: the scroll bar of the open tab that has something to scroll (null if none). */
+    public ScrollBar scrollBarForTest() {
+        for (ScrollBar b : bars) if (b.active()) return b;
+        return null;
     }
 
     @Override
@@ -981,6 +1015,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
+        ScrollBar.beginFrame(bars); // M80: only the bars this frame draws take the mouse
         if (tab == Tab.DEVICES) placeDeviceWidgets(view());
         super.render(g, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) {
@@ -1097,7 +1132,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (scroll) {
             g.pose().popMatrix();
             g.disableScissor();
-            scrollbar(g, drawBottom + 2 - CONTENT_Y, viewBottom() - CONTENT_Y, textScroll, false);
+            scrollbar(g, textBar, drawBottom + 2 - CONTENT_Y, viewBottom() - CONTENT_Y, false);
         }
         if (tab == Tab.PLANTS) { // M66: the hint stays at the bottom, left of the thin-out button
             int saved = drawBottom;
@@ -2452,6 +2487,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         // M62: the columns share the extra width: the name half of it, the role and the waypoint a quarter each
         int nameW = 98 + dw / 2, roleX = 120 + dw / 2, roleW = 62 + dw / 4, wayX = 186 + dw / 2 + dw / 4, wayW = 50 + dw - dw / 2 - dw / 4;
         g.fill(9, ly - 1, cw + 5, ly + userRows() * ROW_H, 0x30000000);
+        userScroll = Mth.clamp(userScroll, 0, Math.max(0, rows.size() - userRows()));
+        listBar(g, userBar, cw + 2, ly, userRows() * ROW_H, rows.size(), userRows()); // M80: the list scrolls with a bar too
         for (int i = 0; i < userRows() && userScroll + i < rows.size(); i++) {
             Object[] r = rows.get(userScroll + i);
             int ry = ly + i * ROW_H;
@@ -2587,7 +2624,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             g.drawString(font, s, lx + 2, y + 2, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
             if (hover && !s.equals(full)) pendingTooltip = List.of(Component.literal(full));
         }
-        listBar(g, lx + listW - 3, ly, rows * ROW_H, v.inhabitants.size(), rows, listScroll);
+        listBar(g, inhabitantBar, lx + listW - 3, ly, rows * ROW_H, v.inhabitants.size(), rows);
         TankView.Inhabitant sel = selectedInhabitant(v);
         if (sel == null) return;
         int x = detailX(), y = 19;
@@ -2870,7 +2907,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             g.drawString(font, count, lx + listW - 5 - font.width(count), y + 2, org.overengineer.bettacraft.client.ClientCompat.textColor(0xC8C8C8), false);
         }
         groupScroll = Mth.clamp(groupScroll, 0, Math.max(0, rows.size() - critterRowCount()));
-        listBar(g, lx + listW - 3, ly, critterRowCount() * ROW_H, rows.size(), critterRowCount(), groupScroll);
+        listBar(g, critterBar, lx + listW - 3, ly, critterRowCount() * ROW_H, rows.size(), critterRowCount());
         int x = detailX(), y = 19, w = detailW();
         TankView.CritterGroup sel = null;
         for (TankView.CritterGroup gr : c.groups) if (gr.key().equals(selectedGroup)) sel = gr;
@@ -2997,7 +3034,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             g.drawString(font, font.plainSubstrByWidth(c.getString(), lw), x + 6, ly, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
             if (my >= ly && my < ly + 10 && mx >= x && mx < x + tw() && font.width(c) > lw) pendingTooltip = List.of(c);
         }
-        scrollbar(g, lines.size(), logRows(), logScroll, true);
+        scrollbar(g, logBar, lines.size(), logRows(), true);
         g.drawString(font, Component.translatable("gui.bettacraft.log.count", lines.size()), x, 128 + ch - CONTENT_H, org.overengineer.bettacraft.client.ClientCompat.textColor(0x909090), false);
     }
 
@@ -3073,7 +3110,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
                 if (row.tip() != null && k == showTipForTest) pendingTooltip = new ArrayList<>(row.tip());
             }
         }
-        scrollbar(g, rows.size(), shown, breedScroll, false);
+        scrollbar(g, breedBar, rows.size(), shown, false);
     }
 
     /** M66: the y of the first row of the breeding tab: lower while the group switch sits above it. */
@@ -3089,26 +3126,14 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return boxButton != null && boxButton.visible ? rows - 2 : rows;
     }
 
-    /** Thin scroll indicator at the right edge of the content area. */
-    private void scrollbar(GuiGraphics g, int total, int rows, int scroll, boolean fromBottom) {
-        if (total <= rows) return;
-        int top = CONTENT_Y + 2, h = ch - 4, x = CONTENT_X + cw - 4;
-        int bh = Math.max(8, h * rows / total);
-        int maxScroll = total - rows;
-        float f = maxScroll <= 0 ? 0 : scroll / (float) maxScroll;
-        if (fromBottom) f = 1 - f;
-        int by = top + Math.round((h - bh) * f);
-        g.fill(x, top, x + 2, top + h, 0x40000000);
-        g.fill(x, by, x + 2, by + bh, 0xFFA0A0A0);
+    /** Thin scroll bar at the right edge of the content area (M80: dragged like every bar, {@link ScrollBar}). */
+    private void scrollbar(GuiGraphics g, ScrollBar bar, int total, int rows, boolean fromBottom) {
+        bar.layoutAndDraw(g, leftPos + ox, topPos + oy, CONTENT_X + cw - 4, CONTENT_Y + 2, 2, ch - 4, total, rows, fromBottom);
     }
 
-    /** M62: a thin scroll indicator inside a list (at x, from y, h high) when it has more rows than it shows. */
-    private static void listBar(GuiGraphics g, int x, int y, int h, int total, int rows, int scroll) {
-        if (total <= rows) return;
-        int bh = Math.max(6, h * rows / total);
-        int by = y + Math.round((h - bh) * (scroll / (float) Math.max(1, total - rows)));
-        g.fill(x, y, x + 2, y + h, 0x40000000);
-        g.fill(x, by, x + 2, by + bh, 0xFFA0A0A0);
+    /** M62: a thin scroll bar inside a list (at x, from y, h high) when it has more rows than it shows (M80: dragged too). */
+    private void listBar(GuiGraphics g, ScrollBar bar, int x, int y, int h, int total, int rows) {
+        bar.layoutAndDraw(g, leftPos + ox, topPos + oy, x, y, 2, h, total, rows, false);
     }
 
     static String dirKey(Direction d) {
