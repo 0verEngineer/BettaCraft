@@ -303,6 +303,7 @@ public final class MiniatureRenderer {
         if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
             // M79.8: the voxels cast their shadows (Iris posts no AFTER_BLOCK_ENTITIES in its shadow pass); off: nothing at all
             if (voxelShadows() && !hiddenForTest && IrisCompat.renderingShadowPass()) renderShadowVoxels(event);
+            else if (shadowBenchSpinNanos > 0 && IrisCompat.renderingShadowPass()) benchSpin(shadowBenchSpinNanos); // M79.11 M0, bench only
             return;
         }
         boolean opaque = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
@@ -429,12 +430,13 @@ public final class MiniatureRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         long t0 = System.nanoTime();
+        MiniatureStats.shadowVoxelPasses++;
         Vec3 cam = event.getCamera().position();
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
         Matrix4f view = event.getModelViewMatrix();
         SHADOW_FRUSTUM.set(SHADOW_MVP.set(event.getProjectionMatrix()).mul(view));
-        int draws = 0;
-        long quads = 0;
+        int draws = 0, applies = 0, benchDraw = shadowBenchDraw;
+        long quads = 0, setupNanos = 0;
         for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
             TankData t = be.getTank();
             if (t == null || t.regionId() < 0 || be.getLevel() != mc.level) continue;
@@ -468,8 +470,15 @@ public final class MiniatureRenderer {
                 if (!l.isEmpty()) SHADOW_BY_LAYER.put(rt, l);
             }
             // one render pass per tank (its uniforms), like the plants' shadow (drawShadowStatic)
-            if (!SHADOW_BY_LAYER.isEmpty()) drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, SHADOW_BY_LAYER);
+            // M79.11 M0 (bench only): 1 and 2 leave the draw out (1.21.11: no binding without a render pass; the setup is the pass)
+            if (!SHADOW_BY_LAYER.isEmpty() && benchDraw == 0) {
+                applies++;
+                drawBuffers(view, cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, SHADOW_BY_LAYER);
+            }
         }
+        if (shadowBenchFlush) GL11.glFlush(); // M79.11 M0 (bench only): option A, the shadow map's commands sent at once
+        MiniatureStats.shadowVoxelApplies += applies;
+        MiniatureStats.shadowVoxelSetupNanos += setupNanos;
         MiniatureStats.shadowVoxelDraws += draws;
         MiniatureStats.shadowVoxelQuads += quads;
         MiniatureStats.shadowVoxelNanos += System.nanoTime() - t0;
@@ -480,6 +489,21 @@ public final class MiniatureRenderer {
     public static volatile int flushMode = FLUSH_CONFIG;
     /** M79.8: the voxel shadows of {@link #renderShadowVoxels}: as the client config says, always off, always on (dev bench only). */
     public static volatile int shadowMode = FLUSH_CONFIG;
+    /**
+     * M79.11 (M0, dev bench only, 0 in the game): what the voxel shadow pass leaves out ({@link #SHADOW_BENCH_NO_DRAW}: binds but
+     * draws nothing, {@link #SHADOW_BENCH_NOTHING}: neither binds nor draws, only the setups and applies), a busy wait in the shadow
+     * hook while the voxel shadows are off (ns; does the render thread's time in the shadow pass reach the frame?) and a
+     * {@code glFlush} at the end of the voxel shadows (option A).
+     */
+    public static final int SHADOW_BENCH_NO_DRAW = 1, SHADOW_BENCH_NOTHING = 2;
+    public static volatile int shadowBenchDraw;
+    public static volatile long shadowBenchSpinNanos;
+    public static volatile boolean shadowBenchFlush;
+
+    private static void benchSpin(long nanos) {
+        long end = System.nanoTime() + nanos;
+        while (System.nanoTime() < end) Thread.onSpinWait();
+    }
 
     /**
      * M70: the main pass decides for every tank in range, nearest first: its light (rebuild on a change), the plant resources
