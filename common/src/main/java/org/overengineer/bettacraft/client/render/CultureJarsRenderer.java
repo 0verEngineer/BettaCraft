@@ -61,7 +61,7 @@ public class CultureJarsRenderer extends LegacyBlockEntityRenderer<CultureJarsBl
             ps.translate(-0.5, 0, -0.5);
             BlockStateModel content = ClientPlatform.get().standaloneModel(content(kind, j.ripe()));
             ModelBlockRenderer.renderModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), content, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
-            ModelBlockRenderer.renderModel(ps.last(), buffers.getBuffer(Sheets.translucentItemSheet()), glass, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
+            ModelBlockRenderer.renderModel(ps.last(), buffers.getBuffer(Sheets.translucentBlockItemSheet()), glass, 1F, 1F, 1F, light, OverlayTexture.NO_OVERLAY);
             ps.popPose();
         }
     }
