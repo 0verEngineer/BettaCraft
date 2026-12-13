@@ -19,6 +19,14 @@ public final class TankGlass {
      * all of it is in the water.
      */
     public static final double WATER = INNER + 0.25 / 16;
+    /**
+     * M79.9 (2b): the miniature (substrate, built blocks, plants) and the ground the small animals see: a quarter pixel behind
+     * the water's faces, at the sides and at the bottom. The substrate stood a quarter pixel in front of the water (at
+     * {@link #INNER}) and showed outside the water body; now the water lies in front of everything under the water line and
+     * tints it like the rest of the tank (M65 kept its quarter pixel between the two, the other way round). The water's faces
+     * stay at {@link #WATER}, where the translucent glass is cut for them (M11).
+     */
+    public static final double MINIATURE = WATER + 0.25 / 16;
 
     private TankGlass() {}
 }
