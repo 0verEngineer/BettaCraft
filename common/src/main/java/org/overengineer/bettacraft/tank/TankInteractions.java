@@ -116,7 +116,7 @@ public final class TankInteractions {
                 player.sendOverlayMessage(Component.translatable("message.bettacraft.tank.not_enough_water"));
                 return InteractionResult.CONSUME;
             }
-            double minFill = org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5);
+            double minFill = org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25);
             if (tank.waterMb() - mb < minFill * tank.capacityMb() && (!TankInhabitants.liveInhabitants(server, tank).isEmpty()
                     || org.overengineer.bettacraft.critters.TankCritters.alive(tank) > 0)) {
                 // keep the inhabitants in water (M79.6: the small animals too)

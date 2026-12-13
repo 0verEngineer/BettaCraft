@@ -29,7 +29,7 @@ nebeneinander: Aquarien aus demselben Glas verbinden sich zu einem großen Aquar
 ## 4. Mit Wasser füllen
 
 Rechtsklicke das Aquarium mit Wassereimern. Jeder Eimer bringt 1000 mB, das Wasser steigt von unten nach oben.
-Tiere dürfen einziehen, sobald das Aquarium mindestens halb voll ist.
+Tiere dürfen einziehen, sobald das Aquarium mindestens zu einem Viertel voll ist.
 
 ## 5. Den Betta einsetzen
 

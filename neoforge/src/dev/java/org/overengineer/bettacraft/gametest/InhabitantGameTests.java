@@ -153,10 +153,10 @@ public final class InhabitantGameTests {
 
     @GameTest(template = EMPTY)
     public static void tooBigAndTooDryAreRejected(GameTestHelper h) {
-        TankBlockEntity c = tank(h, 2, 1, 2, 2, 2, 2, 2000);
+        TankBlockEntity c = tank(h, 2, 1, 2, 2, 2, 2, 1000);
         Player p = h.makeMockPlayer(GameType.SURVIVAL);
-        h.assertTrue(insert(h, c, bettaBucket(1), p) != null, "25% fill is below the 50% minimum");
-        TankInteractions.changeWater(h.getLevel(), c, 3000);
+        h.assertTrue(insert(h, c, bettaBucket(1), p) != null, "12.5% fill is below the 25% minimum (M79.9)");
+        TankInteractions.changeWater(h.getLevel(), c, 4000);
         ok(insert(h, c, bettaBucket(1), p));
         h.assertTrue(TankInhabitants.accepts(EntityType.DOLPHIN, null) == TankInhabitants.Acceptance.BIG, "dolphins only by the size rule of big tanks (M30)");
         h.assertTrue(TankInhabitants.accepts(EntityType.AXOLOTL, null) == TankInhabitants.Acceptance.OK, "axolotl ok");

@@ -33,6 +33,8 @@ public final class WorldConfigMigration {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("bettacraft/config");
     public static final String ARTEMIA_M46 = "artemia_sand_chance_m46";
     public static final String POWER_COSTS_M67 = "power_costs_m67";
+    /** M79.9: the world's minimum fill still at the old default 0.5 becomes 0.25, once. */
+    public static final String MIN_FILL_M799 = "min_fill_m799";
     static final LevelResource SERVERCONFIG = new LevelResource("serverconfig");
 
     private WorldConfigMigration() {}
@@ -58,6 +60,15 @@ public final class WorldConfigMigration {
         if (!done.has(POWER_COSTS_M67)) {
             changed |= powerCostsM67(worldFile, save);
             done.add(POWER_COSTS_M67);
+        }
+        if (!done.has(MIN_FILL_M799)) {
+            if (worldFile != null && Math.abs(ServerConfig.TANK_MIN_FILL_TO_INSERT.get() - ServerConfig.MIN_FILL_OLD) < 1e-9) {
+                ServerConfig.TANK_MIN_FILL_TO_INSERT.set(ServerConfig.MIN_FILL);
+                if (save) ServerConfig.TANK_MIN_FILL_TO_INSERT.save();
+                LOGGER.info("Migrated the world's server config {} (M79.9): tank.minFillToInsert 0.5 -> {}", worldFile, ServerConfig.MIN_FILL);
+                changed = true;
+            }
+            done.add(MIN_FILL_M799);
         }
         if (done.has(ARTEMIA_M46)) return changed;
         if (worldFile != null && Math.abs(ServerConfig.DROPS_ARTEMIA_FROM_SAND_CHANCE.get() - ServerConfig.ARTEMIA_SAND_CHANCE_M35) < 1e-9) {

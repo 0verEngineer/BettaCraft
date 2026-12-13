@@ -222,6 +222,45 @@ class FeatureMigrationTest {
         assertEquals(0.04, ServerConfig.ARTEMIA_SAND_CHANCE, 1e-9, "the new default");
     }
 
+    /** M79.9: a minimum fill of 0.5 with the old default comment becomes 0.25 once; one set later, by hand or to another value stays. */
+    @Test
+    void serverConfigLowersTheOldMinimumFill() throws IOException {
+        String toml = """
+                [tank]
+                	#Minimum fill fraction before inhabitants can be inserted
+                	# Default: 0.5
+                	# Range: 0.0 ~ 1.0
+                	minFillToInsert = 0.5
+                	maxEntities = 64
+                """;
+        Path file = dir.resolve("bettacraft-server.toml");
+        Files.writeString(file, toml, StandardCharsets.UTF_8);
+        FeatureMigration.migrateServerFile(file);
+        CommentedConfig c = parse(Files.readString(file, StandardCharsets.UTF_8));
+        assertEquals(0.25, ((Number) at(c, "tank.minFillToInsert")).doubleValue(), 1e-9, "the old default becomes a quarter");
+        assertEquals(64, ((Number) at(c, "tank.maxEntities")).intValue(), "the rest stays");
+        assertTrue(c.getComment(List.of("tank", "minFillToInsert")).contains("Default: 0.25"), "comment follows");
+        assertTrue(Files.exists(dir.resolve("bettacraft-server.toml.pre-m79.9")), "the old file is kept");
+        String once = Files.readString(file, StandardCharsets.UTF_8);
+        FeatureMigration.migrateServerFile(file);
+        assertEquals(once, Files.readString(file, StandardCharsets.UTF_8), "only once");
+        assertTrue(FeatureMigration.migrateServerM799(parse("""
+                [tank]
+                # Default: 0.5
+                minFillToInsert = 0.4
+                """)).isEmpty(), "0.4 stays");
+        assertTrue(FeatureMigration.migrateServerM799(parse("""
+                [tank]
+                # Default: 0.25
+                minFillToInsert = 0.5
+                """)).isEmpty(), "0.5 set after the update stays");
+        assertTrue(FeatureMigration.migrateServerM799(parse("""
+                [tank]
+                minFillToInsert = 0.5
+                """)).isEmpty(), "no default comment: someone wrote it, it stays");
+        assertEquals(0.25, ServerConfig.MIN_FILL, 1e-9, "the new default");
+    }
+
     /** M67: the *RequiresEnergy switches become power.costs (any on: HARD, all off: OFF); the old store keys go; a set value stays. */
     @Test
     void powerSwitchesBecomePowerCosts() throws IOException {

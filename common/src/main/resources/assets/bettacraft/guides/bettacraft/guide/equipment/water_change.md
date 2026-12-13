@@ -69,7 +69,7 @@ A water change needs an aquarium that is filled **and** drained; topping off nee
 ## A water change
 
 When the interval has passed (or on "change now"), it works in steps of half a second: each step it takes fresh water from
-its line, drains **exactly as much** from the aquariums (never more than it can refill, and never below half full while
+its line, drains **exactly as much** from the aquariums (never more than it can refill, and never below a quarter full while
 animals live there) and puts the fresh water in. A step moves what its lines carry: glass 500 mB, stainless steel 2,500 mB;
 touching has no limit. So a big change through glass pipes takes a few steps. The old water goes into its waste water store
 (4,000 mB) and on through its waste water outlet; without a drain it waits and says so. The tank log notes every change.

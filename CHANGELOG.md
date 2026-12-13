@@ -44,6 +44,10 @@ and a cabinet group holds two heaters or coolers per external filter.
   is more than half hungry: bettas, tankmates, terrarium animals and animals of other mods with a profile.
 
 ### Changed
+- The magnifier lasts 1024 analyses instead of 64.
+- The minimum fill of a tank with animals (`tank.minFillToInsert`) is 25 % instead of 50 %: a tank of two blocks can take a
+  bucket out for a water change. A server config still holding the old default 0.5 is lowered to 0.25 once (a value set
+  by hand stays).
 - The larva tub's water is clear until organic matter goes in for the first time and stays green from then on (it was always
   green); tubs of older worlds with organic matter, a batch begun or larvae in them are green. The artemia hatchery is as before.
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings
