@@ -1,5 +1,7 @@
 package org.overengineer.bettacraft.gametest;
 
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
+
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;

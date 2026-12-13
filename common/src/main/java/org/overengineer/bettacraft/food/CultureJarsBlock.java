@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -45,7 +44,7 @@ import org.overengineer.bettacraft.registry.ModBlocks;
  * ripen there by the rules of the item ({@link CultureJarsBlockEntity}); a right-click takes out the jar under the cursor (ripe:
  * its food), hoppers below take the ripe ones. No item of its own; breaking it drops the jars.
  */
-public class CultureJarsBlock extends BaseEntityBlock {
+public class CultureJarsBlock extends BaseEntityBlock implements org.overengineer.bettacraft.util.BlockRemoval {
     public static final int MAX_JARS = CultureJarsLayout.MAX;
     public static final IntegerProperty JARS = IntegerProperty.create("jars", 1, MAX_JARS);
     private static final VoxelShape[] SHAPES = new VoxelShape[MAX_JARS + 1];
@@ -86,7 +85,7 @@ public class CultureJarsBlock extends BaseEntityBlock {
     /** The jars are drawn by their renderer (one model per kind, ripe or not). */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Nullable
@@ -98,7 +97,7 @@ public class CultureJarsBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.CULTURE_JARS.get(), CultureJarsBlockEntity::serverTick);
+        return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.CULTURE_JARS.get(), CultureJarsBlockEntity::serverTick);
     }
 
     @Override
@@ -113,22 +112,24 @@ public class CultureJarsBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
-        return dir == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, dir, neighbour, level, pos, neighbourPos);
+    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction dir,
+                                     BlockPos neighbourPos, BlockState neighbour, net.minecraft.util.RandomSource random) {
+        return dir == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState()
+                : super.updateShape(state, level, tickAccess, pos, dir, neighbourPos, neighbour, random);
     }
 
     /** A right-click with anything in hand (not sneaking) takes out a jar too ({@link #useWithoutItem}). */
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                               BlockHitResult hit) {
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     /** Takes out the jar under the cursor: its culture as it is, or its food when it is ripe. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof CultureJarsBlockEntity be) || be.jars().isEmpty()) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         Vec3 at = hit.getLocation();
         int i = CultureJarsLayout.pick(be.jars().size(), (at.x - pos.getX()) * 16.0, (at.z - pos.getZ()) * 16.0);
         ItemStack out = be.takeOut(i);
@@ -141,13 +142,12 @@ public class CultureJarsBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) { // M52b: BlockRemoval
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CultureJarsBlockEntity be) be.dropContents(level, pos);
-        super.onRemove(state, level, pos, newState, moving);
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         if (level.getBlockEntity(pos) instanceof CultureJarsBlockEntity be && !be.jars().isEmpty())
             return new ItemStack(be.jars().getFirst().culture().getItem());
         return ItemStack.EMPTY;
@@ -160,7 +160,7 @@ public class CultureJarsBlock extends BaseEntityBlock {
 
     /** The number of ripe jars times 3 (four ripe jars: 12). */
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return level.getBlockEntity(pos) instanceof CultureJarsBlockEntity be ? be.ripeCount() * 3 : 0;
     }
 
@@ -185,7 +185,7 @@ public class CultureJarsBlock extends BaseEntityBlock {
         boolean adding = at.getBlock() instanceof CultureJarsBlock;
         if (adding) {
             if (at.getValue(JARS) >= MAX_JARS) {
-                if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.bettacraft.culture_jars.full", MAX_JARS)
+                if (!level.isClientSide()) player.displayClientMessage(Component.translatable("message.bettacraft.culture_jars.full", MAX_JARS)
                         .withStyle(ChatFormatting.GOLD), true);
                 return InteractionResult.FAIL;
             }
@@ -193,7 +193,7 @@ public class CultureJarsBlock extends BaseEntityBlock {
             return null;
         }
         if (!level.mayInteract(player, target) || !player.mayUseItemAt(target, ctx.getClickedFace(), stack)) return null;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!adding) level.setBlock(target, ModBlocks.CULTURE_JARS.get().defaultBlockState(), Block.UPDATE_ALL);
         if (!(level.getBlockEntity(target) instanceof CultureJarsBlockEntity be) || !be.add(stack.copyWithCount(1), level.getGameTime())) {
             return InteractionResult.FAIL;

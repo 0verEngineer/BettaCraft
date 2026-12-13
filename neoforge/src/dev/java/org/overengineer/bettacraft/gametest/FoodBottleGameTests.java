@@ -2,8 +2,8 @@ package org.overengineer.bettacraft.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.equipment.CabinetBlock;
 import org.overengineer.bettacraft.equipment.CabinetBlockEntity;
@@ -39,7 +39,7 @@ public final class FoodBottleGameTests {
     private FoodBottleGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static int bottles(ServerPlayer sp) {
@@ -65,7 +65,7 @@ public final class FoodBottleGameTests {
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         try {
             sp.getAbilities().instabuild = false;
-            sp.moveTo(h.absoluteVec(new Vec3(2, 1, 6)));
+            sp.snapTo(h.absoluteVec(new Vec3(2, 1, 6)));
             check(Items.GLASS_BOTTLE == org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(new ItemStack(ModItems.MOSQUITO_LARVAE.get())).getItem(),
                     "mosquito larvae leave a glass bottle");
             check(Items.GLASS_BOTTLE == org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(new ItemStack(ModItems.DAPHNIA.get())).getItem(),
@@ -76,8 +76,8 @@ public final class FoodBottleGameTests {
             check(sp.getMainHandItem().getCount() == 2, "one larva used: " + sp.getMainHandItem());
             check(bottles(sp) == 1, "the bottle in the inventory: " + bottles(sp));
             // a full inventory: the bottle is dropped at the player
-            for (int i = 0; i < sp.getInventory().items.size(); i++) {
-                if (i != sp.getInventory().selected) sp.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
+            for (int i = 0; i < sp.getInventory().getNonEquipmentItems().size(); i++) {
+                if (i != sp.getInventory().getSelectedSlot()) sp.getInventory().getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
             }
             check(bottles(sp) == 0, "the inventory holds no bottle now");
             TankCare.handFeed(sp.getMainHandItem(), level, c.getBlockPos(), sp, InteractionHand.MAIN_HAND, hit);
@@ -102,14 +102,14 @@ public final class FoodBottleGameTests {
         LiveFoodGameTests.betta(h, c, false, 32);
         LiveFoodGameTests.betta(h, c, true, 33);
         h.setBlock(new BlockPos(1, 4, 1), ModBlocks.FEEDER.get().defaultBlockState());
-        if (!(level.getBlockEntity(h.absolutePos(new BlockPos(1, 4, 1))) instanceof FeederBlockEntity feeder)) throw new GameTestAssertException("no feeder");
+        if (!(level.getBlockEntity(h.absolutePos(new BlockPos(1, 4, 1))) instanceof FeederBlockEntity feeder)) throw new GameTestFailure("no feeder");
         feeder.items().setStackInSlot(0, new ItemStack(ModItems.MOSQUITO_LARVAE.get(), 8));
         int used = feeder.feedNow(level, c);
         check(used > 0, "the feeder fed larvae");
         int stored = 0;
         for (int x = 1; x <= 2; x++) {
             for (int z = 1; z <= 2; z++) {
-                if (!(level.getBlockEntity(h.absolutePos(new BlockPos(x, 1, z))) instanceof CabinetBlockEntity cab)) throw new GameTestAssertException("no cabinet");
+                if (!(level.getBlockEntity(h.absolutePos(new BlockPos(x, 1, z))) instanceof CabinetBlockEntity cab)) throw new GameTestFailure("no cabinet");
                 for (int i = 0; i < cab.storage().getSlots(); i++) {
                     if (cab.storage().getStackInSlot(i).is(Items.GLASS_BOTTLE)) stored += cab.storage().getStackInSlot(i).getCount();
                     cab.storage().extractItem(i, 64, false); // emptied, so taking the cabinet away drops nothing
@@ -133,7 +133,7 @@ public final class FoodBottleGameTests {
         ServerLevel level = h.getLevel();
         BlockPos rel = new BlockPos(4, 8, 4);
         h.setBlock(rel, ModBlocks.LARVA_TUB.get().defaultBlockState());
-        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestAssertException("no larva tub");
+        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestFailure("no larva tub");
         tub.setWater(1000);
         check(tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT, 2), false).isEmpty(), "wheat in");
         check("bottles".equals(tub.blocker(level)), "without bottles it waits: " + tub.blocker(level));
@@ -238,15 +238,15 @@ public final class FoodBottleGameTests {
     /** The rotifer cultures are mixed in empty bottles: the recipes give back as many bottles as they take (no bottle from nowhere). */
     @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
     public static void rotiferCulturesTakeTheirBottles(GameTestHelper h) {
-        var rm = h.getLevel().getRecipeManager();
+        var rm = h.getLevel().recipeAccess();
         for (String id : new String[]{"rotifer_culture_start", "rotifer_culture"}) {
-            var holder = rm.byKey(BettaCraft.id(id)).orElseThrow(() -> new GameTestAssertException("no recipe " + id));
+            var holder = rm.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, BettaCraft.id(id))).orElseThrow(() -> new GameTestFailure("no recipe " + id));
             int empty = 0, filled = 0;
-            for (var ing : holder.value().getIngredients()) {
+            for (var ing : holder.value().placementInfo().ingredients()) {
                 if (ing.test(new ItemStack(Items.GLASS_BOTTLE))) empty++;
-                else if (ing.getItems().length > 0 && org.overengineer.bettacraft.food.FoodBottles.bottled(ing.getItems()[0])) filled++;
+                else if (!org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing).isEmpty() && org.overengineer.bettacraft.food.FoodBottles.bottled(org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing).getFirst())) filled++;
             }
-            int out = holder.value().getResultItem(h.getLevel().registryAccess()).getCount();
+            int out = ((net.minecraft.world.item.crafting.CraftingRecipe) holder.value()).assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY, h.getLevel().registryAccess()).getCount();
             check(empty == out, id + ": " + empty + " empty + " + filled + " filled bottles in, " + filled + " back + " + out + " cultures out");
         }
         h.succeed();
@@ -335,7 +335,7 @@ public final class FoodBottleGameTests {
         var fouled = org.overengineer.bettacraft.food.CultureTubBlock.FOULED;
         BlockPos rel = new BlockPos(6, 1, 6);
         h.setBlock(rel, ModBlocks.LARVA_TUB.get().defaultBlockState());
-        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestAssertException("no larva tub");
+        if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestFailure("no larva tub");
         tub.setWater(1000);
         check(!tub.fouled() && !level.getBlockState(h.absolutePos(rel)).getValue(fouled), "a new tub is clear");
         check(tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT), false).isEmpty(), "wheat in by hopper");
@@ -352,14 +352,14 @@ public final class FoodBottleGameTests {
         BlockPos rel2 = new BlockPos(8, 1, 6);
         h.setBlock(rel2, ModBlocks.LARVA_TUB.get().defaultBlockState());
         CultureTubBlockEntity tub2 = (CultureTubBlockEntity) level.getBlockEntity(h.absolutePos(rel2));
-        tub2.loadWithComponents(old, reg);
+        tub2.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(reg, old));
         check(tub2.fouled(), "an old tub with organic matter loads green");
         BlockPos rel3 = new BlockPos(10, 1, 6);
         h.setBlock(rel3, ModBlocks.LARVA_TUB.get().defaultBlockState());
         CultureTubBlockEntity tub3 = (CultureTubBlockEntity) level.getBlockEntity(h.absolutePos(rel3));
         net.minecraft.nbt.CompoundTag empty = tub3.saveWithoutMetadata(reg);
         empty.remove("fouled");
-        tub3.loadWithComponents(empty, reg);
+        tub3.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(reg, empty));
         check(!tub3.fouled(), "an empty old tub loads clear");
         // the hatchery stays as it is
         BlockPos rel4 = new BlockPos(12, 1, 6);

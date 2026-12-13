@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -63,7 +63,7 @@ public final class EpiphyteSideGameTests {
                     TankMultiblock.onTankBlockAdded(h.getLevel(), h.absolutePos(p), null);
                 }
         TankBlockEntity c = TankMultiblock.getController(h.getLevel(), h.absolutePos(new BlockPos(x, y, z)));
-        if (c == null) throw new GameTestAssertException("tank did not form");
+        if (c == null) throw new GameTestFailure("tank did not form");
         if (water > 0) TankInteractions.changeWater(h.getLevel(), c, water);
         c.getTank().setWaterTemp(25F);
         c.getTank().setTargetTemp(25F);
@@ -72,7 +72,7 @@ public final class EpiphyteSideGameTests {
 
     private static ServerLevel interior(GameTestHelper h) {
         ServerLevel l = InteriorManager.interiorLevel(h.getLevel().getServer());
-        if (l == null) throw new GameTestAssertException("interior dimension not loaded");
+        if (l == null) throw new GameTestFailure("interior dimension not loaded");
         return l;
     }
 
@@ -83,9 +83,9 @@ public final class EpiphyteSideGameTests {
 
     private static ServerPlayer playerIn(GameTestHelper h, ServerLevel level, BlockPos at) {
         ServerPlayer sp = MockPlayers.serverPlayer(h);
-        sp.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0F, 0F);
+        sp.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), 0F, 0F, false);
         sp.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-        sp.getInventory().selected = 8;
+        sp.getInventory().setSelectedSlot(8);
         return sp;
     }
 
@@ -97,7 +97,7 @@ public final class EpiphyteSideGameTests {
     }
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** Every interior block of a plant's species with the plant's own blocks: their positions. */
@@ -201,7 +201,7 @@ public final class EpiphyteSideGameTests {
             check(in.getBlockState(stone).isAir(), "stone broken");
             check(r.plants().all().contains(p) && blocksOf(in, r, p).size() == before, "the fern stays: " + p);
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.succeed();
     }
@@ -289,7 +289,7 @@ public final class EpiphyteSideGameTests {
             use(sp, in, wool, Direction.NORTH, InteriorPlants.item(PlantSpecies.ANUBIAS_NANA, 0));
             check(r.plants().size() == 1, "no Anubias on wool: " + r.plants().all());
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
         h.runAfterDelay(20, () -> {
             for (int i = 0; i < 40; i++) InteriorPlants.grow(h.getLevel(), c, r, 0.5);

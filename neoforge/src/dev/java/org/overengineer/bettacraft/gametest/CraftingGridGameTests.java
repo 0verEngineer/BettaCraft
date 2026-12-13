@@ -11,10 +11,10 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -31,8 +31,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.equipment.CabinetBlockItem;
 import org.overengineer.bettacraft.equipment.CabinetRecipe;
@@ -65,7 +65,7 @@ public final class CraftingGridGameTests {
     /** One craft: the 3 x 3 grid (row by row) and how to check the result. */
     private record Craft(String name, List<ItemStack> grid, Class<?> recipe, java.util.function.Predicate<ItemStack> result) {}
 
-    private static ResourceLocation blockId(Item item) {
+    private static Identifier blockId(Item item) {
         return BuiltInRegistries.BLOCK.getKey(((BlockItem) item).getBlock());
     }
 
@@ -125,8 +125,10 @@ public final class CraftingGridGameTests {
         ServerLevel level = h.getLevel();
         for (Craft c : crafts()) {
             CraftingInput input = container(c.grid()).asCraftInput();
-            check(h, c, "getRecipeFor", level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level), input);
-            List<RecipeHolder<CraftingRecipe>> all = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, level);
+            check(h, c, "getRecipeFor", level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level), input);
+            @SuppressWarnings("unchecked") // 1.21.11: no getRecipesFor; every crafting recipe that matches
+            List<RecipeHolder<CraftingRecipe>> all = level.recipeAccess().getRecipes().stream()
+                    .filter(r -> r.value() instanceof CraftingRecipe cr && cr.matches(input, level)).map(r -> (RecipeHolder<CraftingRecipe>) r).toList();
             check(h, c, "getRecipesFor", all.stream().filter(r -> c.recipe().isInstance(r.value())).findFirst(), input);
             h.assertTrue(all.size() == 1, "getRecipesFor: only our recipe matches the " + c.name() + ": " + all.stream().map(RecipeHolder::id).toList());
             // asked without a level (some mods check recipes that way): the same answer
@@ -144,16 +146,16 @@ public final class CraftingGridGameTests {
             BlockPos crafter = new BlockPos(2 + k * 4, 2, 4), chest = crafter.north(), button = crafter.east();
             h.setBlock(chest, Blocks.CHEST.defaultBlockState());
             h.setBlock(crafter, Blocks.CRAFTER.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ORIENTATION, FrontAndTop.NORTH_UP));
-            CrafterBlockEntity be = (CrafterBlockEntity) h.getBlockEntity(crafter);
+            CrafterBlockEntity be = h.getBlockEntity(crafter, CrafterBlockEntity.class);
             for (int i = 0; i < 9; i++) be.setItem(i, crafts.get(k).grid().get(i).copy());
             h.setBlock(button, Blocks.REDSTONE_BLOCK.defaultBlockState());
             chests.add(chest);
         }
         h.succeedWhen(() -> {
             for (int k = 0; k < crafts.size(); k++) {
-                ChestBlockEntity chest = (ChestBlockEntity) h.getBlockEntity(chests.get(k));
+                ChestBlockEntity chest = h.getBlockEntity(chests.get(k), ChestBlockEntity.class);
                 ItemStack r = chest.getItem(0);
-                if (r.isEmpty()) throw new GameTestAssertException("the crafter has not made the " + crafts.get(k).name() + " yet");
+                if (r.isEmpty()) throw new GameTestFailure("the crafter has not made the " + crafts.get(k).name() + " yet");
                 h.assertTrue(crafts.get(k).result().test(r), "the crafter made " + r + " " + r.getComponents() + " for the " + crafts.get(k).name());
             }
         });

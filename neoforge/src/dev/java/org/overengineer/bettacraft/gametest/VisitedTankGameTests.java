@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.equipment.AirPumpBlock;
 import org.overengineer.bettacraft.equipment.DeviceSegmentBlock;
@@ -54,7 +54,7 @@ public final class VisitedTankGameTests {
     private static final String EMPTY = "empty_32x10x32";
     private static final String BATCH = "bettacraft_m795_visited";
     /** Distance 1 = block ticking (level 32), like the chunks around a player. */
-    private static final TicketType<ChunkPos> NEAR = TicketType.create("bettacraft_test_near_tank", java.util.Comparator.comparingLong(ChunkPos::toLong));
+    private static final TicketType NEAR = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION); // 1.21.11: not registered, not saved
 
     private VisitedTankGameTests() {}
 
@@ -65,7 +65,7 @@ public final class VisitedTankGameTests {
         BlockPos origin = h.absolutePos(BlockPos.ZERO);
         // 3000 blocks away: never loaded by another test; the chunk's middle, so the tank and its pump share one chunk
         ChunkPos chunk = new ChunkPos((origin.getX() >> 4) + 190, (origin.getZ() >> 4) + 190);
-        level.getChunkSource().addRegionTicket(NEAR, chunk, 1, chunk);
+        level.getChunkSource().addTicketWithRadius(NEAR, chunk, 1);
         level.getChunk(chunk.x, chunk.z); // loads it now
         BlockPos base = new BlockPos(chunk.getMinBlockX() + 8, y, chunk.getMinBlockZ() + 8);
         for (BlockPos p : BlockPos.betweenClosed(base.offset(-2, -1, -2), base.offset(2, 3, 2))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -73,14 +73,14 @@ public final class VisitedTankGameTests {
         level.setBlock(base, ModBlocks.TANK.get().defaultBlockState(), Block.UPDATE_ALL);
         TankMultiblock.onTankBlockAdded(level, base, null);
         TankBlockEntity c = TankMultiblock.getController(level, base);
-        if (c == null) throw new GameTestAssertException("tank did not form");
+        if (c == null) throw new GameTestFailure("tank did not form");
         TankInteractions.changeWater(level, c, c.getTank().capacityMb(), 0F);
         c.getTank().setWaterTemp(25F);
         c.getTank().setTargetTemp(25F);
         c.getTank().setWaterQuality(1F);
         level.setBlock(base.south(), ModBlocks.AIR_PUMP.get().defaultBlockState().setValue(AirPumpBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
         TankEquipment.invalidate(c);
-        if (InteriorManager.interiorLevel(level.getServer()) == null) throw new GameTestAssertException("no interior dimension");
+        if (InteriorManager.interiorLevel(level.getServer()) == null) throw new GameTestFailure("no interior dimension");
         InteriorRegion r = InteriorManager.ensureRegion(level, c);
         // the first air stone, low in the water
         BlockPos stone = r.toWorld(4, 0, 4);
@@ -91,7 +91,7 @@ public final class VisitedTankGameTests {
     /** The tank's controller now (a chunk that unloaded and loaded again has a new block entity). */
     private static TankBlockEntity ctl(Setup s) {
         TankBlockEntity c = TankMultiblock.getController(s.level(), s.c().getBlockPos());
-        if (c == null) throw new GameTestAssertException("the tank at " + s.c().getBlockPos() + " is not loaded");
+        if (c == null) throw new GameTestFailure("the tank at " + s.c().getBlockPos() + " is not loaded");
         return c;
     }
 
@@ -130,8 +130,8 @@ public final class VisitedTankGameTests {
         };
         Runnable cleanup = () -> {
             if (InteriorManager.isInterior(p.level())) InteriorManager.leave(p);
-            p.getServer().getPlayerList().remove(p);
-            level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+            p.level().getServer().getPlayerList().remove(p);
+            level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1);
         };
         if (emptyLevel) ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0); // a player stood there until now
         TestGuards.atEnd(h, cleanup);
@@ -143,10 +143,10 @@ public final class VisitedTankGameTests {
                 })
                 .thenExecute(() -> {
                     Vec3 front = Vec3.atBottomCenterOf(s.c().getBlockPos().west(2));
-                    p.teleportTo(level, front.x, front.y, front.z, 0, 0);
+                    p.teleportTo(level, front.x, front.y, front.z, java.util.Set.of(), 0, 0, false);
                     InteriorManager.enter(p, s.c().getBlockPos());
                     h.assertTrue(InteriorManager.isInterior(p.level()), "the player is inside");
-                    level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk()); // no player near the tank any more
+                    level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1); // no player near the tank any more
                 })
                 .thenExecuteAfter(30, () -> { // the ticket levels have settled, the occupants are counted
                     markEmpty.run();
@@ -177,7 +177,7 @@ public final class VisitedTankGameTests {
                     h.assertTrue(VisitedTankCare.deviceTicks > devicesBefore[0], "the feeder on the tank was ticked along");
                     h.assertTrue(active(h, moved), "still bubbling");
                     InteriorManager.leave(p);
-                    level.getChunkSource().addRegionTicket(NEAR, s.chunk(), 1, s.chunk()); // the player is back at the tank
+                    level.getChunkSource().addTicketWithRadius(NEAR, s.chunk(), 1); // the player is back at the tank
                 })
                 .thenExecuteAfter(45, () -> h.assertTrue(active(h, moved), "after leaving it still bubbles"))
                 .thenSucceed();
@@ -227,8 +227,8 @@ public final class VisitedTankGameTests {
         Runnable markEmpty = () -> ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(Math.max(301, ((ServerLevelEmptyTimeAccessor) level).bettacraft$emptyTime()));
         TestGuards.atEnd(h, () -> {
             if (InteriorManager.isInterior(p.level())) InteriorManager.leave(p);
-            p.getServer().getPlayerList().remove(p);
-            level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+            p.level().getServer().getPlayerList().remove(p);
+            level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1);
         });
         ((ServerLevelEmptyTimeAccessor) level).bettacraft$setEmptyTime(0);
         long[] demand = {0}, store = {0}, steps = {0, 0};
@@ -249,10 +249,10 @@ public final class VisitedTankGameTests {
                     c.getTank().setPowerBuffer(demand[0] * 20 * 3); // three care steps' worth
                     store[0] = c.getTank().powerBuffer();
                     Vec3 front = Vec3.atBottomCenterOf(base.west(2));
-                    p.teleportTo(level, front.x, front.y, front.z, 0, 0);
+                    p.teleportTo(level, front.x, front.y, front.z, java.util.Set.of(), 0, 0, false);
                     InteriorManager.enter(p, base);
                     h.assertTrue(InteriorManager.isInterior(p.level()), "the player is inside");
-                    level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+                    level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1);
                     markEmpty.run();
                     steps[0] = TankCare.lastCareTick(c);
                 })
@@ -268,7 +268,7 @@ public final class VisitedTankGameTests {
                     h.assertTrue(TankCare.lastCareTick(c) - steps[0] >= 560, "the care ran the whole visit: " + steps[0] + " -> " + TankCare.lastCareTick(c));
                     h.assertTrue(c.getTank().powerBuffer() == store[0], "nothing drawn while driven: " + c.getTank().powerBuffer() + " of " + store[0]);
                     InteriorManager.leave(p);
-                    level.getChunkSource().addRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+                    level.getChunkSource().addTicketWithRadius(NEAR, s.chunk(), 1);
                 })
                 .thenExecuteAfter(45, () -> h.assertTrue(ctl(s).getTank().powerBuffer() < store[0], "a ticking level draws again: "
                         + ctl(s).getTank().powerBuffer() + " of " + store[0]))
@@ -286,7 +286,7 @@ public final class VisitedTankGameTests {
         level.setBlock(base, ModBlocks.TANK.get().defaultBlockState(), Block.UPDATE_ALL);
         TankMultiblock.onTankBlockAdded(level, base, null);
         TankBlockEntity c = TankMultiblock.getController(level, base);
-        if (c == null) throw new GameTestAssertException("tank did not form");
+        if (c == null) throw new GameTestFailure("tank did not form");
         TankInteractions.changeWater(level, c, c.getTank().capacityMb(), 0F);
         c.getTank().setWaterTemp(25F);
         c.getTank().setTargetTemp(25F);
@@ -299,14 +299,14 @@ public final class VisitedTankGameTests {
         List<Long> careTicks = new ArrayList<>();
         Runnable cleanup = () -> {
             if (InteriorManager.isInterior(p.level())) InteriorManager.leave(p);
-            p.getServer().getPlayerList().remove(p);
+            p.level().getServer().getPlayerList().remove(p);
         };
         TestGuards.atEnd(h, cleanup);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(active(h, stone), "the first air stone bubbles"))
                 .thenExecute(() -> {
                     Vec3 front = Vec3.atBottomCenterOf(base.west(2));
-                    p.teleportTo(level, front.x, front.y, front.z, 0, 0);
+                    p.teleportTo(level, front.x, front.y, front.z, java.util.Set.of(), 0, 0, false);
                     InteriorManager.enter(p, base);
                     h.assertTrue(InteriorManager.isInterior(p.level()), "the player is inside");
                 })
@@ -345,7 +345,7 @@ public final class VisitedTankGameTests {
         BlockState pumpState = level.getBlockState(pump);
         long key = BlockPos.asLong(4, 0, 4);
         java.util.function.Supplier<Boolean> indexed = () -> InteriorManager.equipment(level.getServer(), s.r()).outletActive(key);
-        TestGuards.atEnd(h, () -> level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk()));
+        TestGuards.atEnd(h, () -> level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1));
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(Boolean.TRUE.equals(indexed.get()), "the stone bubbles first"))
                 .thenWaitUntil(() -> h.assertFalse(in.isLoaded(s.stone()), "the interior chunk of the stone unloads (nobody inside)"))
@@ -378,9 +378,9 @@ public final class VisitedTankGameTests {
         Runnable cleanup = () -> {
             for (ServerPlayer p : players) {
                 if (InteriorManager.isInterior(p.level())) InteriorManager.leave(p);
-                p.getServer().getPlayerList().remove(p);
+                p.level().getServer().getPlayerList().remove(p);
             }
-            for (Setup s : tanks) level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+            for (Setup s : tanks) level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1);
         };
         long[] t0 = new long[5];
         TestGuards.atEnd(h, cleanup);
@@ -391,10 +391,10 @@ public final class VisitedTankGameTests {
             ServerPlayer p = MockPlayers.serverPlayer(h);
             players.add(p);
             Vec3 front = Vec3.atBottomCenterOf(s.c().getBlockPos().west(2));
-            p.teleportTo(level, front.x, front.y, front.z, 0, 0);
+            p.teleportTo(level, front.x, front.y, front.z, java.util.Set.of(), 0, 0, false);
             InteriorManager.enter(p, s.c().getBlockPos());
-            if (!InteriorManager.isInterior(p.level())) throw new GameTestAssertException("player " + i + " did not get in");
-            level.getChunkSource().removeRegionTicket(NEAR, s.chunk(), 1, s.chunk());
+            if (!InteriorManager.isInterior(p.level())) throw new GameTestFailure("player " + i + " did not get in");
+            level.getChunkSource().removeTicketWithRadius(NEAR, s.chunk(), 1);
         }
         h.startSequence()
                 .thenExecuteAfter(30, () -> {
@@ -425,13 +425,13 @@ public final class VisitedTankGameTests {
     }
 
     private static Setup buildAt(GameTestHelper h, ServerLevel level, ChunkPos chunk, int y) {
-        level.getChunkSource().addRegionTicket(NEAR, chunk, 1, chunk);
+        level.getChunkSource().addTicketWithRadius(NEAR, chunk, 1);
         level.getChunk(chunk.x, chunk.z);
         BlockPos base = new BlockPos(chunk.getMinBlockX() + 8, y, chunk.getMinBlockZ() + 8);
         level.setBlock(base, ModBlocks.TANK.get().defaultBlockState(), Block.UPDATE_ALL);
         TankMultiblock.onTankBlockAdded(level, base, null);
         TankBlockEntity c = TankMultiblock.getController(level, base);
-        if (c == null) throw new GameTestAssertException("tank did not form");
+        if (c == null) throw new GameTestFailure("tank did not form");
         TankInteractions.changeWater(level, c, c.getTank().capacityMb(), 0F);
         level.setBlock(base.south(), ModBlocks.AIR_PUMP.get().defaultBlockState().setValue(AirPumpBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
         TankEquipment.invalidate(c);

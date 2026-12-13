@@ -107,8 +107,8 @@ final class DevClientSmokeM796Epi {
     }
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         BlockPos b = p.blockPosition().offset(-1, 0, 6);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -6), b.offset(8, 5, 6))) {
@@ -169,19 +169,19 @@ final class DevClientSmokeM796Epi {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     /** The player in the interior with the eye at local (x, y, z), looking at the centre of local block (tx, ty, tz). */
     private void stand(ServerPlayer p, double x, double y, double z, int tx, int ty, int tz) {
-        ServerLevel in = InteriorManager.interiorLevel(p.server);
+        ServerLevel in = InteriorManager.interiorLevel(p.level().getServer());
         if (in == null || region == null) return;
         Vec3 eye = new Vec3(region.originX() + x, InteriorRegion.BASE_Y + y, region.originZ() + z);
         Vec3 target = Vec3.atCenterOf(region.toWorld(tx, ty, tz));
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        p.teleportTo(in, eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch);
+        p.teleportTo(in, eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false);
     }
 
     private void then(int delay, Runnable action) {
@@ -194,7 +194,7 @@ final class DevClientSmokeM796Epi {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -219,7 +219,7 @@ final class DevClientSmokeM796Epi {
 
     private void shot(String name) {
         String tag = PACK.isEmpty() ? "" : "_" + PACK.replaceAll("[^A-Za-z]", "").toLowerCase(java.util.Locale.ROOT);
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + tag + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796epi_" + name + tag + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 
     /** Switches Iris (when installed) to a pack; the first call remembers the old settings. */

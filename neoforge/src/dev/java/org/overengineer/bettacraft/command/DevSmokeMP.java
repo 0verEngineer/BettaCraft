@@ -1204,7 +1204,7 @@ public final class DevSmokeMP {
                 if (p == null) continue;
                 p.closeContainer();
                 p.resetFallDistance();
-                p.teleportTo(level, at.getX() + 1.5, at.getY(), at.getZ() - 2.0, 0F, 30F);
+                p.teleportTo(level, at.getX() + 1.5, at.getY(), at.getZ() - 2.0, java.util.Set.of(), 0F, 30F, false);
                 if (level.getBlockEntity(n.equals(P1) ? at.east() : at.south()) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
                     org.overengineer.bettacraft.equipment.CabinetMenu.open(p, cab);
                 }

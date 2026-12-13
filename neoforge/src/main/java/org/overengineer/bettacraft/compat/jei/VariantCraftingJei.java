@@ -7,7 +7,6 @@ import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.ICraftingCategoryExtension;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -21,9 +20,18 @@ import org.overengineer.bettacraft.compat.RecipeViewerVariants;
  */
 final class VariantCraftingJei<R extends CraftingRecipe> implements ICraftingCategoryExtension<R> {
     @Override
+    public List<net.minecraft.world.item.crafting.display.SlotDisplay> getIngredients(RecipeHolder<R> holder) {
+        List<net.minecraft.world.item.crafting.display.SlotDisplay> out = new ArrayList<>();
+        if (!(holder.value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) return out;
+        for (var o : shaped.getIngredients()) out.add(o.map(net.minecraft.world.item.crafting.Ingredient::display)
+                .orElse(net.minecraft.world.item.crafting.display.SlotDisplay.Empty.INSTANCE));
+        return out;
+    }
+
+    @Override
     public void setRecipe(RecipeHolder<R> holder, IRecipeLayoutBuilder builder, ICraftingGridHelper grid, IFocusGroup focuses) {
-        var level = Minecraft.getInstance().level;
-        var layout = RecipeViewerVariants.layout(holder.value(), level == null ? null : level.getRecipeManager(), level == null ? null : level.registryAccess());
+        // 1.21.11: the client has no recipe manager; the stone pairs come with our recipe sync (RecipeViewerVariants)
+        var layout = RecipeViewerVariants.layout(holder.value(), null, null);
         if (layout == null) return;
         List<List<ItemStack>> inputs = new ArrayList<>();
         for (int i = 0; i < 9; i++) {

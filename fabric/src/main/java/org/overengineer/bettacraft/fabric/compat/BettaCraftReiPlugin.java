@@ -38,14 +38,6 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
         registry.addWorkstations(FOOD_MAKER, EntryStacks.of(ModItems.FOOD_MAKER.get()));
     }
 
-    /** M79.5: tanks, cabinets and lights of different glass, wood or colour are different entries (the key is shared with JEI and EMI). */
-    @Override
-    public void registerItemComparators(me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry registry) {
-        for (var item : org.overengineer.bettacraft.compat.RecipeViewerSubtypes.items()) {
-            registry.register((context, stack) -> org.overengineer.bettacraft.compat.RecipeViewerSubtypes.key(stack).hashCode(), item);
-        }
-    }
-
     /** M62: the tank menu grows with the screen beyond its slot frame: REI keeps clear of the whole panel. */
     @Override
     public void registerExclusionZones(me.shedaniel.rei.api.client.registry.screen.ExclusionZones zones) {
@@ -57,12 +49,11 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        var rm = registry.getRecipeManager();
-        for (var h : rm.getAllRecipesFor(ModRecipes.CRUCIBLE_TYPE.get())) registry.add(new Simple(CRUCIBLE, h.value().ingredients(), h.value().result()));
-        for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)) {
-            registry.add(new Simple(FOOD_MAKER, h.value().ingredients(), h.value().result()));
-        }
-        registerVariants(registry, rm);
+        // M52b: clients have no recipe manager since 1.21.2: the recipes our recipe sync sent (crafting.RecipeSync)
+        var synced = org.overengineer.bettacraft.crafting.RecipeSync.client();
+        for (var h : synced.crucible()) registry.add(new Simple(CRUCIBLE, h.value().ingredients(), h.value().result()));
+        for (var h : synced.foodMaker()) registry.add(new Simple(FOOD_MAKER, h.value().ingredients(), h.value().result()));
+        registerVariants(registry, synced.variants());
         for (RecipeViewerInfo.Page p : RecipeViewerInfo.pages()) {
             BuiltinClientPlugin.getInstance().registerInformation(EntryIngredients.ofItemStacks(p.stacks()), p.stacks().get(0).getHoverName(),
                     lines -> {
@@ -74,22 +65,27 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
 
     /**
      * M79.6: one crafting display per variant of the cabinet (planks), stone cabinet (stone) and tank (glass) recipes, so every
-     * cabinet and tank of the list finds its recipe; REI's own display of those recipes (one result only) is hidden.
+     * cabinet and tank of the list finds its recipe; REI's own display of those recipes (one result only) is hidden. 1.21.11: the
+     * recipes come with our recipe sync; REI's own displays come from the server, told apart by their recipe id.
      */
-    private static void registerVariants(DisplayRegistry registry, net.minecraft.world.item.crafting.RecipeManager rm) {
-        var level = net.minecraft.client.Minecraft.getInstance().level;
-        var registries = level == null ? null : level.registryAccess();
-        for (var h : rm.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
-            var layout = org.overengineer.bettacraft.compat.RecipeViewerVariants.layout(h.value(), rm, registries);
+    private static void registerVariants(DisplayRegistry registry, List<net.minecraft.world.item.crafting.RecipeHolder<?>> recipes) {
+        java.util.Set<net.minecraft.resources.Identifier> plain = new java.util.HashSet<>();
+        for (var h : recipes) {
+            var layout = org.overengineer.bettacraft.compat.RecipeViewerVariants.layout(h.value(), null, null);
             if (layout == null) continue;
+            net.minecraft.resources.Identifier id = h.id().identifier();
+            plain.add(id);
             for (var v : layout.variants()) {
                 List<EntryIngredient> in = new ArrayList<>();
                 for (int i = 0; i < 9; i++) in.add(EntryIngredients.ofItemStacks(layout.slot(v, i)));
-                registry.add(new me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapedDisplay(h, in, List.of(EntryIngredients.of(v.output())), 3, 3));
+                net.minecraft.resources.Identifier vid = net.minecraft.resources.Identifier.fromNamespaceAndPath(id.getNamespace(),
+                        id.getPath() + "/" + v.material().getNamespace() + "/" + v.material().getPath());
+                registry.add(new me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapedDisplay(in, List.of(EntryIngredients.of(v.output())),
+                        java.util.Optional.of(vid), 3, 3));
             }
         }
-        registry.registerVisibilityPredicate((category, display) -> display instanceof me.shedaniel.rei.plugin.common.displays.crafting.DefaultShapedDisplay d
-                && d.getOptionalRecipe().map(r -> org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(r.value())).orElse(false)
+        registry.registerVisibilityPredicate((category, display) -> display instanceof me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay
+                && display.getDisplayLocation().map(plain::contains).orElse(false)
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
     }
 

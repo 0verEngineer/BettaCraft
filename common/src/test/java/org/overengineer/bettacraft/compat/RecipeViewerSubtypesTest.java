@@ -3,14 +3,14 @@ package org.overengineer.bettacraft.compat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import org.junit.jupiter.api.Test;
 import org.overengineer.bettacraft.tank.TankStyle;
 
 class RecipeViewerSubtypesTest {
-    private static final ResourceLocation GLASS = ResourceLocation.parse("minecraft:glass");
-    private static final ResourceLocation TINTED = ResourceLocation.parse("minecraft:tinted_glass");
+    private static final Identifier GLASS = Identifier.parse("minecraft:glass");
+    private static final Identifier TINTED = Identifier.parse("minecraft:tinted_glass");
 
     @Test
     void textured_and_clean_tanks_differ() {
@@ -29,8 +29,8 @@ class RecipeViewerSubtypesTest {
 
     @Test
     void cabinets_differ_by_wood() {
-        assertNotEquals(RecipeViewerSubtypes.cabinetKey(ResourceLocation.parse("minecraft:oak_planks")),
-                RecipeViewerSubtypes.cabinetKey(ResourceLocation.parse("minecraft:stone_bricks")));
+        assertNotEquals(RecipeViewerSubtypes.cabinetKey(Identifier.parse("minecraft:oak_planks")),
+                RecipeViewerSubtypes.cabinetKey(Identifier.parse("minecraft:stone_bricks")));
     }
 
     @Test

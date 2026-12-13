@@ -566,7 +566,7 @@ final class DevClientSmokeMP {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.screen instanceof org.overengineer.bettacraft.client.screen.CabinetScreen s && mc.gameMode != null) {
                     var m = s.getMenu();
-                    mc.gameMode.handleInventoryMouseClick(m.containerId, m.player0() + 27 + mc.player.getInventory().selected, 0,
+                    mc.gameMode.handleInventoryMouseClick(m.containerId, m.player0() + 27 + mc.player.getInventory().getSelectedSlot(), 0,
                             net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
                     send("cabmove ok");
                 } else {

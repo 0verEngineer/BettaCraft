@@ -85,7 +85,7 @@ public final class PondFeeding {
                 int n = feedOne(level, be, live, stack);
                 if (n <= 0) break;
                 fed += n;
-                what = stack.getDescriptionId();
+                what = stack.getItem().getDescriptionId();
                 // M79.9: a bottled food leaves its glass floating there
                 ItemStack e = org.overengineer.bettacraft.food.FoodBottles.empties(stack, 1);
                 stack.shrink(1);
