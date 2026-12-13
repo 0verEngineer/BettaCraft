@@ -211,8 +211,10 @@ public final class InfoLines {
                 if (e.contains("stage") && !LifeStage.ADULT.id().equals(e.getStringOr("stage", ""))) {
                     line.append(" (").append(Component.translatable(LifeStage.byId(e.getStringOr("stage", "")).translationKey())).append(")");
                 }
-                line.append(" ").append(pct(e.getFloatOr("health", 0f)));
+                line.append(" ").append(pct(e.getFloatOr("health", 0F)));
                 if (e.getBooleanOr("sick", false)) line.append(" ").append(Component.translatable("gui.bettacraft.fish.sick").withStyle(ChatFormatting.RED));
+                // M79.9: more than half hungry
+                if (e.getBooleanOr("hungry", false)) line.append(" ").append(Component.translatable("jade.bettacraft.betta.hungry").withStyle(ChatFormatting.GOLD));
                 out.add(line);
             }
         }
