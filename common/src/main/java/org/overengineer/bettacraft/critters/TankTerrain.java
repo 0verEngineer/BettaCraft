@@ -17,8 +17,8 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
  */
 public final class TankTerrain implements CritterMovement.Terrain {
     /** Gap between the outer face of the glass and the miniature (as in {@code MiniatureRenderer}; M79.6: the glass' inner face). */
-    public static final double MARGIN = org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2b): behind the water's faces
-    /** M79.9: the lowest ground of an animal, the miniature's floor (2b: a quarter pixel above the water's bottom face, in the water). */
+    public static final double MARGIN = org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2c): at the glass, like the water
+    /** M79.9: the lowest ground of an animal, the miniature's floor (2c: in the plane of the water's bottom face). */
     static final double FLOOR = org.overengineer.bettacraft.tank.TankGlass.MINIATURE;
 
     private final TankData t;

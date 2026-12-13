@@ -112,4 +112,19 @@ public final class IrisCompat {
         } catch (Throwable ignored) {
         }
     }
+
+    /**
+     * M79.9 (2c): Iris draws {@code to} with the shader pack's programs of {@code from} (main and shadow pass;
+     * {@code net.irisshaders.iris.pipeline.IrisPipelines#copyPipeline}). Iris maps every pipeline it knows to a program and does
+     * not know ours (the miniature's terrain pipelines with a polygon offset). Without Iris, or if that method is missing, nothing.
+     */
+    public static void copyPipeline(com.mojang.renderpearl.api.pipeline.RenderPipeline from, com.mojang.renderpearl.api.pipeline.RenderPipeline to) {
+        if (API == null) return;
+        try {
+            Class<?> c = Class.forName("net.irisshaders.iris.pipeline.IrisPipelines");
+            c.getMethod("copyPipeline", com.mojang.renderpearl.api.pipeline.RenderPipeline.class, com.mojang.renderpearl.api.pipeline.RenderPipeline.class).invoke(null, from, to);
+        } catch (Throwable t) {
+            MiniatureRenderer.LOGGER.warn("Iris' pipelines could not be extended; the miniature's blocks at the glass may be drawn without the shader pack", t);
+        }
+    }
 }
