@@ -55,7 +55,36 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         runtime = jeiRuntime;
         removed.clear();
         hiddenCategories.clear();
+        hideVariantRecipes(jeiRuntime);
         applyFeatures();
+    }
+
+    /** The recipes the plugin reads: the ones the server sent (Fabric's JEI starts before the client level exists). */
+    @javax.annotation.Nullable
+    private static net.minecraft.world.item.crafting.RecipeManager recipes() {
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        var mcLevel = net.minecraft.client.Minecraft.getInstance().level;
+        return connection != null ? connection.getRecipeManager() : mcLevel != null ? mcLevel.getRecipeManager() : null;
+    }
+
+    @javax.annotation.Nullable
+    private static net.minecraft.core.HolderLookup.Provider registries() {
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        return connection != null ? connection.registryAccess() : null;
+    }
+
+    /**
+     * M80: the cabinet, stone cabinet and tank recipes show one display recipe per material ({@link #registerRecipes}); the
+     * recipes themselves (one result only) are hidden.
+     */
+    private static void hideVariantRecipes(mezz.jei.api.runtime.IJeiRuntime rt) {
+        var rm = recipes();
+        if (rm == null) return;
+        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> hide = new ArrayList<>();
+        for (var h : rm.getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING)) {
+            if (org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(h.value())) hide.add(h);
+        }
+        if (!hide.isEmpty()) rt.getRecipeManager().hideRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, hide);
     }
 
     @Override
@@ -169,18 +198,6 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
                 });
     }
 
-    /**
-     * M21.7: the stone cabinet recipe with matching stones, slabs and cabinets; M79.6: also the wooden cabinet (every planks)
-     * and the tank (every glass), so each cabinet and tank of the list finds its recipe.
-     */
-    @Override
-    public void registerVanillaCategoryExtensions(mezz.jei.api.registration.IVanillaCategoryExtensionRegistration registration) {
-        var crafting = registration.getCraftingCategory();
-        crafting.addExtension(org.overengineer.bettacraft.equipment.StoneCabinetRecipe.class, new VariantCraftingJei<>());
-        crafting.addExtension(org.overengineer.bettacraft.equipment.CabinetRecipe.class, new VariantCraftingJei<>());
-        crafting.addExtension(org.overengineer.bettacraft.tank.TankRecipe.class, new VariantCraftingJei<>());
-    }
-
     /** M24: the crucible. */
     @Override
     public void registerCategories(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
@@ -198,10 +215,11 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         // M24: the melts of the crucible (from the recipe manager of the world)
         // M52: the recipes the server sent (Fabric's JEI starts before the client level exists)
-        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
-        var mcLevel = net.minecraft.client.Minecraft.getInstance().level;
-        var rm = connection != null ? connection.getRecipeManager() : mcLevel != null ? mcLevel.getRecipeManager() : null;
+        var rm = recipes();
         if (rm != null) {
+            // M80: one crafting recipe per material of the cabinet, stone cabinet and tank (the recipes themselves are hidden)
+            registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING,
+                    org.overengineer.bettacraft.compat.RecipeViewerVariants.displayRecipes(rm, registries()));
             registration.addRecipes(CrucibleJei.TYPE, rm.getAllRecipesFor(org.overengineer.bettacraft.registry.ModRecipes.CRUCIBLE_TYPE.get())
                     .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
             registration.addRecipes(FoodMakerJei.TYPE, org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)
