@@ -99,6 +99,7 @@ final class DevSmokeM9 {
         }
         tub.setWater(1000);
         tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT, 4), false);
+        tub.automation().insertItem(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 8), false); // M79.9: larvae go into bottles
         int larvae = tub.advance(level, 3.0);
         for (int i = 0; i < 4; i++) hatch.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(ModItems.SALT_WATER_BOTTLE.get()), false);
         if (hatch.items().getStackInSlot(CultureTubBlockEntity.INPUT).isEmpty()) {

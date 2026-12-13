@@ -28,7 +28,7 @@ Bettas need food at least **once a day**. A fish counts as hungry one day after 
    sometimes a bit of [duckweed](plants/floating_plants.md) comes up with it.
 2. **Mosquito larvae:** heat the bottle in a furnace, smoker or on a campfire and the larvae hatch, or breed them in a
    [larva tub](food/live_food.md). Mining mud in a
-   swamp sometimes drops <ItemLink id="bettacraft:mosquito_larvae" /> as well.
+   swamp sometimes drops <ItemLink id="bettacraft:mosquito_larvae" /> as well, if you carry an empty glass bottle for them.
 3. **Betta pellets:** raw fish (cod, salmon or the fish of other mods), mosquito larvae, bone meal and dried kelp give 8
    <ItemLink id="bettacraft:betta_pellets" />.
 
@@ -67,7 +67,7 @@ Overfeeding does no harm.
 ## Obtaining
 
 * <ItemLink id="bettacraft:swamp_water_bottle" />: **Glass bottle** filled with water in swamps.
-* <ItemLink id="bettacraft:mosquito_larvae" />: **Breaking mud** in swamps: 4 % per block.
+* <ItemLink id="bettacraft:mosquito_larvae" />: **Breaking mud** in swamps: 4 % per block, with an empty glass bottle in your inventory.
 * <ItemLink id="bettacraft:betta_pellets" />: **[Aquarist villager](getting_started/aquarist.md)** (Novice): 8 for 1 emerald; one of about 4 in this offer (config `features.sources.aquaristVillager`).
 * <ItemLink id="bettacraft:betta_pellets" />: **[Food maker](food/food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 

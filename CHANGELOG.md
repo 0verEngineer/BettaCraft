@@ -106,6 +106,13 @@ and a cabinet group holds two heaters or coolers per external filter.
   missing), food thrown into a pond leaves the bottle floating, the hired aquarist puts the bottles into the chests at his
   workplace. The food maker keeps one bottle per item it used (it kept one per slot, and only when the slot ran empty),
   and hoppers take them out of its inputs; a daphnia barrel keeps the jar of daphnia put in as a starter.
+- Since bottled food gives its glass back, the food that came into being without a bottle made glass bottles from nothing.
+  Now it takes one: the larva tub fills its larvae into empty glass bottles like the artemia hatchery (bottles by hand,
+  hopper or pipe; the larvae are taken with an empty hand); the daphnia barrel fills its daphnia into the bottles it keeps
+  (from green water, jarred starters and bottles put in), the net uses those first and then the player's, hoppers and the
+  live food pump take only as many as there are bottles (the pump puts the bottle back); daphnia from swamp water go into
+  a second empty bottle the player carries and mosquito larvae from mud need one too (otherwise a message says so); the
+  rotifer culture recipes take an empty bottle per culture (they gave all ingredient bottles back on top).
 - Trees built in a tank made the frame rate drop near the tank: their leaves were taken for swaying water plants and
   drawn anew on the CPU every frame. Leaves now stand still (a pack can still name them in `#bettacraft:swaying_plants`).
 - Faster miniatures: the substrate's underside is only drawn where the tank's bottom can be seen (half the floor's
