@@ -67,6 +67,9 @@ final class DevClientSmokeOverlays {
     private volatile boolean serverDone;
     /** M71 part D: where the player's feet stay until the next look (no falling, no sinking in water while sneaking). */
     private volatile Vec3 hold;
+    /** Ports: the looked-at animal is held where it was aimed at (a frozen pond fish drifted in the water's flow and the ray missed it). */
+    private volatile java.util.UUID holdEntity;
+    private volatile Vec3 holdEntityPos;
     private int shot;
 
     DevClientSmokeOverlays() {
@@ -148,11 +151,14 @@ final class DevClientSmokeOverlays {
             if (t.entity != null) {
                 Entity e = level.getEntity(t.entity);
                 at = e == null ? Vec3.atCenterOf(t.pos) : e.getBoundingBox().getCenter();
+                holdEntity = e == null ? null : e.getUUID();
+                holdEntityPos = e == null ? null : e.position();
                 Direction d = t.from == null ? Direction.NORTH : t.from;
                 if (t.eye != null) eye = at.add(t.eye);
                 else if (d == Direction.NORTH && level.getBlockState(t.pos).getBlock() instanceof TankBlock) eye = new Vec3(at.x, at.y, t.pos.getZ() - 0.9);
                 else eye = at.add(d.getStepX() * 1.6, d.getStepY() * 1.6, d.getStepZ() * 1.6);
             } else {
+                holdEntity = null;
                 Direction d = t.from != null ? t.from : free(level, t.pos);
                 // the centre of the block's shape (a lid, a panel, a pipe port is thin: the block's centre would be missed)
                 var shape = level.getBlockState(t.pos).getShape(level, t.pos);
@@ -325,6 +331,15 @@ final class DevClientSmokeOverlays {
             mc.player.setDeltaMovement(Vec3.ZERO);
             Vec3 h = hold;
             if (h != null) mc.player.setPos(h.x, h.y, h.z);
+            java.util.UUID he = holdEntity;
+            Vec3 hp = holdEntityPos;
+            if (he != null && hp != null) server(p -> {
+                Entity e = p.serverLevel().getEntity(he);
+                if (e != null) {
+                    e.setDeltaMovement(Vec3.ZERO);
+                    if (e.position().distanceToSqr(hp) > 1.0E-6) e.setPos(hp.x, hp.y, hp.z);
+                }
+            });
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen || mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen) mc.setScreen(null);
         if (steps.isEmpty()) return true;
