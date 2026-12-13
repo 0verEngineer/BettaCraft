@@ -15,7 +15,9 @@ item_ids:
 </GameScene>
 
 Aquarien brauchen **Wasserwechsel**, weil sich [Nitrat](../aquarium/nitrate.md) anreichert. Von Hand: mit einem leeren
-Eimer Wasser abschöpfen und frisches einfüllen (25 % eines 4-Block-Aquariums sind ein Eimer). Frischwasser hat die
+Eimer Wasser abschöpfen und frisches einfüllen (25 % eines 4-Block-Aquariums sind ein Eimer). Kleine Aquarien mit Tieren
+wechselst du mit **Glasflaschen**: Eine leere Flasche schöpft 250 mB ab, eine Wasserflasche gießt 250 mB ein (ein Eimer
+würde das Wasser unter die Mindestfüllung bringen). Frischwasser hat die
 Temperatur der Umgebung, ein großer Wechsel ist also ein kühler Wasserwechsel (Panzerwelse lieben ihn).
 
 Die <ItemLink id="bettacraft:water_change_controller" /> macht das selbst, und sie **füllt** verdunstetes Wasser **nach**.

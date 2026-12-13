@@ -16,6 +16,8 @@ places of the world is not changed.
 |---|---|
 | Water bucket on the aquarium | +1000 mB |
 | Empty bucket on the aquarium | −1000 mB, you get a water bucket |
+| Water bottle (or a salt or swamp water bottle) on the aquarium | +250 mB, you keep the empty bottle |
+| Empty glass bottle on the aquarium | −250 mB, you get a water bottle (salt water bottle from a marine aquarium) |
 | Betta bucket | +1000 mB and the fish |
 | Fish bag | +100 mB and the fish |
 | Taking a fish out with a bucket (menu) | −1000 mB |
@@ -23,7 +25,7 @@ places of the world is not changed.
 
 * Animals can be put in from **50 %** fill (`tank.minFillToInsert`).
 * While animals live in it (also only shrimp, snails or crayfish), you cannot drain the aquarium below that level: not
-  with an empty bucket, not by pipes, pumps, the water changer or the aquarist.
+  with an empty bucket or bottle, not by pipes, pumps, the water changer or the aquarist.
 * The aquarium is open at the top but the walls are closed: the water does not flow out.
 * You can swim in big aquariums yourself. The inhabitants cannot jump out: the top acts as a lid for them, but not for
   players.
