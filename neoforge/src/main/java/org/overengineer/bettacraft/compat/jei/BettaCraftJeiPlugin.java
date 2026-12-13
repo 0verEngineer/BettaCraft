@@ -51,7 +51,25 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         runtime = jeiRuntime;
         removed.clear();
         hiddenCategories.clear();
+        hideVariantRecipes(jeiRuntime);
         applyFeatures();
+    }
+
+    /**
+     * M80: the cabinet, stone cabinet and tank recipes show one display recipe per material ({@link #registerRecipes}); the
+     * recipes themselves (one result only) are hidden.
+     */
+    private static void hideVariantRecipes(mezz.jei.api.runtime.IJeiRuntime rt) {
+        // ports: the client has no recipe manager: the recipes of our recipe sync (equal to JEI's by their id)
+        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> hide = new ArrayList<>();
+        for (var h : org.overengineer.bettacraft.crafting.RecipeSync.client().variants()) {
+            if (h.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe) {
+                @SuppressWarnings("unchecked")
+                var c = (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>) (Object) h;
+                hide.add(c);
+            }
+        }
+        if (!hide.isEmpty()) rt.getRecipeManager().hideRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, hide);
     }
 
     @Override
@@ -165,18 +183,6 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
                 });
     }
 
-    /**
-     * M21.7: the stone cabinet recipe with matching stones, slabs and cabinets; M79.6: also the wooden cabinet (every planks)
-     * and the tank (every glass), so each cabinet and tank of the list finds its recipe.
-     */
-    @Override
-    public void registerVanillaCategoryExtensions(mezz.jei.api.registration.IVanillaCategoryExtensionRegistration registration) {
-        var crafting = registration.getCraftingCategory();
-        crafting.addExtension(org.overengineer.bettacraft.equipment.StoneCabinetRecipe.class, new VariantCraftingJei<>());
-        crafting.addExtension(org.overengineer.bettacraft.equipment.CabinetRecipe.class, new VariantCraftingJei<>());
-        crafting.addExtension(org.overengineer.bettacraft.tank.TankRecipe.class, new VariantCraftingJei<>());
-    }
-
     /** M24: the crucible. */
     @Override
     public void registerCategories(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
@@ -198,18 +204,10 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         var synced = org.overengineer.bettacraft.crafting.RecipeSync.client();
         registration.addRecipes(CrucibleJei.TYPE, synced.crucible().stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         registration.addRecipes(FoodMakerJei.TYPE, synced.foodMaker().stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList()); // M26 part b
-        // M79.6: JEI on Fabric gets no crafting recipes of the server since 1.21.2 (NeoForge sends them): the cabinet and tank
-        // recipes of our recipe sync go into its crafting category there (VariantCraftingJei shows their variants)
-        if ("fabric".equals(org.overengineer.bettacraft.platform.Platform.get().loader())) {
-            List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> crafting = new ArrayList<>();
-            for (var h : synced.variants()) {
-                if (h.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe) {
-                    @SuppressWarnings("unchecked")
-                    var c = (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>) (Object) h;
-                    crafting.add(c);
-                }
-            }
-            registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, crafting);
+        // M80: one crafting recipe per material of the cabinet, stone cabinet and tank, made from the recipes of our recipe sync
+        // (JEI on Fabric gets no crafting recipes of the server since 1.21.2; on NeoForge the recipes themselves are hidden)
+        registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING,
+                org.overengineer.bettacraft.compat.RecipeViewerVariants.displayRecipes(null, null));
         }
         // M33 part b: no info pages with features.compat.jei off, none for the items of a feature that is off (at JEI's start)
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI)) return;

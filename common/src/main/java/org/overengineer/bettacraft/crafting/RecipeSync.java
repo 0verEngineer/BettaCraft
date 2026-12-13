@@ -30,8 +30,14 @@ public final class RecipeSync {
      * {@link org.overengineer.bettacraft.compat.RecipeViewerVariants}).
      */
     public record Client(List<RecipeHolder<FoodMakerRecipe>> foodMaker, List<RecipeHolder<CrucibleRecipe>> crucible,
-                         List<CabinetStones.Pair> stones, List<RecipeHolder<?>> variants) {
-        static final Client EMPTY = new Client(List.of(), List.of(), List.of(), List.of());
+                         List<CabinetStones.Pair> stones, List<RecipeHolder<?>> variants, java.util.Map<Item, Item> woodSlabs) {
+        static final Client EMPTY = new Client(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
+
+        /** M80: the slab of the same wood as {@code planks} (the wooden cabinet's display recipes), or null. */
+        @javax.annotation.Nullable
+        public Item woodSlab(Item planks) {
+            return woodSlabs.get(planks);
+        }
     }
 
     private RecipeSync() {}
@@ -48,7 +54,19 @@ public final class RecipeSync {
             stones.add(p.stone());
             slabs.add(p.slab());
         }
-        return new RecipeSyncPayload(recipes, stones, slabs);
+        // M80: the slab of each planks of the wooden cabinet recipe (the recipe viewers show the cabinet with its own wood's slab)
+        List<Item> woods = new ArrayList<>(), woodSlabs = new ArrayList<>();
+        for (RecipeHolder<?> h : recipes) {
+            if (!(h.value() instanceof org.overengineer.bettacraft.equipment.CabinetRecipe r) || r.getIngredients().size() != 9) continue;
+            for (var s : RecipeCompat.stacks(r.getIngredients().get(3))) {
+                Item slab = CabinetStones.slabFor(rm, server.registryAccess(), s.getItem());
+                if (slab != null && !woods.contains(s.getItem())) {
+                    woods.add(s.getItem());
+                    woodSlabs.add(slab);
+                }
+            }
+        }
+        return new RecipeSyncPayload(recipes, stones, slabs, woods, woodSlabs);
     }
 
     @SubscribeEvent
@@ -79,7 +97,9 @@ public final class RecipeSync {
         for (int i = 0; i < Math.min(p.stones().size(), p.slabs().size()); i++) {
             stones.add(new CabinetStones.Pair(p.stones().get(i), p.slabs().get(i)));
         }
-        client = new Client(List.copyOf(food), List.copyOf(crucible), List.copyOf(stones), List.copyOf(variants));
+        java.util.Map<Item, Item> woodSlabs = new java.util.HashMap<>();
+        for (int i = 0; i < Math.min(p.woods().size(), p.woodSlabs().size()); i++) woodSlabs.put(p.woods().get(i), p.woodSlabs().get(i));
+        client = new Client(List.copyOf(food), List.copyOf(crucible), List.copyOf(stones), List.copyOf(variants), java.util.Map.copyOf(woodSlabs));
     }
 
     /** Client: forget them (left the server). */
