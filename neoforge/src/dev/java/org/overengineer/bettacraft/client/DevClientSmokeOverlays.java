@@ -171,9 +171,15 @@ final class DevClientSmokeOverlays {
             Vec3 v = at.subtract(eye);
             float yaw = (float) (Math.toDegrees(Math.atan2(v.z, v.x)) - 90.0);
             float pitch = (float) -Math.toDegrees(Math.atan2(v.y, Math.sqrt(v.x * v.x + v.z * v.z)));
-            p.teleportTo(level, eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch);
+            // the standing eye height (under water the player may be in the swimming pose on the server, eye 0.4 instead of
+            // 1.62, while the client stands: the camera ended 1.2 blocks above the aim and the swimming views missed small fish)
+            p.setSprinting(false);
+            p.setSwimming(false);
+            p.setPose(net.minecraft.world.entity.Pose.STANDING);
+            double eyeH = p.getDimensions(net.minecraft.world.entity.Pose.STANDING).eyeHeight();
+            p.teleportTo(level, eye.x, eye.y - eyeH, eye.z, yaw, pitch);
             p.setDeltaMovement(Vec3.ZERO);
-            hold = new Vec3(eye.x, eye.y - p.getEyeHeight(), eye.z);
+            hold = new Vec3(eye.x, eye.y - eyeH, eye.z);
         });
     }
 
@@ -329,6 +335,8 @@ final class DevClientSmokeOverlays {
         if (mc.player != null && !steps.isEmpty()) {
             mc.player.getAbilities().flying = false;
             mc.player.setDeltaMovement(Vec3.ZERO);
+            mc.player.setSprinting(false);
+            mc.player.setSwimming(false);
             Vec3 h = hold;
             if (h != null) mc.player.setPos(h.x, h.y, h.z);
             java.util.UUID he = holdEntity;
