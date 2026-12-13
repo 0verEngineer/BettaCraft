@@ -284,6 +284,27 @@
     "size": 8396211,
     "sha1": "bcba0f25c379503fa3fe3dcfc7a0f7a733c47a7b",
     "sha256": "2345ed127f4ffb8bbd4643c93de3443fe29d89f27a220576b31c858d54357689"
+   },
+   {
+    "file": "sophisticatedbackpacks-26.2-3.26.27.2291.jar",
+    "maven": "maven.modrinth:sophisticated-backpacks:uR1AeE9m",
+    "size": 1406558,
+    "sha1": "9ce5f412a8593d3345fa00157380a50ef57cb799",
+    "sha256": "fd969456f01f1e38fa44da1d07123dca9b07598433f01d18684ffadefeb548c4"
+   },
+   {
+    "file": "sophisticatedcore-26.2-1.5.46.2537.jar",
+    "maven": "maven.modrinth:sophisticated-core:UAPQQX5L",
+    "size": 1974972,
+    "sha1": "0c1e6963c3f82acddbfee8c68ef9f335e634aecf",
+    "sha256": "d62f5cd13e6a61ecc35cf15b87ce21fa4b12a663908682e9e4078e2e1d51b5fd"
+   },
+   {
+    "file": "sophisticatedstorage-26.2-1.5.139.2276.jar",
+    "maven": "maven.modrinth:sophisticated-storage:Yhv4E2nI",
+    "size": 2208852,
+    "sha1": "31a14250bb7117c2e3bdbfdd6a178ab1f4a13cc8",
+    "sha256": "846f5a874f07f478fe7c9310bf5561868bac7f312d026b83a802638bf5eb9fea"
    }
   ],
   "zoo-mods": [
