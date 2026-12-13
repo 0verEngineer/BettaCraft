@@ -13,13 +13,14 @@ and a cabinet group holds two heaters or coolers per external filter. Two equal 
 bar can be dragged, and the recipe viewers show one recipe per material.
 
 ### Added
-- Two tanks side by side: hold the new key "Do not join tanks" (left Alt by default, Controls, category Bettacraft) while
-  placing a tank block, also while sneaking: it joins none of the tank blocks next to it that were placed without the key,
-  so two tanks of the same glass and style can stand right next to each other with a glass wall between them. Blocks placed
-  with the key join each other (hold it for the wall of the new tank along the old one), the rest joins as usual. The
-  separation is saved on the block (old worlds load unchanged), turns with a travelling tank and goes when the block is
-  broken; a block placed later against both tanks joins only one of them. Action bar hint "Placed apart"; feature switch
-  `features.equipment.separateTanks`; handbook "Shapes"; showcase: two equal clear tanks side by side north of the spawn.
+- Two tanks side by side: the new **tank divider** (glass pane, iron ingot and stick, not used up). Right-click a tank's
+  glass near an edge: the whole plane of the tank at the seam behind that edge is separated, so it becomes two tanks with a
+  glass wall between them (only a tank without animals, eggs and young; the water is shared by volume, the interior,
+  plants and devices stay where they are). The same click on a separated seam joins the two again (same glass and style;
+  with animals too). While it is held, the seam is outlined: red separates, green joins. Blocks placed later at a separated
+  plane never join across it; the separation is saved on the blocks (old worlds load unchanged) and turns with a travelling
+  tank. Feature switch `features.equipment.separateTanks`, quest "Side by Side", handbook page "Tank divider" and
+  "Shapes"; showcase: a clear tank divided in two north of the spawn.
 - Culture jars can be set down: sneak + right-click on the top of a block puts an infusoria, artemia, rotifer,
   phytoplankton, green water, cricket or fruit fly culture down, up to four per block like candles, kinds mixed. They
   ripen there like in the inventory (the light-needing ones need light 9+ at the block) and look cloudy, full or teeming
@@ -86,6 +87,8 @@ bar can be dragged, and the recipe viewers show one recipe per material.
   heater / cooler places: used / 2 per external filter).
 
 ### Fixed
+- The hired aquarist's menu and its species list were wider than the screen at GUI scale 4 in a small window (320 scaled
+  pixels): they now fit any screen Minecraft allows, their columns share the width and long names end in "…".
 - The substrate and the blocks at the glass stood a quarter pixel in front of the water (from above a strip at the rim, from
   the side outside the water body). Now the miniature and the water both end flush at the glass' inner face, also at the bottom:
   no strip, no water in front of or under the substrate; where blocks touch the glass they win against the water in the same
@@ -157,8 +160,9 @@ bar can be dragged, and the recipe viewers show one recipe per material.
 
 ### Development
 - M80 client smoke `-Psmoketestm80 [-Pm80parts=scroll,recipes,tanks]` (NeoForge and Fabric; with JEI, on Fabric `-Prei` /
-  `-Pemi`): every scroll bar dragged like a player with the positions checked, one recipe per material in JEI / REI / EMI,
-  tank blocks placed by the client with the key held. GameTests `SeparateTanksGameTests`, `RecipeViewerVariantGameTests`.
+  `-Pemi`): every scroll bar dragged like a player with the positions checked, every menu at 320 x 240 inside the screen, one
+  recipe per material in JEI / REI / EMI, the tank divider's outlines and click. GameTests `TankDividerGameTests`,
+  `RecipeViewerVariantGameTests`.
 - Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
   recipe in a plain crafting container, the crafter, Sophisticated's crafting upgrade grid and Create's mechanical
   crafter.
