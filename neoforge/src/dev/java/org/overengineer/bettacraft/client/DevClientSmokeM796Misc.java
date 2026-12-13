@@ -62,7 +62,10 @@ final class DevClientSmokeM796Misc {
             if (base == null) problem("the scene was not built");
         });
         // the camera 7 blocks south of the tank's middle, at the height of the fry
-        then(1, () -> look(base.getX() + 1.5, base.getY() + 1.0, base.getZ() + 2 + DISTANCE, 180F, 0F));
+        then(1, () -> {
+            hookStats();
+            look(base.getX() + 1.5, base.getY() + 1.0, base.getZ() + 2 + DISTANCE, 180F, 0F);
+        });
         then(40, () -> {
             org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             ClientConfig.SMALL_ANIMAL_RENDER_DISTANCE.set(8);
@@ -130,9 +133,27 @@ final class DevClientSmokeM796Misc {
         if (option == 0 && vanillaFry > 0) LOGGER.warn("[smoketest] M79.6 the view scale {} lets vanilla draw {} fry at {} blocks already", Entity.getViewScale(), vanillaFry, DISTANCE);
     }
 
+    /**
+     * 26.3: the entity statistics count the render states of the frame being drawn and are empty between frames, so they are
+     * taken while the frame is drawn (after its block entities).
+     */
+    private static volatile String frameStats;
+    private static boolean statsHooked;
+
+    private static void hookStats() {
+        if (statsHooked) return;
+        statsHooked = true;
+        org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(e -> {
+            if (e.getStage() == org.overengineer.bettacraft.platform.client.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+                frameStats = net.minecraft.client.Minecraft.getInstance().levelExtractor.entityStatistics();
+            }
+        });
+    }
+
     /** The entities the level renderer drew in the last frame ("E: drawn/total" of the debug screen). */
     private int renderedEntities() {
-        String s = mc.levelExtractor.entityStatistics();
+        hookStats();
+        String s = frameStats != null ? frameStats : mc.levelExtractor.entityStatistics();
         try {
             return Integer.parseInt(s.substring(s.indexOf("E: ") + 3, s.indexOf('/')));
         } catch (RuntimeException e) {
