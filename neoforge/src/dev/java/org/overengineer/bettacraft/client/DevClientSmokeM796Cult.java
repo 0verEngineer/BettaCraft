@@ -58,7 +58,7 @@ final class DevClientSmokeM796Cult {
             if (base == null) problem("the scene was not built");
         });
         then(1, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             look(base.getX() + 4.5, base.getY() + 1.6, base.getZ() - 3.2, 0F, 22F);
         });
         then(40, () -> {
@@ -118,9 +118,9 @@ final class DevClientSmokeM796Cult {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL); // the survival inventory (the creative one has other slots)
         }));
         then(10, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             tooltip("en");
-            mc.setScreen(new InventoryScreen(mc.player));
+            mc.gui.setScreen(new InventoryScreen(mc.player));
         });
         then(10, () -> hoverHotbar0());
         then(10, () -> shot("tooltip_en"));
@@ -132,7 +132,7 @@ final class DevClientSmokeM796Cult {
         then(10, () -> shot("tooltip_de"));
         then(1, () -> {
             quickLanguage(lang);
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             server(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE));
         });
         then(5, () -> LOGGER.info("[smoketest] M79.6 cult done, {} problems", problems));
@@ -172,7 +172,7 @@ final class DevClientSmokeM796Cult {
     }
 
     private void hoverHotbar0() {
-        if (!(mc.screen instanceof InventoryScreen)) return;
+        if (!(mc.gui.screen() instanceof InventoryScreen)) return;
         int left = (mc.getWindow().getGuiScaledWidth() - 176) / 2, top = (mc.getWindow().getGuiScaledHeight() - 166) / 2;
         mouseTo(left + 8 + 8, top + 142 + 8);
     }
@@ -209,7 +209,7 @@ final class DevClientSmokeM796Cult {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.gui.screen() != null) mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void mouseTo(int x, int y) {
@@ -235,8 +235,8 @@ final class DevClientSmokeM796Cult {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -255,6 +255,6 @@ final class DevClientSmokeM796Cult {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m796cult_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m796cult_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

@@ -257,7 +257,7 @@ public final class FoodBottleGameTests {
     private static ItemStack pour(GameTestHelper h, ServerPlayer sp, TankBlockEntity c, ItemStack stack) {
         sp.setItemInHand(InteractionHand.MAIN_HAND, stack);
         org.overengineer.bettacraft.tank.TankInteractions.useItemOn(sp.getMainHandItem(), h.getLevel(), c.getBlockPos(), sp, InteractionHand.MAIN_HAND,
-                new net.minecraft.world.phys.BlockHitResult(c.getBlockPos().getCenter(), Direction.UP, c.getBlockPos(), false));
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(c.getBlockPos()), Direction.UP, c.getBlockPos(), false));
         return sp.getMainHandItem();
     }
 

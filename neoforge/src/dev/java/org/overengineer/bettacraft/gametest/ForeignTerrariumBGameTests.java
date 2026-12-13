@@ -216,7 +216,7 @@ public final class ForeignTerrariumBGameTests {
     public static void fishLiveInThePaludariumWaterPart(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         TankBlockEntity aq = CritterGameTests.tank(h, 20, 2, 2, 4, 3, 4, 4 * 3 * 4 * 1000L / 5); // M79.9: a fifth (the minimum fill is a quarter)
-        Component no = TankInhabitants.insert(level, aq, new ItemStack(Items.TROPICAL_FISH_BUCKET), EntityType.TROPICAL_FISH, null, false);
+        Component no = TankInhabitants.insert(level, aq, new ItemStack(Items.TROPICAL_FISH_BUCKET), EntityTypes.TROPICAL_FISH, null, false);
         h.assertTrue(says(no, "message.bettacraft.tank.too_little_water"), "an aquarium with a fifth of water refuses: " + (no == null ? "-" : no.getString()));
         TankBlockEntity c = paludarium(h, 2, 2, 12, 3, 6, 0, 0.5, Blocks.SAND.defaultBlockState());
         TankData t = c.getTank();

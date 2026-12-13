@@ -64,17 +64,17 @@ final class DevClientSmokeM795 {
         });
         then(1, () -> look(base.getX() + 2.5, base.getY() + 3.5, base.getZ() - 6, 0F, 25F));
         then(40, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             shot("scene");
         });
         // a click with an empty hand on the second cabinet (no filter): the menu of all six
         then(5, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             server(p -> click(p, cabs.get(1), ItemStack.EMPTY));
         });
         then(30, () -> {
-            if (!(mc.screen instanceof CabinetScreen s)) {
-                problem("no cabinet menu: " + mc.screen);
+            if (!(mc.gui.screen() instanceof CabinetScreen s)) {
+                problem("no cabinet menu: " + mc.gui.screen());
                 return;
             }
             CabinetMenu m = s.getMenu();
@@ -87,14 +87,14 @@ final class DevClientSmokeM795 {
         then(5, () -> shot("menu"));
         // scrolled to the end: the rows show cabinets 4 to 6 (filled from the client's copy, then from the server)
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) s.scrollForTest(3);
+            if (mc.gui.screen() instanceof CabinetScreen s) s.scrollForTest(3);
         });
         then(10, () -> compareRows("scrolled"));
         then(1, () -> shot("menu_scrolled"));
         // the group strip, page 1: cabinets 1 to 5 (the heater of cabinet 1's filter, the cooler of cabinet 2 without a filter,
         // the air pump of cabinet 3, the sump of cabinet 4)
         then(1, () -> {
-            if (!(mc.screen instanceof CabinetScreen s)) return;
+            if (!(mc.gui.screen() instanceof CabinetScreen s)) return;
             CabinetMenu m = s.getMenu();
             if (m.pages() != 2 || m.page() != 0) problem("the strip: " + m.pages() + " pages, page " + m.page());
             if (!m.getSlot(CabinetMenu.HEATER0).getItem().is(ModItems.HEATER_MEDIUM.get())) problem("cabinet 1's heater not in the strip: " + m.getSlot(CabinetMenu.HEATER0).getItem());
@@ -104,29 +104,29 @@ final class DevClientSmokeM795 {
         });
         // cabinet 6 selected (its filter's power at the top), the strip's page 2: cabinet 6's heater
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) {
+            if (mc.gui.screen() instanceof CabinetScreen s) {
                 s.selectForTest(5);
                 s.pageForTest(1);
             }
         });
         then(10, () -> {
-            if (mc.screen instanceof CabinetScreen s && (!s.getMenu().hasFilter() || !s.getMenu().getSlot(CabinetMenu.HEATER0).getItem().is(ModItems.HEATER_MEDIUM.get())
+            if (mc.gui.screen() instanceof CabinetScreen s && (!s.getMenu().hasFilter() || !s.getMenu().getSlot(CabinetMenu.HEATER0).getItem().is(ModItems.HEATER_MEDIUM.get())
                     || s.getMenu().getSlot(CabinetMenu.AIR_PUMP0 + 1).isActive())) problem("page 2 of the strip: cabinet 6's heater, no second column");
             compareRows("selected");
             compareStrip("page 2");
         });
         then(1, () -> shot("menu_selected"));
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 20, s.topForTest() + CabinetMenu.HEATER_Y + 8);
+            if (mc.gui.screen() instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 20, s.topForTest() + CabinetMenu.HEATER_Y + 8);
         });
         then(10, () -> shot("menu_strip_tooltip"));
         then(1, () -> {
             mouseTo(-50, -50);
-            if (mc.screen instanceof CabinetScreen s) s.pageForTest(0);
+            if (mc.gui.screen() instanceof CabinetScreen s) s.pageForTest(0);
         });
         // the outlet button in the row of cabinet 6 (the last row): its filter only
         then(1, () -> {
-            if (mc.screen instanceof CabinetScreen s) {
+            if (mc.gui.screen() instanceof CabinetScreen s) {
                 double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5;
                 var ev = new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(0, 0));
                 s.mouseClicked(ev, false);
@@ -140,7 +140,7 @@ final class DevClientSmokeM795 {
             else LOGGER.info("[smoketest] M79.5 the outlet button of row 6 set its filter to {}", six);
         }));
         then(5, () -> {
-            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetScreen.OUTLET_X + 20, s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5);
+            if (mc.gui.screen() instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetScreen.OUTLET_X + 20, s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5);
         });
         then(10, () -> shot("menu_outlet_tooltip"));
         then(1, () -> {
@@ -152,7 +152,7 @@ final class DevClientSmokeM795 {
         // M79.6: two filters, four heater places: a fourth heater (cabinet 3) uses the last one, the empty places grey out
         then(1, () -> server(p -> ((CabinetBlockEntity) p.level().getBlockEntity(cabs.get(2))).insertHeater(new ItemStack(ModItems.HEATER_SMALL.get()))));
         then(10, () -> {
-            if (!(mc.screen instanceof CabinetScreen s)) return;
+            if (!(mc.gui.screen() instanceof CabinetScreen s)) return;
             CabinetMenu m = s.getMenu();
             if (m.heaterPlaces() != 4 || m.heaterCount() != 4) problem("M79.6 heater places in the menu: " + m.heaterCount() + "/" + m.heaterPlaces() + " (want 4/4)");
             if (m.heaterPlaceAllowed(3, 0) || !m.heaterPlaceAllowed(0, 0)) problem("M79.6 the empty heater places are not closed / a used one is closed");
@@ -173,7 +173,7 @@ final class DevClientSmokeM795 {
             else LOGGER.info("[smoketest] M79.6 a filter out: the two surplus heaters went into the storage");
         }));
         then(10, () -> {
-            if (mc.screen instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 4 * 18 + 8, s.topForTest() + CabinetMenu.HEATER_Y + 8);
+            if (mc.gui.screen() instanceof CabinetScreen s) mouseTo(s.leftForTest() + CabinetMenu.HEATER_X + 4 * 18 + 8, s.topForTest() + CabinetMenu.HEATER_Y + 8);
         });
         then(10, () -> shot("menu_filter_out"));
         then(1, () -> {
@@ -186,7 +186,7 @@ final class DevClientSmokeM795 {
         // the intake sponge on a cabinet without a filter: it goes on cabinet 6's filter (2/2), no menu
         then(10, () -> server(p -> click(p, cabs.get(2), new ItemStack(ModItems.INTAKE_SPONGE.get()))));
         then(20, () -> {
-            if (mc.screen != null) problem("the sponge opened a screen: " + mc.screen);
+            if (mc.gui.screen() != null) problem("the sponge opened a screen: " + mc.gui.screen());
             server(p -> {
                 CabinetBlockEntity six = (CabinetBlockEntity) p.level().getBlockEntity(cabs.get(5));
                 if (!six.intakeSponge()) problem("the sponge did not go on cabinet 6's filter");
@@ -198,7 +198,7 @@ final class DevClientSmokeM795 {
         then(1, () -> look(single.getX() + 0.5, single.getY() + 2, single.getZ() - 2, 0F, 40F)); // the menu closes farther than 8 blocks away
         then(10, () -> server(p -> click(p, single, ItemStack.EMPTY)));
         then(30, () -> {
-            if (!(mc.screen instanceof CabinetScreen s) || s.getMenu().size() != 1) problem("a single cabinet's menu: " + mc.screen);
+            if (!(mc.gui.screen() instanceof CabinetScreen s) || s.getMenu().size() != 1) problem("a single cabinet's menu: " + mc.gui.screen());
             mouseTo(-50, -50);
         });
         then(5, () -> shot("menu_single"));
@@ -210,7 +210,7 @@ final class DevClientSmokeM795 {
 
     /** The client's group strip shows what the server's cabinets of the page hold (air pump, sump, heaters). */
     private void compareStrip(String when) {
-        if (!(mc.screen instanceof CabinetScreen s)) return;
+        if (!(mc.gui.screen() instanceof CabinetScreen s)) return;
         CabinetMenu m = s.getMenu();
         List<String> shown = new ArrayList<>();
         List<Integer> which = new ArrayList<>();
@@ -236,7 +236,7 @@ final class DevClientSmokeM795 {
 
     /** The client's rows show what the server's cabinets hold. */
     private void compareRows(String when) {
-        if (!(mc.screen instanceof CabinetScreen s)) {
+        if (!(mc.gui.screen() instanceof CabinetScreen s)) {
             problem(when + ": no cabinet menu");
             return;
         }
@@ -341,7 +341,7 @@ final class DevClientSmokeM795 {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.gui.screen() != null) mc.gui.screen().resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     private void mouseTo(int x, int y) {
@@ -367,8 +367,8 @@ final class DevClientSmokeM795 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -387,6 +387,6 @@ final class DevClientSmokeM795 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m795_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m795_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

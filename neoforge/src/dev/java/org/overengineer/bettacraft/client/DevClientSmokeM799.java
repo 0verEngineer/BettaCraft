@@ -78,7 +78,7 @@ final class DevClientSmokeM799 {
             }
         });
         then(1, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             mc.options.fovEffectScale().set(0.0);
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
         });
@@ -518,8 +518,8 @@ final class DevClientSmokeM799 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -543,6 +543,6 @@ final class DevClientSmokeM799 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m799_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m799_" + TAG + "_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

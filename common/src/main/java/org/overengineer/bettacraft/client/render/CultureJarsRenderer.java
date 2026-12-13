@@ -3,7 +3,7 @@ package org.overengineer.bettacraft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.MultiBufferSource;
+import org.overengineer.bettacraft.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -59,7 +59,7 @@ public class CultureJarsRenderer extends LegacyBlockEntityRenderer<CultureJarsBl
             ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) ((c[0] * 37 + c[1] * 11) % 40 - 20)));
             ps.translate(-0.5, 0, -0.5);
             BlockStateModel content = ClientPlatform.get().standaloneModel(content(kind, j.ripe()));
-            drawModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), content, light);
+            drawModel(ps.last(), buffers.getBuffer(Sheets.cutoutBlockItemSheet()), content, light);
             drawModel(ps.last(), buffers.getBuffer(Sheets.translucentItemSheet()), glass, light);
             ps.popPose();
         }

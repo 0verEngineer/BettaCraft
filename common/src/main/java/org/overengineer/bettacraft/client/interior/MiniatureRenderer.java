@@ -480,7 +480,7 @@ public final class MiniatureRenderer {
             SHADOW_BY_LAYER.clear();
             for (int li = 0; li < OPAQUE.size(); li++) {
                 ChunkSectionLayer rt = OPAQUE.get(li);
-                com.mojang.blaze3d.vertex.VertexFormat format = rt.pipeline().getVertexFormat();
+                com.mojang.blaze3d.vertex.VertexFormat format = rt.vertexFormat();
                 List<MiniatureMesh.Buffer> l = SHADOW_LISTS.get(li);
                 l.clear();
                 for (MiniatureMesh m : region.meshes.values()) {
