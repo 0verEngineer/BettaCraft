@@ -240,14 +240,15 @@ public final class DevOverlayScene {
         }
         // M79.6: culture jars on a block: a ripe one and two fresh ones, one line each (three jars: the look from the north hits the
         // front jar; the middle of two or four jars is a gap)
-        BlockPos jarAt = at.offset(x, -1, 0);
+        // (ports: behind the last device, so the pond and everything after it stay where they were in 1.66.0: one block further
+        // east, the swimming views of the pond fish looked over the cod, the betta and the goldfish)
+        BlockPos jarAt = at.offset(x - 2, -1, -3);
         level.setBlockAndUpdate(jarAt.below(), Blocks.STONE.defaultBlockState());
         DevShowcaseM796.jars(level, jarAt, List.of(org.overengineer.bettacraft.registry.ModItems.INFUSORIA_CULTURE.get(),
                 org.overengineer.bettacraft.registry.ModItems.ROTIFER_CULTURE.get(), org.overengineer.bettacraft.registry.ModItems.CRICKET_CULTURE.get()), 1);
         String fresh = "^Rotifer Culture: ripe in [\\d.]+ days \\(\\d+ min\\)$", crickets = "^Cricket Culture: ripe in [\\d.]+ days \\(\\d+ min\\)$";
         out.add(new Target("culture_jars", "", jarAt, null).from(Direction.NORTH).plain("^Infusoria Culture: ripe$", fresh, crickets)
                 .sneak("^Infusoria Culture: ripe$", fresh, crickets));
-        x += 2;
         x += 2;
         // 9: a pool with a wild betta and a wild critter, an aquarist beside it
         BlockPos pool = at.offset(x, -2, 0);
