@@ -54,6 +54,9 @@ public final class ModNetwork {
         r.playToServer(TrowelModePayload.TYPE, TrowelModePayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) TrowelModePayload.apply(sp, p);
         })); // M75
+        r.playToServer(TankSeparatePayload.TYPE, TankSeparatePayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.tank.TankSeparation.setHeld(sp, p.held());
+        })); // M80
         r.playBidirectional(DecorTemplatePayload.TYPE, DecorTemplatePayload.STREAM_CODEC, ModNetwork::onDecorTemplate);
         r.playBidirectional(FilterLinkPayload.TYPE, FilterLinkPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> { // M62
             if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.equipment.FilterLinks.choose(sp, p);
