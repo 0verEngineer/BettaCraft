@@ -261,6 +261,10 @@ final class LangEn {
         a.accept("message.bettacraft.tank.unloaded", "The neighbouring tank is not completely loaded");
         a.accept("message.bettacraft.tank.other_glass", "Tanks only connect when they are made of the same glass in the same style");
         a.accept("message.bettacraft.tank.split", "The tank was split into %s tanks");
+        // M80: the "do not join tanks" key
+        a.accept("message.bettacraft.tank.separated", "Placed apart: this block joins none of the tanks next to it (break it to change that)");
+        a.accept("key.bettacraft.separate_tanks", "Do not join tanks");
+        a.accept("key.categories.bettacraft", "Bettacraft");
         a.accept("message.bettacraft.tank.full", "The tank is full");
         a.accept("message.bettacraft.tank.not_enough_water", "There is not enough water in the tank");
         a.accept("message.bettacraft.tank.not_formed", "This tank is not ready (its controller is not loaded)");

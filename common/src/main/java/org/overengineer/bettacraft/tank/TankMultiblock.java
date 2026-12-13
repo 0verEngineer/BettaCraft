@@ -72,6 +72,7 @@ public final class TankMultiblock {
             if (!level.isLoaded(n)) continue;
             TankBlockEntity nbe = getBE(level, n);
             if (nbe == null) continue;
+            if (TankSeparation.blocked(level, pos, d)) continue; // M80: placed apart (the "do not join" key)
             if (!be.sameMaterial(nbe)) {
                 otherGlass = true;
                 continue;
@@ -86,7 +87,7 @@ public final class TankMultiblock {
             if (c != null && c.isController()) candidates.putIfAbsent(cp.immutable(), c);
         }
 
-        List<TankBlockEntity> chosen = chooseMerge(pos, new ArrayList<>(candidates.values()));
+        List<TankBlockEntity> chosen = chooseMerge(level, pos, new ArrayList<>(candidates.values()));
         if (chosen.isEmpty()) {
             install(level, newTank(List.of(pos), ServerConfig.defaultScale(), player));
             if (player != null) {
@@ -142,13 +143,24 @@ public final class TankMultiblock {
     /**
      * Picks which neighbouring tanks the new block merges with: the largest subset (by block count) of the at most six
      * neighbouring tanks with one scale whose union with the block fits the size limit (and, with free shapes off, is a
-     * cuboid). Every neighbour touches the new block, so the union is always connected.
+     * cuboid). Every neighbour touches the new block, so the union is always connected. M80: two tanks that touch across a
+     * face marked "do not join" ({@link TankSeparation}) are never joined through the new block.
      */
-    private static List<TankBlockEntity> chooseMerge(BlockPos pos, List<TankBlockEntity> candidates) {
+    private static List<TankBlockEntity> chooseMerge(ServerLevel level, BlockPos pos, List<TankBlockEntity> candidates) {
         int n = candidates.size();
         List<TankBlockEntity> best = List.of();
         long bestCount = -1;
+        int[] apart = new int[n]; // M80: bit j of apart[i]: tanks i and j touch across a marked face
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++) {
+                if (TankSeparation.apart(level, candidates.get(i).getTank(), candidates.get(j).getTank())) {
+                    apart[i] |= 1 << j;
+                    apart[j] |= 1 << i;
+                }
+            }
+        masks:
         for (int mask = 1; mask < (1 << n); mask++) {
+            for (int i = 0; i < n; i++) if ((mask & (1 << i)) != 0 && (apart[i] & mask) != 0) continue masks;
             List<TankBlockEntity> subset = new ArrayList<>();
             long count = 0;
             for (int i = 0; i < n; i++) {
