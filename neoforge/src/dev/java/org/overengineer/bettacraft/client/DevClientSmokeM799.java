@@ -182,13 +182,25 @@ final class DevClientSmokeM799 {
      */
     private void edgeViews() {
         // the user: clear glass (TankStyle.CLEAN, as the landscape media) shows the strip; textured glass only as a second row
-        String[] names = {"clear_sand", "clear_gravel", "clear_paludarium", "textured_sand"};
+        String[] names = {"clear_sand", "clear_gravel", "clear_paludarium", "textured_sand", "clear_single"};
         for (int i = 0; i < edgeTanks.size(); i++) {
             BlockPos m = edgeTanks.get(i);
             String n = "edge_" + names[i];
             double x0 = m.getX(), y0 = m.getY(), z0 = m.getZ();
             then(1, () -> look(x0 + 2, y0 + 1, z0 - 2.5, 0F, 10F));
             then(60, () -> {});
+            if (i == 4) {
+                // the one-block tank, at the user's three angles (2c) and from the side
+                view(n + "_front_above", x0 + 0.5, y0 + 1.55, z0 - 0.75, 0F, 52F);
+                view(n + "_corner_above", x0 - 0.5, y0 + 1.55, z0 - 0.5, -45F, 50F);
+                view(n + "_below", x0 + 0.5, y0 - 0.85, z0 + 0.5, 0F, -90F);
+                view(n + "_side", x0 + 0.5, y0 + 0.2, z0 - 0.6, 0F, 15F);
+                continue;
+            }
+            // M79.9 (2c): the user's angles: the front from above at an angle, the corner from above, from below through the bottom
+            view(n + "_front_above", x0 + 2, y0 + 2.7, z0 - 1.0, 0F, 45F);
+            view(n + "_corner_above", x0 - 0.8, y0 + 2.7, z0 - 0.8, -45F, 45F);
+            view(n + "_below", x0 + 1.5, y0 - 1.3, z0 + 1.0, 0F, -90F);
             view(n + "_side", x0 + 1.5, y0 + 0.25, z0 - 0.5, 0F, 20F);
             view(n + "_side_close", x0 + 1.2, y0 + 0.16, z0 - 0.22, 0F, 30F);
             view(n + "_rim", x0 + 2, y0 + 2.45, z0 + 0.05, 0F, 72F);
@@ -270,11 +282,12 @@ final class DevClientSmokeM799 {
             tanks.add(min);
         }
         // point 2b: the substrate edge tanks, south of the climbers (no animals)
-        for (int i = 0; i < 4; i++) {
-            BlockPos min = origin.offset(i * 8, 1, 6);
-            TankBlockEntity c = tank(level, p, min, i < 3 ? TankStyle.CLEAN : TankStyle.TEXTURED);
+        // M79.9 (2c): two blocks above the floor (the user's view from below through the bottom), and a one-block tank like his
+        for (int i = 0; i < 5; i++) {
+            BlockPos min = i < 4 ? origin.offset(i * 7, 3, 6) : origin.offset(29, 3, 6);
+            TankBlockEntity c = i < 4 ? tank(level, p, min, i < 3 ? TankStyle.CLEAN : TankStyle.TEXTURED) : tank(level, p, min, TankStyle.CLEAN, 1, 1, 1);
             InteriorRegion r = InteriorManager.ensureRegion(level, c);
-            var ground = i == 1 ? Blocks.GRAVEL.defaultBlockState() : Blocks.SAND.defaultBlockState();
+            var ground = i == 1 ? Blocks.GRAVEL.defaultBlockState() : i == 4 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.SAND.defaultBlockState();
             for (int x = 0; x < r.sizeX(); x++)
                 for (int z = 0; z < r.sizeZ(); z++) {
                     Substrate.set(in, new BlockPos(r.originX() + x, InteriorRegion.FLOOR_Y, r.originZ() + z), ground, false);
@@ -298,8 +311,12 @@ final class DevClientSmokeM799 {
     }
 
     private static TankBlockEntity tank(ServerLevel level, ServerPlayer p, BlockPos min, TankStyle style) {
+        return tank(level, p, min, style, 4, 2, 3);
+    }
+
+    private static TankBlockEntity tank(ServerLevel level, ServerPlayer p, BlockPos min, TankStyle style, int sx, int sy, int sz) {
         List<BlockPos> blocks = new ArrayList<>();
-        for (int y = 0; y < 2; y++) for (int z = 0; z < 3; z++) for (int x = 0; x < 4; x++) blocks.add(min.offset(x, y, z));
+        for (int y = 0; y < sy; y++) for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) blocks.add(min.offset(x, y, z));
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
