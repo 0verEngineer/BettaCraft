@@ -70,6 +70,10 @@ and a cabinet group holds two heaters or coolers per external filter.
   heater / cooler places: used / 2 per external filter).
 
 ### Fixed
+- The substrate and the blocks at the glass still stood a quarter pixel in front of the water (from above a strip at the rim, from
+  the side the substrate's front untinted, the land of a paludarium untinted below the water line). The miniature now lies a
+  quarter pixel behind the water's side and bottom faces: nothing reaches past the water, and under the water line everything is
+  seen through it.
 - The One Probe named culture jars set down on a block after the first jar ("Infusoria Culture"); it says "Culture Jars" now.
 - Fabric with Iris: the plant leaves inside tanks and in the miniatures cast no shadows; Iris' shadow pass never reached
   the stage they are drawn at. It does now.

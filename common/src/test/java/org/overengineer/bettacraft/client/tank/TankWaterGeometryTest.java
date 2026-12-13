@@ -207,20 +207,23 @@ class TankWaterGeometryTest {
     }
 
     /**
-     * M65: the miniature is drawn inside the glass (MiniatureRenderer.MARGIN, M79.6 at its inner face); the water's side faces must lie behind the
-     * front of its blocks there, by at least a quarter pixel (what the depth buffer resolves within the miniature's distance),
-     * or the water is drawn over the blocks that stand against the glass.
+     * M65 / M79.9 (2b): the water's faces and the front of the miniature's blocks at the glass must lie at least a quarter pixel
+     * apart (what the depth buffer resolves within the miniature's distance), or they fight; and the water lies in front: nothing
+     * of the miniature (substrate, blocks) may reach past the water body, at the sides or at the bottom.
      */
     @Test
-    void sideFacesLieBehindTheMiniaturesBlocksAtTheGlass() {
-        float miniatureMargin = (float) org.overengineer.bettacraft.tank.TankGlass.INNER; // M79.6: the glass' inner face
-        assertTrue(TankWaterGeometry.SIDE_INSET - miniatureMargin >= 0.25F / 16F - E);
+    void theMiniatureLiesBehindTheWatersFaces() {
+        float miniatureMargin = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE;
+        assertTrue(miniatureMargin - TankWaterGeometry.SIDE_INSET >= 0.25F / 16F - E, "sides a quarter pixel apart");
+        assertTrue(miniatureMargin - TankWaterGeometry.INSET >= 0.25F / 16F - E, "bottom a quarter pixel apart");
         for (Direction d : Direction.Plane.HORIZONTAL) {
             TankWaterGeometry.Body b = TankWaterGeometry.body(0, 10, false);
             float[] q = new float[12];
             TankWaterGeometry.face(b, d, q);
             float depth = d.getAxis() == Direction.Axis.X ? (d == Direction.WEST ? q[0] : 1 - q[0]) : (d == Direction.NORTH ? q[2] : 1 - q[2]);
-            assertTrue(depth > miniatureMargin + 0.2F / 16F, d + " face at " + depth);
+            assertTrue(depth < miniatureMargin - 0.2F / 16F, d + " face at " + depth + " is not in front of the miniature");
         }
+        TankWaterGeometry.Body b = TankWaterGeometry.body(0, 10, false);
+        assertTrue(b.y0() < miniatureMargin - 0.2F / 16F, "the bottom face lies under the miniature's floor");
     }
 }
