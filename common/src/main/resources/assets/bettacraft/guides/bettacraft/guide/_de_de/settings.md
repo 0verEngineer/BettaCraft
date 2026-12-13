@@ -16,7 +16,7 @@ navigation:
 | `tank.maxEntities` | 64 | Tiere pro Aquarium |
 | `tank.hardCapPerWaterBlock` | 6 | höchstens so viele Adulte pro Wasserblock |
 | `tank.overcrowdedPerWaterBlock` | 2 | ab so vielen Adulten pro Wasserblock gibt es Stress |
-| `tank.minFillToInsert` | 0.5 | Füllung, ab der Tiere eingesetzt werden dürfen |
+| `tank.minFillToInsert` | 0.25 | Füllung, ab der Tiere eingesetzt werden dürfen |
 | `inhabitants.allow`, `inhabitants.deny` | leer | Tiere, die immer / nie in Aquarien dürfen (`modid:name`, `modid:*`) |
 | `inhabitants.maxHitbox` | 0.8 | größtes Tier (Hitbox-Breite und -Höhe in Blöcken) |
 | `inhabitants.refuseHostile` | true | keine feindlichen Mobs im Aquarium |

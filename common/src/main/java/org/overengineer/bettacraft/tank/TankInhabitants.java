@@ -248,7 +248,7 @@ public final class TankInhabitants {
         if (player != null && !canModify(player, tank)) return Component.translatable("message.bettacraft.tank.locked");
         // M39 (question E1): an unsuitable animal (deep sea, too big, a fungus ...) is refused with its reason before anything else
         if (org.overengineer.bettacraft.foreign.ForeignProfiles.refusal(type) != null && accepts(type, null) == Acceptance.REFUSED) return refusedMessage(type);
-        double minFill = ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5);
+        double minFill = ServerConfig.getOr(ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.25);
         // M31: a terrarium animal goes into the tank mode it lives in (a terrarium needs no water), not by the fill
         boolean terra = org.overengineer.bettacraft.terrarium.TerrariumAnimals.isTerrariumAnimal(type);
         if (terra) {

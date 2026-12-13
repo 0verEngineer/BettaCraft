@@ -70,7 +70,7 @@ Ein Wasserwechsel braucht ein Aquarium, das befüllt **und** entleert wird; das 
 
 Ist der Abstand um (oder auf „jetzt wechseln“), arbeitet sie in Schritten von einer halben Sekunde: jeder Schritt holt
 Frischwasser aus ihrer Leitung, lässt **genau so viel** aus den Aquarien ab (nie mehr, als sie nachfüllen kann, und nie unter
-halb voll, solange Tiere darin leben) und füllt das Frischwasser ein. Ein Schritt bewegt, was ihre Leitungen tragen: Glas
+ein Viertel Füllung, solange Tiere darin leben) und füllt das Frischwasser ein. Ein Schritt bewegt, was ihre Leitungen tragen: Glas
 500 mB, Edelstahl 2.500 mB; Berührung hat keine Grenze. Ein großer Wechsel über Glasrohre dauert also ein paar Schritte. Das
 alte Wasser geht in ihren Abwasserspeicher (4.000 mB) und weiter durch ihren Abwasser-Ausgang; ohne Abfluss wartet sie und
 sagt es. Das Logbuch notiert jeden Wechsel.

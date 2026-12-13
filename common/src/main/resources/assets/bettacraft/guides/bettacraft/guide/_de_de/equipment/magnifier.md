@@ -19,7 +19,7 @@ und sieh es dir mit der Lupe an.
 * **Rechtsklick auf ein Aquarium** mit der Lupe: Alle Tiere darin, die noch nicht analysiert sind, werden auf einmal analysiert.
 * **Aquarium-Menü**: Wähle einen Fisch (oder eine Garnele, einen Krebs oder eine Schnecke in der
   [Liste der Kleintiere](../aquarium/menu.md)) und drücke **Analysieren**; die Lupe muss im Inventar sein.
-* Jedes analysierte Tier verbraucht eine Anwendung: 64 Anwendungen, am Amboss mit Glasscheiben reparierbar.
+* Jedes analysierte Tier verbraucht eine Anwendung: 1024 Anwendungen, am Amboss mit Glasscheiben reparierbar.
 
 Das Ergebnis bleibt dauerhaft am Tier: in der Liste des Aquariums, nach dem Umsetzen in ein anderes Becken und in den
 Tooltips von Eimern und Beuteln, die jedes Tier mit seinen Genen auflisten. Bis dahin steht dort „Gene nicht

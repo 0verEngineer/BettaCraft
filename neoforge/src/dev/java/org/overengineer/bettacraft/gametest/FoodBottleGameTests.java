@@ -302,12 +302,11 @@ public final class FoodBottleGameTests {
         t.setWaterMb(1000);
         ServerPlayer sp = survivor(h);
         ItemStack bucket = pour(h, sp, c, new ItemStack(Items.BUCKET));
-        check(t.waterMb() == 1000 && bucket.is(Items.BUCKET), "a bucket is refused (50 % minimum fill)");
-        pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
-        pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
-        check(t.waterMb() == 500, "two bottles down to the minimum: " + t.waterMb());
-        ItemStack third = pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
-        check(t.waterMb() == 500 && third.is(Items.GLASS_BOTTLE), "the third is refused: " + t.waterMb() + " " + third);
+        check(t.waterMb() == 1000 && bucket.is(Items.BUCKET), "a bucket is refused (25 % minimum fill)");
+        for (int i = 0; i < 3; i++) pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 250, "three bottles down to the minimum: " + t.waterMb());
+        ItemStack fourth = pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 250 && fourth.is(Items.GLASS_BOTTLE), "the fourth is refused: " + t.waterMb() + " " + fourth);
         h.succeed();
     }
 

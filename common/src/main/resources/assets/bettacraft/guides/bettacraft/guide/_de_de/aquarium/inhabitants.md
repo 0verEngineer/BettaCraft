@@ -11,7 +11,7 @@ navigation:
 ## Tiere einsetzen
 
 Rechtsklicke das Aquarium mit einem **Betta-Eimer**, einem anderen **Fischeimer** oder einer gefüllten **Fischtüte**.
-Das Tier erscheint mit all seinen Daten im Wasser. Das Aquarium muss mindestens halb voll sein. Eine gefüllte *Fish Bag*
+Das Tier erscheint mit all seinen Daten im Wasser. Das Aquarium muss mindestens zu einem Viertel voll sein. Eine gefüllte *Fish Bag*
 von Better Fish Tanks (+100 mB) und ein volles *Fischnetz* von Fintastic (ohne Wasser) gehen ebenfalls.
 
 Angenommen wird jedes **kleine Wassertier** (Hitbox bis 0,8 x 0,8), auch aus anderen Mods: Fische, Axolotl, Kaulquappen,

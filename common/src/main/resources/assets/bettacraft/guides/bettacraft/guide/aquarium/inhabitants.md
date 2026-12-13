@@ -11,7 +11,7 @@ navigation:
 ## Putting animals in
 
 Right-click the aquarium with a **betta bucket**, any other **fish bucket** or a filled **fish bag**. The animal
-appears in the water with all its data. The aquarium must be at least half full. A filled *Fish Bag* of Better Fish
+appears in the water with all its data. The aquarium must be at least a quarter full. A filled *Fish Bag* of Better Fish
 Tanks (+100 mB) and a full *Fishnet* of Fintastic (no water) work as well.
 
 Accepted is every **small water animal** (hitbox up to 0.8 x 0.8), also of other mods: fish, axolotls, tadpoles,
