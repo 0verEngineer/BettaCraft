@@ -233,6 +233,8 @@ public final class DevShowcase {
             LOGGER.info("[showcase] M70 row: {}", DevShowcaseM70.row(level, only));
             return;
         }
+        // M79.9 (2c): clear-glass tanks right in front of the spawn (north of it, where the player looks)
+        LOGGER.info("[showcase] M79.9 clear tanks at {}", DevShowcaseM799.build(level, origin.offset(-3, 0, -6)));
         // 1: bettas, one tank per named variety
         BlockPos at = startRow(level, "Bettas (Zuchtformen)");
         for (var v : BettaVarietyTable.VARIETIES) {
