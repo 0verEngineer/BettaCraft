@@ -326,6 +326,29 @@
     "sha256": "949101d0bf301796f89a39d71044736cadd5739b27fabe5ae64be040b10e8cae"
    }
   ],
+  "storage-mods": [
+   {
+    "file": "sophisticatedbackpacks-1.21.11-3.26.4.2261.jar",
+    "maven": "maven.modrinth:sophisticated-backpacks:6S4UWlri",
+    "size": 1260618,
+    "sha1": "2bf9de81b0cba47a541e84c4cb930c89571c3ce3",
+    "sha256": "5e0b6428031f127e3c5dc9d115b66d7a40b3dddfa0e0e3016bf61af5b2b01bde"
+   },
+   {
+    "file": "sophisticatedcore-1.21.11-1.5.2.2348.jar",
+    "maven": "maven.modrinth:sophisticated-core:IkmqeDh0",
+    "size": 1922197,
+    "sha1": "0c8da0529e19ef7eb70510576baebd545ee62656",
+    "sha256": "e296e4657fdc2f578a2f5e73c8ae55c0d101755b7a165c783cfae2782a5cb55a"
+   },
+   {
+    "file": "sophisticatedstorage-1.21.11-1.5.102.2142.jar",
+    "maven": "maven.modrinth:sophisticated-storage:Y6cTQFva",
+    "size": 1983530,
+    "sha1": "ebba799657c0c8b9f389fd473405dff893fcb3da",
+    "sha256": "5f3dfd31e7dc811bc0d396fde08f2e9f75b55dd01ab44209d47963619dd8aaef"
+   }
+  ],
   "zoo-mods": [
    {
     "file": "aether_ii-1.21.11-alpha.2.1-neoforge.jar",
@@ -768,8 +791,7 @@
    "create-mods": "Create, Create Aeronautics and Sable have no 1.21.11 build (VersionGaps)",
    "facade-mods": "Cable Facades has no 1.21.11 build (VersionGaps)",
    "kubejs-mods": "KubeJS and Rhino have no 1.21.11 build (VersionGaps)",
-   "pipe-mods": "Modern Dynamics has no 1.21.11 build (VersionGaps, M61)",
-   "storage-mods": "Applied Energistics 2 and Refined Storage have no 1.21.11 build (VersionGaps)"
+   "pipe-mods": "Modern Dynamics has no 1.21.11 build (VersionGaps, M61)"
   },
   "fabric": {
    "emi-mods": "EMI has no build after Minecraft 1.21.1 (Modrinth emi, CurseForge 580555, maven.terraformersmc.com checked 2026-11-22)",
