@@ -346,6 +346,11 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         return super.mouseReleased(event);
     }
 
+    /** M80 dev smoke test only: the panel on the screen (x, y, w, h). */
+    public int[] panelBoundsForTest() {
+        return new int[]{leftPos, topPos, imageWidth, imageHeight};
+    }
+
     /** M80 dev smoke test only: the list's scroll bar. */
     public ScrollBar scrollBarForTest() {
         return bar;

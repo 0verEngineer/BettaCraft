@@ -21,7 +21,9 @@ import org.overengineer.bettacraft.aquarist.AquaristMenu;
  * every species. Click a row to take the species in or leave it out; "All" clears the list.
  */
 public class AquaristSpeciesScreen extends Screen {
-    private static final int W = 344, H = 236, ROWS = 12, COLS = 2, COL_W = 164, ROW_H = 12;
+    /** M80: the width (344, narrower down to the 320 scaled pixels of the smallest window) and the column width that follows it. */
+    private static final int MAX_W = 344, H = 236, ROWS = 12, COLS = 2, ROW_H = 12;
+    private int W = MAX_W, COL_W = 164;
     private final AquaristScreen parent;
     private final UUID tank;
     private int left, top, scroll;
@@ -60,8 +62,10 @@ public class AquaristSpeciesScreen extends Screen {
 
     @Override
     protected void init() {
+        W = Math.max(300, Math.min(MAX_W, width - 6));
+        COL_W = (W - 16) / COLS;
         left = (width - W) / 2;
-        top = (height - H) / 2;
+        top = Math.max(0, (height - H) / 2);
         options.clear();
         for (Tag t : parent.view().getListOrEmpty("species_options")) {
             CompoundTag c = (CompoundTag) t;
@@ -126,6 +130,11 @@ public class AquaristSpeciesScreen extends Screen {
         return super.mouseReleased(event);
     }
 
+    /** M80 dev smoke test only: the panel on the screen (x, y, w, h). */
+    public int[] panelBoundsForTest() {
+        return new int[]{left, top, W, H};
+    }
+
     /** M80 dev smoke test only: the list's scroll bar. */
     public ScrollBar scrollBarForTest() {
         return bar;
@@ -150,7 +159,8 @@ public class AquaristSpeciesScreen extends Screen {
                 int x = left + 8 + c * COL_W, yy = top + 50 + r * ROW_H;
                 if (i == hover) g.fill(x - 1, yy - 1, x + COL_W - 4, yy + ROW_H - 1, 0x40FFFFFF);
                 boolean ticked = on.contains(options.get(i)[0]);
-                String name = font.plainSubstrByWidth(options.get(i)[1], COL_W - 20);
+                String full = options.get(i)[1];
+                String name = font.width(full) <= COL_W - 20 ? full : font.plainSubstrByWidth(full, COL_W - 20 - font.width("…")) + "…"; // M80
                 g.drawString(font, (ticked ? "☑ " : "☐ ") + name, x, yy + 1, org.overengineer.bettacraft.client.ClientCompat.textColor(ticked ? 0xFFFFFF : 0xA0A0A0));
             }
         }
