@@ -213,7 +213,7 @@ public final class MiniatureRenderer {
      * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim). M79.9: a quarter
      * pixel (the glass is drawn without thickness: a pixel left an empty gap in which the substrate's side face showed from above).
      */
-    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2b): behind the water's faces
+    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2c): at the glass, like the water
     private static final int MAX_IN_FLIGHT = 6;
     private static final long UPLOAD_BUDGET_NANOS = 3_000_000L;
 
@@ -1113,6 +1113,12 @@ public final class MiniatureRenderer {
             }
             if (!any) continue;
             rt.setupRenderState();
+            // M79.9 (2c): the blocks at the glass lie in the plane of the water's faces and must win against them (M65)
+            boolean offset = !org.overengineer.bettacraft.client.tank.TankWaterGeometry.oldSideInsetForTest;
+            if (offset) {
+                RenderSystem.polygonOffset(GLASS_OFFSET_FACTOR, GLASS_OFFSET_UNITS);
+                RenderSystem.enablePolygonOffset();
+            }
             ShaderInstance shader = RenderSystem.getShader();
             if (shader != null) {
                 fog.apply(shader, proj);
@@ -1142,10 +1148,21 @@ public final class MiniatureRenderer {
                 shader.clear();
                 VertexBuffer.unbind();
             }
+            if (offset) {
+                RenderSystem.polygonOffset(0F, 0F);
+                RenderSystem.disablePolygonOffset();
+            }
             rt.clearRenderState();
         }
         if (staticLeaves) drawStaticLeaves(event, region, t, fog, proj, fx, fy, fz);
     }
+
+    /**
+     * M79.9 (2c): the polygon offset of the miniature's blocks (the same as vanilla's layering of decals): pulls them a few depth
+     * steps towards the camera, so a block at the glass wins against the water face in its plane; everything else of the miniature
+     * lies at least a sixteenth of a block behind the water's faces, far beyond these few steps.
+     */
+    static final float GLASS_OFFSET_FACTOR = -1F, GLASS_OFFSET_UNITS = -10F;
 
     /** M70 (P1): the leaves at rest of the cells in view, one draw per cell. */
     private static void drawStaticLeaves(RenderLevelStageEvent event, ClientRegion region, TankData t, FogSafe fog, Matrix4f proj, float fx, float fy, float fz) {
