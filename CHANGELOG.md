@@ -75,8 +75,6 @@ and a cabinet group holds two heaters or coolers per external filter.
   no strip, no water in front of or under the substrate; where blocks touch the glass they win against the water in the same
   plane (drawn with a small polygon offset), so they are not tinted and do not flicker.
 - The One Probe named culture jars set down on a block after the first jar ("Infusoria Culture"); it says "Culture Jars" now.
-- Fabric with Iris: the plant leaves inside tanks and in the miniatures cast no shadows; Iris' shadow pass never reached
-  the stage they are drawn at. It does now.
 - Right-clicking a cabinet or an external filter with the intake sponge opened the menu instead of fitting the sponge. On
   a cabinet the sponge now goes on the next filter of the group without one ("Intake sponge fitted (2/3 filters
   protected)"), and the menu shows the same count.
@@ -143,6 +141,13 @@ and a cabinet group holds two heaters or coolers per external filter.
 - Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
   recipe in a plain crafting container, the crafter, Sophisticated's crafting upgrade grid and Create's mechanical
   crafter.
+
+### Minecraft 26.1.2
+- The plant leaves already cast their shadows in Iris' shadow pass on both loaders of this version (Bettacraft's own hook into
+  Iris' shadow renderer); the miniature voxels' shadows use the same hook.
+- EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants are in JEI and
+  REI. The client has no recipe book of the server since 1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank
+  recipes for them.
 
 ## [1.66.0] - 2026-12-09
 
