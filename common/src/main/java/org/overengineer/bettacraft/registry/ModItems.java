@@ -38,6 +38,9 @@ public final class ModItems {
     /** M75 (issue #1): the substrate trowel. */
     public static final DeferredItem<org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelItem> SUBSTRATE_TROWEL = ITEMS.register("substrate_trowel",
             () -> new org.overengineer.bettacraft.tank.interior.trowel.SubstrateTrowelItem(new Item.Properties().stacksTo(1)));
+    /** M80: the tank divider (separates the plane of a tank at a seam, or joins two separated tanks). */
+    public static final DeferredItem<org.overengineer.bettacraft.tank.TankDividerItem> TANK_DIVIDER = ITEMS.register("tank_divider",
+            () -> new org.overengineer.bettacraft.tank.TankDividerItem(new Item.Properties().stacksTo(1)));
     /** M14: a dwarf clawed frog in a bucket of water (like the betta bucket). */
     public static final DeferredItem<net.minecraft.world.item.MobBucketItem> FROG_BUCKET = ITEMS.register("dwarf_frog_bucket",
             () -> new org.overengineer.bettacraft.containers.AnimalBucketItem(ModEntities.DWARF_FROG.get(), net.minecraft.world.level.material.Fluids.WATER,
