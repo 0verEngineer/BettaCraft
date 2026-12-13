@@ -38,6 +38,8 @@ public class CultureTubBlock extends BaseEntityBlock {
     public static final IntegerProperty WATER = IntegerProperty.create("water", 0, 4);
     /** Food is ready to be taken out. */
     public static final BooleanProperty READY = BooleanProperty.create("ready");
+    /** M79.9: the larva tub's water turned green with the first organic matter (clear blue before; the hatchery stays as it is). */
+    public static final BooleanProperty FOULED = BooleanProperty.create("fouled");
     private static final VoxelShape TUB = box(1, 0, 1, 15, 10, 15);
     private static final VoxelShape HATCHERY = box(2, 0, 2, 14, 13, 14);
 
@@ -46,7 +48,7 @@ public class CultureTubBlock extends BaseEntityBlock {
     public CultureTubBlock(Kind kind, Properties properties) {
         super(properties);
         this.kind = kind;
-        registerDefaultState(stateDefinition.any().setValue(WATER, 0).setValue(READY, false));
+        registerDefaultState(stateDefinition.any().setValue(WATER, 0).setValue(READY, false).setValue(FOULED, false));
     }
 
     public Kind kind() {
@@ -60,7 +62,7 @@ public class CultureTubBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(WATER, READY);
+        b.add(WATER, READY, FOULED);
     }
 
     @Override

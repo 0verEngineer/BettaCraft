@@ -65,6 +65,11 @@ public class CultureTubBlockEntity extends BlockEntity {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
+            // M79.9: the first organic matter turns the larva tub's water green for good
+            if (slot == INPUT && !fouled && !artemia() && !getStackInSlot(INPUT).isEmpty()) {
+                fouled = true;
+                updateState();
+            }
             if (slot == OUTPUT) updateState();
         }
     };
@@ -76,6 +81,8 @@ public class CultureTubBlockEntity extends BlockEntity {
     private ItemStack opened = ItemStack.EMPTY;
     private double progress;
     private long lastTick = -1;
+    /** M79.9: organic matter went into the larva tub once (its water is green from then on, also when it is empty again). */
+    private boolean fouled;
 
     /** Automation view: ingredients and bottles in (salt water bottles become water), food out (slot 2 only). */
     private final IItemHandler automation = new IItemHandler() {
@@ -198,6 +205,11 @@ public class CultureTubBlockEntity extends BlockEntity {
         return water;
     }
 
+    /** M79.9: whether the larva tub's water is green (organic matter went in once). */
+    public boolean fouled() {
+        return fouled;
+    }
+
     public void setWater(int mb) {
         water = Math.max(0, Math.min(WATER_CAPACITY, mb));
         setChanged();
@@ -274,6 +286,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         long dt = be.lastTick < 0 ? INTERVAL : Math.max(0, now - be.lastTick);
         if (!ServerConfig.getOr(ServerConfig.SIMULATE_UNLOADED_TIME, false)) dt = Math.min(dt, INTERVAL * 5L);
         be.lastTick = now;
+        if (state.getValue(CultureTubBlock.FOULED) != (be.fouled && !be.artemia())) be.updateState(); // M79.9: an old world's tub, loaded
         if (!org.overengineer.bettacraft.config.FeatureGate.item(state.getBlock().asItem())) return; // M33 part b: live food off: the batch rests
         be.advance(server, dt / 24000.0);
     }
@@ -338,7 +351,8 @@ public class CultureTubBlockEntity extends BlockEntity {
         BlockState s = getBlockState();
         if (!(s.getBlock() instanceof CultureTubBlock)) return;
         int w = water <= 0 ? 0 : Math.min(4, (water + WATER_PER_BATCH - 1) / WATER_PER_BATCH);
-        BlockState ns = s.setValue(CultureTubBlock.WATER, w).setValue(CultureTubBlock.READY, !items.getStackInSlot(OUTPUT).isEmpty());
+        BlockState ns = s.setValue(CultureTubBlock.WATER, w).setValue(CultureTubBlock.READY, !items.getStackInSlot(OUTPUT).isEmpty())
+                .setValue(CultureTubBlock.FOULED, fouled && !artemia());
         if (ns != s) level.setBlock(worldPosition, ns, Block.UPDATE_ALL);
     }
 
@@ -455,6 +469,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         tag.put("items", items.serializeNBT(registries));
         tag.putInt("water", water);
         tag.putDouble("progress", progress);
+        tag.putBoolean("fouled", fouled);
         if (!opened.isEmpty()) tag.put("opened_jar", opened.save(registries));
     }
 
@@ -469,6 +484,9 @@ public class CultureTubBlockEntity extends BlockEntity {
         water = Math.max(0, Math.min(WATER_CAPACITY, tag.getInt("water")));
         progress = Math.max(0, Math.min(1, tag.getDouble("progress")));
         opened = tag.contains("opened_jar") ? ItemStack.parseOptional(registries, tag.getCompound("opened_jar")) : ItemStack.EMPTY;
+        // M79.9: a tub of an older version counts as fouled when it has organic matter, a batch begun or larvae in it
+        fouled = tag.contains("fouled") ? tag.getBoolean("fouled")
+                : !items.getStackInSlot(INPUT).isEmpty() || progress > 0 || !items.getStackInSlot(OUTPUT).isEmpty() || !opened.isEmpty();
         if (!opened.isEmpty()) {
             // M35.1: the open jar of an old world (its old uses are gone on load) goes back onto the jars in the input slot
             ItemStack in = items.getStackInSlot(INPUT);

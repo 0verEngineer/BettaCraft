@@ -81,6 +81,7 @@ final class DevClientSmokeM799 {
         then(40, () -> {});
         expand(this::views);
         expand(this::transition);
+        expand(this::tubColour);
         then(5, () -> LOGGER.info("[smoketest] M79.9 climbers done: {} problem(s)", problems));
     }
 
@@ -126,6 +127,43 @@ final class DevClientSmokeM799 {
             int k = i;
             then(4, () -> shot(String.format(Locale.ROOT, "transition_%02d", k)));
         }
+    }
+
+    /**
+     * M79.9 (7): the larva tub's water, clear until the first organic matter and green from then on (the artemia hatchery beside
+     * it as it was). Pictures {@code tub_clear} and {@code tub_fouled}; guard: the block state says so (read by name, so the scene
+     * compiles against 1.66.0 too).
+     */
+    private void tubColour() {
+        BlockPos m = tanks.get(0);
+        BlockPos tub = m.offset(-3, 0, -4), hatch = m.offset(-1, 0, -4);
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setBlockAndUpdate(tub, ModBlocks.LARVA_TUB.get().defaultBlockState());
+            level.setBlockAndUpdate(hatch, ModBlocks.ARTEMIA_HATCHERY.get().defaultBlockState());
+            if (level.getBlockEntity(tub) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) t.setWater(1000);
+            if (level.getBlockEntity(hatch) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) t.setWater(1000);
+        }));
+        then(1, () -> look(tub.getX() + 1.5, tub.getY() + 2.2, tub.getZ() - 1.2, 0F, 50F));
+        then(40, () -> shot("tub_clear"));
+        then(1, () -> server(p -> {
+            if (fouled(p.serverLevel(), tub)) problem("the new larva tub's water is green");
+            if (p.serverLevel().getBlockEntity(tub) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t) {
+                t.automation().insertItem(org.overengineer.bettacraft.food.CultureTubBlockEntity.INPUT, new net.minecraft.world.item.ItemStack(
+                        net.minecraft.world.item.Items.WHEAT), false);
+            }
+        }));
+        then(30, () -> shot("tub_fouled"));
+        then(1, () -> server(p -> {
+            if (!fouled(p.serverLevel(), tub)) problem("the larva tub's water did not turn green with organic matter");
+            if (fouled(p.serverLevel(), hatch)) problem("the hatchery's water is marked green");
+        }));
+    }
+
+    private static boolean fouled(ServerLevel level, BlockPos pos) {
+        var s = level.getBlockState(pos);
+        var prop = s.getBlock().getStateDefinition().getProperty("fouled");
+        return prop != null && Boolean.TRUE.equals(s.getValue(prop));
     }
 
     // ------------------------------------------------------------------ the scene
