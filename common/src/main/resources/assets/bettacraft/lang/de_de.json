@@ -96,7 +96,7 @@
   "message.bettacraft.tank.unloaded": "Das benachbarte Aquarium ist nicht vollständig geladen",
   "message.bettacraft.tank.other_glass": "Aquarien verbinden sich nur, wenn sie aus demselben Glas in derselben Ausführung sind",
   "message.bettacraft.tank.split": "Das Aquarium wurde in %s Aquarien geteilt",
-  "message.bettacraft.tank.separated": "Getrennt gesetzt: dieser Block verbindet sich mit keinem Becken daneben (abbauen, um das zu ändern)",
+  "message.bettacraft.tank.separated": "Getrennt gesetzt: verbindet sich mit keinem Becken daneben",
   "key.bettacraft.separate_tanks": "Becken nicht verbinden",
   "key.categories.bettacraft": "Bettacraft",
   "message.bettacraft.tank.full": "Das Aquarium ist voll",

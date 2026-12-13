@@ -362,7 +362,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-169 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+170 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 
