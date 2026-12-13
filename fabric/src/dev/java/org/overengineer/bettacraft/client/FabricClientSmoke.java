@@ -350,9 +350,9 @@ public final class FabricClientSmoke implements ClientModInitializer {
             if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m795jeionly")) {
                 LOGGER.info("[smoketest] fabric client in world: M79.5 JEI scene");
                 m795jei = new DevClientSmokeM795Jei();
-                stage = 795;
+                stage = 7952;
             }
-            if (stage == 795) {
+            if (stage == 7952) {
                 if (m795jei.tick()) {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
@@ -462,9 +462,9 @@ public final class FabricClientSmoke implements ClientModInitializer {
             if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m796cultonly")) {
                 LOGGER.info("[smoketest] fabric client in world: M79.6 culture jars scene");
                 m796cult = new DevClientSmokeM796Cult();
-                stage = 7961;
+                stage = 7962;
             }
-            if (stage == 7961) {
+            if (stage == 7962) {
                 if (m796cult.tick()) {
                     stage = 3;
                     LOGGER.info("[smoketest] fabric client world test finished");
