@@ -242,6 +242,11 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         return super.mouseReleased(mx, my, button);
     }
 
+    /** M80 dev smoke test only: the panel on the screen (x, y, w, h). */
+    public int[] panelBoundsForTest() {
+        return new int[]{leftPos, topPos, imageWidth, imageHeight};
+    }
+
     /** M80 dev smoke test only: the scroll bar of the open tab that has something to scroll (null if none). */
     public ScrollBar scrollBarForTest() {
         for (ScrollBar b : bars) if (b.active()) return b;

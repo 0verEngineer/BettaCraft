@@ -32,7 +32,9 @@ import org.overengineer.bettacraft.network.AquaristActionPayload;
  * thanks, "team full"), and on the tanks tab the aquarist of the team who looks after the selected tank (click: the next).
  */
 public class AquaristScreen extends Screen {
-    private static final int W = 344, H = 236;
+    /** M80: the width (344, narrower down to the 320 scaled pixels of the smallest window, {@link #init}) and the height. */
+    private static final int MAX_W = 344, H = 236;
+    private int W = MAX_W;
     private static final int TEXT = 0xFFE0E0E0;
     private static final int REARING_ROWS = AquaristMenu.MAX_REARING, TANK_ROWS = 6;
 
@@ -136,8 +138,9 @@ public class AquaristScreen extends Screen {
 
     @Override
     protected void init() {
+        W = Math.max(300, Math.min(MAX_W, width - 6)); // M80: fits a 320 wide screen (GUI scale 4 in the smallest window)
         left = (width - W) / 2;
-        top = (height - H) / 2;
+        top = Math.max(0, (height - H) / 2);
         offerButtons.clear();
         hiredButtons.clear();
         workButtons.clear();
@@ -168,15 +171,17 @@ public class AquaristScreen extends Screen {
         homeButton(bx, top + 70, "chest", AquaristMenu.ASSIGN_CHEST, AquaristMenu.AUTO_CHEST);
         for (AquaristTask t : AquaristTask.ALL) {
             int i = t.ordinal(), col = i / 3, row = i % 3;
-            int x = left + 8 + col * 168, y = top + 128 + row * 17;
-            taskButtons[i] = addRenderableWidget(new TankScreen.FitButton(x, y, 130, 15, Component.empty(), b -> {
+            // M80: two columns that share the width (168 apart in the full 344, closer in a narrow screen)
+            int step = Math.min(168, (W - 8) / 2), taskW = step - 38;
+            int x = left + 8 + col * step, y = top + 128 + row * 17;
+            taskButtons[i] = addRenderableWidget(new TankScreen.FitButton(x, y, taskW, 15, Component.empty(), b -> {
                 int lv = levels()[i];
                 send(AquaristMenu.SET_LEVEL, i * 10 + (lv > 0 ? 0 : t.defaultLevel()), "");
             }));
             levelButtons[i] = addRenderableWidget(Button.builder(Component.empty(), b -> {
                 int lv = levels()[i];
                 send(AquaristMenu.SET_LEVEL, i * 10 + (lv % AquaristTask.MAX_LEVEL) + 1, "");
-            }).bounds(x + 132, y, 24, 15).build());
+            }).bounds(x + taskW + 2, y, 24, 15).build());
             workButtons.add(taskButtons[i]);
             workButtons.add(levelButtons[i]);
         }
@@ -211,7 +216,8 @@ public class AquaristScreen extends Screen {
         // ---- tanks tab: what he does at the tank that is selected
         for (AquaristTask t : AquaristTask.ALL) {
             int i = t.ordinal(), col = i / 3, row = i % 3;
-            tankTaskButtons[i] = addRenderableWidget(new TankScreen.FitButton(left + 8 + col * 168, top + H - 72 + row * 15, 160, 14, Component.empty(), b -> {
+            int step = Math.min(168, (W - 8) / 2); // M80: narrower in a narrow screen
+            tankTaskButtons[i] = addRenderableWidget(new TankScreen.FitButton(left + 8 + col * step, top + H - 72 + row * 15, step - 8, 14, Component.empty(), b -> {
                 CompoundTag c = selectedTankTag();
                 if (c == null) return;
                 boolean off = (c.getInt("off") & (1 << i)) != 0; // switched off now: switch on
@@ -760,8 +766,19 @@ public class AquaristScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(x, y + (1 - s) * 4, 0);
         g.pose().scale(s, s, 1);
-        g.drawString(font, c, 0, 0, TEXT);
+        if (w * s > room) {
+            // M80: still too long at the smallest size: cut with an ellipsis instead of running over the next column
+            int keep = (int) (room / s) - font.width("…");
+            g.drawString(font, Component.literal(font.plainSubstrByWidth(c.getString(), Math.max(0, keep)) + "…").withStyle(c.getStyle()), 0, 0, TEXT);
+        } else {
+            g.drawString(font, c, 0, 0, TEXT);
+        }
         g.pose().popPose();
+    }
+
+    /** M80 dev smoke test only: the panel on the screen (x, y, w, h). */
+    public int[] panelBoundsForTest() {
+        return new int[]{left, top, W, H};
     }
 
     @Override
