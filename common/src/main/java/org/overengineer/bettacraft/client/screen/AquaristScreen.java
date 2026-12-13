@@ -42,6 +42,8 @@ public class AquaristScreen extends Screen {
     private int left, top;
     private Tab tab = Tab.WORK;
     private int scroll;
+    /** M80: the scroll bar of the tank list (drag the thumb, click the track; the wheel as before). */
+    private final ScrollBar tankBar = ScrollBar.thin(8, () -> scroll, v -> scroll = v);
     private int candidate; // the index in the list of tanks that can be added
     @Nullable
     private UUID selectedTank;
@@ -454,6 +456,23 @@ public class AquaristScreen extends Screen {
         return true;
     }
 
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (tankBar.drag(my)) return true; // M80
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (tankBar.release()) return true; // M80
+        return super.mouseReleased(mx, my, button);
+    }
+
+    /** M80 dev smoke test only: the scroll bar of the tank list (active when drawn and the list is longer than it shows). */
+    public ScrollBar scrollBarForTest() {
+        return tankBar;
+    }
+
     /** The top of the row {@code i} of the tank list. */
     private int rowTop(int i) {
         return top + 57 + i * 12;
@@ -462,6 +481,7 @@ public class AquaristScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
+        if (tankBar.press(mx, my, button)) return true; // M80
         if (!offering() && tab == Tab.TANKS && button == 0) {
             var list = view.getList("tanks", Tag.TAG_COMPOUND);
             for (int i = 0; i < TANK_ROWS && scroll + i < list.size(); i++) {
@@ -491,6 +511,7 @@ public class AquaristScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        ScrollBar.beginFrame(java.util.List.of(tankBar)); // M80: only while the tank list is drawn
         super.render(g, mouseX, mouseY, partialTick);
         MutableComponent head = Component.literal(view.getString("name")).withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(" – ").withStyle(ChatFormatting.DARK_GRAY))
@@ -618,12 +639,7 @@ public class AquaristScreen extends Screen {
             g.drawString(font, Component.translatable(view.contains("workplace") ? "gui.bettacraft.aquarist.no_tanks" : "gui.bettacraft.aquarist.no_tanks_no_workplace")
                     .withStyle(ChatFormatting.GRAY), left + 12, rowTop(0) + 2, 0xFFFFFF);
         }
-        if (list.size() > TANK_ROWS) {
-            int h = TANK_ROWS * 12, bh = Math.max(8, h * TANK_ROWS / list.size());
-            int by = rowTop(0) + Math.round((h - bh) * (scroll / (float) Math.max(1, list.size() - TANK_ROWS)));
-            g.fill(left + W - 10, rowTop(0), left + W - 8, rowTop(0) + h, 0x40000000);
-            g.fill(left + W - 10, by, left + W - 8, by + bh, 0xFFA0A0A0);
-        }
+        tankBar.layoutAndDraw(g, 0, 0, left + W - 10, rowTop(0), 2, TANK_ROWS * 12, list.size(), TANK_ROWS, false);
         CompoundTag sel = selectedTankTag();
         if (sel == null) {
             g.drawString(font, Component.translatable("gui.bettacraft.aquarist.tanks.select").withStyle(ChatFormatting.GRAY), left + 8, top + H - 76, 0xFFFFFF);

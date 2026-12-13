@@ -23,6 +23,8 @@ public class AquaristSpeciesScreen extends Screen {
     private final AquaristScreen parent;
     private final UUID tank;
     private int left, top, scroll;
+    /** M80: the list's scroll bar (drag the thumb, click the track; the wheel as before). */
+    private final ScrollBar bar = ScrollBar.thin(8, () -> scroll, v -> scroll = v);
     private final List<String[]> options = new ArrayList<>();
 
     public AquaristSpeciesScreen(AquaristScreen parent, UUID tank) {
@@ -97,6 +99,7 @@ public class AquaristSpeciesScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
+        if (bar.press(mx, my, button)) return true; // M80
         int i = index(mx, my);
         if (i < 0 || button != 0) return false;
         parent.send(AquaristMenu.TOGGLE_SPECIES, 0, tank + "|" + options.get(i)[0]);
@@ -104,7 +107,25 @@ public class AquaristSpeciesScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (bar.drag(my)) return true; // M80
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (bar.release()) return true; // M80
+        return super.mouseReleased(mx, my, button);
+    }
+
+    /** M80 dev smoke test only: the list's scroll bar. */
+    public ScrollBar scrollBarForTest() {
+        return bar;
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        ScrollBar.beginFrame(java.util.List.of(bar));
         super.render(g, mouseX, mouseY, partialTick);
         g.drawCenteredString(font, Component.translatable("gui.bettacraft.aquarist.species.title", tankName()).withStyle(ChatFormatting.AQUA), left + W / 2, top + 6, 0xFFFFFF);
         int y = top + 20;
@@ -125,12 +146,7 @@ public class AquaristSpeciesScreen extends Screen {
                 g.drawString(font, (ticked ? "☑ " : "☐ ") + name, x, yy + 1, ticked ? 0xFFFFFF : 0xA0A0A0);
             }
         }
-        if (rowsTotal() > ROWS) {
-            int h = ROWS * ROW_H, bh = Math.max(8, h * ROWS / rowsTotal());
-            int by = top + 50 + Math.round((h - bh) * (scroll / (float) Math.max(1, rowsTotal() - ROWS)));
-            g.fill(left + W - 8, top + 50, left + W - 6, top + 50 + h, 0x40000000);
-            g.fill(left + W - 8, by, left + W - 6, by + bh, 0xFFA0A0A0);
-        }
+        bar.layoutAndDraw(g, 0, 0, left + W - 8, top + 50, 2, ROWS * ROW_H, rowsTotal(), ROWS, false);
         Component state = on.isEmpty() ? Component.translatable("gui.bettacraft.aquarist.rearing.species_all") : Component.translatable("gui.bettacraft.aquarist.rearing.species_n", on.size());
         g.drawCenteredString(font, state, left + W / 2, top + H - 19, 0xA0FFA0);
     }

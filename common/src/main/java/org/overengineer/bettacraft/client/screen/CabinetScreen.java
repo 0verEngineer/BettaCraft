@@ -37,7 +37,8 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     private static final String NL = "\n";
     private final List<TankScreen.FitButton> outletButtons = new ArrayList<>(), selectButtons = new ArrayList<>(), sumpButtons = new ArrayList<>();
     private TankScreen.FitButton pagePrevious, pageNext;
-    private boolean dragging;
+    /** M80: the list's scroll bar (drag the thumb, click the track; the wheel as before). */
+    private final ScrollBar bar = ScrollBar.slider(10, () -> menu.offset(), this::scrollTo);
 
     public CabinetScreen(CabinetMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -321,21 +322,6 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         return mx >= leftPos && mx < leftPos + imageWidth && my >= trackTop() && my < trackTop() + trackHeight();
     }
 
-    private boolean overBar(double mx, double my) {
-        int x = leftPos + CabinetMenu.SCROLL_X;
-        return scrolls() && mx >= x && mx < x + CabinetMenu.SCROLL_W && my >= trackTop() && my < trackTop() + trackHeight();
-    }
-
-    private void dragTo(double my) {
-        int rows = menu.size() - menu.visibleRows();
-        double t = (my - trackTop() - thumbHeight() / 2.0) / Math.max(1, trackHeight() - thumbHeight());
-        scrollTo((int) Math.round(Math.max(0, Math.min(1, t)) * rows));
-    }
-
-    private int thumbHeight() {
-        return Math.max(10, trackHeight() * menu.visibleRows() / Math.max(1, menu.size()));
-    }
-
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrolls() && overList(mouseX, mouseY) && scrollY != 0) {
@@ -347,27 +333,25 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && overBar(mouseX, mouseY)) {
-            dragging = true;
-            dragTo(mouseY);
-            return true;
-        }
+        if (getChildAt(mouseX, mouseY).isEmpty() && bar.press(mouseX, mouseY, button)) return true;
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (dragging) {
-            dragTo(mouseY);
-            return true;
-        }
+        if (bar.drag(mouseY)) return true;
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        dragging = false;
+        if (bar.release()) return true;
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** M80 dev smoke test only: the list's scroll bar. */
+    public ScrollBar scrollBarForTest() {
+        return bar;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -411,15 +395,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
             if (!menu.getSlot(CabinetMenu.ROW0 + r * CabinetMenu.PER_ROW).hasItem()) g.blit(TEXTURE, leftPos + CabinetMenu.ROW_FILTER_X, y + 1, 220, 34, 16, 16);
             for (int c = 0; c < 9; c++) slotFrame(g, leftPos + CabinetMenu.STORAGE_X - 1 + c * 18, y);
         }
-        if (scrolls()) {
-            int x = leftPos + CabinetMenu.SCROLL_X, top = trackTop(), h = trackHeight();
-            g.fill(x, top, x + CabinetMenu.SCROLL_W, top + h, 0xFF373737);
-            int th = thumbHeight();
-            int ty = top + (int) Math.round((h - th) * menu.offset() / (double) Math.max(1, menu.size() - menu.visibleRows()));
-            g.fill(x + 1, ty, x + CabinetMenu.SCROLL_W - 1, ty + th, 0xFFC6C6C6);
-            g.fill(x + 1, ty, x + CabinetMenu.SCROLL_W - 2, ty + 1, 0xFFFFFFFF);
-            g.fill(x + 1, ty + th - 1, x + CabinetMenu.SCROLL_W - 1, ty + th, 0xFF555555);
-        }
+        bar.layoutAndDraw(g, 0, 0, leftPos + CabinetMenu.SCROLL_X, trackTop(), CabinetMenu.SCROLL_W, trackHeight(), menu.size(), menu.visibleRows(), false);
         for (int r = 0; r < 4; r++) for (int c = 0; c < 9; c++) slotFrame(g, leftPos + CabinetMenu.INV_X - 1 + c * 18,
                 topPos + CabinetMenu.invY(menu.visibleRows()) - 1 + r * 18 + (r == 3 ? 4 : 0));
     }
@@ -486,6 +462,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        ScrollBar.beginFrame(java.util.List.of(bar));
         updateRows();
         updateFront();
         if (driveButton != null) driveButton.update();
