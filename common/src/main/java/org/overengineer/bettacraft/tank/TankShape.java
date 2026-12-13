@@ -45,6 +45,11 @@ public final class TankShape {
 
     /** Face-connected components, each sorted set ordered by its lowest block (y, z, x); deterministic. */
     public static List<LongSet> components(LongSet input) {
+        return components(input, (p, d) -> false);
+    }
+
+    /** M80: as above, but no step from block {@code p} towards {@code d} where {@code apart} says so (a separated seam). */
+    public static List<LongSet> components(LongSet input, java.util.function.BiPredicate<Long, Direction> apart) {
         LongSet left = new LongOpenHashSet(input);
         List<Long> sorted = new ArrayList<>(input);
         sorted.sort(Comparator.comparingInt((Long l) -> BlockPos.getY(l)).thenComparingInt(l -> BlockPos.getZ(l)).thenComparingInt(l -> BlockPos.getX(l)));
@@ -59,7 +64,7 @@ public final class TankShape {
                 long p = queue.dequeueLong();
                 for (Direction d : Direction.values()) {
                     long n = BlockPos.offset(p, d);
-                    if (left.remove(n)) {
+                    if (left.contains(n) && !apart.test(p, d) && left.remove(n)) {
                         comp.add(n);
                         queue.enqueue(n);
                     }

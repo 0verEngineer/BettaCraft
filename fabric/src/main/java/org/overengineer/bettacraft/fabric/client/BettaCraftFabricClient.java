@@ -38,7 +38,6 @@ public final class BettaCraftFabricClient implements ClientModInitializer {
         for (FabricNetwork.ClientHandler<?> h : FabricNetwork.CLIENT_BOUND) register((FabricNetwork.ClientHandler) h);
 
         ClientSetup.init();
-        ClientSetup.keyMappings(net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper::registerKeyBinding); // M80
         // M53: the config screen in Mod Menu (Forge Config API Port's port of NeoForge's screen, like NeoForge's mod list)
         fuzs.forgeconfigapiport.fabric.api.v5.client.ConfigScreenFactoryRegistry.INSTANCE.register(org.overengineer.bettacraft.BettaCraft.MOD_ID,
                 net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
