@@ -94,7 +94,7 @@ final class LangM48 {
         a.accept("item.bettacraft.rotifers", "Bottle of Rotifers");
         a.accept("info.bettacraft.phytoplankton_culture", "Salt water with a sea plant and bone meal: turns into a bottle of phytoplankton after one in-game day, but only in light (level 9 or more).");
         a.accept("info.bettacraft.phytoplankton", "Microalgae in salt water. Used on a reef tank it greens the water and keeps the rotifers in it alive (they eat it). The food of a rotifer culture.");
-        a.accept("info.bettacraft.rotifer_culture", "Rotifers on phytoplankton: turns into a bottle of rotifers after one in-game day. Start one from phytoplankton and infusoria, then keep it going: a bottle of rotifers and two of phytoplankton make two cultures.");
+        a.accept("info.bettacraft.rotifer_culture", "Rotifers on phytoplankton: turns into a bottle of rotifers after one in-game day. Start one from phytoplankton, infusoria and an empty glass bottle, then keep it going: a bottle of rotifers, two of phytoplankton and two empty bottles make two cultures (the bottles of the ingredients come back).");
         a.accept("info.bettacraft.rotifers", "Tiny live food for the smallest fry. In a reef tank they stay in the water (with phytoplankton) and are the first food of the clownfish larvae; without them only a few larvae survive.");
         a.accept("log.bettacraft.reef.phytoplankton", "Phytoplankton dosed (the rotifers live on it)");
         a.accept("log.bettacraft.reef.plankton_fed", "%s went into the water for the larvae");

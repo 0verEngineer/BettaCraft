@@ -47,11 +47,13 @@ import org.overengineer.bettacraft.tank.WaterValues;
  *     a full dish, or clean water through a pipe) rinses it. Worms from a dish that is half foul are of poor quality.</li>
  *     <li><b>Daphnia barrel</b> (up to 4000 mB, needs 2000): daphnia to start (they come up with swamp water), yeast or
  *     green water ({@code #bettacraft:daphnia_food}) and light 9 or more. They collapse when they stay crowded too long
- *     or the barrel stands in the sun of a hot biome (or in the Nether). Green water bottles leave their glass bottle
- *     in the barrel (hoppers take them out).</li>
+ *     or the barrel stands in the sun of a hot biome (or in the Nether). M79.9: daphnia are filled into glass bottles: the
+ *     barrel keeps the bottles green water and jarred starters leave and those put in (by hand, hoppers, pipes); the net
+ *     takes bottles from the barrel first, then from the player.</li>
  * </ul>
- * Item capability: slot 0 takes starters, food and mud (used at once), slot 1 gives the harvest (always leaving the
- * seed of the culture), slot 2 gives the empty bottles. Fluid capability: water in. The net harvests up to 4 portions.
+ * Item capability: slot 0 takes starters, food and mud (used at once; glass bottles go to the barrel's bottles), slot 1 gives
+ * the harvest (always leaving the seed of the culture; daphnia only as many as there are bottles), slot 2 takes glass bottles
+ * (daphnia barrel). Fluid capability: water in. The net harvests up to 4 portions.
  */
 public class LiveCultureBlockEntity extends BlockEntity {
     public static final int INPUT = 0, OUTPUT = 1, BOTTLES = 2, SLOTS = 3;
@@ -114,6 +116,28 @@ public class LiveCultureBlockEntity extends BlockEntity {
 
     public double growthDays() {
         return tubifex() ? ServerConfig.getOr(ServerConfig.LIVE_FOOD_TUBIFEX_DAYS, 4.0) : ServerConfig.getOr(ServerConfig.LIVE_FOOD_DAPHNIA_DAYS, 3.0);
+    }
+
+    /** M79.9: whether a portion of the harvest is filled into a glass bottle (daphnia: the item leaves one when used). */
+    public boolean bottled() {
+        return !tubifex();
+    }
+
+    /** M79.9: portions the culture can give right now (daphnia: no more than the barrel has bottles). */
+    public int ready() {
+        int n = model.harvestable(room());
+        return bottled() ? Math.min(n, bottles) : n;
+    }
+
+    /** M79.9: puts empty glass bottles into the barrel (up to {@link #MAX_BOTTLES}); returns how many went in. */
+    public int addBottles(int n, boolean simulate) {
+        if (!bottled() || n <= 0) return 0;
+        int k = Math.min(n, MAX_BOTTLES - bottles);
+        if (k > 0 && !simulate) {
+            bottles += k;
+            setChanged();
+        }
+        return Math.max(0, k);
     }
 
     public ItemStack animal() {
@@ -291,7 +315,7 @@ public class LiveCultureBlockEntity extends BlockEntity {
         @Override
         public ItemStack getStackInSlot(int slot) {
             if (slot == OUTPUT) {
-                int n = model.harvestable(room());
+                int n = ready();
                 return n <= 0 ? ItemStack.EMPTY : harvestStack(n);
             }
             if (slot == BOTTLES) return bottles <= 0 ? ItemStack.EMPTY : new ItemStack(Items.GLASS_BOTTLE, bottles);
@@ -300,7 +324,13 @@ public class LiveCultureBlockEntity extends BlockEntity {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot != INPUT || stack.isEmpty()) return stack;
+            if (stack.isEmpty()) return stack;
+            if (stack.is(Items.GLASS_BOTTLE) && (slot == INPUT || slot == BOTTLES)) {
+                // M79.9: bottles for the daphnia (hoppers, pipes)
+                int k = addBottles(stack.getCount(), simulate);
+                return k <= 0 ? stack : stack.copyWithCount(stack.getCount() - k);
+            }
+            if (slot != INPUT) return stack;
             int taken = 0;
             // one at a time: each item changes what fits next
             while (taken < stack.getCount() && insertOne(stack, true)) {
@@ -319,24 +349,18 @@ public class LiveCultureBlockEntity extends BlockEntity {
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             if (amount <= 0) return ItemStack.EMPTY;
             if (slot == OUTPUT) {
-                int n = Math.min(amount, model.harvestable(room()));
+                int n = Math.min(amount, ready());
                 if (n <= 0) return ItemStack.EMPTY;
                 ItemStack out = harvestStack(n);
                 if (!simulate) {
-                    model.take(n, room());
+                    n = model.take(n, room());
+                    if (bottled()) bottles -= n; // M79.9: each portion fills one of the barrel's bottles
                     setChanged();
                     updateState();
                 }
                 return out;
             }
-            if (slot == BOTTLES && bottles > 0) {
-                int n = Math.min(amount, bottles);
-                if (!simulate) {
-                    bottles -= n;
-                    setChanged();
-                }
-                return new ItemStack(Items.GLASS_BOTTLE, n);
-            }
+            // M79.9: the bottles stay for the daphnia (they came out here before, and the harvest made new ones)
             return ItemStack.EMPTY;
         }
 
@@ -347,6 +371,7 @@ public class LiveCultureBlockEntity extends BlockEntity {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
+            if (bottled() && stack.is(Items.GLASS_BOTTLE)) return slot == INPUT || slot == BOTTLES; // M79.9
             return slot == INPUT && (isStarter(stack) || isFood(stack) || tubifex() && stack.is(Items.MUD));
         }
     };
@@ -401,7 +426,8 @@ public class LiveCultureBlockEntity extends BlockEntity {
 
     /** Whether a right-click with this item does something (client prediction). */
     public boolean accepts(ItemStack s) {
-        return s.is(Items.WATER_BUCKET) || s.is(ModItems.AQUARIUM_NET.get()) || isStarter(s) || isFood(s) || tubifex() && s.is(Items.MUD);
+        return s.is(Items.WATER_BUCKET) || s.is(ModItems.AQUARIUM_NET.get()) || isStarter(s) || isFood(s) || tubifex() && s.is(Items.MUD)
+                || bottled() && s.is(Items.GLASS_BOTTLE);
     }
 
     /** Right-click with an item; false if it does nothing here. */
@@ -427,6 +453,18 @@ public class LiveCultureBlockEntity extends BlockEntity {
             if (!harvest(level, player, NET_PORTIONS)) showStatus(level, player);
             return true;
         }
+        if (bottled() && stack.is(Items.GLASS_BOTTLE)) {
+            // M79.9: bottles for the daphnia (the net and hoppers fill them)
+            int k = addBottles(player.isShiftKeyDown() ? stack.getCount() : 1, false);
+            if (k <= 0) {
+                showStatus(level, player);
+                return true;
+            }
+            if (!player.getAbilities().instabuild) stack.shrink(k);
+            level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.5F, 1.2F);
+            player.displayClientMessage(Component.translatable("message.bettacraft.live_culture.bottles", bottles, MAX_BOTTLES), true);
+            return true;
+        }
         if (isStarter(stack) || isFood(stack) || tubifex() && stack.is(Items.MUD)) {
             boolean bottle = org.overengineer.bettacraft.platform.Platform.get().craftingRemainder(stack).is(Items.GLASS_BOTTLE), isMud = stack.is(Items.MUD);
             if (!insertOne(stack, false)) {
@@ -445,11 +483,31 @@ public class LiveCultureBlockEntity extends BlockEntity {
         return false;
     }
 
-    /** The net scoops up to {@code max} portions. */
+    /**
+     * The net scoops up to {@code max} portions; false when there is nothing to take. M79.9: daphnia go into glass bottles, the
+     * barrel's first, then the player's (in creative mode none are needed); without one the player is told and nothing is taken.
+     */
     public boolean harvest(ServerLevel level, Player player, int max) {
         boolean poor = tubifex() && model.poor();
-        int n = model.take(max, room());
+        int want = Math.min(max, model.harvestable(room()));
+        if (want <= 0) return false;
+        int fromBarrel = 0, fromPlayer = 0;
+        if (bottled() && !player.getAbilities().instabuild) {
+            fromBarrel = Math.min(want, bottles);
+            fromPlayer = Math.min(want - fromBarrel, countBottles(player));
+            want = fromBarrel + fromPlayer;
+            if (want <= 0) {
+                player.displayClientMessage(Component.translatable("message.bettacraft.live_culture.needs_bottle").withStyle(ChatFormatting.GOLD), true);
+                return true;
+            }
+        }
+        int n = model.take(want, room());
         if (n <= 0) return false;
+        if (bottled() && !player.getAbilities().instabuild) {
+            int b = Math.min(n, fromBarrel);
+            bottles -= b;
+            takeBottles(player, n - b);
+        }
         ItemStack out = animal().copyWithCount(n);
         if (poor) out.set(ModDataComponents.POOR_CULTURE.get(), true);
         if (!player.getInventory().add(out)) player.drop(out, false);
@@ -463,6 +521,34 @@ public class LiveCultureBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** M79.9: the empty glass bottles in the player's inventory. */
+    static int countBottles(Player player) {
+        var inv = player.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Items.GLASS_BOTTLE)) n += inv.getItem(i).getCount();
+        return n;
+    }
+
+    /** M79.9: takes {@code n} empty glass bottles out of the player's inventory (the hands first). */
+    static void takeBottles(Player player, int n) {
+        var inv = player.getInventory();
+        for (ItemStack hand : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (n > 0 && hand.is(Items.GLASS_BOTTLE)) {
+                int k = Math.min(n, hand.getCount());
+                hand.shrink(k);
+                n -= k;
+            }
+        }
+        for (int i = 0; i < inv.getContainerSize() && n > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (!s.is(Items.GLASS_BOTTLE)) continue;
+            int k = Math.min(n, s.getCount());
+            s.shrink(k);
+            n -= k;
+        }
+        inv.setChanged();
+    }
+
     public void showStatus(Level level, Player player) {
         player.displayClientMessage(status(level), true);
     }
@@ -470,6 +556,7 @@ public class LiveCultureBlockEntity extends BlockEntity {
     public MutableComponent status(Level level) {
         MutableComponent c = Component.translatable("message.bettacraft.live_culture.status", water, capacity(), Math.round(model.population * 100),
                 Math.round(model.food * 100), model.harvestable(room()));
+        if (bottled()) c.append(" ").append(Component.translatable("message.bettacraft.live_culture.bottles_in", bottles)); // M79.9
         if (tubifex()) c.append(" ").append(Component.translatable("message.bettacraft.live_culture.foul", Math.round(model.foul * 100)));
         String b = blocker(level);
         if (b != null) c.append(" ").append(Component.translatable("message.bettacraft.live_culture.blocked." + b).withStyle(ChatFormatting.GOLD));

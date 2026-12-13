@@ -31,10 +31,11 @@ Auf ein Riffbecken angewendet, färbt eine Flasche Phytoplankton das Wasser grü
 
 ## Rotatorien
 
-1. **Start:** eine Flasche Phytoplankton mit einer Flasche [Infusorien](fry_food.md) (darin leben Rotatorien): eine
-   <ItemLink id="bettacraft:rotifer_culture" />. Der Aquarianer verkauft auch Kulturen.
+1. **Start:** eine Flasche Phytoplankton mit einer Flasche [Infusorien](fry_food.md) (darin leben Rotatorien) und einer
+   leeren Glasflasche: eine <ItemLink id="bettacraft:rotifer_culture" /> (die beiden Flaschen kommen zurück). Der Aquarianer verkauft auch Kulturen.
 2. Warte **einen Spieltag**: eine <ItemLink id="bettacraft:rotifers" />.
-3. **Weiterführen:** eine Flasche Rotatorien und zwei Phytoplankton ergeben **zwei** Kulturen.
+3. **Weiterführen:** eine Flasche Rotatorien, zwei Phytoplankton und zwei leere Flaschen ergeben **zwei** Kulturen (die drei
+   Flaschen kommen zurück).
 
 Beide Kulturen lassen sich zum Reifen [auf einen Block stellen](culture_jars.md) (Schleichen + Rechtsklick auf seine Oberseite).
 

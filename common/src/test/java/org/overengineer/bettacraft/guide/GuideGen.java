@@ -42,6 +42,10 @@ import org.overengineer.bettacraft.tankmates.TankmateSpecies;
  * add the page of a new species.
  */
 public final class GuideGen {
+    /** M79.9 F4: food that comes in a glass bottle: caught by hand only with an empty bottle (the Obtaining lines say so). */
+    private static final java.util.Set<String> BOTTLED = java.util.Set.of(org.overengineer.bettacraft.sources.Target.item("mosquito_larvae"),
+            org.overengineer.bettacraft.sources.Target.item("daphnia"));
+
     public static Path project() {
         return Path.of(System.getProperty("bettacraft.projectDir", "."));
     }
@@ -601,13 +605,15 @@ public final class GuideGen {
                         + t(", into an empty transport tub", ", in eine leere Transportwanne") + cond);
                 case BOTTLE -> lines.add(s.chance() >= 1 ? bold(t("Glass bottle", "Glasflasche")) + t(" filled with water ", " mit Wasser gefüllt ") + where(s.where())
                         : bold(t("Glass bottle", "Glasflasche")) + t(" filled with water ", " mit Wasser gefüllt ") + where(s.where()) + ": "
-                        + chance(s.chance(), s.chanceMax()) + t(" per bottle, along with the water", " pro Flasche, zusätzlich zum Wasser"));
+                        + chance(s.chance(), s.chanceMax()) + t(" per bottle, along with the water", " pro Flasche, zusätzlich zum Wasser")
+                        + (BOTTLED.contains(s.target()) ? t(" (into a second empty glass bottle you carry)", " (in eine zweite leere Glasflasche, die du dabeihast)") : ""));
                 case SHEARS -> lines.add(bold(t("Shears", "Schere")) + t(" on a " + block(s.block()) + " ", " an einem " + block(s.block()) + " ") + where(s.where()) + ": "
                         + chance(s.chance(), s.chanceMax()) + t(" per cut", " pro Schnitt") + cond);
                 case SHOVEL -> lines.add(bold(t("Shovel", "Schaufel")) + t(" on " + block(s.block()) + " ", " auf " + block(s.block()) + " ") + where(s.where()) + ": "
                         + chance(s.chance(), s.chanceMax()) + t(" per try, into an empty fish bag", " pro Versuch, in einen leeren Fischbeutel"));
                 case BLOCK_DROP -> lines.add(bold(t("Breaking " + block(s.block()), block(s.block()) + " abbauen"))
-                        + (s.where() == Where.SAND ? "" : " " + where(s.where())) + ": " + chance(s.chance(), s.chanceMax()) + t(" per block", " pro Block") + cond);
+                        + (s.where() == Where.SAND ? "" : " " + where(s.where())) + ": " + chance(s.chance(), s.chanceMax()) + t(" per block", " pro Block")
+                        + (BOTTLED.contains(s.target()) ? t(", with an empty glass bottle in your inventory", ", mit einer leeren Glasflasche im Inventar") : "") + cond);
                 case SPAWN -> lines.add(s.target().startsWith("betta:")
                         // M29 part c: a share of the wild bettas
                         ? bold(t("Wild", "Wild")) + t(" " + where(s.where()) + ": about " + Math.round(s.chanceMax() * 100) + " % of the wild bettas",

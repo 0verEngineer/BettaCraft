@@ -69,9 +69,15 @@ public final class SwampWaterEventsHandlers {
         // M26: and now and then a few daphnia (the start of a daphnia barrel)
         if (result.is(ModItems.SWAMP_WATER_BOTTLE.get()) && org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.LIVE_FOOD_CULTURES) && level.getRandom().nextDouble()
                 < org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE, 0.08)) {
-            ItemStack daphnia = new ItemStack(ModItems.DAPHNIA.get());
-            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, daphnia); // M76
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.daphnia_in_bottle"), true);
+            // M79.9: they go into a second empty bottle of the player (they came with a bottle of their own before)
+            if (org.overengineer.bettacraft.food.FoodBottles.takeEmptyBottle(player)) {
+                ItemStack daphnia = new ItemStack(ModItems.DAPHNIA.get());
+                org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, daphnia); // M76
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.daphnia_in_bottle"), true);
+            } else {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.live_food.daphnia_no_bottle")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
         }
     }
 }
