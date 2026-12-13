@@ -222,7 +222,7 @@ public final class MiniatureRenderer {
      * one pixel; it was half a pixel, so from above the substrate and the blocks at the glass ran on under the glass rim). M79.9: a quarter
      * pixel (the glass is drawn without thickness: a pixel left an empty gap in which the substrate's side face showed from above).
      */
-    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2b): behind the water's faces
+    public static final float MARGIN = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE; // M79.9 (2c): at the glass, like the water
     private static final int MAX_IN_FLIGHT = 6;
     private static final long UPLOAD_BUDGET_NANOS = 3_000_000L;
 
@@ -1098,8 +1098,8 @@ public final class MiniatureRenderer {
         float fx = (t.sizeX() - 2 * MARGIN) / region.sizeX;
         float fy = (t.sizeY() - 2 * MARGIN) / region.sizeY;
         float fz = (t.sizeZ() - 2 * MARGIN) / region.sizeZ;
-        List<MiniatureMesh.Buffer> todo = new ArrayList<>();
         java.util.EnumMap<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer = new java.util.EnumMap<>(ChunkSectionLayer.class);
+        java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> plain = null;
         for (ChunkSectionLayer rt : layers) {
             List<MiniatureMesh.Buffer> l = new ArrayList<>();
             com.mojang.blaze3d.vertex.VertexFormat format = rt.pipeline().getVertexFormat();
@@ -1123,11 +1123,21 @@ public final class MiniatureRenderer {
                 if (pb != null) l.add(pb);
                 if (sb != null) l.add(sb);
             }
-            // M70 (P1): the leaves at rest of the cells in view (their own bounds: they may reach out of the cell), with the cut-out layer
-            if (staticLeaves && rt == ChunkSectionLayer.CUTOUT) addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, format, false, l);
             if (!l.isEmpty()) byLayer.put(rt, l);
+            // M70 (P1): the leaves at rest of the cells in view (their own bounds: they may reach out of the cell), with the cut-out
+            // layer; M79.9 (2c): after the voxels and without their polygon offset, as on 1.21.1
+            if (staticLeaves && rt == ChunkSectionLayer.CUTOUT) {
+                List<MiniatureMesh.Buffer> leaves = new ArrayList<>();
+                addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, format, false, leaves);
+                if (!leaves.isEmpty()) plain = java.util.Map.of(ChunkSectionLayer.CUTOUT, leaves);
+            }
         }
-        if (!byLayer.isEmpty()) drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer);
+        // M79.9 (2c): the blocks at the glass lie in the plane of the water's faces and must win against them (M65): the voxels are
+        // drawn with a polygon offset (OffsetPipelines; the M65 guard's "old way" without it)
+        boolean offset = !org.overengineer.bettacraft.client.tank.TankWaterGeometry.oldSideInsetForTest;
+        if (!byLayer.isEmpty() || plain != null) {
+            drawBuffers(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, byLayer, offset, plain);
+        }
         // M77: the leaves of the near tanks under a shader pack, in the entity format, with the entity cut-out pipeline
         if (staticLeaves && layers.contains(ChunkSectionLayer.CUTOUT)) {
             List<MiniatureMesh.Buffer> entity = new ArrayList<>();
@@ -1140,6 +1150,48 @@ public final class MiniatureRenderer {
             }
             addStaticLeaves(event.getFrustum(), region, t, fx, fy, fz, null, true, entity);
             if (!entity.isEmpty()) drawEntityLeaves(event.getModelViewMatrix(), cam, min.getX(), min.getY(), min.getZ(), fx, fy, fz, entity);
+        }
+    }
+
+    /**
+     * M79.9 (2c): the polygon offset of the miniature's blocks (the same as vanilla's layering of decals): pulls them a few depth
+     * steps towards the camera, so a block at the glass wins against the water face in its plane; everything else of the miniature
+     * lies at least a sixteenth of a block behind the water's faces, far beyond these few steps.
+     */
+    static final float GLASS_OFFSET_FACTOR = -1F, GLASS_OFFSET_UNITS = -10F;
+
+    /**
+     * M79.9 (2c), 1.21.11: the terrain pipelines of the three layers with that polygon offset (a pipeline's depth bias since 1.21.5:
+     * {@code glPolygonOffset(factor, units)} while it is bound, the same call as 1.21.1's {@code RenderSystem.polygonOffset}).
+     * Built like vanilla's {@code SOLID_TERRAIN}, {@code CUTOUT_TERRAIN} and {@code TRANSLUCENT_TERRAIN}; Iris draws them with the
+     * shader pack's terrain programs of those ({@link IrisCompat#copyPipeline}).
+     */
+    static final class OffsetPipelines {
+        static final com.mojang.blaze3d.pipeline.RenderPipeline SOLID = com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
+                .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_solid"))
+                .withDepthBias(GLASS_OFFSET_FACTOR, GLASS_OFFSET_UNITS).build();
+        static final com.mojang.blaze3d.pipeline.RenderPipeline CUTOUT = com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
+                .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_cutout")).withShaderDefine("ALPHA_CUTOUT", 0.5F)
+                .withDepthBias(GLASS_OFFSET_FACTOR, GLASS_OFFSET_UNITS).build();
+        static final com.mojang.blaze3d.pipeline.RenderPipeline TRANSLUCENT = com.mojang.blaze3d.pipeline.RenderPipeline.builder(net.minecraft.client.renderer.RenderPipelines.TERRAIN_SNIPPET)
+                .withLocation(org.overengineer.bettacraft.BettaCraft.id("pipeline/miniature_translucent")).withBlend(com.mojang.blaze3d.pipeline.BlendFunction.TRANSLUCENT)
+                .withShaderDefine("ALPHA_CUTOUT", 0.01F).withDepthBias(GLASS_OFFSET_FACTOR, GLASS_OFFSET_UNITS).build();
+
+        static {
+            IrisCompat.copyPipeline(ChunkSectionLayer.SOLID.pipeline(), SOLID);
+            IrisCompat.copyPipeline(ChunkSectionLayer.CUTOUT.pipeline(), CUTOUT);
+            IrisCompat.copyPipeline(ChunkSectionLayer.TRANSLUCENT.pipeline(), TRANSLUCENT);
+        }
+
+        private OffsetPipelines() {}
+
+        static com.mojang.blaze3d.pipeline.RenderPipeline of(ChunkSectionLayer layer) {
+            return switch (layer) {
+                case SOLID -> SOLID;
+                case CUTOUT -> CUTOUT;
+                case TRANSLUCENT -> TRANSLUCENT;
+                default -> layer.pipeline();
+            };
         }
     }
 
@@ -1171,35 +1223,52 @@ public final class MiniatureRenderer {
      */
     static void drawBuffers(org.joml.Matrix4fc view, Vec3 cam, double originX, double originY, double originZ, float fx, float fy, float fz,
                             java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer) {
+        drawBuffers(view, cam, originX, originY, originZ, fx, fy, fz, byLayer, false, null);
+    }
+
+    /**
+     * M79.9 (2c): {@code depthOffset}: {@code byLayer} with the polygon offset pipelines ({@link OffsetPipelines}); {@code plain}
+     * (or null) after it in the same pass with the plain terrain pipelines.
+     */
+    static void drawBuffers(org.joml.Matrix4fc view, Vec3 cam, double originX, double originY, double originZ, float fx, float fy, float fz,
+                            java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer, boolean depthOffset,
+                            @org.jetbrains.annotations.Nullable java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> plain) {
         Matrix4f lin = new Matrix4f(view).scale(fx, fy, fz);
         org.joml.Vector3d offset = new org.joml.Vector3d((originX - cam.x + MARGIN) / fx, (originY - cam.y + MARGIN) / fy, (originZ - cam.z + MARGIN) / fz);
-        drawAt(lin, offset, cam, (fx + fy + fz) / 3F, byLayer);
+        drawAt(lin, offset, cam, (fx + fy + fz) / 3F, byLayer, depthOffset, plain);
     }
 
     /** M67.5: the draw for the linear part {@code lin} and the camera vector {@code offset} (region units). */
-    private static void drawAt(Matrix4f lin, org.joml.Vector3d offset, Vec3 cam, float scale, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer) {
+    private static void drawAt(Matrix4f lin, org.joml.Vector3d offset, Vec3 cam, float scale, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer,
+                               boolean depthOffset, @org.jetbrains.annotations.Nullable java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> plain) {
         int test = fogModeForTest;
         if (test == 2) { // M75 test: the fog the old way (chunk position at the camera's block, the region corner in the matrix)
             int bx = net.minecraft.util.Mth.floor(cam.x), by = net.minecraft.util.Mth.floor(cam.y), bz = net.minecraft.util.Mth.floor(cam.z);
             Matrix4f old = new Matrix4f(lin).translate((float) offset.x, (float) offset.y, (float) offset.z)
                     .translate((float) (cam.x - bx), (float) (cam.y - by), (float) (cam.z - bz));
-            drawWithModelView(old, bx, by, bz, byLayer, null);
+            drawWithModelView(old, bx, by, bz, byLayer, null, depthOffset, plain);
             return;
         }
         org.joml.Vector3d rest = new org.joml.Vector3d();
         int[] chunk = MiniatureFog.chunk(cam, offset, rest);
         if (test == 1) { // M75 test: no fog at all
             Matrix4f mv = new Matrix4f(lin).translate((float) -rest.x, (float) -rest.y, (float) -rest.z);
-            drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, MiniatureFog.none());
+            drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, MiniatureFog.none(), depthOffset, plain);
             return;
         }
         Matrix4f mv = new Matrix4f(lin).translate((float) -rest.x, (float) -rest.y, (float) -rest.z);
-        drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, IrisCompat.shaderPackInUse() ? null : MiniatureFog.scaled(scale));
+        drawWithModelView(mv, chunk[0], chunk[1], chunk[2], byLayer, IrisCompat.shaderPackInUse() ? null : MiniatureFog.scaled(scale), depthOffset, plain);
     }
 
     /** The draw itself: one render pass on the main target, a terrain pipeline per layer. */
     static void drawWithModelView(Matrix4f mv, int chunkX, int chunkY, int chunkZ, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer,
                                   @org.jetbrains.annotations.Nullable com.mojang.blaze3d.buffers.GpuBufferSlice fog) {
+        drawWithModelView(mv, chunkX, chunkY, chunkZ, byLayer, fog, false, null);
+    }
+
+    static void drawWithModelView(Matrix4f mv, int chunkX, int chunkY, int chunkZ, java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> byLayer,
+                                  @org.jetbrains.annotations.Nullable com.mojang.blaze3d.buffers.GpuBufferSlice fog, boolean depthOffset,
+                                  @org.jetbrains.annotations.Nullable java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> plain) {
         Minecraft mc = Minecraft.getInstance();
         var atlas = mc.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getTextureView();
         var section = RenderSystem.getDynamicUniforms().writeChunkSections(new net.minecraft.client.renderer.DynamicUniforms.ChunkSectionInfo(
@@ -1217,6 +1286,7 @@ public final class MiniatureRenderer {
         }
         int maxIndices = 0;
         for (List<MiniatureMesh.Buffer> l : byLayer.values()) for (MiniatureMesh.Buffer b : l) maxIndices = Math.max(maxIndices, b.firstIndex() + b.indexCount());
+        if (plain != null) for (List<MiniatureMesh.Buffer> l : plain.values()) for (MiniatureMesh.Buffer b : l) maxIndices = Math.max(maxIndices, b.firstIndex() + b.indexCount());
         RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         com.mojang.blaze3d.buffers.GpuBuffer indices = quads.getBuffer(maxIndices);
         var target = mc.getMainRenderTarget();
@@ -1229,14 +1299,18 @@ public final class MiniatureRenderer {
             pass.bindTexture("Sampler2", mc.gameRenderer.lightTexture().getTextureView(),
                     RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR));
             pass.setUniform("ChunkSection", section);
-            for (var e : byLayer.entrySet()) {
-                pass.setPipeline(e.getKey().pipeline());
-                pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().getSampler(com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE,
-                        com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE, com.mojang.blaze3d.textures.FilterMode.LINEAR, com.mojang.blaze3d.textures.FilterMode.LINEAR, true));
-                pass.setIndexBuffer(indices, quads.type());
-                for (MiniatureMesh.Buffer b : e.getValue()) {
-                    pass.setVertexBuffer(0, b.vertices());
-                    pass.drawIndexed(0, b.firstIndex(), b.indexCount(), 1);
+            for (int round = 0; round < 2; round++) {
+                java.util.Map<ChunkSectionLayer, List<MiniatureMesh.Buffer>> map = round == 0 ? byLayer : plain;
+                if (map == null) continue;
+                for (var e : map.entrySet()) {
+                    pass.setPipeline(round == 0 && depthOffset ? OffsetPipelines.of(e.getKey()) : e.getKey().pipeline());
+                    pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().getSampler(com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE,
+                            com.mojang.blaze3d.textures.AddressMode.CLAMP_TO_EDGE, com.mojang.blaze3d.textures.FilterMode.LINEAR, com.mojang.blaze3d.textures.FilterMode.LINEAR, true));
+                    pass.setIndexBuffer(indices, quads.type());
+                    for (MiniatureMesh.Buffer b : e.getValue()) {
+                        pass.setVertexBuffer(0, b.vertices());
+                        pass.drawIndexed(0, b.firstIndex(), b.indexCount(), 1);
+                    }
                 }
             }
         }

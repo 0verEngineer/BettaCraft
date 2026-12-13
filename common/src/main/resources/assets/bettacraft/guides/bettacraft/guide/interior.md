@@ -58,9 +58,9 @@ the aquarium. A 2x1x1 aquarium has an interior of 32x16x16 blocks. Servers can c
 
 The miniature is built in the background and updated block by block. Block entities like chests or signs are not
 shown. Very large builds stop at a limit (`interior.maxRenderedBlocks`); the tooltip of the interior button in the menu then says
-"Render limit reached". The miniature ends just behind the water at the glass (the glass counts as a quarter pixel thick, the width of the edge lines, the
-water's faces lie a quarter pixel further in and the miniature a quarter pixel behind them): the substrate and the blocks built
-against the glass never reach past the water, under the water line you see them through it like everything else in the tank. Snails and
+"Render limit reached". The miniature and the water both end at the inner face of the glass (the glass counts as a quarter pixel thick, the width of the
+edge lines): the substrate and the blocks built against the glass reach right up to the glass, flush with the water, with no strip
+and no water in front of or under them; where they touch the glass you see them directly, not through the water. Snails and
 shrimp on the glass and on the floor stay wholly in the water. Trees and leaves built in the
 interior stand still in the miniature; only water plants sway.
 

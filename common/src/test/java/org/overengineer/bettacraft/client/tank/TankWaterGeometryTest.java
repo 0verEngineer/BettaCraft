@@ -181,7 +181,7 @@ class TankWaterGeometryTest {
 
     /** M65: the sides a quarter pixel behind the miniature (M79.6: 1.25 px inside the glass), bottom and top 0.5 px. */
     private static float inset(Direction d) {
-        return d.getAxis() == Direction.Axis.Y ? TankWaterGeometry.INSET : TankWaterGeometry.SIDE_INSET;
+        return d == Direction.UP ? TankWaterGeometry.INSET : TankWaterGeometry.SIDE_INSET; // M79.9 (2c): the bottom like the sides
     }
 
     private static boolean isBorderOrCut(float v, java.util.List<Float> cuts) {
@@ -201,29 +201,34 @@ class TankWaterGeometryTest {
         assertEquals(63, s.faces());
         assertEquals(TankWaterGeometry.SIDE_INSET, s.x0(), E);
         assertEquals(1 - TankWaterGeometry.SIDE_INSET, s.z1(), E);
-        assertEquals(TankWaterGeometry.INSET, s.y0(), E);
+        assertEquals(TankWaterGeometry.SIDE_INSET, s.y0(), E); // M79.9 (2c)
         assertEquals(1 - TankWaterGeometry.INSET, s.y1(), E, "a full block keeps the surface just below the rim");
         assertNull(TankWaterGeometry.body(0, 0, false), "dry block");
     }
 
     /**
-     * M65 / M79.9 (2b): the water's faces and the front of the miniature's blocks at the glass must lie at least a quarter pixel
-     * apart (what the depth buffer resolves within the miniature's distance), or they fight; and the water lies in front: nothing
-     * of the miniature (substrate, blocks) may reach past the water body, at the sides or at the bottom.
+     * M65 / M79.9 (2c): the water's side and bottom faces and the miniature end at the glass' inner face, flush with the glass and
+     * with each other: no strip of substrate in front of the water (before 2b), no water in front of or under the substrate (2b).
+     * Where both lie in one plane the miniature wins by its polygon offset (MiniatureRenderer), so the blocks at the glass are
+     * not tinted (M65).
      */
     @Test
-    void theMiniatureLiesBehindTheWatersFaces() {
-        float miniatureMargin = (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE;
-        assertTrue(miniatureMargin - TankWaterGeometry.SIDE_INSET >= 0.25F / 16F - E, "sides a quarter pixel apart");
-        assertTrue(miniatureMargin - TankWaterGeometry.INSET >= 0.25F / 16F - E, "bottom a quarter pixel apart");
+    void theWaterAndTheMiniatureEndFlushAtTheGlass() {
+        float inner = (float) org.overengineer.bettacraft.tank.TankGlass.INNER;
+        assertEquals(inner, (float) org.overengineer.bettacraft.tank.TankGlass.MINIATURE, E, "the miniature at the glass' inner face");
+        assertEquals(inner, TankWaterGeometry.SIDE_INSET, E, "the water's sides at the glass' inner face");
         for (Direction d : Direction.Plane.HORIZONTAL) {
             TankWaterGeometry.Body b = TankWaterGeometry.body(0, 10, false);
             float[] q = new float[12];
             TankWaterGeometry.face(b, d, q);
             float depth = d.getAxis() == Direction.Axis.X ? (d == Direction.WEST ? q[0] : 1 - q[0]) : (d == Direction.NORTH ? q[2] : 1 - q[2]);
-            assertTrue(depth < miniatureMargin - 0.2F / 16F, d + " face at " + depth + " is not in front of the miniature");
+            assertEquals(inner, depth, E, d + " face");
         }
-        TankWaterGeometry.Body b = TankWaterGeometry.body(0, 10, false);
-        assertTrue(b.y0() < miniatureMargin - 0.2F / 16F, "the bottom face lies under the miniature's floor");
+        assertEquals(inner, TankWaterGeometry.body(0, 10, false).y0(), E, "the bottom face at the glass' inner face, under the miniature's floor");
+        // M11: the glass is cut where the water face behind it ends (the cuts follow the faces)
+        float[] cuts = TankWaterGeometry.glassCuts(0, 10, false, Direction.NORTH);
+        boolean bottomCut = false;
+        for (float c : cuts) bottomCut |= Math.abs(c - inner) < E;
+        assertTrue(bottomCut, "the front glass is cut at the water's bottom: " + java.util.Arrays.toString(cuts));
     }
 }
