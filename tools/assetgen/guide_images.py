@@ -1419,6 +1419,19 @@ def m79_6(out_en: Path) -> None:
     im = Image.open(src).convert("RGB").crop(box)
     save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "culture_jars.png")
 
+# M80 scene (DevClientSmokeM80, -Psmoketestm80, 1280 x 960): two equal clear tanks side by side with a glass wall between them
+M80_PAIR = ("bettacraft_m80_pair_front", (250, 220, 1030, 750))
+
+
+def m80(out_en: Path) -> None:
+    shot, box = M80_PAIR
+    src = SHOTS / f"{shot}.png"
+    if not src.exists():
+        print("missing", src)
+        return
+    im = Image.open(src).convert("RGB").crop(box)
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "tanks_side_by_side.png")
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1433,6 +1446,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m80"]:
+        m80(out_en)
+        return 0
     if sys.argv[1:] == ["m79.6epi"]:
         m79_6_epi(out_en, out_de)
         return 0

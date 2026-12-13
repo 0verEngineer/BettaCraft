@@ -92,7 +92,8 @@ Marke zeigt, ab wann die Tiere leiden, die gelbe, ab wann das Wasser mäßig wir
 schnell sie sinkt und warum (Tiere pro Wasserblock), die Filter (mit der Maus auf der Zeile siehst du, wie viele Wasserblöcke sie
 schaffen und welchen Anteil des Drecks sie entfernen), das Nitrat und das letzte Frischwasser. Heizer und Kühler stehen im Reiter
 Technik, der Dünger im Reiter Pflanzen, der gespeicherte [Strom](../equipment/power.md) in der Übersicht. Ein Reiter mit mehr
-Zeilen, als hineinpassen, scrollt (Mausrad, Balken am rechten Rand).
+Zeilen, als hineinpassen, scrollt (Mausrad, Balken am rechten Rand). Jeder Scrollbalken der Menüs lässt sich ziehen: den Griff
+des Balkens packen, oder auf die freie Leiste klicken, dann springt er dorthin und lässt sich gleich weiterziehen.
 
 ## Technik
 

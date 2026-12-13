@@ -9,9 +9,17 @@ version as release notes.
 All cabinets under a tank are one group with one menu; the care of an aquarium goes on while you are in its interior;
 recipe viewers tell tank, cabinet and light variants apart; the intake sponge fits on a cabinet with a plain right-click.
 Culture jars can be set down on blocks, epiphytes and mosses grow on every side, small animals stay visible further away,
-and a cabinet group holds two heaters or coolers per external filter.
+and a cabinet group holds two heaters or coolers per external filter. Two equal tanks can stand side by side, every scroll
+bar can be dragged, and the recipe viewers show one recipe per material.
 
 ### Added
+- Two tanks side by side: hold the new key "Do not join tanks" (left Alt by default, Controls, category Bettacraft) while
+  placing a tank block, also while sneaking: it joins none of the tank blocks next to it that were placed without the key,
+  so two tanks of the same glass and style can stand right next to each other with a glass wall between them. Blocks placed
+  with the key join each other (hold it for the wall of the new tank along the old one), the rest joins as usual. The
+  separation is saved on the block (old worlds load unchanged), turns with a travelling tank and goes when the block is
+  broken; a block placed later against both tanks joins only one of them. Action bar hint "Placed apart"; feature switch
+  `features.equipment.separateTanks`; handbook "Shapes"; showcase: two equal clear tanks side by side north of the spawn.
 - Culture jars can be set down: sneak + right-click on the top of a block puts an infusoria, artemia, rotifer,
   phytoplankton, green water, cricket or fruit fly culture down, up to four per block like candles, kinds mixed. They
   ripen there like in the inventory (the light-needing ones need light 9+ at the block) and look cloudy, full or teeming
@@ -44,6 +52,14 @@ and a cabinet group holds two heaters or coolers per external filter.
   is more than half hungry: bettas, tankmates, terrarium animals and animals of other mods with a profile.
 
 ### Changed
+- Every scroll bar of the menus can be dragged: tank menu (fish, small animals, users, log, breeding and the text tabs), pond
+  menu (text tabs, animal list), the hired aquarist's tank and species lists and the cabinet group (before only the cabinet
+  could). Press the handle and drag, or click the free bar to jump there and keep dragging; the mouse wheel works as before.
+  The users list shows a scroll bar too.
+- JEI, REI and EMI show one crafting recipe per material: the wooden cabinet per planks with the slab of that wood (found
+  through the world's recipes, so modded woods fit; a wood without a slab recipe shows any wooden slab), the stone cabinet
+  per stone, the tank per glass. The recipes themselves are hidden; in JEI the material no longer cycles in one recipe. The
+  real crafting recipes are unchanged (any wooden slab still works).
 - The magnifier lasts 1024 analyses instead of 64.
 - The minimum fill of a tank with animals (`tank.minFillToInsert`) is 25 % instead of 50 %: a tank of two blocks can take a
   bucket out for a water change. A server config still holding the old default 0.5 is lowered to 0.25 once (a value set
@@ -140,6 +156,9 @@ and a cabinet group holds two heaters or coolers per external filter.
   default on) turns it off.
 
 ### Development
+- M80 client smoke `-Psmoketestm80 [-Pm80parts=scroll,recipes,tanks]` (NeoForge and Fabric; with JEI, on Fabric `-Prei` /
+  `-Pemi`): every scroll bar dragged like a player with the positions checked, one recipe per material in JEI / REI / EMI,
+  tank blocks placed by the client with the key held. GameTests `SeparateTanksGameTests`, `RecipeViewerVariantGameTests`.
 - Sophisticated Backpacks, Core and Storage (ATM10 versions) are in the storage dev group; GameTests craft every custom
   recipe in a plain crafting container, the crafter, Sophisticated's crafting upgrade grid and Create's mechanical
   crafter.
