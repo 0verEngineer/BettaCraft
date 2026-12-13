@@ -86,5 +86,12 @@ public final class MiniatureStats {
     /** M79.8: running totals of the voxel draws in the Iris shadow pass, their quads and their render-thread time (ns). */
     public static long shadowVoxelDraws, shadowVoxelQuads, shadowVoxelNanos;
 
+    /**
+     * M79.11 (M0, measurement): running totals of the voxel shadow passes, of the shader applies in them (one per tank and layer)
+     * and of the render-thread time of the layer setups, applies and clears (ns); the rest of {@link #shadowVoxelNanos} is the
+     * tank and cell selection plus the binds and draws.
+     */
+    public static long shadowVoxelPasses, shadowVoxelApplies, shadowVoxelSetupNanos;
+
     private MiniatureStats() {}
 }
