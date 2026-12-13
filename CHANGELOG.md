@@ -36,6 +36,10 @@ and a cabinet group holds two heaters or coolers per external filter.
   0.4-0.6 ms per frame with a big decorated tank nearby (Complementary Reimagined, BSL; NeoForge and Fabric); only side
   and bottom faces within the shadow distance are drawn, the flat substrate and the top faces are left out. The plant leaf
   shadows (inside tanks and in the miniatures) got their own option `render.miniaturePlantShadows` (on, as before).
+- Water changes with glass bottles: an empty bottle on a tank takes 250 mB out (a water bottle, or a salt water bottle from a
+  marine tank), a water, salt water or swamp water bottle pours 250 mB in, mixed like a bucket (nitrate, waste, chemistry,
+  salinity, temperature). Small tanks with animals can now get a water change by hand: a bucket took them below the
+  minimum fill. The minimum fill and the small animals' protection apply as to buckets; ponds stay as they are (real water).
 
 ### Changed
 - All cabinets under a tank are now one group, whatever their shape (an L, normal blocks between them, different facings

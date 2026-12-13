@@ -15,7 +15,9 @@ item_ids:
 </GameScene>
 
 Aquariums need **water changes** because [nitrate](../aquarium/nitrate.md) builds up. By hand: take water out with an
-empty bucket and pour fresh water in (25 % of a 4-block aquarium is one bucket). Fresh water has the temperature of the
+empty bucket and pour fresh water in (25 % of a 4-block aquarium is one bucket). Small aquariums with animals change
+water with **glass bottles**: an empty bottle takes 250 mB out, a water bottle pours 250 mB in (a bucket would take the
+water below the minimum fill). Fresh water has the temperature of the
 place, so a big change is a cool water change (corydoras love it).
 
 The <ItemLink id="bettacraft:water_change_controller" /> does it by itself, and it also **tops off** evaporated water. Right-click

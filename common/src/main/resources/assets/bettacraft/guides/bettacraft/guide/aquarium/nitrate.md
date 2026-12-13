@@ -30,5 +30,5 @@ plants) needs few or no water changes.
   any water change).
 
 Evaporation concentrates the nitrate like the salt; topping off with fresh water dilutes it back (no water change).
-A water change by bucket or with the [water change controller](../equipment/water_change.md) lowers it: 25 % fresh
+A water change by bucket or bottle or with the [water change controller](../equipment/water_change.md) lowers it: 25 % fresh
 water takes away a quarter. Aquariums from older versions start at 0.

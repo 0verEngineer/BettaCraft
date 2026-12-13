@@ -55,10 +55,16 @@ public final class TankInteractions {
         if (r != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return r;
         r = org.overengineer.bettacraft.fertilizer.Fertilizer.useOnTank(stack, level, pos, player, hand); // M37: a portion of fertilizer
         if (r != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return r;
-        boolean sea = stack.is(org.overengineer.bettacraft.registry.ModItems.SEA_WATER_BUCKET.get());
+        // M79.9: bottles change a quarter bucket (small tanks with animals: a bucket would go below the minimum fill)
+        boolean bottleIn = waterBottle(stack) || stack.is(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get())
+                || stack.is(org.overengineer.bettacraft.registry.ModItems.SWAMP_WATER_BOTTLE.get());
+        boolean bottleOut = stack.is(Items.GLASS_BOTTLE);
+        boolean sea = stack.is(org.overengineer.bettacraft.registry.ModItems.SEA_WATER_BUCKET.get())
+                || stack.is(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get());
         boolean ro = stack.is(org.overengineer.bettacraft.registry.ModItems.RO_WATER_BUCKET.get()); // M25
-        boolean fill = stack.is(Items.WATER_BUCKET) || sea || ro;
-        boolean drain = stack.is(Items.BUCKET);
+        boolean fill = stack.is(Items.WATER_BUCKET) || sea || ro || bottleIn;
+        boolean drain = stack.is(Items.BUCKET) || bottleOut;
+        long mb = bottleIn || bottleOut ? BOTTLE_MB : TankData.MB_PER_BLOCK;
         if (!fill && !drain) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -77,11 +83,11 @@ public final class TankInteractions {
         }
         if (fill) {
             // M33.1: a fixed terrarium takes no water, a fixed paludarium only up to its land
-            if (org.overengineer.bettacraft.terrarium.WaterLimit.blocks(server, controller, TankData.MB_PER_BLOCK)) {
+            if (org.overengineer.bettacraft.terrarium.WaterLimit.blocks(server, controller, mb)) {
                 org.overengineer.bettacraft.terrarium.WaterLimit.tell(server, controller, player);
                 return ItemInteractionResult.CONSUME;
             }
-            if (tank.waterMb() + TankData.MB_PER_BLOCK > tank.capacityMb()) {
+            if (tank.waterMb() + mb > tank.capacityMb()) {
                 player.displayClientMessage(Component.translatable("message.bettacraft.tank.full"), true);
                 return ItemInteractionResult.CONSUME;
             }
@@ -89,42 +95,57 @@ public final class TankInteractions {
             boolean hadWater = tank.waterMb() > 0;
             if (ro) {
                 // M25: reverse osmosis water: a water change with nothing dissolved (TDS 0, pH 6.8)
-                changeWater(server, controller, TankData.MB_PER_BLOCK, 0.0F, org.overengineer.bettacraft.chem.WaterChemistry.RO_TDS,
+                changeWater(server, controller, mb, 0.0F, org.overengineer.bettacraft.chem.WaterChemistry.RO_TDS,
                         org.overengineer.bettacraft.chem.WaterChemistry.RO_PH);
             } else {
-                changeWater(server, controller, TankData.MB_PER_BLOCK, sea ? Salinity.SEA : 0.0F);
+                changeWater(server, controller, mb, sea ? Salinity.SEA : 0.0F);
             }
             if (hadWater && qualityBefore < WaterQuality.GOOD_FROM && tank.waterQuality() > qualityBefore) {
                 org.overengineer.bettacraft.progression.Progress.award(player, org.overengineer.bettacraft.progression.Progress.WATER_CHANGE,
                         Math.round(tank.waterQuality() * 100));
             }
             if (!player.getAbilities().instabuild) {
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(bottleIn ? Items.GLASS_BOTTLE : Items.BUCKET)));
             }
-            level.playSound(null, pos, org.overengineer.bettacraft.registry.ModSounds.TANK_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (bottleIn) level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            else level.playSound(null, pos, org.overengineer.bettacraft.registry.ModSounds.TANK_FILL.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             org.overengineer.bettacraft.progression.Progress.award(player, org.overengineer.bettacraft.progression.Progress.TANK_FILLED, (int) (100 * tank.waterMb() / Math.max(1, tank.capacityMb())));
             level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
         } else {
-            if (tank.waterMb() < TankData.MB_PER_BLOCK) {
+            if (tank.waterMb() < mb) {
                 player.displayClientMessage(Component.translatable("message.bettacraft.tank.not_enough_water"), true);
                 return ItemInteractionResult.CONSUME;
             }
             double minFill = org.overengineer.bettacraft.config.ServerConfig.getOr(org.overengineer.bettacraft.config.ServerConfig.TANK_MIN_FILL_TO_INSERT, 0.5);
-            if (tank.waterMb() - TankData.MB_PER_BLOCK < minFill * tank.capacityMb() && (!TankInhabitants.liveInhabitants(server, tank).isEmpty()
+            if (tank.waterMb() - mb < minFill * tank.capacityMb() && (!TankInhabitants.liveInhabitants(server, tank).isEmpty()
                     || org.overengineer.bettacraft.critters.TankCritters.alive(tank) > 0)) {
                 // keep the inhabitants in water (M79.6: the small animals too)
                 player.displayClientMessage(Component.translatable("message.bettacraft.tank.keep_water", Math.round(minFill * 100)), true);
                 return ItemInteractionResult.CONSUME;
             }
             boolean salty = tank.marine();
-            changeWater(server, controller, -TankData.MB_PER_BLOCK);
-            // M20: salt water comes out as a bucket of sea water
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(salty
-                    ? org.overengineer.bettacraft.registry.ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET)));
-            level.playSound(null, pos, org.overengineer.bettacraft.registry.ModSounds.TANK_DRAIN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            changeWater(server, controller, -mb);
+            // M20: salt water comes out as a bucket of sea water (M79.9: a bottle of salt water; fresh water as a water bottle)
+            ItemStack out = bottleOut
+                    ? salty ? new ItemStack(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get())
+                            : net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
+                    : new ItemStack(salty ? org.overengineer.bettacraft.registry.ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET);
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, out));
+            if (bottleOut) level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            else level.playSound(null, pos, org.overengineer.bettacraft.registry.ModSounds.TANK_DRAIN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
         }
         return ItemInteractionResult.CONSUME;
+    }
+
+    /** M79.9: the water a bottle takes out of a tank or pours in (a quarter bucket). */
+    public static final long BOTTLE_MB = 250L;
+
+    /** M79.9: a vanilla water bottle (the potion "water"). */
+    public static boolean waterBottle(ItemStack stack) {
+        if (!stack.is(Items.POTION)) return false;
+        net.minecraft.world.item.alchemy.PotionContents pc = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        return pc != null && pc.is(net.minecraft.world.item.alchemy.Potions.WATER);
     }
 
     /**
