@@ -236,6 +236,8 @@ public final class DevShowcase {
         }
         // M79.9 (2c): clear-glass tanks right in front of the spawn (north of it, where the player looks)
         LOGGER.info("[showcase] M79.9 clear tanks at {}", DevShowcaseM799.build(level, origin.offset(-3, 0, -6)));
+        // M80: two equal tanks right next to each other (the second one's wall placed with the "do not join" key)
+        LOGGER.info("[showcase] M80 tanks side by side at {}", DevShowcaseM80.build(level, origin.offset(-3, 0, -6)));
         // 1: bettas, one tank per named variety
         BlockPos at = startRow(level, "Bettas (Zuchtformen)");
         for (var v : BettaVarietyTable.VARIETIES) {
@@ -918,12 +920,19 @@ public final class DevShowcase {
     }
 
     static TankBlockEntity tank(ServerLevel level, List<BlockPos> blocks, BlockPos min, float salt, boolean water, Identifier glass, TankStyle style) {
+        return tank(level, blocks, min, salt, water, glass, style, (pos, be) -> {});
+    }
+
+    /** M80: as above, {@code prepare} sees each new block entity before the blocks form the tank (e.g. faces placed apart). */
+    static TankBlockEntity tank(ServerLevel level, List<BlockPos> blocks, BlockPos min, float salt, boolean water, Identifier glass, TankStyle style,
+                                java.util.function.BiConsumer<BlockPos, TankBlockEntity> prepare) {
         cabinets(level, blocks);
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
                 if (glass != null) be.setGlassId(glass);
                 if (style != null) be.setStyle(style);
+                prepare.accept(pos, be);
             }
         }
         for (BlockPos pos : blocks) TankMultiblock.onTankBlockAdded(level, pos, null);

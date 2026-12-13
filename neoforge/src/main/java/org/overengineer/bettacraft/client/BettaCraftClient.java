@@ -67,6 +67,7 @@ public final class BettaCraftClient {
         modBus.addListener(BettaCraftClient::onLayers);
         modBus.addListener(BettaCraftClient::onRenderers);
         modBus.addListener(BettaCraftClient::onScreens);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) -> ClientSetup.keyMappings(e::register)); // M80
         // M25: reverse osmosis and sea water look like water in other mods' tanks (lighter / deeper blue). M52c (26.1): fluid models
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterFluidModelsEvent e) -> {
             e.register(waterLook(0xFFB0DCF4), org.overengineer.bettacraft.registry.ModFluids.RO_WATER.get(), org.overengineer.bettacraft.registry.ModFluids.FLOWING_RO_WATER.get());
