@@ -636,8 +636,19 @@ public final class ModDataGen {
             }
         }
 
+        /** M79.9: the tub models by id (the states with and without {@code fouled} share them; a second build would add the elements twice). */
+        private final java.util.Map<String, ModelFile> tubModels = new java.util.HashMap<>();
+
         private ModelFile tubModel(String name, boolean hatchery, int water, boolean ready) {
             String id = name + (water > 0 ? "_water" + water : "") + (ready ? "_ready" : "");
+            ModelFile done = tubModels.get(id);
+            if (done != null) return done;
+            ModelFile made = buildTubModel(id, hatchery, water, ready);
+            tubModels.put(id, made);
+            return made;
+        }
+
+        private ModelFile buildTubModel(String id, boolean hatchery, int water, boolean ready) {
             BlockModelBuilder m = models().getBuilder(id).renderType("translucent")
                     .texture("water", mcLoc("block/water_still"))
                     .texture("food", modLoc(hatchery ? "block/culture_nauplii" : "block/culture_larvae"));

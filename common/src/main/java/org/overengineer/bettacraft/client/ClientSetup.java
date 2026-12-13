@@ -29,6 +29,8 @@ public final class ClientSetup {
 
     private static final int OTHER_FISH_BODY = 0xFFB0B8C0, OTHER_FISH_FINS = 0xFF8A949E;
     static final int LARVA_WATER = 0xFF6A7C3A, HATCHERY_WATER = 0xFF4E93C8;
+    /** M79.9: the larva tub's clear water before the first organic matter (the biome's water colour; vanilla's default without a level). */
+    static final int CLEAR_WATER = 0xFF3F76E4;
     static final int TUBIFEX_WATER = 0xFF6E5A3A, DAPHNIA_WATER = 0xFF5E8A3E;
 
     public interface ItemColors {
@@ -146,7 +148,7 @@ public final class ClientSetup {
             return 0xFF000000 | (tint == 1 ? rgb : org.overengineer.bettacraft.critters.CritterGenes.mix(rgb, 0xFFFFFF, 0.35F));
         }, ModItems.CRITTER_BUCKET.get());
         // M19: tankmate buckets in the species' colours; M55: every species has its own coloured sprite (no tint)
-        event.register((stack, tint) -> tint == 0 ? LARVA_WATER : 0xFFFFFFFF, ModItems.LARVA_TUB.get());
+        event.register((stack, tint) -> tint == 0 ? CLEAR_WATER : 0xFFFFFFFF, ModItems.LARVA_TUB.get()); // M79.9: a new tub is clear
         // M13: aquarium plants: leaves (layer 0) and rhizome / stem (layer 1) in the colours of the species (red ones as in good light)
         for (var e : ModItems.AQUATIC_PLANTS.entrySet()) {
             var s = e.getKey();
@@ -173,7 +175,11 @@ public final class ClientSetup {
             return c == null ? -1 : tint(c, level, pos, tint);
         }, org.overengineer.bettacraft.registry.ModBlocks.GLASS_PIPE.get(), org.overengineer.bettacraft.registry.ModBlocks.STAINLESS_STEEL_PIPE.get(),
                 org.overengineer.bettacraft.registry.ModBlocks.FILTER_PIPE_BUNDLE.get()); // M68: every pipe
-        event.register((state, level, pos, tint) -> tint == 0 ? LARVA_WATER : 0xFFFFFFFF, org.overengineer.bettacraft.registry.ModBlocks.LARVA_TUB.get());
+        // M79.9: clear water until the first organic matter, green from then on
+        event.register((state, level, pos, tint) -> tint != 0 ? 0xFFFFFFFF
+                : state.getValue(org.overengineer.bettacraft.food.CultureTubBlock.FOULED) ? LARVA_WATER
+                : level != null && pos != null ? 0xFF000000 | net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(level, pos) : CLEAR_WATER,
+                org.overengineer.bettacraft.registry.ModBlocks.LARVA_TUB.get());
         // the interior floor is tinted like its substrate
         event.register(org.overengineer.bettacraft.client.interior.SubstrateFloorModel::blockColor, org.overengineer.bettacraft.registry.ModBlocks.INTERIOR_FLOOR.get());
         // M13: aquarium plants: grey textures tinted per species, part and redness (also in the miniature)
