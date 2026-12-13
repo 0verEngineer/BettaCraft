@@ -16,6 +16,8 @@ Stellen der Welt bleibt unverändert.
 |---|---|
 | Wassereimer auf das Aquarium | +1000 mB |
 | Leerer Eimer auf das Aquarium | −1000 mB, du bekommst einen Wassereimer |
+| Wasserflasche (oder Salz- bzw. Sumpfwasserflasche) auf das Aquarium | +250 mB, du behältst die leere Flasche |
+| Leere Glasflasche auf das Aquarium | −250 mB, du bekommst eine Wasserflasche (aus einem Meerwasseraquarium eine Salzwasserflasche) |
 | Betta-Eimer | +1000 mB und der Fisch |
 | Fischtüte | +100 mB und der Fisch |
 | Fisch mit Eimer entnehmen (Menü) | −1000 mB |
@@ -23,7 +25,7 @@ Stellen der Welt bleibt unverändert.
 
 * Tiere lassen sich ab **50 %** Füllung einsetzen (`tank.minFillToInsert`).
 * Solange Tiere darin leben (auch nur Garnelen, Schnecken oder Krebse), kannst du das Aquarium nicht unter diese Grenze
-  ablassen: weder mit einem leeren Eimer noch über Rohre, Pumpen, den Wasserwechsler oder den Aquaristen.
+  ablassen: weder mit einem leeren Eimer oder einer leeren Flasche noch über Rohre, Pumpen, den Wasserwechsler oder den Aquaristen.
 * Das Aquarium ist oben offen, aber die Wände sind dicht: Das Wasser fließt nicht aus.
 * In großen Aquarien kannst du selbst schwimmen. Die Bewohner können nicht herausspringen: Die Oberseite wirkt für sie
   wie ein Deckel, für Spieler nicht.
