@@ -753,6 +753,14 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestm80')) {
+                // gradlew runClient -Psmoketestm80 [-Pm80parts=scroll,recipes,tanks]: M80, every scroll bar dragged (track press, drag, thumb,
+                // wheel), one recipe per material in JEI, tanks placed by the client with the "do not join" key and two equal tanks
+                // side by side (run/screenshots/bettacraft_m80_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m80only', 'true'
+                if (project.hasProperty('m80parts')) systemProperty 'bettacraft.smoketest.m80parts', project.property('m80parts').toString()
+            }
             if (project.hasProperty('smoketestm795jei')) {
                 // gradlew runClient -Psmoketestm795jei : M79.5, the recipe viewer (JEI) lists tanks / cabinets / lights as separate entries
                 // and refuses the transfer of tank_textured_to_clean with only clear tanks (run/screenshots/bettacraft_m795jei_*.png);
