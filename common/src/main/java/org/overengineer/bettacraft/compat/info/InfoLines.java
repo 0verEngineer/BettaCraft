@@ -409,8 +409,8 @@ public final class InfoLines {
         if (details) out.add(Component.translatable("jade.bettacraft.culture.water", String.format(java.util.Locale.ROOT, "%,d", d.getIntOr("water", 0)),
                 String.format(java.util.Locale.ROOT, "%,d", org.overengineer.bettacraft.food.CultureTubBlockEntity.WATER_CAPACITY)));
         out.add(Component.translatable(artemia ? "jade.bettacraft.culture.cysts" : "jade.bettacraft.culture.organic", d.getIntOr("uses", 0)));
-        if (artemia) out.add(Component.translatable("jade.bettacraft.culture.bottles", d.getIntOr("bottles", 0)));
-        out.add(Component.translatable("jade.bettacraft.culture.progress", Math.round(d.getFloatOr("progress", 0f) * 100)));
+        out.add(Component.translatable("jade.bettacraft.culture.bottles", d.getIntOr("bottles", 0))); // M79.9: the larva tub fills bottles too
+        out.add(Component.translatable("jade.bettacraft.culture.progress", Math.round(d.getFloatOr("progress", 0F) * 100)));
         if (d.getIntOr("ready", 0) > 0) {
             out.add(Component.translatable(artemia ? "jade.bettacraft.culture.ready_nauplii" : "jade.bettacraft.culture.ready_larvae", d.getIntOr("ready", 0))
                     .withStyle(ChatFormatting.GREEN));
