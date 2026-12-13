@@ -355,6 +355,7 @@ final class DevClientSmokeM799 {
         // dead: a shrimp that died on the north glass, a dwarf crayfish on the floor
         Critter d1 = glass(t, terrain, CritterSpecies.SULAWESI_SHRIMP, Critter.GLASS_NORTH, x0 + 1.8, 0.7, z0 + in, 0F);
         d1.dead = 0;
+        plantedDead.add(d1.id);
         Critter d2 = floor(t, terrain, CritterSpecies.DWARF_CRAYFISH, x0 + 3.2, z0 + 1.4, 60F);
         d2.dead = 0;
         c.markTankChanged();
@@ -422,6 +423,9 @@ final class DevClientSmokeM799 {
 
     // ------------------------------------------------------------------ guards (server)
 
+    /** The animals the scene put on the glass dead (they must be off it by the guards). */
+    private final java.util.Set<Integer> plantedDead = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** Every animal of the scene where the rule wants it: in the water, clear of the glass and the substrate. */
     private void guards(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
@@ -438,7 +442,9 @@ final class DevClientSmokeM799 {
                 double e = k.species.length() * k.size() * CritterMovement.reach(k.species.model());
                 String who = String.format(Locale.ROOT, "%s %s at %.3f %.3f %.3f face %d", min, k.species.id(), k.x, k.y, k.z, k.face);
                 if (k.onGlass()) {
-                    if (!k.alive()) problem("dead on the glass: " + who);
+                    // an animal planted dead must be off the glass; one that just died here (a marine snail in fresh water) gets the
+                    // step it needs to come off (it died after the last movement step: the guard caught it in between)
+                    if (!k.alive() && (plantedDead.contains(k.id) || k.dead > 5.0 / 1200)) problem("dead on the glass: " + who);
                     int dir = CritterMovement.dir(k.face);
                     double from = switch (dir) {
                         case 0 -> z1 - k.z;
