@@ -19,11 +19,11 @@ import org.overengineer.bettacraft.tank.interior.InteriorRegion;
  * wall marked as placed with the key "Do not join tanks" (as a player would build it), sand in the west tank, gravel in the east
  * one. North of the M79.9 row of clear tanks in front of the spawn.
  */
-final class DevShowcaseM80 {
+public final class DevShowcaseM80 {
     private DevShowcaseM80() {}
 
     /** Builds the pair; {@code spawn} is the showcase's spawn at ground height. Returns the west tank's corner. */
-    static BlockPos build(ServerLevel level, BlockPos spawn) {
+    public static BlockPos build(ServerLevel level, BlockPos spawn) {
         BlockPos base = spawn.offset(-9, 0, -16);
         for (int cx = (base.getX() - 2 >> 4); cx <= (base.getX() + 8 >> 4); cx++)
             for (int cz = (base.getZ() - 2 >> 4); cz <= (base.getZ() + 4 >> 4); cz++) level.setChunkForced(cx, cz, true);
@@ -51,7 +51,7 @@ final class DevShowcaseM80 {
         return west;
     }
 
-    private static void floor(ServerLevel level, ServerLevel in, TankBlockEntity c, BlockState ground) {
+    public static void floor(ServerLevel level, ServerLevel in, TankBlockEntity c, BlockState ground) {
         InteriorRegion r = DevShowcase.region(level, c, ground);
         int depth = Math.max(2, r.sizeY() / 16 * 2);
         for (int ix = 0; ix < r.sizeX(); ix++)
@@ -60,7 +60,7 @@ final class DevShowcaseM80 {
     }
 
     /** The two tanks' corners (west, east) for the smoke scene. */
-    static List<BlockPos> corners(BlockPos spawn) {
+    public static List<BlockPos> corners(BlockPos spawn) {
         BlockPos base = spawn.offset(-9, 0, -16);
         return List.of(base.offset(0, 1, 0), base.offset(2, 1, 0));
     }
