@@ -35,6 +35,11 @@ final class LangM26 {
         a.accept("message.bettacraft.live_culture.rinsed", "Fresh water rinses the dish");
         a.accept("message.bettacraft.live_culture.poor_harvest", "The water was stale: these worms are of poor quality");
         a.accept("message.bettacraft.live_food.daphnia_in_bottle", "A few daphnia came up with the water");
+        a.accept("message.bettacraft.live_food.daphnia_no_bottle", "A few daphnia came up with the water, but you have no second empty glass bottle for them");
+        a.accept("message.bettacraft.live_food.no_bottle", "%s wriggled away: carry an empty glass bottle to catch them");
+        a.accept("message.bettacraft.live_culture.needs_bottle", "You need an empty glass bottle for the daphnia (in your inventory or in the barrel)");
+        a.accept("message.bettacraft.live_culture.bottles", "Glass bottles in the barrel: %s/%s");
+        a.accept("message.bettacraft.live_culture.bottles_in", "· %s bottles");
         a.accept("log.bettacraft.live_food_pumped", "Live food pump: %s portions of %s");
         a.accept("log.bettacraft.live_food_pumped_one", "Live food pump: %s portion of %s");
 
@@ -59,12 +64,12 @@ final class LangM26 {
         a.accept("gui.bettacraft.live_food_pump.busy_one", "Pumped %s portion, the pipes are at their limit: the rest follows");
 
         a.accept("info.bettacraft.tubifex", "Tubifex worms: live food with a strong conditioning value; a breeding pair fed with them stays in the mood twice as long.\nMining mud in a swamp sometimes drops a few: put them into a tubifex dish to start a culture.\nWorms from a stale dish are of poor quality and may make the fish sick.");
-        a.accept("info.bettacraft.daphnia", "Daphnia (water fleas): live food for bettas, tankmates, frogs and seahorses.\nA bottle of swamp water sometimes brings up a few: put them into a daphnia barrel to start a culture.");
+        a.accept("info.bettacraft.daphnia", "Daphnia (water fleas): live food for bettas, tankmates, frogs and seahorses.\nA bottle of swamp water sometimes brings up a few (they go into a second empty glass bottle you carry): put them into a daphnia barrel to start a culture.");
         a.accept("info.bettacraft.mulm", "Mulm: the dirt washed out of filter sponges and ceramic rings (clean them in a water cauldron). Food for the tubifex dish.");
         a.accept("info.bettacraft.green_water_culture", "Swamp water with bone meal: in the light it turns into green water after a day (in the inventory or dropped).");
         a.accept("info.bettacraft.green_water_bottle", "Green water full of algae: food for the daphnia barrel (more than yeast). The empty bottle stays with you.");
         a.accept("info.bettacraft.tubifex_dish", "Breeds tubifex worms. Right-click with mud, a bucket of water and some tubifex to start; feed it mulm, or let a pipe bring in the waste water of a tank.\nThe water goes stale and evaporates: a bucket of water on a full dish (or clean water from a pipe) rinses it. Harvest with the aquarium net; hoppers take the worms out too.\nRight-click with an empty hand shows the state.");
-        a.accept("info.bettacraft.daphnia_barrel", "Breeds daphnia. Fill it with at least 2 buckets of water, put daphnia in and feed yeast or green water. It needs light 9 or more and no hot sun (shade in the desert).\nHarvest with the aquarium net, a hopper or a live food pump before it gets crowded, or the culture collapses.");
+        a.accept("info.bettacraft.daphnia_barrel", "Breeds daphnia. Fill it with at least 2 buckets of water, put daphnia in and feed yeast or green water. It needs light 9 or more and no hot sun (shade in the desert).\nHarvest with the aquarium net, a hopper or a live food pump before it gets crowded, or the culture collapses.\nThe daphnia are filled into glass bottles: the barrel keeps the bottles of green water and those you put in (right-click, hopper); the net uses those first, then the empty bottles in your inventory.");
         a.accept("info.bettacraft.live_food_pump", "Pumps live food from the breeder next to it (daphnia barrel, artemia hatchery, larva tub, tubifex dish) through the pipes into the tanks, on a schedule.\nRight-click: doses per day, portions per dose and \"Dose now\". A tank only takes the food when somebody there eats it. Redstone pauses it.");
 
         a.accept("bettacraft.configuration.liveFood", "Live food cultures");

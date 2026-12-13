@@ -40,6 +40,35 @@ public final class FoodBottles {
         give(player, e);
     }
 
+    /**
+     * M79.9: takes one empty glass bottle from the player (the hands first, then the inventory) for food he catches by hand
+     * (daphnia that come up with swamp water, mosquito larvae in mud); true when there was one. In creative mode none is needed.
+     */
+    public static boolean takeEmptyBottle(Player player) {
+        if (player.getAbilities().instabuild) return true;
+        for (ItemStack hand : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (hand.is(net.minecraft.world.item.Items.GLASS_BOTTLE)) {
+                hand.shrink(1);
+                return true;
+            }
+        }
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(net.minecraft.world.item.Items.GLASS_BOTTLE)) {
+                s.shrink(1);
+                inv.setChanged();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether this food comes in a glass bottle (its crafting remainder): it needs an empty one where it comes into being. */
+    public static boolean bottled(ItemStack food) {
+        return !food.isEmpty() && Platform.get().craftingRemainder(food).is(net.minecraft.world.item.Items.GLASS_BOTTLE);
+    }
+
     /** Into the player's inventory, dropped at his feet when it is full. */
     public static void give(Player player, ItemStack empties) {
         if (!empties.isEmpty() && !player.getInventory().add(empties)) player.drop(empties, false);

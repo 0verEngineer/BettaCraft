@@ -147,7 +147,8 @@ public final class LiveFoodGameTests {
         h.assertTrue("hungry".equals(b.blocker(level)), "needs food: " + b.blocker(level));
         h.assertTrue(b.automation().insertItem(LiveCultureBlockEntity.INPUT, new ItemStack(ModItems.GREEN_WATER_BOTTLE.get()), false).isEmpty(), "green water");
         // M79.9: the daphnia come in jars too: the two starters' glasses and the green water's bottle
-        h.assertTrue(b.bottles() == 3 && b.automation().extractItem(LiveCultureBlockEntity.BOTTLES, 4, false).getCount() == 3, "the bottles come out: " + b.bottles());
+        // F4: they stay in the barrel for the harvest (daphnia are filled into them)
+        h.assertTrue(b.bottles() == 3 && b.automation().extractItem(LiveCultureBlockEntity.BOTTLES, 4, false).isEmpty(), "the bottles stay: " + b.bottles());
         b.insertOne(new ItemStack(ModItems.YEAST.get()), false);
         h.assertTrue(b.blocker(level) == null, "lit, fed: " + b.blocker(level) + " light " + level.getMaxLocalRawBrightness(h.absolutePos(new BlockPos(2, 2, 2))));
         double p = b.model().population;
@@ -176,6 +177,7 @@ public final class LiveFoodGameTests {
         LiveFoodPumpBlockEntity p = pump(h, new BlockPos(6, 2, 1));
         b.setWater(4000);
         b.model().population = 0.6;
+        b.addBottles(8, false); // M79.9: the daphnia go into the barrel's bottles, the pump puts the bottle back after pumping
         // nobody in the tank: nothing goes out
         p.setDoses(0);
         p.setPortions(2);
@@ -189,6 +191,7 @@ public final class LiveFoodGameTests {
         p.step(level);
         h.assertTrue(p.status() == LiveFoodPumpBlockEntity.PUMPED && p.lastPumped() == 2, "pumped: " + p.status() + " " + p.lastPumped());
         h.assertTrue(b.model().harvestable(b.room()) == before - 2, "two portions taken: " + before + " -> " + b.model().harvestable(b.room()));
+        h.assertTrue(b.bottles() == 8, "the bottles went back into the barrel: " + b.bottles());
         h.assertTrue(fish.health().daysSinceFed() == 0 && fish.breeding().isConditioned(), "the betta ate live food");
         h.assertTrue(logged(c.getTank(), "log.bettacraft.live_food_pumped") || logged(c.getTank(), "log.bettacraft.live_food_pumped_one"), "logged");
         // the schedule: two doses a day, the first one at 7:00

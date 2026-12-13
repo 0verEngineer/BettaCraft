@@ -33,7 +33,7 @@ import org.overengineer.bettacraft.registry.ModTags;
 
 /**
  * Larva tub / artemia hatchery (M9). Slots: 0 = ingredient (organic matter, or artemia cysts), 1 = empty glass bottles
- * (hatchery: the nauplii are filled into them), 2 = food ready to take. Water in mB (larva tub: water bucket or any
+ * (the food is filled into them; M79.9: the larva tub too, its larvae came in bottles from nowhere), 2 = food ready to take. Water in mB (larva tub: water bucket or any
  * water pipe; hatchery: salt water bottles, the empty bottle goes to slot 1).
  * <p>
  * One batch takes {@code foodBreeding.larvaTubDays} (larva tub: needs the open sky; 1.5x as fast at night, 1.3x in a
@@ -52,7 +52,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         public boolean isItemValid(int slot, ItemStack stack) {
             return switch (slot) {
                 case INPUT -> isIngredient(stack);
-                case BOTTLES -> artemia() && stack.is(Items.GLASS_BOTTLE);
+                case BOTTLES -> stack.is(Items.GLASS_BOTTLE);
                 default -> true;
             };
         }
@@ -246,8 +246,9 @@ public class CultureTubBlockEntity extends BlockEntity {
         // M17: a whole batch must fit (before, a batch near the full mark used its food and water for fewer items)
         int y = Math.min(batchYield(), OUTPUT_MAX);
         if (!out.isEmpty() && out.getCount() + y > OUTPUT_MAX) return "full";
+        // M79.9: the larva tub fills its larvae into glass bottles like the hatchery its nauplii
+        if (items.getStackInSlot(BOTTLES).getCount() < y) return "bottles";
         if (artemia()) {
-            if (items.getStackInSlot(BOTTLES).getCount() < y) return "bottles";
             if (level.getMaxLocalRawBrightness(worldPosition.above()) < MIN_LIGHT) return "dark";
         } else if (!level.canSeeSky(worldPosition.above())) {
             return "sky";
@@ -316,10 +317,8 @@ public class CultureTubBlockEntity extends BlockEntity {
         ItemStack out = items.getStackInSlot(OUTPUT);
         int room = OUTPUT_MAX - out.getCount();
         n = Math.min(n, room);
-        if (artemia()) {
-            n = Math.min(n, items.getStackInSlot(BOTTLES).getCount());
-            items.extractItem(BOTTLES, n, false);
-        }
+        n = Math.min(n, items.getStackInSlot(BOTTLES).getCount());
+        items.extractItem(BOTTLES, n, false);
         if (n > 0) {
             ItemStack add = out.isEmpty() ? result().copyWithCount(n) : out.copyWithCount(out.getCount() + n);
             items.setStackInSlot(OUTPUT, add);
@@ -383,11 +382,8 @@ public class CultureTubBlockEntity extends BlockEntity {
             return true;
         }
         if (stack.is(Items.GLASS_BOTTLE)) {
-            if (!artemia()) {
-                // harvest the larvae with the bottle (PLAN 6.3); the bottle is a tool here
-                if (!take(level, player)) showStatus(level, player);
-                return true;
-            }
+            // M79.9: bottles go into the bottle slot of both kinds (the larva tub used the bottle in hand as a tool, and its
+            // larvae came with a bottle of their own); the food is taken with an empty hand
             ItemStack rest = items.insertItem(BOTTLES, stack.copy(), false);
             int moved = stack.getCount() - rest.getCount();
             if (moved > 0 && !player.getAbilities().instabuild) stack.shrink(moved);
@@ -409,9 +405,9 @@ public class CultureTubBlockEntity extends BlockEntity {
         return false;
     }
 
-    /** Right-click with an empty hand: take the food (hatchery), or show the status. */
+    /** Right-click with an empty hand: take the food (M79.9: of both kinds), or show the status. */
     public void takeOrShow(ServerLevel level, Player player) {
-        if (artemia() && take(level, player)) return;
+        if (take(level, player)) return;
         showStatus(level, player);
     }
 

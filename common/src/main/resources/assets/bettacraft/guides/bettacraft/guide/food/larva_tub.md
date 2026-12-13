@@ -18,11 +18,13 @@ go in from the top or the sides, a hopper below takes the larvae out, a comparat
 1. Fill it with a **water bucket** (holds 1000 mB, pipes can fill it as well).
 2. Add **organic matter**: leaves, wheat, rotten flesh or bone meal (`#bettacraft:larva_tub_food`). Sneak to put in a
    whole stack.
-3. After about **2 in-game days** one batch yields 3 mosquito larvae and uses one organic item and 250 mB of water.
-   It is 1.5 times as fast **at night**, 1.3 times in a **swamp** and 1.3 times in the **rain**.
-4. Harvest with a **glass bottle** (right-click; the bottle stays empty) or let a hopper below take the larvae.
+3. Put in **empty glass bottles** (right-click, or a hopper or pipe): the larvae are filled into them, one bottle per
+   larva. Without bottles the tub waits.
+4. After about **2 in-game days** one batch yields 3 mosquito larvae and uses one organic item, 250 mB of water and
+   3 bottles. It is 1.5 times as fast **at night**, 1.3 times in a **swamp** and 1.3 times in the **rain**.
+5. Take the larvae with an **empty hand** (right-click) or let a hopper below take them.
 
-Right-clicking with an empty hand shows the state; Jade, The One Probe and WTHIT show the same (`foodBreeding.*`).
+Right-clicking with an empty hand when nothing is ready shows the state; Jade, The One Probe and WTHIT show the same (`foodBreeding.*`).
 
 ## Obtaining
 

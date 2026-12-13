@@ -313,7 +313,10 @@ public final class WaterGameTests {
         // organic matter from the hopper above
         HopperBlockEntity top = (HopperBlockEntity) level.getBlockEntity(h.absolutePos(tubRel.above()));
         top.setItem(0, new ItemStack(Items.OAK_LEAVES, 2));
-        h.runAfterDelay(30, () -> {
+        top.setItem(1, new ItemStack(Items.GLASS_BOTTLE, 4)); // M79.9: the larvae are filled into bottles (a hopper puts them in)
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() >= 3, "hopper put bottles in: "
+                    + tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES));
             h.assertTrue(tub.ingredientUses() >= 1, "hopper put leaves in, uses " + tub.ingredientUses());
             boolean sky = tub.blocker(level) == null || !"sky".equals(tub.blocker(level));
             if (!sky) {
