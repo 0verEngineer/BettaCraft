@@ -214,6 +214,8 @@ final class DevClientSmokeTest {
     private static final boolean M77_ONLY = Boolean.getBoolean("bettacraft.smoketest.m77only"); // M77: the plant sway without the budget
     private static DevClientSmokeM77 m77;
     private static final boolean M795_JEI_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795jeionly"); // M79.5: JEI / REI / EMI subtypes
+    private static final boolean M80_ONLY = Boolean.getBoolean("bettacraft.smoketest.m80only"); // M80: scroll bars, recipes per material, tanks side by side
+    private static DevClientSmokeM80 m80;
     private static DevClientSmokeM795Jei m795jei;
     private static DevClientSmokeM75 m75;
     private static DevClientSmokeM72 m72;
@@ -591,6 +593,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (overlays only)");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     overlays = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M80_ONLY) {
+                if (ticks == 60) m80 = new DevClientSmokeM80();
+                if (m80 != null && m80.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M80 only)");
+                    LOGGER.info(m80.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80 (" + m80.problems() + " problems)");
+                    m80 = null;
                     mc.stop();
                 }
                 return;

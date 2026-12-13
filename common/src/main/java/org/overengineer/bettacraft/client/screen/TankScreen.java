@@ -2300,6 +2300,12 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return 0xFF000000 | (r << 16) | (gg << 8) | b;
     }
 
+    /** M80 dev smoke test only: the fish page of the animals tab. */
+    public void showFishPageForTest() {
+        critterPage = false;
+        setTab(Tab.INHABITANTS);
+    }
+
     /** Dev smoke test only: the page of the small animals in the animals tab (M14). */
     public void showCrittersPageForTest() {
         critterPage = true;
