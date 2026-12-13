@@ -294,6 +294,7 @@ public final class MiniatureRenderer {
         if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
             // M79.8: the voxels cast their shadows (Iris posts no AFTER_BLOCK_ENTITIES in its shadow pass); off: nothing at all
             if (voxelShadows() && !hiddenForTest && IrisCompat.renderingShadowPass()) renderShadowVoxels(event);
+            else if (shadowBenchSpinNanos > 0 && IrisCompat.renderingShadowPass()) benchSpin(shadowBenchSpinNanos); // M79.11 M0, bench only
             return;
         }
         boolean opaque = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
@@ -429,6 +430,7 @@ public final class MiniatureRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         long t0 = System.nanoTime();
+        MiniatureStats.shadowVoxelPasses++;
         Vec3 cam = event.getCamera().getPosition();
         double maxDist = ClientConfig.MINIATURE_RENDER_DISTANCE.get();
         Matrix4f view = event.getModelViewMatrix();
@@ -459,8 +461,8 @@ public final class MiniatureRenderer {
         }
         if (SHADOW_TANKS.isEmpty()) return;
         int glMode = VertexFormat.Mode.QUADS.asGLMode;
-        int draws = 0;
-        long quads = 0;
+        int draws = 0, applies = 0, benchDraw = shadowBenchDraw;
+        long quads = 0, setupNanos = 0;
         for (int li = 0; li < OPAQUE.size(); li++) {
             RenderType rt = OPAQUE.get(li);
             ShaderInstance shader = null;
@@ -475,30 +477,41 @@ public final class MiniatureRenderer {
                     float x0 = st.ox + m.minX * st.fx, y0 = st.oy + Math.max(-1, m.minY) * st.fy, z0 = st.oz + m.minZ * st.fz;
                     if (!SHADOW_FRUSTUM.testAab(x0, y0, z0, x0 + m.extent * st.fx, y0 + (m.extent + 1) * st.fy, z0 + m.extent * st.fz)) continue;
                     if (!setUp) {
+                        long s0 = System.nanoTime();
                         setUp = true;
                         rt.setupRenderState();
                         shader = RenderSystem.getShader();
+                        setupNanos += System.nanoTime() - s0;
                     }
                     if (shader == null) break;
                     if (!tankApplied) {
+                        long s0 = System.nanoTime();
                         tankApplied = true;
                         st.fog.apply(shader, proj);
                         shader.apply();
+                        applies++;
+                        setupNanos += System.nanoTime() - s0;
                     }
-                    vb.bind();
+                    // M79.11 M0 (bench only): 1 = bind without the draw, 2 = neither
+                    if (benchDraw != SHADOW_BENCH_NOTHING) vb.bind();
                     // the cell's quads before its floor (the sequential quad indices: the first q quads are the first q * 6 indices)
-                    RenderSystem.drawElements(glMode, q * 6, RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).type().asGLType);
+                    if (benchDraw == 0) RenderSystem.drawElements(glMode, q * 6, RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).type().asGLType);
                     draws++;
                     quads += q;
                 }
                 if (setUp && shader == null) break;
             }
             if (setUp) {
+                long s0 = System.nanoTime();
                 if (shader != null) shader.clear();
                 VertexBuffer.unbind();
                 rt.clearRenderState();
+                setupNanos += System.nanoTime() - s0;
             }
         }
+        if (shadowBenchFlush) GL11.glFlush(); // M79.11 M0 (bench only): option A, the shadow map's commands sent at once
+        MiniatureStats.shadowVoxelApplies += applies;
+        MiniatureStats.shadowVoxelSetupNanos += setupNanos;
         MiniatureStats.shadowVoxelDraws += draws;
         MiniatureStats.shadowVoxelQuads += quads;
         MiniatureStats.shadowVoxelNanos += System.nanoTime() - t0;
@@ -509,6 +522,21 @@ public final class MiniatureRenderer {
     public static volatile int flushMode = FLUSH_CONFIG;
     /** M79.8: the voxel shadows of {@link #renderShadowVoxels}: as the client config says, always off, always on (dev bench only). */
     public static volatile int shadowMode = FLUSH_CONFIG;
+    /**
+     * M79.11 (M0, dev bench only, 0 in the game): what the voxel shadow pass leaves out ({@link #SHADOW_BENCH_NO_DRAW}: binds but
+     * draws nothing, {@link #SHADOW_BENCH_NOTHING}: neither binds nor draws, only the setups and applies), a busy wait in the shadow
+     * hook while the voxel shadows are off (ns; does the render thread's time in the shadow pass reach the frame?) and a
+     * {@code glFlush} at the end of the voxel shadows (option A).
+     */
+    public static final int SHADOW_BENCH_NO_DRAW = 1, SHADOW_BENCH_NOTHING = 2;
+    public static volatile int shadowBenchDraw;
+    public static volatile long shadowBenchSpinNanos;
+    public static volatile boolean shadowBenchFlush;
+
+    private static void benchSpin(long nanos) {
+        long end = System.nanoTime() + nanos;
+        while (System.nanoTime() < end) Thread.onSpinWait();
+    }
 
     /**
      * M70: the main pass decides for every tank in range, nearest first: its light (rebuild on a change), the plant resources

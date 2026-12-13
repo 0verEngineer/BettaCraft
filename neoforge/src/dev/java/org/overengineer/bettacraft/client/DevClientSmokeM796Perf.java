@@ -54,6 +54,13 @@ import org.slf4j.LoggerFactory;
  *     only acts with a shader pack. {@code m797flush_<tag>.tsv}.</li>
  *     <li><b>shadow</b> (M79.8): the same views and rounds with hidden, {@code base} (no voxel shadows) and {@code shadow} (the voxels
  *     in the Iris shadow pass); {@code m798shadow_<tag>.tsv} and before / after pictures.</li>
+ *     <li><b>m0</b> (M79.11, step M0): where the voxel shadows' time goes and whether it reaches the frame. The same views and
+ *     rounds with {@code hidden}, {@code base} (no voxel shadows), {@code shadow}, {@code s_setup} (only the layer setups and the
+ *     applies, no bind or draw), {@code s_nodraw} (+ the binds), {@code s_spin} (base + a busy wait of {@code -Pm7911spin} µs,
+ *     default 300, in the shadow hook) and {@code s_flush} (shadow + {@code glFlush} at its end, option A); per variant the
+ *     shadow passes per frame and per pass the draws, quads, applies and render-thread time (setup/apply part and the rest).
+ *     {@code -Pm7911variants=a,b,...} picks variants; {@code -Pm7911gpu=true} adds GPU timer queries around the stage of the
+ *     voxel shadows in the shadow pass (a separate run: the queries act like a flush). {@code m7911m0_<tag>.tsv}.</li>
  *     <li><b>row</b>: each decorated tank of the bench row from the front (pictures only).</li>
  * </ul>
  * Everything of M79.6 is read by reflection, so the same scene runs on 1.66.0 for the numbers to compare. {@code -Pm796packs=none,<pack.zip>,...}
@@ -123,6 +130,7 @@ final class DevClientSmokeM796Perf {
             if (PARTS.contains("bench")) expand(this::bench);
             if (PARTS.contains("flush")) expand(this::flushBench);
             if (PARTS.contains("shadow")) expand(this::shadowBench);
+            if (PARTS.contains("m0")) expand(this::m0Bench);
             if (PARTS.contains("row")) expand(this::rowViews);
             if (PARTS.contains("pictures")) expand(this::shadowPictures);
         }
@@ -135,6 +143,7 @@ final class DevClientSmokeM796Perf {
             MiniatureRenderer.hiddenForTest = false;
             flushMode(0);
             shadowMode(0);
+            m0Reset();
             writeTable();
             if (PARTS.contains("flush") || PARTS.contains("shadow")) writeFlushTable(tableName);
         });
@@ -307,6 +316,134 @@ final class DevClientSmokeM796Perf {
         then(1, () -> LOGGER.info("[smoketest] M79.8 shadow pictures: plant shadow passes {}, voxel shadow draws {}", plantShadowPasses(), stat("shadowVoxelDraws")));
     }
 
+    // ------------------------------------------------------------------ M79.11 M0: where the voxel shadows' time goes
+
+    private static final String[] M0_VARIANTS = System.getProperty("bettacraft.smoketest.m7911variants",
+            "hidden,base,shadow,s_setup,s_nodraw,s_spin,s_flush").split(",");
+    private static final boolean M0_GPU = Boolean.getBoolean("bettacraft.smoketest.m7911gpu");
+    private static final long M0_SPIN = Long.getLong("bettacraft.smoketest.m7911spin", 300L) * 1000L;
+    private static final String[] M0_STATS = {"shadowVoxelPasses", "shadowVoxelDraws", "shadowVoxelQuads", "shadowVoxelApplies", "shadowVoxelNanos",
+            "shadowVoxelSetupNanos"};
+    private final List<String> m0Table = new ArrayList<>();
+
+    private void m0Bench() {
+        int[] big = benchTanks.get(0);
+        int[] row = benchTanks.get(1);
+        m0Stretch("big_front", big[0] + big[3] / 2.0, big[1] + big[4] + 3, big[2] - 14, 0F, 22F);
+        m0Stretch("big_above", big[0] + big[3] / 2.0, big[1] + big[4] + 22, big[2] + big[5] / 2.0 - 10, 0F, 62F);
+        m0Stretch("big_far", big[0] + big[3] / 2.0, big[1] + big[4] + 8, big[2] - 44, 0F, 12F);
+        m0Stretch("row_front", row[0] + 13, row[1] + 2.4, row[2] - 5, 0F, 18F);
+    }
+
+    private static void m0Apply(String v) {
+        MiniatureRenderer.hiddenForTest = v.equals("hidden");
+        flushMode(0);
+        shadowMode(v.equals("hidden") || v.equals("base") || v.equals("s_spin") ? 1 : 2);
+        setStatic("shadowBenchDraw", v.equals("s_setup") ? 2 : v.equals("s_nodraw") ? 1 : 0);
+        setStatic("shadowBenchSpinNanos", v.equals("s_spin") ? M0_SPIN : 0L);
+        setStatic("shadowBenchFlush", v.equals("s_flush"));
+    }
+
+    private static void m0Reset() {
+        setStatic("shadowBenchDraw", 0);
+        setStatic("shadowBenchSpinNanos", 0L);
+        setStatic("shadowBenchFlush", false);
+    }
+
+    /** A static field of the miniature renderer by reflection (older jars lack the M0 hooks: then nothing happens). */
+    private static void setStatic(String field, Object value) {
+        try {
+            MiniatureRenderer.class.getField(field).set(null, value);
+        } catch (ReflectiveOperationException e) {
+            // a version without the M79.11 hooks
+        }
+    }
+
+    private void m0Stretch(String what, double x, double eyeY, double z, float yaw, float pitch) {
+        then(1, () -> look(x, eyeY, z, yaw, pitch));
+        then(60, () -> {});
+        waitReady(what, false);
+        then(40, () -> {});
+        String[] vs = M0_VARIANTS;
+        java.util.Map<String, List<double[]>> results = new java.util.LinkedHashMap<>();
+        // per variant: the sums of the counters of M0_STATS over its windows, then the GPU time of the shadow stage and its queries
+        java.util.Map<String, double[]> sums = new java.util.LinkedHashMap<>();
+        for (String v : vs) {
+            results.put(v, new ArrayList<>());
+            sums.put(v, new double[M0_STATS.length + 2]);
+        }
+        double[] mark = new double[M0_STATS.length];
+        for (int round = 0; round < ROUNDS; round++) {
+            for (int k = 0; k < vs.length; k++) {
+                String v = vs[(k + round) % vs.length];
+                then(1, () -> m0Apply(v));
+                then(6, () -> {
+                    for (int i = 0; i < M0_STATS.length; i++) mark[i] = stat(M0_STATS[i]);
+                    shadowGpuNanos = 0;
+                    shadowGpuCount = 0;
+                    frames.clear();
+                    measuring = true;
+                });
+                then(FLUSH_WINDOW, () -> {
+                    measuring = false;
+                    results.get(v).add(new double[] {summary(frames)[0], frames.size()});
+                    double[] s = sums.get(v);
+                    for (int i = 0; i < M0_STATS.length; i++) s[i] += stat(M0_STATS[i]) - mark[i];
+                    s[M0_STATS.length] += shadowGpuNanos;
+                    s[M0_STATS.length + 1] += shadowGpuCount;
+                });
+            }
+        }
+        then(1, () -> {
+            m0Apply("base");
+            MiniatureRenderer.hiddenForTest = false;
+            shadowMode(0);
+            m0Reset();
+            List<double[]> hidden = results.get("hidden");
+            List<double[]> base = results.get("base");
+            for (String v : vs) {
+                List<double[]> ws = results.get(v);
+                double[] dh = diffs(ws, hidden), db = diffs(ws, base);
+                long n = ws.stream().mapToLong(w -> (long) w[1]).sum();
+                double[] s = sums.get(v);
+                double passes = s[0], perPass = Math.max(1, passes);
+                double cpu = s[4] / perPass / 1e6, setup = s[5] / perPass / 1e6;
+                double gpu = s[M0_STATS.length + 1] == 0 ? Double.NaN : s[M0_STATS.length] / s[M0_STATS.length + 1] / 1e6;
+                m0Table.add(String.join("\t", TAG, packName, what, v, f3(median(ws, 0)), f3(dh[0]), f3(dh[1]), f3(dh[2]), f3(db[0]), f3(db[1]), f3(db[2]),
+                        String.valueOf(n), f3(passes / Math.max(1, n)), f3(s[1] / perPass), f3(s[2] / perPass), f3(s[3] / perPass), f3(cpu), f3(setup),
+                        f3(cpu - setup), f3(gpu)));
+                LOGGER.info("[smoketest] M79.11 M0 {} {} {}: frame {} ms, cost vs hidden {} (IQR {}..{}), vs base {} (IQR {}..{}); per shadow pass {} draws, "
+                                + "{} applies, CPU {} ms (setup/apply {} ms, rest {} ms), GPU {} ms; {} passes / {} frames", packName, what, v, f3(median(ws, 0)),
+                        f3(dh[0]), f3(dh[1]), f3(dh[2]), f3(db[0]), f3(db[1]), f3(db[2]), f3(s[1] / perPass), f3(s[3] / perPass), f3(cpu), f3(setup),
+                        f3(cpu - setup), f3(gpu), (long) passes, n);
+            }
+            writeM0Table();
+        });
+        then(5, () -> shot(what + "_m0"));
+    }
+
+    /** Median, first and third quartile of the per-round differences of two variants' windows (NaN without the other one). */
+    private static double[] diffs(List<double[]> ws, List<double[]> other) {
+        if (other == null || other.size() != ws.size() || ws.isEmpty()) return new double[] {Double.NaN, Double.NaN, Double.NaN};
+        double[] d = new double[ws.size()];
+        for (int r = 0; r < ws.size(); r++) d[r] = ws.get(r)[0] - other.get(r)[0];
+        java.util.Arrays.sort(d);
+        return new double[] {d[d.length / 2], d[d.length / 4], d[Math.min(d.length - 1, d.length * 3 / 4)]};
+    }
+
+    private void writeM0Table() {
+        try {
+            File f = new File(mc.gameDirectory, "m7911m0_" + TAG + ".tsv");
+            List<String> lines = new ArrayList<>();
+            lines.add("tag\tpack\tview\tvariant\tframe_ms\tcost_vs_hidden\tq1_h\tq3_h\tcost_vs_base\tq1_b\tq3_b\tframes\tpasses_per_frame"
+                    + "\tdraws_per_pass\tquads_per_pass\tapplies_per_pass\tcpu_ms_per_pass\tsetup_ms_per_pass\trest_ms_per_pass\tgpu_ms_per_pass");
+            lines.addAll(m0Table);
+            Files.write(f.toPath(), lines, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            LOGGER.warn("[smoketest] M79.11 M0 table: {}", e.toString());
+        }
+    }
+
     // ------------------------------------------------------------------ M79.7 flush bench
 
     private static final String[] FLUSH_VARIANTS = {"hidden", "base", "flush", "hiddenflush"};
@@ -470,8 +607,21 @@ final class DevClientSmokeM796Perf {
     private final ArrayDeque<Integer> queryPool = new ArrayDeque<>();
     private final ArrayDeque<Integer> pendingQueries = new ArrayDeque<>();
     private int activeQuery;
+    /** M79.11 M0: the GPU time of the stage of the voxel shadows in the shadow pass (with {@code -Pm7911gpu=true}). */
+    private long shadowGpuNanos, shadowGpuCount;
+    private int activeShadowQuery;
+    private final ArrayDeque<Integer> pendingShadowQueries = new ArrayDeque<>();
+
     private final Consumer<RenderLevelStageEvent> frameHook = e -> {
         RenderLevelStageEvent.Stage st = e.getStage();
+        if (st == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            if (activeShadowQuery != 0) {
+                org.lwjgl.opengl.GL15.glEndQuery(org.lwjgl.opengl.GL33.GL_TIME_ELAPSED);
+                pendingShadowQueries.add(activeShadowQuery);
+                activeShadowQuery = 0;
+            }
+            return;
+        }
         if (st == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || st == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
             endQuery();
             return;
@@ -489,11 +639,30 @@ final class DevClientSmokeM796Perf {
             if (measuring) gpuNanos += ns;
             queryPool.add(id);
         }
+        while (!pendingShadowQueries.isEmpty()) {
+            int id = pendingShadowQueries.peek();
+            if (org.lwjgl.opengl.GL15.glGetQueryObjecti(id, org.lwjgl.opengl.GL15.GL_QUERY_RESULT_AVAILABLE) == 0) break;
+            pendingShadowQueries.poll();
+            long ns = org.lwjgl.opengl.GL33.glGetQueryObjecti64(id, org.lwjgl.opengl.GL15.GL_QUERY_RESULT);
+            if (measuring) {
+                shadowGpuNanos += ns;
+                shadowGpuCount++;
+            }
+            queryPool.add(id);
+        }
         if (measuring) gpuFrames++;
     };
     /** Runs before the miniature renderer's own listener: starts a timer query around its pass. */
     private final Consumer<RenderLevelStageEvent> beginHook = e -> {
         RenderLevelStageEvent.Stage st = e.getStage();
+        if (st == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) {
+            // M79.11 M0: a timer query around the voxel shadows (the stage's listeners) in the shadow pass
+            if (!M0_GPU || activeShadowQuery != 0 || activeQuery != 0 || pendingShadowQueries.size() > 64 || !IrisCompat.renderingShadowPass()) return;
+            Integer id = queryPool.poll();
+            activeShadowQuery = id != null ? id : org.lwjgl.opengl.GL15.glGenQueries();
+            org.lwjgl.opengl.GL15.glBeginQuery(org.lwjgl.opengl.GL33.GL_TIME_ELAPSED, activeShadowQuery);
+            return;
+        }
         if (st != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && st != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         if (activeQuery != 0 || pendingQueries.size() > 64) return;
         Integer id = queryPool.poll();

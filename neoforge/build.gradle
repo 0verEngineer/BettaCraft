@@ -467,7 +467,7 @@ neoForge {
                 // big mixed substrate with trees and decoration; with and without the miniatures; run/m796perf_<tag>.tsv)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m796perfonly', 'true'
-                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds', 'm797window': 'm797window'].each { k, v ->
+                ['m796parts': 'm796parts', 'm796packs': 'm796packs', 'm796tag': 'm796tag', 'm796jfr': 'm796jfr', 'm796stretch': 'm796stretch', 'm796rounds': 'm796rounds', 'm797window': 'm797window', 'm7911variants': 'm7911variants', 'm7911gpu': 'm7911gpu', 'm7911spin': 'm7911spin'].each { k, v ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${v}", project.property(k).toString()
                 }
             }
