@@ -198,6 +198,19 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         var synced = org.overengineer.bettacraft.crafting.RecipeSync.client();
         registration.addRecipes(CrucibleJei.TYPE, synced.crucible().stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         registration.addRecipes(FoodMakerJei.TYPE, synced.foodMaker().stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList()); // M26 part b
+        // M79.6: JEI on Fabric gets no crafting recipes of the server since 1.21.2 (NeoForge sends them): the cabinet and tank
+        // recipes of our recipe sync go into its crafting category there (VariantCraftingJei shows their variants)
+        if ("fabric".equals(org.overengineer.bettacraft.platform.Platform.get().loader())) {
+            List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> crafting = new ArrayList<>();
+            for (var h : synced.variants()) {
+                if (h.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe) {
+                    @SuppressWarnings("unchecked")
+                    var c = (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>) (Object) h;
+                    crafting.add(c);
+                }
+            }
+            registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, crafting);
+        }
         // M33 part b: no info pages with features.compat.jei off, none for the items of a feature that is off (at JEI's start)
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI)) return;
         for (String path : ItemHints.ITEMS) {
