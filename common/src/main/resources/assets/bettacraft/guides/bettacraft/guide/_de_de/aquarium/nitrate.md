@@ -30,5 +30,5 @@ Licht (oder viele Schwimmpflanzen) braucht wenige oder keine Wasserwechsel.
   ganz ohne Wasserwechsel).
 
 Verdunstung reichert das Nitrat an wie das Salz; Nachfüllen mit Süßwasser verdünnt es wieder (kein Wasserwechsel). Ein
-Wasserwechsel per Eimer oder mit der [Wasserwechsel-Steuerung](../equipment/water_change.md) senkt es: 25 % Frischwasser
+Wasserwechsel per Eimer oder Flasche oder mit der [Wasserwechsel-Steuerung](../equipment/water_change.md) senkt es: 25 % Frischwasser
 nehmen ein Viertel weg. Aquarien älterer Versionen starten bei 0.

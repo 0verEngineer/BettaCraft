@@ -252,6 +252,83 @@ public final class FoodBottleGameTests {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ M79.9 (5): a water change by the bottle (250 mB)
+
+    private static ItemStack pour(GameTestHelper h, ServerPlayer sp, TankBlockEntity c, ItemStack stack) {
+        sp.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        org.overengineer.bettacraft.tank.TankInteractions.useItemOn(sp.getMainHandItem(), h.getLevel(), c.getBlockPos(), sp, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(c.getBlockPos().getCenter(), Direction.UP, c.getBlockPos(), false));
+        return sp.getMainHandItem();
+    }
+
+    private static ServerPlayer survivor(GameTestHelper h) {
+        ServerPlayer sp = MockPlayers.serverPlayer(h);
+        sp.getAbilities().instabuild = false;
+        sp.getInventory().clearContent();
+        return sp;
+    }
+
+    /** An empty bottle takes 250 mB out (a water bottle), a water bottle pours 250 mB of fresh water in, mixed like a bucket. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void bottleTakesAndPoursAQuarterBucket(GameTestHelper h) {
+        TankBlockEntity c = AerationGameTests.tank(h, 2, 1, 2, 1, 1, 1);
+        var t = c.getTank();
+        check(t.waterMb() == 1000, "a full one-block tank: " + t.waterMb());
+        ServerPlayer sp = survivor(h);
+        ItemStack out = pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 750 && org.overengineer.bettacraft.tank.TankInteractions.waterBottle(out), "250 mB out into a water bottle: " + t.waterMb() + " " + out);
+        // fresh water dilutes nitrate and waste by its share, like a bucket
+        t.setNitrate(40F);
+        t.setWaterQuality(0.5F);
+        long changes = t.lastWaterChange();
+        ItemStack back = pour(h, sp, c, out);
+        check(t.waterMb() == 1000 && back.is(Items.GLASS_BOTTLE), "250 mB in, the empty bottle back: " + t.waterMb() + " " + back);
+        check(Math.abs(t.nitrate() - 30F) < 0.5F, "nitrate 40 -> 30 mg/l: " + t.nitrate());
+        check(t.waterQuality() > 0.6F && t.waterQuality() < 0.7F, "quality 0.5 -> 0.625: " + t.waterQuality());
+        check(t.lastWaterChange() >= changes, "counted as a water change");
+        // a full tank takes no more
+        ItemStack water = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER);
+        ItemStack kept = pour(h, sp, c, water);
+        check(t.waterMb() == 1000 && org.overengineer.bettacraft.tank.TankInteractions.waterBottle(kept), "full: the bottle stays full");
+        h.succeed();
+    }
+
+    /** With animals in a one-block tank a bucket goes below the minimum fill, bottles go down to it and no further. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void bottleKeepsTheMinimumFillWithAnimals(GameTestHelper h) {
+        TankBlockEntity c = AerationGameTests.tank(h, 2, 1, 2, 1, 1, 1);
+        var t = c.getTank();
+        LiveFoodGameTests.betta(h, c, false, 41);
+        t.setWaterMb(1000);
+        ServerPlayer sp = survivor(h);
+        ItemStack bucket = pour(h, sp, c, new ItemStack(Items.BUCKET));
+        check(t.waterMb() == 1000 && bucket.is(Items.BUCKET), "a bucket is refused (50 % minimum fill)");
+        pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 500, "two bottles down to the minimum: " + t.waterMb());
+        ItemStack third = pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 500 && third.is(Items.GLASS_BOTTLE), "the third is refused: " + t.waterMb() + " " + third);
+        h.succeed();
+    }
+
+    /** A salt water bottle pours sea water in; a marine tank gives salt water bottles; swamp water is fresh water. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
+    public static void bottleOfSaltWater(GameTestHelper h) {
+        TankBlockEntity c = AerationGameTests.tank(h, 2, 1, 2, 1, 1, 1);
+        var t = c.getTank();
+        ServerPlayer sp = survivor(h);
+        pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        ItemStack back = pour(h, sp, c, new ItemStack(ModItems.SALT_WATER_BOTTLE.get()));
+        check(t.waterMb() == 1000 && back.is(Items.GLASS_BOTTLE), "salt water in: " + t.waterMb());
+        check(Math.abs(t.salinity() - 35F / 4) < 0.3F, "a quarter of sea water: " + t.salinity());
+        t.setSalinity(35F);
+        ItemStack salt = pour(h, sp, c, new ItemStack(Items.GLASS_BOTTLE));
+        check(t.waterMb() == 750 && salt.is(ModItems.SALT_WATER_BOTTLE.get()), "a marine tank fills a salt water bottle: " + salt);
+        ItemStack swamp = pour(h, sp, c, new ItemStack(ModItems.SWAMP_WATER_BOTTLE.get()));
+        check(t.waterMb() == 1000 && swamp.is(Items.GLASS_BOTTLE) && t.salinity() < 35F * 0.8F, "swamp water is fresh water: " + t.salinity());
+        h.succeed();
+    }
+
     private static int countOf(ServerPlayer sp, net.minecraft.world.item.Item item) {
         int n = 0;
         for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(item)) n += sp.getInventory().getItem(i).getCount();
