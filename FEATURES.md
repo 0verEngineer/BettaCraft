@@ -54,6 +54,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - **Multiblock tanks** of any glass and any connected shape (box, L, T, steps ...), up to 16x16x16 (configurable to
   64; big tanks up to 32x16x32), with the connected texture of the glass or perfectly clear. Real vanilla water, filled
   bucket by bucket, rendered clear (also with Sodium and Iris). The animals are real entities.
+- **Tanks side by side:** hold the key "Do not join tanks" (left Alt) while placing a tank block and it joins none of the
+  tanks next to it, so two equal tanks stand right next to each other with a glass wall between them (also while
+  sneaking; break the block to join it again).
 - **Interior:** sneak and right-click with an empty hand to step inside a pocket dimension at 16 blocks per tank block
   and build with any block: substrates, equipment and 29 decorations (castle, wrecks, skull, aquascaping stones such
   as Seiryu, dragon stone and holey rock, roots, mangrove stilt roots, clay tubes that are spawning caves, a diving helmet,
@@ -431,7 +434,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
   EMI on Fabric), tooltips, and an FTB Quests chapter of 125 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 169 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 170 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

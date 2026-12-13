@@ -72,7 +72,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   Mendel loci, 8 tail shapes, 43 colours, 12 patterns and 16 named varieties, data-driven; bubble nests, eggs, larvae and
   six life stages raised on cultured live food; flaring and fights; two betta sizes.
 - **Aquariums:** multiblock tanks of any glass and connected shape up to 16x16x16 (big tanks 32x16x32) with real water and
-  real entities; step **inside** into a pocket dimension at 16 blocks per tank block and aquascape with any block and 29
+  real entities, two equal tanks side by side with the "Do not join tanks" key (left Alt); step **inside** into a pocket dimension at 16 blocks per tank block and aquascape with any block and 29
   decorations (the **substrate trowel** lays mixed substrate over a whole floor at once), shown outside as a live miniature; care (temperature, hunger, water quality, oxygen, sickness), a tank menu
   that grows with your screen, with genes, Punnett squares, water, devices, plants, **users** (caretakers and viewers) and
   log; a shoal that is too small is named with its count ("Neon Tetra: 3 of 6").
@@ -110,7 +110,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
 - **For players and packs:** 403 handbook pages in English and German, 77 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 125 quests, 169 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+  Quests chapter of 125 quests, 170 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>

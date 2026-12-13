@@ -89,7 +89,8 @@ start to suffer, the yellow one where the water turns poor; hold the mouse over 
 (animals per water block), the filters (hold the mouse over the line for the water blocks they clean and the share of the waste
 they remove), the nitrate and the last fresh water. The heaters and coolers are in the tab Devices, the fertilizer in the tab
 Plants, the stored [power](../equipment/power.md) in the overview. A tab with more lines than fit scrolls (mouse wheel, bar at the
-right edge).
+right edge). Every scroll bar of the menus can be dragged: grab the bar's handle, or click the free bar to jump there and keep
+dragging.
 
 ## Devices
 
