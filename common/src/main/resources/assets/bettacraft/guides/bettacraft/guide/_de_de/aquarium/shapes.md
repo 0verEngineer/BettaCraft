@@ -34,19 +34,15 @@ eine Ecke, ein T, ein U, Stufen, ein Turm auf einem breiten Becken.
 
 ## Zwei Aquarien nebeneinander
 
-Zwei Aquarien aus demselben Glas in derselben Ausführung können **direkt nebeneinander** stehen, mit einer Glaswand dazwischen:
-Halte beim Setzen eines Beckenblocks die Taste **Becken nicht verbinden** (linke **Alt**-Taste, änderbar in der Steuerung unter
-Bettacraft). Dieser Block verbindet sich mit keinem Beckenblock daneben, der ohne die Taste gesetzt wurde; die Aktionsleiste
-meldet „Getrennt gesetzt“.
+Beckenblöcke aus demselben Glas verbinden sich immer. Für zwei Aquarien aus demselben Glas in derselben Ausführung **direkt
+nebeneinander** mit einer Glaswand dazwischen baust du eines und teilst es mit dem [Beckenteiler](../equipment/tank_divider.md):
+Rechtsklick auf das Glas nahe der Kante, wo die Wand hin soll. Die ganze Ebene des Aquariums dort wird getrennt, so werden zwei
+Aquarien daraus. Derselbe Klick verbindet sie wieder.
 
-* Halte die Taste für jeden Block des neuen Aquariums, der das andere berührt (seine Wand am alten entlang); diese Blöcke
-  verbinden sich untereinander. Den Rest normal setzen: er verbindet sich wie gewohnt mit ihnen.
-* Es geht auch beim Schleichen (Schleichen braucht man, um einen Beckenblock auf einen Beckenblock zu setzen, statt sein Menü
-  zu öffnen).
-* Ein Block, der später an beide Aquarien gesetzt wird, verbindet sich nur mit einem davon, nie mit beiden.
-* Die Trennung bleibt am Block (auch über Speichern und Laden); **Abbauen des Blocks** hebt sie auf. Ohne die Taste neu
-  gesetzt, verbindet er sich mit seinen Nachbarn.
-* Server können es abschalten (`features.equipment.separateTanks`).
+* Teilen geht nur bei einem Aquarium **ohne Tiere** (Fische, Kleintiere, Eier und Jungtiere); Wasser, Pflanzen, Bodengrund,
+  Deko und Technik dürfen drin sein und bleiben, wo sie sind, das Wasser wird nach Volumen geteilt.
+* Später an einer getrennten Ebene gesetzte Blöcke verbinden sich nie über sie hinweg: die beiden Aquarien können an ihr
+  entlang wachsen, jedes bleibt für sich.
 
 ![Zwei gleiche klare Aquarien direkt nebeneinander, Kies im einen, Sand im anderen, eine Glaswand dazwischen](../images/tanks_side_by_side.png)
 
