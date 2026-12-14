@@ -60,15 +60,11 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
      * recipes themselves (one result only) are hidden.
      */
     private static void hideVariantRecipes(mezz.jei.api.runtime.IJeiRuntime rt) {
-        // ports: the client has no recipe manager: the recipes of our recipe sync (equal to JEI's by their id)
-        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> hide = new ArrayList<>();
-        for (var h : org.overengineer.bettacraft.crafting.RecipeSync.client().variants()) {
-            if (h.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe) {
-                @SuppressWarnings("unchecked")
-                var c = (net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>) (Object) h;
-                hide.add(c);
-            }
-        }
+        // ports: the recipes JEI itself holds (NeoForge sends them; JEI hides by identity, so the copies of our recipe sync
+        // would hide nothing); the display recipes are plain shaped recipes and stay
+        List<net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>> hide = rt.getRecipeManager()
+                .createRecipeLookup(mezz.jei.api.constants.RecipeTypes.CRAFTING).get()
+                .filter(h -> org.overengineer.bettacraft.compat.RecipeViewerVariants.hasVariants(h.value())).toList();
         if (!hide.isEmpty()) rt.getRecipeManager().hideRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING, hide);
     }
 
