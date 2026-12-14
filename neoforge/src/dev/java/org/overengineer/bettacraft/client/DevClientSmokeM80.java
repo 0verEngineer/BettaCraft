@@ -125,7 +125,7 @@ final class DevClientSmokeM80 {
         then(1, () -> near(tank));
         then(6, () -> openTank(tank));
         then(20, () -> {
-            if (!(mc.screen instanceof TankScreen)) problem("no tank menu: " + mc.screen);
+            if (!(mc.gui.screen() instanceof TankScreen)) problem("no tank menu: " + mc.gui.screen());
         });
         tankArea("fish", s -> s.showFishPageForTest());
         tankArea("critters", TankScreen::showCrittersPageForTest);
@@ -137,42 +137,42 @@ final class DevClientSmokeM80 {
         // the cabinet group under the tank (8 cabinets, 3 rows shown)
         then(1, () -> server(p -> click(p, cabinet, ItemStack.EMPTY)));
         then(25, () -> {
-            if (!(mc.screen instanceof CabinetScreen)) problem("no cabinet menu: " + mc.screen);
+            if (!(mc.gui.screen() instanceof CabinetScreen)) problem("no cabinet menu: " + mc.gui.screen());
         });
-        drag("cabinet", () -> mc.screen instanceof CabinetScreen s ? s.scrollBarForTest() : null);
+        drag("cabinet", () -> mc.gui.screen() instanceof CabinetScreen s ? s.scrollBarForTest() : null);
         closeAll();
         // the pond (the garden pond of the M71 row): its text tabs and its animal list
         then(1, () -> openPond("garden_pump"));
         then(20, () -> {
-            if (!(mc.screen instanceof PondScreen)) problem("no pond menu: " + mc.screen);
+            if (!(mc.gui.screen() instanceof PondScreen)) problem("no pond menu: " + mc.gui.screen());
         });
         for (int[] t : new int[][]{{2, 1}, {5, 0}}) {
             String name = "pond_" + (t[0] == 2 ? "animals" : "log");
             then(1, () -> {
-                if (mc.screen instanceof PondScreen s) s.selectTabForTest(t[0]);
+                if (mc.gui.screen() instanceof PondScreen s) s.selectTabForTest(t[0]);
             });
-            drag(name, () -> mc.screen instanceof PondScreen s ? s.scrollBarForTest() : null);
+            drag(name, () -> mc.gui.screen() instanceof PondScreen s ? s.scrollBarForTest() : null);
         }
         closeAll();
         // the hired aquarist: his tank list and the species list of a rearing tank
         then(1, () -> server(p -> p.teleportTo(p.level(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, java.util.Set.of(), 0F, 10F, false)));
         then(10, () -> server(p -> AquaristMenu.open(p, npc)));
         then(25, () -> {
-            if (mc.screen instanceof AquaristScreen s) s.showTabForTest(2);
-            else problem("no aquarist menu: " + mc.screen);
+            if (mc.gui.screen() instanceof AquaristScreen s) s.showTabForTest(2);
+            else problem("no aquarist menu: " + mc.gui.screen());
         });
-        drag("aquarist_tanks", () -> mc.screen instanceof AquaristScreen s ? s.scrollBarForTest() : null);
+        drag("aquarist_tanks", () -> mc.gui.screen() instanceof AquaristScreen s ? s.scrollBarForTest() : null);
         then(1, () -> {
-            if (mc.screen instanceof AquaristScreen s) {
+            if (mc.gui.screen() instanceof AquaristScreen s) {
                 s.showTabForTest(1);
                 s.openSpeciesForTest();
             }
         });
         then(10, () -> {
-            if (!(mc.screen instanceof AquaristSpeciesScreen)) problem("no species list: " + mc.screen);
+            if (!(mc.gui.screen() instanceof AquaristSpeciesScreen)) problem("no species list: " + mc.gui.screen());
         });
-        drag("aquarist_species", () -> mc.screen instanceof AquaristSpeciesScreen s ? s.scrollBarForTest() : null);
-        then(1, () -> mc.setScreen(null));
+        drag("aquarist_species", () -> mc.gui.screen() instanceof AquaristSpeciesScreen s ? s.scrollBarForTest() : null);
+        then(1, () -> mc.gui.setScreen(null));
         closeAll();
     }
 
@@ -189,7 +189,7 @@ final class DevClientSmokeM80 {
         then(6, () -> openTank(tank));
         for (int[] t : new int[][]{{0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}}) {
             then(t[0] == 0 ? 20 : 1, () -> {
-                if (mc.screen instanceof TankScreen s) s.selectTabForTest(t[0]);
+                if (mc.gui.screen() instanceof TankScreen s) s.selectTabForTest(t[0]);
             });
             then(6, () -> fits("tank_tab" + t[0]));
         }
@@ -201,7 +201,7 @@ final class DevClientSmokeM80 {
         for (int t = 0; t < PondScreen.tabCountForTest(); t++) {
             int tab = t;
             then(t == 0 ? 20 : 1, () -> {
-                if (mc.screen instanceof PondScreen s) s.selectTabForTest(tab);
+                if (mc.gui.screen() instanceof PondScreen s) s.selectTabForTest(tab);
             });
             then(6, () -> fits("pond_tab" + tab));
         }
@@ -211,7 +211,7 @@ final class DevClientSmokeM80 {
         for (int t = 0; t < 4; t++) {
             int tab = t;
             then(t == 0 ? 25 : 1, () -> {
-                if (mc.screen instanceof AquaristScreen s) {
+                if (mc.gui.screen() instanceof AquaristScreen s) {
                     s.showTabForTest(tab);
                     if (tab == 2) s.selectFirstTankForTest(); // the task buttons of a selected tank
                 }
@@ -219,23 +219,23 @@ final class DevClientSmokeM80 {
             then(6, () -> fits("aquarist_tab" + tab));
         }
         then(1, () -> {
-            if (mc.screen instanceof AquaristScreen s) {
+            if (mc.gui.screen() instanceof AquaristScreen s) {
                 s.showTabForTest(1);
                 s.openSpeciesForTest();
             }
         });
         then(10, () -> fits("aquarist_species"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
         closeAll();
         then(1, () -> near(monitor));
-        then(10, () -> mc.setScreen(new org.overengineer.bettacraft.client.screen.MonitorEditorScreen(monitor)));
+        then(10, () -> mc.gui.setScreen(new org.overengineer.bettacraft.client.screen.MonitorEditorScreen(monitor)));
         then(10, () -> fits("monitor_editor"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     /** The open screen fits the screen: its panel, its visible buttons and fields, its active scroll bar (inside the panel too). */
     private void fits(String name) {
-        Screen s = mc.screen;
+        Screen s = mc.gui.screen();
         if (s == null) {
             problem("fit " + name + ": no screen open");
             return;
@@ -278,9 +278,9 @@ final class DevClientSmokeM80 {
 
     private void tankArea(String name, Consumer<TankScreen> open) {
         then(1, () -> {
-            if (mc.screen instanceof TankScreen s) open.accept(s);
+            if (mc.gui.screen() instanceof TankScreen s) open.accept(s);
         });
-        drag("tank_" + name, () -> mc.screen instanceof TankScreen s ? s.scrollBarForTest() : null);
+        drag("tank_" + name, () -> mc.gui.screen() instanceof TankScreen s ? s.scrollBarForTest() : null);
     }
 
     /**
@@ -302,7 +302,7 @@ final class DevClientSmokeM80 {
         });
         then(1, () -> {
             ScrollBar b = barOf.get();
-            Screen s = mc.screen;
+            Screen s = mc.gui.screen();
             if (b == null || !b.active() || s == null) return;
             int[] r = b.boundsForTest();
             int max = b.max();
@@ -324,7 +324,7 @@ final class DevClientSmokeM80 {
         then(4, () -> shot("scroll_" + name + "_jumped"));
         then(1, () -> {
             ScrollBar b = barOf.get();
-            Screen s = mc.screen;
+            Screen s = mc.gui.screen();
             if (b == null || !b.active() || s == null) return;
             int[] r = b.boundsForTest();
             int max = b.max();
@@ -338,7 +338,7 @@ final class DevClientSmokeM80 {
         then(4, () -> shot("scroll_" + name + "_dragged"));
         then(1, () -> {
             ScrollBar b = barOf.get();
-            Screen s = mc.screen;
+            Screen s = mc.gui.screen();
             if (b == null || !b.active() || s == null) return;
             int[] r = b.boundsForTest();
             int max = b.max(), value = b.valueForTest(), th = b.thumbSize();
@@ -369,7 +369,7 @@ final class DevClientSmokeM80 {
         boolean rei = org.overengineer.bettacraft.platform.Platform.get().isModLoaded("roughlyenoughitems");
         boolean emi = org.overengineer.bettacraft.platform.Platform.get().isModLoaded("emi");
         LOGGER.info("[smoketest] M80 recipe viewers: jei {}, rei {}, emi {}", jei, rei, emi);
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
         then(jei || rei || emi ? 200 : 1, () -> {}); // the viewers start a little after the world is joined
         record Show(String name, ItemStack stack, String slab) {}
         List<Show> shows = List.of(
@@ -393,7 +393,7 @@ final class DevClientSmokeM80 {
                 then(1, () -> BettaJei.showOutput(s.stack()));
                 then(30, () -> shot("jei_" + s.name()));
             }
-            then(1, () -> mc.setScreen(null));
+            then(1, () -> mc.gui.setScreen(null));
         }
         for (String viewer : new String[]{"rei", "emi"}) {
             if (viewer.equals("rei") ? !rei : !emi) continue;
@@ -401,7 +401,7 @@ final class DevClientSmokeM80 {
                 then(1, () -> problems += fabricChecks("check", viewer, s.stack(), s.slab()));
                 then(1, () -> fabricChecks("open", viewer, s.stack(), s.slab()));
                 then(30, () -> shot(viewer + "_" + s.name()));
-                then(1, () -> mc.setScreen(null));
+                then(1, () -> mc.gui.setScreen(null));
             }
         }
     }
@@ -505,7 +505,7 @@ final class DevClientSmokeM80 {
         });
         then(1, () -> server(p -> p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
         then(1, () -> {
-            mc.options.hideGui = true;
+            hideHud(true);
             look(placeAt.getX() + 2, placeAt.getY() + 1.4, placeAt.getZ() - 3.4, 0F, 12F);
         });
         then(25, () -> shot("divider_after"));
@@ -518,7 +518,7 @@ final class DevClientSmokeM80 {
         then(25, () -> shot("pair_corner"));
         then(1, () -> look(pairCorner.getX() + 2, pairCorner.getY() + 1.2, pairCorner.getZ() - 1.1, 0F, 10F));
         then(25, () -> shot("pair_wall_close"));
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
     }
 
     /** The point on the front (north) glass of the divider tank just west of the seam between its x 1 and x 2 columns, lower row. */
@@ -540,8 +540,8 @@ final class DevClientSmokeM80 {
         if (mc.player == null || mc.gameMode == null) return;
         BlockPos at = placeAt.offset(1, 0, 0);
         var r = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(seamPoint(), Direction.NORTH, at, false));
-        LOGGER.info("[smoketest] M80 client clicked the divider at {}: {}, screen {}", seamPoint(), r, mc.screen);
-        if (mc.screen != null) problem("the divider opened a screen: " + mc.screen);
+        LOGGER.info("[smoketest] M80 client clicked the divider at {}: {}, screen {}", seamPoint(), r, mc.gui.screen());
+        if (mc.gui.screen() != null) problem("the divider opened a screen: " + mc.gui.screen());
     }
 
     // ------------------------------------------------------------------ the scene
@@ -587,7 +587,7 @@ final class DevClientSmokeM80 {
         homeBasin = h;
         level.setBlock(h, ModBlocks.BREEDING_BASIN.get().defaultBlockState(), 3);
         level.setBlock(h.east(), Blocks.CHEST.defaultBlockState(), 3);
-        BlockState foot = Blocks.CYAN_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH).setValue(BedBlock.PART, BedPart.FOOT);
+        BlockState foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.CYAN).defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH).setValue(BedBlock.PART, BedPart.FOOT);
         level.setBlock(h.offset(0, 0, 3), foot, 3);
         level.setBlock(h.offset(0, 0, 4), foot.setValue(BedBlock.PART, BedPart.HEAD), 3);
         aquaristTanks.clear();
@@ -633,7 +633,7 @@ final class DevClientSmokeM80 {
             if (pump != null && level.getBlockEntity(pump) instanceof PondPumpBlockEntity pb) {
                 for (int i = 0; i < 30; i++) org.overengineer.bettacraft.pond.PondCare.log(level, pb, "log.bettacraft.aquarist.fed", "Testpfleger", String.valueOf(i + 1));
             }
-            for (Entity e : level.getEntities((Entity) null, new AABB(pr.offset(-8, -6, -5).getCenter(), pr.offset(150, 8, 32).getCenter()), e -> e instanceof Mob)) {
+            for (Entity e : level.getEntities((Entity) null, new AABB(Vec3.atCenterOf(pr.offset(-8, -6, -5)), Vec3.atCenterOf(pr.offset(150, 8, 32))), e -> e instanceof Mob)) {
                 if (e instanceof Mob m) SmokeFreeze.freeze(m, true);
             }
         }
@@ -726,7 +726,7 @@ final class DevClientSmokeM80 {
 
     private void closeAll() {
         then(1, () -> server(ServerPlayer::closeContainer));
-        then(3, () -> mc.setScreen(null));
+        then(3, () -> mc.gui.setScreen(null));
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
@@ -761,8 +761,8 @@ final class DevClientSmokeM80 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -793,11 +793,16 @@ final class DevClientSmokeM80 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m80_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m80_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 
     /** Ports: a press of the left mouse button at the screen point (the input event of 1.21.9+). */
     private static net.minecraft.client.input.MouseButtonEvent ev(double x, double y) {
         return new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+    }
+
+    /** Ports (26.2+): the HUD is hidden through the gui's hud (options.hideGui is gone). */
+    private void hideHud(boolean hide) {
+        if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
     }
 }
