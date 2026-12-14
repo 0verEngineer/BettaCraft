@@ -3,7 +3,7 @@ package org.overengineer.bettacraft.command;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -37,7 +37,7 @@ public final class DevShowcaseM80 {
                 }
             }
         ServerLevel in = InteriorManager.interiorLevel(level.getServer());
-        ResourceLocation glass = ResourceLocation.withDefaultNamespace("glass");
+        Identifier glass = Identifier.withDefaultNamespace("glass");
         BlockPos west = base.offset(0, 1, 0), east = base.offset(2, 1, 0);
         DevShowcase.tank(level, DevShowcase.cuboid(west, 4, 2, 2), west, 0F, true, glass, TankStyle.CLEAN);
         TankSeparation.toggle(level, west.offset(1, 0, 0), Direction.EAST); // the tank divider's click
