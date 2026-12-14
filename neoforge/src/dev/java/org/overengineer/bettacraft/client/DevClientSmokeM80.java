@@ -13,7 +13,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -155,7 +155,7 @@ final class DevClientSmokeM80 {
         }
         closeAll();
         // the hired aquarist: his tank list and the species list of a rearing tank
-        then(1, () -> server(p -> p.teleportTo(p.serverLevel(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, 0F, 10F)));
+        then(1, () -> server(p -> p.teleportTo(p.level(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, java.util.Set.of(), 0F, 10F, false)));
         then(10, () -> server(p -> AquaristMenu.open(p, npc)));
         then(25, () -> {
             if (mc.screen instanceof AquaristScreen s) s.showTabForTest(2);
@@ -206,7 +206,7 @@ final class DevClientSmokeM80 {
             then(6, () -> fits("pond_tab" + tab));
         }
         closeAll();
-        then(1, () -> server(p -> p.teleportTo(p.serverLevel(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, 0F, 10F)));
+        then(1, () -> server(p -> p.teleportTo(p.level(), npc.getX() - 2, npc.getY() + 0.5, npc.getZ() - 3, java.util.Set.of(), 0F, 10F, false)));
         then(10, () -> server(p -> AquaristMenu.open(p, npc)));
         for (int t = 0; t < 4; t++) {
             int tab = t;
@@ -311,7 +311,7 @@ final class DevClientSmokeM80 {
             // the free track at the end away from the thumb
             boolean thumbLow = thumb + th / 2 > r[1] + r[3] / 2;
             double tx = r[0] + r[2] / 2.0, ty = thumbLow ? r[1] + 1 : r[1] + r[3] - 2;
-            boolean took = s.mouseClicked(tx, ty, 0);
+            boolean took = s.mouseClicked(ev(tx, ty), false);
             int jumped = b.valueForTest();
             int thumbNow = b.thumbTop(jumped);
             boolean atEnd = thumbLow ? thumbNow <= r[1] + 1 : thumbNow + th >= r[1] + r[3] - 1;
@@ -328,8 +328,8 @@ final class DevClientSmokeM80 {
             if (b == null || !b.active() || s == null) return;
             int[] r = b.boundsForTest();
             int max = b.max();
-            s.mouseDragged(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, 0, 0, 0);
-            s.mouseReleased(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, 0);
+            s.mouseDragged(ev(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0), 0, 0);
+            s.mouseReleased(ev(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0));
             int mid = b.valueForTest();
             if (Math.abs(mid - max / 2.0) > Math.max(1, max * 0.1)) problem(name + ": dragged to the middle of the track, the value is " + mid + " of " + max);
             if (b.dragging()) problem(name + ": still dragging after the button was let go");
@@ -343,12 +343,12 @@ final class DevClientSmokeM80 {
             int[] r = b.boundsForTest();
             int max = b.max(), value = b.valueForTest(), th = b.thumbSize();
             double gy = b.thumbTop(value) + th / 2.0;
-            s.mouseClicked(r[0] + r[2] / 2.0, gy, 0);
+            s.mouseClicked(ev(r[0] + r[2] / 2.0, gy), false);
             int pressed = b.valueForTest();
             if (pressed != value) problem(name + ": a press on the thumb moved it (" + value + " -> " + pressed + ")");
             double dy = (r[3] - th) / 4.0;
-            s.mouseDragged(r[0] + r[2] / 2.0, gy + dy, 0, 0, dy);
-            s.mouseReleased(r[0] + r[2] / 2.0, gy + dy, 0);
+            s.mouseDragged(ev(r[0] + r[2] / 2.0, gy + dy), 0, dy);
+            s.mouseReleased(ev(r[0] + r[2] / 2.0, gy + dy));
             int moved = b.valueForTest();
             // a quarter of the track down: a quarter of the list further (towards the start of a list counted from the bottom)
             double want = value + (b.thumbTop(0) > b.thumbTop(max) ? -1 : 1) * max / 4.0;
@@ -374,12 +374,12 @@ final class DevClientSmokeM80 {
         record Show(String name, ItemStack stack, String slab) {}
         List<Show> shows = List.of(
                 new Show("cherry_cabinet", org.overengineer.bettacraft.equipment.CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()),
-                        ResourceLocation.withDefaultNamespace("cherry_planks")), "minecraft:cherry_slab"),
+                        Identifier.withDefaultNamespace("cherry_planks")), "minecraft:cherry_slab"),
                 new Show("warped_cabinet", org.overengineer.bettacraft.equipment.CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()),
-                        ResourceLocation.withDefaultNamespace("warped_planks")), "minecraft:warped_slab"),
+                        Identifier.withDefaultNamespace("warped_planks")), "minecraft:warped_slab"),
                 new Show("stone_brick_cabinet", org.overengineer.bettacraft.equipment.CabinetBlockItem.setWood(new ItemStack(ModItems.CABINET.get()),
-                        ResourceLocation.withDefaultNamespace("stone_bricks")), "minecraft:stone_brick_slab"),
-                new Show("red_glass_tank", TankBlockItem.of(ModItems.TANK.get(), ResourceLocation.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1), null));
+                        Identifier.withDefaultNamespace("stone_bricks")), "minecraft:stone_brick_slab"),
+                new Show("red_glass_tank", TankBlockItem.of(ModItems.TANK.get(), Identifier.withDefaultNamespace("red_stained_glass"), TankStyle.TEXTURED, 1), null));
         if (jei) {
             then(1, () -> {
                 if (BettaJei.runtime() == null) problem("JEI has no runtime");
@@ -434,10 +434,15 @@ final class DevClientSmokeM80 {
                 LOGGER.error("[smoketest] M80 FAIL: JEI shows {} crafting recipes for {} [{}] (want 1): {}", found.size(), out, key, found.stream().map(h -> h.id().toString()).toList());
                 return 1;
             }
-            var ing = found.getFirst().value().getIngredients();
+            // ports: the display recipes are shaped recipes with optional ingredients
+            if (!(found.getFirst().value() instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped)) {
+                LOGGER.error("[smoketest] M80 FAIL: JEI's recipe of {} [{}] is no shaped recipe: {}", out, key, found.getFirst().value());
+                return 1;
+            }
+            var ing = shaped.getIngredients();
             if (slab != null) {
-                var items = ing.get(0).getItems();
-                String got = items.length == 1 ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items[0].getItem()).toString() : items.length + " items";
+                var items = org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing.get(0));
+                String got = items.size() == 1 ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items.getFirst().getItem()).toString() : items.size() + " items";
                 if (!slab.equals(got)) {
                     LOGGER.error("[smoketest] M80 FAIL: JEI's recipe of {} [{}] shows the slab {} (want {})", out, key, got, slab);
                     return 1;
@@ -458,7 +463,7 @@ final class DevClientSmokeM80 {
                 return 1;
             }
             long shown = rt.getRecipeManager().createRecipeLookup(mezz.jei.api.constants.RecipeTypes.CRAFTING).get()
-                    .filter(h -> h.id().getNamespace().equals("bettacraft") && h.id().getPath().startsWith("viewer/")).count();
+                    .filter(h -> h.id().identifier().getNamespace().equals("bettacraft") && h.id().identifier().getPath().startsWith("viewer/")).count();
             LOGGER.info("[smoketest] M80 JEI ok: the recipes themselves are hidden, {} display recipes", shown);
             return 0;
         }
@@ -486,7 +491,7 @@ final class DevClientSmokeM80 {
         then(1, this::clientClickSeam);
         then(15, () -> shot("divider_hint"));
         then(5, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             TankBlockEntity w = TankMultiblock.getController(level, placeAt), e = TankMultiblock.getController(level, placeAt.offset(2, 0, 0));
             if (w == null || e == null || w == e) problem("the client's divider click did not separate the tank");
             else if (w.getTank().memberCount() != 8 || e.getTank().memberCount() != 8) problem("separated into " + w.getTank().memberCount() + " + " + e.getTank().memberCount() + " blocks (want 8 + 8)");
@@ -542,8 +547,8 @@ final class DevClientSmokeM80 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         BlockPos b = p.blockPosition().offset(6, 0, 8);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, -1, -8), b.offset(40, 8, 12))) {
@@ -562,9 +567,9 @@ final class DevClientSmokeM80 {
             if (fish >= 36) break;
             var type = ModEntities.TANKMATES.get(sp);
             if (type == null || sp.marine() || sp.isLarge()) continue;
-            Entity e = type.get().create(level);
+            Entity e = type.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (e == null) continue;
-            e.moveTo(t.getX() + 1 + (fish % 3), t.getY() + 0.6, t.getZ() + 0.8, 0F, 0F);
+            e.snapTo(t.getX() + 1 + (fish % 3), t.getY() + 0.6, t.getZ() + 0.8, 0F, 0F);
             TankInhabitants.adopt(e, c);
             level.addFreshEntity(e);
             c.getTank().inhabitants().add(e.getUUID());
@@ -605,9 +610,9 @@ final class DevClientSmokeM80 {
             for (int i = 0; i < 6; i++) TankCritters.add(level, pc, i % 2 == 0 ? CritterSpecies.NEOCARIDINA : CritterSpecies.RAMSHORN, CritterGenes.WILD, i % 3 == 0, 40);
             var type = ModEntities.TANKMATES.get(TankmateSpecies.values()[corner.equals(pairCorner) ? 0 : 1]);
             if (type != null) {
-                Entity e = type.get().create(level);
+                Entity e = type.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                 if (e != null) {
-                    e.moveTo(corner.getX() + 1.0, corner.getY() + 0.8, corner.getZ() + 0.6, 90F, 0F);
+                    e.snapTo(corner.getX() + 1.0, corner.getY() + 0.8, corner.getZ() + 0.6, 90F, 0F);
                     TankInhabitants.adopt(e, pc);
                     level.addFreshEntity(e);
                     pc.getTank().inhabitants().add(e.getUUID());
@@ -640,9 +645,9 @@ final class DevClientSmokeM80 {
     }
 
     private void setupAquarist(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         BlockPos h = homeBasin;
-        npc = AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().getName(), Vec3.atCenterOf(h.offset(2, 0, 1)));
+        npc = AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().name(), Vec3.atCenterOf(h.offset(2, 0, 1)));
         npc.alwaysDay = true;
         npc.setNoAi(true);
         if (!npc.setHome(level, h, h.offset(0, 0, 4))) problem("the aquarist found no home");
@@ -656,7 +661,7 @@ final class DevClientSmokeM80 {
         for (BlockPos pos : blocks) {
             level.setBlock(pos, ModBlocks.TANK.get().defaultBlockState(), 3);
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(TankStyle.CLEAN);
             }
         }
@@ -688,7 +693,7 @@ final class DevClientSmokeM80 {
 
     private void openTank(BlockPos at) {
         server(p -> {
-            TankBlockEntity c = TankMultiblock.getController(p.serverLevel(), at);
+            TankBlockEntity c = TankMultiblock.getController(p.level(), at);
             if (c == null) {
                 problem("no tank at " + at);
                 return;
@@ -701,11 +706,11 @@ final class DevClientSmokeM80 {
     private void openPond(String pumpKey) {
         server(p -> {
             BlockPos pos = ponds == null ? null : ponds.get(pumpKey);
-            if (pos == null || !(p.serverLevel().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
+            if (pos == null || !(p.level().getBlockEntity(pos) instanceof PondPumpBlockEntity be)) {
                 problem("no pond pump " + pumpKey);
                 return;
             }
-            p.teleportTo(p.serverLevel(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, -90F, 30F);
+            p.teleportTo(p.level(), pos.getX() - 1.5, pos.getY() + 1, pos.getZ() + 0.5, java.util.Set.of(), -90F, 30F, false);
             p.setShiftKeyDown(false);
             PondCare.use(p, be);
             if (!(p.containerMenu instanceof PondMenu)) problem("the pond menu did not open");
@@ -715,7 +720,7 @@ final class DevClientSmokeM80 {
     /** A right-click on the top of {@code at} with {@code stack} in the main hand, through the game's own path (server side). */
     private static void click(ServerPlayer p, BlockPos at, ItemStack stack) {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at).add(0, 0.5, 0), Direction.UP, at, false));
     }
 
@@ -725,7 +730,7 @@ final class DevClientSmokeM80 {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void scale(int s) {
@@ -735,7 +740,7 @@ final class DevClientSmokeM80 {
 
     private void mouseTo(int x, int y) {
         double scale = mc.getWindow().getGuiScale();
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x * scale, y * scale);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), x * scale, y * scale);
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
@@ -757,7 +762,7 @@ final class DevClientSmokeM80 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -788,6 +793,11 @@ final class DevClientSmokeM80 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m80_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m80_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+    }
+
+    /** Ports: a press of the left mouse button at the screen point (the input event of 1.21.9+). */
+    private static net.minecraft.client.input.MouseButtonEvent ev(double x, double y) {
+        return new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
     }
 }

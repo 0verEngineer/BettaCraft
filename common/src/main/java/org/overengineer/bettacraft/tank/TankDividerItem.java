@@ -36,7 +36,7 @@ public class TankDividerItem extends Item implements UseFirstItem {
         if (!(level.getBlockState(pos).getBlock() instanceof TankBlock)) return InteractionResult.PASS;
         Player player = ctx.getPlayer();
         Direction d = TankSeparation.seam(pos, ctx.getClickedFace(), ctx.getClickLocation());
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         Component msg;
         if (d == null) {
             msg = Component.translatable("message.bettacraft.tank_divider.edge").withStyle(ChatFormatting.GRAY);
@@ -49,8 +49,8 @@ public class TankDividerItem extends Item implements UseFirstItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.bettacraft.tank_divider.usage").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.bettacraft.tank_divider.animals").withStyle(ChatFormatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.bettacraft.tank_divider.usage").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.bettacraft.tank_divider.animals").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
