@@ -81,7 +81,9 @@ public final class RecipeViewerVariants {
             if (layout == null) continue;
             for (Variant v : layout.variants()) {
                 var pattern = new net.minecraft.world.item.crafting.ShapedRecipePattern(3, 3, layout.grid(v), java.util.Optional.empty());
-                var recipe = new net.minecraft.world.item.crafting.ShapedRecipe(shaped.group(), shaped.category(), pattern, v.output());
+                var recipe = new net.minecraft.world.item.crafting.ShapedRecipe(new Recipe.CommonInfo(shaped.showNotification()),
+                        new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(shaped.category(), shaped.group()), pattern,
+                        net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(v.output()));
                 out.add(new net.minecraft.world.item.crafting.RecipeHolder<>(displayId(h.id(), v), recipe));
             }
         }

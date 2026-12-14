@@ -549,7 +549,7 @@ final class DevClientSmokeM80 {
     private void build(ServerPlayer p) {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         BlockPos b = p.blockPosition().offset(6, 0, 8);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-4, -1, -8), b.offset(40, 8, 12))) {
             level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -735,7 +735,7 @@ final class DevClientSmokeM80 {
 
     private void scale(int s) {
         mc.options.guiScale().set(s);
-        mc.resizeDisplay();
+        mc.resizeGui();
     }
 
     private void mouseTo(int x, int y) {

@@ -316,13 +316,13 @@
 			description: ["{\"translate\":\"quest.bettacraft.tank_divider.desc\"}"],
 			id: "35125E44392CE11A",
 			rewards: [{ id: "7B08228651DC2EFB", type: "xp", xp: 50 }],
-			tags: ["bettacraft_feature:equipment.separateTanks"],
+			tags: ["bettacraft_feature_equipment__separatetanks"],
 			tasks: [
 				{ id: "3672C75EE8C563FD", item: { count: 1, id: "bettacraft:tank_divider" }, type: "item" }
 			],
 			title: "{\"translate\":\"quest.bettacraft.tank_divider.title\"}",
-			x: -0.2d,
-			y: -1.2d
+			x: -0.2,
+			y: -1.2
 		},
 		{
 			dependencies: ["658550899CE36974"],
