@@ -463,7 +463,8 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        ScrollBar.beginFrame(java.util.List.of(bar));
+        // (ports: no ScrollBar.beginFrame here: since 1.21.6 the background with the bar is drawn before this method, the bar is
+        // laid out there every frame)
         updateRows();
         updateFront();
         if (driveButton != null) driveButton.update();
