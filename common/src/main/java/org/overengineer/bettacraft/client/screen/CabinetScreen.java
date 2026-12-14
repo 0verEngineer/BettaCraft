@@ -338,7 +338,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x(), mouseY = event.y();
         int button = event.button();
-        if (button == 0 && overBar(mouseX, mouseY)) {
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && overBar(mouseX, mouseY)) {
             dragging = true;
             dragTo(mouseY);
             return true;

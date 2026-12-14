@@ -211,7 +211,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         double mx = event.x(), my = event.y();
         int button = event.button();
         PondMenuView v = view();
-        if (v != null && tab == Tab.INHABITANTS && button == 0) {
+        if (v != null && tab == Tab.INHABITANTS && button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
             if (lx >= 2 && lx < LIST_W + 2 && ly >= 3) {
                 int row = (ly - 3) / ROW + listScroll;

@@ -1338,7 +1338,7 @@ final class DevClientWorldTour {
     }
 
     private static void press(net.minecraft.client.gui.components.Button b) {
-        Minecraft.getInstance().execute(() -> b.onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0)));
+        Minecraft.getInstance().execute(() -> b.onPress(new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)));
     }
 
     // ------------------------------------------------------------------ version specific

@@ -465,7 +465,7 @@ public class AquaristScreen extends Screen {
         double mx = event.x(), my = event.y();
         int button = event.button();
         if (super.mouseClicked(event, doubleClick)) return true;
-        if (!offering() && tab == Tab.TANKS && button == 0) {
+        if (!offering() && tab == Tab.TANKS && button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             var list = view.getListOrEmpty("tanks");
             for (int i = 0; i < TANK_ROWS && scroll + i < list.size(); i++) {
                 if (mx >= left + 8 && mx < left + W - 12 && my >= rowTop(i) && my < rowTop(i) + 12) {

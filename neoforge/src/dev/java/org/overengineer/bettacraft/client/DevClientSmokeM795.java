@@ -128,7 +128,7 @@ final class DevClientSmokeM795 {
         then(1, () -> {
             if (mc.gui.screen() instanceof CabinetScreen s) {
                 double x = s.leftForTest() + CabinetScreen.OUTLET_X + 10, y = s.topForTest() + CabinetScreen.OUTLET_Y + 2 * CabinetMenu.ROW_H + 5;
-                var ev = new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(0, 0));
+                var ev = new net.minecraft.client.input.MouseButtonEvent(x, y, new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
                 s.mouseClicked(ev, false);
                 s.mouseReleased(ev);
             }

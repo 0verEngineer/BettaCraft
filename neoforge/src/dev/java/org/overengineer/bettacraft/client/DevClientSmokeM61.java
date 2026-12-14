@@ -252,7 +252,7 @@ final class DevClientSmokeM61 {
         if (pick != null) {
             LOGGER.info("[smoketest] M61 {}: pressing {}", mc.gui.screen().getClass().getSimpleName(), pick.getMessage().getString());
             answered = mc.gui.screen();
-            pick.onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0));
+            pick.onPress(new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
         }
     }
 

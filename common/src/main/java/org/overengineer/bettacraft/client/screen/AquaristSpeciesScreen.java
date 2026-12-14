@@ -100,7 +100,7 @@ public class AquaristSpeciesScreen extends Screen {
         int button = event.button();
         if (super.mouseClicked(event, doubleClick)) return true;
         int i = index(mx, my);
-        if (i < 0 || button != 0) return false;
+        if (i < 0 || button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
         parent.send(AquaristMenu.TOGGLE_SPECIES, 0, tank + "|" + options.get(i)[0]);
         return true;
     }
