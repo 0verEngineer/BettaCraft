@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -92,7 +91,8 @@ public final class TankDividerClient {
         Direction d = t.dir();
         Vec3 cam = event.getCamera().position();
         PoseStack ps = event.getPoseStack();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        var buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
+        float lw = mc.getWindow().getAppropriateLineWidth();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
         for (BlockPos q : t.cells()) {
@@ -103,7 +103,7 @@ public final class TankDividerClient {
                 case Y -> new AABB(q.getX() - 0.02, c - 0.03, q.getZ() - 0.02, q.getX() + 1.02, c + 0.03, q.getZ() + 1.02);
                 case Z -> new AABB(q.getX() - 0.02, q.getY() - 0.02, c - 0.03, q.getX() + 1.02, q.getY() + 1.02, c + 0.03);
             };
-            line(mc, ps, buffers, box, r, g, b, 1F);
+            box(ps, buffers.getBuffer(RenderTypes.lines()), box, net.minecraft.util.ARGB.colorFromFloat(1F, r, g, b), lw);
         }
         ps.popPose();
         buffers.endBatch(RenderTypes.lines());
@@ -113,8 +113,12 @@ public final class TankDividerClient {
     }
 
     /** Ports: the outline of a box (LevelRenderer.renderLineBox of 1.21.1), as TrowelClient draws it. */
-    private static void line(Minecraft mc, PoseStack ps, MultiBufferSource buffers, AABB box, float r, float g, float b, float a) {
-        net.minecraft.client.renderer.ShapeRenderer.renderShape(ps, buffers.getBuffer(RenderTypes.lines()), net.minecraft.world.phys.shapes.Shapes.create(box),
-                0, 0, 0, net.minecraft.util.ARGB.colorFromFloat(a, r, g, b), mc.getWindow().getAppropriateLineWidth());
+    private static void box(PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, AABB b, int color, float width) {
+        PoseStack.Pose pose = ps.last();
+        net.minecraft.world.phys.shapes.Shapes.create(b).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+            org.joml.Vector3f n = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
+            vc.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(color).setNormal(pose, n).setLineWidth(width);
+            vc.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(color).setNormal(pose, n).setLineWidth(width);
+        });
     }
 }
