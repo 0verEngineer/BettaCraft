@@ -46,7 +46,7 @@ public final class RecipeViewerVariantGameTests {
         Set<String> outputs = new HashSet<>();
         for (var d : displays) {
             var shaped = (net.minecraft.world.item.crafting.ShapedRecipe) d.value();
-            ItemStack out = shaped.assemble(CraftingInput.EMPTY, level.registryAccess());
+            ItemStack out = shaped.assemble(CraftingInput.EMPTY);
             check(outputs.add(out.getItem() + "|" + RecipeViewerSubtypes.key(out)), "two display recipes make " + out + " " + RecipeViewerSubtypes.key(out));
             // the shown grid, one stack per slot, crafts with the real recipe into the shown result
             java.util.List<ItemStack> grid = new java.util.ArrayList<>();
@@ -54,7 +54,7 @@ public final class RecipeViewerVariantGameTests {
             CraftingInput input = CraftingInput.of(3, 3, grid);
             var real = rm.getRecipeFor(RecipeType.CRAFTING, input, level);
             check(real.isPresent() && RecipeViewerVariants.hasVariants(real.get().value()), "the grid of " + d.id() + " is no recipe of ours");
-            ItemStack made = real.get().value().assemble(input, level.registryAccess());
+            ItemStack made = real.get().value().assemble(input);
             check(ItemStack.isSameItemSameComponents(made.copyWithCount(1), out.copyWithCount(1)) && made.getCount() == out.getCount(),
                     d.id() + " shows " + out + " " + out.getComponents() + " but makes " + made + " " + made.getComponents());
             if (real.get().value() instanceof CabinetRecipe) {
