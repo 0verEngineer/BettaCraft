@@ -125,7 +125,7 @@ public final class ScrollBar {
 
     /** A mouse press: true when the bar took it (it then follows the mouse until the button is let go). */
     public boolean press(double mx, double my, int button) {
-        if (button != 0 || !over(mx, my)) return false;
+        if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || !over(mx, my)) return false; // ports: the left button's number
         int value = get.getAsInt(), top = thumbTop(value), th = thumbSize();
         dragging = true;
         if (my >= top && my < top + th) {

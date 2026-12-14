@@ -7,9 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -91,7 +90,7 @@ public final class TankDividerClient {
         if (t == null) return;
         float r = t.joins() ? 0.3F : 1F, g = t.joins() ? 1F : 0.25F, b = t.joins() ? 0.35F : 0.2F;
         Direction d = t.dir();
-        Vec3 cam = event.getCamera().getPosition();
+        Vec3 cam = event.getCamera().position();
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         ps.pushPose();
@@ -104,12 +103,18 @@ public final class TankDividerClient {
                 case Y -> new AABB(q.getX() - 0.02, c - 0.03, q.getZ() - 0.02, q.getX() + 1.02, c + 0.03, q.getZ() + 1.02);
                 case Z -> new AABB(q.getX() - 0.02, q.getY() - 0.02, c - 0.03, q.getX() + 1.02, q.getY() + 1.02, c + 0.03);
             };
-            LevelRenderer.renderLineBox(ps, buffers.getBuffer(RenderType.lines()), box, r, g, b, 1F);
+            line(mc, ps, buffers, box, r, g, b, 1F);
         }
         ps.popPose();
-        buffers.endBatch(RenderType.lines());
+        buffers.endBatch(RenderTypes.lines());
         drawn++;
         lastJoins = t.joins();
         lastCells = t.cells();
+    }
+
+    /** Ports: the outline of a box (LevelRenderer.renderLineBox of 1.21.1), as TrowelClient draws it. */
+    private static void line(Minecraft mc, PoseStack ps, MultiBufferSource buffers, AABB box, float r, float g, float b, float a) {
+        net.minecraft.client.renderer.ShapeRenderer.renderShape(ps, buffers.getBuffer(RenderTypes.lines()), net.minecraft.world.phys.shapes.Shapes.create(box),
+                0, 0, 0, net.minecraft.util.ARGB.colorFromFloat(a, r, g, b), mc.getWindow().getAppropriateLineWidth());
     }
 }

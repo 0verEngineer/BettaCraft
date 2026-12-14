@@ -208,7 +208,6 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         // (JEI on Fabric gets no crafting recipes of the server since 1.21.2; on NeoForge the recipes themselves are hidden)
         registration.addRecipes(mezz.jei.api.constants.RecipeTypes.CRAFTING,
                 org.overengineer.bettacraft.compat.RecipeViewerVariants.displayRecipes(null, null));
-        }
         // M33 part b: no info pages with features.compat.jei off, none for the items of a feature that is off (at JEI's start)
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI)) return;
         for (String path : ItemHints.ITEMS) {

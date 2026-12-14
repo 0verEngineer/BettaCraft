@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -18,8 +18,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -53,7 +53,7 @@ public final class TankDividerGameTests {
     private TankDividerGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** A tank of sx x sy x sz blocks at absolute {@code min}, full of water. */
@@ -63,14 +63,14 @@ public final class TankDividerGameTests {
         for (BlockPos p : blocks) level.setBlock(p, ModBlocks.TANK.get().defaultBlockState(), 3);
         TankMultiblock.formAll(level, blocks);
         TankBlockEntity c = TankMultiblock.getController(level, min);
-        if (c == null) throw new GameTestAssertException("no tank at " + min);
+        if (c == null) throw new GameTestFailure("no tank at " + min);
         TankInteractions.changeWater(level, c, (long) blocks.size() * 1000);
         return c;
     }
 
     static TankBlockEntity controller(ServerLevel level, BlockPos pos) {
         TankBlockEntity c = TankMultiblock.getController(level, pos);
-        if (c == null) throw new GameTestAssertException("no tank at " + pos);
+        if (c == null) throw new GameTestFailure("no tank at " + pos);
         return c;
     }
 
@@ -142,8 +142,8 @@ public final class TankDividerGameTests {
         check(key(msg).equals("message.bettacraft.tank_divider.animals"), "with a shrimp: " + key(msg));
         check(controller(level, a) == controller(level, a.east()), "with a shrimp it stays one tank");
         TankBlockEntity f = tank(level, b, 2, 1, 1);
-        Entity fish = ModEntities.TANKMATES.get(TankmateSpecies.values()[0]).get().create(level);
-        fish.moveTo(b.getX() + 0.5, b.getY() + 0.4, b.getZ() + 0.5, 0F, 0F);
+        Entity fish = ModEntities.TANKMATES.get(TankmateSpecies.values()[0]).get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        fish.snapTo(b.getX() + 0.5, b.getY() + 0.4, b.getZ() + 0.5, 0F, 0F);
         TankInhabitants.adopt(fish, f);
         level.addFreshEntity(fish);
         f.getTank().inhabitants().add(fish.getUUID());
@@ -198,7 +198,7 @@ public final class TankDividerGameTests {
             check(controller(level, a) != controller(level, a.offset(3, 0, 0)), "the tanks became one");
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 
@@ -214,7 +214,7 @@ public final class TankDividerGameTests {
         } finally {
             sp.setShiftKeyDown(false);
         }
-        if (TankMultiblock.getBE(level, pos) == null) throw new GameTestAssertException("no tank block placed at " + pos);
+        if (TankMultiblock.getBE(level, pos) == null) throw new GameTestFailure("no tank block placed at " + pos);
     }
 
     /**
@@ -241,7 +241,7 @@ public final class TankDividerGameTests {
             check(sp.getMainHandItem().is(ModItems.TANK_DIVIDER.get()), "the divider is used up");
             h.succeed();
         } finally {
-            sp.getServer().getPlayerList().remove(sp);
+            sp.level().getServer().getPlayerList().remove(sp);
         }
     }
 
@@ -281,7 +281,7 @@ public final class TankDividerGameTests {
             return;
         }
         if (max <= 0) {
-            if (System.nanoTime() - start >= MIN_WAIT_NANOS) throw new GameTestAssertException("timed out: " + what);
+            if (System.nanoTime() - start >= MIN_WAIT_NANOS) throw new GameTestFailure("timed out: " + what);
             try {
                 Thread.sleep(20);
             } catch (InterruptedException e) {
@@ -323,7 +323,7 @@ public final class TankDividerGameTests {
                                 h.succeed();
                             } finally {
                                 force(level, min, false);
-                                sp.getServer().getPlayerList().remove(sp);
+                                sp.level().getServer().getPlayerList().remove(sp);
                             }
                         }));
             });
