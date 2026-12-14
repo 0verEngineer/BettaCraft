@@ -168,9 +168,10 @@ bar can be dragged, and the recipe viewers show one recipe per material.
 ### Minecraft 26.1.2
 - The plant leaves already cast their shadows in Iris' shadow pass on both loaders of this version (Bettacraft's own hook into
   Iris' shadow renderer); the miniature voxels' shadows use the same hook.
-- EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants are in JEI and
-  REI. The client has no recipe book of the server since 1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank
-  recipes for them.
+- EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants and their one
+  recipe per material are in JEI and REI (the M80 smoke runs `-Prei` only). The client has no recipe book of the server since
+  1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank recipes and the slab of each planks for them; JEI shows
+  the display recipes on both loaders.
 
 ## [1.66.0] - 2026-12-09
 
