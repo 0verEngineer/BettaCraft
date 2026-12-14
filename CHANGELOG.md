@@ -151,6 +151,8 @@ and a cabinet group holds two heaters or coolers per external filter.
 - EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants are in JEI and
   REI. The client has no recipe book of the server since 1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank
   recipes for them.
+- A left click works again in the aquarist's tank list and species list, in the pond menu's inhabitants and on the cabinet
+  menu's bar: 26.3 numbers the mouse buttons from 1.
 
 ## [1.66.0] - 2026-12-09
 
