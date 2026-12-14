@@ -963,7 +963,7 @@ public final class ModDataGen {
                     .save(output, RecipeCompat.key(BettaCraft.id("substrate_trowel")));
 
             // M80: tank divider: a glass pane on an iron ingot on a stick, like a glass cutter
-            ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.TANK_DIVIDER.get())
+            ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.TOOLS, ModItems.TANK_DIVIDER.get())
                     .pattern("  G")
                     .pattern(" I ")
                     .pattern("S  ")
@@ -971,7 +971,7 @@ public final class ModDataGen {
                     .define('I', Tags.Items.INGOTS_IRON)
                     .define('S', Tags.Items.RODS_WOODEN)
                     .unlockedBy("has_tank", has(ModItems.TANK.get()))
-                    .save(output, BettaCraft.id("tank_divider"));
+                    .save(output, RecipeCompat.key(BettaCraft.id("tank_divider")));
 
             // Fish bag (PLAN 4.3): kelp unless #bettacraft:plastic_sheets has entries; COMMON config can force one.
             ICondition plasticEmpty = new TagEmptyCondition(ModTags.PLASTIC_SHEETS);

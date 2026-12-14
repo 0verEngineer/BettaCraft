@@ -266,7 +266,7 @@ public class TankBlock extends BaseEntityBlock implements BlockRemoval, org.over
             return null;
         }
         // M80: the block it is placed against: at a separated seam it joins that block's tank (TankMultiblock#onTankBlockAdded)
-        if (!context.getLevel().isClientSide) TankMultiblock.noteAnchor(context.getClickedPos(), context.getClickedPos().relative(context.getClickedFace().getOpposite()));
+        if (!context.getLevel().isClientSide()) TankMultiblock.noteAnchor(context.getClickedPos(), context.getClickedPos().relative(context.getClickedFace().getOpposite()));
         return defaultBlockState();
     }
 
