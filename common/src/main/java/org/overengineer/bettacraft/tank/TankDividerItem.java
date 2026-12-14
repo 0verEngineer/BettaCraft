@@ -44,7 +44,7 @@ public class TankDividerItem extends Item implements UseFirstItem {
             msg = TankSeparation.toggle((ServerLevel) level, pos, d);
             level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.8F, 1.4F);
         }
-        if (player != null) player.displayClientMessage(msg, true);
+        if (player != null) player.sendOverlayMessage(msg);
         return InteractionResult.CONSUME;
     }
 

@@ -269,8 +269,8 @@ public final class TankDividerGameTests {
     // ------------------------------------------------------------------ the chunk unloads and loads
 
     private static void force(ServerLevel level, BlockPos min, boolean on) {
-        ChunkPos a = new ChunkPos(min), b = new ChunkPos(min.offset(4, 0, 2));
-        for (int x = a.x; x <= b.x; x++) for (int z = a.z; z <= b.z; z++) level.setChunkForced(x, z, on);
+        ChunkPos a = ChunkPos.containing(min), b = ChunkPos.containing(min.offset(4, 0, 2));
+        for (int x = a.x(); x <= b.x(); x++) for (int z = a.z(); z <= b.z(); z++) level.setChunkForced(x, z, on);
     }
 
     private static final long MIN_WAIT_NANOS = 60_000_000_000L;
@@ -305,9 +305,9 @@ public final class TankDividerGameTests {
             tank(level, min, 4, 1, 1);
             TankSeparation.toggle(level, min.offset(1, 0, 0), Direction.EAST);
             check(controller(level, min) != controller(level, min.offset(2, 0, 0)), "separated");
-            ChunkPos cp = new ChunkPos(min);
+            ChunkPos cp = ChunkPos.containing(min);
             force(level, min, false);
-            await(h, 1200, System.nanoTime(), () -> !level.hasChunk(cp.x, cp.z), "the chunk unloads", () -> {
+            await(h, 1200, System.nanoTime(), () -> !level.hasChunk(cp.x(), cp.z()), "the chunk unloads", () -> {
                 force(level, min, true);
                 await(h, 600, System.nanoTime(), () -> level.isPositionEntityTicking(min) && TankMultiblock.getController(level, min) != null
                         && TankMultiblock.getController(level, min.offset(2, 0, 0)) != null, "the tanks come back", () ->
