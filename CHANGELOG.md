@@ -171,9 +171,10 @@ bar can be dragged, and the recipe viewers show one recipe per material.
 - The flush before the miniature with a shader pack (`render.miniatureShaderFlush`) is done only with the OpenGL backend
   (26.3 can also render with Vulkan). NeoForge 26.3 still has no working Iris (see 1.63.0-beta.1): the shader-pack options
   (flush, miniature shadows, plant shadows) apply on Fabric 26.3.
-- EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants are in JEI and
-  REI. The client has no recipe book of the server since 1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank
-  recipes for them.
+- EMI has no build for this version (Modrinth and CurseForge checked 2026-12-13): the cabinet and tank variants and their one
+  recipe per material are in JEI and REI (the M80 smoke runs `-Prei` only). The client has no recipe book of the server since
+  1.21.2, so Bettacraft's recipe sync also sends the cabinet and tank recipes and the slab of each planks for them; JEI shows
+  the display recipes on both loaders.
 - A left click works again in the aquarist's tank list and species list, in the pond menu's inhabitants and on the cabinet
   menu's bar: 26.3 numbers the mouse buttons from 1.
 
