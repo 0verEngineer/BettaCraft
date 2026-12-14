@@ -115,10 +115,10 @@ public final class TankDividerClient {
     /** Ports: the outline of a box (LevelRenderer.renderLineBox of 1.21.1), as TrowelClient draws it. */
     private static void box(PoseStack ps, com.mojang.blaze3d.vertex.VertexConsumer vc, AABB b, int color, float width) {
         PoseStack.Pose pose = ps.last();
-        net.minecraft.world.phys.shapes.Shapes.create(b).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+        net.minecraft.world.phys.shapes.Shapes.create(b.move(-b.minX, -b.minY, -b.minZ)).forAllEdges((x1, y1, z1, x2, y2, z2) -> {
             org.joml.Vector3f n = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
-            vc.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(color).setNormal(pose, n).setLineWidth(width);
-            vc.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(color).setNormal(pose, n).setLineWidth(width);
+            vc.addVertex(pose, (float) (x1 + b.minX), (float) (y1 + b.minY), (float) (z1 + b.minZ)).setColor(color).setNormal(pose, n).setLineWidth(width);
+            vc.addVertex(pose, (float) (x2 + b.minX), (float) (y2 + b.minY), (float) (z2 + b.minZ)).setColor(color).setNormal(pose, n).setLineWidth(width);
         });
     }
 }

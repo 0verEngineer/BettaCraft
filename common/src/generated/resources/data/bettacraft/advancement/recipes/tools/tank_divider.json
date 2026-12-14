@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:tank_divider"
+        "recipes": "bettacraft:tank_divider"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
