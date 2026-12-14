@@ -47,6 +47,8 @@
 	"quest.658550899CE36974.quest_desc": ["{\"translate\":\"quest.bettacraft.substrate.desc\"}"],
 	"quest.683356F3AC487B09.title": "{\"translate\":\"quest.bettacraft.substrate_trowel.title\"}",
 	"quest.683356F3AC487B09.quest_desc": ["{\"translate\":\"quest.bettacraft.substrate_trowel.desc\"}"],
+	"quest.35125E44392CE11A.title": "{\"translate\":\"quest.bettacraft.tank_divider.title\"}",
+	"quest.35125E44392CE11A.quest_desc": ["{\"translate\":\"quest.bettacraft.tank_divider.desc\"}"],
 	"quest.75D3903D1DF5B32F.title": "{\"translate\":\"quest.bettacraft.plants.title\"}",
 	"quest.75D3903D1DF5B32F.quest_desc": ["{\"translate\":\"quest.bettacraft.plants.desc\"}"],
 	"quest.5ECEBCDAC99C2BB8.title": "{\"translate\":\"quest.bettacraft.co2.title\"}",
