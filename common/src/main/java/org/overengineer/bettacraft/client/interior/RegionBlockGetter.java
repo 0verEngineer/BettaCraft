@@ -37,6 +37,25 @@ final class RegionBlockGetter implements BlockAndTintGetter {
      */
     @Nullable
     private boolean[] hiddenBottom;
+    /** M80.1: the region's grown ribbon plants (each drawn along the ribbons it grew; empty: none known). */
+    java.util.List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> ribbons = java.util.List.of();
+
+    /** M80.1: the size and scale of the interior (the ribbon layout). */
+    int sizeX() {
+        return sizeX;
+    }
+
+    int sizeY() {
+        return sizeY;
+    }
+
+    int sizeZ() {
+        return sizeZ;
+    }
+
+    int scale() {
+        return scale;
+    }
 
     RegionBlockGetter(Long2ObjectOpenHashMap<InteriorSnapshot.Section> sections, int sizeX, int sizeY, int sizeZ, int scale,
                       ClientLevel level, BlockPos tankMin, int tx, int ty, int tz, byte[] light, @Nullable boolean[] cells) {

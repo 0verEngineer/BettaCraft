@@ -27,6 +27,27 @@ public final class ClientInteriorCache {
     private static final Int2LongOpenHashMap LAST_REQUEST = new Int2LongOpenHashMap();
     /** Bytes received for the last full region / delta (bench). */
     public static volatile int lastFullBytes, lastDeltaBytes;
+    /** M80.1: the grown ribbon plants per region (the miniature draws each along the ribbons it grew). */
+    private static final Int2ObjectOpenHashMap<List<org.overengineer.bettacraft.plants.RibbonPlants.Plant>> RIBBONS = new Int2ObjectOpenHashMap<>();
+
+    /** M80.1: the ribbon plants of a region (empty: none known; then the miniature finds the ribbons in the blocks as before). */
+    static List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> ribbons(int regionId) {
+        List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> l = RIBBONS.get(regionId);
+        return l == null ? List.of() : l;
+    }
+
+    /** M80.1: new ribbon plants of a region: the cells with the roots of the plants that changed are meshed again. */
+    public static void acceptRibbons(org.overengineer.bettacraft.network.InteriorRibbonsPayload p) {
+        List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> now = List.copyOf(org.overengineer.bettacraft.plants.RibbonPlants.decode(p.data(), p.seeds()));
+        List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> was = RIBBONS.put(p.regionId(), now);
+        ClientRegion r = REGIONS.get(p.regionId());
+        if (r == null || was == null || was.equals(now)) return;
+        java.util.Set<org.overengineer.bettacraft.plants.RibbonPlants.Plant> old = new java.util.HashSet<>(was), fresh = new java.util.HashSet<>(now);
+        // a plant's blocks may reach into the cells around its root, and the blocks no ribbon holds go to the nearest plant: the
+        // cells around every changed root
+        for (var pl : was) if (!fresh.contains(pl)) r.markRibbonPlantDirty(pl.x(), pl.y(), pl.z());
+        for (var pl : now) if (!old.contains(pl)) r.markRibbonPlantDirty(pl.x(), pl.y(), pl.z());
+    }
 
     private ClientInteriorCache() {}
 
@@ -161,6 +182,7 @@ public final class ClientInteriorCache {
                 r.idleTicks = 0;
             } else if (++r.idleTicks > 600) {
                 r.close();
+                RIBBONS.remove(e.getIntKey()); // M80.1: sent again with the region
                 it.remove();
             }
         }
@@ -169,6 +191,7 @@ public final class ClientInteriorCache {
     public static void clear() {
         for (ClientRegion r : REGIONS.values()) r.close();
         REGIONS.clear();
+        RIBBONS.clear();
         PENDING.clear();
         PENDING_META.clear();
         LAST_REQUEST.clear();

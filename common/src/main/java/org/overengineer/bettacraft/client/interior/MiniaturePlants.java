@@ -50,6 +50,17 @@ public final class MiniaturePlants {
 
     private MiniaturePlants() {}
 
+    /** M80.1: the ribbon layout of the getter's region (worker thread). */
+    static org.overengineer.bettacraft.plants.RibbonPlants.Layout ribbonLayout(RegionBlockGetter getter) {
+        return org.overengineer.bettacraft.plants.RibbonPlants.layout(getter.ribbons, getter.scale(), getter.sizeX(), getter.sizeY(), getter.sizeZ(), (x, y, z, root) -> {
+            BlockState st = getter.state(x, y, z);
+            if (!(st.getBlock() instanceof AquaticPlantBlock pb)) return null;
+            PlantPart part = st.getValue(AquaticPlantBlock.PART);
+            if (root) return part == PlantPart.ROOT ? pb.species() : null;
+            return part == PlantPart.CUTTING ? null : pb.species();
+        });
+    }
+
     static boolean meshedRoot(BlockState s) {
         return s.getBlock() instanceof AquaticPlantBlock pb && pb.species().meshed() && s.getValue(AquaticPlantBlock.PART) == PlantPart.ROOT;
     }
@@ -90,13 +101,23 @@ public final class MiniaturePlants {
         it.unimi.dsi.fastutil.ints.IntArrayList quadStart = new it.unimi.dsi.fastutil.ints.IntArrayList(), quadCount = new it.unimi.dsi.fastutil.ints.IntArrayList();
         int cpuVerts = 0;
         float[] outside = {0};
+        org.overengineer.bettacraft.plants.RibbonPlants.Layout ribbons = null;
         for (long key : roots) {
             int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
             BlockState s = getter.state(x, y, z);
             if (!meshedRoot(s)) continue;
+            org.overengineer.bettacraft.plants.PlantSpecies species = ((AquaticPlantBlock) s.getBlock()).species();
             PlantMeshRenderer.Mesh m;
             try {
-                m = PlantMeshRenderer.build(src, new BlockPos(x, y, z), ((AquaticPlantBlock) s.getBlock()).species(), PlantMeshRenderer.Style.OUTSIDE);
+                // M80.1: a Vallisneria the server told us about: along the ribbons it grew
+                if (org.overengineer.bettacraft.plants.RibbonPlants.ribbonSpecies(species) && !getter.ribbons.isEmpty()) {
+                    if (ribbons == null) ribbons = ribbonLayout(getter);
+                }
+                if (ribbons != null && ribbons.runs.containsKey(key)) {
+                    m = PlantMeshRenderer.buildGrown(src, new BlockPos(x, y, z), species, ribbons, PlantMeshRenderer.Style.OUTSIDE);
+                } else {
+                    m = PlantMeshRenderer.build(src, new BlockPos(x, y, z), species, PlantMeshRenderer.Style.OUTSIDE);
+                }
             } catch (RuntimeException e) {
                 org.overengineer.bettacraft.debug.LogArea.RENDER.errorThrottled("plant_mesh_cell", "Plant mesh of the miniature failed at {} {} {}", x, y, z, e);
                 continue;
