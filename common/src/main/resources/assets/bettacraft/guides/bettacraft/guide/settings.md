@@ -114,7 +114,9 @@ and the whir of the flow pumps are off until `sound.airPumpSound` or `sound.flow
 command `/bettacraft sounds` (NeoForge only) plays every device sound once, one after another, with its name in the chat. The server config `tank.protectFromExplosionsAndPistons`
 decides whether the break protection also stops explosions and pistons. The **client config** has the animation and miniature distances, the distance up to which small animals such as fry stay
 visible (`render.smallAnimalRenderDistance`, 0 to 64 blocks, default 8, times the entity distance of the video settings;
-Minecraft alone hides an animal with a tiny hitbox after two or three blocks; 0 = like Minecraft), the distance up to which the
+Minecraft alone hides an animal with a tiny hitbox after two or three blocks; 0 = like Minecraft), the detail distance of the
+shrimp, snails and crayfish (`render.critterDetailDistance`, 0 to 64 blocks, default 12: further away their legs and feelers
+stand still, beyond twice the distance only their body and shell are drawn; 0 = always full detail), the distance up to which the
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
 default 12, measured to each plant; every plant this close sways, further away they stand still at almost no cost; the
@@ -184,6 +186,7 @@ another group (reef fish and seahorses need the tankmates, corals need salt wate
 | `compat.jei`, `compat.overlays`, `compat.guideme`, `compat.betterFishTanks` | the integration with that mod (no JEI pages, no overlay lines, no handbook item, no release into BFT tanks) |
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | the stainless steel recipe of that mod's machine |
 | `aquaristNpc.enabled` | no [hired aquarist](getting_started/hired_aquarist.md) comes; hired ones wait without working |
+| `visuals.fishSpacing` | the fish in tanks and ponds push each other about again (the pushing of Minecraft) instead of keeping their distance |
 
 Every switch has its own line in the Mod settings with an explanation. A config from before 1.26 is moved to these keys
 by itself when the game starts (the old file stays as `bettacraft-common.toml.pre-m33`); after a change in the file `/reload`

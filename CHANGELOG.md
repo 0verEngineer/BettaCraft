@@ -4,6 +4,40 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+Big, densely stocked tanks draw much faster: in front of a 6 x 3 x 3 tank like a player's (about 140 shrimp and snails, a wall
+of Vallisneria, a mossy hardscape, floating plants with roots) a frame took 8.8 ms before and 4.8 ms now (NeoForge, no shader
+pack; Fabric 7.6 -> 4.7 ms; with Complementary Reimagined 16.4 -> 12.3 ms on NeoForge and 15.0 -> 11.9 ms on Fabric). The
+Vallisneria no longer looks like many leaves inside each other, and fish in tanks and ponds stop pushing each other about.
+
+### Changed
+- Shrimp, snails and crayfish are drawn from quads baked once per body plan: per animal only the matrix of each part is
+  worked out (no walk over the model parts, no push and pop per part), the back faces of their opaque boxes are left out
+  (never in the shadow pass of a shader pack), and all animals of one texture are drawn in one batch, their bands and dots
+  after them. They look the same. In the test tank their cost fell from 3.9 to 0.8 ms per frame (with Complementary
+  Reimagined 4.8 -> 2.6 ms).
+- New client option `render.critterDetailDistance` (default 12 blocks, 0 = always full detail; Mod settings, *Rendering*):
+  further away the legs and feelers of the small animals stand still, beyond twice the distance only their body and shell
+  are drawn (it was 16 and 24 blocks, fixed).
+- The miniature draws every Vallisneria along the ribbons it really grew, plant by plant (the server sends the grown ribbon
+  plants of an interior with its blocks). Before, every root took the whole connected wall and found ribbons in it again:
+  in the test tank 3957 ribbons drew its 6427 blocks 107939 times (6283 blocks more than once); now 192 ribbons draw them
+  7150 times (662 blocks that two plants really share), and the 44 blocks no ribbon used to reach are drawn too. Existing
+  tanks look tidier at once; no plant and no block is lost (blocks no plant's ribbons hold go to the nearest plant).
+- Moss: a block of Java, Christmas or flame moss with moss or rock on all six sides gets no sprig, four visible blocks of a
+  2 x 2 square share one bigger sprig (4794 -> 3374 sprigs in the test tank), and moss no longer sways, so it stays in the
+  static buffers. The static plant vertices of the test tank fell from 514736 to 77440, the sway from 1.2 to 0.05 ms per
+  frame.
+- The swaying plants overwrite their cell's GPU buffer (`glBufferSubData`) instead of allocating it anew every frame
+  (`glBufferData`).
+- Fish keep their distance (feature switch `features.visuals.fishSpacing`, on): bettas, tankmates, the water animals of other
+  mods and pond fish no longer push each other while they live in a tank or a pond (no box search for them every tick),
+  and when one picks where to swim next it prefers a spot away from the others. Off: the vanilla pushing. The server tick
+  of the test scene (71 fish, 56 of them betta subadults in four small tanks) stays within its noise of about 0.1 ms.
+- The showcase has a new last row "Dicht besetzt" with such a tank and a small tank full of betta subadults; the client
+  smoke `-Psmoketestm801` measures it (frame and tick times, ribbon and moss counts, pictures).
+
 ## [1.67.0] - 2026-12-16
 
 All cabinets under a tank are one group with one menu; the care of an aquarium goes on while you are in its interior;
