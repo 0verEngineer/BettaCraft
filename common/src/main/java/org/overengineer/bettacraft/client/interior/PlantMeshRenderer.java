@@ -409,6 +409,11 @@ public final class PlantMeshRenderer {
                   int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
             this(root, sp, parts, tints, minX, minY, minZ, maxX, maxY, maxZ, net.minecraft.core.Direction.UP, null);
         }
+
+        Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
+                  int minX, int minY, int minZ, int maxX, int maxY, int maxZ, net.minecraft.core.Direction face) {
+            this(root, sp, parts, tints, minX, minY, minZ, maxX, maxY, maxZ, face, null);
+        }
     }
 
     /**
