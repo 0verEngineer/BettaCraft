@@ -303,7 +303,8 @@ public final class FabricUpgradeReference {
                 e.addProperty("wood", cab.woodId().toString());
                 e.addProperty("filter", BuiltInRegistries.ITEM.getKey(cab.filterItem().getItem()).toString());
                 e.addProperty("heater0", BuiltInRegistries.ITEM.getKey(cab.heater(0).getItem()).toString());
-                e.addProperty("items", items(cab.items()));
+                // M79.5: the heater slots (12, 13) are "heater0", not items, as in DevSmokeUpgrade's comparison
+                e.addProperty("items", items(new org.overengineer.bettacraft.platform.item.RangedWrapper(cab.items(), 0, CabinetBlockEntity.HEATER_SLOT0)));
             } else if (be instanceof FeederBlockEntity f) {
                 e.addProperty("items", items(f.items()));
                 e.addProperty("feedings", f.feedingsPerDay());
