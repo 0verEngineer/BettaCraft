@@ -109,6 +109,7 @@ public final class PondCare {
         PondData d = be.data;
         int wb = Math.max(1, r.waterBlocks());
         List<Entity> live = inhabitants(level, be);
+        org.overengineer.bettacraft.entity.FishSpacing.markPond(level, live, dt); // M80.1: the pond's animals push nobody
         be.inhabitants.clear();
         double stock = 0;
         for (Entity e : live) {
