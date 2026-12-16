@@ -2,16 +2,16 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -82,16 +82,16 @@ public final class M801GameTests {
         for (int i = 0; i < 2; i++) {
             BettaData d = BettaData.create(BettaGenotype.randomDomestic(net.minecraft.util.RandomSource.create(80100 + i)), i == 0, 0).withStage(LifeStage.SUBADULT);
             var err = TankInhabitants.insert(level, c, BettaBucketItem.withFish(new ItemStack(ModItems.BETTA_BUCKET.get()), d), ModEntities.BETTA.get(), null, false);
-            if (err != null) throw new GameTestAssertException("betta not inserted: " + err.getString());
+            if (err != null) throw new GameTestFailure("betta not inserted: " + err.getString());
         }
         List<BettaEntity> in = level.getEntitiesOfClass(BettaEntity.class, new net.minecraft.world.phys.AABB(c.getTank().min()).inflate(4));
-        if (in.size() != 2) throw new GameTestAssertException("2 bettas in the tank: " + in.size());
+        if (in.size() != 2) throw new GameTestFailure("2 bettas in the tank: " + in.size());
         bettas[0] = in.get(0);
         bettas[1] = in.get(1);
         // the pond: 6 x 6 x 2 with its pump, two goldfish
         PondGameTests.Basin b = PondGameTests.basin(h, 14, 4, 6, 6, 2);
         PondPumpBlockEntity pump = PondGameTests.pump(h, b.pump());
-        if (pump.rescan(level).status() != PondStatus.POND) throw new GameTestAssertException("no pond");
+        if (pump.rescan(level).status() != PondStatus.POND) throw new GameTestFailure("no pond");
         TankmateEntity g0 = PondGameTests.mate(h, new BlockPos(16, 2, 6), TankmateSpecies.GOLDFISH, true);
         TankmateEntity g1 = PondGameTests.mate(h, new BlockPos(16, 2, 6), TankmateSpecies.GOLDFISH, false);
         Mob[] fish = {bettas[0], bettas[1], g0, g1};
@@ -102,11 +102,11 @@ public final class M801GameTests {
             h.assertTrue(FishSpacing.housed(bettas[0]) && FishSpacing.housed(bettas[1]), "the bettas live in the tank");
             h.assertTrue(FishSpacing.housed(g0) && FishSpacing.housed(g1), "the goldfish live in the pond");
             // side by side, at rest; then one push step of the first of each pair (what its tick does after its move)
-            bettas[0].moveTo(cx, cy, cz, 0, 0);
-            bettas[1].moveTo(cx + 0.06, cy, cz, 0, 0);
+            bettas[0].snapTo(cx, cy, cz, 0, 0);
+            bettas[1].snapTo(cx + 0.06, cy, cz, 0, 0);
             BlockPos p = h.absolutePos(new BlockPos(16, 2, 6));
-            g0.moveTo(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 0);
-            g1.moveTo(p.getX() + 0.56, p.getY() + 0.5, p.getZ() + 0.5, 0, 0);
+            g0.snapTo(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 0);
+            g1.snapTo(p.getX() + 0.56, p.getY() + 0.5, p.getZ() + 0.5, 0, 0);
             for (Mob m : fish) m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             pushStep(bettas[0]);
             pushStep(g0);
@@ -132,7 +132,7 @@ public final class M801GameTests {
             m.setAccessible(true);
             m.invoke(e);
         } catch (ReflectiveOperationException ex) {
-            throw new GameTestAssertException("pushEntities: " + ex);
+            throw new GameTestFailure("pushEntities: " + ex);
         }
     }
 
