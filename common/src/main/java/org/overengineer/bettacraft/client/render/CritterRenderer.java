@@ -242,9 +242,21 @@ public final class CritterRenderer {
 
     // ------------------------------------------------------------------ drawing
 
+    /** M80.1 bench: the critters are not drawn (the frame time without them). */
+    public static volatile boolean hiddenForTest;
+    /** M80.1 bench: running totals of the render-thread time of the critters (ns) and of the animals drawn. */
+    public static long nanosTotal, drawnTotal;
+
     public static void render(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         Level level = be.getLevel();
-        if (level == null || (t.critters().isEmpty() && t.critterObjects().isEmpty())) return;
+        if (level == null || (t.critters().isEmpty() && t.critterObjects().isEmpty()) || hiddenForTest) return;
+        long t0 = System.nanoTime();
+        drawnTotal += t.critters().size();
+        renderAll(be, t, partialTick, pose, buffers, level);
+        nanosTotal += System.nanoTime() - t0;
+    }
+
+    private static void renderAll(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers, Level level) {
         if (MODELS.isEmpty()) bake();
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;

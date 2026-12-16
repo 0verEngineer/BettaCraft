@@ -643,6 +643,7 @@ final class PlantMeshBuilder {
             // a branch of one or two blocks lies against the ribbon it branches off (blocks of crossing ribbons the walk
             // could not tell apart): drawn, it would only be a little flap on that ribbon
             if (rb.from() != PlantSkeleton.FLOOR && rb.cells().size() <= 2 && !carries(rb, ribbons)) continue;
+            if (MiniatureStats.countPlants && style == PlantMeshRenderer.Style.OUTSIDE) MiniatureStats.countRibbon(root.getX(), root.getY(), root.getZ(), rb.cells());
             List<Vector3f> pts = new ArrayList<>();
             List<int[]> cells = new ArrayList<>();
             long first = rb.cells().getLong(0);
@@ -1045,10 +1046,13 @@ final class PlantMeshBuilder {
 
     /** Java moss: a few crossed sprigs on every block, turned and tilted a little each. */
     void moss() {
+        boolean count = MiniatureStats.countPlants && style == PlantMeshRenderer.Style.OUTSIDE;
+        if (count) MiniatureStats.MOSS_BLOCKS.addAndGet(blocks.size());
         for (var e : blocks.long2ObjectEntrySet()) {
             long k = e.getLongKey();
             int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
             use(x, y, z, PlantPart.MOSS);
+            if (count) MiniatureStats.MOSS_SPRIGS.incrementAndGet();
             float yaw = hash(x, y, z, 1) * 6.28F;
             Vector3f at = new Vector3f(x + 0.3F + hash(x, y, z, 2) * 0.4F, y + 0.55F, z + 0.3F + hash(x, y, z, 3) * 0.4F);
             cross(PlantTex.MOSS, at, (1.5F + hash(x, y, z, 4) * 0.5F) * style.leafWide(), yaw, true);
