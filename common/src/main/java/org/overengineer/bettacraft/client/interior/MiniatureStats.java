@@ -94,4 +94,21 @@ public final class MiniatureStats {
     public static long shadowVoxelPasses, shadowVoxelApplies, shadowVoxelSetupNanos;
 
     private MiniatureStats() {}
+    /**
+     * M80.1 bench: while on, the plant meshes of the miniature count what they draw: per interior block (interior-local key) how
+     * many Vallisneria ribbons pass through it ({@link #RIBBON_CELLS}), the ribbons drawn and the moss sprigs. The mesh builds run on
+     * worker threads: read and clear under the lock of {@link #RIBBON_CELLS}.
+     */
+    public static volatile boolean countPlants;
+    public static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap RIBBON_CELLS = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+    public static final java.util.concurrent.atomic.AtomicInteger RIBBONS = new java.util.concurrent.atomic.AtomicInteger(),
+            MOSS_SPRIGS = new java.util.concurrent.atomic.AtomicInteger(), MOSS_BLOCKS = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** M80.1 bench: one ribbon of the plant rooted at (rx, ry, rz) through these cells (offsets from the root, {@link PlantSkeleton} keys). */
+    static void countRibbon(int rx, int ry, int rz, it.unimi.dsi.fastutil.longs.LongList cells) {
+        RIBBONS.incrementAndGet();
+        synchronized (RIBBON_CELLS) {
+            for (long k : cells) RIBBON_CELLS.addTo(net.minecraft.core.BlockPos.asLong(rx + PlantSkeleton.x(k), ry + PlantSkeleton.y(k), rz + PlantSkeleton.z(k)), 1);
+        }
+    }
 }
