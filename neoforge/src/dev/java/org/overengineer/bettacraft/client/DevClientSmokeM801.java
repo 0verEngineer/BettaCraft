@@ -58,7 +58,7 @@ import org.slf4j.LoggerFactory;
  *     critters' render-thread time per frame and the sway's ({@code m801perf_<tag>.tsv}).</li>
  *     <li><b>tick</b>: the server tick time with four small tanks of 14 betta subadults each plus the dense tank's fish (the fish
  *     pushing each other), measured over {@code -Pm801ticks} ticks (default 1200), and on a version with the switch
- *     {@code features.animals.fishSpacing} once more with it off (vanilla pushing).</li>
+ *     {@code features.visuals.fishSpacing} once more with it off (vanilla pushing).</li>
  *     <li><b>pictures</b>: a close-up tank with one animal of every critter model in a line on the floor and some on the glass, frozen
  *     (the server's ticks stopped), from 0.9 blocks and from 8, 13 and 26 blocks (the detail levels); the dense tank from the front,
  *     the side and above with and without the critters, the Vallisneria wall and the moss close up. Screenshots
@@ -303,7 +303,7 @@ final class DevClientSmokeM801 {
         Object f = featureSwitch();
         if (f == null) return;
         try {
-            Class.forName("org.overengineer.bettacraft.config.Features").getMethod("setForTest", Class.forName("org.overengineer.bettacraft.config.Feature"), boolean.class)
+            Class.forName("org.overengineer.bettacraft.config.Features").getMethod("set", Class.forName("org.overengineer.bettacraft.config.Feature"), boolean.class)
                     .invoke(null, f, on);
         } catch (ReflectiveOperationException e) {
             LOGGER.warn("[smoketest] M80.1 could not switch the fish spacing: {}", e.toString());

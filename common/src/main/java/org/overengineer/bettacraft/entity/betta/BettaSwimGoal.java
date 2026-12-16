@@ -66,7 +66,16 @@ final class BettaSwimGoal extends RandomSwimmingGoal {
     @Override
     protected Vec3 getPosition() {
         var box = fish.tankWater;
-        if (box == null) return super.getPosition();
+        if (box == null) {
+            // M80.1: in a pond a spot away from the other animals (a few tries of the vanilla pick)
+            java.util.List<net.minecraft.world.entity.Entity> others = org.overengineer.bettacraft.entity.FishSpacing.neighbours(fish, 6);
+            Vec3 v = super.getPosition();
+            for (int i = 0; i < 4 && v != null && !others.isEmpty() && org.overengineer.bettacraft.entity.FishSpacing.crowded(v, others); i++) {
+                Vec3 again = super.getPosition();
+                if (again != null) v = again;
+            }
+            return v;
+        }
         var r = fish.getRandom();
         if (fish.foodTarget != null && fish.level().getGameTime() < fish.foodUntil) {
             Vec3 f = fish.foodTarget;
@@ -92,14 +101,20 @@ final class BettaSwimGoal extends RandomSwimmingGoal {
         // then), never through interior decoration (PLAN 4.2). Targets cut short by the glass are only a fallback.
         Vec3 p = fish.position();
         double heading = fish.getYRot() * Mth.DEG_TO_RAD;
-        Vec3 best = null;
+        Vec3 best = null, taken = null;
         double bestLen = -1;
+        // M80.1: the others nearby (one search per pick): a spot on another fish is only taken when nothing else is free
+        java.util.List<net.minecraft.world.entity.Entity> others = org.overengineer.bettacraft.entity.FishSpacing.neighbours(fish, 6);
         for (int attempt = 0; attempt < 10; attempt++) {
             double dist = 1.5 + r.nextDouble() * 3.5;
             double ang = r.nextFloat() < 0.7 ? heading + (r.nextDouble() - 0.5) * (2 * Math.PI / 3) : r.nextDouble() * 2 * Math.PI;
             double dy = r.nextFloat() < 0.15 ? (r.nextDouble() - 0.5) * 1.6 : (r.nextDouble() - 0.5) * 0.2;
             Vec3 c = clamp(box, new Vec3(p.x - Math.sin(ang) * dist, p.y + dy, p.z + Math.cos(ang) * dist));
             if (!fish.pathFreeOfDecor(p, c)) continue;
+            if (!others.isEmpty() && org.overengineer.bettacraft.entity.FishSpacing.crowded(c, others)) {
+                if (taken == null) taken = c;
+                continue;
+            }
             double len = Math.hypot(c.x - p.x, c.z - p.z);
             if (len >= 1.0) return c;
             if (len > bestLen) {
@@ -107,7 +122,7 @@ final class BettaSwimGoal extends RandomSwimmingGoal {
                 bestLen = len;
             }
         }
-        return best;
+        return best != null ? best : taken;
     }
 
     /** Inside the actual water of the tank (M10: never in the notch of a free shape). */
