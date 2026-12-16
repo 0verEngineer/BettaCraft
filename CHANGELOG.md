@@ -29,8 +29,8 @@ Vallisneria no longer looks like many leaves inside each other, and fish in tank
   2 x 2 square share one bigger sprig (4794 -> 3374 sprigs in the test tank), and moss no longer sways, so it stays in the
   static buffers. The static plant vertices of the test tank fell from 514736 to 77440, the sway from 1.2 to 0.05 ms per
   frame.
-- The swaying plants overwrite their cell's GPU buffer (`glBufferSubData`) instead of allocating it anew every frame
-  (`glBufferData`).
+- The numbers above were measured on Minecraft 1.21.1; this version gets the same changes. Its swaying plants already
+  overwrote their cell's GPU buffer (`writeToBuffer`), so the buffer change of 1.21.1 has nothing to do here.
 - Fish keep their distance (feature switch `features.visuals.fishSpacing`, on): bettas, tankmates, the water animals of other
   mods and pond fish no longer push each other while they live in a tank or a pond (no box search for them every tick),
   and when one picks where to swim next it prefers a spot away from the others. Off: the vanilla pushing. The server tick
