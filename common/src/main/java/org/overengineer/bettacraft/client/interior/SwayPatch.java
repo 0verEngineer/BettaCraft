@@ -1,7 +1,6 @@
 package org.overengineer.bettacraft.client.interior;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -20,7 +19,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * cell in the block format, {@link MiniatureMesh#staticPlants}) are the only geometry of the plants, also near: for the cells
  * of tanks within reach of the sway (resource level 2) the client keeps the bytes it uploaded as a template, writes the new
  * positions of the plants into it ({@link SwayKernel}: the same formula as inside, plus the root offset and the clip) and
- * uploads the template into the same buffer again ({@code glBufferData}: the old storage is orphaned, no wait for the GPU).
+ * uploads the template into the same buffer again (M80.1: {@code glBufferSubData} over its storage; {@code glBufferData} allocated
+ * new storage every frame).
  * No {@code BufferBuilder} per frame, no shader pack hooks per frame (they run once when the cell is built), one draw per cell,
  * and the shader pack's shadow pass draws the same moved buffers, so the shadows sway too at no cost.
  * <p>
@@ -371,15 +371,17 @@ final class SwayPatch {
 
     /**
      * The written plants into the cell's buffer: only their bytes ({@code glBufferSubData}, the plants of a cell lie one
-     * after the other), or the whole template when most of the cell changed (then {@code glBufferData}: the old storage is
-     * orphaned, no wait for the frames still drawing it). {@link #DIRTY} empty: the whole template.
+     * after the other), or the whole template when most of the cell changed (M80.1: also {@code glBufferSubData}, over the whole
+     * storage; the driver copies it aside while a frame still draws the buffer). {@link #DIRTY} empty: the whole template.
      */
     private static void upload(MiniatureMesh mm, Template tpl) {
         GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, mm.glBuffer);
         long quadBytes = 4L * tpl.stride, dirty = 0;
         for (int i = 0; i < DIRTY.size(); i += 2) dirty += (DIRTY.getInt(i + 1) - DIRTY.getInt(i)) * quadBytes;
         if (DIRTY.isEmpty() || dirty * 2 > tpl.size()) {
-            RenderSystem.glBufferData(GL15.GL_ARRAY_BUFFER, tpl.bytes, GL15.GL_DYNAMIC_DRAW);
+            // M80.1: the whole template over the buffer's storage (the same size: boundBuffer checked it when the cell came);
+            // glBufferData allocated new storage every frame (1.7 % of the user's render thread in front of a big tank)
+            GL15.nglBufferSubData(GL15.GL_ARRAY_BUFFER, 0, tpl.size(), tpl.address);
             MiniatureStats.swayUploadBytes += tpl.size();
         } else {
             for (int i = 0; i < DIRTY.size(); i += 2) {
