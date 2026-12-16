@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.67.0] - 2026-12-16
 
 All cabinets under a tank are one group with one menu; the care of an aquarium goes on while you are in its interior;
 recipe viewers tell tank, cabinet and light variants apart; the intake sponge fits on a cabinet with a plain right-click.
