@@ -76,6 +76,7 @@ public final class CritterRenderer {
         MODELS.clear();
         GROUPS.clear();
         LEGS.clear();
+        BAKED.clear();
     }
 
     /**
@@ -83,6 +84,20 @@ public final class CritterRenderer {
      * from the front (index), its side (+1 right, -1 left) and whether it is a swimmeret under the tail.
      */
     private record Leg(ModelPart part, net.minecraft.client.model.geom.PartPose rest, int index, int side, boolean swim) {}
+
+    /**
+     * M80.1: a model baked for drawing ({@link CritterMesh}): its groups in {@link #GROUP_NAMES} order (name, part, quads at their
+     * poses) and the legs one by one (in {@link #LEGS} order, each in its own frame).
+     */
+    private record Baked(String[] names, ModelPart[] parts, CritterMesh[] meshes, CritterMesh[] legs) {
+        @Nullable
+        CritterMesh mesh(String name) {
+            for (int i = 0; i < names.length; i++) if (names[i].equals(name)) return meshes[i];
+            return null;
+        }
+    }
+
+    private static final Map<CritterSpecies.Model, Baked> BAKED = new EnumMap<>(CritterSpecies.Model.class);
 
     private static final Map<CritterSpecies.Model, java.util.List<Leg>> LEGS = new java.util.EnumMap<>(CritterSpecies.Model.class);
 
@@ -130,6 +145,7 @@ public final class CritterRenderer {
     public static void bake() {
         MODELS.clear();
         GROUPS.clear();
+        BAKED.clear();
         var set = Minecraft.getInstance().getEntityModels();
         for (CritterSpecies.Model m : CritterSpecies.Model.values()) {
             ModelPart root = set.bakeLayer(LAYERS.get(m));
@@ -139,6 +155,35 @@ public final class CritterRenderer {
             GROUPS.put(m, g);
             LEGS.put(m, legParts(g.get("legs")));
             TEXTURES.put(m, BettaCraft.id("textures/entity/critters/" + name(m) + ".png"));
+            BAKED.put(m, bakeMeshes(m, g));
+        }
+    }
+
+    /** M80.1: the quads of every group and leg of a model, checked against its texture for the back faces that may be left out. */
+    private static Baked bakeMeshes(CritterSpecies.Model m, Map<String, ModelPart> g) {
+        com.mojang.blaze3d.platform.NativeImage tex = null;
+        try (var in = Minecraft.getInstance().getResourceManager().open(TEXTURES.get(m))) {
+            tex = com.mojang.blaze3d.platform.NativeImage.read(in);
+        } catch (Exception e) {
+            org.overengineer.bettacraft.debug.LogArea.RENDER.warnThrottled("critter_texture", "Critter texture {} not read ({}): its back faces are drawn", TEXTURES.get(m), e.toString());
+        }
+        try {
+            java.util.List<String> names = new java.util.ArrayList<>();
+            java.util.List<ModelPart> parts = new java.util.ArrayList<>();
+            java.util.List<CritterMesh> meshes = new java.util.ArrayList<>();
+            for (String n : GROUP_NAMES) {
+                ModelPart p = g.get(n);
+                if (p == null) continue;
+                names.add(n);
+                parts.add(p);
+                meshes.add(CritterMesh.bake(p, tex));
+            }
+            java.util.List<Leg> legs = LEGS.get(m);
+            CritterMesh[] legMeshes = new CritterMesh[legs.size()];
+            for (int i = 0; i < legMeshes.length; i++) legMeshes[i] = CritterMesh.bake(legs.get(i).part(), tex);
+            return new Baked(names.toArray(String[]::new), parts.toArray(ModelPart[]::new), meshes.toArray(CritterMesh[]::new), legMeshes);
+        } finally {
+            if (tex != null) tex.close();
         }
     }
 
@@ -262,28 +307,65 @@ public final class CritterRenderer {
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        for (Critter k : t.critters()) {
-            double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
-            at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
-            int lod = AnimationLod.critterLevel(cam.distanceToSqr(x, y, z));
-            int light;
-            if (lod == 0) light = LevelRenderer.getLightColor(level, at);
-            else light = tankLight(be, t, level, time);
-            pose.pushPose();
-            pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
-            orient(pose, k.face, k.renderYaw(time, TankPlants.SYNC_TICKS));
-            drawCritter(pose, buffers, k, time, light, lod);
-            pose.popPose();
+        int detail = org.overengineer.bettacraft.config.ClientConfig.critterDetailDistance();
+        boolean cull = !org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
+        java.util.List<Critter> list = t.critters();
+        int n = list.size();
+        // M80.1: the animals by texture (one batch per texture: vanilla draws its shared buffer whenever the texture changes), first
+        // their own textures, then the overlays (bands, dots, lines) over them
+        if (ORDER.length < n) ORDER = new long[Math.max(n, ORDER.length * 2)];
+        long[] order = ORDER;
+        for (int i = 0; i < n; i++) order[i] = ((long) list.get(i).species.model().ordinal() << 32) | i;
+        java.util.Arrays.sort(order, 0, n);
+        for (int pass = 0; pass < 2; pass++) {
+            int count = n;
+            if (pass == 1) {
+                // the overlays by their texture
+                count = 0;
+                for (int j = 0; j < n; j++) {
+                    int i = (int) order[j];
+                    int key = overlayKey(list.get(i));
+                    if (key != 0) order[count++] = ((long) key << 32) | i;
+                }
+                if (count == 0) break;
+                java.util.Arrays.sort(order, 0, count);
+            }
+            for (int j = 0; j < count; j++) {
+                Critter k = list.get((int) order[j]);
+                double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
+                int lod = AnimationLod.critterLevel(cam.distanceToSqr(x, y, z), detail);
+                if (pass == 1 && lod >= 2) continue; // the simple form far away has no overlays
+                at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
+                int light;
+                if (lod == 0) light = LevelRenderer.getLightColor(level, at);
+                else light = tankLight(be, t, level, time);
+                pose.pushPose();
+                pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
+                orient(pose, k.face, k.renderYaw(time, TankPlants.SYNC_TICKS));
+                drawCritter(pose, buffers, k, time, light, lod, pass, cull);
+                pose.popPose();
+            }
         }
         for (CritterObject o : t.critterObjects()) {
             at.set(Mth.floor(o.x), Mth.floor(o.y), Mth.floor(o.z));
-            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z)) == 0 ? LevelRenderer.getLightColor(level, at) : tankLight(be, t, level, time);
+            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? LevelRenderer.getLightColor(level, at) : tankLight(be, t, level, time);
             pose.pushPose();
             pose.translate(o.x - origin.getX(), o.y - origin.getY(), o.z - origin.getZ());
             orient(pose, o.face, o.yaw);
             drawObject(pose, buffers, o, light);
             pose.popPose();
         }
+    }
+
+    /** M80.1: the sort keys of the animals of the tank being drawn (render thread). */
+    private static long[] ORDER = new long[64];
+
+    /** M80.1: which overlays an animal has (0: none; else a key per overlay texture, the order of the overlay pass). */
+    private static int overlayKey(Critter k) {
+        var bo = bodyOverlay(k);
+        if (bo != null) return 1 + (bo.getKey().hashCode() & 0x3FFF);
+        var lines = look(k).kind();
+        return lines == org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE ? 0 : 0x8000 + lines.ordinal();
     }
 
     private static final java.util.Map<TankBlockEntity, long[]> LIGHTS = new java.util.WeakHashMap<>();
@@ -344,7 +426,11 @@ public final class CritterRenderer {
     /** M22.3: one animal at the origin of the pose (a wild one in the world), standing on the floor. */
     public static void drawOne(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, boolean hurt) {
         if (MODELS.isEmpty()) bake();
-        drawCritter(pose, buffers, k, time, light, 0);
+        boolean cull = !org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
+        pose.pushPose();
+        drawCritter(pose, buffers, k, time, light, 0, 0, cull);
+        pose.popPose();
+        drawCritter(pose, buffers, k, time, light, 0, 1, cull);
     }
 
     /** M22.3: the texture of a body plan. */
@@ -352,10 +438,19 @@ public final class CritterRenderer {
         return BettaCraft.id("textures/entity/critters/" + name(m) + ".png");
     }
 
-    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod) {
+    /** M80.1 scratch matrices of the draw (render thread). */
+    private static final org.joml.Matrix4f GM = new org.joml.Matrix4f(), LM = new org.joml.Matrix4f();
+    private static final org.joml.Matrix3f GN = new org.joml.Matrix3f(), LN = new org.joml.Matrix3f();
+
+    /**
+     * One animal at the origin of the pose. {@code pass} 0: its own texture (every group in its tint), 1: the overlays over the body
+     * and the shell. M80.1: from the baked quads ({@link CritterMesh}); {@code lod} as {@link AnimationLod#critterLevel}; {@code cull}
+     * leaves out the back faces of the opaque boxes.
+     */
+    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod, int pass, boolean cull) {
         CritterSpecies.Model m = k.species.model();
-        ModelPart root = MODELS.get(m);
-        if (root == null) return;
+        Baked baked = BAKED.get(m);
+        if (baked == null) return;
         boolean alive = (k.clientFlags & CritterSync.F_DEAD) == 0;
         boolean berried = (k.clientFlags & CritterSync.F_BERRIED) != 0;
         boolean retract = (k.clientFlags & CritterSync.F_RETRACT) != 0;
@@ -371,6 +466,35 @@ public final class CritterRenderer {
             pose.mulPose(Axis.ZP.rotationDegrees(80F));
         }
         pose.scale(s, -s, -s);
+        org.joml.Matrix4f base = pose.last().pose();
+        org.joml.Matrix3f baseN = pose.last().normal();
+        int ov = OverlayTexture.NO_OVERLAY;
+        var lk = look(k);
+        int body = lk.body();
+        if (soft) body = CritterGenes.mix(body, 0xF4ECE0, 0.45F);
+        if (!alive) body = dead(body);
+        if (pass == 1) {
+            // M25 part c: bands, stripes or dots over the body of a shrimp
+            var bo = bodyOverlay(k);
+            ModelPart bodyPart = group(m, "body");
+            CritterMesh bodyMesh = baked.mesh("body");
+            if (bo != null && bodyPart != null && bodyMesh != null && bodyPart.visible) {
+                int oc = soft ? CritterGenes.mix(bo.getValue(), 0xF4ECE0, 0.45F) : bo.getValue();
+                CritterMesh.partMatrix(bodyPart, base, baseN, GM, GN);
+                bodyMesh.draw(GM, GN, buffers.getBuffer(RenderTypes.entityCutoutNoCull(bo.getKey())), argb(alive ? oc : dead(oc)), light, ov, cull);
+            }
+            // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
+            if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {
+                ModelPart shell = group(m, "shell");
+                CritterMesh shellMesh = baked.mesh("shell");
+                if (shell != null && shellMesh != null && shell.visible) {
+                    int lc = alive ? lk.lines() : dead(lk.lines());
+                    CritterMesh.partMatrix(shell, base, baseN, GM, GN);
+                    shellMesh.draw(GM, GN, buffers.getBuffer(RenderTypes.entityCutoutNoCull(LINES.get(lk.kind()))), argb(lc), light, ov, cull);
+                }
+            }
+            return;
+        }
         float phase = (float) (time * 0.25 + k.id * 1.37);
         boolean walking = k.moving && alive;
         // animation of the groups
@@ -379,7 +503,9 @@ public final class CritterRenderer {
         ModelPart claws = group(m, "claws");
         float drawnIn = side ? 0.45F : 1F;
         for (ModelPart limb : new ModelPart[]{legs, claws, ant}) if (limb != null) limb.xScale = drawnIn;
-        if (legs != null && lod < 2) animateLegs(m, phase, walking && lod == 0, alive && lod == 0); // M70 D2: further away the legs stay at rest
+        // M80.1: the legs move only near (render.critterDetailDistance) and alive; else the legs group is drawn at rest in one piece
+        boolean legsMove = legs != null && lod == 0 && alive;
+        if (legsMove) animateLegs(m, phase, walking, true);
         if (ant != null) {
             ant.yRot = lod == 0 ? Mth.sin(phase * 0.35F) * 0.18F : 0F;
             ant.xRot = lod == 0 ? Mth.cos(phase * 0.27F) * 0.1F : 0F;
@@ -392,22 +518,16 @@ public final class CritterRenderer {
         if (foot != null) foot.visible = alive && !k.buried;
         if (eggs != null) eggs.visible = berried && alive;
         if (horns != null) horns.visible = k.species == CritterSpecies.HORNED_NERITE;
-        // tints
-        var lk = look(k);
-        int body = lk.body();
-        if (soft) body = CritterGenes.mix(body, 0xF4ECE0, 0.45F);
-        if (!alive) body = dead(body);
         int skin = alive ? skinColor(k) : dead(skinColor(k));
         VertexConsumer vc = buffers.getBuffer(RenderTypes.entityCutoutNoCull(TEXTURES.get(m)));
-        int ov = OverlayTexture.NO_OVERLAY;
-        for (Map.Entry<String, ModelPart> e : GROUPS.get(m).entrySet()) {
-            ModelPart p = e.getValue();
+        String[] names = baked.names();
+        for (int gi = 0; gi < names.length; gi++) {
+            ModelPart p = baked.parts()[gi];
             if (!p.visible) continue;
-            if (lod >= 2) { // M70 D2: beyond 24 blocks no legs, feelers, eyes or eggs
-                String gn = e.getKey();
-                if (gn.equals("legs") || gn.equals("antennae") || gn.equals("eyes") || gn.equals("eggs")) continue;
-            }
-            int tint = switch (e.getKey()) {
+            String gn = names[gi];
+            // M80.1: the simple form far away: the body, the shell and a snail's foot (M70 D2 left out legs, feelers, eyes and eggs)
+            if (lod >= 2 && !(gn.equals("body") || gn.equals("shell") || gn.equals("foot"))) continue;
+            int tint = switch (gn) {
                 case "shell" -> k.species == CritterSpecies.HERMIT_CRAB ? (alive ? 0x8A6E52 : dead(0x8A6E52)) : body; // M20: the borrowed shell
                 case "body", "claws" -> body;
                 case "legs", "antennae" -> alive ? pale(body) : dead(pale(body));
@@ -417,21 +537,17 @@ public final class CritterRenderer {
                 case "horns" -> 0x2A2420;
                 default -> body;
             };
-            p.render(pose, vc, light, ov, argb(tint));
-        }
-        // M25 part c: bands, stripes or dots over the body of a shrimp
-        var bo = bodyOverlay(k);
-        ModelPart bodyPart = group(m, "body");
-        if (bo != null && bodyPart != null && bodyPart.visible) {
-            int oc = soft ? CritterGenes.mix(bo.getValue(), 0xF4ECE0, 0.45F) : bo.getValue();
-            bodyPart.render(pose, buffers.getBuffer(RenderTypes.entityCutoutNoCull(bo.getKey())), light, ov, argb(alive ? oc : dead(oc)));
-        }
-        // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
-        if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {
-            ModelPart shell = group(m, "shell");
-            if (shell != null && shell.visible) {
-                int lc = alive ? lk.lines() : dead(lk.lines());
-                shell.render(pose, buffers.getBuffer(RenderTypes.entityCutoutNoCull(LINES.get(lk.kind()))), light, ov, argb(lc));
+            int color = argb(tint);
+            CritterMesh.partMatrix(p, base, baseN, GM, GN);
+            if (legsMove && gn.equals("legs")) {
+                // every leg about its own hip (M67.5)
+                java.util.List<Leg> ls = LEGS.get(m);
+                for (int li = 0; li < ls.size(); li++) {
+                    CritterMesh.partMatrix(ls.get(li).part(), GM, GN, LM, LN);
+                    baked.legs()[li].draw(LM, LN, vc, color, light, ov, cull);
+                }
+            } else {
+                baked.meshes()[gi].draw(GM, GN, vc, color, light, ov, cull);
             }
         }
     }
