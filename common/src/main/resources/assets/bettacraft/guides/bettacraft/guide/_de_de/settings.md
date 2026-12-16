@@ -114,7 +114,9 @@ der Luftpumpen und das Surren der Strömungspumpen sind aus, bis `sound.airPumpS
 wird. Der Client-Befehl `/bettacraft sounds` (nur NeoForge) spielt alle Gerätesounds nacheinander einmal ab, mit ihrem Namen im Chat. Die Server-Config `tank.protectFromExplosionsAndPistons` legt fest, ob der Bruchschutz
 auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- und Miniatur-Distanz, die Entfernung, bis zu der kleine Tiere wie Jungfische
 sichtbar bleiben (`render.smallAnimalRenderDistance`, 0 bis 64 Blöcke, Vorgabe 8, mal der Entity-Distanz der
-Grafikeinstellungen; Minecraft allein blendet ein Tier mit winziger Hitbox nach zwei, drei Blöcken aus; 0 = wie Minecraft), die Entfernung, bis zu
+Grafikeinstellungen; Minecraft allein blendet ein Tier mit winziger Hitbox nach zwei, drei Blöcken aus; 0 = wie Minecraft), die
+Detail-Entfernung der Garnelen, Schnecken und Krebse (`render.critterDetailDistance`, 0 bis 64 Blöcke, Vorgabe 12: weiter weg
+stehen Beine und Fühler still, ab der doppelten Entfernung werden nur Körper und Schale gezeichnet; 0 = immer volle Details), die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,
@@ -186,6 +188,7 @@ Zucht-Schalter `breeding.enabled`, Schildkröten die Terrarien). Aus heißt:
 | `compat.jei`, `compat.overlays`, `compat.guideme`, `compat.betterFishTanks` | die Anbindung an diese Mod (keine JEI-Seiten, keine Overlay-Zeilen, kein Handbuch-Item, kein Aussetzen in BFT-Becken) |
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | das Edelstahl-Rezept der Maschine dieser Mod |
 | `aquaristNpc.enabled` | kein [angestellter Aquarist](getting_started/hired_aquarist.md) kommt; angestellte warten, ohne zu arbeiten |
+| `visuals.fishSpacing` | die Fische in Becken und Teichen schubsen sich wieder gegenseitig weg (das Schubsen von Minecraft), statt Abstand zu halten |
 
 Jeder Schalter hat in den Mod-Einstellungen seine eigene Zeile mit Erklärung. Eine Config von vor 1.26 wird beim Start von
 selbst auf diese Schlüssel umgestellt (die alte Datei bleibt als `bettacraft-common.toml.pre-m33`); nach einer Änderung in der

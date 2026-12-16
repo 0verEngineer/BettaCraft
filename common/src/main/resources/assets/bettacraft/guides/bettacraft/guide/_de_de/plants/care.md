@@ -55,6 +55,11 @@ Blöcke stehen sie still, weiter weg zeigt die Miniatur die Pflanzen wieder als 
 jede Pflanze so nah wiegt; die Bildzeit, die das Wiegen brauchen darf, steht auf der Einstellungsseite). In den Mod-Einstellungen (*Darstellung*, `render.plantMeshes`) kann jeder Spieler
 zu den Blöcken zurückschalten; `features.visuals.plantMeshes` schaltet es für das ganze Modpack ab.
 
+In der Miniatur wird jede **Vallisnerie** entlang der Bänder gezeichnet, die sie wirklich gebildet hat, Pflanze für Pflanze: Eine
+dichte Wand aus Ausläufern sieht nicht mehr wie viele Blätter ineinander aus, und kein Block fehlt. Moos-Blöcke mit Moos oder
+Stein auf allen Seiten bekommen kein Zweiglein (niemand sieht sie), vier sichtbare Moos-Blöcke eines 2 x 2 großen Quadrats teilen
+sich ein größeres, und **Moos wiegt nicht mehr**: Ein bemoostes Hardscape kostet viel weniger Bildzeit.
+
 ![Aufsitzer, Rosetten und Stängelpflanzen](../images/plants_mesh_all.png)
 
 ![Dieselben Pflanzen in der Miniatur außen am Aquarium](../images/plants_mesh_outside.png)

@@ -55,6 +55,11 @@ up to 32 blocks and further away the miniature shows the plants as pixels again 
 every plant that close sways; the settings page has the frame time the sway may take). In the Mod settings (*Rendering*, `render.plantMeshes`) every player can switch
 back to the blocks; `features.visuals.plantMeshes` switches it off for the whole pack.
 
+In the miniature every **Vallisneria** is drawn along the ribbons it really grew, plant by plant: a dense wall of runners no
+longer looks like many leaves inside each other, and no block is left out. Moss blocks with moss or rock on all sides get no
+sprig (nobody sees them), four visible moss blocks of a 2 x 2 square share one bigger sprig, and **moss no longer sways**:
+an overgrown hardscape costs far less frame time.
+
 ![Epiphytes, rosettes and stem plants](../images/plants_mesh_all.png)
 
 ![The same plants in the miniature outside the aquarium](../images/plants_mesh_outside.png)

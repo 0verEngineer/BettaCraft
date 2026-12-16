@@ -57,8 +57,8 @@ import org.slf4j.LoggerFactory;
  *     per window the mean frame time; per view the median frame times and the costs (median of the differences in a round), the
  *     critters' render-thread time per frame and the sway's ({@code m801perf_<tag>.tsv}).</li>
  *     <li><b>tick</b>: the server tick time with four small tanks of 14 betta subadults each plus the dense tank's fish (the fish
- *     pushing each other), measured over {@code -Pm801ticks} ticks (default 1200), and on a version with the switch
- *     {@code features.visuals.fishSpacing} once more with it off (vanilla pushing).</li>
+ *     pushing each other), measured over {@code -Pm801ticks} ticks (default 600) per round; on a version with the switch
+ *     {@code features.visuals.fishSpacing} three rounds each with it on and off (vanilla pushing), the order alternating.</li>
  *     <li><b>pictures</b>: a close-up tank with one animal of every critter model in a line on the floor and some on the glass, frozen
  *     (the server's ticks stopped), from 0.9 blocks and from 8, 13 and 26 blocks (the detail levels); the dense tank from the front,
  *     the side and above with and without the critters, the Vallisneria wall and the moss close up. Screenshots
@@ -74,7 +74,7 @@ final class DevClientSmokeM801 {
     private static final String TAG = System.getProperty("bettacraft.smoketest.m801tag", "run");
     private static final int ROUNDS = Integer.getInteger("bettacraft.smoketest.m801rounds", 6);
     private static final int WINDOW = Integer.getInteger("bettacraft.smoketest.m801window", 40);
-    private static final int TICKS = Integer.getInteger("bettacraft.smoketest.m801ticks", 1200);
+    private static final int TICKS = Integer.getInteger("bettacraft.smoketest.m801ticks", 600);
     private static final String STATS = "org.overengineer.bettacraft.client.interior.MiniatureStats";
 
     private record Step(int delay, Runnable action) {}
@@ -259,12 +259,20 @@ final class DevClientSmokeM801 {
     /** The server tick time with the crowded betta tanks; with the M80.1 switch also once with vanilla pushing. */
     private void tickBench() {
         boolean hasSwitch = featureSwitch() != null;
-        tickRun("default");
-        if (hasSwitch) {
-            then(1, () -> server(p -> setFeature(false)));
-            tickRun("vanilla_push");
-            then(1, () -> server(p -> setFeature(true)));
+        then(200, () -> {}); // warm-up
+        if (!hasSwitch) {
+            tickRun("default");
+            return;
         }
+        // three rounds, the order alternating (the machine's load drifts): the switch on, then off, then off, then on ...
+        for (int round = 0; round < 3; round++) {
+            for (int k = 0; k < 2; k++) {
+                boolean on = (round + k) % 2 == 0;
+                then(1, () -> server(p -> setFeature(on)));
+                tickRun(on ? "default" : "vanilla_push");
+            }
+        }
+        then(1, () -> server(p -> setFeature(true)));
     }
 
     private void tickRun(String what) {
