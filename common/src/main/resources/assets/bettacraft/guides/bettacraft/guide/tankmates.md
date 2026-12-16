@@ -24,6 +24,10 @@ kind, rest on the bottom or stick to the glass, and every species breeds the way
   the overview, the breeding tab and the info overlays), its fish show in orange in the animal list.
 * Outside a tank (wild ones and fish you let go) a shoaling species swims as a **school** too: they follow a leader of
   their kind like in a tank (switch `features.tankmates.wildSchools`).
+* In a tank or a pond the fish **keep their distance** instead of pushing each other about: bettas, tankmates, the water animals
+  of other mods and pond fish no longer shove one another away, and when one picks where to swim next it prefers a spot away
+  from the others, so even a small tank full of young fish stays calm (switch `features.visuals.fishSpacing`; off: the
+  pushing of Minecraft).
 * Every species has its **temperature range**; the classic betta tank (26-28 °C) suits the cardinal, ember, harlequin,
   mosquito rasbora, sterbai cory, kuhli loach and the L-numbers, not the neon, the panda cory or the platy.
 * **Male bettas chase male guppies and dwarf and pearl gouramis**. Every adult eats the fry and the eggs it can reach.

@@ -126,7 +126,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   nippers, snail eaters, and a breeding style per species (glued eggs, caves, egg scatterers, livebearers, foam nests,
   open and cave brooders that guard their young, a mouthbrooder). Small fish dart off now and then and the shoal follows
   its leader, bottom fish scoot, fish that are active by day rest more at night. **In the wild** (and once you let them
-  go) a shoal swims as a school behind its leader too.
+  go) a shoal swims as a school behind its leader too. In a tank or a pond the fish **keep their distance** instead of
+  pushing each other about, and pick spots away from the others when they swim on (`features.visuals.fishSpacing`).
 - **Small animals:** Neocaridina in eleven colours with selection grades, bee shrimp (Crystal Red/Black S to SSS, Blue
   Bolt, Wine Red, Tiger), Sulawesi shrimp and snails, dwarf crayfish, nerites, apple snails, ramshorns and more crawl
   over floor, plants and glass; algae grow and the cleaning crew eats them. Crayfish stay in their hides by day and come
@@ -434,7 +435,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
   EMI on Fabric), tooltips, and an FTB Quests chapter of 126 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 170 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 171 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
