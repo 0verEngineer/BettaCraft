@@ -96,6 +96,8 @@ public final class InteriorSync {
         boolean fromDisk;
         /** M70: server tick when the region is encoded again in the background for its snapshot (-1: not due). */
         long refreshAt = -1;
+        /** M80.1: the hash of the ribbon plants last sent to the viewers ({@link #sendRibbons}). */
+        int ribbonHash = Integer.MIN_VALUE;
 
         int total() {
             int t = 0;
@@ -359,6 +361,7 @@ public final class InteriorSync {
                 continue;
             }
             List<ServerPlayer> viewers = viewers(server, r);
+            sendRibbons(r, st, viewers, false); // M80.1: before the blocks (a grown plant comes with its new blocks)
             st.fromDisk = false;
             st.refreshAt = server.getTickCount() + REFRESH_TICKS;
             Job job = JOBS.get(e.getIntKey());
@@ -495,8 +498,25 @@ public final class InteriorSync {
         return true;
     }
 
+    /**
+     * M80.1: the region's grown ribbon plants to {@code players} ({@link InteriorRibbonsPayload}); without {@code force} only when they
+     * changed since the last send.
+     */
+    private static void sendRibbons(InteriorRegion r, @javax.annotation.Nullable State st, List<ServerPlayer> players, boolean force) {
+        List<org.overengineer.bettacraft.plants.RibbonPlants.Plant> plants = org.overengineer.bettacraft.plants.RibbonPlants.of(r);
+        int[] data = org.overengineer.bettacraft.plants.RibbonPlants.encode(plants);
+        long[] seeds = org.overengineer.bettacraft.plants.RibbonPlants.seeds(plants);
+        int hash = java.util.Arrays.hashCode(data) * 31 + java.util.Arrays.hashCode(seeds);
+        if (!force && st != null && st.ribbonHash == hash) return;
+        if (st != null) st.ribbonHash = hash;
+        if (players.isEmpty()) return;
+        org.overengineer.bettacraft.network.InteriorRibbonsPayload payload = new org.overengineer.bettacraft.network.InteriorRibbonsPayload(r.id(), data, seeds);
+        for (ServerPlayer p : players) PacketDistributor.sendToPlayer(p, payload);
+    }
+
     private static void sendParts(InteriorRegion r, Encoded e, ServerPlayer player) {
         fullSends++;
+        sendRibbons(r, null, List.of(player), true); // M80.1
         for (int i = 0; i < e.parts.size(); i++) {
             PacketDistributor.sendToPlayer(player, new InteriorDataPayload(r.id(), e.version, i, e.parts.size(),
                     r.sizeX(), r.sizeY(), r.sizeZ(), r.scale(), e.truncated, e.parts.get(i)));

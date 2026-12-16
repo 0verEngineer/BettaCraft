@@ -196,6 +196,19 @@ public final class ClientRegion {
         nonAir = n;
     }
 
+    /**
+     * M80.1: a ribbon plant at interior (x, y, z) changed: the cells with blocks within its reach ({@code RibbonPlants#REACH}
+     * around its root, up to the top) are meshed again.
+     */
+    void markRibbonPlantDirty(int x, int y, int z) {
+        int r = org.overengineer.bettacraft.plants.RibbonPlants.REACH + 1;
+        for (InteriorSnapshot.Section s : sections.values()) {
+            int x0 = s.sx() << 4, z0 = s.sz() << 4;
+            if (x0 + 15 < x - r || x0 > x + r || z0 + 15 < z - r || z0 > z + r) continue;
+            dirtyCells.add(cellOf(s));
+        }
+    }
+
     void markAllDirty() {
         for (InteriorSnapshot.Section s : sections.values()) dirtyCells.add(cellOf(s));
         dirtyCells.addAll(meshes.keySet());

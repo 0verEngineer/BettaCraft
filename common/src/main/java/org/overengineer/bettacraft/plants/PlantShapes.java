@@ -25,10 +25,21 @@ public final class PlantShapes {
     public static final class Shape {
         private final List<Voxel> voxels;
         private final int stages;
+        private final List<int[]> ribbons;
 
-        Shape(List<Voxel> voxels, int stages) {
+        Shape(List<Voxel> voxels, int stages, List<int[]> ribbons) {
             this.voxels = Collections.unmodifiableList(voxels);
             this.stages = stages;
+            this.ribbons = Collections.unmodifiableList(ribbons);
+        }
+
+        /**
+         * M80.1: the ribbons of a ribbon plant as the generator grew them, each from its base to its tip: per block x, y, z (offsets
+         * from the root) and its birth stage, one after the other. Empty for every other form. The miniature draws a Vallisneria
+         * per plant along these ({@link RibbonPlants}).
+         */
+        public List<int[]> ribbons() {
+            return ribbons;
         }
 
         /** Every block of the full-grown plant. */
@@ -139,7 +150,14 @@ public final class PlantShapes {
             case ANEMONE -> b.anemone();
             case CACTUS -> b.cactus(); // M56
         }
-        return new Shape(new ArrayList<>(b.map.values()), s.stages());
+        // M80.1: the births of the ribbons' blocks as the shape keeps them (a block two ribbons share keeps the earlier one)
+        for (int[] path : b.paths) {
+            for (int i = 0; i < path.length; i += 4) {
+                Voxel v = b.map.get(Builder.key(path[i], path[i + 1], path[i + 2]));
+                if (v != null) path[i + 3] = v.birth;
+            }
+        }
+        return new Shape(new ArrayList<>(b.map.values()), s.stages(), b.paths);
     }
 
     private static final class Builder {
@@ -151,6 +169,24 @@ public final class PlantShapes {
         final int minY;
         final Long2ObjectLinkedOpenHashMap<Voxel> map = new Long2ObjectLinkedOpenHashMap<>();
         int version = VERSION;
+        /** M80.1: the ribbons of a ribbon plant (see {@link Shape#ribbons}). */
+        final List<int[]> paths = new ArrayList<>();
+        private it.unimi.dsi.fastutil.ints.IntArrayList path;
+
+        /** M80.1: a block of the ribbon being grown, as the shape keeps it (the earlier birth of a block two ribbons share). */
+        private void onPath(int x, int y, int z) {
+            Voxel v = map.get(key(x, y, z));
+            if (path == null || v == null) return;
+            path.add(x);
+            path.add(y);
+            path.add(z);
+            path.add(v.birth);
+        }
+
+        private void endPath() {
+            if (path != null && !path.isEmpty()) paths.add(path.toIntArray());
+            path = null;
+        }
 
         Builder(PlantSpecies s, long seed, double u, int headroom) {
             this.s = s;
@@ -853,16 +889,20 @@ public final class PlantShapes {
                 int run = height >= top - 1 ? len(between(2, 6)) : 0;
                 int total = height + 1 + run;
                 int x = base[0], z = base[1], n = 0;
+                path = new it.unimi.dsi.fastutil.ints.IntArrayList();
                 for (int h = 0; h <= height; h++, n++) {
                     if (h > 0 && h % swayEvery == 0) {
                         x += d[0];
                         z += d[1];
                     }
                     if (h > 0 || k > 0) add(x, h, z, n >= total - 2 ? PlantPart.TOP : PlantPart.RIBBON, birth(b0, stages, n / (double) total));
+                    onPath(x, h, z);
                 }
                 for (int j = 1; j <= run; j++, n++) {
                     add(x + d[0] * j, height, z + d[1] * j, n >= total - 2 ? PlantPart.TOP : PlantPart.RIBBON, birth(b0, stages, n / (double) total));
+                    onPath(x + d[0] * j, height, z + d[1] * j);
                 }
+                endPath();
             }
         }
 
@@ -892,6 +932,7 @@ public final class PlantShapes {
                 int x = base[0], z = base[1], n = 0;
                 if (k > 0 && taken.contains(key(x, 0, z))) continue; // the base itself is taken: no room for this ribbon
                 it.unimi.dsi.fastutil.longs.LongArrayList mine = new it.unimi.dsi.fastutil.longs.LongArrayList();
+                path = new it.unimi.dsi.fastutil.ints.IntArrayList();
                 int h;
                 for (h = 0; h <= height; h++, n++) {
                     boolean lean = h > 0 && h % swayEvery == 0;
@@ -907,6 +948,7 @@ public final class PlantShapes {
                         }
                     }
                     if (h > 0 || k > 0) add(x, h, z, n >= total - 2 ? PlantPart.TOP : PlantPart.RIBBON, birth(b0, stages, n / (double) total));
+                    onPath(x, h, z);
                     mine.add(key(x, h, z));
                 }
                 if (h > height) {
@@ -914,9 +956,11 @@ public final class PlantShapes {
                         int rx = x + d[0] * j, rz = z + d[1] * j;
                         if (taken.contains(key(rx, height, rz)) || taken.contains(key(rx, height - 1, rz))) break;
                         add(rx, height, rz, n >= total - 2 ? PlantPart.TOP : PlantPart.RIBBON, birth(b0, stages, n / (double) total));
+                        onPath(rx, height, rz);
                         mine.add(key(rx, height, rz));
                     }
                 }
+                endPath();
                 taken.addAll(mine);
             }
         }
