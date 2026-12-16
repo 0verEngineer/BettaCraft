@@ -337,7 +337,7 @@ public final class CritterRenderer {
                 if (pass == 1 && lod >= 2) continue; // the simple form far away has no overlays
                 at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
                 int light;
-                if (lod == 0) light = LevelRenderer.getLightColor(level, at);
+                if (lod == 0) light = LevelRenderer.getLightCoords(level, at);
                 else light = tankLight(be, t, level, time);
                 pose.pushPose();
                 pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
@@ -348,7 +348,7 @@ public final class CritterRenderer {
         }
         for (CritterObject o : t.critterObjects()) {
             at.set(Mth.floor(o.x), Mth.floor(o.y), Mth.floor(o.z));
-            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? LevelRenderer.getLightColor(level, at) : tankLight(be, t, level, time);
+            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? LevelRenderer.getLightCoords(level, at) : tankLight(be, t, level, time);
             pose.pushPose();
             pose.translate(o.x - origin.getX(), o.y - origin.getY(), o.z - origin.getZ());
             orient(pose, o.face, o.yaw);
