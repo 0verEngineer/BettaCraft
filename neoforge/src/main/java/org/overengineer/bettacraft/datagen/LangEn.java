@@ -684,6 +684,8 @@ final class LangEn {
         a.accept("bettacraft.configuration.render.tooltip", "Rendering of tanks, fish and interior miniatures");
         a.accept("bettacraft.configuration.animationDistance", "Animation distance");
         a.accept("bettacraft.configuration.animationDistance.tooltip", "Fish further away than this (blocks) are not animated");
+        a.accept("bettacraft.configuration.critterDetailDistance", "Critter detail distance"); // M80.1
+        a.accept("bettacraft.configuration.critterDetailDistance.tooltip", "Shrimp, snails and crayfish in tanks further away than this (blocks) keep their legs and feelers at rest; beyond twice this distance only their body and shell are drawn (a few pixels then). 0 = always full detail");
         a.accept("bettacraft.configuration.waterSurfaceAnimation", "Water surface animation");
         a.accept("bettacraft.configuration.waterSurfaceAnimation.tooltip", "Animated glitter on the tank water surface");
         a.accept("bettacraft.configuration.miniatureRenderDistance", "Miniature render distance");
