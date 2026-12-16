@@ -48,6 +48,18 @@ final class PlantMeshBuilder {
     int curMode = PlantMeshRenderer.ANIM_NONE;
     final Vector3f anchor = new Vector3f();
     float reach;
+    /** M80.1: the ribbons of a ribbon plant as it grew ({@link PlantMeshRenderer#buildGrown}; null: found in its blocks). */
+    @javax.annotation.Nullable
+    List<PlantSkeleton.Ribbon> grown;
+    /** M80.1: moss blocks hidden on all six sides (keys as {@link #blocks}; null: none known). */
+    @javax.annotation.Nullable
+    it.unimi.dsi.fastutil.longs.LongOpenHashSet hidden;
+
+    /** M80.1: whether the moss block at (x, y, z) is part of the plant and can be seen. */
+    private boolean seenMoss(int x, int y, int z) {
+        long k = BlockPos.asLong(x, y, z);
+        return blocks.containsKey(k) && (hidden == null || !hidden.contains(k));
+    }
 
     PlantMeshBuilder(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> blocks, Long2IntOpenHashMap tints,
                      PlantMeshRenderer.Style style) {
@@ -638,7 +650,7 @@ final class PlantMeshBuilder {
     void ribbons() {
         int lowest = Integer.MAX_VALUE;
         for (long k : blocks.keySet()) lowest = Math.min(lowest, BlockPos.getY(k));
-        List<PlantSkeleton.Ribbon> ribbons = PlantSkeleton.ribbons(parts());
+        List<PlantSkeleton.Ribbon> ribbons = grown != null ? grown : PlantSkeleton.ribbons(parts());
         for (PlantSkeleton.Ribbon rb : ribbons) {
             // a branch of one or two blocks lies against the ribbon it branches off (blocks of crossing ribbons the walk
             // could not tell apart): drawn, it would only be a little flap on that ribbon
@@ -1048,17 +1060,33 @@ final class PlantMeshBuilder {
     void moss() {
         boolean count = MiniatureStats.countPlants && style == PlantMeshRenderer.Style.OUTSIDE;
         if (count) MiniatureStats.MOSS_BLOCKS.addAndGet(blocks.size());
+        // M80.1: in the miniature, four visible moss blocks of a 2 x 2 square in one layer share one sprig twice the size
+        boolean merge = style == PlantMeshRenderer.Style.OUTSIDE;
         for (var e : blocks.long2ObjectEntrySet()) {
             long k = e.getLongKey();
             int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
+            if (hidden != null && hidden.contains(k)) continue; // M80.1: moss or solid blocks all round
+            if (merge) {
+                int cx = Math.floorDiv(x, 2) * 2, cz = Math.floorDiv(z, 2) * 2;
+                if (seenMoss(cx, y, cz) && seenMoss(cx + 1, y, cz) && seenMoss(cx, y, cz + 1) && seenMoss(cx + 1, y, cz + 1)) {
+                    if (x != cx || z != cz) continue; // the square's sprig comes from its first block
+                    use(x, y, z, PlantPart.MOSS);
+                    if (count) MiniatureStats.MOSS_SPRIGS.incrementAndGet();
+                    float yaw = hash(x, y, z, 1) * 6.28F;
+                    Vector3f at = new Vector3f(cx + 0.8F + hash(x, y, z, 2) * 0.4F, y + 0.6F, cz + 0.8F + hash(x, y, z, 3) * 0.4F);
+                    cross(PlantTex.MOSS, at, (2.6F + hash(x, y, z, 4) * 0.6F) * style.leafWide(), yaw, true);
+                    continue;
+                }
+            }
             use(x, y, z, PlantPart.MOSS);
             if (count) MiniatureStats.MOSS_SPRIGS.incrementAndGet();
             float yaw = hash(x, y, z, 1) * 6.28F;
             Vector3f at = new Vector3f(x + 0.3F + hash(x, y, z, 2) * 0.4F, y + 0.55F, z + 0.3F + hash(x, y, z, 3) * 0.4F);
             cross(PlantTex.MOSS, at, (1.5F + hash(x, y, z, 4) * 0.5F) * style.leafWide(), yaw, true);
         }
-        m.swayPerBlock = 0.012;
-        m.swayMax = 0.2;
+        // M80.1: moss no longer sways (it was barely visible and cost every vertex every frame): it stays in the static buffers
+        m.swayPerBlock = 0;
+        m.swayMax = 0;
     }
 
     /** Monte Carlo: tiny round leaves on short stalks over every block of the carpet, thin runners between them. */
@@ -1228,6 +1256,7 @@ final class PlantMeshBuilder {
         for (var e : blocks.long2ObjectEntrySet()) {
             long k = e.getLongKey();
             int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
+            if (hidden != null && hidden.contains(k)) continue; // M80.1: moss or solid blocks all round
             use(x, y, z, PlantPart.MOSS);
             float yaw = hash(x, y, z, 1) * 6.28F;
             Vector3f at = new Vector3f(x + 0.5F, y + 0.45F, z + 0.5F);
@@ -1239,8 +1268,8 @@ final class PlantMeshBuilder {
                         1.4F * style.leafLong(), 1.1F * style.leafWide(), 0.05F);
             }
         }
-        m.swayPerBlock = 0.012;
-        m.swayMax = 0.2;
+        m.swayPerBlock = 0; // M80.1: moss no longer sways
+        m.swayMax = 0;
     }
 
     /** Flame moss: upright, twisted sprigs like little flames on the top of every column, sprigs below. */
@@ -1255,6 +1284,7 @@ final class PlantMeshBuilder {
         for (var e : blocks.long2ObjectEntrySet()) {
             long k = e.getLongKey();
             int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
+            if (hidden != null && hidden.contains(k)) continue; // M80.1: moss or solid blocks all round
             use(x, y, z, PlantPart.MOSS);
             float yaw = hash(x, y, z, 1) * 6.28F;
             if (y == topY.get(col(x, z))) {
@@ -1270,8 +1300,8 @@ final class PlantMeshBuilder {
                 cross(PlantTex.MOSS, new Vector3f(x + 0.5F, y + 0.5F, z + 0.5F), 1.3F * style.leafWide(), yaw, false);
             }
         }
-        m.swayPerBlock = 0.015;
-        m.swayMax = 0.25;
+        m.swayPerBlock = 0; // M80.1: moss no longer sways
+        m.swayMax = 0;
     }
 
     /** Riccia: a dense cushion of small, forked thalli (flat stars of the Riccia texture). */
