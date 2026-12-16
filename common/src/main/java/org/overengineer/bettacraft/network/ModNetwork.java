@@ -11,7 +11,7 @@ import org.overengineer.bettacraft.tank.interior.InteriorSync;
 import org.overengineer.bettacraft.tank.menu.TankActions;
 
 public final class ModNetwork {
-    public static final String VERSION = "22"; // M79.6: the last-water question; M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
+    public static final String VERSION = "23"; // M80.1: the ribbon plants of an interior; M79.6: the last-water question; M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
 
     private ModNetwork() {}
 
@@ -19,6 +19,11 @@ public final class ModNetwork {
     public static void register(PayloadRegistrar r) {
         r.playToClient(InteriorDataPayload.TYPE, InteriorDataPayload.STREAM_CODEC, ModNetwork::onInteriorData);
         r.playToClient(InteriorDeltaPayload.TYPE, InteriorDeltaPayload.STREAM_CODEC, ModNetwork::onInteriorDelta);
+        r.playToClient(InteriorRibbonsPayload.TYPE, InteriorRibbonsPayload.STREAM_CODEC, (p, ctx) -> { // M80.1
+            if (org.overengineer.bettacraft.platform.Platform.get().isClient()) {
+                ctx.enqueueWork(() -> org.overengineer.bettacraft.client.interior.ClientInteriorCache.acceptRibbons(p));
+            }
+        });
         r.playToServer(InteriorRequestPayload.TYPE, InteriorRequestPayload.STREAM_CODEC, ModNetwork::onInteriorRequest);
         r.playToClient(TankViewPayload.TYPE, TankViewPayload.STREAM_CODEC, ModNetwork::onTankView);
         r.playToServer(TankActionPayload.TYPE, TankActionPayload.STREAM_CODEC, ModNetwork::onTankAction);

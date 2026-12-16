@@ -795,6 +795,7 @@ public final class MiniatureRenderer {
             region.jobLevel.put(cell, plantLevel);
             RegionBlockGetter getter = new RegionBlockGetter(map, region.sizeX, region.sizeY, region.sizeZ, region.scale, level, t.min(),
                     t.sizeX(), t.sizeY(), t.sizeZ(), light, cells).hiddenBottom(hidden);
+            getter.ribbons = ClientInteriorCache.ribbons(region.id); // M80.1
             int id = region.id;
             POOL.execute(() -> {
                 try {

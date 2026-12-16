@@ -403,10 +403,11 @@ public final class PlantMeshRenderer {
      * (inclusive, in the source's coordinates): everything the mesh build needs, so the build itself may run on a worker.
      */
     record Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
-                     int minX, int minY, int minZ, int maxX, int maxY, int maxZ, net.minecraft.core.Direction face) {
+                     int minX, int minY, int minZ, int maxX, int maxY, int maxZ, net.minecraft.core.Direction face,
+                     @javax.annotation.Nullable it.unimi.dsi.fastutil.longs.LongOpenHashSet hidden) {
         Collected(BlockPos root, PlantSpecies sp, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints,
                   int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-            this(root, sp, parts, tints, minX, minY, minZ, maxX, maxY, maxZ, net.minecraft.core.Direction.UP);
+            this(root, sp, parts, tints, minX, minY, minZ, maxX, maxY, maxZ, net.minecraft.core.Direction.UP, null);
         }
     }
 
@@ -452,8 +453,14 @@ public final class PlantMeshRenderer {
         }
         Long2ObjectOpenHashMap<PlantPart> parts = new Long2ObjectOpenHashMap<>(blocks.size());
         it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap(blocks.size());
+        it.unimi.dsi.fastutil.longs.LongOpenHashSet hidden = org.overengineer.bettacraft.plants.MossCover.applies(sp) ? new it.unimi.dsi.fastutil.longs.LongOpenHashSet() : null;
         for (var e : blocks.long2ObjectEntrySet()) {
             long k = e.getLongKey();
+            boolean covered = false;
+            if (hidden != null) {
+                // M80.1: a moss block with moss or solid blocks on all six sides cannot be seen
+                covered = org.overengineer.bettacraft.plants.MossCover.covered(src::get, root.getX() + BlockPos.getX(k), root.getY() + BlockPos.getY(k), root.getZ() + BlockPos.getZ(k));
+            }
             if (face != net.minecraft.core.Direction.UP) {
                 int x = BlockPos.getX(k), y = BlockPos.getY(k), z = BlockPos.getZ(k);
                 k = BlockPos.asLong(org.overengineer.bettacraft.plants.PlantAttach.cx(face, x, y, z), org.overengineer.bettacraft.plants.PlantAttach.cy(face, x, y, z),
@@ -461,6 +468,7 @@ public final class PlantMeshRenderer {
             }
             parts.put(k, e.getValue().getValue(AquaticPlantBlock.PART));
             tints.put(k, (int) e.getValue().getValue(AquaticPlantBlock.TINT));
+            if (covered) hidden.add(k);
         }
         int minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
         for (long k : blocks.keySet()) {
@@ -473,13 +481,71 @@ public final class PlantMeshRenderer {
         }
         BlockPos r = root.immutable();
         return new Collected(r, sp, parts, tints, r.getX() + minX, r.getY() + minY, r.getZ() + minZ, r.getX() + maxX - 1, r.getY() + maxY - 1,
-                r.getZ() + maxZ - 1, face);
+                r.getZ() + maxZ - 1, face, hidden);
+    }
+
+    /**
+     * M80.1: the mesh of a ribbon plant (Vallisneria) along the ribbons it grew ({@link org.overengineer.bettacraft.plants.RibbonPlants}),
+     * with the blocks no ribbon holds that fall to it (their ribbons found in them as before): every block of a dense wall drawn once
+     * (or by the few plants whose ribbons really share it), no longer by every root that reaches it.
+     */
+    static Mesh buildGrown(BlockSource src, BlockPos root, PlantSpecies sp, org.overengineer.bettacraft.plants.RibbonPlants.Layout layout, Style style) {
+        long rk = root.asLong();
+        Long2ObjectOpenHashMap<PlantPart> parts = new Long2ObjectOpenHashMap<>();
+        it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+        List<PlantSkeleton.Ribbon> ribbons = new java.util.ArrayList<>();
+        for (it.unimi.dsi.fastutil.longs.LongArrayList run : layout.runs.get(rk)) {
+            it.unimi.dsi.fastutil.longs.LongArrayList cells = new it.unimi.dsi.fastutil.longs.LongArrayList(run.size());
+            for (long k : run) {
+                int dx = BlockPos.getX(k) - root.getX(), dy = BlockPos.getY(k) - root.getY(), dz = BlockPos.getZ(k) - root.getZ();
+                take(src, BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k), BlockPos.asLong(dx, dy, dz), parts, tints);
+                cells.add(PlantSkeleton.key(dx, dy, dz));
+            }
+            ribbons.add(new PlantSkeleton.Ribbon(cells, PlantSkeleton.FLOOR));
+        }
+        Long2ObjectOpenHashMap<PlantPart> left = new Long2ObjectOpenHashMap<>();
+        for (var e : layout.leftovers.long2LongEntrySet()) {
+            if (e.getLongValue() != rk) continue;
+            long k = e.getLongKey();
+            int dx = BlockPos.getX(k) - root.getX(), dy = BlockPos.getY(k) - root.getY(), dz = BlockPos.getZ(k) - root.getZ();
+            take(src, BlockPos.getX(k), BlockPos.getY(k), BlockPos.getZ(k), BlockPos.asLong(dx, dy, dz), parts, tints);
+            left.put(PlantSkeleton.key(dx, dy, dz), parts.get(BlockPos.asLong(dx, dy, dz)));
+        }
+        if (!left.isEmpty()) ribbons.addAll(PlantSkeleton.ribbons(left));
+        int minX = 0, minY = 0, minZ = 0, maxX = 1, maxY = 1, maxZ = 1;
+        for (long k : parts.keySet()) {
+            minX = Math.min(minX, BlockPos.getX(k));
+            minY = Math.min(minY, BlockPos.getY(k));
+            minZ = Math.min(minZ, BlockPos.getZ(k));
+            maxX = Math.max(maxX, BlockPos.getX(k) + 1);
+            maxY = Math.max(maxY, BlockPos.getY(k) + 1);
+            maxZ = Math.max(maxZ, BlockPos.getZ(k) + 1);
+        }
+        BlockPos r = root.immutable();
+        Collected c = new Collected(r, sp, parts, tints, r.getX() + minX, r.getY() + minY, r.getZ() + minZ, r.getX() + maxX - 1, r.getY() + maxY - 1,
+                r.getZ() + maxZ - 1, net.minecraft.core.Direction.UP, null);
+        return geometry(c, style, ribbons);
+    }
+
+    /** M80.1: the part and redness of the plant block at (x, y, z) of the source under the root-relative {@code key}. */
+    private static void take(BlockSource src, int x, int y, int z, long key, Long2ObjectOpenHashMap<PlantPart> parts, it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap tints) {
+        BlockState s = src.get(x, y, z);
+        if (!(s.getBlock() instanceof AquaticPlantBlock)) return;
+        parts.put(key, s.getValue(AquaticPlantBlock.PART));
+        tints.put(key, (int) s.getValue(AquaticPlantBlock.TINT));
     }
 
     /** M70 (P6): the mesh of collected blocks (pure computation, any thread; with {@link Style#OUTSIDE} it reads the atlas sprites). */
     static Mesh geometry(Collected c, Style style) {
+        return geometry(c, style, null);
+    }
+
+    /** As above; {@code ribbons}: the ribbons of a ribbon plant as it grew (M80.1; null: found in its blocks). */
+    static Mesh geometry(Collected c, Style style, @javax.annotation.Nullable List<PlantSkeleton.Ribbon> ribbons) {
         BlockPos root = c.root();
         PlantMeshBuilder b = new PlantMeshBuilder(root, c.sp(), c.parts(), c.tints(), style);
+        b.hidden = c.hidden();
+        b.grown = ribbons;
         b.build();
         Mesh m = b.m;
         if (c.face() != net.minecraft.core.Direction.UP) turn(m, root, c.face()); // M79.6
