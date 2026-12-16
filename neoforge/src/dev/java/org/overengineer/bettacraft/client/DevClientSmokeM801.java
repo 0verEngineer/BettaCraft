@@ -362,7 +362,7 @@ final class DevClientSmokeM801 {
     private void build(ServerPlayer p) {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         DevClientWorldTour.clearWeather(level);
         origin = p.blockPosition().offset(-20, 0, 50);
         floor(level, origin.offset(-12, 0, -30), 60, 60);
