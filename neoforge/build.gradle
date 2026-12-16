@@ -753,6 +753,17 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestm801')) {
+                // gradlew runClient -Psmoketestm801 [-Pm801parts=counts,bench,tick,pictures] [-Pm801tag=<name>] [-Pshaders -Pm801packs=none,<pack.zip>,...]:
+                // M80.1, a tank as densely stocked as the user's (critters, a Vallisneria wall, moss, floating plants) and tanks full of
+                // betta subadults: ribbon and moss counts, frame times with and without the critters and the miniature, the server tick
+                // time, pictures (run/m801perf_<tag>.tsv, m801counts_<tag>.tsv, m801tick_<tag>.tsv, screenshots/bettacraft_m801_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m801only', 'true'
+                ['m801parts', 'm801tag', 'm801packs', 'm801rounds', 'm801window', 'm801ticks'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm80')) {
                 // gradlew runClient -Psmoketestm80 [-Pm80parts=scroll,recipes,tanks]: M80, every scroll bar dragged (track press, drag, thumb,
                 // wheel), one recipe per material in JEI, tanks placed by the client with the "do not join" key and two equal tanks
