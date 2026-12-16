@@ -25,6 +25,10 @@ schwärmen mit ihresgleichen, ruhen am Boden oder saugen sich ans Glas, und jede
   Tierliste.
 * Auch außerhalb eines Beckens (wilde und freigelassene Fische) schwimmt eine Schwarmart als **Schwarm**: Die Fische folgen
   wie im Becken einem Leitfisch ihrer Art (Schalter `features.tankmates.wildSchools`).
+* Im Becken und im Teich **halten die Fische Abstand**, statt sich gegenseitig wegzuschubsen: Bettas, Beifische, die Wassertiere
+  anderer Mods und Teichfische schieben einander nicht mehr weg, und wer wählt, wohin er als Nächstes schwimmt, nimmt lieber
+  eine Stelle abseits der anderen, so bleibt auch ein kleines Becken voller Jungfische ruhig (Schalter
+  `features.visuals.fishSpacing`; aus: das Schubsen von Minecraft).
 * Jede Art hat ihren **Temperaturbereich**; das klassische Betta-Becken (26-28 °C) passt für Roten Neon, Feuersalmler,
   Keilfleckbärbling, Moskitobärbling, Sterbai-Panzerwels, Dornauge und die L-Welse, nicht für Neonsalmler,
   Panda-Panzerwels oder Platy.
