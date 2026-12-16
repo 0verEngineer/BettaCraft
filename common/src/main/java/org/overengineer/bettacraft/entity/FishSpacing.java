@@ -56,7 +56,7 @@ public final class FishSpacing {
 
     /** Whether {@code e} skips its pushing this tick (server, housed, the switch on). */
     public static boolean noPush(LivingEntity e) {
-        return !e.level().isClientSide && !(e instanceof Player) && housed(e) && on();
+        return !e.level().isClientSide() && !(e instanceof Player) && housed(e) && on();
     }
 
     /** The care step of a tank ({@code dt} ticks since the last): its water animals are marked until the step after the next. */

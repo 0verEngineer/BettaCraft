@@ -89,7 +89,7 @@ final class CritterMesh {
         if (y1 <= y0) y1 = y0 + 1;
         for (int y = Math.max(0, y0); y < Math.min(h, y1); y++)
             for (int x = Math.max(0, x0); x < Math.min(w, x1); x++) {
-                if (((img.getPixelRGBA(x, y) >>> 24) & 0xFF) != 0xFF) return false;
+                if (((img.getPixel(x, y) >>> 24) & 0xFF) != 0xFF) return false;
             }
         return true;
     }
@@ -171,6 +171,16 @@ final class CritterMesh {
 
         @Override
         public VertexConsumer setColor(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int argb) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
             return this;
         }
 

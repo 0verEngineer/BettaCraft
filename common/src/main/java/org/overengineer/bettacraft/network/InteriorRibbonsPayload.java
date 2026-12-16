@@ -19,9 +19,18 @@ public record InteriorRibbonsPayload(int regionId, int[] data, long[] seeds) imp
             (buf, p) -> {
                 buf.writeVarInt(p.regionId);
                 buf.writeVarIntArray(p.data);
-                buf.writeLongArray(p.seeds);
+                buf.writeVarInt(p.seeds.length);
+                for (long seed : p.seeds) buf.writeLong(seed);
             },
-            buf -> new InteriorRibbonsPayload(buf.readVarInt(), buf.readVarIntArray(MAX_PLANTS * 7), buf.readLongArray(null, MAX_PLANTS)));
+            buf -> {
+                int region = buf.readVarInt();
+                int[] data = buf.readVarIntArray(MAX_PLANTS * 7);
+                int n = buf.readVarInt();
+                if (n < 0 || n > MAX_PLANTS) throw new io.netty.handler.codec.DecoderException("ribbon plants: " + n);
+                long[] seeds = new long[n];
+                for (int i = 0; i < n; i++) seeds[i] = buf.readLong();
+                return new InteriorRibbonsPayload(region, data, seeds);
+            });
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
