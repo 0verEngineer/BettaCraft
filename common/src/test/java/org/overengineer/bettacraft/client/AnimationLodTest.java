@@ -22,11 +22,14 @@ class AnimationLodTest {
 
     @Test
     void critterLevels() {
-        assertEquals(0, AnimationLod.critterLevel(0));
-        assertEquals(0, AnimationLod.critterLevel(16 * 16));
-        assertEquals(1, AnimationLod.critterLevel(16.1 * 16.1));
-        assertEquals(1, AnimationLod.critterLevel(24 * 24));
-        assertEquals(2, AnimationLod.critterLevel(24.1 * 24.1));
+        // M80.1: render.critterDetailDistance (default 12): legs at rest beyond it, the body alone beyond twice it, 0 = always full
+        assertEquals(0, AnimationLod.critterLevel(0, 12));
+        assertEquals(0, AnimationLod.critterLevel(12 * 12, 12));
+        assertEquals(1, AnimationLod.critterLevel(12.1 * 12.1, 12));
+        assertEquals(1, AnimationLod.critterLevel(24 * 24, 12));
+        assertEquals(2, AnimationLod.critterLevel(24.1 * 24.1, 12));
+        assertEquals(0, AnimationLod.critterLevel(500 * 500, 0));
+        assertEquals(1, AnimationLod.critterLevel(5 * 5, 4));
     }
 
     @Test

@@ -13,15 +13,14 @@ public final class AnimationLod {
         return distSq > (double) animationDistance * animationDistance;
     }
 
-    /** M70 D2: critters up to 16 blocks from the camera are drawn in full. */
-    public static final double CRITTER_ANIMATED = 16;
-    /** M70 D2: beyond 24 blocks only the body and the shell are drawn. */
-    public static final double CRITTER_BODY_ONLY = 24;
-
-    /** M70 D2: 0 full detail, 1 legs and feelers at rest (and the tank's light), 2 body and shell only. */
-    public static int critterLevel(double distSq) {
-        if (distSq <= CRITTER_ANIMATED * CRITTER_ANIMATED) return 0;
-        return distSq <= CRITTER_BODY_ONLY * CRITTER_BODY_ONLY ? 1 : 2;
+    /**
+     * M80.1 (M70 D2): the detail level of a critter at {@code distSq} (squared blocks) for {@code render.critterDetailDistance} =
+     * {@code detail}: 0 full detail (walking legs, swaying feelers, the light at its block), 1 beyond {@code detail} legs and feelers
+     * at rest (and the tank's light), 2 beyond twice {@code detail} only the body and the shell. {@code detail} 0: always 0.
+     */
+    public static int critterLevel(double distSq, int detail) {
+        if (detail <= 0 || distSq <= (double) detail * detail) return 0;
+        return distSq <= 4.0 * detail * detail ? 1 : 2;
     }
 
     /** True when {@code e} is further from the camera than the configured animation distance. */
