@@ -6,6 +6,7 @@
   "mixins": [
     "EntityAccessor",
     "EntityAttachmentsMixin",
+    "EntitySpacingMixin",
     "interior.ChunkGenerationTaskMixin",
     "interior.ChunkMapMixin",
     "interior.ChunkStorageAccessor",
@@ -27,6 +28,7 @@
     "interior.WaterPlantPlacementMixin",
     "interior.WaterlilyBlockMixin",
     "mob.LivingEntityGlassMixin",
+    "mob.LivingEntityPushMixin",
     "mob.MobGlassMixin",
     "mob.SlimeGlassMixin",
     "mob.ZombieGlassMixin",

@@ -137,6 +137,7 @@ public final class TankCare {
         org.overengineer.bettacraft.terrarium.HerpBreeding.step(server, be, dt / 24000.0); // M31 part b: nests, eggs, hatchlings
         org.overengineer.bettacraft.mobs.GlassMobs.step(server, be, dt / 24000.0); // M31 part d: growing, drowning, breeding, luring mobs
         org.overengineer.bettacraft.foreign.ForeignCare.step(server, be, dt / 24000.0); // M32 part a: our needs for animals of other mods
+        org.overengineer.bettacraft.entity.FishSpacing.markTank(server, be, dt); // M80.1: its water animals push nobody
         org.overengineer.bettacraft.foreign.ForeignBreeding.step(server, be, dt / 24000.0); // M32 part a: their breeding ours, their own suppressed
         org.overengineer.bettacraft.foreign.ForeignTerrarium.hunt(server, be, dt / 24000.0); // M35: an alligator eats the small fish
         org.overengineer.bettacraft.foreign.ForeignHabits.step(server, be, dt / 24000.0); // M39 part b: fliers out of an open top, the clean-up crew

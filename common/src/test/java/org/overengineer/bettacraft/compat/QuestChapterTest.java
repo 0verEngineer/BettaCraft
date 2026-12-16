@@ -62,6 +62,7 @@ class QuestChapterTest {
         NO_QUEST.put(Feature.PLANT_MESHES, "a visual option");
         NO_QUEST.put(Feature.SWAYING_PLANTS, "a visual option");
         NO_QUEST.put(Feature.LIVELY_MOVEMENT, "M54: how the animals move (hours, pace, climbing, hiding, actions): nothing to do, no item or event");
+        NO_QUEST.put(Feature.FISH_SPACING, "M80.1: fish in tanks and ponds no longer push each other: nothing to do, no item or event");
         NO_QUEST.put(Feature.WORLD_CLIMBING, "M62: animals climb steps and walls in the world: nothing to do, no item or event");
         NO_QUEST.put(Feature.SNAKE_ON_STEPS, "M72: how snakes, geckos and frogs lie over steps they climb: a visual option, no item or event");
         NO_QUEST.put(Feature.SMOOTH_SWIMMING, "a visual option");

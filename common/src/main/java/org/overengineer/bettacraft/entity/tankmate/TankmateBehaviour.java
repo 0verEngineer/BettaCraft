@@ -698,6 +698,13 @@ final class TankmateBehaviour {
         // a leader cruises on mostly ahead (its school follows in curves), a lone fish wanders as before
         Vec3 p = school ? ahead(r, 1.5 + r.nextDouble() * 2.5) : fish.position().add(r.nextGaussian() * 2, r.nextGaussian() * 0.5, r.nextGaussian() * 2);
         if (school && !water(p)) p = fish.position().add(r.nextGaussian() * 2, r.nextGaussian() * 0.5, r.nextGaussian() * 2);
+        if (!school) {
+            // M80.1: a pond fish wanders to a spot away from the other animals (a few tries)
+            java.util.List<net.minecraft.world.entity.Entity> others = org.overengineer.bettacraft.entity.FishSpacing.neighbours(fish, 6);
+            for (int i = 0; i < 4 && !others.isEmpty() && org.overengineer.bettacraft.entity.FishSpacing.crowded(p, others); i++) {
+                p = fish.position().add(r.nextGaussian() * 2, r.nextGaussian() * 0.5, r.nextGaussian() * 2);
+            }
+        }
         if (water(p)) {
             target = underSurface(p);
             speed = school ? 0.7 : 0.6;
@@ -796,14 +803,20 @@ final class TankmateBehaviour {
         Vec3 p = fish.position();
         RandomSource r = r();
         double heading = fish.getYRot() * Mth.DEG_TO_RAD;
-        Vec3 best = null;
+        Vec3 best = null, taken = null;
         double bestLen = -1;
         ServerLevel server = (ServerLevel) fish.level();
+        // M80.1: the others nearby (one search per pick): a spot on another fish is only taken when nothing else is free
+        java.util.List<net.minecraft.world.entity.Entity> others = org.overengineer.bettacraft.entity.FishSpacing.neighbours(fish, max + 1);
         for (int attempt = 0; attempt < 10; attempt++) {
             double dist = min + r.nextDouble() * (max - min);
             double ang = r.nextFloat() < 0.7 ? heading + (r.nextDouble() - 0.5) * (2 * Math.PI / 3) : r.nextDouble() * 2 * Math.PI;
             Vec3 c = band(w, s, clamp(w, new Vec3(p.x - Math.sin(ang) * dist, p.y + (r.nextDouble() - 0.5) * 0.5, p.z + Math.cos(ang) * dist)));
             if (!pathFree(server, p, c)) continue;
+            if (!others.isEmpty() && org.overengineer.bettacraft.entity.FishSpacing.crowded(c, others)) {
+                if (taken == null) taken = c;
+                continue;
+            }
             double len = Math.hypot(c.x - p.x, c.z - p.z);
             if (len >= 0.8) return c;
             if (len > bestLen) {
@@ -811,7 +824,7 @@ final class TankmateBehaviour {
                 bestLen = len;
             }
         }
-        return best != null ? best : band(w, s, p);
+        return best != null ? best : taken != null ? taken : band(w, s, p);
     }
 
     /** Keeps a target in the height band of the species' zone. */
