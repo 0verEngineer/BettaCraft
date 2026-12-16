@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -129,7 +129,7 @@ final class DevClientSmokeM801 {
             ClientEvents.RENDER_LEVEL.remove(frameHook);
             MiniatureRenderer.hiddenForTest = false;
             CritterRenderer.hiddenForTest = false;
-            server(p -> p.server.tickRateManager().setFrozen(false));
+            server(p -> p.level().getServer().tickRateManager().setFrozen(false));
             write("m801perf_", "tag\tpack\tview\tall_ms\tno_critters_ms\tno_miniature_ms\tnone_ms\tcritter_cost_ms\tminiature_cost_ms\tcritter_thread_ms\tcritters_per_frame\tsway_ms\tsway_vertices_in_range", table);
             write("m801counts_", "tag\tpack\tvallisneria_blocks\tribbons\tribbon_cells\tribbon_blocks\tblocks_drawn_more_than_once\textra_draws\tvallisneria_blocks_not_drawn\tmoss_blocks\tmoss_sprigs\tstatic_plant_vertices", counts);
             write("m801tick_", "tag\tcase\tfish\tticks\tmspt_mean\tmspt_median", ticks);
@@ -280,8 +280,8 @@ final class DevClientSmokeM801 {
         List<Long> samples = new ArrayList<>();
         int[] fish = new int[1];
         then(100, () -> server(p -> {
-            fish[0] = p.serverLevel().getEntitiesOfClass(org.overengineer.bettacraft.entity.betta.BettaEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(64)).size()
-                    + p.serverLevel().getEntitiesOfClass(org.overengineer.bettacraft.entity.tankmate.TankmateEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(64)).size();
+            fish[0] = p.level().getEntitiesOfClass(org.overengineer.bettacraft.entity.betta.BettaEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(64)).size()
+                    + p.level().getEntitiesOfClass(org.overengineer.bettacraft.entity.tankmate.TankmateEntity.class, new net.minecraft.world.phys.AABB(origin).inflate(64)).size();
         }));
         for (int i = 0; i < TICKS / 100; i++) {
             then(100, () -> {
@@ -324,7 +324,7 @@ final class DevClientSmokeM801 {
         int[] t = closeup;
         // the close-up tank: the animals stand still (the server's ticks frozen once they are placed)
         then(1, () -> look(t[0] + t[3] / 2.0, t[1] + 0.35, t[2] - 0.9, 0F, 12F));
-        then(40, () -> server(p -> p.server.tickRateManager().setFrozen(true)));
+        then(40, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(true)));
         then(20, () -> {});
         double cx = t[0] + t[3] / 2.0;
         view("critters_close", cx - 0.5, t[1] + 0.3, t[2] - 0.55, 0F, 18F);
@@ -349,7 +349,7 @@ final class DevClientSmokeM801 {
             view("dense_moss" + sfx, d[0] + d[3] / 6.0, d[1] + 0.8, d[2] - 0.9, 0F, 25F);
         }
         then(1, () -> CritterRenderer.hiddenForTest = false);
-        then(1, () -> server(p -> p.server.tickRateManager().setFrozen(false)));
+        then(1, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(false)));
     }
 
     private void view(String name, double x, double eyeY, double z, float yaw, float pitch) {
@@ -360,8 +360,8 @@ final class DevClientSmokeM801 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         DevClientWorldTour.clearWeather(level);
         origin = p.blockPosition().offset(-20, 0, 50);
@@ -458,7 +458,7 @@ final class DevClientSmokeM801 {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(TankStyle.CLEAN);
             }
         }
@@ -689,8 +689,8 @@ final class DevClientSmokeM801 {
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
-            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
-            else p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
+            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
+            else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -736,8 +736,8 @@ final class DevClientSmokeM801 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m801_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(),
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m801_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }

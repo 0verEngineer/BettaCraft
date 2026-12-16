@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
@@ -51,12 +51,12 @@ public final class DevShowcaseM801 {
 
     /** Builds the row at {@code at}: the dense tank, then the betta tank. Returns the two tanks' min corners. */
     static List<BlockPos> build(ServerLevel level, BlockPos at) {
-        TankBlockEntity c = DevShowcase.tank(level, DevShowcase.cuboid(at, SX, SY, SZ), at, 0F, true, ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN);
+        TankBlockEntity c = DevShowcase.tank(level, DevShowcase.cuboid(at, SX, SY, SZ), at, 0F, true, Identifier.withDefaultNamespace("glass"), TankStyle.CLEAN);
         String dense = fillDense(level, c, 80100L);
         DevShowcase.light(level, at, SX, SY, 1, DyeColor.WHITE);
         DevShowcase.name(level, at, "Dicht besetzt (M80.1)");
         BlockPos small = at.east(SX + 3);
-        TankBlockEntity b = DevShowcase.tank(level, DevShowcase.cuboid(small, 3, 2, 2), small, 0F, true, ResourceLocation.withDefaultNamespace("glass"), TankStyle.CLEAN);
+        TankBlockEntity b = DevShowcase.tank(level, DevShowcase.cuboid(small, 3, 2, 2), small, 0F, true, Identifier.withDefaultNamespace("glass"), TankStyle.CLEAN);
         int bettas = fillBettas(level, b, 14, 80110L);
         DevShowcase.name(level, small, "Betta-Jungfische (M80.1)");
         LOGGER.info("[showcase] M80.1 dense tank at {}: {}; betta tank at {}: {} subadults", at, dense, small, bettas);
