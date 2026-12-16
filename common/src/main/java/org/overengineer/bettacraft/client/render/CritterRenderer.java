@@ -305,7 +305,7 @@ public final class CritterRenderer {
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
         int detail = org.overengineer.bettacraft.config.ClientConfig.critterDetailDistance();
         boolean cull = !org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
         java.util.List<Critter> list = t.critters();
@@ -336,7 +336,7 @@ public final class CritterRenderer {
                 if (pass == 1 && lod >= 2) continue; // the simple form far away has no overlays
                 at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
                 int light;
-                if (lod == 0) light = LevelRenderer.getLightCoords(level, at);
+                if (lod == 0) light = net.minecraft.util.LightCoordsUtil.getLightCoords(level, at);
                 else light = tankLight(be, t, level, time);
                 pose.pushPose();
                 pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
@@ -347,7 +347,7 @@ public final class CritterRenderer {
         }
         for (CritterObject o : t.critterObjects()) {
             at.set(Mth.floor(o.x), Mth.floor(o.y), Mth.floor(o.z));
-            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? LevelRenderer.getLightCoords(level, at) : tankLight(be, t, level, time);
+            int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? net.minecraft.util.LightCoordsUtil.getLightCoords(level, at) : tankLight(be, t, level, time);
             pose.pushPose();
             pose.translate(o.x - origin.getX(), o.y - origin.getY(), o.z - origin.getZ());
             orient(pose, o.face, o.yaw);
