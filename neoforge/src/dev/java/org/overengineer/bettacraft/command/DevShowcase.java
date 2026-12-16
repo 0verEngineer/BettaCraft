@@ -599,6 +599,10 @@ public final class DevShowcase {
         LOGGER.info("[showcase] M71 pond row: {}", ponds);
         // M74: the pond with the water features and its filter on pipes, at the end of the pond row
         LOGGER.info("[showcase] M74 water features: {}", DevShowcaseM74.pond(level, ponds.get("end")));
+        // M80.1: a tank as densely stocked as the user's (critters, a Vallisneria wall, moss, floating plants) and one full of betta
+        // subadults, the last row (20 blocks further back: the ponds of the row before reach 21 blocks behind their row start)
+        at = startRow(level, "Dicht besetzt");
+        LOGGER.info("[showcase] M80.1 row: {}", DevShowcaseM801.build(level, at.offset(0, 0, 20)));
     }
 
     /**
