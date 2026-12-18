@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.68.0] - 2026-12-18
 
 Big, densely stocked tanks draw much faster: in front of a 6 x 3 x 3 tank like a player's (about 140 shrimp and snails, a wall
 of Vallisneria, a mossy hardscape, floating plants with roots) a frame took 8.8 ms before and 4.8 ms now (NeoForge, no shader
