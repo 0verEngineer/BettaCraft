@@ -25,7 +25,7 @@ public record AlarmWaypointPayload(UUID tank, boolean add, ResourceLocation dime
             ResourceLocation.STREAM_CODEC, AlarmWaypointPayload::dimension,
             BlockPos.STREAM_CODEC, AlarmWaypointPayload::pos,
             ByteBufCodecs.stringUtf8(64), AlarmWaypointPayload::name,
-            ByteBufCodecs.stringUtf8(32), AlarmWaypointPayload::value,
+            ByteBufCodecs.stringUtf8(512), AlarmWaypointPayload::value, // M80.3: every open alarm of the tank, comma separated
             AlarmWaypointPayload::new);
 
     @Override

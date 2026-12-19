@@ -102,10 +102,50 @@ public final class MonitorAlarms {
             AlarmWaypointPayload add = new AlarmWaypointPayload(w.tank(), true, level.dimension().location(), w.tankPos(), w.tankName(), w.value());
             Set<UUID> to = BOOK.open(w.tank(), key, members, add, () -> online(level, members));
             for (UUID p : to) send(level, p, add);
+            relabel(level, w.tank());
         } else {
             Set<UUID> to = BOOK.close(w.tank(), key);
             for (UUID p : to) send(level, p, new AlarmWaypointPayload(w.tank(), false, level.dimension().location(), w.tankPos(), w.tankName(), w.value()));
+            relabel(level, w.tank());
         }
+    }
+
+    /**
+     * M80.3 (F12): the waypoint of a tank names every alarm still open ({@code value} = their values, comma separated, in the order
+     * they went off): one opening or closing while others stay changes its label for the players who have it.
+     */
+    private static void relabel(ServerLevel level, UUID tank) {
+        AlarmWaypointBook.Entry e = BOOK.entry(tank);
+        if (e == null) return;
+        AlarmWaypointPayload base = null;
+        Set<String> values = new LinkedHashSet<>();
+        for (Object o : e.datas()) {
+            if (!(o instanceof AlarmWaypointPayload p)) continue;
+            if (base == null) base = p;
+            for (String v : p.value().split(",")) if (!v.isEmpty()) values.add(v);
+        }
+        if (base == null) return;
+        AlarmWaypointPayload merged = new AlarmWaypointPayload(tank, true, base.dimension(), base.pos(), base.name(), String.join(",", values));
+        if (merged.equals(e.data)) return;
+        e.data = merged;
+        for (UUID p : e.players()) send(level, p, merged);
+    }
+
+    /** M80.3: the keys of the open alarms of {@code tank} that start with {@code prefix} (the warnings of the aquarists: "aquarist:"). */
+    public static java.util.List<String> openKeys(UUID tank, String prefix) {
+        AlarmWaypointBook.Entry e = BOOK.entry(tank);
+        if (e == null) return java.util.List.of();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String k : e.keys()) if (k.startsWith(prefix)) out.add(k);
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    /** M80.3: the value the waypoint of {@code tank} shows now (comma separated; GameTests), null without one. */
+    @javax.annotation.Nullable
+    public static String waypointValue(UUID tank) {
+        AlarmWaypointBook.Entry e = BOOK.entry(tank);
+        return e != null && e.data instanceof AlarmWaypointPayload p ? p.value() : null;
     }
 
     @javax.annotation.Nullable
@@ -155,10 +195,14 @@ public final class MonitorAlarms {
                 return s;
             });
             for (UUID p : to) send(level, p, add);
+            relabel(level, tank);
         } else {
             AlarmWaypointBook.Entry e = BOOK.entry(tank);
             Set<UUID> to = BOOK.close(tank, key);
-            if (to.isEmpty()) return;
+            if (to.isEmpty()) {
+                relabel(level, tank);
+                return;
+            }
             BlockPos at = e != null && e.data instanceof AlarmWaypointPayload a ? a.pos() : pos;
             for (UUID p : to) send(level, p, new AlarmWaypointPayload(tank, false, level.dimension().location(), at, tankName, value));
         }
