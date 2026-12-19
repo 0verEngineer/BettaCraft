@@ -780,7 +780,7 @@ public final class HiredAquaristGameTests {
     // ------------------------------------------------------------------ chunk unload
 
     /** His chunk unloads while he carries young and food: he comes back with them; a tank in an unloaded chunk is not his to touch. */
-    @GameTest(template = EMPTY, batch = "bettacraft_m51_chunk", timeoutTicks = 3000)
+    @GameTest(template = EMPTY, batch = "bettacraft_m51_chunk", timeoutTicks = 60000)
     public static void survivesHisChunkUnloading(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         floor(h);
@@ -865,13 +865,24 @@ public final class HiredAquaristGameTests {
         throw new GameTestAssertException("inserted betta not found (far)");
     }
 
+    /**
+     * Waits up to {@code max} ticks AND at least {@link #AWAIT_MIN_MILLIS} of real time: chunk loading, saving and unloading
+     * run on worker threads in real time, and a GameTest server that ticks faster than 20 per second (the 26.x ports) used up the tick
+     * budget before the far chunks were loaded (a flaky "timed out: the far chunks load").
+     */
     private static void await(GameTestHelper h, int max, java.util.function.BooleanSupplier done, String what, Runnable then) {
+        await(h, max, System.currentTimeMillis() + AWAIT_MIN_MILLIS, done, what, then);
+    }
+
+    private static final long AWAIT_MIN_MILLIS = 15_000L;
+
+    private static void await(GameTestHelper h, int max, long until, java.util.function.BooleanSupplier done, String what, Runnable then) {
         if (done.getAsBoolean()) {
             then.run();
             return;
         }
-        if (max <= 0) throw new GameTestAssertException("timed out: " + what);
-        h.runAfterDelay(1, () -> await(h, max - 1, done, what, then));
+        if (max <= 0 && System.currentTimeMillis() > until) throw new GameTestAssertException("timed out: " + what);
+        h.runAfterDelay(1, () -> await(h, max - 1, until, done, what, then));
     }
 
     // ------------------------------------------------------------------ the switch, protection
