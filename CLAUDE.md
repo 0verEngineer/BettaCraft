@@ -254,7 +254,7 @@ py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloa
   job that runs Gradle. Third-party actions (`Kir-Antipov/mc-publish`, `gradle/actions/setup-gradle`) are pinned to a commit SHA
   with the version in a comment and are updated by hand (`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`, for an
   annotated tag the commit); GitHub's own `actions/*` stay on their major tags. The jars of `build/libs`: NeoForge `jar` and
-  Fabric `remapJar` delete the other versions of their own loader's jar first. Python scripts of `tools/ci` and `tools/devmods`
+  Fabric `jar` (no remapJar on 26.x) delete the other versions of their own loader's jar first. Python scripts of `tools/ci` and `tools/devmods`
   run with `-I` (the PIL tools of `tools/assetgen`, `tools/tour`, `tools/overlays` keep plain `py`: PIL is in the user site).
 
 ## Ports (M52)
