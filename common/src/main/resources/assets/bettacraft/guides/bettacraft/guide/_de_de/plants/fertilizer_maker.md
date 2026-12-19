@@ -30,6 +30,8 @@ und 250 mB Wasser** zu **250 mB [Flüssigdünger](fertilizer.md)** (eine Flasche
   FE fehlt, ihre Feder. Auch eine Welle von **Create**, die auf sie zeigt, treibt sie an (64 U/min für volle Arbeit).
 * Ein Redstone-Signal pausiert sie; ein Komparator liest, wie voll der Düngertank ist. Trichter, AE2 und Refined Storage
   legen Seetangmehl, Nährsalz und Flaschen hinein und nehmen die vollen Flaschen heraus.
+* **Rezeptanzeige:** JEI, REI und EMI zeigen ihre Mischung auf einer eigenen Seite (Seetangmehl, Nährsalz, 250 mB Wasser und
+  eine leere Flasche ergeben eine Flasche Flüssigdünger). Ihre Zutaten stehen fest, darum hat die Seite kein **+**.
 
 ## Bezug
 
