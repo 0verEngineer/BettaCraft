@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# M78: the one GitHub release of a version (release.yml, job "release"). Every version has one release, tag v<version> (e.g.
-# v1.66.0), with the jars of all ten combinations; each of the ten tag runs v<version>+<loader>-<mc> attaches its own jar (and
-# its .sha256) to it. The tag v<version> is pushed before the loader tags (tools/ci/push_tags.sh, on the commit of master);
-# the release is never created on another commit (--verify-tag).
+# M78: the one GitHub release of a version (release.yml, job "github"; M80.2: that job runs no Gradle, it gets the build
+# job's files in release-files/). Every version has one release, tag v<version> (e.g. v1.66.0), with the jars of all ten
+# combinations; each of the ten tag runs v<version>+<loader>-<mc> attaches its own jar (and its .sha256) to it. The tag
+# v<version> is pushed before the loader tags (tools/ci/push_tags.sh, on the commit of master); the release is never created
+# on another commit (--verify-tag).
 #   - the first run to get here creates the release (title "Bettacraft <version>", its release notes, pre-release for
 #     -alpha / -beta / -rc); two runs at the same time: the one that loses the race finds the release and goes on
 #   - the main run (RELEASE_MAIN=true: the NeoForge tag of master) sets the title, the text, the pre-release flag and
@@ -54,6 +55,7 @@ if [ "$RELEASE_MAIN" = true ]; then
   # master's notes plus the entries only the ports have (tools/ci/release_body.py), each port's CHANGELOG of its release tag
   # (else its branch)
   body=build/release-body.md
+  mkdir -p build
   args=()
   for mc in $RELEASE_PORTS; do
     out="build/changelog-$mc.md"

@@ -87,7 +87,7 @@ jobs:
           java-version: ${{ steps.branch.outputs.java_versions }}
 
       - name: Set up Gradle (cache, wrapper validation)
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0 (pinned, update by hand)
         with:
           # the branches (one per Minecraft version) write the cache; pull requests and tags read it
           cache-read-only: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/') }}
@@ -267,7 +267,7 @@ jobs:
 
       - name: Set up Gradle
         if: (inputs.loader != 'neoforge' && inputs.loader != 'fabric' || inputs.loader == matrix.loader) && steps.branch.outputs.run == 'true'
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0 (pinned, update by hand)
         with:
           cache-read-only: true
 
