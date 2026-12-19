@@ -19,6 +19,14 @@ version as release notes.
   search of his also goes into the debug log (area `aquarist`).
 
 ### Fixed
+- An aquarium that gets wider towards the top (a block of the shape over the air, e.g. one block wide at the bottom and two on
+  top) now has a real floor under the overhang: a terrace in the interior 16 blocks above the lower floor, at the height of the
+  block's glass bottom. It takes substrate by hand and with the trowel (a fill stays on its height), plants and decoration, and
+  counts for the water chemistry; the miniature shows its substrate on that glass bottom. Before, an invisible wall lay there
+  and nothing could be built on it. Its underside and the edge of the terrace look like the plain floor (the substrate lies on
+  top only). Taking the block above away or putting a tank block under it (the terrace becomes water) gives its paid substrate
+  back like breaking; splitting, joining, a coarser interior of a growing tank and a turn on a contraption keep it. Existing
+  aquariums get the empty floor once when the tank is first loaded; whatever lay there stays.
 - Hired aquarist walked against a wall next to the way through it and then said "I can't get to my workplace": the way went to
   the block of the basin or the tank nearest in a straight line, and he walked the part of a way that did not get there. He now
   walks to the best place to stand next to the basin, chest, water source or tank that he can reach (floor, room, a view of
@@ -53,6 +61,9 @@ version as release notes.
   minimum Forge Config API Port on Fabric is a property (`forgeconfigapiport_min`, 21.1.0) and part of the exact-minimum run.
 - New `docs/ideas.md` (the backlog of ideas not yet built) and `docs/manual-testing.md` (the tests that cannot run
   automatically), both linked from the README.
+- Interior regions save the layout of their shell (`shell`, region list schema 6); the miniature's data carries the floor
+  substrate of every floor height (a floor pseudo section per world section). GameTests `OverhangFloorGameTests`, client smoke
+  `-Psmoketestm804`, the showcase station "Form: Überhang".
 
 ## [1.68.0] - 2026-12-18
 

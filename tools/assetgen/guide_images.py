@@ -1432,6 +1432,21 @@ def m80(out_en: Path) -> None:
     im = Image.open(src).convert("RGB").crop(box)
     save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "tanks_side_by_side.png")
 
+# M80.4 scene (DevClientSmokeM804, -Psmoketestm804, 1280 x 960): inside a tank that gets wider towards the top, from the
+# side above the lower floor: the terrace under the overhang (gravel, plants, a stone) and the sand floor below
+M80_4_SHOT = ("bettacraft_m804_inside_edge", (0, 0, 1280, 960))
+
+
+def m80_4(out_en: Path) -> None:
+    shot, box = M80_4_SHOT
+    src = SHOTS / f"{shot}.png"
+    if not src.exists():
+        print("missing", src)
+        return
+    im = Image.open(src).convert("RGB").crop(box)
+    save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), out_en / "overhang_floor.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1446,6 +1461,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m80.4"]:
+        m80_4(out_en)
+        return 0
     if sys.argv[1:] == ["m80"]:
         m80(out_en)
         return 0
