@@ -807,10 +807,15 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('compileJava') { dependsOn 'integrationSources' }
 def licenseModId = mod_id
-tasks.named('jar', Jar).configure {
+def releaseJarPrefix = "${mod_id}-fabric-${minecraft_version}-".toString()
+def releaseJarRules = jarRules
+tasks.named('jar', Jar).configure { task ->
     // the workflows pick the release jars up from the root build/libs
     destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${licenseModId}" } }
+    // M80.2: the other Fabric versions of build/libs (and their .sha256) go first (gradle/verify-jar.gradle)
+    def jarFile = task.archiveFile
+    doFirst { releaseJarRules.dropOtherVersions(jarFile.get().asFile.parentFile, releaseJarPrefix, jarFile.get().asFile.name) }
 }
 
 // the released Fabric jar: our classes only (no dev, smoke or GameTest code, no NeoForge stubs), the right version, the
