@@ -35,7 +35,7 @@ Every page is in the navigation on the left: chapters and sub-chapters fold open
 | | |
 |---|---|
 | Comfort temperature | 24 to 30 °C, ideal and for breeding 26 to 28 °C |
-| Food | 1 pellet or 1 portion of larvae feeds up to 4 bettas |
+| Food | 1 pellet or 1 portion of larvae feeds up to 4 animals |
 | Getting sick | 7 days without food or 7 days at a wrong temperature |
 | Stocking | from 2 adults per water block the fish get stressed, at most 6; 25 shrimp or 50 snails count as one fish |
 | Growing up | about 9 in-game days from egg to adult |
