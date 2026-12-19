@@ -945,7 +945,8 @@ public final class HiredAquaristGameTests {
 
     /**
      * M76 (N8): a tank he cannot get to (behind a wall three blocks high): he does not look for a way there every tick until he gives
-     * up, but waits {@link AquaristEntity#PATH_RETRY_TICKS} after a search that found none or only part of the way.
+     * up. M80.3 (F0.2, F4): he does not walk to the wall at all: the search (and its bigger second try) finds no way, he says so at
+     * once with where he stands, and the tank stays out of his rounds for {@link AquaristEntity#UNREACHABLE_PAUSE}.
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m76_aquarist_path", timeoutTicks = 600)
     public static void waitsAfterAPathSearchThatFoundNoWay(GameTestHelper h) {
@@ -965,16 +966,15 @@ public final class HiredAquaristGameTests {
         AquaristEntity npc = npc(h, sp);
         npc.setTaskLevel(AquaristTask.WARN, 0);
         npc.setNoAi(false);
-        int[] searchesAt = new int[1];
-        h.runAtTickTime(100, () -> searchesAt[0] = npc.pathSearches);
         h.runAtTickTime(400, () -> {
             try {
                 AquaristWork.Job job = npc.currentJob();
-                int n = npc.pathSearches - searchesAt[0];
-                org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[gametest] M76 N8: {} path searches in 300 ticks (job {}, at {})", n, job, npc.blockPosition());
-                check(job != null && job.kind() == AquaristWork.Kind.TEND, "on his way to the walled-in tank: " + job);
-                // every 30 ticks after a failed search and every 40 the regular new search: about 18 in 300 ticks (it was one a tick)
-                check(n <= 40, "not a search every tick: " + n + " in 300 ticks");
+                org.slf4j.LoggerFactory.getLogger("bettacraft/gametest").info("[gametest] M76 N8 / M80.3: {} path searches in 400 ticks (job {}, at {})",
+                        npc.pathSearches, job, npc.blockPosition());
+                check(npc.complaints().contains("unreachable_tank:" + c.getTank().id()), "he says that he does not get to the tank: " + npc.complaints());
+                check(job == null || job.kind() != AquaristWork.Kind.TEND, "not on his way to the walled-in tank any more: " + job);
+                // one search for the food at his chest, one for the tank (each with its bigger second try), then the tank is left out
+                check(npc.pathSearches <= 6, "no search after search: " + npc.pathSearches + " in 400 ticks");
                 h.succeed();
             } finally {
                 cleanup(h, sp.getUUID());
