@@ -32,8 +32,8 @@ pipes of other mods and the buses and interfaces of AE2 or Refined Storage can f
 
 No room on top (a one-block tank with a light)? The [clip-on feeder](clip_feeder.md) hangs on the side of the glass.
 
-One pellet or one portion of mosquito larvae feeds up to 4 fish, one bottle of fry food 20 fry. Overfeeding does no
-harm. See [Food](../food.md).
+One pellet or one portion of mosquito larvae feeds up to 4 animals, one bottle of fry food 20 fry; the bettas eat first.
+Overfeeding does the fish no harm, only the water (a fish fed again within half a day). See [Food](../food.md).
 
 ## Obtaining
 

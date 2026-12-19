@@ -35,7 +35,7 @@ Jede Seite steht links in der Navigation: Kapitel und Unterkapitel klappen auf.
 | | |
 |---|---|
 | Wohlfühltemperatur | 24 bis 30 °C, ideal und zur Zucht 26 bis 28 °C |
-| Futter | 1 Pellet oder 1 Portion Larven füttert bis zu 4 Bettas |
+| Futter | 1 Pellet oder 1 Portion Larven füttert bis zu 4 Tiere |
 | Krank werden | 7 Tage ohne Futter oder 7 Tage bei falscher Temperatur |
 | Besatz | ab 2 Adulten pro Wasserblock Stress, höchstens 6; 25 Garnelen oder 50 Schnecken zählen wie ein Fisch |
 | Aufwachsen | etwa 9 Ingame-Tage vom Ei bis zum adulten Fisch |
