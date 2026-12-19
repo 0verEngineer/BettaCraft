@@ -84,7 +84,7 @@ final class DevClientSmokeM68 {
             mc.options.hideGui = false;
             server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.PIPE_WRENCH.get())));
         });
-        stubOutline("wrench_stub_outline_angle", new Vec3(-1.0, 0.7, -1.0));
+        stubOutline("wrench_stub_outline_angle", new Vec3(1.0, 0.15, -0.6)); // from the side (away from the tank), under the line above
         stubOutline("wrench_stub_outline_above", new Vec3(0.3, 1.5, -0.4));
         then(1, () -> {
             mc.options.hideGui = true;
@@ -270,7 +270,7 @@ final class DevClientSmokeM68 {
             if (s == null) return;
             if (!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
                     || !hit.getBlockPos().equals(s.getKey()))
-                problem(name + ": the look does not hit the pipe with the stub: " + mc.hitResult);
+                problem(name + ": the look does not hit the pipe with the stub " + s.getKey() + ": " + (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh ? bh.getBlockPos() + " " + bh.getLocation() : mc.hitResult));
             else if (org.overengineer.bettacraft.plumbing.PipeWrenchItem.side(mc.level, hit.getBlockPos(), hit.getLocation(), hit.getDirection()) != s.getValue())
                 problem(name + ": the wrench would take " + org.overengineer.bettacraft.plumbing.PipeWrenchItem.side(mc.level, hit.getBlockPos(), hit.getLocation(), hit.getDirection())
                         + ", not the stub's side " + s.getValue());
