@@ -140,7 +140,7 @@ public final class AquaristReachGameTests {
         check(bad.isEmpty(), "mobs would path through " + bad);
         // the aquarist's own nodes: a tank block is a wall for him
         h.setBlock(new BlockPos(2, 1, 2), ModBlocks.TANK.get());
-        var nodes = new org.overengineer.bettacraft.aquarist.AquaristEntity.TankAvoidingNodes();
+        var nodes = new org.overengineer.bettacraft.aquarist.AquaristNodes();
         AquaristEntity npc = org.overengineer.bettacraft.registry.ModEntities.HIRED_AQUARIST.get().create(h.getLevel());
         if (npc == null) throw new GameTestAssertException("no aquarist");
         npc.moveTo(h.absoluteVec(new Vec3(5.5, 1, 5.5)));
