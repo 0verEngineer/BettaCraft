@@ -257,6 +257,15 @@
     "sha256": "50c839b7c615af02bf7af62aceea2e31683b19819bcf0f239853b384834bd40e"
    }
   ],
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-neoforge-1.21.1-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10308937",
+    "size": 604282,
+    "sha1": "483d7c4cd1d29a2fe80ba394c5900422aa6475b1",
+    "sha256": "5f1e8aa1812a07e91dfe6c1bdabe9063a7f0109f6104ae1312ab78960f232bcf"
+   }
+  ],
   "integration-mods": [
    {
     "file": "athena-neoforge-1.21.1-4.0.6.jar",
@@ -832,6 +841,15 @@
     "size": 1098223,
     "sha1": "6abcf2a10a629e401bff73a8fd1ad328a72b1482",
     "sha256": "56ecd418e988cba23dd653d498309fd7b886265708253d5ca7a8fb621dcc5db4"
+   }
+  ],
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-fabric-1.21.1-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10308923",
+    "size": 593363,
+    "sha1": "32f869b72f93b0414a95762c74b080c27afe7add",
+    "sha256": "a46733bb0959760559e87cf53011180cb0003b5f4c18fae99c7972636dfca6c3"
    }
   ],
   "integration-mods": [

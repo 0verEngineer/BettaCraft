@@ -589,13 +589,14 @@ dependencies {
 
     // optional mod groups of the Fabric dev runs (M59: official jars downloaded by the manifest gradle/dev-mods.json into run-fabric/<group>, hashes checked, never committed; -Plocal: <run dir>/local-mods, mods to try out, not in the manifest):
     // -Poverlays (Jade, JEI, WTHIT, TOP), -Prei, -Pemi, -Pfabricintegration (Refined Storage, JourneyMap, Better Fish Tanks,
-    // Naturalist, Fish of Thieves, Critters and Companions + libraries), -Pquests (FTB Quests, Library, Teams)
+    // Naturalist, Fish of Thieves, Critters and Companions + libraries), -Pquests (FTB Quests, Library, Teams), M80.5: -Pfcb (Fast
+    // Craft Book; with -Poverlays (JEI), -Prei or -Pemi its book uses our transfer handlers)
     def groupJars = [:] // file name -> jar: a library in several groups (Architectury, Cloth Config) only once
     // M53: -Pmaps (JourneyMap, Xaero's Minimap + World Map, FTB Chunks + libraries), -Pshaders (Sodium, Iris, Sodium Extra;
     // Complementary in run-fabric/shaderpacks), -Pperf (ImmediatelyFast, Entity Culling, ModernFix, FerriteCore, Distant
     // Horizons, More Culling ...), -Pvulkanmod (VulkanMod, where it exists)
     [overlays: 'overlay-mods', rei: 'rei-mods', emi: 'emi-mods', fabricintegration: 'integration-mods', quests: 'quest-mods',
-     maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods', local: 'local-mods'].each { flag, dir ->
+     maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods', fcb: 'fcb-mods', local: 'local-mods'].each { flag, dir ->
         if (project.hasProperty(flag)) {
             // M53: -PmodsExclude=iris,... leaves the jars starting with these names out (the render matrix: Sodium without Iris)
             def exclude = (project.findProperty('modsExclude') ?: '').toString().tokenize(',')

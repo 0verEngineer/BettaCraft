@@ -41,12 +41,12 @@ def devZoo = devHas('zoo') || devTasks.any { it.endsWith('zootests') }
 // test DevModsManifestTest checks that every group folder they read is in dev-mods.json or listed there as a gap)
 def neoFlags = [shaders: 'shader-mods', power: 'power-mods', aquatic: 'aquatic-mods', biomes: 'biome-mods', storage: 'storage-mods',
                 create: 'create-mods', quests: 'quest-mods', maps: 'map-mods', perf: 'perf-mods', kubejs: 'kubejs-mods',
-                facades: 'facade-mods', pipes: 'pipe-mods', compare: 'compare-mods']
+                facades: 'facade-mods', pipes: 'pipe-mods', compare: 'compare-mods', fcb: 'fcb-mods']
 def neoIntegration = ['power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'kubejs-mods',
                       'facade-mods', 'pipe-mods', 'integration-mods']
 def neoZoo = ['aquatic-mods', 'biome-mods', 'create-mods', 'zoo-mods']
 def fabricFlags = [overlays: 'overlay-mods', rei: 'rei-mods', emi: 'emi-mods', fabricintegration: 'integration-mods', quests: 'quest-mods',
-                   maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods',
+                   maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods', fcb: 'fcb-mods',
                    // M69.5: one overlay mod of the overlay group alone (-Pjade, -Pwthit, -Ptop on Fabric)
                    jade: 'overlay-mods', wthit: 'overlay-mods', top: 'overlay-mods']
 
