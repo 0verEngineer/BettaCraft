@@ -527,11 +527,15 @@ configurations {
 // M52.5: -PexactFabricVersions runs the dev and production tasks with exactly fabric_loader_version and the Fabric API modules
 // of fabric_api_version (the dependencies of other mods would pull newer ones), to test the declared minimums, e.g.
 // gradlew runFabricGameTest -Pfabric_loader_version=0.18.4 -Pfabric_api_version=0.161.0+26.2 -PexactFabricVersions
+// M80.2: and with Forge Config API Port at forgeconfigapiport_min (the minimum of fabric.mod.json), compiled and run
 if (project.hasProperty('exactFabricVersions')) {
     dependencies {
         implementation enforcedPlatform("net.fabricmc.fabric-api:fabric-api-bom:${fabric_api_version}")
     }
-    configurations.configureEach { resolutionStrategy.force "net.fabricmc:fabric-loader:${fabric_loader_version}" }
+    configurations.configureEach {
+        resolutionStrategy.force "net.fabricmc:fabric-loader:${fabric_loader_version}"
+        resolutionStrategy.force "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_min}"
+    }
 }
 
 dependencies {
@@ -781,6 +785,7 @@ def replaceProperties = [
         minecraft_version: minecraft_version,
         fabric_loader_version: fabric_loader_version,
         fabric_minecraft_dependency: fabric_minecraft_dependency,
+        forgeconfigapiport_min: forgeconfigapiport_min,
 ]
 tasks.named('processResources', ProcessResources).configure {
     inputs.properties replaceProperties
