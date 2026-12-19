@@ -160,7 +160,7 @@ if (!devWanted.isEmpty() || devShaderpacks) {
                 modsDirs.each { new File(it, jar.name).delete() }
                 stamp.remove(jar.name)
                 logger.warn("dev mods: ${jar.name} is not in dev-mods.json (${what}): moved to ${dir} (try mods out in local-mods with -Plocal, " +
-                        'or add them to the manifest with tools/devmods/update_manifest.py)')
+                        'or add them to the manifest with py -I tools/devmods/update_manifest.py)')
                 moved++
             }
         }

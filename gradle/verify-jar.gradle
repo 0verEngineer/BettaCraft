@@ -102,6 +102,20 @@ class ReleaseJarRules {
         [problems: problems, count: count, classes: classes]
     }
 
+    /**
+     * M80.2 (as Fast Craft Book M29): the loaders' release jars all land in the root build/libs, where `clean` of a loader module
+     * does not reach, so every old version stayed. Called first by the task that writes the release jar (NeoForge jar, Fabric
+     * remapJar): the other versions of this loader's jar (prefix bettacraft-<loader>-<mc>-) and their .sha256 go, the other
+     * loader's jars stay.
+     */
+    static void dropOtherVersions(File libs, String prefix, String current) {
+        if (!libs.isDirectory()) return
+        libs.listFiles().findAll { File f ->
+            f.isFile() && f.name.startsWith(prefix) && f.name != current && f.name != current + '.sha256' &&
+                    (f.name.endsWith('.jar') || f.name.endsWith('.jar.sha256'))
+        }.each { File f -> f.delete() }
+    }
+
     /** The table of checkJarRules: a jar with one entry of every forbidden kind must show each; problems of the rules, or empty. */
     static List<String> selfCheck(File dir) {
         dir.deleteDir()

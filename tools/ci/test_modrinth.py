@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests of the Modrinth release (M74, tools/ci/modrinth.py): no request leaves the machine.
 
-  python3 tools/ci/test_modrinth.py        (build.yml runs it after curseforgeDescription; locally: py tools/ci/test_modrinth.py)
+  python3 -I tools/ci/test_modrinth.py        (build.yml runs it after curseforgeDescription; locally: py -I tools/ci/test_modrinth.py)
 
 The version payload of both loaders of this branch (game versions as the CurseForge upload, incl. widened Fabric ranges,
 channel, loader, dependencies by Modrinth id), the channel of every pre-release suffix (release_tag.sh in a scratch copy),

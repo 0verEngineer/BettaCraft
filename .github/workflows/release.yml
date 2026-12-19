@@ -317,14 +317,14 @@ jobs:
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: python3 tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md
+        run: python3 -I tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md
 
       - name: Modrinth project page
         if: env.IS_TAG == 'true' && needs.tag.outputs.modrinth_sync == 'true'
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: python3 tools/ci/modrinth.py project --description build/modrinth/description.md
+        run: python3 -I tools/ci/modrinth.py project --description build/modrinth/description.md
 
       # M74: a manual run prints what a tag would send to Modrinth (nothing is sent; with the token set it reads the project, GET
       # only)
@@ -334,8 +334,8 @@ jobs:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
-          python3 tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md --dry-run
-          python3 tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
+          python3 -I tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md --dry-run
+          python3 -I tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
 
   # The dependencies of the loader on this branch: tools/ci/curseforge-<loader>.txt (slugs checked on their project pages, a wrong
   # slug fails the upload). Required on Fabric: Fabric API and Forge Config API Port. M76: a job of its own; the token is passed
