@@ -17,6 +17,17 @@ version as release notes.
   plankton larvae sharing one portion each, the leftovers. Overfeeding does the fish no harm but fouls the water (the food
   page and the feeder said it did no harm at all).
 
+### Development
+- Release workflow: the jar is built and checked in a job without write access and without secrets; a separate job without
+  Gradle checks the checksums and makes the GitHub release, Modrinth and CurseForge check them before uploading.
+  `gradle/actions/setup-gradle` is pinned to a commit. The tag script stops with its error message when a property is
+  missing (it used to end silently).
+- Release jars: each loader's jar may hold only its own descriptor and no unexpanded `${` placeholders; building a jar removes
+  the older versions of the same loader from `build/libs`. Fabric's own Maven groups resolve only from the Fabric Maven. The
+  minimum Forge Config API Port on Fabric is a property (`forgeconfigapiport_min`, 21.1.0) and part of the exact-minimum run.
+- New `docs/ideas.md` (the backlog of ideas not yet built) and `docs/manual-testing.md` (the tests that cannot run
+  automatically), both linked from the README.
+
 ## [1.68.0] - 2026-12-18
 
 Big, densely stocked tanks draw much faster: in front of a 6 x 3 x 3 tank like a player's (about 140 shrimp and snails, a wall
