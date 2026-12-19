@@ -841,7 +841,10 @@ tasks.register('verifyFabricJar') {
                 large       : [~/^assets\/bettacraft\/lang\/[a-z_]+\.json$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
-                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])
+                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json'],
+                // M80.2: only the Fabric descriptor; the expanded files where they are
+                foreign     : ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml'],
+                expanded    : ['pack.mcmeta', 'fabric.mod.json']])
         def problems = new ArrayList(scan.problems)
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }
