@@ -81,13 +81,13 @@ final class DevClientSmokeM68 {
         // M80.2: the block outline of a closed side's stub with the wrench in hand, from an angle and from above (the GUI on: the
         // outline needs it); the look must hit the stub's click box and the wrench must take that side
         then(1, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.PIPE_WRENCH.get())));
         });
         stubOutline("wrench_stub_outline_angle", new Vec3(1.0, 0.15, -0.6)); // from the side (away from the tank), under the line above
         stubOutline("wrench_stub_outline_above", new Vec3(0.3, 1.5, -0.4));
         then(1, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
         });
         world("bundle_same_role", () -> c("same_bundle"), new Vec3(2.0, 2.0, -2.6));
@@ -262,7 +262,7 @@ final class DevClientSmokeM68 {
                 problem("no closed side at the wrench pipe");
                 return;
             }
-            Vec3 t = Vec3.atCenterOf(s.getKey()).add(Vec3.atLowerCornerOf(s.getValue().getNormal()).scale(3.5 / 16));
+            Vec3 t = Vec3.atCenterOf(s.getKey()).add(Vec3.atLowerCornerOf(s.getValue().getUnitVec3i()).scale(3.5 / 16));
             lookAt(t.add(offset.normalize().scale(1.6)), t, false);
         });
         then(40, () -> {
