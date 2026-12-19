@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M78: tests of tools/ci/release_body.py (the text of the one GitHub release). python3 tools/ci/test_release_body.py"""
+"""M78: tests of tools/ci/release_body.py (the text of the one GitHub release). python3 -I tools/ci/test_release_body.py"""
 import os
 import sys
 import unittest

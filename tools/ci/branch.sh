@@ -15,7 +15,8 @@
 #   power           true when gradle/dev-mods.json has NeoForge power mods for this version (the -Ppower GameTests)
 set -euo pipefail
 
-prop() { grep "^$1=" gradle.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
+# "|| true": a missing property is an empty value for the checks below (their error message), not a silent exit (pipefail)
+prop() { { grep "^$1=" gradle.properties || true; } | head -1 | cut -d= -f2- | tr -d '\r'; }
 fail() { echo "::error::$1"; exit 1; }
 
 mc=$(prop minecraft_version)
@@ -32,7 +33,7 @@ else
 fi
 
 power=false
-if [ -f gradle/dev-mods.json ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open("gradle/dev-mods.json")).get("neoforge", {}).get("power-mods") else 1)'; then
+if [ -f gradle/dev-mods.json ] && python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("gradle/dev-mods.json")).get("neoforge", {}).get("power-mods") else 1)'; then
   power=true
 fi
 

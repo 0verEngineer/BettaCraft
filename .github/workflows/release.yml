@@ -6,11 +6,12 @@
 #      version is not minecraft_version of gradle.properties (a tag on the wrong branch), or the loader is unknown; M76: or the
 #      tagged commit is not on origin/<release branch> (master, or the branch named after its Minecraft version)
 #   1. the full test set of build.yml for that loader (build, unit tests, GameTests, the server smoke variants)
-#   2. the jar of that loader is built again from the tag and checked (verifyReleaseJar / verifyFabricJar with
-#      -PexpectedVersion: no dev / smoke / GameTest classes, no foreign assets, the declared versions), the release notes
-#      are the top section of CHANGELOG.md (releaseNotes; it must be the section of this version, and M76: a filled
-#      "## [Unreleased]" fails a tag)
-#   3. M78: the one GitHub release of the version, tag v<version> (pushed before by tools/ci/push_tags.sh on master's commit),
+#   2. job "build" (read-only, no secrets; M80.2): the jar of that loader is built again from the tag and checked
+#      (verifyReleaseJar / verifyFabricJar with -PexpectedVersion: no dev / smoke / GameTest classes, no foreign assets, the
+#      declared versions), the release notes are the top section of CHANGELOG.md (releaseNotes; it must be the section of this
+#      version, and M76: a filled "## [Unreleased]" fails a tag); jar, its SHA-256, notes and modpack zip become the workflow
+#      artifact the jobs below download and check (sha256sum -c). Only this job (and checks) runs Gradle.
+#   3. job "github" (M80.2: the only job with contents: write, no Gradle): M78: the one GitHub release of the version, tag v<version> (pushed before by tools/ci/push_tags.sh on master's commit),
 #      title "Bettacraft <version>": the run attaches its jar and its SHA-256 (tools/ci/github_release.sh; the first run
 #      creates the release, prerelease for -alpha / -beta / -rc); the NeoForge tag of master sets master's notes, "latest"
 #      and the modpack zip; its text is master's notes plus the entries only the ports have, under "Only in some Minecraft
@@ -30,14 +31,18 @@
 #      (channel alpha / beta / release from the version): the loader tag, the Minecraft versions and the dependencies of
 #      that loader. One CurseForge project and one Modrinth project for every loader and version.
 #   M76: steps 4-5 (job "modrinth") and 6 (job "curseforge") are jobs of their own after the GitHub release, each with its
-#   token only there: one failing leaves the other done, and "Re-run failed jobs" repeats just the failed upload (Modrinth
+#   token only there (Modrinth: the env of its python steps; CurseForge: the with: of mc-publish), never in a job that runs
+#   Gradle: one failing leaves the other done, and "Re-run failed jobs" repeats just the failed upload (Modrinth
 #   recognises a version it already has; CurseForge would take the file twice, so re-run it only when its upload failed).
-#   The third-party action (mc-publish) is pinned to a commit SHA (M78: the GitHub release is the gh CLI, no action).
+#   The third-party actions (mc-publish, gradle/actions in every workflow) are pinned to a commit SHA with the version in a
+#   comment; nothing updates them automatically, update them by hand (gh api repos/<owner>/<repo>/commits/<tag> --jq .sha).
+#   GitHub's own actions (actions/*) stay on their major tags. M78: the GitHub release is the gh CLI, no action.
 #   7. the CurseForge project description from docs/description.md with absolute image links pinned to the tag
 #      (curseforgeDescription), as a workflow artifact: CurseForge has no API for the description, paste it by hand.
 # Started by hand (Actions > Release > Run workflow, choose the loader) it is a dry run: tests, jar check, release notes and
-# the description, the jar as a workflow artifact, the Modrinth payloads printed (version JSON, description length, gallery
-# plan; with the token set it reads the project to plan against it, GET only), no GitHub release and no upload.
+# the description, the jar as a workflow artifact, the Modrinth payloads printed by the modrinth job (version JSON,
+# description length, gallery plan; with the token set it reads the project to plan against it, GET only), no GitHub release
+# and no upload.
 #
 # Repository settings (Settings > Secrets and variables > Actions):
 #   Secrets:   CURSEFORGE_TOKEN        CurseForge API token (https://legacy.curseforge.com/account/api-tokens)
@@ -87,6 +92,7 @@ jobs:
       type: ${{ steps.tag.outputs.type }}
       tag: ${{ steps.tag.outputs.tag }}
       jar: ${{ steps.tag.outputs.jar }}
+      jar_name: ${{ steps.tag.outputs.jar_name }}
       java: ${{ steps.tag.outputs.java }}
       game_versions: ${{ steps.tag.outputs.game_versions }}
       game_label: ${{ steps.tag.outputs.game_label }}
@@ -132,15 +138,17 @@ jobs:
       full: true
       loader: ${{ needs.tag.outputs.loader }}
 
-  # M76: building and the GitHub release, without any upload token; Modrinth and CurseForge are jobs of their own (below), so
-  # "Re-run failed jobs" after a failed upload repeats only that upload (the GitHub release and the other site stay as they are)
-  release:
-    name: Release ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
+  # Part C of M80.2: builds the jar of the tag and its release files. Read-only and without any secret: this job runs Gradle with
+  # its plugins and dependencies (project code), so it gets no write permission and no token. What the jobs after it need goes
+  # into the artifact "bettacraft-<loader>-<mc>-<version>" (folder release-files/: jar, its .sha256, release notes, modpack
+  # zip) and "curseforge-description-..." (build/curseforge/, build/modrinth/).
+  build:
+    name: Build ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
     needs: [tag, checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
     env:
       GRADLE_OPTS: -Dorg.gradle.daemon=false
       GRADLE_ARGS: --no-configuration-cache --stacktrace --console=plain
@@ -151,9 +159,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          # M78: the port branches' tags and branches, for their own CHANGELOG entries in the text of the release
-          fetch-depth: 0
 
       - name: Branch facts (Minecraft, Java, run directories)
         id: branch
@@ -168,7 +173,8 @@ jobs:
           java-version: ${{ steps.branch.outputs.java_versions }}
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        # third-party action pinned to a commit (v6.5.0; update the SHA by hand: gh api repos/gradle/actions/commits/<tag> --jq .sha)
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
 
@@ -191,22 +197,22 @@ jobs:
           ./gradlew $tasks releaseNotes curseforgeDescription modrinthDescription modpackZip $expected -PdescriptionRef="$DESCRIPTION_REF" $GRADLE_ARGS
           cat "$report"
           test -f "$JAR"
-          (cd build/libs && sha256sum "$(basename "$JAR")" > "$(basename "$JAR").sha256")
-          cat "$JAR.sha256"
           echo "----- release notes -----"
           cat build/release-notes.md
           echo "----- CurseForge description (build/curseforge/) and Modrinth body (build/modrinth/) -----"
           ls -l build/curseforge build/modrinth
+          # what the jobs after this one need, in one folder; the checksum names the jar without a path (sha256sum -c there)
+          mkdir release-files
+          cp "$JAR" build/release-notes.md "build/distributions/bettacraft-modpack-$VERSION.zip" release-files/
+          (cd release-files && sha256sum "$(basename "$JAR")" > "$(basename "$JAR").sha256")
+          cat "release-files/$(basename "$JAR").sha256"
+          ls -l release-files
 
-      - name: Upload jar
+      - name: Upload the release files
         uses: actions/upload-artifact@v7
         with:
           name: bettacraft-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
-          path: |
-            ${{ needs.tag.outputs.jar }}
-            ${{ needs.tag.outputs.jar }}.sha256
-            build/distributions/bettacraft-modpack-${{ needs.tag.outputs.version }}.zip
-            build/release-notes.md
+          path: release-files/
           if-no-files-found: error
 
       - name: Upload the CurseForge description
@@ -218,22 +224,45 @@ jobs:
             build/modrinth/
           if-no-files-found: error
 
-      # M74: a manual run prints what a tag would send to Modrinth (nothing is sent; with the token set it reads the project, GET
-      # only). M76: the token is set for this step alone.
-      - name: Modrinth payloads (dry run)
-        if: env.IS_TAG != 'true'
-        env:
-          INPUT_LOADER: ${{ needs.tag.outputs.loader }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: |
-          python3 tools/ci/modrinth.py version --jar "$JAR" --changelog build/release-notes.md --dry-run
-          python3 tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
+  # M78: one GitHub release per version, tag v<version>, with the jars of all ten combinations (tools/ci/github_release.sh): this
+  # run attaches its jar; the NeoForge tag of master sets the notes, "latest" and the modpack zip. Part C of M80.2: the only job
+  # with contents: write, and it runs no Gradle: it downloads the build job's files, checks them (sha256sum -c) and hands them
+  # to the gh CLI. Only a pushed tag gets here (a dry run ends with the build job and the Modrinth dry run).
+  github:
+    name: GitHub release ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
+    needs: [tag, build]
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+      JAR: release-files/${{ needs.tag.outputs.jar_name }}
+      NOTES: release-files/release-notes.md
+      MODPACK: release-files/bettacraft-modpack-${{ needs.tag.outputs.version }}.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # M78: the port branches' tags and branches, for their own CHANGELOG entries in the text of the release
+          # (tools/ci/release_body.py)
+          fetch-depth: 0
 
-      # M78: one GitHub release per version, tag v<version>, with the jars of all ten combinations (tools/ci/github_release.sh):
-      # this run attaches its jar; the NeoForge tag of master sets the notes, "latest" and the modpack zip
+      - name: Download the release files
+        uses: actions/download-artifact@v7
+        with:
+          name: bettacraft-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
+          path: release-files
+
+      - name: Check the release files
+        run: |
+          ls -l release-files
+          test -s "$NOTES"
+          test -f "$MODPACK"
+          (cd release-files && sha256sum -c "${{ needs.tag.outputs.jar_name }}.sha256")
+
       - name: GitHub release
-        if: env.IS_TAG == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TYPE: ${{ needs.tag.outputs.type }}
@@ -244,80 +273,107 @@ jobs:
   # M74: the version of this tag (tools/ci/modrinth.py version; the facts come from tools/ci/release_tag.sh like above), and on the
   # NeoForge tag of master the project page (description, fields, AI disclosure, icon, gallery). M76: a job of its own with the
   # token; a re-run is safe (the same jar under the same version number is a notice, the page sync writes only what differs).
+  # Part C of M80.2: also the dry run of a manual start (prints what a tag would send, nothing is sent; with the token set it
+  # reads the project to plan against it, GET only), so the token never reaches a job that runs Gradle. No Gradle here.
   modrinth:
-    name: Modrinth ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
-    needs: [tag, release]
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.tag.outputs.modrinth == 'true' }}
+    name: Modrinth ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}${{ github.event_name != 'push' && ' (dry run)' || '' }}
+    needs: [tag, build, github]
+    # a pushed tag uploads after the GitHub release (only when the token and the project id are set); a manual start is the dry
+    # run (the github job is skipped there, which must not skip this one)
+    if: ${{ !cancelled() && needs.build.result == 'success' && (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.github.result == 'success' && needs.tag.outputs.modrinth == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     env:
-      IS_TAG: "true"
-      JAR: ${{ needs.tag.outputs.jar }}
+      IS_TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+      INPUT_LOADER: ${{ needs.tag.outputs.loader }}
+      JAR: release-files/${{ needs.tag.outputs.jar_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # the artifact keeps the paths below build/ (libs/<jar>, release-notes.md, distributions/)
-      - name: Jar and release notes of the release job
+      - name: Download the release files
         uses: actions/download-artifact@v7
         with:
           name: bettacraft-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
-          path: build
+          path: release-files
 
-      - name: Modrinth body of the release job
+      # the artifact keeps the folders below build/ (curseforge/, modrinth/)
+      - name: Modrinth body of the build job
         uses: actions/download-artifact@v7
         with:
           name: curseforge-description-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
           path: build
 
+      - name: Check the release files
+        run: |
+          ls -l release-files build/modrinth
+          test -s release-files/release-notes.md
+          (cd release-files && sha256sum -c "${{ needs.tag.outputs.jar_name }}.sha256")
+
       - name: Publish to Modrinth (${{ needs.tag.outputs.loader_name }})
-        id: modrinth
+        if: env.IS_TAG == 'true'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: python3 -I tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md
+
+      - name: Modrinth project page
+        if: env.IS_TAG == 'true' && needs.tag.outputs.modrinth_sync == 'true'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: python3 -I tools/ci/modrinth.py project --description build/modrinth/description.md
+
+      # M74: a manual run prints what a tag would send to Modrinth (nothing is sent; with the token set it reads the project, GET
+      # only)
+      - name: Modrinth payloads (dry run)
+        if: env.IS_TAG != 'true'
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
-          ls -l build/libs build/release-notes.md build/modrinth
-          python3 tools/ci/modrinth.py version --jar "$JAR" --changelog build/release-notes.md
-
-      - name: Modrinth project page
-        if: needs.tag.outputs.modrinth_sync == 'true'
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-        run: python3 tools/ci/modrinth.py project --description build/modrinth/description.md
+          python3 -I tools/ci/modrinth.py version --jar "$JAR" --changelog release-files/release-notes.md --dry-run
+          python3 -I tools/ci/modrinth.py project --description build/modrinth/description.md --dry-run
 
   # The dependencies of the loader on this branch: tools/ci/curseforge-<loader>.txt (slugs checked on their project pages, a wrong
-  # slug fails the upload). Required on Fabric: Fabric API and Forge Config API Port. M76: a job of its own with the token; a
-  # re-run uploads the file again (CurseForge keeps both: delete the older one on the project's Files page).
+  # slug fails the upload). Required on Fabric: Fabric API and Forge Config API Port. M76: a job of its own; the token is passed
+  # only in the with: of mc-publish (whether it is set comes as a flag from the tag job). A re-run uploads the file again
+  # (CurseForge keeps both: delete the older one on the project's Files page). No checkout and no Gradle.
   curseforge:
     name: CurseForge ${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.mc }}
-    needs: [tag, release]
+    needs: [tag, github]
     if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.tag.outputs.curseforge == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - name: Jar and release notes of the release job
+      - name: Download the release files
         uses: actions/download-artifact@v7
         with:
           name: bettacraft-${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}-${{ needs.tag.outputs.version }}
-          path: build
+          path: release-files
+
+      - name: Check the release files
+        run: |
+          ls -l release-files
+          test -s release-files/release-notes.md
+          (cd release-files && sha256sum -c "${{ needs.tag.outputs.jar_name }}.sha256")
 
       - name: Publish to CurseForge (${{ needs.tag.outputs.loader_name }})
-        # M76: pinned to the commit of v3.3.2 (was @v3.3)
+        # third-party action pinned to the commit of v3.3.2 (M76, was @v3.3; update the SHA by hand)
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
           curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           curseforge-dependencies: ${{ needs.tag.outputs.dependencies }}
-          files: ${{ needs.tag.outputs.jar }}
+          files: release-files/${{ needs.tag.outputs.jar_name }}
           name: Bettacraft ${{ needs.tag.outputs.version }} (${{ needs.tag.outputs.loader_name }} ${{ needs.tag.outputs.game_label }})
           version: ${{ needs.tag.outputs.version }}+${{ needs.tag.outputs.loader }}-${{ needs.tag.outputs.mc }}
           version-type: ${{ needs.tag.outputs.type }}
-          changelog-file: build/release-notes.md
+          changelog-file: release-files/release-notes.md
           loaders: ${{ needs.tag.outputs.loader }}
           # e.g. 26.1, 26.1.1 and 26.1.2 for the Fabric jar of 26.1.2 (fabric_game_versions)
           game-versions: ${{ needs.tag.outputs.game_versions }}

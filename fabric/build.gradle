@@ -475,6 +475,16 @@ repositories {
         forRepository { maven { name = 'shedaniel'; url = 'https://maven.shedaniel.me/' } }
         filter { includeGroup 'me.shedaniel.cloth' }
     }
+    // M80.2 (as Fast Craft Book M29): Fabric's own groups (loader, Fabric API, mappings, sponge-mixin, tiny-remapper) and Team
+    // Reborn Energy come only from the Fabric maven. Checked with an init script that printed, per configuration, the repository
+    // every module resolved from (ResolvedComponentResult.repositoryId): both resolved from maven.fabricmc.net only; the other mod
+    // groups already have their exclusiveContent above (common/build.gradle has net.fabricmc for its Mixin annotations). The
+    // others (Mojang, Maven Central, Loom's local folders) are the repositories Loom adds itself. A new group of one of these
+    // repositories goes into its filter, or it will not resolve.
+    exclusiveContent {
+        forRepository { maven { name = 'FabricMC'; url = 'https://maven.fabricmc.net/' } }
+        filter { includeGroupAndSubgroups 'net.fabricmc'; includeGroup 'teamreborn' }
+    }
 }
 
 // M52-final: the jar-in-jar libraries of mods on the Fabric dev runtime (the dev runtime does not load nested jars), extracted
@@ -521,11 +531,15 @@ configurations {
 // M52.5: -PexactFabricVersions runs the dev and production tasks with exactly fabric_loader_version and the Fabric API modules
 // of fabric_api_version (the dependencies of other mods would pull newer ones), to test the declared minimums, e.g.
 // gradlew runFabricGameTest -Pfabric_loader_version=0.16.1 -Pfabric_api_version=0.116.0+1.21.1 -PexactFabricVersions
+// M80.2: and with Forge Config API Port at forgeconfigapiport_min (the minimum of fabric.mod.json), compiled and run
 if (project.hasProperty('exactFabricVersions')) {
     dependencies {
         modImplementation enforcedPlatform("net.fabricmc.fabric-api:fabric-api-bom:${fabric_api_version}")
     }
-    configurations.configureEach { resolutionStrategy.force "net.fabricmc:fabric-loader:${fabric_loader_version}" }
+    configurations.configureEach {
+        resolutionStrategy.force "net.fabricmc:fabric-loader:${fabric_loader_version}"
+        resolutionStrategy.force "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_min}"
+    }
 }
 
 dependencies {
@@ -823,6 +837,7 @@ def replaceProperties = [
         mod_homepage   : mod_homepage,
         minecraft_version: minecraft_version,
         fabric_loader_version: fabric_loader_version,
+        forgeconfigapiport_min: forgeconfigapiport_min,
 ]
 tasks.named('processResources', ProcessResources).configure {
     inputs.properties replaceProperties
@@ -853,11 +868,16 @@ tasks.named('jar', Jar).configure {
 }
 tasks.named('compileJava') { dependsOn 'integrationSources' }
 def licenseModId = mod_id
-tasks.named('remapJar').configure {
+def releaseJarPrefix = "${mod_id}-fabric-${minecraft_version}-".toString()
+def releaseJarRules = jarRules
+tasks.named('remapJar').configure { task ->
     archiveClassifier = null
     // the workflows pick the release jars up from the root build/libs
     destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${licenseModId}" } }
+    // M80.2: the other Fabric versions of build/libs (and their .sha256) go first (gradle/verify-jar.gradle)
+    def jarFile = task.archiveFile
+    doFirst { releaseJarRules.dropOtherVersions(jarFile.get().asFile.parentFile, releaseJarPrefix, jarFile.get().asFile.name) }
 }
 
 // the released Fabric jar: our classes only (no dev, smoke or GameTest code, no NeoForge stubs), the right version, the
@@ -893,7 +913,10 @@ tasks.register('verifyFabricJar') {
                 exempt      : [~/^META-INF\/jars\/[^\/]+\.jar$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
-                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json']])
+                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json'],
+                // M80.2: only the Fabric descriptor; the expanded files where they are
+                foreign     : ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml'],
+                expanded    : ['pack.mcmeta', 'fabric.mod.json']])
         def problems = new ArrayList(scan.problems)
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }

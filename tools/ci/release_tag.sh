@@ -8,8 +8,8 @@
 #
 # Fails when the tag does not have that form, its mod version is not mod_version or its Minecraft version is not the
 # branch's minecraft_version (gradle.properties of the tagged commit). Writes version, loader, loader_name, mc, type
-# (alpha / beta / release), tag and jar to $GITHUB_OUTPUT (stdout without it), and (M69, so that release.yml is the same
-# file on every branch) the branch facts of the CurseForge upload:
+# (alpha / beta / release), tag, jar and jar_name (its file name alone) to $GITHUB_OUTPUT (stdout without it), and (M69, so
+# that release.yml is the same file on every branch) the branch facts of the CurseForge upload:
 #   java          java_version of gradle.properties (the Java of the game)
 #   game_versions the CurseForge game versions of the loader, one per line: minecraft_version for NeoForge,
 #                 fabric_game_versions (comma separated, e.g. 26.1,26.1.1,26.1.2) for Fabric
@@ -26,7 +26,8 @@
 #                 CHECK_BRANCH=true (M76) a tag fails unless its commit is on origin/<branch>
 set -euo pipefail
 
-prop() { grep "^$1=" gradle.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
+# "|| true": a missing property is an empty value for the checks below (their error message), not a silent exit (pipefail)
+prop() { { grep "^$1=" gradle.properties || true; } | head -1 | cut -d= -f2- | tr -d '\r'; }
 fail() { echo "::error::$1"; exit 1; }
 
 version=$(prop mod_version)
@@ -36,14 +37,14 @@ java=$(prop java_version)
 [ -n "$java" ] || fail "gradle.properties has no java_version"
 # M76: the branch that releases this Minecraft version: master (release_make_latest=true, Minecraft 1.21.1) or the port branch
 # named after its Minecraft version (1.21.11, 26.1.2, 26.2, 26.3); release_branch= in gradle.properties overrides it
-release_branch=$(prop release_branch || true)
+release_branch=$(prop release_branch)
 if [ -z "$release_branch" ]; then
   if [ "$(prop release_make_latest)" = true ]; then release_branch=master; else release_branch=$mc; fi
 fi
 
 if [ "${IS_TAG:-false}" = true ]; then
   tag=${GITHUB_REF_NAME:?GITHUB_REF_NAME is not set}
-  if [[ ! "$tag" =~ ^v([^+]+)\+([a-z]+)-([0-9][0-9A-Za-z.\-]*)$ ]]; then
+  if [[ ! "$tag" =~ ^v([^+]+)\+([a-z]+)-([0-9][0-9A-Za-z.-]*)$ ]]; then
     fail "tag $tag is not v<mod_version>+<loader>-<minecraft>, e.g. v$version+neoforge-$mc or v$version+fabric-$mc"
   fi
   tag_version=${BASH_REMATCH[1]}
@@ -86,7 +87,8 @@ if [ "$loader" = fabric ]; then
 else
   games=$mc
 fi
-games=$(echo "$games" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$')
+# "|| true" (also below): an empty list reaches the error message instead of ending the script silently (pipefail)
+games=$(echo "$games" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | { grep -v '^$' || true; })
 first=$(echo "$games" | head -1)
 last=$(echo "$games" | tail -1)
 if [ "$first" = "$last" ]; then game_label=$first; else game_label="$first-$last"; fi
@@ -94,7 +96,7 @@ echo "$games" | grep -qx "$mc" || fail "the CurseForge game versions of $loader 
 
 deps_file="tools/ci/curseforge-$loader.txt"
 [ -f "$deps_file" ] || fail "$deps_file is missing (the CurseForge dependencies of $loader on this branch)"
-deps=$(grep -v '^\s*\(#\|$\)' "$deps_file" | tr -d '\r')
+deps=$({ grep -v '^\s*\(#\|$\)' "$deps_file" || true; } | tr -d '\r')
 
 latest=false
 if [ "$type" = release ] && [ "$loader" = neoforge ] && [ "$(prop release_make_latest)" = true ]; then latest=true; fi
@@ -110,6 +112,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
   echo "type=$type"
   echo "tag=$tag"
   echo "jar=build/libs/bettacraft-$loader-$mc-$version.jar"
+  echo "jar_name=bettacraft-$loader-$mc-$version.jar"
   echo "java=$java"
   echo "game_label=$game_label"
   echo "latest=$latest"
