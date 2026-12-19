@@ -203,6 +203,8 @@ public enum Feature {
     COMPAT_ENDERIO("compat.enderio", null, List.of(), List.of(), "EnderIO", "Integration with EnderIO: the stainless steel recipe of its alloy smelter."),
     COMPAT_THERMAL("compat.thermal", null, List.of(), List.of(), "Thermal", "Integration with Thermal Expansion: the stainless steel recipe of its induction smelter."),
     COMPAT_JEI("compat.jei", null, List.of(), List.of(), "JEI", "Integration with JEI (and EMI / REI through JEI): our recipe categories, info pages and the hidden items of features that are off."),
+    /** M80.5: the "+" (recipe transfer) of JEI, REI and EMI into the food maker and the crucible. */
+    COMPAT_RECIPE_TRANSFER("compat.recipeTransfer", null, List.of(COMPAT_JEI), List.of(), "Recipe transfer (+ button)", "The + button of JEI, REI and EMI (and Fast Craft Book) at the recipes of the food maker and the crucible: it puts the ingredients, in the right amounts, from your inventory into the machine's inputs (shift: as many batches as fit) and chooses that recipe in the food maker; the crucible's fuel is left alone (off: no + button at those recipes)"),
     COMPAT_OVERLAYS("compat.overlays", null, List.of(), List.of(), "Jade, The One Probe, WTHIT", "The lines of tanks, bettas, filters and cultures in the overlay mods Jade, The One Probe and WTHIT (compat.overlayProvider picks which one)."),
     COMPAT_GUIDEME("compat.guideme", null, List.of(), List.of(), "GuideME handbook", "The Bettacraft handbook through GuideME (off: no handbook item and no handbook pages)."),
     COMPAT_BETTER_FISH_TANKS("compat.betterFishTanks", null, List.of(), List.of(), "Better Fish Tanks", "Integration with Better Fish Tanks: our filled fish bag and the betta bucket release their animal into a Better Fish Tanks tank."),
