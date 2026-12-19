@@ -6,7 +6,33 @@ version as release notes.
 
 ## [Unreleased]
 
+### Added
+- Hired aquarist: he opens wooden doors, fence gates and the wooden trapdoor on top of a ladder on his way and shuts each one
+  behind him (iron ones stay shut), and he climbs ladders, vines and scaffolding (and the ladders of other mods on NeoForge) up
+  and down; where stairs lead there too he takes the stairs.
+- Hired aquarist: water for the water change also from a water source within 8 blocks of his breeding basin (he walks there;
+  water-filled blocks count, no bucket needed; an endless source stays, a single one is used up like a bucket would use it).
+  In a small tank (a change of less than a bucket) he changes whole bottles of 250 mB, at least one and never below the
+  minimum fill, with a water bottle in his hand, the bottle sounds and "2 bottles (500 mB)" in the tank log.
+- `/bettacraft aquarist path [aquarist]`: the way the aquarist would take now, shown for ten seconds with particles (the
+  places to stand, the way, where it ends) and in the chat (complete or not, steps, nodes searched, where it ends); every
+  search of his also goes into the debug log (area `aquarist`).
+
 ### Fixed
+- Hired aquarist walked against a wall next to the way through it and then said "I can't get to my workplace": the way went to
+  the block of the basin or the tank nearest in a straight line, and he walked the part of a way that did not get there. He now
+  walks to the best place to stand next to the basin, chest, water source or tank that he can reach (floor, room, a view of
+  it), searches once more with four times the nodes and twice the range when the first search falls short, never walks a way
+  that does not get there, and then says at once where he cannot get to and from where ("(no way from x, y, z)"); that place
+  is left out of his rounds for a minute. He keeps his way while he gets on and only looks for a new one when he stands still
+  or a block on it changes. Assigning a breeding basin he cannot reach tells you so at once.
+- Hired aquarist: the complaint without water said "next to my workplace" only; it now says what to put where (a water block,
+  reservoir or pipe right next to the breeding basin, or a water source within 8 blocks), and for salt and brackish tanks that
+  they need salt water from a reservoir or pipe.
+- The alarm waypoint of the aquarist's warnings stayed after the animals were fed (by hand, by a feeder or by him): after every
+  feeding and in the care cycle of the tank the warnings still open are looked at again and the ones that are gone close at
+  once. A waypoint with several alarms names all of them still open (it kept the label of the first one). The waypoint of a
+  monitor alarm on the food value says "feeder nearly empty".
 - Pipe wrench: the stub of a closed side can be clicked from an angle, from above and from below. Each stub has a click box
   of 4 x 4 x 4 px in the pipe's block outline (not in its collision; also on every pipe of a bundle), and the side the wrench
   toggles is the part clicked: the arm or the stub hit, only a click on the middle takes the face clicked. Before, the stub
