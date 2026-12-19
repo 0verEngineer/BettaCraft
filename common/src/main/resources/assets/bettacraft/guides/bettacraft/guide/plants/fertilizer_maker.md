@@ -30,6 +30,8 @@ and 250 mB of water** into **250 mB of [liquid fertilizer](fertilizer.md)** (a b
   is short. A shaft of **Create** pointing at it drives it too (64 RPM for full work).
 * A redstone signal pauses it; a comparator reads how full the fertilizer tank is. Hoppers, AE2 and Refined Storage put
   kelp meal, nutrient salt and bottles in and take the filled bottles out.
+* **Recipe viewers:** JEI, REI and EMI show its mix on a page of its own (kelp meal, nutrient salt, 250 mB of water and an
+  empty bottle give a bottle of liquid fertilizer). Its ingredients are fixed, so the page has no **+**.
 
 ## Obtaining
 
