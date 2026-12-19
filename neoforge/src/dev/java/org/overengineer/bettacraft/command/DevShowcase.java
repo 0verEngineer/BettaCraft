@@ -600,6 +600,10 @@ public final class DevShowcase {
         // subadults, the last row (20 blocks further back: the ponds of the row before reach 21 blocks behind their row start)
         at = startRow(level, "Dicht besetzt");
         LOGGER.info("[showcase] M80.1 row: {}", DevShowcaseM801.build(level, at.offset(0, 0, 20)));
+        // M80.3: the hired aquarist finds his way (a door, a ladder under a trapdoor, a pool for the water, a one-block tank), far
+        // enough behind the M80.1 tanks (20 to 23 blocks behind their row start)
+        at = startRow(level, "Aquarist-Wege");
+        LOGGER.info("[showcase] M80.3 aquarist ways: {}", DevShowcaseM803.build(level, at.offset(0, 0, 30)));
     }
 
     /**
