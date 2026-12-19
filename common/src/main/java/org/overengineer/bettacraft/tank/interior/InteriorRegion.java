@@ -18,7 +18,8 @@ import net.minecraft.world.level.Level;
  * <p>
  * M10: the region covers the tank's bounding box; {@link #cells} says which tank blocks (cells of scale^3 interior
  * blocks) belong to the tank. Cells outside the shape are closed off by invisible walls on their faces towards the
- * shape (and get no floor), so nothing can be built there and the miniature leaves them empty.
+ * shape (and get no floor), so nothing can be built there and the miniature leaves them empty. M80.4: where a cell of the
+ * shape lies over such a cell (an overhang), the top layer of the empty cell is a real floor instead of wall.
  */
 public final class InteriorRegion {
     /** Max interior extent is 64 tank blocks * 16 = 1024; the spacing leaves room for walls and a gap. */
@@ -26,6 +27,12 @@ public final class InteriorRegion {
     public static final int GRID_WIDTH = 256;
     public static final int FLOOR_Y = 0;
     public static final int BASE_Y = 1;
+    /**
+     * M80.4: the layout of the shell. 1 = before M80.4: under an overhang (a cell of the shape with no cell below it, above
+     * the bottom) an invisible wall; 2 = a real floor there ({@code interior_floor}, the top layer of the empty cell below).
+     * Regions of older versions are converted once ({@link InteriorManager#upgradeShell}).
+     */
+    public static final int SHELL_VERSION = 2;
 
     private final int id;
     private int sizeX, sizeY, sizeZ;
@@ -39,6 +46,11 @@ public final class InteriorRegion {
     private boolean built;
     /** M53c: serial number of this allocation (ids are reused; 0 = a region of an earlier version). */
     private long serial;
+    /** M80.4: the layout its shell was built with ({@link #SHELL_VERSION}; a new region is built with the current one). */
+    private int shellVersion = SHELL_VERSION;
+    /** M80.4: the floor layers ({@link #floorAreas}), made once (the shape of a region never changes). */
+    @Nullable
+    private java.util.List<int[]> floorAreas;
     /** Tank blocks of the shape as a bit set over the cell grid (sizeX / scale ...), see {@link org.overengineer.bettacraft.tank.TankShape#encode}. */
     private byte[] cells;
     /** Equipment and floating plants inside the region (PLAN 7.3), kept up to date by block updates. */
@@ -107,6 +119,52 @@ public final class InteriorRegion {
     public boolean built() { return built; }
     public long serial() { return serial; }
     void setSerial(long serial) { this.serial = serial; }
+    public int shellVersion() { return shellVersion; }
+    /** M80.4: sets the layout (the build and the conversion; GameTests make a region of an older layout with it). */
+    public void setShellVersion(int v) { this.shellVersion = v; }
+
+    /**
+     * M80.4: every floor layer of the region as world boxes {@code {x0, y, z0, x1, z1}}: first the bottom floor (y =
+     * {@link #FLOOR_Y}, the whole box; under a cell outside the shape it is wall), then one for each cell of the shape with
+     * no cell of the shape below it above the bottom (an overhang): the top layer of the empty cell below it.
+     */
+    public java.util.List<int[]> floorAreas() {
+        java.util.List<int[]> a = floorAreas;
+        if (a != null) return a;
+        a = new java.util.ArrayList<>();
+        int x0 = originX(), z0 = originZ(), s = Math.max(1, scale);
+        a.add(new int[]{x0, FLOOR_Y, z0, x0 + sizeX - 1, z0 + sizeZ - 1});
+        for (int cy = 1; cy < cellsY(); cy++)
+            for (int cz = 0; cz < cellsZ(); cz++)
+                for (int cx = 0; cx < cellsX(); cx++) {
+                    if (hasCell(cx, cy, cz) && !hasCell(cx, cy - 1, cz)) {
+                        a.add(new int[]{x0 + cx * s, BASE_Y + cy * s - 1, z0 + cz * s, x0 + cx * s + s - 1, z0 + cz * s + s - 1});
+                    }
+                }
+        a = java.util.List.copyOf(a);
+        floorAreas = a;
+        return a;
+    }
+
+    /** M80.4: whether the shape has a floor above the bottom (a cell of the shape over a cell outside it). */
+    public boolean hasOverhangs() {
+        return floorAreas().size() > 1;
+    }
+
+    /**
+     * M80.4: whether the world position is a floor block of the region: the bottom floor under a cell of the shape, or the
+     * floor under an overhang (the top layer of the empty cell below a cell of the shape).
+     */
+    public boolean isFloorAt(int wx, int wy, int wz) {
+        int lx = wx - originX(), lz = wz - originZ(), above = wy - BASE_Y + 1, s = Math.max(1, scale);
+        if (lx < 0 || lz < 0 || lx >= sizeX || lz >= sizeZ || above < 0 || above % s != 0) return false;
+        int cx = lx / s, cy = above / s, cz = lz / s;
+        return hasCell(cx, cy, cz) && (cy == 0 || !hasCell(cx, cy - 1, cz));
+    }
+
+    public boolean isFloorAt(BlockPos p) {
+        return isFloorAt(p.getX(), p.getY(), p.getZ());
+    }
     void setBuilt(boolean built) { this.built = built; }
     public InteriorEquipment equipment() { return equipment; }
     public org.overengineer.bettacraft.plants.PlantIndex plants() { return plants; }
@@ -189,6 +247,7 @@ public final class InteriorRegion {
         if (owner != null) t.putUUID("owner", owner);
         t.putBoolean("built", built);
         if (serial != 0) t.putLong("serial", serial);
+        t.putInt("shell", shellVersion);
         t.put("equipment", equipment.save());
         t.putByteArray("cells", cells.clone());
         t.put("plants", plants.saveAll());
@@ -209,6 +268,7 @@ public final class InteriorRegion {
                 t.contains("cells", net.minecraft.nbt.Tag.TAG_BYTE_ARRAY) ? t.getByteArray("cells") : null);
         r.built = t.getBoolean("built");
         r.serial = t.getLong("serial");
+        r.shellVersion = t.getInt("shell"); // M80.4: 0 / 1 = an older layout, converted on first use
         r.equipment.load(t.getCompound("equipment"));
         r.plants.load(t.getCompound("plants"));
         return r;

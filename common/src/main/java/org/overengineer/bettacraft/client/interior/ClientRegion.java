@@ -109,13 +109,14 @@ public final class ClientRegion {
             long key = SectionPos.asLong(s.sx(), s.sy(), s.sz());
             if (s.nonAir() > 0) m.put(key, s);
             else m.remove(key);
-            int cx = s.sx() >> 1, cy = Math.max(0, s.sy()) >> 1, cz = s.sz() >> 1;
+            int ws = Math.max(0, InteriorSnapshot.worldSection(s.sy())); // M80.4: a floor section lies in its floors' world section
+            int cx = s.sx() >> 1, cy = ws >> 1, cz = s.sz() >> 1;
             // neighbours for face culling across the border (cheap: only the touching ones are rebuilt)
             for (int dx = -1; dx <= 1; dx++)
                 for (int dy = -1; dy <= 1; dy++)
                     for (int dz = -1; dz <= 1; dz++) {
                         if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1) continue;
-                        int nsx = s.sx() + dx, nsy = Math.max(0, s.sy()) + dy, nsz = s.sz() + dz;
+                        int nsx = s.sx() + dx, nsy = ws + dy, nsz = s.sz() + dz;
                         if (nsx < 0 || nsy < 0 || nsz < 0) continue;
                         dirtyCells.add(SectionPos.asLong(nsx >> 1, nsy >> 1, nsz >> 1));
                     }
@@ -137,7 +138,7 @@ public final class ClientRegion {
         int[] spongeShape = org.overengineer.bettacraft.equipment.SegmentBlock.spongeShape(scale);
         java.util.ArrayList<Bubbler> bub = new java.util.ArrayList<>();
         for (InteriorSnapshot.Section s : sections.values()) {
-            if (s.sy() == InteriorSnapshot.FLOOR_SY) continue;
+            if (InteriorSnapshot.isFloorSection(s.sy())) continue;
             boolean any = false;
             for (BlockState st : s.palette()) any |= isFilterAnchor(st) || isBubbler(st);
             if (!any) continue;
@@ -215,28 +216,33 @@ public final class ClientRegion {
     }
 
     static long cellOf(InteriorSnapshot.Section s) {
-        return SectionPos.asLong(s.sx() >> 1, Math.max(0, s.sy()) >> 1, s.sz() >> 1);
+        return SectionPos.asLong(s.sx() >> 1, Math.max(0, InteriorSnapshot.worldSection(s.sy())) >> 1, s.sz() >> 1);
     }
 
     Long2ObjectOpenHashMap<InteriorSnapshot.Section> sectionsSnapshot() {
         return sections;
     }
 
-    /** Block at interior-local coordinates (0,0,0 = first block above the floor; y = -1 is the floor substrate). */
+    /**
+     * Block at interior-local coordinates (0,0,0 = first block above the floor; y = -1 is the floor substrate; M80.4: the floor
+     * under an overhang, the top layer of the empty cell below it, gives its substrate too).
+     */
     public BlockState get(int lx, int ly, int lz) {
         return get(sections, lx, ly, lz, sizeX, sizeY, sizeZ);
     }
 
     static BlockState get(Long2ObjectOpenHashMap<InteriorSnapshot.Section> map, int lx, int ly, int lz, int sizeX, int sizeY, int sizeZ) {
         if (lx < 0 || ly < -1 || lz < 0 || lx >= sizeX || ly >= sizeY || lz >= sizeZ) return AIR;
-        if (ly == -1) {
-            InteriorSnapshot.Section s = map.get(SectionPos.asLong(lx >> 4, InteriorSnapshot.FLOOR_SY, lz >> 4));
-            return s == null ? AIR : s.palette()[s.indices()[InteriorSnapshot.index(lx & 15, 0, lz & 15)]];
-        }
         int wy = ly + InteriorRegion.BASE_Y; // world y in the interior dimension; x/z origins are chunk aligned
-        InteriorSnapshot.Section s = map.get(SectionPos.asLong(lx >> 4, wy >> 4, lz >> 4));
-        if (s == null) return AIR;
-        return s.palette()[s.indices()[InteriorSnapshot.index(lx & 15, wy & 15, lz & 15)]];
+        int i = InteriorSnapshot.index(lx & 15, wy & 15, lz & 15);
+        if (ly >= 0) {
+            InteriorSnapshot.Section s = map.get(SectionPos.asLong(lx >> 4, wy >> 4, lz >> 4));
+            BlockState b = s == null ? AIR : s.palette()[s.indices()[i]];
+            if (!b.isAir()) return b;
+        }
+        // the floor substrate (shell blocks are not in the snapshot)
+        InteriorSnapshot.Section f = map.get(SectionPos.asLong(lx >> 4, InteriorSnapshot.floorSectionY(wy), lz >> 4));
+        return f == null ? AIR : f.palette()[f.indices()[i]];
     }
 
     @Nullable

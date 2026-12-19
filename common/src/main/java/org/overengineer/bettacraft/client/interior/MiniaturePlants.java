@@ -254,7 +254,7 @@ public final class MiniaturePlants {
             int[] b = m.rootBoxes;
             if (b.length == 0) continue;
             for (InteriorSnapshot.Section s : changed) {
-                if (s.sy() == InteriorSnapshot.FLOOR_SY) continue;
+                if (InteriorSnapshot.isFloorSection(s.sy())) continue;
                 int x0 = (s.sx() << 4) - 1, y0 = (s.sy() << 4) - InteriorRegion.BASE_Y - 1, z0 = (s.sz() << 4) - 1;
                 int x1 = x0 + 17, y1 = y0 + 17, z1 = z0 + 17;
                 boolean hit = false;

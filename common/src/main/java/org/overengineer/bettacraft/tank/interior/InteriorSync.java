@@ -352,7 +352,9 @@ public final class InteriorSync {
         InteriorRegion r = InteriorRegions.get(level.getServer()).get(id);
         if (r == null || !r.built()) return;
         int sx = (pos.getX() >> 4) - (r.originX() >> 4), sz = (pos.getZ() >> 4) - (r.originZ() >> 4);
-        if (r.containsInterior(pos)) {
+        // M80.4: a floor block (the bottom floor, or the floor under an overhang, which lies inside the interior volume)
+        boolean floor = r.isFloorAt(pos);
+        if (!floor && r.containsInterior(pos)) {
             if (oldState == newState) return;
             State st = state(level.getServer(), r);
             st.dirty.add(sectionKey(sx, pos.getY() >> 4, sz));
@@ -369,12 +371,15 @@ public final class InteriorSync {
                 org.overengineer.bettacraft.plants.InteriorPlants.onRootGone(r, r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()));
             }
             InteriorRegions.get(level.getServer()).setDirty();
-        } else if (pos.getY() == InteriorRegion.FLOOR_Y && r.localX(pos.getX()) >= 0 && r.localX(pos.getX()) < r.sizeX()
-                && r.localZ(pos.getZ()) >= 0 && r.localZ(pos.getZ()) < r.sizeZ()) {
+        } else if (floor) {
             State st = state(level.getServer(), r);
-            st.dirty.add(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz));
+            st.dirty.add(sectionKey(sx, InteriorSnapshot.floorSectionY(pos.getY()), sz));
             st.fromDisk = false;
             touch(id);
+            if (pos.getY() != InteriorRegion.FLOOR_Y) { // the ground of the small animals on the terrace
+                InteriorObstacles.invalidate(id, r.localX(pos.getX()), r.localY(pos.getY()), r.localZ(pos.getZ()));
+                InteriorGround.invalidate(id, r.localX(pos.getX()), r.localZ(pos.getZ()));
+            }
             if (Substrate.isFloor(oldState) && Substrate.isFloor(newState)) {
                 boolean was = oldState.getValue(InteriorFloorBlock.SUBSTRATE), is = newState.getValue(InteriorFloorBlock.SUBSTRATE);
                 if (was != is) {
@@ -387,14 +392,12 @@ public final class InteriorSync {
 
     /** Hook from {@code ServerLevel#sendBlockUpdated} with an unchanged state: block entity data changed (floor substrate). */
     public static void onBlockEntityUpdated(ServerLevel level, BlockPos pos) {
-        if (!InteriorManager.isInterior(level) || pos.getY() != InteriorRegion.FLOOR_Y) return;
+        if (!InteriorManager.isInterior(level)) return;
         int id = InteriorRegion.idAt(pos.getX(), pos.getZ());
         InteriorRegion r = InteriorRegions.get(level.getServer()).get(id);
-        if (r == null || !r.built()) return;
-        int lx = r.localX(pos.getX()), lz = r.localZ(pos.getZ());
-        if (lx < 0 || lz < 0 || lx >= r.sizeX() || lz >= r.sizeZ()) return;
+        if (r == null || !r.built() || !r.isFloorAt(pos)) return; // M80.4: any floor layer
         State st = state(level.getServer(), r);
-        st.dirty.add(sectionKey((pos.getX() >> 4) - (r.originX() >> 4), InteriorSnapshot.FLOOR_SY, (pos.getZ() >> 4) - (r.originZ() >> 4)));
+        st.dirty.add(sectionKey((pos.getX() >> 4) - (r.originX() >> 4), InteriorSnapshot.floorSectionY(pos.getY()), (pos.getZ() >> 4) - (r.originZ() >> 4)));
         st.fromDisk = false;
         touch(id);
     }
@@ -968,9 +971,12 @@ public final class InteriorSync {
         int x0 = r.originX(), z0 = r.originZ();
         int y1 = InteriorRegion.BASE_Y + r.sizeY() - 1;
         int sx = chunk.getPos().x - (x0 >> 4), sz = chunk.getPos().z - (z0 >> 4);
-        int before = snap.nonAir();
-        encodeSection(chunk, r, sx, InteriorSnapshot.FLOOR_SY, sz, buf, snap, false);
-        if (snap.nonAir() > before) counts.put(sectionKey(sx, InteriorSnapshot.FLOOR_SY, sz), snap.nonAir() - before);
+        int before;
+        for (int fsy : floorSections(r, chunk.getPos().x, chunk.getPos().z)) { // M80.4: the floors under overhangs too
+            before = snap.nonAir();
+            encodeSection(chunk, r, sx, fsy, sz, buf, snap, false);
+            if (snap.nonAir() > before) counts.put(sectionKey(sx, fsy, sz), snap.nonAir() - before);
+        }
         for (int sy = InteriorRegion.BASE_Y >> 4; sy <= y1 >> 4; sy++) {
             before = snap.nonAir();
             encodeSection(chunk, r, sx, sy, sz, buf, snap, false);
@@ -980,7 +986,24 @@ public final class InteriorSync {
         return false;
     }
 
-    /** Encodes one section (region-relative chunk sx/sz, world section sy or {@link InteriorSnapshot#FLOOR_SY}). */
+    /**
+     * M80.4: the floor pseudo sections of one chunk column (world chunk cx/cz): the bottom floor's ({@link InteriorSnapshot#FLOOR_SY})
+     * and the ones of the floors under overhangs in it.
+     */
+    static int[] floorSections(InteriorRegion r, int cx, int cz) {
+        java.util.List<int[]> areas = r.floorAreas();
+        if (areas.size() == 1) return new int[]{InteriorSnapshot.FLOOR_SY};
+        it.unimi.dsi.fastutil.ints.IntRBTreeSet out = new it.unimi.dsi.fastutil.ints.IntRBTreeSet();
+        out.add(InteriorSnapshot.FLOOR_SY);
+        for (int i = 1; i < areas.size(); i++) {
+            int[] a = areas.get(i);
+            if (a[3] >> 4 < cx || a[0] >> 4 > cx || a[4] >> 4 < cz || a[2] >> 4 > cz) continue;
+            out.add(InteriorSnapshot.floorSectionY(a[1]));
+        }
+        return out.toIntArray();
+    }
+
+    /** Encodes one section (region-relative chunk sx/sz, world section sy or a floor section, {@link InteriorSnapshot#isFloorSection}). */
     static void encodeSection(ServerLevel level, InteriorRegion r, int sx, int sy, int sz, BlockState[] buf, InteriorSnapshot snap, boolean keepEmpty) {
         encodeSection(level.getChunk((r.originX() >> 4) + sx, (r.originZ() >> 4) + sz), r, sx, sy, sz, buf, snap, keepEmpty);
     }
@@ -991,14 +1014,15 @@ public final class InteriorSync {
         int x1 = x0 + r.sizeX() - 1, y0 = InteriorRegion.BASE_Y, y1 = y0 + r.sizeY() - 1, z1 = z0 + r.sizeZ() - 1;
         int cx = (x0 >> 4) + sx, cz = (z0 >> 4) + sz;
         java.util.Arrays.fill(buf, null);
-        if (sy == InteriorSnapshot.FLOOR_SY) {
+        if (InteriorSnapshot.isFloorSection(sy)) {
+            int ws = InteriorSnapshot.worldSection(sy); // M80.4: the floors of this world section (the bottom one: y 0)
             for (BlockEntity be : chunk.getBlockEntities().values()) {
                 BlockPos p = be.getBlockPos();
-                if (p.getY() != InteriorRegion.FLOOR_Y || !(be instanceof InteriorFloorBlockEntity f)) continue;
-                if (p.getX() < x0 || p.getX() > x1 || p.getZ() < z0 || p.getZ() > z1) continue;
+                if (p.getY() >> 4 != ws || !(be instanceof InteriorFloorBlockEntity f)) continue;
+                if (p.getX() < x0 || p.getX() > x1 || p.getZ() < z0 || p.getZ() > z1 || !r.isFloorAt(p)) continue;
                 if (!f.getBlockState().is(org.overengineer.bettacraft.registry.ModBlocks.INTERIOR_FLOOR.get())
                         || !f.getBlockState().getValue(InteriorFloorBlock.SUBSTRATE)) continue; // M17: stale block entity
-                buf[InteriorSnapshot.index(p.getX() & 15, 0, p.getZ() & 15)] = f.substrate();
+                buf[InteriorSnapshot.index(p.getX() & 15, p.getY() & 15, p.getZ() & 15)] = f.substrate();
             }
             snap.addSection(sx, sy, sz, buf, keepEmpty);
             return;

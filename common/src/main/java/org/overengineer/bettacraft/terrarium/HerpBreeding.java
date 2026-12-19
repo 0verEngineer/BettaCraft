@@ -390,14 +390,11 @@ public final class HerpBreeding {
         BlockPos at = region.toWorld(lx, ly, lz);
         if (!interior.getBlockState(at).isAir()) return null;
         if (ly + 1 < region.sizeY() && !interior.getBlockState(at.above()).isAir()) return null;
-        BlockState ground;
-        if (ly == 0) {
-            BlockPos floor = new BlockPos(wx, InteriorRegion.FLOOR_Y, wz);
-            var sub = Substrate.active(interior, floor);
+        BlockState ground = interior.getBlockState(at.below());
+        if (Substrate.isFloor(ground)) { // the bottom floor, or (M80.4) the floor under an overhang
+            var sub = Substrate.active(interior, at.below());
             if (sub == null) return null;
             ground = sub.substrate();
-        } else {
-            ground = interior.getBlockState(at.below());
         }
         if (!ground.is(nestGround)) return null;
         double fx = (t.sizeX() - 2 * TankTerrain.MARGIN) / region.sizeX(), fy = (t.sizeY() - 2 * TankTerrain.MARGIN) / region.sizeY(),

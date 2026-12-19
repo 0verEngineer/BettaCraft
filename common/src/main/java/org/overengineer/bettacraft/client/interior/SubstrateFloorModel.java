@@ -19,7 +19,8 @@ import org.overengineer.bettacraft.tank.interior.InteriorFloorBlockEntity;
 
 /**
  * Interior floor with substrate (PLAN 7.2): the floor block shows the model of its substrate block (from the block
- * entity's model data); tint (e.g. grass) is passed through to the substrate's block colour.
+ * entity's model data); tint (e.g. grass) is passed through to the substrate's block colour. M80.4: only on top; the sides
+ * and the underside stay the plain floor (the floor under an overhang is seen from below).
  */
 public final class SubstrateFloorModel extends WrappedModel {
     public SubstrateFloorModel(BakedModel original) {
@@ -44,7 +45,15 @@ public final class SubstrateFloorModel extends WrappedModel {
     public List<BakedQuad> quads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelValues data, @Nullable RenderType renderType) {
         BlockState s = bare(state) ? null : substrate(data);
         if (s == null) return super.quads(state, side, rand, data, renderType);
-        return ClientPlatform.get().quads(Minecraft.getInstance().getBlockRenderer().getBlockModel(s), s, side, rand, renderType);
+        BakedModel sub = Minecraft.getInstance().getBlockRenderer().getBlockModel(s);
+        if (side != null && side != Direction.UP) {
+            // M80.4: the substrate lies on top; the sides and the underside show the plain floor (seen from below under an
+            // overhang, and at the edge of its terrace), once: in the first layer of the substrate
+            java.util.Iterator<RenderType> first = ClientPlatform.get().layers(sub, s, rand).iterator();
+            if (renderType != null && first.hasNext() && first.next() != renderType) return List.of();
+            return super.quads(state, side, rand, data, null);
+        }
+        return ClientPlatform.get().quads(sub, s, side, rand, renderType);
     }
 
     @Override

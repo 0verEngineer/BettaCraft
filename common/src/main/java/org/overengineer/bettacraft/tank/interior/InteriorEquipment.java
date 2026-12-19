@@ -327,7 +327,8 @@ public final class InteriorEquipment {
                     int pc = org.overengineer.bettacraft.plumbing.interior.PlumbingBlock.code(s);
                     if (pc != 0) plumbing.put(k, pc);
                 });
-        InteriorWorldOps.forEachBlock(interior, x0, InteriorRegion.FLOOR_Y, z0, x0 + r.sizeX() - 1, InteriorRegion.FLOOR_Y, z0 + r.sizeZ() - 1,
+        // M80.4: every floor layer, the bottom one and the floor under each overhang
+        for (int[] a : r.floorAreas()) InteriorWorldOps.forEachBlock(interior, a[0], a[1], a[2], a[3], a[1], a[4],
                 (x, y, z, s) -> {
                     if (!s.is(ModBlocks.INTERIOR_FLOOR.get())) return;
                     floorBlocks++;

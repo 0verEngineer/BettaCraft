@@ -255,7 +255,7 @@ class SchemaMigrationTest {
         assertEquals(4, Schemas.BETTA.currentVersion());
         assertEquals(1, Schemas.TANK_REF.currentVersion());
         assertEquals(1, Schemas.FEEDER.currentVersion());
-        assertEquals(5, Schemas.INTERIOR_REGIONS.currentVersion());
+        assertEquals(6, Schemas.INTERIOR_REGIONS.currentVersion());
         assertEquals(2, Schemas.INTERIOR_FLOOR.currentVersion());
         assertEquals(1, Schemas.INTERIOR_RETURN.currentVersion());
         assertEquals(2, Schemas.EXTERNAL_FILTER.currentVersion());
@@ -367,6 +367,25 @@ class SchemaMigrationTest {
         assertFalse(r2.getCompound("equipment").getBoolean("rescan"), "existing equipment untouched");
         assertEquals(4, r2.getCompound("equipment").getInt("substrate"));
         assertEquals(3, out.getInt("next_id"));
+    }
+
+    /**
+     * Frozen M80.3 (v5) interior regions SavedData: every region gets the shell layout 1 (wall under overhangs, converted by
+     * the game on first use); a region that already says its layout keeps it, the rest stays.
+     */
+    @Test
+    void interiorRegionsV5ToV6MarksTheOldShell() {
+        CompoundTag v5 = snbt("{schema:5,next_id:3,dead:[I;1],regions:[{id:2,size:[I;32,32,16],scale:16,tank_dim:\"minecraft:overworld\","
+                + "tank_min:[I;0,64,0],built:1b,equipment:{},cells:[B;14B],plants:{list:[],next_id:1}},{id:0,size:[I;16,16,16],scale:16,"
+                + "tank_dim:\"minecraft:overworld\",tank_min:[I;9,64,0],built:1b,shell:2,equipment:{},cells:[B;1B],plants:{list:[],next_id:1}}]}");
+        CompoundTag out = Schemas.INTERIOR_REGIONS.migrate(v5);
+        assertEquals(Schemas.INTERIOR_REGIONS.currentVersion(), Schema.read(out));
+        net.minecraft.nbt.ListTag list = out.getList("regions", 10);
+        assertEquals(2, list.size(), "the regions stay");
+        assertEquals(1, list.getCompound(0).getInt("shell"), "written before M80.4: the old shell");
+        assertArrayEquals(new byte[]{14}, list.getCompound(0).getByteArray("cells"), "the shape stays");
+        assertEquals(2, list.getCompound(1).getInt("shell"), "a layout already written stays");
+        assertArrayEquals(new int[]{1}, out.getIntArray("dead"));
     }
 
     /**
