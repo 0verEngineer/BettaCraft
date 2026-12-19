@@ -1234,6 +1234,8 @@ idea {
 //   -Pcompare : run/compare-mods (M36: DragN's Just Bettas + GeckoLib + TerraBlender of ATM10AA) for runClient and runServer:
 //               only to compare the size of our bettas with theirs (the M36 client smoke puts one of theirs next to ours);
 //               never in the jar, the repo or the README
+//   -Pfcb     : <runRoot>/fcb-mods (M80.5: Fast Craft Book from CurseForge) for runClient: its recipe book takes a JEI category only
+//               with a transfer handler; the client smoke -Psmoketestm805 checks the book's transfer into the food maker and crucible
 //   -Ppipes   : <runRoot>/pipe-mods (M61: Modern Dynamics from Modrinth, pinned in m59's list) for runClient, runServer and
 //               runGameTestServer; the client smoke -Psmoketestm61 then puts its fluid pipes next to our blocks and joins the world
 //               again (Modern Dynamics calls sendBlockUpdated with null states on the client, the NPE of 1.43)
@@ -1262,6 +1264,8 @@ def extraMods = [
         [dir: rootProject.file(runRoot + '/facade-mods'), on: withGroup('facades'), tasks: ['runClient', 'runServer', 'runGameTestServer']],
         [dir: rootProject.file(runRoot + '/pipe-mods'), on: withGroup('pipes'), tasks: ['runClient', 'runServer', 'runGameTestServer']],
         [dir: rootProject.file(runRoot + '/compare-mods'), on: project.hasProperty('compare'), tasks: ['runClient', 'runServer']],
+        // M80.5: Fast Craft Book (CurseForge, the author's own mod): its book uses our JEI transfer handlers (client only)
+        [dir: rootProject.file(runRoot + '/fcb-mods'), on: project.hasProperty('fcb'), tasks: ['runClient']],
         [dir: rootProject.file(runRoot + '/integration-mods'), on: integration, tasks: ['runClient', 'runServer', 'runGameTestServer']],
         // the Aether stays out of the dev client: the mixin of Accessories (in its jar) finds no target there and the client crashes
         [dir: rootProject.file(runRoot + '/zoo-mods'), on: zoo, tasks: ['runClient', 'runServer', 'runGameTestServer'], notOnClient: ['aether-']],
@@ -1556,7 +1560,7 @@ tasks.register('runMultiplayerTest') {
         // Create, Create Aeronautics and Sable on the server and both clients (a tank turns on a bearing, DevSmokeMP)
         def mpCreate = project.hasProperty('create')
         // M52d: the groups of this branch's run root (run/<minecraft>/...; the list named the 1.21.1 folders under run/)
-        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
+        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'fcb-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
             (rootProject.file(d).listFiles() ?: []).findAll { it.name.endsWith('.jar') }.each { j ->
                 ['mods', 'client1/mods', 'client2/mods'].each { m ->
                     def dst = new File(runDir, "${m}/${j.name}")
