@@ -8,8 +8,8 @@
 #
 # Fails when the tag does not have that form, its mod version is not mod_version or its Minecraft version is not the
 # branch's minecraft_version (gradle.properties of the tagged commit). Writes version, loader, loader_name, mc, type
-# (alpha / beta / release), tag and jar to $GITHUB_OUTPUT (stdout without it), and (M69, so that release.yml is the same
-# file on every branch) the branch facts of the CurseForge upload:
+# (alpha / beta / release), tag, jar and jar_name (its file name alone) to $GITHUB_OUTPUT (stdout without it), and (M69, so
+# that release.yml is the same file on every branch) the branch facts of the CurseForge upload:
 #   java          java_version of gradle.properties (the Java of the game)
 #   game_versions the CurseForge game versions of the loader, one per line: minecraft_version for NeoForge,
 #                 fabric_game_versions (comma separated, e.g. 26.1,26.1.1,26.1.2) for Fabric
@@ -110,6 +110,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
   echo "type=$type"
   echo "tag=$tag"
   echo "jar=build/libs/bettacraft-$loader-$mc-$version.jar"
+  echo "jar_name=bettacraft-$loader-$mc-$version.jar"
   echo "java=$java"
   echo "game_label=$game_label"
   echo "latest=$latest"
