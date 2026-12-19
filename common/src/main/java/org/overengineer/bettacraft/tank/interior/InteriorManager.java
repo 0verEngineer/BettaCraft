@@ -90,6 +90,7 @@ public final class InteriorManager {
             return;
         }
         InteriorRegion region = regionFor((ServerLevel) player.level(), controller);
+        upgradeShell(player.level().getServer(), region); // M80.4
         if (region.built()) {
             teleportInto(player, region);
         } else {
@@ -207,6 +208,7 @@ public final class InteriorManager {
     public static void checkRegionOwner(ServerLevel tankLevel, TankBlockEntity controller) {
         TankData t = controller.getTank();
         InteriorRegion r = InteriorRegions.get(tankLevel.getServer()).get(t.regionId());
+        if (r != null && ownedBy(r, tankLevel, t)) upgradeShell(tankLevel.getServer(), r); // M80.4: once, on the first tick
         if (r == null || ownedBy(r, tankLevel, t)) return;
         LOGGER.warn("Tank {} at {} points to interior region {} of tank {} at {}: it lets it go", t.id(), t.anchor(), r.id(), r.tankId(),
                 r.tankMin());
@@ -218,6 +220,7 @@ public final class InteriorManager {
     public static InteriorRegion ensureRegion(ServerLevel tankLevel, TankBlockEntity controller) {
         InteriorRegion r = regionFor(tankLevel, controller);
         if (!r.built()) buildShell(tankLevel.getServer(), r);
+        else upgradeShell(tankLevel.getServer(), r); // M80.4
         return r;
     }
 
@@ -289,6 +292,7 @@ public final class InteriorManager {
     static void finishShell(MinecraftServer server, ServerLevel level, InteriorRegion r, LongSet touched, double ms, String mode) {
         InteriorWorldOps.resendChunks(level, touched);
         r.setBuilt(true);
+        r.setShellVersion(InteriorRegion.SHELL_VERSION); // M80.4: built with the current layout
         r.equipment().markNeedsScan(); // M25: count the floor of the new shell (water chemistry)
         InteriorRegions.get(server).setDirty();
         if (org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug) org.overengineer.bettacraft.debug.LogArea.INTERIOR.debug("Built interior region {} ({}x{}x{}, scale {}) {} in {} ms main thread, {} chunks", r.id(), r.sizeX(), r.sizeY(),
@@ -316,15 +320,18 @@ public final class InteriorManager {
             if (ix0 > ix1 || iz0 > iz1) continue;
             InteriorWorldOps.fill(level, ix0, b[1], iz0, ix1, b[4], iz1, i == 0 ? floor : wall, touched);
         }
-        if (!r.fullBox()) buildShapeWalls(level, r, ax, bx, az, bz, wall, touched);
+        if (!r.fullBox()) buildShapeWalls(level, r, ax, bx, az, bz, wall, floor, touched);
     }
 
     /**
      * M10: closes off the cells of the bounding box that are not part of the tank's shape. Each such cell gets a wall
      * layer (one block thick, inside the cell) on every face towards a cell of the shape, and wall instead of floor
      * below it; the rest of it stays air that nobody can reach. Only the part inside the chunk column [ax..bx] x [az..bz].
+     * M80.4: below a cell of the shape (an overhang) the top layer of the empty cell is floor instead of wall, all of it (also
+     * where a side wall meets it: the edge of the terrace is flush with the invisible wall, no gap).
      */
-    static void buildShapeWalls(ServerLevel level, InteriorRegion r, int ax, int bx, int az, int bz, BlockState wall, LongSet touched) {
+    static void buildShapeWalls(ServerLevel level, InteriorRegion r, int ax, int bx, int az, int bz, BlockState wall, BlockState floor,
+                                LongSet touched) {
         int s = r.scale(), x0 = r.originX(), z0 = r.originZ();
         int cxa = Math.max(0, Math.floorDiv(ax - x0, s)), cxb = Math.min(r.cellsX() - 1, Math.floorDiv(bx - x0, s));
         int cza = Math.max(0, Math.floorDiv(az - z0, s)), czb = Math.min(r.cellsZ() - 1, Math.floorDiv(bz - z0, s));
@@ -335,7 +342,7 @@ public final class InteriorManager {
                     int lx = cx * s, ly = cy * s, lz = cz * s;
                     if (cy == 0) fillClipped(level, r, lx, -1, lz, lx + s - 1, -1, lz + s - 1, ax, bx, az, bz, wall, touched);
                     for (Direction d : Direction.values()) {
-                        if (!r.hasCell(cx + d.getStepX(), cy + d.getStepY(), cz + d.getStepZ())) continue;
+                        if (d == Direction.UP || !r.hasCell(cx + d.getStepX(), cy + d.getStepY(), cz + d.getStepZ())) continue;
                         int a0 = lx, a1 = lx + s - 1, b0 = ly, b1 = ly + s - 1, c0 = lz, c1 = lz + s - 1;
                         switch (d) {
                             case WEST -> a1 = a0;
@@ -347,6 +354,8 @@ public final class InteriorManager {
                         }
                         fillClipped(level, r, a0, b0, c0, a1, b1, c1, ax, bx, az, bz, wall, touched);
                     }
+                    // M80.4: the floor under an overhang (after the side walls, so it covers the whole layer)
+                    if (r.hasCell(cx, cy + 1, cz)) fillClipped(level, r, lx, ly + s - 1, lz, lx + s - 1, ly + s - 1, lz + s - 1, ax, bx, az, bz, floor, touched);
                 }
     }
 
@@ -357,6 +366,46 @@ public final class InteriorManager {
         int wz0 = Math.max(r.originZ() + lz0, az), wz1 = Math.min(r.originZ() + lz1, bz);
         if (wx0 > wx1 || wz0 > wz1) return;
         InteriorWorldOps.fill(level, wx0, InteriorRegion.BASE_Y + ly0, wz0, wx1, InteriorRegion.BASE_Y + ly1, wz1, state, touched);
+    }
+
+    /**
+     * M80.4: converts the shell of a region built before M80.4 once: under each overhang the wall layer becomes a real, empty
+     * floor (like the bottom floor without substrate). Whatever else lies there stays. Called when the tank is first ticked,
+     * entered or its region is used; a region without overhangs (or not built yet) only gets the new version number.
+     * Returns the number of floor blocks made.
+     */
+    public static int upgradeShell(MinecraftServer server, InteriorRegion r) {
+        if (r.shellVersion() >= InteriorRegion.SHELL_VERSION) return 0;
+        ServerLevel level = interiorLevel(server);
+        if (level == null) return 0;
+        int made = 0;
+        if (r.built() && r.hasOverhangs()) {
+            BlockState floor = ModBlocks.INTERIOR_FLOOR.get().defaultBlockState();
+            LongSet touched = new LongOpenHashSet();
+            List<int[]> areas = r.floorAreas();
+            for (int i = 1; i < areas.size(); i++) {
+                int[] a = areas.get(i);
+                for (int x = a[0]; x <= a[3]; x++)
+                    for (int z = a[2]; z <= a[4]; z++) {
+                        net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
+                        net.minecraft.world.level.chunk.LevelChunkSection sec = chunk.getSection(chunk.getSectionIndex(a[1]));
+                        BlockState now = sec.getBlockState(x & 15, a[1] & 15, z & 15);
+                        if (!now.isAir() && !now.is(ModBlocks.INTERIOR_WALL.get())) continue; // a block that is there stays
+                        sec.setBlockState(x & 15, a[1] & 15, z & 15, floor, false);
+                        chunk.markUnsaved();
+                        touched.add(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4));
+                        made++;
+                    }
+            }
+            InteriorWorldOps.resendChunks(level, touched);
+            r.equipment().markNeedsScan(); // the new floor counts (water chemistry)
+            InteriorSnapshots.drop(r.id());
+            InteriorSync.markAllDirty(r.id());
+        }
+        r.setShellVersion(InteriorRegion.SHELL_VERSION);
+        InteriorRegions.get(server).setDirty();
+        if (made > 0) LOGGER.info("Interior region {}: {} floor blocks under its overhangs (shell layout {})", r.id(), made, InteriorRegion.SHELL_VERSION);
+        return made;
     }
 
     /** Removes everything of a region (shell included) and forgets it. */
@@ -406,6 +455,7 @@ public final class InteriorManager {
         int s = merged.scale();
         LongSet touched = new LongOpenHashSet();
         List<ItemStack> lostFloor = new ArrayList<>();
+        SubstrateCost.Refund floorRefund = new SubstrateCost.Refund(); // M80.4: a floor that is no floor any more
         for (TankData old : withRegion) {
             InteriorRegion src = regions.get(old.regionId());
             BlockPos off = old.min().subtract(merged.min());
@@ -420,17 +470,15 @@ public final class InteriorManager {
             }
             // the old region only has blocks in its own cells (the rest is walled off), so the whole box can be copied
             copyInterior(interior, src, 0, 0, 0, src.sizeX(), src.sizeY(), src.sizeZ(), target.toWorld(dx, dy, dz), touched);
-            if (dy == 0) {
-                copyFloor(interior, src, 0, 0, src.sizeX(), src.sizeZ(), target, dx, dz);
-            } else {
-                // M10: the old floor is no floor any more (the tank grew below it): paid substrate comes back as items
-                collectFloor(interior, src, lostFloor);
-            }
+            // M10: a floor that is no floor any more (the tank grew below it) gives its paid substrate back as items; M80.4: a floor
+            // that is still one (also one that became the floor under an overhang, or the floor under an overhang) keeps it
+            moveFloors(interior, src, target, (x, y, z) -> new int[]{x + dx, y + dy, z + dz}, floorRefund);
             movePlayers(interior, src, target, dx, dy, dz, null);
             // M13: the aquarium plants move along with their blocks
             for (var pl : src.plants().all()) target.plants().adopt(pl, pl.x + dx, pl.y + dy, pl.z + dz);
             destroyRegion(server, src);
         }
+        lostFloor.addAll(floorRefund.whole());
         if (!lostFloor.isEmpty()) InteriorDrops.drop(tankLevel, merged.anchor(), lostFloor);
         InteriorWorldOps.resendChunks(interior, touched);
         target.equipment().markNeedsScan();
@@ -451,6 +499,7 @@ public final class InteriorManager {
         if (interior == null) return;
         int s = old.scale();
         LongSet touched = new LongOpenHashSet();
+        SubstrateCost.Refund floorRefund = new SubstrateCost.Refund();
         for (TankData piece : pieces) {
             InteriorRegion target = allocate(tankLevel, piece);
             buildShell(server, target);
@@ -458,7 +507,6 @@ public final class InteriorManager {
             int lx = off.getX() * s, ly = off.getY() * s, lz = off.getZ() * s;
             if (piece.isCuboid()) {
                 copyInterior(interior, src, lx, ly, lz, piece.sizeX() * s, piece.sizeY() * s, piece.sizeZ() * s, target.toWorld(0, 0, 0), touched);
-                if (ly == 0) copyFloor(interior, src, lx, lz, piece.sizeX() * s, piece.sizeZ() * s, target, 0, 0);
             } else {
                 // M10: the bounding boxes of the parts of a free shape can overlap, so copy cell by cell
                 for (long m : piece.members()) {
@@ -466,9 +514,13 @@ public final class InteriorManager {
                     BlockPos co = c.subtract(old.min()), cp = c.subtract(piece.min());
                     copyInterior(interior, src, co.getX() * s, co.getY() * s, co.getZ() * s, s, s, s,
                             target.toWorld(cp.getX() * s, cp.getY() * s, cp.getZ() * s), touched);
-                    if (co.getY() == 0 && cp.getY() == 0) copyFloor(interior, src, co.getX() * s, co.getZ() * s, s, s, target, cp.getX() * s, cp.getZ() * s);
                 }
             }
+            // the floors of the piece's cells (a floor belongs to the cell above it; M80.4: also the floor under an overhang)
+            moveFloors(interior, src, target, (x, y, z) -> {
+                BlockPos cell = old.min().offset(Math.floorDiv(x, s), Math.floorDiv(y + 1, s), Math.floorDiv(z, s));
+                return piece.members().contains(cell.asLong()) ? new int[]{x - lx, y - ly, z - lz} : null;
+            }, floorRefund);
             movePlayers(interior, src, target, -lx, -ly, -lz, piece);
             // M13: aquarium plants go with the piece their root lies in (cell of the old tank -> cell of the piece)
             for (var pl : src.plants().all()) {
@@ -480,6 +532,8 @@ public final class InteriorManager {
             target.equipment().markNeedsScan();
             InteriorSync.markAllDirty(target.id());
         }
+        List<ItemStack> lost = floorRefund.whole();
+        if (!lost.isEmpty()) InteriorDrops.drop(tankLevel, pieces.getFirst().anchor(), lost);
         InteriorWorldOps.resendChunks(interior, touched);
         ejectPlayers(interior, src);
         destroyRegion(server, src);
@@ -527,14 +581,10 @@ public final class InteriorManager {
         InteriorWorldOps.paste(interior, target.toWorld(0, 0, 0), turned, touched);
         List<ItemStack> lostFloor = new ArrayList<>();
         if (upright) {
-            for (int x = 0; x < src.sizeX(); x++)
-                for (int z = 0; z < src.sizeZ(); z++) {
-                    InteriorFloorBlockEntity be = Substrate.active(interior, new BlockPos(src.originX() + x, InteriorRegion.FLOOR_Y, src.originZ() + z));
-                    if (be == null) continue;
-                    int[] q = turnLocal(old, moved, s, map, x, 0, z);
-                    BlockPos to = new BlockPos(target.originX() + q[0], InteriorRegion.FLOOR_Y, target.originZ() + q[2]);
-                    if (target.containsShell(to)) Substrate.set(interior, to, be.substrate(), be.costPer(), null);
-                }
+            // M80.4: every floor turns with its cell (the floor under an overhang too); one that is no floor then comes out
+            SubstrateCost.Refund refund = new SubstrateCost.Refund();
+            moveFloors(interior, src, target, (x, y, z) -> turnLocal(old, moved, s, map, x, y, z), refund);
+            lostFloor.addAll(refund.whole());
         } else {
             collectFloor(interior, src, lostFloor);
         }
@@ -565,7 +615,7 @@ public final class InteriorManager {
 
     /**
      * Drops the interior part belonging to one tank block as items at that block and clears it (PLAN 4.1). The floor
-     * substrate under the block (bottom layer only) drops too if it was paid for.
+     * substrate under the block (bottom layer; M80.4: or the floor under an overhang) drops too if it was paid for.
      */
     public static void dropInteriorOfBlock(ServerLevel tankLevel, TankData t, BlockPos pos) {
         MinecraftServer server = tankLevel.getServer();
@@ -580,10 +630,12 @@ public final class InteriorManager {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         InteriorWorldOps.forEachBlock(interior, a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ(),
                 (x, y, z, st) -> InteriorDrops.collect(interior, m.set(x, y, z).immutable(), st, items));
-        if (off.getY() == 0) {
+        // the floor under the block: the bottom floor, or (M80.4) the floor under an overhang (the top layer of the empty cell below)
+        if (off.getY() == 0 || !t.contains(pos.below())) {
             SubstrateCost.Refund refund = new SubstrateCost.Refund(); // M75: shares of a block add up over the floor under it
+            int fy = a.getY() - 1;
             for (int x = a.getX(); x <= b.getX(); x++)
-                for (int z = a.getZ(); z <= b.getZ(); z++) Substrate.clear(interior, new BlockPos(x, InteriorRegion.FLOOR_Y, z), refund);
+                for (int z = a.getZ(); z <= b.getZ(); z++) Substrate.clear(interior, new BlockPos(x, fy, z), refund);
             items.addAll(refund.whole());
         }
         // M13: aquarium plants rooted in this block come out as whole plants (with their stage)
@@ -620,29 +672,46 @@ public final class InteriorManager {
         InteriorWorldOps.paste(level, dst, blocks, touched);
     }
 
-    /** Takes all floor substrate of a region out (paid substrate as items). */
+    /** Takes all floor substrate of a region out (paid substrate as items; M80.4: the floors under overhangs too). */
     private static void collectFloor(ServerLevel level, InteriorRegion src, List<ItemStack> out) {
         SubstrateCost.Refund refund = new SubstrateCost.Refund(); // M75: shares of a block add up over the floor
-        for (int x = 0; x < src.sizeX(); x++)
-            for (int z = 0; z < src.sizeZ(); z++) {
-                BlockPos at = new BlockPos(src.originX() + x, InteriorRegion.FLOOR_Y, src.originZ() + z);
-                if (!(level.getBlockEntity(at) instanceof InteriorFloorBlockEntity)) continue;
-                Substrate.clear(level, at, refund);
-            }
+        for (int[] a : src.floorAreas())
+            for (int x = a[0]; x <= a[3]; x++)
+                for (int z = a[2]; z <= a[4]; z++) {
+                    BlockPos at = new BlockPos(x, a[1], z);
+                    if (!(level.getBlockEntity(at) instanceof InteriorFloorBlockEntity)) continue;
+                    Substrate.clear(level, at, refund);
+                }
         out.addAll(refund.whole());
     }
 
-    /** Copies the floor substrate of a source box (local x/z) to the target region at offset dx/dz. */
-    private static void copyFloor(ServerLevel level, InteriorRegion src, int lx, int lz, int sx, int sz, InteriorRegion target, int dx, int dz) {
-        for (int x = 0; x < sx; x++)
-            for (int z = 0; z < sz; z++) {
-                BlockPos from = new BlockPos(src.originX() + lx + x, InteriorRegion.FLOOR_Y, src.originZ() + lz + z);
-                InteriorFloorBlockEntity be = Substrate.active(level, from); // M17: not a stale one
-                if (be != null) {
-                    BlockPos to = new BlockPos(target.originX() + dx + x, InteriorRegion.FLOOR_Y, target.originZ() + dz + z);
-                    if (target.containsShell(to)) Substrate.set(level, to, be.substrate(), be.costPer(), null);
+    /** M80.4: where a floor block of the source region goes in the target region (local coordinates; null: not into this one). */
+    @FunctionalInterface
+    interface FloorMap {
+        @Nullable
+        int[] map(int lx, int ly, int lz);
+    }
+
+    /**
+     * M80.4: moves the floor substrate of {@code src} into {@code target}: every floor block of {@code src} with substrate (the
+     * bottom floor and the floor under each overhang, local y -1 or the top layer of an empty cell) goes to the block
+     * {@code map} gives. Where that is a floor block of {@code target} it gets the substrate (with what it cost); where it is
+     * none (the tank grew below it, a cell came below an overhang) the substrate comes out into {@code refund} like on
+     * breaking. A floor the map skips (null: another piece's) is left alone.
+     */
+    private static void moveFloors(ServerLevel level, InteriorRegion src, InteriorRegion target, FloorMap map, SubstrateCost.Refund refund) {
+        for (int[] a : src.floorAreas())
+            for (int x = a[0]; x <= a[3]; x++)
+                for (int z = a[2]; z <= a[4]; z++) {
+                    BlockPos from = new BlockPos(x, a[1], z);
+                    InteriorFloorBlockEntity be = Substrate.active(level, from); // M17: not a stale one
+                    if (be == null) continue;
+                    int[] q = map.map(x - src.originX(), a[1] - InteriorRegion.BASE_Y, z - src.originZ());
+                    if (q == null) continue;
+                    BlockPos to = target.toWorld(q[0], q[1], q[2]);
+                    if (target.isFloorAt(to) && Substrate.isFloor(level.getBlockState(to))) Substrate.set(level, to, be.substrate(), be.costPer(), null);
+                    else Substrate.clear(level, from, refund);
                 }
-            }
     }
 
     /**
