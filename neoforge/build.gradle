@@ -753,6 +753,13 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestm804')) {
+                // gradlew runClient -Psmoketestm804: the M80.4 scene (a tank one block wide at the bottom and two on top, gravel on the floor
+                // under its overhang: the client's copy at the right height; outside from the front, the east, below and above; inside from
+                // the lower floor up, from the terrace down, along its edge and at its underside; run/screenshots/bettacraft_m804_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m804only', 'true'
+            }
             if (project.hasProperty('smoketestm801')) {
                 // gradlew runClient -Psmoketestm801 [-Pm801parts=counts,bench,tick,pictures] [-Pm801tag=<name>] [-Pshaders -Pm801packs=none,<pack.zip>,...]:
                 // M80.1, a tank as densely stocked as the user's (critters, a Vallisneria wall, moss, floating plants) and tanks full of
