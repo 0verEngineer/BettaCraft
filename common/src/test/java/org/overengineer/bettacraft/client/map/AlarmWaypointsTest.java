@@ -83,4 +83,33 @@ class AlarmWaypointsTest {
         second();
         assertEquals(after, map.adds, "a cleared alarm is not put in again");
     }
+    /**
+     * M80.3 (F12, F13): a waypoint whose open alarms change is put into the map again (its label names the alarms still open); the
+     * food tile of a monitor says that the feeder is nearly empty, not that the fish are hungry.
+     */
+    @Test
+    void theLabelFollowsTheOpenAlarms() {
+        LateMap map = new LateMap();
+        map.ready = true;
+        AlarmWaypoints.mapsForTest(List.of(map));
+        second();
+        UUID tank = UUID.nameUUIDFromBytes("m80.3-label".getBytes());
+        BlockPos pos = new BlockPos(1, 2, 3);
+        var dim = ResourceLocation.withDefaultNamespace("overworld");
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, dim, pos, "Reef", "aquarist:warning.water_low,aquarist:warning.hungry"));
+        int adds = map.adds;
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, dim, pos, "Reef", "aquarist:warning.water_low,aquarist:warning.hungry"));
+        assertEquals(adds, map.adds, "the same alarms: not put in again");
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, dim, pos, "Reef", "aquarist:warning.water_low"));
+        assertEquals(adds + 1, map.adds, "one alarm cleared: put in again with the new label");
+        assertEquals(Set.of("xaero"), AlarmWaypoints.shownIn(tank));
+        var food = AlarmWaypoints.value("food").getContents();
+        assertTrue(food instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("waypoint.bettacraft.alarm.feeder_low"),
+                "the feeder alarm: " + food);
+        var hungry = AlarmWaypoints.value("aquarist:warning.hungry").getContents();
+        assertTrue(hungry instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("aquarist.bettacraft.warning.hungry"),
+                "a warning of the aquarist: " + hungry);
+        AlarmWaypoints.accept(new AlarmWaypointPayload(tank, false, dim, pos, "Reef", "aquarist:warning.water_low"));
+        assertTrue(map.shown.isEmpty());
+    }
 }
