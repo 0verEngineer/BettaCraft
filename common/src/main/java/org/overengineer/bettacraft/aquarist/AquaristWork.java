@@ -638,7 +638,7 @@ public final class AquaristWork {
      */
     static boolean endlessWater(ServerLevel level, BlockPos p) {
         if (!level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.WATER)) return false;
-        if (!level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_WATER_SOURCE_CONVERSION)) return false;
+        if (!level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.WATER_SOURCE_CONVERSION)) return false;
         int n = 0;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos q = p.relative(d);
