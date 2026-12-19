@@ -19,6 +19,12 @@
 // remaps the group jars (modLocalRuntime) and the NeoForge runs plan their mods folders while configuring, so the files
 // must be there by then. The task verifyDevMods then checks them again right before every run task of the run (each file
 // hashed anew, not the stamp of the copy): a jar replaced in a group folder after the copy stops the run.
+// M80.2 (Fast Craft Book M29 found that Loom remaps modLocalRuntime while configuring, so there every Gradle call, even `help`
+// and every CI build, downloaded its dev mods; it now adds them only when a run task is asked for): here the group jars are
+// added (modLocalRuntime files(...), NeoForge's run mods folders) only for a requested group, so a call without a group flag
+// never resolves them. Checked on 1.21.1 with one entry of fabric/overlay-mods set to a version that does not exist:
+// `gradlew :fabric:jar --offline` passed and made no group folder, `gradlew :fabric:help -Poverlays --offline` failed with
+// "could not resolve". The only always-present dev mods are Mod Menu and Patchouli, which Fabric compiles against anyway.
 import groovy.json.JsonSlurper
 
 import java.nio.file.Files
