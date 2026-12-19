@@ -1407,6 +1407,9 @@ public final class DevShowcase {
         s.add(at.offset(0, 1, 1));
         tank(level, s, at, 0F, true, null, null);
         name(level, at, "Form: Stufe");
+        at = at.east(3 + GAP);
+        // M80.4: a tank that gets wider towards the top, with substrate on the floor under its overhang
+        LOGGER.info("[showcase] M80.4 overhang at {}", DevShowcaseM804.build(level, at));
     }
 
     /** M21.8: seagrass, tall seagrass and two kelp stems in an interior (hitching posts for seahorses). */
