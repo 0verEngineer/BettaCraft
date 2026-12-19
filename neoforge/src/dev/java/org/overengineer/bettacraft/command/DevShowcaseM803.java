@@ -62,7 +62,7 @@ final class DevShowcaseM803 {
             chest.insertItem(0, new ItemStack(Items.EMERALD, 64), false);
             chest.insertItem(1, new ItemStack(ModItems.BETTA_PELLETS.get(), 64), false);
         }
-        BlockState foot = Blocks.CYAN_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH).setValue(BedBlock.PART, BedPart.FOOT);
+        BlockState foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.CYAN).defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH).setValue(BedBlock.PART, BedPart.FOOT);
         level.setBlockAndUpdate(basin.offset(0, 0, 4), foot);
         level.setBlockAndUpdate(basin.offset(0, 0, 5), foot.setValue(BedBlock.PART, BedPart.HEAD));
         // the endless pool, sunk into the ground three blocks from the basin

@@ -95,7 +95,7 @@ class AlarmWaypointsTest {
         second();
         UUID tank = UUID.nameUUIDFromBytes("m80.3-label".getBytes());
         BlockPos pos = new BlockPos(1, 2, 3);
-        var dim = ResourceLocation.withDefaultNamespace("overworld");
+        var dim = net.minecraft.resources.Identifier.withDefaultNamespace("overworld");
         AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, dim, pos, "Reef", "aquarist:warning.water_low,aquarist:warning.hungry"));
         int adds = map.adds;
         AlarmWaypoints.accept(new AlarmWaypointPayload(tank, true, dim, pos, "Reef", "aquarist:warning.water_low,aquarist:warning.hungry"));
