@@ -29,6 +29,7 @@ import org.overengineer.bettacraft.registry.ModRecipes;
 public final class BettaCraftReiPlugin implements REIClientPlugin {
     static final CategoryIdentifier<Simple> CRUCIBLE = CategoryIdentifier.of("bettacraft", "crucible");
     static final CategoryIdentifier<Simple> FOOD_MAKER = CategoryIdentifier.of("bettacraft", "food_maker");
+    static final CategoryIdentifier<Simple> FERTILIZER_MAKER = CategoryIdentifier.of("bettacraft", "fertilizer_maker"); // M80.5
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
@@ -36,6 +37,41 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
         registry.add(new Category(FOOD_MAKER, ModItems.FOOD_MAKER.get().getDefaultInstance(), "block.bettacraft.food_maker"));
         registry.addWorkstations(CRUCIBLE, EntryStacks.of(ModItems.CRUCIBLE.get()));
         registry.addWorkstations(FOOD_MAKER, EntryStacks.of(ModItems.FOOD_MAKER.get()));
+        registry.add(new Category(FERTILIZER_MAKER, ModItems.FERTILIZER_MAKER.get().getDefaultInstance(), "block.bettacraft.fertilizer_maker"));
+        registry.addWorkstations(FERTILIZER_MAKER, EntryStacks.of(ModItems.FERTILIZER_MAKER.get()));
+    }
+
+    /**
+     * M80.5: the "+" at the food maker and crucible recipes. REI's own simple transfer counts every ingredient once (no "2 dried
+     * kelp") and needs REI on the server, so ours checks on the client and lets the server transfer
+     * ({@link org.overengineer.bettacraft.compat.RecipeTransfer}), the same path as JEI and EMI.
+     */
+    @Override
+    public void registerTransferHandlers(me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry registry) {
+        registry.register(new MachineTransfer());
+    }
+
+    static final class MachineTransfer implements me.shedaniel.rei.api.client.registry.transfer.TransferHandler {
+        @Override
+        public Result handle(Context ctx) {
+            if (!(ctx.getDisplay() instanceof Simple d) || d.id() == null || d.category() == FERTILIZER_MAKER) return Result.createNotApplicable();
+            var menu = ctx.getMenu();
+            Object recipe = RecipeLookup.recipe(d.id());
+            if (!org.overengineer.bettacraft.compat.RecipeTransfer.enabled() || recipe == null
+                    || !org.overengineer.bettacraft.compat.RecipeTransfer.fits(menu, recipe)) {
+                return Result.createNotApplicable();
+            }
+            var plan = org.overengineer.bettacraft.compat.RecipeTransfer.check(menu, ctx.getMinecraft().player, recipe, ctx.isStackedCrafting());
+            if (!plan.ok()) {
+                List<EntryIngredient> missing = new ArrayList<>();
+                for (int i : plan.missing()) if (i < d.inputs().size()) missing.add(d.inputs().get(i));
+                return Result.createFailed(Component.translatable("error.rei.not.enough.materials")).tooltipMissing(missing);
+            }
+            if (!ctx.isActuallyCrafting()) return Result.createSuccessful();
+            ctx.getMinecraft().setScreen(ctx.getContainerScreen());
+            org.overengineer.bettacraft.compat.RecipeTransfer.request(menu, d.id(), ctx.isStackedCrafting());
+            return Result.createSuccessful();
+        }
     }
 
     /** M79.5: tanks, cabinets and lights of different glass, wood or colour are different entries (the key is shared with JEI and EMI). */
@@ -58,9 +94,12 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
     @Override
     public void registerDisplays(DisplayRegistry registry) {
         var rm = registry.getRecipeManager();
-        for (var h : rm.getAllRecipesFor(ModRecipes.CRUCIBLE_TYPE.get())) registry.add(new Simple(CRUCIBLE, h.value().ingredients(), h.value().result()));
+        for (var h : rm.getAllRecipesFor(ModRecipes.CRUCIBLE_TYPE.get())) registry.add(new Simple(CRUCIBLE, h.id(), h.value().ingredients(), h.value().result()));
         for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)) {
-            registry.add(new Simple(FOOD_MAKER, h.value().ingredients(), h.value().result()));
+            registry.add(new Simple(FOOD_MAKER, h.id(), h.value().ingredients(), h.value().result()));
+        }
+        for (var f : org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()) { // M80.5
+            registry.add(new Simple(FERTILIZER_MAKER, null, f.inputs().stream().map(EntryIngredients::of).toList(), List.of(EntryIngredients.of(f.result()))));
         }
         registerVariants(registry, rm);
         for (RecipeViewerInfo.Page p : RecipeViewerInfo.pages()) {
@@ -93,9 +132,16 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
     }
 
-    record Simple(CategoryIdentifier<Simple> category, List<EntryIngredient> inputs, List<EntryIngredient> outputs) implements Display {
-        Simple(CategoryIdentifier<Simple> category, List<SizedIngredient> in, ItemStack out) {
-            this(category, in.stream().map(s -> EntryIngredients.ofItemStacks(List.of(s.getItems()))).toList(), List.of(EntryIngredients.of(out)));
+    /** {@code id}: the recipe (M80.5, the transfer sends it), null for the fertilizer maker's page. */
+    record Simple(CategoryIdentifier<Simple> category, @javax.annotation.Nullable net.minecraft.resources.ResourceLocation id,
+                  List<EntryIngredient> inputs, List<EntryIngredient> outputs) implements Display {
+        Simple(CategoryIdentifier<Simple> category, net.minecraft.resources.ResourceLocation id, List<SizedIngredient> in, ItemStack out) {
+            this(category, id, in.stream().map(s -> EntryIngredients.ofItemStacks(List.of(s.getItems()))).toList(), List.of(EntryIngredients.of(out)));
+        }
+
+        @Override
+        public java.util.Optional<net.minecraft.resources.ResourceLocation> getDisplayLocation() {
+            return java.util.Optional.ofNullable(id);
         }
 
         @Override
@@ -132,7 +178,7 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
 
         @Override
         public int getDisplayHeight() {
-            return 50;
+            return id == FERTILIZER_MAKER ? 58 : 50;
         }
 
         @Override
@@ -146,6 +192,10 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
             if (id == CRUCIBLE) {
                 w.add(Widgets.createSlot(new Point(x + 43, y + 20)).entries(EntryIngredients.ofItemStacks(List.of(new ItemStack(Items.LAVA_BUCKET),
                         new ItemStack(Items.MAGMA_BLOCK), new ItemStack(Items.BLAZE_ROD), new ItemStack(Items.BLAZE_POWDER)))));
+            }
+            if (id == FERTILIZER_MAKER) { // M80.5: the water is 250 mB, not a bucket
+                w.add(Widgets.createLabel(new Point(x, y + 38), Component.translatable("jei.bettacraft.fertilizer_maker.water",
+                        org.overengineer.bettacraft.fertilizer.Fertilizer.BATCH_MB)).leftAligned().noShadow().color(0xFF404040, 0xFFBBBBBB));
             }
             w.add(Widgets.createArrow(new Point(x + 64, y + 9)));
             w.add(Widgets.createResultSlotBackground(new Point(x + 98, y + 9)));

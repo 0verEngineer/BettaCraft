@@ -72,6 +72,7 @@ class QuestChapterTest {
         NO_QUEST.put(Feature.COMPAT_ENDERIO, "a recipe in a machine of another mod");
         NO_QUEST.put(Feature.COMPAT_THERMAL, "a recipe in a machine of another mod");
         NO_QUEST.put(Feature.COMPAT_JEI, "recipe viewer integration");
+        NO_QUEST.put(Feature.COMPAT_RECIPE_TRANSFER, "M80.5: the + of the recipe viewers at our machines, nothing to do, no item or event");
         NO_QUEST.put(Feature.COMPAT_OVERLAYS, "info overlay integration (Jade, TOP, WTHIT)");
         NO_QUEST.put(Feature.COMPAT_GUIDEME, "the handbook itself");
         NO_QUEST.put(Feature.COMPAT_BETTER_FISH_TANKS, "integration with another mod's tanks");

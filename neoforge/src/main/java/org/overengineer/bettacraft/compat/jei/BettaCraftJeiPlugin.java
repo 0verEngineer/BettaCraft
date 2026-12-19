@@ -67,6 +67,12 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         return connection != null ? connection.getRecipeManager() : mcLevel != null ? mcLevel.getRecipeManager() : null;
     }
 
+    /** M80.5: the recipes the transfer handlers look the recipe id up in. */
+    @javax.annotation.Nullable
+    static net.minecraft.world.item.crafting.RecipeManager recipesForTransfer() {
+        return recipes();
+    }
+
     @javax.annotation.Nullable
     private static net.minecraft.core.HolderLookup.Provider registries() {
         var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
@@ -106,6 +112,7 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         boolean on = org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI);
         category(rt, CrucibleJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.STAINLESS_STEEL));
         category(rt, FoodMakerJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.FOOD_MACHINE));
+        category(rt, FertilizerMakerJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.FERTILIZER)); // M80.5
         var im = rt.getIngredientManager();
         List<ItemStack> show = new ArrayList<>();
         for (ItemStack s : removed) if (!on || org.overengineer.bettacraft.config.FeatureGate.stack(s)) show.add(s);
@@ -180,6 +187,57 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         return true;
     }
 
+    /** M80.5 smoke: the recipe value and JEI type of a food maker / crucible recipe id, or the fertilizer page ({@code bettacraft:fertilizer_maker}). */
+    @javax.annotation.Nullable
+    private static Object[] lookupForTest(ResourceLocation id) {
+        if (id.equals(BettaCraft.id("fertilizer_maker"))) {
+            var pages = org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages();
+            return pages.isEmpty() ? null : new Object[]{pages.get(0), FertilizerMakerJei.TYPE};
+        }
+        var rm = recipes();
+        if (rm == null) return null;
+        for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)) if (h.id().equals(id)) return new Object[]{h.value(), FoodMakerJei.TYPE};
+        for (var h : rm.getAllRecipesFor(org.overengineer.bettacraft.registry.ModRecipes.CRUCIBLE_TYPE.get())) {
+            if (h.id().equals(id)) return new Object[]{h.value(), CrucibleJei.TYPE};
+        }
+        return null;
+    }
+
+    /** M80.5 smoke: opens JEI's page of that recipe (over the open machine screen, so the "+" shows). False without JEI or the recipe. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static boolean showRecipeForTest(ResourceLocation id) {
+        var rt = runtime;
+        Object[] r = lookupForTest(id);
+        if (rt == null || r == null) return false;
+        var category = rt.getRecipeManager().getRecipeCategory((mezz.jei.api.recipe.RecipeType) r[1]);
+        rt.getRecipesGui().showRecipes(category, (List) List.of(r[0]), List.of());
+        return true;
+    }
+
+    /**
+     * M80.5 smoke: JEI's "+" for that recipe in {@code menu}, the way JEI's button (and Fast Craft Book) calls it: "nohandler" (JEI has
+     * no handler for the pair), "error:&lt;type&gt;:&lt;missing slots&gt;" (refused: missing ingredients are USER_FACING), "ok".
+     */
+    @SuppressWarnings({"unchecked", "rawtypes", "deprecation", "removal"})
+    public static String transferForTest(net.minecraft.world.inventory.AbstractContainerMenu menu, net.minecraft.world.entity.player.Player player,
+                                         ResourceLocation id, boolean max, boolean doTransfer) {
+        var rt = runtime;
+        Object[] r = lookupForTest(id);
+        if (rt == null) return "nojei";
+        if (r == null) return "norecipe";
+        mezz.jei.api.recipe.category.IRecipeCategory category = rt.getRecipeManager().getRecipeCategory((mezz.jei.api.recipe.RecipeType) r[1]);
+        java.util.Optional<mezz.jei.api.recipe.transfer.IRecipeTransferHandler> handler =
+                (java.util.Optional) rt.getRecipeTransferManager().getRecipeTransferHandler(menu, category);
+        if (handler.isEmpty()) return "nohandler";
+        var layout = rt.getRecipeManager().createRecipeLayoutDrawable(category, r[0], rt.getJeiHelpers().getFocusFactory().getEmptyFocusGroup());
+        if (layout.isEmpty()) return "nolayout";
+        var slots = ((mezz.jei.api.gui.IRecipeLayoutDrawable) layout.get()).getRecipeSlotsView();
+        var err = handler.get().transferRecipe(menu, r[0], slots, player, max, doTransfer);
+        if (err == null) return "ok";
+        int missing = ((mezz.jei.api.recipe.transfer.IRecipeTransferError) err).getMissingCountHint();
+        return "error:" + err.getType() + ":" + missing;
+    }
+
     @Override
     public ResourceLocation getPluginUid() {
         return BettaCraft.id("jei");
@@ -203,12 +261,28 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
     public void registerCategories(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new CrucibleJei(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FoodMakerJei(registration.getJeiHelpers().getGuiHelper())); // M26 part b
+        registration.addRecipeCategories(new FertilizerMakerJei(registration.getJeiHelpers().getGuiHelper())); // M80.5
+    }
+
+    /**
+     * M80.5: the "+" at the food maker and crucible recipes (and the book of Fast Craft Book, which takes a category only with a
+     * transfer handler): our own handler, the transfer runs on the server ({@link org.overengineer.bettacraft.compat.RecipeTransfer}).
+     * The fuel slot of the crucible is no input; the fertilizer maker has no recipes to transfer.
+     */
+    @Override
+    public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
+        var helper = registration.getTransferHelper();
+        registration.addRecipeTransferHandler(new MachineTransferJei<>(org.overengineer.bettacraft.food.FoodMakerMenu.class,
+                org.overengineer.bettacraft.registry.ModMenus.FOOD_MAKER.get(), FoodMakerJei.TYPE, helper), FoodMakerJei.TYPE);
+        registration.addRecipeTransferHandler(new MachineTransferJei<>(org.overengineer.bettacraft.crucible.CrucibleMenu.class,
+                org.overengineer.bettacraft.registry.ModMenus.CRUCIBLE.get(), CrucibleJei.TYPE, helper), CrucibleJei.TYPE);
     }
 
     @Override
     public void registerRecipeCatalysts(mezz.jei.api.registration.IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(ModItems.CRUCIBLE.get()), CrucibleJei.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FOOD_MAKER.get()), FoodMakerJei.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.FERTILIZER_MAKER.get()), FertilizerMakerJei.TYPE); // M80.5
     }
 
     @Override
@@ -225,6 +299,7 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
             registration.addRecipes(FoodMakerJei.TYPE, org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(rm)
                     .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList()); // M26 part b
         }
+        registration.addRecipes(FertilizerMakerJei.TYPE, org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()); // M80.5
         // M33 part b: no info pages with features.compat.jei off, none for the items of a feature that is off (at JEI's start)
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI)) return;
         for (String path : ItemHints.ITEMS) {

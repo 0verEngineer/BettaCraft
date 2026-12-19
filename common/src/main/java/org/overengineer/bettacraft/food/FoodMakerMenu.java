@@ -51,6 +51,12 @@ public class FoodMakerMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
+    /** M80.5: the machine (server side; null in the client's copy of the menu). */
+    @Nullable
+    public FoodMakerBlockEntity blockEntity() {
+        return be;
+    }
+
     public int progress() { return data.get(0); }
     public int batchTicks() { return Math.max(1, data.get(1)); }
     public int drive() { return data.get(2); }

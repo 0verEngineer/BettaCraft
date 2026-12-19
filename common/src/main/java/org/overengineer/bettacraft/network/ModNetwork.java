@@ -11,7 +11,7 @@ import org.overengineer.bettacraft.tank.interior.InteriorSync;
 import org.overengineer.bettacraft.tank.menu.TankActions;
 
 public final class ModNetwork {
-    public static final String VERSION = "23"; // M80.1: the ribbon plants of an interior; M79.6: the last-water question; M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
+    public static final String VERSION = "24"; // M80.5: the recipe transfer of the recipe viewers; M80.1: the ribbon plants of an interior; M79.6: the last-water question; M75: the substrate trowel's mode, the fill area in the server settings (M62: the tank of an external filter (M51: the hired aquarist; M50: travelling tanks; M37: fertilizer in water values)
 
     private ModNetwork() {}
 
@@ -59,6 +59,9 @@ public final class ModNetwork {
         r.playToServer(TrowelModePayload.TYPE, TrowelModePayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) TrowelModePayload.apply(sp, p);
         })); // M75
+        r.playToServer(RecipeTransferPayload.TYPE, RecipeTransferPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.compat.RecipeTransfer.transfer(sp, p.containerId(), p.recipe(), p.max());
+        })); // M80.5
         r.playBidirectional(DecorTemplatePayload.TYPE, DecorTemplatePayload.STREAM_CODEC, ModNetwork::onDecorTemplate);
         r.playBidirectional(FilterLinkPayload.TYPE, FilterLinkPayload.STREAM_CODEC, (p, ctx) -> ctx.enqueueWork(() -> { // M62
             if (ctx.player() instanceof ServerPlayer sp) org.overengineer.bettacraft.equipment.FilterLinks.choose(sp, p);

@@ -42,6 +42,13 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
         registry.addCategory(foodMaker);
         registry.addWorkstation(crucible, EmiStack.of(ModItems.CRUCIBLE.get()));
         registry.addWorkstation(foodMaker, EmiStack.of(ModItems.FOOD_MAKER.get()));
+        // M80.5: the fertilizer maker's fixed ingredients (no transfer) and the "+" at the food maker and crucible recipes
+        EmiRecipeCategory fertilizer = category("fertilizer_maker", ModItems.FERTILIZER_MAKER.get().getDefaultInstance(), "block.bettacraft.fertilizer_maker");
+        registry.addCategory(fertilizer);
+        registry.addWorkstation(fertilizer, EmiStack.of(ModItems.FERTILIZER_MAKER.get()));
+        for (var f : org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()) registry.addRecipe(new FertilizerPage(fertilizer, f));
+        registry.addRecipeHandler(org.overengineer.bettacraft.registry.ModMenus.FOOD_MAKER.get(), new MachineTransfer<>(foodMaker));
+        registry.addRecipeHandler(org.overengineer.bettacraft.registry.ModMenus.CRUCIBLE.get(), new MachineTransfer<>(crucible));
         var rm = registry.getRecipeManager();
         for (var h : rm.getAllRecipesFor(ModRecipes.CRUCIBLE_TYPE.get())) {
             registry.addRecipe(new Simple(crucible, h.id(), h.value().ingredients(), h.value().result(), true));
@@ -76,6 +83,80 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
                         "/" + h.id().getPath() + "/" + v.material().getNamespace() + "/" + v.material().getPath());
                 registry.addRecipe(new dev.emi.emi.api.recipe.EmiCraftingRecipe(in, EmiStack.of(v.output()), id, false));
             }
+        }
+    }
+
+    /**
+     * M80.5: the "+" of EMI at the food maker and crucible recipes: checked on the client, transferred by the server
+     * ({@link org.overengineer.bettacraft.compat.RecipeTransfer}), the same path as JEI and REI. Shift (an amount above one): as many
+     * batches as fit.
+     */
+    static final class MachineTransfer<T extends net.minecraft.world.inventory.AbstractContainerMenu> implements dev.emi.emi.api.recipe.handler.StandardRecipeHandler<T> {
+        private final EmiRecipeCategory category;
+
+        MachineTransfer(EmiRecipeCategory category) {
+            this.category = category;
+        }
+
+        @Override
+        public List<net.minecraft.world.inventory.Slot> getInputSources(T menu) {
+            List<net.minecraft.world.inventory.Slot> l = new ArrayList<>();
+            for (int i = 0; i < org.overengineer.bettacraft.compat.RecipeTransfer.INPUTS; i++) l.add(menu.slots.get(i));
+            var inv = net.minecraft.client.Minecraft.getInstance().player.getInventory();
+            for (var s : menu.slots) if (s.container == inv && s.getContainerSlot() < net.minecraft.world.entity.player.Inventory.INVENTORY_SIZE) l.add(s);
+            return l;
+        }
+
+        @Override
+        public List<net.minecraft.world.inventory.Slot> getCraftingSlots(T menu) {
+            List<net.minecraft.world.inventory.Slot> l = new ArrayList<>();
+            for (int i = 0; i < org.overengineer.bettacraft.compat.RecipeTransfer.INPUTS; i++) l.add(menu.slots.get(i));
+            return l;
+        }
+
+        @Override
+        public boolean supportsRecipe(dev.emi.emi.api.recipe.EmiRecipe recipe) {
+            return recipe.getCategory() == category && recipe.getId() != null && org.overengineer.bettacraft.compat.RecipeTransfer.enabled();
+        }
+
+        @Override
+        public boolean canCraft(dev.emi.emi.api.recipe.EmiRecipe recipe, dev.emi.emi.api.recipe.handler.EmiCraftContext<T> context) {
+            Object r = RecipeLookup.recipe(recipe.getId());
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            return r != null && player != null && org.overengineer.bettacraft.compat.RecipeTransfer.check(context.getScreenHandler(), player, r, context.getAmount() > 1).ok();
+        }
+
+        @Override
+        public boolean craft(dev.emi.emi.api.recipe.EmiRecipe recipe, dev.emi.emi.api.recipe.handler.EmiCraftContext<T> context) {
+            if (!canCraft(recipe, context)) return false;
+            net.minecraft.client.Minecraft.getInstance().setScreen(context.getScreen());
+            org.overengineer.bettacraft.compat.RecipeTransfer.request(context.getScreenHandler(), recipe.getId(), context.getAmount() > 1);
+            return true;
+        }
+    }
+
+    /** M80.5: kelp meal, nutrient salt, 250 mB of water (a water bucket in the picture) and a bottle give a bottle of liquid fertilizer. */
+    private static final class FertilizerPage extends BasicEmiRecipe {
+        private final int waterMb;
+
+        FertilizerPage(EmiRecipeCategory cat, org.overengineer.bettacraft.compat.FertilizerMakerInfo f) {
+            super(cat, BettaCraft.id("/fertilizer_maker"), 120, 48);
+            for (ItemStack s : f.inputs()) inputs.add(EmiStack.of(s));
+            outputs.add(EmiStack.of(f.result()));
+            waterMb = f.waterMb();
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder w) {
+            for (int i = 0; i < inputs.size(); i++) w.addSlot(inputs.get(i), (i % 2) * 18, (i / 2) * 18);
+            w.addText(Component.translatable("jei.bettacraft.fertilizer_maker.water", waterMb), 0, 39, 0xFF404040, false);
+            w.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 64, 10);
+            w.addSlot(outputs.get(0), 94, 6).large(true).recipeContext(this);
+        }
+
+        @Override
+        public boolean supportsRecipeTree() {
+            return false;
         }
     }
 
