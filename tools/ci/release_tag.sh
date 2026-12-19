@@ -26,7 +26,8 @@
 #                 CHECK_BRANCH=true (M76) a tag fails unless its commit is on origin/<branch>
 set -euo pipefail
 
-prop() { grep "^$1=" gradle.properties | head -1 | cut -d= -f2- | tr -d '\r'; }
+# "|| true": a missing property is an empty value for the checks below (their error message), not a silent exit (pipefail)
+prop() { { grep "^$1=" gradle.properties || true; } | head -1 | cut -d= -f2- | tr -d '\r'; }
 fail() { echo "::error::$1"; exit 1; }
 
 version=$(prop mod_version)
@@ -36,14 +37,14 @@ java=$(prop java_version)
 [ -n "$java" ] || fail "gradle.properties has no java_version"
 # M76: the branch that releases this Minecraft version: master (release_make_latest=true, Minecraft 1.21.1) or the port branch
 # named after its Minecraft version (1.21.11, 26.1.2, 26.2, 26.3); release_branch= in gradle.properties overrides it
-release_branch=$(prop release_branch || true)
+release_branch=$(prop release_branch)
 if [ -z "$release_branch" ]; then
   if [ "$(prop release_make_latest)" = true ]; then release_branch=master; else release_branch=$mc; fi
 fi
 
 if [ "${IS_TAG:-false}" = true ]; then
   tag=${GITHUB_REF_NAME:?GITHUB_REF_NAME is not set}
-  if [[ ! "$tag" =~ ^v([^+]+)\+([a-z]+)-([0-9][0-9A-Za-z.\-]*)$ ]]; then
+  if [[ ! "$tag" =~ ^v([^+]+)\+([a-z]+)-([0-9][0-9A-Za-z.-]*)$ ]]; then
     fail "tag $tag is not v<mod_version>+<loader>-<minecraft>, e.g. v$version+neoforge-$mc or v$version+fabric-$mc"
   fi
   tag_version=${BASH_REMATCH[1]}
@@ -86,7 +87,8 @@ if [ "$loader" = fabric ]; then
 else
   games=$mc
 fi
-games=$(echo "$games" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$')
+# "|| true" (also below): an empty list reaches the error message instead of ending the script silently (pipefail)
+games=$(echo "$games" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | { grep -v '^$' || true; })
 first=$(echo "$games" | head -1)
 last=$(echo "$games" | tail -1)
 if [ "$first" = "$last" ]; then game_label=$first; else game_label="$first-$last"; fi
@@ -94,7 +96,7 @@ echo "$games" | grep -qx "$mc" || fail "the CurseForge game versions of $loader 
 
 deps_file="tools/ci/curseforge-$loader.txt"
 [ -f "$deps_file" ] || fail "$deps_file is missing (the CurseForge dependencies of $loader on this branch)"
-deps=$(grep -v '^\s*\(#\|$\)' "$deps_file" | tr -d '\r')
+deps=$({ grep -v '^\s*\(#\|$\)' "$deps_file" || true; } | tr -d '\r')
 
 latest=false
 if [ "$type" = release ] && [ "$loader" = neoforge ] && [ "$(prop release_make_latest)" = true ]; then latest=true; fi
