@@ -393,7 +393,7 @@ public final class InteriorManager {
                         if (!now.isAir() && !now.is(ModBlocks.INTERIOR_WALL.get())) continue; // a block that is there stays
                         sec.setBlockState(x & 15, a[1] & 15, z & 15, floor, false);
                         chunk.markUnsaved();
-                        touched.add(net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4));
+                        touched.add(net.minecraft.world.level.ChunkPos.pack(x >> 4, z >> 4));
                         made++;
                     }
             }
