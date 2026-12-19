@@ -85,6 +85,6 @@ public final class AquaristPathShow {
     }
 
     private static void send(ServerLevel level, ServerPlayer to, ParticleOptions type, BlockPos p, int n, double spread) {
-        level.sendParticles(to, type, true, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, n, spread, 0.1, spread, 0.0);
+        level.sendParticles(to, type, true, false, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, n, spread, 0.1, spread, 0.0);
     }
 }

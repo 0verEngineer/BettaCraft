@@ -26,7 +26,6 @@ public class AquaristNavigation extends GroundPathNavigation {
     public AquaristNavigation(Mob mob, Level level) {
         super(mob, level);
         setCanOpenDoors(true);
-        setCanPassDoors(true);
         setCanFloat(true);
     }
 
@@ -100,15 +99,15 @@ public class AquaristNavigation extends GroundPathNavigation {
      */
     @Nullable
     public Path search(Set<BlockPos> targets, float budget, float range) {
-        if (targets.isEmpty() || mob.getY() < level.getMinBuildHeight()) return null;
+        if (targets.isEmpty() || mob.getY() < level.getMinY()) return null;
         BlockPos from = mob.blockPosition();
         int r = (int) (range + 8);
         PathNavigationRegion region = new PathNavigationRegion(level, from.offset(-r, -r, -r), from.offset(r, r, r));
-        level.getProfiler().push("bettacraft_aquarist_path");
+        net.minecraft.util.profiling.Profiler.get().push("bettacraft_aquarist_path");
         try {
             return finder.findPath(region, mob, targets, range, 0, budget);
         } finally {
-            level.getProfiler().pop();
+            net.minecraft.util.profiling.Profiler.get().pop();
         }
     }
 }
