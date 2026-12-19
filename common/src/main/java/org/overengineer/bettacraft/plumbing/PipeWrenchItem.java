@@ -22,8 +22,9 @@ import org.overengineer.bettacraft.config.Features;
 
 /**
  * M68: the pipe wrench ({@code features.pipes.pipeWrench}). Right-click a side of a pipe: that side is closed (the pipe no longer
- * joins what is there; a small stub shows it) or opened again. The side is the one the click points at from the middle of the block
- * (an arm, or the face of the core where a closed side is). So two lines run side by side without joining, and joints are moved.
+ * joins what is there; a small stub shows it) or opened again. M80.2: the side is the part clicked: an arm, or the stub of a closed
+ * side (its click box in the pipe's outline, {@link PipeBlock#CLICK} px, is bigger than the stub drawn, so it is hit from an angle
+ * too); a click on the core takes the face clicked. So two lines run side by side without joining, and joints are moved.
  * On a bundle it works on the pipe clicked; sneaking with the wrench on a bundle moves that pipe to the next spot of the
  * bundle ({@link PipeBundleBlock#reslot}), to line it up with the next bundle. Not used up.
  */
@@ -55,12 +56,12 @@ public class PipeWrenchItem extends Item {
                 click(level, pos, 1.3F);
                 return InteractionResult.CONSUME;
             }
-            Direction d = side(pos, hit);
+            Direction d = PipeBundleBlock.sideHit(level, pos, slot, hit, ctx.getClickedFace());
             boolean closed = toggle(level, pos, slot, d);
             tell(player, closed, d);
             return InteractionResult.CONSUME;
         }
-        Direction d = side(pos, hit);
+        Direction d = side(level, pos, hit, ctx.getClickedFace());
         boolean closed = toggle(level, pos, -1, d);
         tell(player, closed, d);
         return InteractionResult.CONSUME;
@@ -97,10 +98,16 @@ public class PipeWrenchItem extends Item {
         level.playSound(null, pos, SoundEvents.COPPER_HIT, SoundSource.BLOCKS, 0.9F, pitch);
     }
 
-    /** The side a click at {@code hit} (world coordinates) on the pipe at {@code pos} points at: from the middle of the block. */
-    public static Direction side(BlockPos pos, Vec3 hit) {
-        Vec3 v = hit.subtract(Vec3.atCenterOf(pos));
-        return Direction.getNearest(v.x, v.y, v.z);
+    /**
+     * M80.2: the side of the single pipe at {@code pos} a click at {@code hit} (world coordinates) on face {@code face} points at: the
+     * arm or the stub's click box the point lies in ({@link PipeBlock#partAt}), else (the core) the face clicked. It used to be the
+     * direction from the middle of the block, which took the wrong side when the core was hit from an angle.
+     */
+    public static Direction side(net.minecraft.world.level.BlockGetter level, BlockPos pos, Vec3 hit, Direction face) {
+        BlockState s = level.getBlockState(pos);
+        int closed = level.getBlockEntity(pos) instanceof PipeBlockEntity be ? be.closed() : 0;
+        Direction d = PipeBlock.partAt(PipeBlock.sides(s), closed, hit.subtract(Vec3.atLowerCornerOf(pos)).scale(16));
+        return d != null ? d : face;
     }
 
     /**

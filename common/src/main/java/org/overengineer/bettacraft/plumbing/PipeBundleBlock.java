@@ -143,10 +143,31 @@ public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer
         return box(b[0], b[1], b[2], b[3], b[4], b[5]);
     }
 
-    /** The shape for these slots with the arms on the {@link #centredSides} in the middle (cached). */
+    /** The shape for these slots with the arms on the {@link #centredSides} in the middle (cached); the collision, no stubs. */
     public static VoxelShape shapeOf(int[] slots, int centred) {
+        return shapeOf(slots, centred, false);
+    }
+
+    /** M80.2: the click box (pixels) of the stub of slot {@code slot}'s closed side {@code d}: 4 px wide, 4 px out of the manifold. */
+    public static float[] clickBox(int slot, Direction d) {
+        return arm(slot, d, PipeBlock.CLICK / 2, PipeBlock.CLICK, false);
+    }
+
+    /** The sides of a slot that show a stub: closed and not joined. */
+    private static int stubs(int slot) {
+        return PipeSlots.closed(slot) & ~PipeSlots.sides(slot) & PipeSlots.SIDES;
+    }
+
+    /**
+     * The shape for these slots (cached); {@code stubs} (M80.2, the outline): with the click box of every stub, so the pipe wrench
+     * hits a closed side from an angle too.
+     */
+    public static VoxelShape shapeOf(int[] slots, int centred, boolean stubs) {
         long key = centred;
-        for (int i = 0; i < PipeSlots.COUNT; i++) key = key << 7 | (PipeSlots.present(slots[i]) ? 64 | PipeSlots.sides(slots[i]) : 0);
+        for (int i = 0; i < PipeSlots.COUNT; i++) {
+            int v = slots[i];
+            key = key << 13 | (PipeSlots.present(v) ? (stubs ? (long) stubs(v) << 7 : 0) | 64 | PipeSlots.sides(v) : 0);
+        }
         synchronized (SHAPES) {
             VoxelShape s = SHAPES.get(key);
             if (s != null) return s;
@@ -154,6 +175,7 @@ public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer
             for (int i = 0; i < PipeSlots.COUNT; i++) {
                 if (!PipeSlots.present(slots[i])) continue;
                 for (Direction d : Direction.values()) if (PipeSlots.joined(slots[i], d)) s = Shapes.or(s, box(arm(i, d, ARM, 0, (centred & 1 << d.ordinal()) != 0)));
+                if (stubs) for (Direction d : Direction.values()) if ((stubs(slots[i]) & PipeSlots.bit(d)) != 0) s = Shapes.or(s, box(clickBox(i, d)));
             }
             s = s.optimize();
             SHAPES.put(key, s);
@@ -176,10 +198,17 @@ public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer
         return out;
     }
 
+    /** M80.2: the outline has the click boxes of the stubs (the pipe wrench); the collision stays the manifold and the arms. */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         int[] slots = Pipes.slotsAt(level, pos);
-        return PipeCovers.shape(level, pos, shapeOf(slots, centredSides(level, pos, slots)));
+        return PipeCovers.shape(level, pos, shapeOf(slots, centredSides(level, pos, slots), true));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        int[] slots = Pipes.slotsAt(level, pos);
+        return PipeCovers.shape(level, pos, shapeOf(slots, centredSides(level, pos, slots), false));
     }
 
     @Override
@@ -209,10 +238,47 @@ public class PipeBundleBlock extends BaseEntityBlock implements org.overengineer
         return best;
     }
 
-    /** The slot of the bundle at {@code pos} that {@code hit} (world coordinates) points at (-1: none). */
+    /**
+     * M80.2: the pipe and side a click at {@code local} (block coordinates 0..1) points at: an arm (a joined side) or the click box of
+     * a stub (a closed side) the point lies in, as {@code slot * 6 + direction ordinal}; -1 on the manifold (then {@link #slotAt}
+     * and the clicked face decide). Points on the border of two boxes go to the box the point reaches further into.
+     */
+    public static int partAt(int[] slots, int centred, Vec3 local) {
+        Vec3 px = local.scale(16);
+        int best = -1;
+        double reach = -Double.MAX_VALUE;
+        for (int i = 0; i < slots.length; i++) {
+            if (!PipeSlots.present(slots[i])) continue;
+            for (Direction d : Direction.values()) {
+                float[] b;
+                if (PipeSlots.joined(slots[i], d)) b = arm(i, d, ARM, 0, (centred & 1 << d.ordinal()) != 0);
+                else if ((stubs(slots[i]) & PipeSlots.bit(d)) != 0) b = clickBox(i, d);
+                else continue;
+                if (!PipeBlock.inside(b, px)) continue;
+                double r = (px.x - 8) * d.getStepX() + (px.y - 8) * d.getStepY() + (px.z - 8) * d.getStepZ();
+                if (r > reach) {
+                    reach = r;
+                    best = i * 6 + d.ordinal();
+                }
+            }
+        }
+        return best;
+    }
+
+    /** The slot of the bundle at {@code pos} that {@code hit} (world coordinates) points at (-1: none): the arm or stub hit, else the nearest. */
     public static int slotHit(BlockGetter level, BlockPos pos, Vec3 hit) {
         int[] slots = Pipes.slotsAt(level, pos);
-        return slotAt(slots, centredSides(level, pos, slots), hit.subtract(Vec3.atLowerCornerOf(pos)));
+        int centred = centredSides(level, pos, slots);
+        Vec3 local = hit.subtract(Vec3.atLowerCornerOf(pos));
+        int part = partAt(slots, centred, local);
+        return part >= 0 ? part / 6 : slotAt(slots, centred, local);
+    }
+
+    /** M80.2: the side of slot {@code slot} a click at {@code hit} points at: the arm or stub hit, else the clicked face. */
+    public static Direction sideHit(BlockGetter level, BlockPos pos, int slot, Vec3 hit, Direction face) {
+        int[] slots = Pipes.slotsAt(level, pos);
+        int part = partAt(slots, centredSides(level, pos, slots), hit.subtract(Vec3.atLowerCornerOf(pos)));
+        return part >= 0 && part / 6 == slot ? Direction.values()[part % 6] : face;
     }
 
     // ------------------------------------------------------------------ joining

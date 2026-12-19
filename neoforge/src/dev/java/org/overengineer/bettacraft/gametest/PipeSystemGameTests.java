@@ -128,7 +128,8 @@ public final class PipeSystemGameTests {
                     && !level.getBlockState(abs(h, 1, 2, 3)).getValue(PipeBlock.SIDES.get(Direction.NORTH)), "neither pipe joins the other there");
             for (int x = 2; x <= 5; x++) PipeWrenchItem.setClosed(level, abs(h, x, 2, 2), -1, Direction.SOUTH, true);
             h.assertTrue(!net(h, 1, 2, 2).contains(abs(h, 1, 2, 3)) && net(h, 1, 2, 2).size() == 5 && net(h, 1, 2, 3).size() == 5, "two lines of five");
-            h.assertTrue(PipeWrenchItem.side(first, hit) == Direction.SOUTH, "the side clicked");
+            // M80.2: a point in the click box of the closed south side, clicked on its top: the south side
+            h.assertTrue(PipeWrenchItem.side(level, first, Vec3.atCenterOf(first).add(0, 0.12, 0.2), Direction.UP) == Direction.SOUTH, "the side clicked");
             // opened again: one line
             wrench.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(hit, Direction.SOUTH, first, false)));
             h.assertTrue(level.getBlockState(first).getValue(PipeBlock.SIDES.get(Direction.SOUTH)) && net(h, 1, 2, 2).size() == 10, "open again: one network");

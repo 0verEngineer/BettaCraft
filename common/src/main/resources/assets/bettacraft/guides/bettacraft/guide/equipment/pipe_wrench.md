@@ -22,9 +22,12 @@ item_ids:
 
 A [pipe](pipes.md) joins every neighbour that fits. The <ItemLink id="bettacraft:pipe_wrench" /> decides where it does not:
 
-* **Right-click a side** of a pipe (an arm of the pipe, or the face of its middle where a side is closed): that side is
-  **closed**. The pipe no longer joins what is there, and a small steel **stub** on that side shows it. Right-click
-  again to **open** it.
+* **Right-click a side** of a pipe (an arm of the pipe, or a face of its middle): that side is **closed**. The pipe no
+  longer joins what is there, and a small steel **stub** on that side shows it. Right-click the stub again to **open**
+  the side; the block outline around the stub is a little bigger than the stub, so you hit it from an angle, from above
+  and from below as well.
+* The side is always the part you click: an arm or a stub, from whatever side you look at it. Only a click on the middle
+  of the pipe takes the face you click.
 * A side closed on one of two pipes is enough: they stay apart.
 * On a [pipe bundle](pipe_bundle.md) the pliers work on the pipe you look at. **Sneak + right-click** moves that pipe to
   the next spot of the bundle, to line it up with the next bundle.
