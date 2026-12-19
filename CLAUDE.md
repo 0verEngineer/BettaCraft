@@ -130,7 +130,7 @@ bash tools/ci/push_tags.sh --version <v>          # M76: checks the release tags
                                                   # GitHub starts nothing for more than three); --push only with the user's OK
 ./gradlew curseforgeDescription                   # build/curseforge/ description (md + html) from docs/description.md
                                                   # (+ the Modrinth body build/modrinth/description.md, modrinthDescription)
-py tools/ci/test_modrinth.py                      # M74: Modrinth release payloads offline (CI build.yml runs it too)
+py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloads offline (CI build.yml runs it too)
 ```
 
 - **Test matrix** (M69, rule): `bash tools/test-matrix.sh [--parallel] ["<client task + flags>" ...]` runs everything that must
@@ -178,7 +178,7 @@ py tools/ci/test_modrinth.py                      # M74: Modrinth release payloa
   and copy them under their file names into the group folder (`run/<group>`, Fabric `run-fabric/<group>`, ports
   `run/<mc>/...`). Never copy jars by hand and never commit one. The group folders belong to the manifest (foreign jars are
   moved to `run/local-mods-backup/<date>/`); to try a mod: `run/local-mods` + `-Plocal`. A new test mod: jar into its group
-  folder, `py tools/devmods/update_manifest.py`, commit `gradle/dev-mods.json`; `DevModsManifestTest` fails when a group the builds read
+  folder, `py -I tools/devmods/update_manifest.py`, commit `gradle/dev-mods.json`; `DevModsManifestTest` fails when a group the builds read
   is missing (a version without the mod: an entry in `gaps` with the reason). The versions are those of ATM10 / ATM10AA.
 - Test worlds (M59): every world a test run makes (server smoke `run/world`, `world_biomes`, `oldworld_check`, client smoke
   `run/saves/bettacraft_smoketest_*` / `bettacraft_fabric_smoketest_*`, GameTest, upgrade, multiplayer, Fabric save/load and
@@ -242,6 +242,17 @@ py tools/ci/test_modrinth.py                      # M74: Modrinth release payloa
   manual *full* run adds smokes without optional mods / with TOP + WTHIT and GameTests with `-Ppower`. `release.yml`
   on a `v<mod_version>+<loader>-<mc>` tag (see Ports): full tests of that loader, the jar attached to the one GitHub release `v<mod_version>` (M78, `tools/ci/github_release.sh`), Modrinth upload (`tools/ci/modrinth.py`; the NeoForge tag of `master` also syncs the Modrinth page: body, gallery, icon, fields, AI disclosure) and CurseForge upload; a manual run prints the Modrinth payloads. The local release checklist is
   `RELEASING.md` (not committed).
+- **Release jobs** (M80.2, as Fast Craft Book M29): `tag` (tag parsing and the branch check, `fetch-depth: 0`) -> `checks`
+  (`build.yml`, full) -> `build` (the only Gradle job of the release: `contents: read`, no secret; jar, `.sha256`, release notes
+  and modpack zip as the artifact `release-files/`, the descriptions as a second artifact) -> `github` (only on a tag; the only job
+  with `contents: write`, no Gradle: downloads the artifact, `sha256sum -c`, `github_release.sh`) -> `modrinth` (token in the env
+  of its python steps; also the dry run of a manual start) and `curseforge` (token only in the `with:` of mc-publish; whether the
+  secrets are set comes as a flag from the tag job); both check the checksum first and run no Gradle. Never give a token to a
+  job that runs Gradle. Third-party actions (`Kir-Antipov/mc-publish`, `gradle/actions/setup-gradle`) are pinned to a commit SHA
+  with the version in a comment and are updated by hand (`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`, for an
+  annotated tag the commit); GitHub's own `actions/*` stay on their major tags. The jars of `build/libs`: NeoForge `jar` and
+  Fabric `remapJar` delete the other versions of their own loader's jar first. Python scripts of `tools/ci` and `tools/devmods`
+  run with `-I` (the PIL tools of `tools/assetgen`, `tools/tour`, `tools/overlays` keep plain `py`: PIL is in the user site).
 
 ## Ports (M52)
 
@@ -270,9 +281,9 @@ Fabric Loom 1.19.4; the game still targets Java 21):
 ./gradlew prodFabricClient -Pforeground                  # the production client as a normal window (not in the background), to play it with the mouse
 ./gradlew fabricMultiplayerTest --no-configuration-cache   # Fabric server + two background clients (Dev1, Dev2)
 ./gradlew fabricSaveLoadTest --no-configuration-cache      # showcase world built on Fabric, reloaded twice, nothing lost
-./gradlew runFabricGameTest -Pfabric_loader_version=<min> -Pfabric_api_version=<min> -PexactFabricVersions --no-configuration-cache   # the declared minimums exactly (fabric.mod.json, README)
+./gradlew runFabricGameTest -Pfabric_loader_version=<min> -Pfabric_api_version=<min> -PexactFabricVersions --no-configuration-cache   # the declared minimums exactly (fabric.mod.json, README; M80.2: also Forge Config API Port at forgeconfigapiport_min)
 ```
-- Fabric dev mod groups (official Fabric jars downloaded by `gradle/dev-mods.json` into `run-fabric/<group>`, not in git; nested libraries are extracted for the
+- Fabric dev mod groups (official Fabric jars downloaded by `gradle/dev-mods.json` into `run-fabric/<group>`, not in git; only for a requested group, so a call without a group flag (every CI build) resolves none, M80.2; nested libraries are extracted for the
   dev runtime): `-Pmaps` (`map-mods`), `-Pshaders` (`shader-mods`: Sodium, Iris, Sodium Extra; Complementary in
   `run-fabric/shaderpacks`), `-Pperf` (`perf-mods`), `-Pvulkanmod` (`vulkan-mods`: VulkanMod where it exists), `-Poverlays` (Jade, JEI + Mezz Config, WTHIT + Bad Packets, The One Probe), `-Prei` (REI, Architectury,
   Cloth Config), `-Pemi`, `-Pfabricintegration` (Refined Storage, JourneyMap + Common Networking, Better Fish Tanks + MINT
@@ -307,7 +318,7 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   there; checked on Modrinth, CurseForge and the mod's maven) is a documented gap (CHANGELOG, `VersionGaps`).
 - Every foreign mod added for testing (a new integration, mod group or single test jar, on any branch and loader) goes
   into the reproducible test suite in the same milestone: pinned with its official source and hashes in the branch's
-  `gradle/dev-mods.json` (`py tools/devmods/update_manifest.py`), so a fresh clone runs the test without manual work;
+  `gradle/dev-mods.json` (`py -I tools/devmods/update_manifest.py`), so a fresh clone runs the test without manual work;
   `DevModsManifestTest` checks it. Each port branch has its own manifest (`gradle/dev-mods.gradle` is the same everywhere).
 - Push, tag and release of any branch only with the user's OK.
 - **Release tags** (M52): `v<mod_version>+<loader>-<mc>`, e.g. `v1.42.0-beta.1+neoforge-1.21.1`,
@@ -323,6 +334,9 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   `push_tags.sh`, it starts no workflow); each of the ten runs attaches its jar, the NeoForge tag of `master` sets the notes,
   "latest" and the modpack zip, its text is master's notes plus the entries only the ports' CHANGELOG sections have
   (`tools/ci/release_body.py`, tests `test_release_body.py`). The update check (`update/UpdateCheck`) reads both release forms.
+  M80.2: the branch check needs the tagged commit pushed on its release branch first (the tag job fetches the whole history
+  and compares with `origin/<branch>`); a missing property of `gradle.properties` ends `release_tag.sh` / `branch.sh` with
+  their error message, not silently. The job split and the pinned actions: see "Release jobs" above.
 
 ## Working rules
 
