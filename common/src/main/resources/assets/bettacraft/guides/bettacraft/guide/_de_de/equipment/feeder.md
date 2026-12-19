@@ -32,8 +32,8 @@ Rohre anderer Mods und die Busse und Interfaces von AE2 oder Refined Storage kö
 
 Kein Platz oben (ein Becken von einem Block Höhe mit Licht)? Der [Klemm-Futterautomat](clip_feeder.md) hängt seitlich an der Scheibe.
 
-Ein Pellet oder eine Portion Mückenlarven füttert bis zu 4 Fische, eine Flasche Jungfischfutter 20 Jungfische.
-Überfüttern schadet nicht. Siehe [Futter](../food.md).
+Ein Pellet oder eine Portion Mückenlarven füttert bis zu 4 Tiere, eine Flasche Jungfischfutter 20 Jungfische; die Bettas fressen zuerst.
+Überfüttern schadet den Fischen nicht, nur dem Wasser (ein Fisch, der innerhalb eines halben Tages wieder frisst). Siehe [Futter](../food.md).
 
 ## Bezug
 

@@ -35,15 +35,27 @@ Bettas brauchen mindestens **einmal am Tag** Futter. Hungrig ist ein Fisch einen
 
 | Futter | Füttert | Besonderheit |
 |---|---|---|
-| Betta-Pellets | bis zu 4 Bettas | Alltagsfutter ab Juvenil |
-| Mückenlarven | bis zu 4 Bettas | Lebendfutter: Ein Zuchtpaar kommt doppelt so schnell in Stimmung |
-| [Tubifex](food/tubifex_dish.md) | bis zu 4 Bettas | Lebendfutter: konditioniert doppelt so lange wie das übrige |
-| [Daphnien](food/daphnia_barrel.md) | bis zu 4 Bettas | Lebendfutter, auch für Beifische, Frösche und Seepferdchen |
-| [Flockenfutter](food/food_variety.md) | bis zu 4 Bettas | schwimmt: Lieblingsfutter der Fische im freien Wasser, erreicht die Bodenfische kaum |
-| [Granulatfutter](food/food_variety.md) | bis zu 4 Bettas | sinkt: die Bodenfische bekommen ihren Anteil |
-| [Frostfutter](food/food_variety.md) | bis zu 4 Bettas | wird wie Lebendfutter gefressen, hält sich; Lieblingsfutter von Bettas, Bodenfischen und Seepferdchen |
+| Betta-Pellets | bis zu 4 Tiere | Alltagsfutter ab Juvenil |
+| Mückenlarven | bis zu 4 Tiere | Lebendfutter: Ein Zuchtpaar kommt doppelt so schnell in Stimmung |
+| [Tubifex](food/tubifex_dish.md) | bis zu 4 Tiere | Lebendfutter: konditioniert doppelt so lange wie das übrige |
+| [Daphnien](food/daphnia_barrel.md) | bis zu 4 Tiere | Lebendfutter, auch für Beifische, Frösche und Seepferdchen |
+| [Flockenfutter](food/food_variety.md) | bis zu 4 Tiere | schwimmt: Lieblingsfutter der Fische im freien Wasser, erreicht die Bodenfische kaum |
+| [Granulatfutter](food/food_variety.md) | bis zu 4 Tiere | sinkt: die Bodenfische bekommen ihren Anteil |
+| [Frostfutter](food/food_variety.md) | bis zu 4 Tiere | wird wie Lebendfutter gefressen, hält sich; Lieblingsfutter von Bettas, Bodenfischen und Seepferdchen |
 | [Garnelenfutter](food/food_variety.md) | die Kleintiere | nur Garnelen, Krebse und Schnecken fressen es |
 | [Infusorien, Artemia-Nauplien](food/fry_food.md) | 20 Jungfische | nur für Jungfische |
+
+**Portionen:** Ein Futter-Item (ein Pellet, eine Portion Lebendfutter, Flocken, Granulat, Frostfutter) sind 4 Portionen,
+Jungfischfutter 20. Jedes Tier, das das Futter frisst, bekommt eine Portion: Bettas, Beifische, Zwergkrallenfrösche,
+Terrarientiere und die Tiere anderer Mods. Ein Futterautomat oder der Aquarianer nimmt so viele Items, wie hungrige Mäuler
+da sind (ein Item je 4); ein Rechtsklick von Hand wirft ein Item hinein.
+
+* Die **Bettas fressen zuerst**, die hungrigsten zuerst; dann die Beifische, die Frösche, die Kaulquappen und die
+  Plankton-Larven, die Terrarientiere und die Tiere anderer Mods.
+* Die **Kleintiere** eines Beckens (Garnelen, Krebse, Schnecken, Einsiedlerkrebse) zählen zusammen als ein Maul, ebenso die
+  **Kaulquappen** und die **Plankton-Larven** eines Riffbeckens.
+* **Reste sinken ab:** Die Putzkolonne eines Terrariums und die Kleintiere fressen, was sonst keiner genommen hat (haben die
+  anderen alles gefressen, bekommen die Kleintiere die Krümel).
 
 Die [Futtermaschine](food/food_maker.md) stellt Pellets, Flocken, Granulat, Futtertabletten, Staubfutter, Garnelenfutter
 und Frostfutter aus Vanilla-Zutaten her. Verschiedene Futter passen unterschiedlich gut zu den Arten, und
@@ -59,7 +71,8 @@ und Frostfutter aus Vanilla-Zutaten her. Verschiedene Futter passen unterschiedl
 * **Lebendfutter durch Rohre:** Eine [Lebendfutter-Pumpe](food/live_food_pump.md) neben einer Zuchtanlage pumpt nach
   Zeitplan Lebendfutter in die Becken.
 
-Überfüttern schadet nicht.
+Überfüttern schadet den Fischen nicht, aber ein Fisch, der innerhalb eines halben Tages wieder Futter bekommt, war nicht
+hungrig: Seine Portion verrottet im Wasser, wenn die Kleintiere sie nicht fressen (siehe [Wasserqualität](aquarium/water_quality.md)).
 
 ## In diesem Kapitel
 

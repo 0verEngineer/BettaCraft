@@ -34,15 +34,27 @@ Bettas need food at least **once a day**. A fish counts as hungry one day after 
 
 | Food | Feeds | Special |
 |---|---|---|
-| Betta pellets | up to 4 bettas | everyday food from the juvenile stage on |
-| Mosquito larvae | up to 4 bettas | live food: a breeding pair gets in the mood twice as fast |
-| [Tubifex](food/tubifex_dish.md) | up to 4 bettas | live food: conditions twice as long as the others |
-| [Daphnia](food/daphnia_barrel.md) | up to 4 bettas | live food, also for tankmates, frogs and seahorses |
-| [Fish flakes](food/food_variety.md) | up to 4 bettas | float: a favourite of the midwater fish, hardly reach the bottom fish |
-| [Food granules](food/food_variety.md) | up to 4 bettas | sink: the bottom fish get their share |
-| [Frozen food](food/food_variety.md) | up to 4 bettas | eaten like live food, keeps; a favourite of bettas, bottom fish and seahorses |
+| Betta pellets | up to 4 animals | everyday food from the juvenile stage on |
+| Mosquito larvae | up to 4 animals | live food: a breeding pair gets in the mood twice as fast |
+| [Tubifex](food/tubifex_dish.md) | up to 4 animals | live food: conditions twice as long as the others |
+| [Daphnia](food/daphnia_barrel.md) | up to 4 animals | live food, also for tankmates, frogs and seahorses |
+| [Fish flakes](food/food_variety.md) | up to 4 animals | float: a favourite of the midwater fish, hardly reach the bottom fish |
+| [Food granules](food/food_variety.md) | up to 4 animals | sink: the bottom fish get their share |
+| [Frozen food](food/food_variety.md) | up to 4 animals | eaten like live food, keeps; a favourite of bettas, bottom fish and seahorses |
 | [Shrimp food](food/food_variety.md) | the small animals | only shrimp, crayfish and snails eat it |
 | [Infusoria, artemia nauplii](food/fry_food.md) | 20 fry | only for fry |
+
+**Portions:** one item of food (a pellet, a portion of live food, flakes, granules, frozen food) is 4 portions, fry food
+20. Every animal that eats the food takes one portion: bettas, tankmates, dwarf clawed frogs, terrarium animals and the animals
+of other mods. A feeder or the aquarist uses as many items as there are hungry mouths (one item per 4); a right-click by
+hand throws in one item.
+
+* The **bettas eat first**, the hungriest first; then the tankmates, the frogs, the tadpoles and the plankton larvae, the
+  terrarium animals and the animals of other mods.
+* The **small animals** of a tank (shrimp, crayfish, snails, hermit crabs) count together as one mouth, and so do the
+  **tadpoles** and the **plankton larvae** of a reef tank.
+* **Leftovers sink:** the clean-up crew of a terrarium and the small animals eat what nobody else took (if the others ate
+  it all, the small animals get the crumbs).
 
 The [food maker](food/food_maker.md) makes pellets, flakes, granules, algae wafers, fry powder, shrimp food and frozen food
 from vanilla ingredients. Different foods suit different species differently, and a **varied diet** helps the fish
@@ -58,7 +70,8 @@ recover faster (see [Food variety](food/food_variety.md)).
 * **Live food through pipes:** a [live food pump](food/live_food_pump.md) next to a breeder pumps live food into the
   tanks on a schedule.
 
-Overfeeding does no harm.
+Overfeeding does the fish no harm, but a fish fed again within half a day was not hungry: its portion
+rots in the water unless the small animals eat it (see [Water quality](aquarium/water_quality.md)).
 
 ## In this chapter
 
