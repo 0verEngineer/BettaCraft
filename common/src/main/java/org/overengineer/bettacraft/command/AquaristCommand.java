@@ -122,7 +122,7 @@ final class AquaristCommand {
             npc = a;
         } else {
             double best = 64 * 64;
-            for (AquaristEntity a : p.serverLevel().getEntitiesOfClass(AquaristEntity.class, p.getBoundingBox().inflate(64), x -> p.getUUID().equals(x.employer()))) {
+            for (AquaristEntity a : p.level().getEntitiesOfClass(AquaristEntity.class, p.getBoundingBox().inflate(64), x -> p.getUUID().equals(x.employer()))) {
                 if (p.distanceToSqr(a) < best) {
                     best = p.distanceToSqr(a);
                     npc = a;
@@ -133,7 +133,7 @@ final class AquaristCommand {
             src.sendFailure(Component.translatable("message.bettacraft.aquarist.path.none_near"));
             return 0;
         }
-        if (!p.getUUID().equals(npc.employer()) && !src.hasPermission(2)) {
+        if (!p.getUUID().equals(npc.employer()) && !org.overengineer.bettacraft.util.Perms.has(src, 2)) {
             src.sendFailure(Component.translatable("message.bettacraft.aquarist.not_yours"));
             return 0;
         }

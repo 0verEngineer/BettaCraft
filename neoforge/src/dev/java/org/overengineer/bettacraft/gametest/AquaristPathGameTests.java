@@ -10,8 +10,8 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristArrival;
 import org.overengineer.bettacraft.aquarist.AquaristAssign;
@@ -73,7 +73,7 @@ public final class AquaristPathGameTests {
     private AquaristPathGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -130,7 +130,7 @@ public final class AquaristPathGameTests {
         h.setBlock(p, ModBlocks.TANK.get().defaultBlockState());
         TankMultiblock.onTankBlockAdded(level, h.absolutePos(p), null);
         TankBlockEntity c = TankMultiblock.getController(level, h.absolutePos(p));
-        if (c == null) throw new GameTestAssertException("the one-block tank did not form");
+        if (c == null) throw new GameTestFailure("the one-block tank did not form");
         TankInteractions.changeWater(level, c, c.getTank().capacityMb(), 0F);
         c.getTank().setWaterTemp(26F);
         c.getTank().setTargetTemp(26F);
