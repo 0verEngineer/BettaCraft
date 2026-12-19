@@ -91,6 +91,7 @@ final class LangEn {
         LangM75.addAll(a); // M75: the substrate trowel
         LangM80.addAll(a); // M80: the tank divider
         LangM803.addAll(a); // M80.3: the hired aquarist finds his way, water sources, bottles
+        LangM805.addAll(a); // M80.5: the recipe viewers (the fertilizer maker's page)
         LangM795Cab.addAll(a); // M79.5: the cabinets under a tank as one group
         LangM796Misc.addAll(a); // M79.6: the minimum render distance of small animals, the last water of a tank
         LangM796Cult.addAll(a); // M79.6: culture jars set down on a block
