@@ -39,7 +39,16 @@ input slots; after a batch (10 seconds) the food lies in the output slot.
 | [Fry powder](fry_food.md) | 8 | egg, wheat |
 | [Frozen food](food_variety.md) | 4 | 4 mosquito larvae, artemia nauplii or daphnia, and ice (also packed or blue ice, snow) |
 
-The recipes are data (`bettacraft:food_maker`), so modpacks can add their own; JEI lists them.
+The recipes are data (`bettacraft:food_maker`), so modpacks can add their own; JEI, REI and EMI list them.
+
+## Recipe viewers
+
+Open the food maker, look up a food in **JEI**, **REI** or **EMI** and press the **+** of its recipe: the ingredients go
+from your inventory into the inputs **in the recipe's amounts** (2 dried kelp for the algae wafers), and the food maker
+**chooses that recipe** as its product, so it makes what you clicked even if another product was chosen. With **shift**
+it puts in as many batches as fit in a stack. Whatever lay in the inputs goes back to your inventory. A **red +** (the
+missing slots marked) means an ingredient is missing. **Fast Craft Book** fills the food maker the same way from its book.
+The **+** can be switched off (`features.compat.recipeTransfer`).
 
 ## Automation
 

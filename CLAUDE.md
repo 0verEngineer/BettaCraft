@@ -203,7 +203,10 @@ py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloa
   (`run/facade-mods`: Cable Facades; its block tag `cable_facades:supports_facade` is in our data, `PipeCoverGameTests`; Mekanism
   Covers lies in `run/power-mods`), `-Ppipes` (`run/pipe-mods`, M61: Modern Dynamics, NeoForge only; part of `-Pintegration`;
   `runClient -Ppipes -Psmoketestm61` puts its fluid pipes next to our blocks and rejoins the world: Modern Dynamics calls
-  `sendBlockUpdated(pos, null, null, 0)` on the client, so client hooks must never read those states). The public
+  `sendBlockUpdated(pos, null, null, 0)` on the client, so client hooks must never read those states), `-Pfcb` (`run/fcb-mods`,
+  M80.5: Fast Craft Book from CurseForge, client only, both loaders; its book takes a viewer category only with a transfer
+  handler: `runClient -Pfcb -Psmoketestm805` (Fabric: `runFabricClient -Pfcb -Poverlays|-Prei|-Pemi -Psmoketestm805`) presses
+  the + of JEI / REI / EMI and clicks the book at the food maker and crucible; the transfer itself is `compat/RecipeTransfer`). The public
   events for scripts are in `api/event` (posted by `api/ApiEvents`). Leave runtime mods out
   with `-PnoJade`, `-PnoJei`, `-PnoGuideme`, `-PnoCompat`; add `-Ptop`, `-Pwthit`. `-Pbackground` makes a plain
   `runClient` a background window.

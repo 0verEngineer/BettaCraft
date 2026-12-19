@@ -35,6 +35,10 @@ Create (beheiztes Mischen) oder Thermal (Induktionsschmelzer) machen auch deren 
 den Tag `#c:ingots/stainless_steel`. **Stahl anderer Mods** (`#c:ingots/steel`) ist kein Edelstahl und gilt in den
 Rezepten nicht.
 
+**Rezeptanzeige:** Bei offenem Tiegel legt das **+** seines Rezepts in **JEI**, **REI** oder **EMI** (oder ein Klick in **Fast
+Craft Book**) 4 Eisenbarren, eine Kohle und einen Quarz aus deinem Inventar in die vier Eingänge (Umschalt: so viele
+Schmelzen, wie passen); das Brennstofffeld bleibt, wie es ist (`features.compat.recipeTransfer`).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:stainless_steel_ingot" />: **[Schmelztiegel](crucible.md)**: 4 × <ItemLink id="minecraft:iron_ingot" /> + 1 × <ItemLink id="minecraft:coal" /> + 1 × <ItemLink id="minecraft:quartz" /> → 3.
