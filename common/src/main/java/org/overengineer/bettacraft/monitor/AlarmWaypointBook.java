@@ -2,6 +2,7 @@ package org.overengineer.bettacraft.monitor;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -22,9 +23,11 @@ public final class AlarmWaypointBook {
         final Set<UUID> members = new LinkedHashSet<>();
         final Set<String> keys = new HashSet<>();
         final Set<UUID> players = new LinkedHashSet<>();
-        /** What the players get (the waypoint payload). */
+        /** M80.3: what each open alarm of the tank would show, in the order they went off. */
+        final Map<String, Object> byKey = new LinkedHashMap<>();
+        /** What the players get (the waypoint payload); M80.3: changed when the open alarms change ({@link MonitorAlarms}). */
         @Nullable
-        public final Object data;
+        public Object data;
 
         Entry(UUID tank, java.util.Collection<UUID> members, @Nullable Object data) {
             this.tank = tank;
@@ -34,6 +37,16 @@ public final class AlarmWaypointBook {
 
         public Set<UUID> players() {
             return players;
+        }
+
+        /** M80.3: what the alarms still open show, in the order they went off. */
+        public java.util.Collection<Object> datas() {
+            return byKey.values();
+        }
+
+        /** M80.3: the keys of the alarms still open. */
+        public Set<String> keys() {
+            return keys;
         }
     }
 
@@ -51,6 +64,7 @@ public final class AlarmWaypointBook {
             open.put(tank, e);
         }
         e.keys.add(key);
+        if (data != null) e.byKey.putIfAbsent(key, data);
         if (!fresh) return Set.of();
         e.players.addAll(recipients.get());
         return Set.copyOf(e.players);
@@ -59,6 +73,7 @@ public final class AlarmWaypointBook {
     /** Alarm {@code key} of {@code tank} cleared. Returns the players whose waypoint goes away (none while others remain). */
     public Set<UUID> close(UUID tank, String key) {
         Entry e = open.get(tank);
+        if (e != null) e.byKey.remove(key);
         if (e == null || !e.keys.remove(key) || !e.keys.isEmpty()) return Set.of();
         open.remove(tank);
         return Set.copyOf(e.players);

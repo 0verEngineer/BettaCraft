@@ -69,4 +69,16 @@ class AlarmWaypointBookTest {
         assertEquals(Set.of(near), b.close(tank, "k"));
         assertEquals(AlarmWaypointBook.Change.NONE, b.update(tank, Set.of(owner), Set.of(owner)), "no open waypoint: nothing");
     }
+    /** M80.3 (F12): the book keeps what every open alarm of a tank shows, in the order they went off (the label follows them). */
+    @Test
+    void keepsWhatEachOpenAlarmShows() {
+        AlarmWaypointBook b = new AlarmWaypointBook();
+        b.open(tank, "a:hungry", Set.of(owner), "hungry", () -> Set.of(owner));
+        b.open(tank, "a:sick", Set.of(owner), "sick", () -> Set.of(owner));
+        assertEquals(java.util.List.of("hungry", "sick"), java.util.List.copyOf(b.entry(tank).datas()));
+        assertEquals(Set.of("a:hungry", "a:sick"), b.entry(tank).keys());
+        assertEquals(Set.of(), b.close(tank, "a:hungry"), "the other alarm keeps the waypoint");
+        assertEquals(java.util.List.of("sick"), java.util.List.copyOf(b.entry(tank).datas()), "only the alarm still open");
+        assertEquals(Set.of(owner), b.close(tank, "a:sick"));
+    }
 }
