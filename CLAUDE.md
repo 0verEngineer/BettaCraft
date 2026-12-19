@@ -27,6 +27,8 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 | `docs/description.md` | the CurseForge and Modrinth mod page (English only); `gradlew curseforgeDescription` makes the paste-ready CurseForge version with pinned image links and the Modrinth body (`build/modrinth/`, also `modrinthDescription`) |
 | `docs/modrinth-gallery.json` | M74: the Modrinth gallery (files of `docs/images`, titles, captions, order, featured), synced by the release |
 | `FEATURES.md` | every feature in detail with its pictures (the README has the short, folded list and links to it); same on every branch |
+| `docs/ideas.md` | the backlog of ideas not implemented yet (numbered entries, open / performance / rejected); same on every branch |
+| `docs/manual-testing.md` | the checklist of everything that cannot be tested automatically (`- [ ] **Mxx - Title:** ... (Why manual: ...)`); same on every branch |
 | `docs/images` | README / CurseForge / Modrinth media (made by `tools/assetgen/readme_media.py`; banner by `preview.py`) |
 | `.github/workflows` | `build.yml` (push to a release branch, PRs; manual *full* run), `release.yml` (tag `v<mod_version>+<loader>-<mc>`), `integration.yml` (manual only); M69: the same files on every branch, the branch facts come from `gradle.properties` (`java_version`, `fabric_game_versions`, `release_make_latest`) and `tools/ci` (`branch.sh`, `release_tag.sh`, `curseforge-<loader>.txt`) |
 
@@ -327,8 +329,7 @@ Fabric Loom 1.19.4; the game still targets Java 21):
 
 - **Commits:** English messages, logical steps, add paths explicitly (never `git add -A` at the root).
   **No AI attribution** in commits or PRs: no `Co-Authored-By`, no "Generated with" lines.
-- **Never commit planning docs** (local only): `PLAN.md`, `OFFEN.md`, `SONSTIGES.md`, `ASSETS-HOW.md`,
-  `optional-features.md`, `manual-testing.md`, `RELEASING.md`, `claude-feature-ideas.md`, the folder `meilensteine/`;
+- **Never commit planning docs** (local only): `RELEASING.md` and the folder `meilensteine/`;
   also nothing under `run/` or `builds/`.
 - **Milestones:** read `meilensteine/AGENT-RULES.md` first (local). Open questions go into `meilensteine/mXX-offen.md`;
   if they are unanswered, stop and ask. Branch from `master`, fast-forward `master` only when everything is green;
@@ -357,11 +358,11 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   rebuild while a dev client you started is still running.
 - **No third-party assets or code** (other mods are ARR): textures, models and sounds are procedural from
   `tools/assetgen`; foreign mod jars are only read or loaded in the dev runtime and never committed.
-- Things that cannot be tested automatically go into `manual-testing.md` (local).
+- Things that cannot be tested automatically go into `docs/manual-testing.md` (English, in the repo, same on every branch);
+  ideas that are not planned yet go into `docs/ideas.md` (keep the entry numbers, remove an entry when it ships).
 
 ## Local planning files (not in git, may be missing)
 
-`PLAN.md` (roadmap), `meilensteine/` (`AGENT-RULES.md`, one report per milestone, `README.md` overview),
-`manual-testing.md`, `optional-features.md`, `RELEASING.md`, `OFFEN.md`, `SONSTIGES.md`, `ASSETS-HOW.md`.
+`meilensteine/` (`AGENT-RULES.md`, one report per milestone, `README.md` overview) and `RELEASING.md`.
 The test modpack is a local PolyMC/Prism instance of ATM10 (read only, never move or edit it); its mods are no longer copied:
 the dev mod groups come from `gradle/dev-mods.json` (M59).
