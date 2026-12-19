@@ -35,6 +35,8 @@ final class AquaristCommand {
                 .then(Commands.literal("arrive").requires(s -> Perms.has(s, 2))
                         .executes(ctx -> arrive(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("player", EntityArgument.player()).executes(ctx -> arrive(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("path").executes(ctx -> path(ctx.getSource(), null))
+                        .then(Commands.argument("aquarist", EntityArgument.entity()).executes(ctx -> path(ctx.getSource(), EntityArgument.getEntity(ctx, "aquarist")))))
                 .then(Commands.literal("friend")
                         .executes(ctx -> recommend(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.literal("show").executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException())))
@@ -101,6 +103,46 @@ final class AquaristCommand {
         }
         src.sendSuccess(() -> Component.translatable("message.bettacraft.aquarist.coming", npc.getName()), true);
         return 1;
+    }
+
+    /**
+     * M80.3 (F0.5): {@code path [aquarist]}: the way of an aquarist (his current job, else his workplace) searched now and shown
+     * with particles and a line in the chat and the debug log. Without an argument the nearest of the player's own within 64
+     * blocks; another one's only for operators.
+     */
+    private static int path(CommandSourceStack src, @javax.annotation.Nullable net.minecraft.world.entity.Entity given)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        AquaristEntity npc = null;
+        if (given != null) {
+            if (!(given instanceof AquaristEntity a)) {
+                src.sendFailure(Component.translatable("message.bettacraft.aquarist.path.not_aquarist"));
+                return 0;
+            }
+            npc = a;
+        } else {
+            double best = 64 * 64;
+            for (AquaristEntity a : p.serverLevel().getEntitiesOfClass(AquaristEntity.class, p.getBoundingBox().inflate(64), x -> p.getUUID().equals(x.employer()))) {
+                if (p.distanceToSqr(a) < best) {
+                    best = p.distanceToSqr(a);
+                    npc = a;
+                }
+            }
+        }
+        if (npc == null) {
+            src.sendFailure(Component.translatable("message.bettacraft.aquarist.path.none_near"));
+            return 0;
+        }
+        if (!p.getUUID().equals(npc.employer()) && !src.hasPermission(2)) {
+            src.sendFailure(Component.translatable("message.bettacraft.aquarist.not_yours"));
+            return 0;
+        }
+        if (!(npc.level() instanceof net.minecraft.server.level.ServerLevel level) || npc.level() != p.level()) {
+            src.sendFailure(Component.translatable("message.bettacraft.aquarist.path.none_near"));
+            return 0;
+        }
+        var r = org.overengineer.bettacraft.aquarist.AquaristPathShow.show(level, npc, p);
+        return r != null && r.complete() ? 1 : 0;
     }
 
     /** M69, operators: the one who recommends friends recommends his friend now (only the team limit counts). */
