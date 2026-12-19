@@ -439,8 +439,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - 404 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
-  EMI on Fabric), tooltips, and an FTB Quests chapter of 126 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 171 feature switches in all): off, it loses its recipes,
+  EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
+  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 126 quests for modpacks.
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 172 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

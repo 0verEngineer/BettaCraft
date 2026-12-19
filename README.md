@@ -110,7 +110,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
 - **For players and packs:** 404 handbook pages in English and German, 77 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 126 quests, 171 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+  Quests chapter of 126 quests, 172 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -171,7 +171,7 @@ CHANGELOG section):
 | Mod | What you get |
 |---|---|
 | [GuideME](https://modrinth.com/mod/guideme) (NeoForge), Patchouli (Fabric 1.21.1), Modonomicon (Fabric 1.21.11 and 26.x) | the in-game handbook (given once per player, see `guide.giveBook`) |
-| [JEI](https://modrinth.com/mod/jei); REI and EMI (Fabric) | information pages for every Bettacraft item; crucible and food maker recipes |
+| [JEI](https://modrinth.com/mod/jei); REI and EMI (Fabric) | information pages for every Bettacraft item; crucible, food maker and fertilizer maker recipes; the **+** fills the food maker and the crucible from your inventory (also from Fast Craft Book's book) |
 | [Jade](https://modrinth.com/mod/jade), [The One Probe](https://modrinth.com/mod/the-one-probe), [WTHIT](https://modrinth.com/mod/wthit) | aquarium (its name as the title; terrarium air and water quality, sneak for glass and style, temperature, water, animals, nest, filters, warnings), betta behind the glass (type, sex, health, hunger, stage, genes), filter and cabinet. The One Probe needs its probe for the extended view; with several overlay mods only the first shows them, see `compat.overlayProvider` |
 | Better Fish Tanks | its fish bag puts animals into and takes them out of Bettacraft aquariums (through the tank menu's bag button, not through the glass); bettas live in its tanks |
 | [Fintastic](https://modrinth.com/mod/fintastic) | fish and fishnet in both directions, live prey, fish food, water plants in the interior |

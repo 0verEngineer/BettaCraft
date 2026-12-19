@@ -7,6 +7,14 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- Recipe viewers: the **+** (recipe transfer) of JEI (NeoForge and Fabric), REI and EMI (Fabric) at the food maker and crucible
+  recipes. It puts the ingredients from your inventory into the machine's inputs in the recipe's amounts (2 dried kelp for the
+  algae wafers), with shift as many batches as fit in a stack; what lay in the inputs goes back to the inventory, the crucible's
+  fuel stays. The food maker then makes the recipe you clicked (its product choice is set to it). A missing ingredient marks
+  the + red. The transfer is done by the server, so it also works on servers without the viewer. **Fast Craft Book** now shows
+  its book at both machines and fills them the same way. Switch `features.compat.recipeTransfer`.
+- Recipe viewers: the fertilizer maker has a page of its own in JEI, REI and EMI (kelp meal, nutrient salt, 250 mB of water and
+  an empty bottle give a bottle of liquid fertilizer), without a +.
 - Hired aquarist: he opens wooden doors, fence gates and the wooden trapdoor on top of a ladder on his way and shuts each one
   behind him (iron ones stay shut), and he climbs ladders, vines and scaffolding (and the ladders of other mods on NeoForge) up
   and down; where stairs lead there too he takes the stairs.

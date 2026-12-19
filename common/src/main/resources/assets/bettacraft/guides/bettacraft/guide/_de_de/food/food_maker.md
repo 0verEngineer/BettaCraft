@@ -40,7 +40,16 @@ ihre vier Eingänge; nach einer Portion (10 Sekunden) liegt das Futter in der Au
 | [Staubfutter](fry_food.md) | 8 | Ei, Weizen |
 | [Frostfutter](food_variety.md) | 4 | 4 Mückenlarven, Artemia-Nauplien oder Daphnien und Eis (auch Packeis, Blaueis, Schnee) |
 
-Die Rezepte sind Daten (`bettacraft:food_maker`), Modpacks können eigene hinzufügen; JEI zeigt sie.
+Die Rezepte sind Daten (`bettacraft:food_maker`), Modpacks können eigene hinzufügen; JEI, REI und EMI zeigen sie.
+
+## Rezeptanzeige
+
+Öffne den Futtermacher, such ein Futter in **JEI**, **REI** oder **EMI** und drück das **+** seines Rezepts: Die Zutaten
+gehen aus deinem Inventar **in der Menge des Rezepts** in die Eingänge (2 getrockneter Seetang für die Algentabletten), und
+der Futtermacher **wählt dieses Rezept** als Produkt, macht also das Angeklickte, auch wenn vorher ein anderes Produkt
+gewählt war. Mit **Umschalt** legt es so viele Portionen hinein, wie in einen Stapel passen. Was in den Eingängen lag, geht
+zurück in dein Inventar. Ein **rotes +** (die fehlenden Felder markiert) heißt: Eine Zutat fehlt. **Fast Craft Book** füllt
+den Futtermacher genauso aus seinem Buch. Das **+** lässt sich abschalten (`features.compat.recipeTransfer`).
 
 ## Automatisierung
 
