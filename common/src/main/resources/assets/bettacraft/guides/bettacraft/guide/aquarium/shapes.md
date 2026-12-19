@@ -75,7 +75,13 @@ that.
 
 ![The miniature of an L-shaped aquarium and its interior seen from above](../images/shape_interior.png)
 
-* The floor (and with it the [substrate](../interior/substrate.md)) lies under the lowest layer of the aquarium. A
-  raised part of the shape stands on an invisible wall there.
+* The floor (and with it the [substrate](../interior/substrate.md)) lies under the lowest layer of the aquarium.
+* A part of the shape that sticks out over the air (an aquarium that gets wider towards the top) has a **floor of its own**:
+  a terrace 16 interior blocks above the lower floor, at the height of the glass bottom of that block. It takes substrate,
+  plants and decoration like the floor below. You get up there by building or swimming. From below you see its underside
+  like the glass bottom from outside; the substrate lies on top only.
+
+![Inside an aquarium that gets wider towards the top: the terrace under the overhang with plants and a stone, the sand floor below](../images/overhang_floor.png)
+
 * Breaking a block drops the interior part behind it. If the aquarium splits, every piece keeps the interior of its own
   blocks.

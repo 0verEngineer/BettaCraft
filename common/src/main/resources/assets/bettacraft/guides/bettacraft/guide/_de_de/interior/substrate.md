@@ -38,3 +38,16 @@ schließt weitere Blöcke aus.
 
 Im Aquarium erscheint der Bodengrund als dünne Schicht ganz unten. Der Tooltip des Innenraum-Knopfs im Menü zählt die belegten
 Bodenblöcke.
+
+## Boden unter einem Überhang
+
+Ein Aquarium, das nach oben breiter wird (ein Block der Form über der Luft, siehe [Formen](../aquarium/shapes.md)), hat auch
+unter diesem Block einen Boden: eine Terrasse 16 Innenblöcke über dem unteren Boden. Sie funktioniert wie jeder Boden:
+Bodengrund von Hand und mit der Kelle (eine Füllung bleibt auf der angeklickten Höhe), Pflanzen wurzeln darin, Deko steht
+darauf, und sie zählt für die Wasserchemie. In der Miniatur liegt ihr Bodengrund auf dem Glasboden dieses Blocks.
+
+* Wer den Block darüber abbaut oder einen Aquariumblock darunter setzt (die Terrasse wird zu Wasser), bekommt ihren
+  Bodengrund zurück wie beim Abbauen. Teilen, Verbinden mit einem größeren Aquarium, ein gröberer Innenraum und eine
+  Drehung auf einer beweglichen Konstruktion behalten ihn.
+* Früher gebaute Aquarien hatten dort eine unsichtbare Wand; sie bekommen den leeren Boden beim Laden von selbst. Was dort
+  lag, bleibt.
