@@ -152,6 +152,7 @@ public final class TankCare {
         org.overengineer.bettacraft.reef.Copepods.step(server, be, dt / 24000.0); // M48 part b: the copepods of the live rock, the mandarins
         org.overengineer.bettacraft.reef.ClownLarvae.step(server, be, dt / 24000.0); // M48 part b: phytoplankton, rotifers, nauplii
         org.overengineer.bettacraft.monitor.TankHistory.onCare(server, be); // M27: one point per hour for the monitors' graphs
+        org.overengineer.bettacraft.aquarist.AquaristWork.recheckWarnings(server, be); // M80.3: the warnings that are gone close
     }
 
     // ------------------------------------------------------------------ temperature
@@ -347,8 +348,17 @@ public final class TankCare {
         return feed(level, controller, food, maxItems, null);
     }
 
-    /** As {@link #feed(ServerLevel, TankBlockEntity, ItemStack, int)}; skips and collects the fish fed in this {@code round}. */
+    /**
+     * As {@link #feed(ServerLevel, TankBlockEntity, ItemStack, int)}; skips and collects the fish fed in this {@code round}. M80.3
+     * (F12): after a feeding the warnings of the aquarists at the tank are looked at again (hunger gone: its waypoint closes).
+     */
     public static int feed(ServerLevel level, TankBlockEntity controller, ItemStack food, int maxItems, @Nullable java.util.Set<java.util.UUID> round) {
+        int used = feedAnimals(level, controller, food, maxItems, round);
+        if (used > 0) org.overengineer.bettacraft.aquarist.AquaristWork.recheckWarnings(level, controller);
+        return used;
+    }
+
+    private static int feedAnimals(ServerLevel level, TankBlockEntity controller, ItemStack food, int maxItems, @Nullable java.util.Set<java.util.UUID> round) {
         // M49: fruit flies over a tank with an archerfish: let out above the water for it to shoot
         int released = org.overengineer.bettacraft.tankmates.Archerfish.release(level, controller, food, maxItems);
         if (released > 0) return released;
