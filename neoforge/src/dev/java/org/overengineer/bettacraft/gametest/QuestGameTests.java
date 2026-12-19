@@ -45,7 +45,7 @@ public final class QuestGameTests {
                 .resolve("ftbquests/quests/chapters/bettacraft.json5"); // 26.x: FTB Quests writes JSON5
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("quest\\.bettacraft\\.([a-z0-9_]+)\\.title")
-                    .matcher(java.nio.file.Files.readString(chapter));
+                    .matcher(chapterText(chapter));
             Set<String> names = new java.util.HashSet<>();
             while (m.find()) if (!m.group(1).equals("chapter")) names.add(m.group(1));
             if (names.size() < 90) throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("only " + names.size() + " quests in " + chapter);
@@ -53,6 +53,17 @@ public final class QuestGameTests {
         } catch (java.io.IOException e) {
             throw new org.overengineer.bettacraft.gametest.framework.GameTestFailure("cannot read the chapter " + chapter + ": " + e);
         }
+    }
+
+    /**
+     * The chapter file and the en_us lang file of the chapter: FTB Quests 26.x moves the titles into its lang folder when it
+     * saves the chapter again (a KubeJS change, a slow start), so the chapter file alone may have no title left (a flaky
+     * "only 0 quests" when the save came before the count).
+     */
+    private static String chapterText(java.nio.file.Path chapter) throws java.io.IOException {
+        String text = java.nio.file.Files.readString(chapter);
+        java.nio.file.Path lang = chapter.getParent().getParent().resolve("lang/en_us/chapters").resolve(chapter.getFileName());
+        return java.nio.file.Files.isRegularFile(lang) ? text + '\n' + java.nio.file.Files.readString(lang) : text;
     }
 
     private QuestGameTests() {}
