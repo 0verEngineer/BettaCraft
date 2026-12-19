@@ -38,7 +38,7 @@ CURSE_PROJECTS = {
     "integratedtunnels": 251389, "laserio": 626839, "kubejs": 238086, "FluxNetworks": 248020, "refinedstorage": 243076,
     "aether_ii": 223796, "aether": 255308, "ars_elemental": 561470, "evilcraft": 74610, "mahoutsukai": 342543,
     "productivebees": 377897, "thaumaturge": 1628024, "Psychadelic-Chemistry": 623095, "The_Undergarden": 379849,
-    "mcjtylib": 233105, "rftoolsbase": 326041,
+    "mcjtylib": 233105, "rftoolsbase": 326041, "fast-craft-book": 1870625,
     "sophisticatedbackpacks": 422301, "sophisticatedcore": 618298, "sophisticatedstorage": 619320,
 }
 FTB = re.compile(r"(ftb-(?:library|quests|teams|chunks)-(?:neoforge|fabric))-(.+)\.jar$")
