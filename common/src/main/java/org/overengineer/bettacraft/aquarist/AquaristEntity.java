@@ -1201,7 +1201,6 @@ public class AquaristEntity extends PathfinderMob {
             return;
         }
         getNavigation().stop();
-        spots = null;
         getLookControl().setLookAt(Vec3.atCenterOf(target));
         jobTicks++;
         if (jobTicks % 10 == 1) swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
