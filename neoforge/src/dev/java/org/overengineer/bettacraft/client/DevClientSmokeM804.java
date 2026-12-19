@@ -45,7 +45,7 @@ final class DevClientSmokeM804 {
     DevClientSmokeM804() {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             server(this::build);
         });
         then(100, () -> {
@@ -80,7 +80,7 @@ final class DevClientSmokeM804 {
         then(1, () -> server(p -> stand(p, 3.5, 6, 16.5, 22, 15, 16)));
         then(60, () -> shot("inside_underside"));
         then(1, () -> {
-            mc.options.hideGui = false;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, false);
             server(InteriorManager::leave);
         });
         then(40, () -> LOGGER.info("[smoketest] M80.4 done: {} problem(s)", problems));
@@ -174,8 +174,8 @@ final class DevClientSmokeM804 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -199,6 +199,6 @@ final class DevClientSmokeM804 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m804_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m804_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }
