@@ -796,6 +796,15 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestm805')) {
+                // gradlew runClient -Psmoketestm805 [-Pm805parts=jei,rei,emi,fcb] [-Pfcb]: M80.5, the "+" of JEI at the food maker and the
+                // crucible pressed through JEI's own API (inputs with the recipe amounts, the product chosen, the fuel untouched, refused
+                // with a dried kelp short), the fertilizer maker's page; with -Pfcb Fast Craft Book's book at both windows
+                // (run/screenshots/bettacraft_m805_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m805only', 'true'
+                if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
+            }
             if (project.hasProperty('smoketestm804')) {
                 // gradlew runClient -Psmoketestm804: the M80.4 scene (a tank one block wide at the bottom and two on top, gravel on the floor
                 // under its overhang: the client's copy at the right height; outside from the front, the east, below and above; inside from
