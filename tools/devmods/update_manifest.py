@@ -7,7 +7,7 @@ their hashes. This tool keeps the manifest in step with the group folders:
 
   1. put the new jar into its group folder (e.g. run/power-mods/, run-fabric/integration-mods/; ports:
      run/<mc>/<group>, run/<mc>/fabric/<group>)
-  2. py tools/devmods/update_manifest.py            (add --dry-run to see the changes only)
+  2. py -I tools/devmods/update_manifest.py            (add --dry-run to see the changes only)
   3. run the group once (it is downloaded again from the manifest) and commit gradle/dev-mods.json
 
 Every jar is looked up by its SHA-1: Modrinth (POST /v2/version_files), FTB Maven (the ftb-* file names), CurseForge
@@ -16,7 +16,7 @@ that is found nowhere stops the tool (an unofficial file cannot go into the mani
 unchanged are kept without a lookup. Groups of the manifest without a local folder are kept (a fresh clone has no
 folders); --prune drops them. Shader packs (the "shaderpacks" list) and "gaps" are kept as they are (edited by hand).
 
-Usage: py tools/devmods/update_manifest.py [--neo DIR] [--fabric DIR] [--seed OLD.json ...] [--prune] [--dry-run]
+Usage: py -I tools/devmods/update_manifest.py [--neo DIR] [--fabric DIR] [--seed OLD.json ...] [--prune] [--dry-run]
 """
 import argparse
 import hashlib

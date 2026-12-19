@@ -33,7 +33,7 @@ else
 fi
 
 power=false
-if [ -f gradle/dev-mods.json ] && python3 -c 'import json,sys; sys.exit(0 if json.load(open("gradle/dev-mods.json")).get("neoforge", {}).get("power-mods") else 1)'; then
+if [ -f gradle/dev-mods.json ] && python3 -I -c 'import json,sys; sys.exit(0 if json.load(open("gradle/dev-mods.json")).get("neoforge", {}).get("power-mods") else 1)'; then
   power=true
 fi
 
