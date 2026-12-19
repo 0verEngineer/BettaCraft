@@ -300,6 +300,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public boolean isClimbable(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
+        return state.isLadder(level, pos, entity);
+    }
+
+    @Override
     public com.mojang.serialization.MapCodec<net.minecraft.world.item.crafting.Ingredient> ingredientMapCodec() {
         return net.minecraft.world.item.crafting.Ingredient.MAP_CODEC_NONEMPTY;
     }

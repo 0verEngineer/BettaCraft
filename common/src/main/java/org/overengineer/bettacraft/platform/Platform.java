@@ -227,6 +227,15 @@ public interface Platform {
     /** The light a block state gives at a position (NeoForge: the position-aware light emission). */
     int lightEmission(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos);
 
+    /**
+     * M80.3: whether an entity climbs this block like a ladder (vanilla: the block tag {@code minecraft:climbable}; NeoForge: the
+     * state's {@code isLadder}, which other mods' ladders override).
+     */
+    default boolean isClimbable(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos,
+                                net.minecraft.world.entity.LivingEntity entity) {
+        return state.is(net.minecraft.tags.BlockTags.CLIMBABLE);
+    }
+
     /** The ingredient codec of a flat sized ingredient (NeoForge: its map codec with the custom ingredient types). */
     com.mojang.serialization.MapCodec<net.minecraft.world.item.crafting.Ingredient> ingredientMapCodec();
 
