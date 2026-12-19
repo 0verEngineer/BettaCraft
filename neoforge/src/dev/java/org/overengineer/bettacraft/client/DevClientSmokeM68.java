@@ -262,7 +262,7 @@ final class DevClientSmokeM68 {
                 problem("no closed side at the wrench pipe");
                 return;
             }
-            Vec3 t = Vec3.atCenterOf(s.getKey()).add(Vec3.atLowerCornerOf(s.getValue().getNormal()).scale(3.5 / 16));
+            Vec3 t = Vec3.atCenterOf(s.getKey()).add(Vec3.atLowerCornerOf(s.getValue().getUnitVec3i()).scale(3.5 / 16));
             lookAt(t.add(offset.normalize().scale(1.6)), t, false);
         });
         then(40, () -> {
