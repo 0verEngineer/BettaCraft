@@ -55,6 +55,15 @@
     "sha256": "a9339c82a77a15cac5ba8d7b53b34332b73242f5579e6a33ce31b528f0c18666"
    }
   ],
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-neoforge-26.1.2-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10309123",
+    "size": 580719,
+    "sha1": "a341f3fd098fecfe8eba273261c8b54ddf5dd713",
+    "sha256": "152348a5c86c18a3b9dfe07e165edbd61608ef6268a3c3fed4cce0caa4072410"
+   }
+  ],
   "integration-mods": [
    {
     "file": "commoncapabilities-26.2-neoforge-2.11.8-379.jar",
@@ -353,6 +362,15 @@
   ]
  },
  "fabric": {
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-fabric-26.1.2-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10309121",
+    "size": 575302,
+    "sha1": "190bf182ee85b6b63e61450805161e08090c7833",
+    "sha256": "09974b7b59cc22169ba1db199a8f74e857404afc2efed76f8d0db1ef421712d8"
+   }
+  ],
   "integration-mods": [
    {
     "file": "betterfishtanks-1.4.2-26.2-fabric.jar",
