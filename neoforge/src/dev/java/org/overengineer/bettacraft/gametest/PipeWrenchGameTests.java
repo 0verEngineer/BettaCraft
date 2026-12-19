@@ -2,7 +2,7 @@ package org.overengineer.bettacraft.gametest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,8 +14,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.plumbing.PipeBlock;
 import org.overengineer.bettacraft.plumbing.PipeBlockEntity;
@@ -123,7 +123,7 @@ public final class PipeWrenchGameTests {
             click(h, p, wrench, m, px(m, 8, 9.5, 8), new Vec3(0, -1, 1), "the top stub 45 degrees from above");
             h.assertTrue(closed(level, m) == north, "the top opens again: " + closed(level, m));
         } finally {
-            p.getServer().getPlayerList().remove(p);
+            p.level().getServer().getPlayerList().remove(p);
         }
         h.succeed();
     }
@@ -168,7 +168,7 @@ public final class PipeWrenchGameTests {
             h.assertTrue(PipeSlots.closed(s[1], Direction.SOUTH) && PipeSlots.closed(s[1], Direction.UP) && s[0] == steel,
                     "the manifold's face: the glass pipe's south side closes");
         } finally {
-            p.getServer().getPlayerList().remove(p);
+            p.level().getServer().getPlayerList().remove(p);
         }
         h.succeed();
     }
