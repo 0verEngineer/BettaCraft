@@ -420,6 +420,14 @@ with the diagnosis:
 With the debug log off (the default) the debug lines cost nothing: every one is behind a switch that is read before
 anything is built (measured in M57: the care, pipe, monitor and terrarium benchmarks are the same as before).
 
+## Contributing and testing
+
+- [docs/ideas.md](docs/ideas.md): the backlog of ideas that are not implemented (open, rejected, performance), with the
+  reasons; add an idea there before you start on a big feature.
+- [docs/manual-testing.md](docs/manual-testing.md): the checklist of everything that cannot be tested automatically (looks,
+  feel, real modpacks, other mods in a real world); tick what you ran before a release.
+- The automatic tests are listed under [Building from source](#building-from-source).
+
 ## Building from source
 
 The repository is a multiloader build (layout of the MultiLoader-Template): `common/` holds the whole mod against vanilla
