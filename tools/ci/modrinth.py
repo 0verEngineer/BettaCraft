@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Modrinth release of Bettacraft (M74, .github/workflows/release.yml). Python 3 standard library only, no third-party action.
 
-  python3 tools/ci/modrinth.py version --jar <jar> --changelog build/release-notes.md [--dry-run]
-  python3 tools/ci/modrinth.py project --description build/modrinth/description.md [--dry-run]
+  python3 -I tools/ci/modrinth.py version --jar <jar> --changelog build/release-notes.md [--dry-run]
+  python3 -I tools/ci/modrinth.py project --description build/modrinth/description.md [--dry-run]
 
 version  uploads the jar of one release tag as a Modrinth version. The facts come from tools/ci/release_tag.sh (run here with
          the same environment as in release.yml: IS_TAG + GITHUB_REF_NAME for a pushed tag, INPUT_LOADER for a dry run), so
