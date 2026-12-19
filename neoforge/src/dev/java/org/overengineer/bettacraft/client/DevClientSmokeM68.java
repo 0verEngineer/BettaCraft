@@ -78,6 +78,18 @@ final class DevClientSmokeM68 {
         world("short_circuit_close", () -> c("short_pipe").add(0.5, 0.5, 0), new Vec3(0.9, 0.5, -1.7));
         world("glass_lines", () -> c("glass_tank").add(2.5, 0.6, 0.5), new Vec3(1.8, 2.0, -4.6));
         world("glass_lines_close", () -> c("glass_pipe").add(0.5, 0.5, 0), new Vec3(0.9, 0.5, -1.7));
+        // M80.2: the block outline of a closed side's stub with the wrench in hand, from an angle and from above (the GUI on: the
+        // outline needs it); the look must hit the stub's click box and the wrench must take that side
+        then(1, () -> {
+            mc.options.hideGui = false;
+            server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.PIPE_WRENCH.get())));
+        });
+        stubOutline("wrench_stub_outline_angle", new Vec3(-1.0, 0.7, -1.0));
+        stubOutline("wrench_stub_outline_above", new Vec3(0.3, 1.5, -0.4));
+        then(1, () -> {
+            mc.options.hideGui = true;
+            server(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY));
+        });
         world("bundle_same_role", () -> c("same_bundle"), new Vec3(2.0, 2.0, -2.6));
         world("bundle_same_role_wide", () -> c("same_bundle").add(1.0, 0.3, -0.5), new Vec3(1.5, 3.5, -5.5));
         world("bundle_at_glass", () -> c("lines_bundle"), new Vec3(1.7, 1.0, -2.0));
@@ -229,6 +241,42 @@ final class DevClientSmokeM68 {
             lookAt(t.add(offset), t, false);
         });
         then(50, () -> shot(name));
+    }
+
+    /** M80.2: the closed side of the wrench pipe (or the pipe above it) with a stub: its block and side, null without one. */
+    private java.util.Map.Entry<BlockPos, net.minecraft.core.Direction> stub() {
+        BlockPos q = at.get("wrench_pipe");
+        if (q == null) return null;
+        for (BlockPos b : new BlockPos[]{q, q.above(), q.below()}) {
+            if (!(mc.level.getBlockEntity(b) instanceof org.overengineer.bettacraft.plumbing.PipeBlockEntity be) || be.closed() == 0) continue;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if (be.closed(d) && !mc.level.getBlockState(b).getValue(PipeBlock.SIDES.get(d))) return java.util.Map.entry(b, d);
+        }
+        return null;
+    }
+
+    /** M80.2: the camera {@code offset} away from the middle of a stub's click box, looking at it; checks the look and takes a picture. */
+    private void stubOutline(String name, Vec3 offset) {
+        then(1, () -> {
+            var s = stub();
+            if (s == null) {
+                problem("no closed side at the wrench pipe");
+                return;
+            }
+            Vec3 t = Vec3.atCenterOf(s.getKey()).add(Vec3.atLowerCornerOf(s.getValue().getNormal()).scale(3.5 / 16));
+            lookAt(t.add(offset.normalize().scale(1.6)), t, false);
+        });
+        then(40, () -> {
+            var s = stub();
+            if (s == null) return;
+            if (!(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) || mc.hitResult.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
+                    || !hit.getBlockPos().equals(s.getKey()))
+                problem(name + ": the look does not hit the pipe with the stub: " + mc.hitResult);
+            else if (org.overengineer.bettacraft.plumbing.PipeWrenchItem.side(mc.level, hit.getBlockPos(), hit.getLocation(), hit.getDirection()) != s.getValue())
+                problem(name + ": the wrench would take " + org.overengineer.bettacraft.plumbing.PipeWrenchItem.side(mc.level, hit.getBlockPos(), hit.getLocation(), hit.getDirection())
+                        + ", not the stub's side " + s.getValue());
+            else LOGGER.info("[smoketest] M68 {}: the look hits the stub {} of {}", name, s.getValue(), s.getKey());
+            shot(name);
+        });
     }
 
     /** A picture inside the interior: the camera at {@code pos + eye}, looking at {@code pos + to} ({@code pos} an interior position). */
