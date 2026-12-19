@@ -1927,7 +1927,10 @@ tasks.register('verifyReleaseJar') {
                 allowed     : [~/^META-INF\/neoforge\.mods\.toml$/, ~/^(bettacraft\.neoforge\.mixins\.json|bettacraft\.mixins\.json|pack\.mcmeta)$/],
                 devNames    : verifyRules.devClassNames(verifyDevClasses.files),
                 jarName     : "${verifyModId}-neoforge-${verifyMinecraft}-${verifyVersion}.jar".toString(),
-                mixinConfigs: ["${verifyModId}.mixins.json".toString(), "${verifyModId}.neoforge.mixins.json".toString()]])
+                mixinConfigs: ["${verifyModId}.mixins.json".toString(), "${verifyModId}.neoforge.mixins.json".toString()],
+                // M80.2: only the NeoForge descriptor; pack.mcmeta where there is one
+                foreign     : ['fabric.mod.json', "${verifyModId}.accesswidener".toString()],
+                expanded    : ['pack.mcmeta']])
         def problems = scan.problems
         def classes = scan.classes
         def count = scan.count
