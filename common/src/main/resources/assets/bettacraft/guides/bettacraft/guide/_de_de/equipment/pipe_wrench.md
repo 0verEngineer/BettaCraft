@@ -23,8 +23,12 @@ item_ids:
 Ein [Rohr](pipes.md) verbindet sich mit jedem passenden Nachbarn. Die <ItemLink id="bettacraft:pipe_wrench" /> bestimmt, wo
 nicht:
 
-* **Rechtsklick auf eine Seite** eines Rohrs (einen Arm des Rohrs, oder die Fläche seiner Mitte, wo eine Seite zu ist): diese
-  Seite ist **zu**. Das Rohr verbindet sich nicht mehr mit dem, was dort ist, und ein kleiner **Stutzen** aus Stahl zeigt es. Noch ein Rechtsklick **öffnet** sie.
+* **Rechtsklick auf eine Seite** eines Rohrs (einen Arm des Rohrs, oder eine Fläche seiner Mitte): diese Seite ist **zu**.
+  Das Rohr verbindet sich nicht mehr mit dem, was dort ist, und ein kleiner **Stutzen** aus Stahl zeigt es. Ein Rechtsklick
+  auf den Stutzen **öffnet** die Seite wieder; der Blockumriss um den Stutzen ist etwas größer als der Stutzen, so triffst
+  du ihn auch von schräg, von oben und von unten.
+* Die Seite ist immer der Teil, den du anklickst: ein Arm oder ein Stutzen, egal von welcher Seite du ihn ansiehst. Nur ein
+  Klick auf die Mitte des Rohrs nimmt die Fläche, die du anklickst.
 * Eine geschlossene Seite an einem von zwei Rohren reicht: sie bleiben getrennt.
 * An einem [Rohrbündel](pipe_bundle.md) wirkt die Zange auf das Rohr, das du ansiehst. **Schleichen + Rechtsklick** schiebt
   dieses Rohr auf den nächsten Platz im Bündel, damit es zum nächsten Bündel passt.

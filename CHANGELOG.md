@@ -4,6 +4,19 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+### Fixed
+- Pipe wrench: the stub of a closed side can be clicked from an angle, from above and from below. Each stub has a click box
+  of 4 x 4 x 4 px in the pipe's block outline (not in its collision; also on every pipe of a bundle), and the side the wrench
+  toggles is the part clicked: the arm or the stub hit, only a click on the middle takes the face clicked. Before, the stub
+  was not in the outline (a click went through it to the core or the block behind) and the side was guessed from the
+  middle of the block, so a click from an angle often toggled another side.
+- Handbook: one item of food feeds up to 4 animals, not 4 bettas (food page, quick reference, feeder, the tooltips of betta
+  pellets and mosquito larvae), with a new paragraph on the portions: who eats first, the small animals, the tadpoles and the
+  plankton larvae sharing one portion each, the leftovers. Overfeeding does the fish no harm but fouls the water (the food
+  page and the feeder said it did no harm at all).
+
 ## [1.68.0] - 2026-12-18
 
 Big, densely stocked tanks draw much faster: in front of a 6 x 3 x 3 tank like a player's (about 140 shrimp and snails, a wall
