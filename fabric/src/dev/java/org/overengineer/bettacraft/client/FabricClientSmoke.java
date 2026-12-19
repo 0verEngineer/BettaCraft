@@ -63,6 +63,7 @@ public final class FabricClientSmoke implements ClientModInitializer {
     private static DevClientSmokeM80 m80;
     private static DevClientSmokeM801 m801;
     private static DevClientSmokeM804 m804;
+    private static DevClientSmokeM805 m805;
     private static DevClientSmokeM795Seam m795seam;
     private static DevClientSmokeM73 m73;
     private static DevClientSmokeOverlays overlays; // M69.5
@@ -355,6 +356,19 @@ public final class FabricClientSmoke implements ClientModInitializer {
                     mc.stop();
                 }
                 return;
+            }
+            if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m805only")) {
+                LOGGER.info("[smoketest] fabric client in world: M80.5 scene");
+                m805 = new DevClientSmokeM805();
+                stage = 8050;
+            }
+            if (stage == 8050) {
+                if (m805.tick()) {
+                    stage = 3;
+                    LOGGER.info("[smoketest] fabric client world test finished");
+                    LOGGER.info(m805.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.5 (" + m805.problems() + " problems)");
+                    mc.stop();
+                }
             }
             if (stage == 0 && ticks == 60 && Boolean.getBoolean("bettacraft.smoketest.m804only")) {
                 LOGGER.info("[smoketest] fabric client in world: M80.4 scene");
