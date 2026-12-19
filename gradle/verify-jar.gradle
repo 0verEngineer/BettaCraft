@@ -4,7 +4,12 @@
 // *GameTests outside gametest/, no GameTest templates, no source or archive files, no size limit, no jar name, no mixin check).
 //
 //   jarRules.scan(jar, [allowed: <loader patterns>, exempt: <patterns the forbidden list does not apply to>, devNames: <class
-//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>])
+//                 paths of the dev source set>, jarName: <expected file name>, mixinConfigs: <mixin json names>,
+//                 foreign: <the other loader's descriptors>, expanded: <files expanded by processResources>])
+// M80.2 (as Fast Craft Book M29): a jar holds only its own loader's descriptor (foreign: neoforge.mods.toml in the Fabric jar,
+// fabric.mod.json and the access widener in the NeoForge jar, also if an allow-list entry ever let them in), and every expanded
+// file that is in the jar (expanded: e.g. pack.mcmeta where there is one, fabric.mod.json) has no "${" left. The files that
+// must be there (assets/bettacraft/build.json, the descriptor) are checked by each loader's task.
 //   -> [problems: [...], count: <files>, classes: <class paths>]
 
 class ReleaseJarRules {
@@ -62,6 +67,8 @@ class ReleaseJarRules {
         List<java.util.regex.Pattern> exempt = opts.exempt ?: []
         Set<String> devNames = opts.devNames ?: ([] as Set)
         Set<String> devSources = opts.devSources ?: ([] as Set)
+        List<String> foreign = opts.foreign ?: []
+        List<String> expanded = opts.expanded ?: []
         List<String> problems = []
         Set<String> classes = [] as Set
         Map<String, String> mixinJson = [:]
@@ -78,6 +85,8 @@ class ReleaseJarRules {
                 if (n.endsWith('.class') && devSources.contains(n.replaceFirst(/(\$[^\/]*)?\.class$/, ''))) problems << "class of a dev source file: ${n}".toString()
                 if (e.size > MAX_BYTES) problems << "bigger than 2 MB: ${n} (${e.size} bytes)".toString()
                 if (n in (opts.mixinConfigs ?: [])) mixinJson[n] = zip.getInputStream(e).getText('UTF-8')
+                if (n in foreign) problems << "descriptor of another loader: ${n}".toString()
+                if (n in expanded && zip.getInputStream(e).getText('UTF-8').contains('${')) problems << "unexpanded placeholder in ${n}".toString()
             }
         }
         if (opts.jarName != null && jar.name != opts.jarName) problems << "unexpected jar name ${jar.name}, expected ${opts.jarName}".toString()
@@ -122,16 +131,21 @@ class ReleaseJarRules {
                 out.write(new byte[size])
                 out.closeEntry()
             }
+            ['pack.mcmeta': '{"pack": {"description": "${mod_id}"}}', 'fabric.mod.json': '{}'].each { n, text ->
+                out.putNextEntry(new java.util.zip.ZipEntry(n))
+                out.write(text.getBytes('UTF-8'))
+                out.closeEntry()
+            }
         }
         Map scan = scan(jar, [devSources: ['org/overengineer/bettacraft/command/SomeDevOnlyThing'] as Set, jarName: 'bettacraft-x.jar',
-                              mixinConfigs: ['bettacraft.mixins.json']])
+                              mixinConfigs: ['bettacraft.mixins.json'], foreign: ['fabric.mod.json'], expanded: ['pack.mcmeta']])
         List<String> found = scan.problems
         List<String> bad = []
         def expect = { String part -> if (!found.any { it.contains(part) }) bad << "not reported: ${part}".toString() }
         ['DevShowcase.class', 'DevStopWatch.class', 'DevUpgradeReference$1.class', 'SmokeFreeze.class', 'TankGameTests.class',
          'gametest/GameTestFilter.class', 'fabric/dev/FabricGameTests', 'SomeDevOnlyThing$Inner.class', 'empty_3x3.nbt', 'x.bbmodel',
          'assets/othermod/textures/a.png', 'data/othermod/recipe/a.json', 'bigger than 2 MB', 'unexpected jar name',
-         'bettacraft.mixins.json missing'].each(expect)
+         'bettacraft.mixins.json missing', 'descriptor of another loader: fabric.mod.json', 'unexpanded placeholder in pack.mcmeta'].each(expect)
         ['TankBlock.class', 'DevHooks.class', 'GameTestServerMixin.class'].each { ok ->
             if (found.any { it.contains(ok) }) bad << "reported a release class: ${ok}".toString()
         }
