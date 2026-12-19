@@ -42,7 +42,12 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 * **Chests next to the basin** (any side, also diagonally; barrels and the storage of other mods too) hold what he needs:
   the **food** for the tanks, the **cuttings** he brings back, and his **wage**.
 * Water for the water changes comes from a **reservoir**, a pipe, another mod's tank or a water source **next to the
-  basin** (salt water for salt tanks).
+  basin** (salt water for salt tanks). For fresh-water tanks he also walks to a **water source within 8 blocks** of the
+  basin (a pool, a stream's source, a water-filled slab or fence) and fetches it there; he needs no bucket for it. An
+  endless source (a water block with two more next to it) stays; a single water block or a water-filled block is used up,
+  as your own bucket would use it up. Salt and brackish tanks never take tap water: they need a reservoir or pipe with water
+  of their salt next to the basin. Without water he says what is missing ("put a water block, a reservoir or a pipe right next
+  to my breeding basin at ..., or have a water source within 8 blocks of it"; for a salt tank that it needs salt water).
 * **Wage:** every morning **1 emerald**, or **3 pieces of food** (bread, cooked fish ...) when there is no emerald. The
   first day is free. Without his wage he works at **half speed**; after **3 days** without wage (or without a bed and a
   basin) he leaves.
@@ -57,7 +62,7 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 | Task | What he does | Level 1 / 2 / 3 |
 |---|---|---|
 | Feeding | takes food from the chests (live food first, several kinds in turn) and feeds every tank; not tanks with their own feeder | once / twice / three times a day |
-| Water change | carries water from the reservoir at the basin and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad | 15 / 25 / 35 % |
+| Water change | carries water from the reservoir at the basin (or a water source nearby) and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad; in a small tank (less than a bucket) in whole **bottles** of 250 mB, at least one, never below the minimum fill | 15 / 25 / 35 % |
 | Algae | scrapes the algae off the glass | from 50 / 30 / 15 % algae |
 | Plants | thins out floating plants and trims grown aquarium plants; plants and cuttings go into the chest | from 90 / 75 / 60 % cover, full-grown / nearly / half-grown plants |
 | Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks) | 2 / 4 / 8 per trip |
@@ -72,10 +77,35 @@ without a name by its coordinates only: `Tank "Team 3" (120, 64, -30): the anima
 
 He looks after up to **16 tanks within 32 blocks** of his basin (the nearest first) and only tanks that are **loaded**.
 Each round he fetches what he needs at the basin, walks from tank to tank and brings the cuttings and the unused food back.
+After every feeding (yours by hand, a feeder's, his) and every second in the tank's care, the warnings still open at the
+tank are looked at again: one that is gone (the animals ate, the water is back) takes its waypoint away at once, without him
+having to walk there. The waypoint names every warning still open ("Tank alarm: Reef (too little water, hunger)"); a
+[monitor](../equipment/monitor.md) alarm on the food value says "feeder nearly empty", since it watches the feeder, not the
+hunger of the fish.
 Everything he carries goes back when he leaves; the young go back into their tank when the rearing tank does not take
 them (full, wrong water) or into a chest as a filled fish bag when even that fails.
 
 ![His menu](../images/hired_aquarist_menu.png)
+
+## How he gets around
+
+* He walks to a **place to stand** next to his basin, his chest, a water source or a tank: a free place with floor under it, room
+  for him (two blocks high) and a free view of the block or the glass, within reach. Of all of them he takes the best one he
+  **can reach**; a raised basin at a wall or a tank whose back is built up is no problem as long as one side is free.
+* **Doors:** he opens **wooden doors, fence gates** and the **wooden trapdoor** on top of a ladder on his way and shuts each
+  one behind him (one that was open stays open). Iron doors and iron trapdoors stay shut: build him a wooden one.
+* **Ladders:** he climbs **ladders, vines, scaffolding** (and the ladders of other mods) up and down, also through a wooden
+  trapdoor at the top that lies against the ladder. Where stairs lead there too, he takes the stairs.
+* **No way:** when he finds no way (also not with a second, longer search for long detours), he does not walk against the
+  wall: he says so at once and where he stands, e.g. `I can't get to the tank (120, 64, -30) (no way from (100, 64, -20)).`,
+  and leaves that place out of his rounds for a minute. When you assign him a breeding basin he tells you at once if he finds
+  no way to it.
+* He keeps his way while he gets on and only looks for a new one when he stands still or a block on it changed.
+* **`/bettacraft aquarist path`** (near your aquarist, or `/bettacraft aquarist path <aquarist>` for operators) shows the way he
+  would take now, to his current job or else to his basin, for ten seconds: the places to stand (white sparks), the way (green
+  when it gets there, flames when not) and where it ends, and in the chat whether it is complete, its steps, the nodes searched
+  and where it ends. With the debug log (area `aquarist`, see [bug reports](../settings/bug_reports.md)) every search of his
+  is written there too.
 
 ## Whose tanks (multiplayer)
 

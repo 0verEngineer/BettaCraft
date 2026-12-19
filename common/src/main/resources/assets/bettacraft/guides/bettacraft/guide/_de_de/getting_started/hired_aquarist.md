@@ -43,7 +43,14 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 * **Kisten neben dem Zuchtbecken** (an jeder Seite, auch schräg; auch Fässer und Speicher anderer Mods) halten, was er
   braucht: das **Futter** für die Becken, die **Stecklinge**, die er zurückbringt, und seinen **Lohn**.
 * Das Wasser für den Wasserwechsel kommt aus einem **Reservoir**, einem Rohr, einem Tank einer anderen Mod oder einer
-  Wasserquelle **neben dem Zuchtbecken** (Salzwasser für Salzbecken).
+  Wasserquelle **neben dem Zuchtbecken** (Salzwasser für Salzbecken). Für Süßwasserbecken geht er auch zu einer
+  **Wasserquelle im Umkreis von 8 Blöcken** um das Zuchtbecken (ein Teich, die Quelle eines Bachs, eine wassergefüllte Stufe
+  oder ein Zaun mit Wasser) und schöpft dort; einen Eimer braucht er dafür nicht. Eine unendliche Quelle (ein Wasserblock mit
+  zwei weiteren daneben) bleibt; ein einzelner Wasserblock oder ein wassergefüllter Block wird verbraucht, wie ihn dein eigener
+  Eimer verbrauchen würde. Salz- und Brackwasserbecken nehmen nie Leitungswasser: Sie brauchen ein Reservoir oder Rohr mit
+  Wasser ihres Salzgehalts direkt am Zuchtbecken. Ohne Wasser sagt er, was fehlt („Stell einen Wasserblock, ein Reservoir oder
+  ein Rohr direkt an mein Zuchtbecken bei ..., oder sorg für eine Wasserquelle im Umkreis von 8 Blöcken“; beim Salzbecken, dass
+  es Salzwasser braucht).
 * **Lohn:** jeden Morgen **1 Smaragd**, oder **3 Stück Essen** (Brot, gebratener Fisch ...), wenn kein Smaragd da ist. Der
   erste Tag ist frei. Ohne Lohn arbeitet er **halb so schnell**; nach **3 Tagen** ohne Lohn (oder ohne Bett und
   Zuchtbecken) geht er.
@@ -60,7 +67,7 @@ sechs Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus, 
 | Aufgabe | Was er tut | Stufe 1 / 2 / 3 |
 |---|---|---|
 | Füttern | nimmt Futter aus den Kisten (Lebendfutter zuerst, mehrere Sorten im Wechsel) und füttert jedes Becken; nicht Becken mit eigenem Futterautomaten | einmal / zweimal / dreimal am Tag |
-| Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht | 15 / 25 / 35 % |
+| Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken (oder einer Wasserquelle in der Nähe) heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht; in einem kleinen Becken (weniger als ein Eimer) in ganzen **Flaschen** zu 250 mB, mindestens einer, nie unter die Mindestfüllung | 15 / 25 / 35 % |
 | Algen putzen | kratzt die Algen von der Scheibe | ab 50 / 30 / 15 % Algen |
 | Pflanzen schneiden | dünnt Schwimmpflanzen aus und schneidet ausgewachsene Aquarienpflanzen zurück; Pflanzen und Stecklinge kommen in die Kiste | ab 90 / 75 / 60 % Bedeckung, ausgewachsene / fast / halb gewachsene Pflanzen |
 | Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken) | 2 / 4 / 8 je Gang |
@@ -79,7 +86,34 @@ Er pflegt bis zu **16 Becken im Umkreis von 32 Blöcken** um sein Zuchtbecken (d
 Aufzuchtbecken sie nicht nimmt (voll, falsches Wasser), oder als gefüllter Fischbeutel in eine Kiste, wenn auch das nicht
 geht.
 
+Nach jedem Füttern (deinem von Hand, dem eines Futterautomaten, seinem) und jede Sekunde in der Pflege des Beckens werden die
+noch offenen Warnungen am Becken neu geprüft: Eine, die vorbei ist (die Tiere haben gefressen, das Wasser ist wieder da),
+nimmt ihren Wegpunkt sofort weg, ohne dass er hinlaufen muss. Der Wegpunkt nennt jede noch offene Warnung („Becken-Alarm: Riff
+(zu wenig Wasser, Hunger)“); ein [Monitor](../equipment/monitor.md)-Alarm auf den Futterwert sagt „Futterautomat fast leer“,
+denn er beobachtet den Futterautomaten, nicht den Hunger der Fische.
+
 ![Sein Menü](../images/hired_aquarist_menu.png)
+
+## Wie er hinkommt
+
+* Er geht zu einem **Stehplatz** neben seinem Zuchtbecken, seiner Kiste, einer Wasserquelle oder einem Becken: ein freier Platz
+  mit Boden darunter, Platz für ihn (zwei Blöcke hoch) und freier Sicht auf den Block oder die Scheibe, in Reichweite. Von allen
+  nimmt er den besten, den er **erreicht**; ein erhöhtes Zuchtbecken an der Wand oder ein Becken mit verbauter Rückseite ist kein
+  Problem, solange eine Seite frei ist.
+* **Türen:** Er öffnet **Holztüren, Zauntore** und die **Holzfalltür** über einer Leiter auf seinem Weg und schließt jede hinter
+  sich wieder (eine, die schon offen war, bleibt offen). Eisentüren und Eisenfalltüren bleiben zu: Bau ihm eine aus Holz.
+* **Leitern:** Er klettert **Leitern, Ranken, Gerüste** (und Leitern anderer Mods) hoch und runter, auch durch eine Holzfalltür
+  oben, die an der Leiter anliegt. Wo auch eine Treppe hinführt, nimmt er die Treppe.
+* **Kein Weg:** Findet er keinen Weg (auch nicht mit einer zweiten, längeren Suche für weite Umwege), läuft er nicht gegen die
+  Wand: Er sagt es sofort und wo er steht, z. B. `Ich komme zu Becken (120, 64, -30) nicht hin (kein Weg ab (100, 64, -20)).`,
+  und lässt den Ort eine Minute lang aus seinen Runden. Weist du ihm ein Zuchtbecken zu, sagt er sofort, wenn er keinen Weg
+  dorthin findet.
+* Er behält seinen Weg, solange er vorankommt, und sucht nur einen neuen, wenn er stillsteht oder sich ein Block darauf ändert.
+* **`/bettacraft aquarist path`** (in der Nähe deines Aquarianers, oder `/bettacraft aquarist path <Aquarianer>` für Operatoren)
+  zeigt zehn Sekunden lang den Weg, den er jetzt nehmen würde, zu seinem aktuellen Auftrag oder sonst zu seinem Zuchtbecken: die
+  Stehplätze (weiße Funken), den Weg (grün, wenn er ankommt, Flammen, wenn nicht) und wo er endet, dazu im Chat, ob er vollständig
+  ist, seine Schritte, die gesuchten Knoten und wo er endet. Mit dem Debug-Log (Bereich `aquarist`, siehe
+  [Fehler melden](../settings/bug_reports.md)) steht jede seiner Suchen auch dort.
 
 ## Wessen Becken (Mehrspieler)
 

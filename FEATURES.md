@@ -418,6 +418,10 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   moving young into a rearing tank and warnings in the chat (map waypoints); six tasks with three levels each in his
   menu. Multiplayer: each player has his own; he works only at his employer's tanks, those of the FTB Teams party and
   those released for him in the tank menu, never at locked ones. Without wage he slows down and leaves after three days.
+  He finds his way to a place to stand next to the basin or tank (the best one he can reach), opens and shuts wooden doors,
+  fence gates and the trapdoor on top of a ladder, climbs ladders, vines and scaffolding (stairs where both lead there), fetches
+  water from a source within 8 blocks of the basin when there is none at it, changes the water of small tanks in bottles and
+  says at once, with where he stands, when he finds no way; `/bettacraft aquarist path` shows his way with particles.
 - **A team of aquarists:** after a week of work without a break, enough tanks (three per aquarist), another breeding and no
   trouble, the first aquarist recommends a friend (tab Friend in his menu, and in the chat); up to three per player
   (configurable up to ten). Each has his own bed, basin, chests and wage, every tank is looked after by exactly one of them
