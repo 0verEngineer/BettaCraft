@@ -67,7 +67,7 @@ if [ "$RELEASE_MAIN" = true ]; then
     [ -f "$out" ] || echo "::warning::no CHANGELOG of $mc (no tag v$VERSION+<loader>-$mc, no branch origin/$mc)"
     args+=(--port "$mc=$out")
   done
-  python3 tools/ci/release_body.py --version "$VERSION" --notes "$NOTES" "${args[@]}" --out "$body"
+  python3 -I tools/ci/release_body.py --version "$VERSION" --notes "$NOTES" "${args[@]}" --out "$body"
   run release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$body" --prerelease="$pre" --latest="$LATEST"
 fi
 

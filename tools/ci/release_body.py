@@ -8,7 +8,7 @@ ports is listed once under all of them ("### Minecraft 26.1.2, 26.2"), with its 
 master's when master has the same text or one that differs only in a few words (a reworded line, SIMILAR); the intro
 paragraph of each section is not compared.
 
-    python3 tools/ci/release_body.py --version 1.66.0 --notes build/release-notes.md \\
+    python3 -I tools/ci/release_body.py --version 1.66.0 --notes build/release-notes.md \\
         --port 26.1.2=<CHANGELOG.md of 26.1.2> [--port ...] --out build/release-body.md
 
 Python 3 standard library only. Tests: tools/ci/test_release_body.py.
