@@ -73,9 +73,9 @@ final class DevClientSmokeM804 {
             checkInside();
             shot("inside_up");
         });
-        then(1, () -> server(p -> stand(p, 28.5, 22, 4.5, 6, 0, 22)));
+        then(1, () -> server(p -> stand(p, 28.5, 22, 28.5, 6, 0, 6)));
         then(60, () -> shot("inside_down"));
-        then(1, () -> server(p -> stand(p, 2.5, 17, 30.5, 18, 15, 2)));
+        then(1, () -> server(p -> stand(p, 3.5, 21, 30.5, 22, 14, 10)));
         then(60, () -> shot("inside_edge"));
         then(1, () -> server(p -> stand(p, 3.5, 6, 16.5, 22, 15, 16)));
         then(60, () -> shot("inside_underside"));

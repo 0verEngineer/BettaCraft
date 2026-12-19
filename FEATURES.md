@@ -52,7 +52,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 ## Aquariums and the interior
 
 - **Multiblock tanks** of any glass and any connected shape (box, L, T, steps ...), up to 16x16x16 (configurable to
-  64; big tanks up to 32x16x32), with the connected texture of the glass or perfectly clear. Real vanilla water, filled
+  64; big tanks up to 32x16x32), with the connected texture of the glass or perfectly clear. A part that sticks out over
+  the air (a tank that gets wider towards the top) has its own floor inside, a terrace for substrate, plants and decoration. Real vanilla water, filled
   bucket by bucket, rendered clear (also with Sodium and Iris). The animals are real entities.
 - **Tanks side by side:** the **tank divider** separates a tank along a plane into two (a click on the glass near the
   edge where the wall shall be, outlined red before the click; only without animals, the water is shared by volume) or

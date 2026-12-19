@@ -77,7 +77,13 @@ zeigt genau das.
 
 ![Die Miniatur eines L-förmigen Aquariums und sein Innenraum von oben](../images/shape_interior.png)
 
-* Der Boden (und damit der [Bodengrund](../interior/substrate.md)) liegt unter der untersten Schicht des Aquariums. Ein
-  erhöhter Teil der Form steht dort auf einer unsichtbaren Wand.
+* Der Boden (und damit der [Bodengrund](../interior/substrate.md)) liegt unter der untersten Schicht des Aquariums.
+* Ein Teil der Form, der über die Luft hinausragt (ein Aquarium, das nach oben breiter wird), hat einen **eigenen Boden**:
+  eine Terrasse 16 Innenblöcke über dem unteren Boden, auf der Höhe des Glasbodens dieses Blocks. Sie nimmt Bodengrund,
+  Pflanzen und Deko wie der Boden unten. Hinauf kommst du durch Hochbauen oder Hochschwimmen. Von unten siehst du ihre
+  Unterseite wie den Glasboden von außen; der Bodengrund liegt nur oben.
+
+![Im Inneren eines Aquariums, das nach oben breiter wird: die Terrasse unter dem Überhang mit Pflanzen und einem Stein, darunter der Sandboden](../images/overhang_floor.png)
+
 * Wer einen Block abbaut, bekommt den Innenraum-Teil dahinter als Items. Teilt sich das Aquarium, behält jeder Teil den
   Innenraum seiner eigenen Blöcke.
