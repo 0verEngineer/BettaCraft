@@ -184,6 +184,7 @@ another group (reef fish and seahorses need the tankmates, corals need salt wate
 | `sounds.enabled` | the device sounds are silent |
 | `foreignAnimals.enabled`, `decor.enabled`, `compat.create.enabled` | their sub-switches (care, breeding, leaf litter, contraptions ...) |
 | `compat.jei`, `compat.overlays`, `compat.guideme`, `compat.betterFishTanks` | the integration with that mod (no JEI pages, no overlay lines, no handbook item, no release into BFT tanks) |
+| `compat.recipeTransfer` | the **+** of JEI, REI and EMI (and Fast Craft Book) at the food maker and crucible recipes |
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | the stainless steel recipe of that mod's machine |
 | `aquaristNpc.enabled` | no [hired aquarist](getting_started/hired_aquarist.md) comes; hired ones wait without working |
 | `visuals.fishSpacing` | the fish in tanks and ponds push each other about again (the pushing of Minecraft) instead of keeping their distance |

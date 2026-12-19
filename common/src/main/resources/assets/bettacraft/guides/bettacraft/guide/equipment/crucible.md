@@ -35,6 +35,10 @@ mixing) or Thermal (induction smelter) installed, their machines make stainless 
 `#c:ingots/stainless_steel`. The **steel of other mods** (`#c:ingots/steel`) is not stainless steel and does not
 work in the recipes.
 
+**Recipe viewers:** with the crucible open, the **+** of its recipe in **JEI**, **REI** or **EMI** (or a click in **Fast
+Craft Book**) puts 4 iron ingots, a coal and a quartz from your inventory into the four inputs (shift: as many melts as fit);
+the fuel slot is left alone (`features.compat.recipeTransfer`).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:stainless_steel_ingot" />: **[Crucible](crucible.md)**: 4 × <ItemLink id="minecraft:iron_ingot" /> + 1 × <ItemLink id="minecraft:coal" /> + 1 × <ItemLink id="minecraft:quartz" /> → 3.

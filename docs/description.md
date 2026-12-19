@@ -297,8 +297,8 @@ Fabric API and Forge Config API Port (Mod Menu shows the config screen).
 The integrations below are those of 1.21.1. Each one works where the other mod exists for that loader and Minecraft
 version; what is missing where is listed after them.
 
-- **Handbook and info:** GuideME, Patchouli or Modonomicon (handbook), JEI, REI and EMI (information pages, crucible and
-  food maker recipes), Jade, The One Probe and WTHIT (aquarium, betta, filter, cabinet and aquarist lines).
+- **Handbook and info:** GuideME, Patchouli or Modonomicon (handbook), JEI, REI and EMI (information pages, crucible,
+  food maker and fertilizer maker recipes, the **+** into the food maker and crucible, also from Fast Craft Book), Jade, The One Probe and WTHIT (aquarium, betta, filter, cabinet and aquarist lines).
 - **Aquarium and animal mods:** Better Fish Tanks, Fintastic, Fish of Thieves, Aquaculture 2, Naturalist, Critters and
   Companions and Living Things: their animals get our care and breeding (their young inherit their colours), the giants go
   into big tanks by their real length, their land animals into terraria; deep-sea, giant and hostile animals are refused
@@ -362,7 +362,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-171 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+172 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 
