@@ -208,6 +208,7 @@ public final class InteriorPlants {
         boolean epiphyte = s.form() == PlantSpecies.Form.EPIPHYTE || s.onlyOnHardscape();
         if (epiphyte && face == Direction.DOWN) return "needs_support";
         boolean floor = Substrate.isFloor(support);
+        if (floor && face != Direction.UP) return "no_glass"; // M80.4: under the floor of an overhang lies the tank's glass bottom
         if (epiphyte && face == Direction.UP && (floor || support.is(ModTags.PLANT_SUBSTRATE))) return "not_in_substrate";
         if (!floor && !support.isFaceSturdy(level, supportPos, face) && !support.is(ModTags.EPIPHYTE_SURFACES)) return "needs_support";
         return null;

@@ -89,6 +89,7 @@ public final class Schemas {
             .step(2, Schemas::regionsV2toV3)
             .step(3, Schemas::regionsV3toV4)
             .step(4, Schemas::regionsV4toV5)
+            .step(5, Schemas::regionsV5toV6)
             .build();
 
     /** Substrate block entity of an interior floor block (M3). */
@@ -364,6 +365,20 @@ public final class Schemas {
             int cy = size.length == 3 ? Math.max(1, size[1] / scale) : 1;
             int cz = size.length == 3 ? Math.max(1, size[2] / scale) : 1;
             r.putByteArray("cells", org.overengineer.bettacraft.tank.TankShape.fullBox(cx, cy, cz));
+        }
+        return data;
+    }
+
+    /**
+     * Interior regions v5 -> v6 (M80.4): regions carry the layout of their shell ({@code shell}). Every region written before
+     * has layout 1 (an invisible wall under an overhang); the game converts a built one with an overhang once: the wall under
+     * each overhang becomes a real, empty floor ({@code InteriorManager.upgradeShell}). Everything else is kept.
+     */
+    static CompoundTag regionsV5toV6(CompoundTag data) {
+        net.minecraft.nbt.ListTag list = data.getListOrEmpty("regions");
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag r = list.getCompoundOrEmpty(i);
+            if (r.getInt("shell").isEmpty()) r.putInt("shell", 1);
         }
         return data;
     }

@@ -17,12 +17,32 @@ import net.minecraft.world.level.block.state.BlockState;
  * Only non-empty 16x16x16 sections are written (delta updates also write emptied sections, palette size 0). Per
  * section: palette of block state ids, then a sparse list (index, palette entry), a dense bit-packed array or a run
  * length encoding (M3), whichever is smallest. Air is never stored. Section coordinates are relative to the region's
- * origin chunk; y is the world section index, {@link #FLOOR_SY} marks the floor layer (substrate, y index 0 only).
+ * origin chunk; y is the world section index, {@link #FLOOR_SY} and below mark the floor layers (substrate, M80.4: also the
+ * floor under an overhang).
  */
 public final class InteriorSnapshot {
     public static final int SECTION_VOLUME = 4096;
-    /** Section y of the pseudo section holding the floor substrate of one chunk column (cells at y index 0). */
+    /**
+     * Section y of the pseudo section holding the floor substrate of one chunk column in world section 0 (the bottom floor at
+     * y index 0). M80.4: the floor under an overhang lies higher: the floor substrate of world section {@code n} is in the
+     * pseudo section {@code FLOOR_SY - n}, at the y index of its world y (see {@link #floorSectionY}).
+     */
     public static final int FLOOR_SY = -1;
+
+    /** M80.4: whether a section y is a floor pseudo section (substrate of floor blocks, not the blocks themselves). */
+    public static boolean isFloorSection(int sy) {
+        return sy <= FLOOR_SY;
+    }
+
+    /** M80.4: the floor pseudo section of the floor blocks at this world y. */
+    public static int floorSectionY(int worldY) {
+        return FLOOR_SY - (worldY >> 4);
+    }
+
+    /** M80.4: the world section index a section stands for (a floor pseudo section: the one of its floor blocks). */
+    public static int worldSection(int sy) {
+        return isFloorSection(sy) ? FLOOR_SY - sy : sy;
+    }
 
     /** Decoded section: palette (index 0 = air) and 4096 palette indices (x + z*16 + y*256). */
     public record Section(int sx, int sy, int sz, BlockState[] palette, short[] indices, int nonAir) {}
