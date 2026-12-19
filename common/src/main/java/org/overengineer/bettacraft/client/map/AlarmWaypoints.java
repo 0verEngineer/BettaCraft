@@ -35,7 +35,8 @@ public final class AlarmWaypoints {
 
     public static void accept(AlarmWaypointPayload p) {
         if (p.add()) {
-            RECEIVED.put(p.tank(), p);
+            AlarmWaypointPayload before = RECEIVED.put(p.tank(), p);
+            if (before != null && !before.equals(p)) hide(p.tank()); // M80.3: the open alarms changed: shown again with the new label
             show(p);
         } else {
             RECEIVED.remove(p.tank());
@@ -90,12 +91,21 @@ public final class AlarmWaypoints {
     }
 
     static String label(AlarmWaypointPayload p) {
-        MonitorValue v = MonitorValue.byId(p.value());
         Component name = p.name().isEmpty() ? Component.translatable("waypoint.bettacraft.tank") : Component.literal(p.name());
+        // M80.3: every alarm still open, comma separated
+        List<String> values = new ArrayList<>();
+        for (String one : p.value().split(",")) if (!one.isEmpty()) values.add(value(one).getString());
+        return Component.translatable("waypoint.bettacraft.alarm", name, String.join(", ", values)).getString();
+    }
+
+    /** One alarm: a monitor value or a warning of the hired aquarist. */
+    static Component value(String id) {
+        MonitorValue v = MonitorValue.byId(id);
+        // M80.3 (F13): the food tile watches the feeder: its waypoint says that the feeder is nearly empty (not the hunger of the fish)
+        if (v == MonitorValue.FOOD) return Component.translatable("waypoint.bettacraft.alarm.feeder_low");
         // M51: a warning of the hired aquarist ("aquarist:warning.<key>")
-        Component value = v != null ? Component.translatable(v.translationKey()) : p.value().startsWith("aquarist:")
-                ? Component.translatable("aquarist.bettacraft." + p.value().substring("aquarist:".length())) : Component.literal(p.value());
-        return Component.translatable("waypoint.bettacraft.alarm", name, value).getString();
+        return v != null ? Component.translatable(v.translationKey()) : id.startsWith("aquarist:")
+                ? Component.translatable("aquarist.bettacraft." + id.substring("aquarist:".length())) : Component.literal(id);
     }
 
     /** The labels of the waypoints shown now in at least one map mod (client smoke). */
