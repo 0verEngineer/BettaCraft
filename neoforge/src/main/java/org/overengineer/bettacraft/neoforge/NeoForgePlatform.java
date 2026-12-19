@@ -301,6 +301,10 @@ public final class NeoForgePlatform implements Platform {
         return state.getLightEmission(level, pos);
     }
 
+    @Override
+    public boolean isClimbable(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos, net.minecraft.world.entity.LivingEntity entity) {
+        return state.isLadder(level, pos, entity);
+    }
 
     @Override
     public FluidActionResult tryFillContainer(ItemStack container, IFluidHandler source, int maxAmount, @Nullable Player player, boolean doFill) {

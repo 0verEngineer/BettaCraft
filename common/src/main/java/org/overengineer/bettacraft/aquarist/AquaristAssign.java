@@ -65,6 +65,11 @@ public final class AquaristAssign {
         else p.sendOverlayMessage(err.copy().withStyle(ChatFormatting.RED));
     }
 
+    /** M80.3 (F5): whether the aquarist finds a way from where he stands to a place to work at the block {@code pos}. */
+    public static boolean reachable(ServerLevel level, AquaristEntity npc, BlockPos pos) {
+        return AquaristPaths.find(level, npc, AquaristPaths.spotsAt(level, npc, pos)).complete();
+    }
+
     /** M76: whether the player may use the block himself (a lock of a container, protection mods). */
     static boolean mayUse(ServerPlayer p, BlockPos pos) {
         if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.BaseContainerBlockEntity c && !c.canOpen(p)) return false;
@@ -82,6 +87,12 @@ public final class AquaristAssign {
             if (!level.getBlockState(pos).is(org.overengineer.bettacraft.registry.ModBlocks.BREEDING_BASIN.get())) return Component.translatable("message.bettacraft.aquarist.assign_no_basin");
             if (!npc.assignBasin(level, pos)) return Component.translatable("message.bettacraft.aquarist.assign_basin_taken");
             p.sendOverlayMessage(Component.translatable("message.bettacraft.aquarist.assigned_basin").withStyle(ChatFormatting.GREEN));
+            // M80.3 (F5): he says at once when he finds no way to it from where he stands
+            if (npc.level() == level && !reachable(level, npc, pos)) {
+                BlockPos at = npc.blockPosition();
+                npc.say(level, Component.translatable("message.bettacraft.aquarist.basin_unreachable", org.overengineer.bettacraft.util.Places.of(pos),
+                        org.overengineer.bettacraft.util.Places.of(at)), ChatFormatting.YELLOW);
+            }
         } else if (kind == Kind.BED) {
             if (!(level.getBlockState(pos).getBlock() instanceof BedBlock)) return Component.translatable("message.bettacraft.aquarist.assign_no_bed");
             if (!npc.assignBed(level, pos)) return Component.translatable("message.bettacraft.aquarist.assign_bed_taken");

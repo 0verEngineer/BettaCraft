@@ -52,7 +52,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.platform.fluid.FluidStack;
 import org.overengineer.bettacraft.platform.fluid.IFluidHandler;
@@ -153,8 +152,28 @@ public class AquaristEntity extends PathfinderMob {
     private int pathRetryAt;
     /** M76: the ticks he waits after such a search (the search ran every tick until he gave up). */
     public static final int PATH_RETRY_TICKS = 30;
+    /** M80.3: standstills on a found way after which he gives up the job (and says so). */
+    public static final int MAX_STANDSTILLS = 3;
+    private int standstills;
     /** M76: the path searches he made (the GameTest counts them). */
     public int pathSearches;
+    /** M80.3: the places he stands at for the current job (null: not looked for yet), his position at the last look for a standstill. */
+    @Nullable
+    private Set<BlockPos> spots;
+    @Nullable
+    private Vec3 lastMovePos;
+    private int lastMoveTick;
+    /** M80.3: the ticks without moving after which he looks for the way again (standstill, F0.4). */
+    public static final int STANDSTILL_TICKS = 40;
+    /** M80.3: how long a place he found no way to is left out of his rounds (then he tries again). */
+    public static final long UNREACHABLE_PAUSE = 1200L;
+    /** M80.3: places he found no way to: key (a tank id, "workplace", "chest", "water") -> game time until he tries again. */
+    private final Map<String, Long> unreachable = new HashMap<>();
+    /** M80.3: the doors he opens and closes on his way. */
+    public final AquaristDoors doors = new AquaristDoors();
+    /** M80.3: the last search of his way (the diagnosis, GameTests). */
+    @Nullable
+    public AquaristPaths.Result lastPath;
     private long nextPlan;
     private final Map<UUID, Long> warnLooks = new HashMap<>();
     /** GameTests and the client smoke: works around the clock (no sleep, no time windows). */
@@ -168,36 +187,16 @@ public class AquaristEntity extends PathfinderMob {
         setPersistenceRequired();
         setCanPickUpLoot(false);
         for (EquipmentSlot s : EquipmentSlot.values()) setDropChance(s, 0F);
-        getNavigation().setCanFloat(true);
-        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation g) g.setCanOpenDoors(true);
+        moveControl = new AquaristMoveControl(this); // M80.3: climbs ladders
     }
 
     /**
-     * M69.5: his paths never lead through a tank. A tank block's collision is only its glass (the animals inside walk and swim in
-     * it), so vanilla counts it as passable; he would walk into the glass and not get to the tank behind.
+     * M69.5: his paths never lead through a tank (a tank block's collision is only its glass, vanilla counts it as passable).
+     * M80.3: his own navigation ({@link AquaristNavigation}, {@link AquaristNodes}): doors, fence gates, ladders.
      */
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
-        return new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level) {
-            @Override
-            protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
-                nodeEvaluator = new TankAvoidingNodes();
-                nodeEvaluator.setCanPassDoors(true);
-                return new net.minecraft.world.level.pathfinder.PathFinder(nodeEvaluator, maxVisitedNodes);
-            }
-        };
-    }
-
-    /** M69.5: the ground nodes of vanilla, but a tank block is a wall. */
-    public static final class TankAvoidingNodes extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
-        private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-
-        @Override
-        public net.minecraft.world.level.pathfinder.PathType getPathType(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
-            if (context.getBlockState(at.set(x, y, z)).getBlock() instanceof org.overengineer.bettacraft.tank.TankBlock)
-                return net.minecraft.world.level.pathfinder.PathType.BLOCKED;
-            return super.getPathType(context, x, y, z);
-        }
+        return new AquaristNavigation(this, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -664,6 +663,9 @@ public class AquaristEntity extends PathfinderMob {
             String key = t.id() + "|" + w;
             if (had.contains(w)) {
                 open.add(w);
+                // M80.3: still open; its waypoint again in case the tank closed it while he was away (a no-op when it is open)
+                org.overengineer.bettacraft.monitor.MonitorAlarms.external(level, t.id(), "aquarist:" + getUUID() + ":" + w, c.getBlockPos(), tankName,
+                        "aquarist:warning." + w, true, employer);
                 continue;
             }
             long first = warnSeen.computeIfAbsent(key, k -> time);
@@ -690,6 +692,14 @@ public class AquaristEntity extends PathfinderMob {
         had.clear();
         had.addAll(open);
         if (had.isEmpty()) reported.remove(t.id());
+    }
+
+    /** M80.3: the tank closed this warning (it is gone, {@link AquaristWork#recheckWarnings}): he no longer counts it as reported. */
+    void forgetWarning(UUID tank, String w) {
+        Set<String> had = reported.get(tank);
+        if (had == null) return;
+        had.remove(w);
+        if (had.isEmpty()) reported.remove(tank);
     }
 
     /** Warnings he reported and that are still open (GameTests, menu). */
@@ -722,14 +732,76 @@ public class AquaristEntity extends PathfinderMob {
         if (c != null) org.overengineer.bettacraft.tank.TankCare.log(level, c, "log.bettacraft.aquarist.complaint." + key, logName());
     }
 
-    /** M69.5: he does not get to this tank: says which one (name and coordinates), once a day per tank. */
+    /**
+     * M69.5: he does not get to this tank: says which one (name and coordinates), once a day per tank. M80.3 (F4): and from where he
+     * found no way ({@code from}, null: not known).
+     */
     public void complainUnreachable(ServerLevel level, @Nullable TankBlockEntity c) {
+        complainUnreachable(level, c, null);
+    }
+
+    public void complainUnreachable(ServerLevel level, @Nullable TankBlockEntity c, @Nullable BlockPos from) {
         if (c == null) {
             complain(level, "unreachable", null);
             return;
         }
-        complain(level, "unreachable_tank", "unreachable_tank:" + c.getTank().id(),
-                Component.translatable("message.bettacraft.aquarist.complaint.unreachable_tank", org.overengineer.bettacraft.util.Places.tank(c)), c);
+        Component what = from == null ? Component.translatable("message.bettacraft.aquarist.complaint.unreachable_tank", org.overengineer.bettacraft.util.Places.tank(c))
+                : Component.translatable("message.bettacraft.aquarist.complaint.unreachable_tank_from", org.overengineer.bettacraft.util.Places.tank(c),
+                org.overengineer.bettacraft.util.Places.of(from));
+        complain(level, "unreachable_tank", "unreachable_tank:" + c.getTank().id(), what, c);
+    }
+
+    /**
+     * M80.3 (F4): he found no way to the place of {@code job} (also not with the bigger search): says so at once, with where he
+     * stands, leaves the place out of his rounds for {@link #UNREACHABLE_PAUSE} and drops the job (what he carries is put back).
+     */
+    void cannotGetThere(ServerLevel level, AquaristWork.Job job, @Nullable BlockPos target) {
+        BlockPos from = blockPosition();
+        String key = placeKey(job);
+        if (!job.atWorkplace()) {
+            complainUnreachable(level, AquaristWork.tank(level, this, job.tank()), from);
+        } else {
+            String kind = job.at() != null ? "unreachable_water" : "chest".equals(key) ? "unreachable_chest" : "unreachable_workplace";
+            BlockPos where = target != null ? target : workplace != null ? workplace : from;
+            complain(level, kind, kind, Component.translatable("message.bettacraft.aquarist.complaint." + kind + "_from",
+                    org.overengineer.bettacraft.util.Places.of(where), org.overengineer.bettacraft.util.Places.of(from)), null);
+        }
+        unreachable.put(key, level.getGameTime() + UNREACHABLE_PAUSE);
+        dropJob(level, job);
+    }
+
+    /** The job cannot be done: what he carries for it goes back (the young into a chest, the water back to its source). */
+    private void dropJob(ServerLevel level, AquaristWork.Job job) {
+        if (job.kind() == AquaristWork.Kind.RELEASE_YOUNG || job.kind() == AquaristWork.Kind.RETURN_YOUNG) storeCarriedAnimals(level);
+        if (job.kind() == AquaristWork.Kind.CHANGE_WATER) pourBackWater(level);
+        current = null;
+        spots = null;
+        getNavigation().stop();
+    }
+
+    /** M80.3: the place a job goes to, as the key of {@link #unreachable}. */
+    String placeKey(AquaristWork.Job job) {
+        if (!job.atWorkplace()) return String.valueOf(job.tank());
+        if (job.at() != null) return "water";
+        return job.kind() != AquaristWork.Kind.FETCH_WATER && chest != null ? "chest" : "workplace";
+    }
+
+    /** M80.3: whether he found no way to this place a short while ago (it stays out of his rounds until then). */
+    public boolean unreachableNow(ServerLevel level, String key) {
+        Long until = unreachable.get(key);
+        if (until == null) return false;
+        if (level.getGameTime() >= until || level.getGameTime() < until - UNREACHABLE_PAUSE) {
+            unreachable.remove(key);
+            return false;
+        }
+        return true;
+    }
+
+    /** M80.3: the places he stands at for the job: around the block (basin, chest, water source) or around the tank. */
+    Set<BlockPos> spotsFor(ServerLevel level, AquaristWork.Job job, BlockPos target) {
+        if (job.atWorkplace()) return AquaristPaths.spotsAt(level, this, target);
+        TankBlockEntity c = AquaristWork.tank(level, this, job.tank());
+        return c == null ? Set.of() : AquaristPaths.spotsAtTank(level, this, c.getTank());
     }
 
     /** GameTests: as if the warnings he saw and said were seen and said {@code ticks} earlier. */
@@ -954,6 +1026,7 @@ public class AquaristEntity extends PathfinderMob {
     /** Starts to leave (the records were updated by the caller): puts things back, gives the home back, walks off. */
     void startLeaving(ServerLevel level) {
         if (phase() == Phase.LEAVING) return;
+        doors.closeAll(level, this);
         putEverythingBack(level);
         releaseHome(level);
         for (Map.Entry<UUID, Set<String>> e : new HashMap<>(reported).entrySet()) {
@@ -973,6 +1046,10 @@ public class AquaristEntity extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel serverLevel) {
         super.customServerAiStep(serverLevel);
+        if (level() instanceof ServerLevel sl) {
+            doors.tick(sl, this); // M80.3: doors, fence gates and trapdoors on his way
+            AquaristPathShow.tick(sl, this); // M80.3: the diagnosis /bettacraft aquarist path
+        }
         if (!(level() instanceof ServerLevel level) || tickCount % 20 != 0) return;
         AquaristArrival.check(level, this);
         if (isRemoved()) return;
@@ -1037,6 +1114,7 @@ public class AquaristEntity extends PathfinderMob {
     /** The place a job takes him to (the workplace or the tank's nearest block), null when it cannot be done any more. */
     @Nullable
     BlockPos target(ServerLevel level, AquaristWork.Job job) {
+        if (job.at() != null) return job.at(); // M80.3: a water source near the workplace
         if (job.atWorkplace()) return job.kind() != AquaristWork.Kind.FETCH_WATER && chest != null ? chest : workplace; // M66: the assigned chest
         TankBlockEntity c = AquaristWork.tank(level, this, job.tank());
         if (c == null) return null;
@@ -1055,9 +1133,11 @@ public class AquaristEntity extends PathfinderMob {
     }
 
     boolean arrived(ServerLevel level, AquaristWork.Job job, BlockPos target) {
-        if (job.atWorkplace()) return position().distanceToSqr(Vec3.atCenterOf(target)) <= 2.6 * 2.6;
+        // M80.3: on one of the places found for the job, or near enough and seeing it (not behind a wall)
+        if (spots != null && spots.contains(blockPosition()) && getNavigation().isDone()) return true;
+        if (job.atWorkplace()) return position().distanceToSqr(Vec3.atCenterOf(target)) <= 2.6 * 2.6 && AquaristPaths.seesBlock(level, this, target);
         TankBlockEntity c = AquaristWork.tank(level, this, job.tank());
-        return c != null && AquaristWork.reach(c.getTank()).contains(position());
+        return c != null && AquaristWork.reach(c.getTank()).contains(position()) && AquaristPaths.seesTank(level, this, c.getTank());
     }
 
     /** One tick of work: walk to the job's place, work there for two seconds (longer without wage), do it. */
@@ -1067,11 +1147,14 @@ public class AquaristEntity extends PathfinderMob {
             jobTicks = 0;
             travelTicks = 0;
             pathRetryAt = 0;
+            spots = null;
+            lastMovePos = null;
+            standstills = 0;
             if (current == null) {
                 setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 return;
             }
-            setItemSlot(EquipmentSlot.MAINHAND, tool(current));
+            setItemSlot(EquipmentSlot.MAINHAND, tool(level, current));
         }
         BlockPos target = target(level, current);
         if (target == null) { // the tank is gone, unloaded, locked or not his any more
@@ -1086,24 +1169,40 @@ public class AquaristEntity extends PathfinderMob {
         double speed = workSpeed();
         if (!arrived(level, current, target)) {
             travelTicks++;
-            if (getNavigation().isDone() && travelTicks >= pathRetryAt || travelTicks % 40 == 1) {
-                Path p = getNavigation().createPath(target, current.atWorkplace() ? 1 : 2);
+            // M80.3 (F0.4): he keeps his way while he gets on; a new search only without one, after a block changed next to it, or
+            // when he stood still for STANDSTILL_TICKS
+            boolean standstill = false;
+            if (lastMovePos == null) {
+                lastMovePos = position();
+                lastMoveTick = travelTicks;
+            } else if (travelTicks - lastMoveTick >= STANDSTILL_TICKS) {
+                standstill = position().distanceToSqr(lastMovePos) < 0.5 * 0.5;
+                lastMovePos = position();
+                lastMoveTick = travelTicks;
+            }
+            AquaristNavigation nav = getNavigation() instanceof AquaristNavigation n ? n : null;
+            boolean search = nav == null || !nav.followsOwn() || nav.changed || standstill;
+            if (search && travelTicks >= pathRetryAt) {
+                if (standstill && ++standstills > MAX_STANDSTILLS) { // a way that looks fine and still does not get him on
+                    cannotGetThere(level, current, target);
+                    return;
+                }
+                spots = spotsFor(level, current, target);
+                AquaristPaths.Result r = AquaristPaths.find(level, this, spots);
+                lastPath = r;
                 pathSearches++;
-                if (p != null) getNavigation().moveTo(p, 0.6 * speed);
-                // M76 (N8): no way there (or only part of it): not again every tick until he gives up
-                pathRetryAt = p == null || !p.canReach() ? travelTicks + PATH_RETRY_TICKS : 0;
+                pathRetryAt = travelTicks + PATH_RETRY_TICKS; // M76 (N8): never a search every tick
+                if (!r.complete() || nav == null) { // F0.2, F4: no way to the end: he does not walk to the wall, he says so now
+                    cannotGetThere(level, current, target);
+                    return;
+                }
+                nav.follow(r.path(), 0.6 * speed);
             }
-            if (travelTicks > 900 / speed) { // he does not get there
-                if (current.atWorkplace()) complain(level, "unreachable_workplace", null);
-                else complainUnreachable(level, AquaristWork.tank(level, this, current.tank()));
-                if (current.kind() == AquaristWork.Kind.RELEASE_YOUNG || current.kind() == AquaristWork.Kind.RETURN_YOUNG) storeCarriedAnimals(level);
-                if (current.kind() == AquaristWork.Kind.CHANGE_WATER) pourBackWater(level);
-                current = null;
-                getNavigation().stop();
-            }
+            if (travelTicks > 900 / speed) cannotGetThere(level, current, target); // he still does not get there
             return;
         }
         getNavigation().stop();
+        spots = null;
         getLookControl().setLookAt(Vec3.atCenterOf(target));
         jobTicks++;
         if (jobTicks % 10 == 1) swing(InteractionHand.MAIN_HAND);
@@ -1114,11 +1213,13 @@ public class AquaristEntity extends PathfinderMob {
         current = null;
     }
 
-    /** What he holds while he does a job (looks only; never dropped). */
-    static ItemStack tool(AquaristWork.Job job) {
+    /** What he holds while he does a job (looks only; never dropped). M80.3 (F11): a water bottle for a small water change. */
+    ItemStack tool(ServerLevel level, AquaristWork.Job job) {
         return switch (job.kind()) {
             case FETCH_FOOD, TEND -> new ItemStack(ModItems.BETTA_PELLETS.get());
-            case FETCH_WATER, CHANGE_WATER -> new ItemStack(Items.WATER_BUCKET);
+            case FETCH_WATER, CHANGE_WATER -> AquaristWork.inBottles(level, this, job)
+                    ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
+                    : new ItemStack(Items.WATER_BUCKET);
             case TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG -> new ItemStack(ModItems.FISH_BAG.get());
             case DEPOSIT -> ItemStack.EMPTY;
         };
@@ -1131,6 +1232,15 @@ public class AquaristEntity extends PathfinderMob {
         nextPlan = level.getGameTime() + 100;
         jobs.addAll(AquaristWork.plan(level, this));
         return !jobs.isEmpty();
+    }
+
+    /** GameTests: this one job now, nothing planned after it (the next one again by this call or {@link #planNow}). */
+    public void startJob(AquaristWork.Job job) {
+        jobs.clear();
+        current = null;
+        spots = null;
+        jobs.add(job);
+        nextPlan = Long.MAX_VALUE;
     }
 
     /** GameTests: plans now (ignores the pause between rounds). */
@@ -1401,6 +1511,7 @@ public class AquaristEntity extends PathfinderMob {
 
     @Override
     public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof ServerLevel sl) doors.closeAll(sl, this); // M80.3: no door he opened stays open
         if (reason.shouldDestroy() && level() instanceof ServerLevel level) AquaristArrival.onGone(level, this);
         super.remove(reason);
     }
