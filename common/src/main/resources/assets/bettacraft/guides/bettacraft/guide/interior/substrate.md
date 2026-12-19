@@ -36,3 +36,15 @@ Only full blocks with a normal model and without a block entity can be used (and
 
 In the aquarium the substrate shows as a thin layer at the bottom. The tooltip of the interior button in the menu counts the covered
 floor blocks.
+
+## Floor under an overhang
+
+An aquarium that gets wider towards the top (a block of the shape over the air, see [shapes](../aquarium/shapes.md)) has a
+floor under that block too: a terrace 16 interior blocks above the lower floor. It works like every floor: substrate by hand
+and with the trowel (a fill stays on the height you clicked), plants root in it, decoration stands on it, and it counts for
+the water chemistry. In the miniature its substrate lies on the glass bottom of that block.
+
+* Taking the block above it away, or putting a tank block under it (the terrace becomes water), gives its substrate back
+  like breaking. Splitting, joining with a larger aquarium, a coarser interior and a turn on a moving contraption keep it.
+* Aquariums built before had an invisible wall there; they get the empty floor by themselves when they are loaded.
+  Whatever lay there stays.
