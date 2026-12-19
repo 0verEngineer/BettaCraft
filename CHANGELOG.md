@@ -24,7 +24,7 @@ version as release notes.
   missing (it used to end silently).
 - Release jars: each loader's jar may hold only its own descriptor and no unexpanded `${` placeholders; building a jar removes
   the older versions of the same loader from `build/libs`. Fabric's own Maven groups resolve only from the Fabric Maven. The
-  minimum Forge Config API Port on Fabric is a property (`forgeconfigapiport_min`, 21.1.0) and part of the exact-minimum run.
+  minimum Forge Config API Port on Fabric is a property (`forgeconfigapiport_min`, 26.2.0) and part of the exact-minimum run.
 - New `docs/ideas.md` (the backlog of ideas not yet built) and `docs/manual-testing.md` (the tests that cannot run
   automatically), both linked from the README.
 
