@@ -97,6 +97,15 @@
     "sha256": "6e282ccf96eee11c8f86aa789ddc7cb910f344a44afb880caa62865e14132a56"
    }
   ],
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-neoforge-1.21.11-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10309071",
+    "size": 580843,
+    "sha1": "279eb1f35e9d5610fec1d277f7bcadc14e2e83d6",
+    "sha256": "feab46d45dce0a06de461ff57cf6b119a14e669d781fc3137e4e876aa2250273"
+   }
+  ],
   "integration-mods": [
    {
     "file": "commoncapabilities-1.21.11-neoforge-2.9.7-331.jar",
@@ -388,6 +397,15 @@
   ]
  },
  "fabric": {
+  "fcb-mods": [
+   {
+    "file": "fast-craft-book-fabric-1.21.11-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10309078",
+    "size": 574070,
+    "sha1": "d8fc2b1fb37370dadcb343a60297465b131329f0",
+    "sha256": "3d9e5498b87c52cc274c2af67cc9a7e18248fa2cde35012ac2f380fddf48a927"
+   }
+  ],
   "integration-mods": [
    {
     "file": "BiomesOPlenty-fabric-1.21.11-21.11.0.32.jar",
