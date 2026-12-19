@@ -866,17 +866,19 @@ public final class MiniatureRenderer {
                     InteriorSnapshot.Section s = map.get(SectionPos.asLong(sx, sy, sz));
                     if (s != null) list.add(s);
                 }
-                if (cy == 0) {
-                    InteriorSnapshot.Section f = map.get(SectionPos.asLong(sx, InteriorSnapshot.FLOOR_SY, sz));
+                // the floor substrate of the cell's world sections (M80.4: the floor under an overhang lies higher up)
+                for (int sy = cy * 2; sy < cy * 2 + 2; sy++) {
+                    InteriorSnapshot.Section f = map.get(SectionPos.asLong(sx, InteriorSnapshot.FLOOR_SY - sy, sz));
                     if (f != null) list.add(f);
                 }
             }
         // M79.8: the floor sections last, so the quads before them (counted per layer) are what casts a shadow
-        list.sort(java.util.Comparator.comparingInt(s -> s.sy() == InteriorSnapshot.FLOOR_SY ? 1 : 0));
+        list.sort(java.util.Comparator.comparingInt(s -> InteriorSnapshot.isFloorSection(s.sy()) ? 1 : 0));
         Map<ChunkSectionLayer, ShadowSplit> counters = new java.util.EnumMap<>(ChunkSectionLayer.class);
         boolean floorPhase = false;
         for (InteriorSnapshot.Section s : list) {
-            boolean floor = s.sy() == InteriorSnapshot.FLOOR_SY;
+            boolean floor = InteriorSnapshot.isFloorSection(s.sy());
+            int ws = InteriorSnapshot.worldSection(s.sy());
             if (floor && !floorPhase) {
                 floorPhase = true;
                 for (ShadowSplit c : counters.values()) c.flush();
@@ -887,7 +889,7 @@ public final class MiniatureRenderer {
                 BlockState state = s.palette()[pi];
                 if (state.getRenderShape() != RenderShape.MODEL) continue;
                 int lx = (s.sx() << 4) + (i & 15);
-                int ly = floor ? -1 : (s.sy() << 4) + ((i >> 8) & 15) - InteriorRegion.BASE_Y;
+                int ly = (ws << 4) + ((i >> 8) & 15) - InteriorRegion.BASE_Y; // a floor block: -1, or the floor under an overhang
                 int lz = (s.sz() << 4) + ((i >> 4) & 15);
                 pos.set(lx, ly, lz);
                 try {
@@ -921,8 +923,8 @@ public final class MiniatureRenderer {
                     rand.setSeed(state.getSeed(pos));
                     ps.pushPose();
                     if (floor) {
-                        // substrate: flattened to 1/16 of an interior block just below the floor
-                        ps.translate(lx, -1F / 16F, lz);
+                        // substrate: flattened to 1/16 of an interior block at the top of its floor block (just below the floor)
+                        ps.translate(lx, ly + 1 - 1F / 16F, lz);
                         ps.scale(1F, 1F / 16F, 1F);
                     } else {
                         ps.translate(lx, ly, lz);
