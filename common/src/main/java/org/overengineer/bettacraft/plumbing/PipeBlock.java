@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -76,6 +77,16 @@ public class PipeBlock extends BaseEntityBlock implements BlockRemoval, org.over
             Direction.WEST, box(0, 6.5, 6.5, 6.5, 9.5, 9.5), Direction.EAST, box(9.5, 6.5, 6.5, 16, 9.5, 9.5),
             Direction.DOWN, box(6.5, 0, 6.5, 9.5, 6.5, 9.5), Direction.UP, box(6.5, 9.5, 6.5, 9.5, 16, 9.5)));
     private static final VoxelShape[] SHAPES = new VoxelShape[64];
+    /**
+     * M80.2: the click box of the stub on a closed side (outline only, never the collision): {@link #CLICK} px wide and long, out of
+     * the core towards that side, a bit bigger than the drawn stub (1.6 px) so it is hit from an angle too.
+     */
+    public static final float CLICK = 4;
+    private static final float[][] CLICK_BOXES = new float[6][];
+    private static final float[][] ARM_BOXES = new float[6][];
+    private static final Map<Direction, VoxelShape> STUBS = new EnumMap<>(Direction.class);
+    /** The outline per joined sides (low 6 bits) and closed sides that are not joined (high 6 bits), made when first asked. */
+    private static final VoxelShape[] OUTLINES = new VoxelShape[64 * 64];
     private final boolean steel;
 
     static {
@@ -84,6 +95,75 @@ public class PipeBlock extends BaseEntityBlock implements BlockRemoval, org.over
             for (Direction d : Direction.values()) if ((m & PipeSlots.bit(d)) != 0) s = Shapes.or(s, ARMS.get(d));
             SHAPES[m] = s.optimize();
         }
+        for (Direction d : Direction.values()) {
+            float lo = 8 - CLICK / 2, hi = 8 + CLICK / 2;
+            float[] b = {lo, lo, lo, hi, hi, hi};
+            int a = d.getAxis().ordinal();
+            boolean pos = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+            b[a] = pos ? 9.5F : 6.5F - CLICK;
+            b[a + 3] = pos ? 9.5F + CLICK : 6.5F;
+            CLICK_BOXES[d.ordinal()] = b;
+            STUBS.put(d, box(b[0], b[1], b[2], b[3], b[4], b[5]));
+            float[] arm = {6.5F, 6.5F, 6.5F, 9.5F, 9.5F, 9.5F};
+            arm[a] = pos ? 9.5F : 0;
+            arm[a + 3] = pos ? 16 : 6.5F;
+            ARM_BOXES[d.ordinal()] = arm;
+        }
+    }
+
+    /** M80.2: the outline of a pipe with these joined sides and these closed sides (a click box per closed side that is not joined). */
+    public static VoxelShape outline(int sides, int closed) {
+        closed &= ~sides & PipeSlots.SIDES;
+        sides &= PipeSlots.SIDES;
+        if (closed == 0) return SHAPES[sides];
+        int key = sides | closed << 6;
+        VoxelShape s = OUTLINES[key];
+        if (s != null) return s;
+        s = SHAPES[sides];
+        for (Direction d : Direction.values()) if ((closed & PipeSlots.bit(d)) != 0) s = Shapes.or(s, STUBS.get(d));
+        s = s.optimize();
+        OUTLINES[key] = s; // immutable: a second thread making the same shape at the same time does no harm
+        return s;
+    }
+
+    /** The box (pixels: minX, minY, minZ, maxX, maxY, maxZ) of the arm towards {@code d}. */
+    public static float[] armBox(Direction d) {
+        return ARM_BOXES[d.ordinal()].clone();
+    }
+
+    /** The click box (pixels) of the stub of a closed side towards {@code d}. */
+    public static float[] clickBox(Direction d) {
+        return CLICK_BOXES[d.ordinal()].clone();
+    }
+
+    /**
+     * M80.2: the side of a single pipe a click at {@code local} (pixels inside the block) points at: an arm (a joined side) or the
+     * click box of a stub (a closed side) the point lies in, else null (the core: the clicked face decides). Points on the border of
+     * two boxes go to the box the point reaches further into its direction.
+     */
+    @Nullable
+    public static Direction partAt(int sides, int closed, Vec3 local) {
+        Direction best = null;
+        double reach = -Double.MAX_VALUE;
+        for (Direction d : Direction.values()) {
+            float[] b;
+            if ((sides & PipeSlots.bit(d)) != 0) b = ARM_BOXES[d.ordinal()];
+            else if ((closed & PipeSlots.bit(d)) != 0) b = CLICK_BOXES[d.ordinal()];
+            else continue;
+            if (!inside(b, local)) continue;
+            double r = (local.x - 8) * d.getStepX() + (local.y - 8) * d.getStepY() + (local.z - 8) * d.getStepZ();
+            if (r > reach) {
+                reach = r;
+                best = d;
+            }
+        }
+        return best;
+    }
+
+    /** Whether {@code local} (pixels) lies in box {@code b} (pixels), with a little room for the rounding of the hit point. */
+    public static boolean inside(float[] b, Vec3 local) {
+        double e = 0.02;
+        return local.x >= b[0] - e && local.x <= b[3] + e && local.y >= b[1] - e && local.y <= b[4] + e && local.z >= b[2] - e && local.z <= b[5] + e;
     }
 
     public PipeBlock(boolean steel, Properties properties) {
@@ -211,8 +291,15 @@ public class PipeBlock extends BaseEntityBlock implements BlockRemoval, org.over
         return facade != null ? facade : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    /** M80.2: the outline has the click boxes of the stubs (the pipe wrench); the collision stays the core and the arms. */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        int closed = level.getBlockEntity(pos) instanceof PipeBlockEntity be ? be.closed() : 0;
+        return PipeCovers.shape(level, pos, outline(sides(state), closed));
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return PipeCovers.shape(level, pos, SHAPES[sides(state)]);
     }
 
