@@ -471,6 +471,16 @@ repositories {
         forRepository { maven { name = 'shedaniel'; url = 'https://maven.shedaniel.me/' } }
         filter { includeGroup 'me.shedaniel.cloth' }
     }
+    // M80.2 (as Fast Craft Book M29): Fabric's own groups (loader, Fabric API, mappings, sponge-mixin, tiny-remapper) and Team
+    // Reborn Energy come only from the Fabric maven. Checked with an init script that printed, per configuration, the repository
+    // every module resolved from (ResolvedComponentResult.repositoryId): both resolved from maven.fabricmc.net only; the other mod
+    // groups already have their exclusiveContent above (common/build.gradle has net.fabricmc for its Mixin annotations). The
+    // others (Mojang, Maven Central, Loom's local folders) are the repositories Loom adds itself. A new group of one of these
+    // repositories goes into its filter, or it will not resolve.
+    exclusiveContent {
+        forRepository { maven { name = 'FabricMC'; url = 'https://maven.fabricmc.net/' } }
+        filter { includeGroupAndSubgroups 'net.fabricmc'; includeGroup 'teamreborn' }
+    }
 }
 
 // M52-final: the jar-in-jar libraries of mods on the Fabric dev runtime (the dev runtime does not load nested jars), extracted
