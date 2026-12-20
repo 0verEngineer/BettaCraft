@@ -300,9 +300,9 @@ public final class CritterRenderer {
     public static long nanosTotal, drawnTotal;
     /**
      * M80.8 bench: running totals of the animals drawn, left out by the view test, left out beyond {@code render.critterRenderDistance}
-     * and left out of the shadow pass ({@code render.critterShadows} NONE).
+     * and left out of the shadow pass ({@code render.critterShadows} NONE), and of the animals drawn in the shadow pass (tanks and wild).
      */
-    public static long shownTotal, culledTotal, farTotal, shadowSkippedTotal;
+    public static long shownTotal, culledTotal, farTotal, shadowSkippedTotal, shadowDrawnTotal;
 
     /** M80.8: the room around an animal's box in the view test (blocks): legs and feelers reach past it, nothing pops in at the edge. */
     static final double CULL_MARGIN = 0.15;
@@ -390,6 +390,7 @@ public final class CritterRenderer {
                     skipped[i] = skip(x, y, z, k.species.length() * Math.max(0.3F, k.clientSize), cam, hide, frustum);
                     if (skipped[i]) continue;
                     shownTotal++;
+                    if (shadow) shadowDrawnTotal++;
                 }
                 int lod = simple ? 2 : AnimationLod.critterLevel(cam.distanceToSqr(x, y, z), detail);
                 if (pass == 1 && lod >= 2) continue; // the simple form far away has no overlays
@@ -490,7 +491,11 @@ public final class CritterRenderer {
         boolean shadow = IrisCompat.renderingShadowPass();
         // M80.8: in the shadow pass as render.critterShadows says (NONE: no shadow, SIMPLE: the body and shell, no overlays)
         ClientConfig.CritterShadows mode = shadow ? ClientConfig.critterShadows() : ClientConfig.CritterShadows.FULL;
-        if (mode == ClientConfig.CritterShadows.NONE) return;
+        if (mode == ClientConfig.CritterShadows.NONE) {
+            shadowSkippedTotal++;
+            return;
+        }
+        if (shadow) shadowDrawnTotal++;
         boolean simple = mode == ClientConfig.CritterShadows.SIMPLE;
         pose.pushPose();
         drawCritter(pose, buffers, k, time, light, simple ? 2 : 0, 0, !shadow);
