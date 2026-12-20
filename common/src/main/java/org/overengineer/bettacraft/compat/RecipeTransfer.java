@@ -179,15 +179,29 @@ public final class RecipeTransfer {
     @Nullable
     public static volatile String lastForTest;
 
+    /** Test and dev scenes: why the last transfer was refused (null before the first refusal). */
+    @Nullable
+    public static volatile String lastRefusalForTest;
+
+    private static boolean refuse(ServerPlayer player, Identifier id, String why) {
+        lastRefusalForTest = id + ": " + why;
+        if (org.overengineer.bettacraft.debug.LogArea.COMPAT.debug) {
+            org.overengineer.bettacraft.debug.LogArea.COMPAT.debug("recipe transfer {} for {} refused: {}", id, player.getGameProfile().name(), why);
+        }
+        return false;
+    }
+
     /**
      * Server side: transfers the recipe {@code id} into the player's open menu {@code containerId} (a food maker or crucible menu the
      * player can still use). False (and nothing changed) when the switch is off, the menu or recipe does not fit or something is
      * missing.
      */
     public static boolean transfer(ServerPlayer player, int containerId, Identifier id, boolean max) {
-        if (!enabled() || player.isSpectator()) return false;
+        if (!enabled() || player.isSpectator()) return refuse(player, id, "switched off or spectator");
         AbstractContainerMenu menu = player.containerMenu;
-        if (menu == null || menu.containerId != containerId || !supports(menu) || !menu.stillValid(player)) return false;
+        if (menu == null || menu.containerId != containerId || !supports(menu) || !menu.stillValid(player)) {
+            return refuse(player, id, "menu " + (menu == null ? "none" : menu.containerId + " " + menu.getClass().getSimpleName()) + ", asked " + containerId);
+        }
         RecipeManager rm = player.level().recipeAccess();
         Object recipe = null;
         if (menu instanceof FoodMakerMenu) {
@@ -197,11 +211,11 @@ public final class RecipeTransfer {
                 if (h.id().identifier().equals(id)) recipe = h.value();
             }
         }
-        if (recipe == null) return false;
-        if (!menu.getCarried().isEmpty()) return false; // an item on the cursor: the player is moving something
+        if (recipe == null) return refuse(player, id, "no such recipe for this machine");
+        if (!menu.getCarried().isEmpty()) return refuse(player, id, "an item on the cursor"); // the player is moving something
         Plan plan = plan(pool(menu, player), ingredients(recipe), max);
-        if (!plan.ok()) return false;
-        for (int i = 0; i < plan.fill().size(); i++) if (!menu.slots.get(i).mayPlace(plan.fill().get(i))) return false;
+        if (!plan.ok()) return refuse(player, id, "missing ingredients " + plan.missing());
+        for (int i = 0; i < plan.fill().size(); i++) if (!menu.slots.get(i).mayPlace(plan.fill().get(i))) return refuse(player, id, "input " + i + " refuses " + plan.fill().get(i));
         // the inputs come out first; what the fill takes comes from them before the inventory
         List<ItemStack> out = new ArrayList<>();
         for (int i = 0; i < INPUTS; i++) {
