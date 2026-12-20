@@ -1,4 +1,12 @@
 {
+  "entity.sparkling_gourami.croak": {
+    "subtitle": "subtitles.bettacraft.entity.sparkling_gourami.croak",
+    "sounds": [
+      {"name": "bettacraft:entity/sparkling_gourami/croak1", "volume": 0.5},
+      {"name": "bettacraft:entity/sparkling_gourami/croak2", "volume": 0.5},
+      {"name": "bettacraft:entity/sparkling_gourami/croak3", "volume": 0.5}
+    ]
+  },
   "block.filter.running": {
     "subtitle": "subtitles.bettacraft.block.filter.running",
     "sounds": [

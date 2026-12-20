@@ -536,6 +536,10 @@ def overlay(groups: list[Group], size: int, kind: str, seed: int, group: str = "
                 on = v > 0.95 + (rng.random() - 0.5) * 0.35
             elif kind == "dots":  # M25c: the white dots of the cardinal shrimp
                 on = rng.random() < 0.09 and face in ("top", "east", "west")
+            elif kind == "tylodots":  # M81 part a: the golden dots on the black body of the Himalaya Tylomelania
+                on = rng.random() < 0.16 and face != "north"
+            elif kind == "ribs":  # M81 part a: the axial ribs across the whorls of the Himalaya Tylomelania's shell
+                on = math.sin(px * 3.1 + pz * 0.9 + py * 0.4) > 0.35
             else:  # apple snail bands around the whorls
                 on = math.sin(-py * 0.95 + pz * 0.18) > 0.72
             if not on or face == "bottom":
@@ -775,6 +779,9 @@ def write_all() -> list:
                 written.append(save_png(overlay(groups, sizes[name], f"bee{lv}", 2530 + lv, "body"), CRIT_TEX / f"shrimp_bee_{g}.png"))
             written.append(save_png(overlay(groups, sizes[name], "tiger", 2535, "body"), CRIT_TEX / "shrimp_tiger.png"))
             written.append(save_png(overlay(groups, sizes[name], "dots", 2536, "body"), CRIT_TEX / "shrimp_dots.png"))
+        if name == "tylomelania":  # M81 part a: the Himalaya's ribbed shell and golden dots
+            written.append(save_png(overlay(groups, sizes[name], "ribs", 3110), CRIT_TEX / "tylomelania_ribs.png"))
+            written.append(save_png(overlay(groups, sizes[name], "tylodots", 3111, "foot"), CRIT_TEX / "tylomelania_dots.png"))
         if name == "crayfish":  # M29d: marbled crayfish
             written.append(save_png(overlay(groups, sizes[name], "marble", 2900, "body"), CRIT_TEX / "crayfish_marble.png"))
     written.append(write_java(models, sizes))

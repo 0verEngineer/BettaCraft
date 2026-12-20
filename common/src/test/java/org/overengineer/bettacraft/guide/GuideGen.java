@@ -172,6 +172,7 @@ public final class GuideGen {
             case CATFISH, BONYTONGUE, RAY, SHARK, MORAY -> "big_tanks.md"; // M30: the big animals hang directly under their chapter
             case ARCHERFISH -> "brackish.md"; // M49
             case POND -> "tankmates/pond_fish.md"; // M71 part b
+            case KILLIFISH -> "tankmates.md"; // M81 part a: one killifish, directly under the chapter
         };
     }
 

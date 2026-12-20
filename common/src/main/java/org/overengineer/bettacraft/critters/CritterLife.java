@@ -380,7 +380,7 @@ public final class CritterLife {
         return switch (s.group()) {
             case SHRIMP -> c.adult() ? 1.0 : 1.5;
             case CRAYFISH -> s.big() ? (!c.adult() && c.soft() ? 0.3 : 0) : c.soft() ? 1.2 : 0.4;
-            case SNAIL -> s.nerite() || s == CritterSpecies.APPLE_SNAIL || s == CritterSpecies.TYLOMELANIA || s == CritterSpecies.HERMIT_CRAB
+            case SNAIL -> s.nerite() || s == CritterSpecies.APPLE_SNAIL || s.tylomelania() || s == CritterSpecies.HERMIT_CRAB
                     || s == CritterSpecies.TURBO_SNAIL ? (c.adult() ? 0.05 : 0.5) : (c.adult() ? 0.5 : 1.0);
         };
     }

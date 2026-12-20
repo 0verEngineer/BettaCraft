@@ -15,7 +15,9 @@ import java.util.random.RandomGenerator;
  */
 public final class CritterLooks {
     /** What is drawn over the shell. */
-    public enum Lines { NONE, FINE, WIDE, BANDS }
+    public enum Lines { NONE, FINE, WIDE, BANDS,
+        /** M81 part a: the ribs of the pale shell of a Himalaya Tylomelania (not a random look, the species' own). */
+        RIBS }
 
     /** Shell colour, colour of the lines and which lines. */
     public record Look(int body, int lines, Lines kind) {}
