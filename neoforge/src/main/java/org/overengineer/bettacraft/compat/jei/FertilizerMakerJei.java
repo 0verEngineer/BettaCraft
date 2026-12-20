@@ -64,9 +64,9 @@ final class FertilizerMakerJei implements IRecipeCategory<FertilizerMakerInfo> {
     }
 
     @Override
-    public void draw(FertilizerMakerInfo recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots, net.minecraft.client.gui.GuiGraphics g, double mouseX, double mouseY) {
+    public void draw(FertilizerMakerInfo recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots, net.minecraft.client.gui.GuiGraphicsExtractor g, double mouseX, double mouseY) {
         arrow.draw(g, 66, 12);
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        g.drawString(font, Component.translatable("jei.bettacraft.fertilizer_maker.water", recipe.waterMb()), 1, 39, 0xFF404040, false);
+        g.text(font, Component.translatable("jei.bettacraft.fertilizer_maker.water", recipe.waterMb()), 1, 39, 0xFF404040, false);
     }
 }

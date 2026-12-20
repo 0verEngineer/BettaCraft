@@ -86,7 +86,7 @@ final class DevClientSmokeM805 {
     private void build(ServerPlayer p) {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         BlockPos b = p.blockPosition().offset(0, 0, 3);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -4), b.offset(4, 3, 3))) {
             level.setBlock(q, q.getY() < b.getY() ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
@@ -263,13 +263,13 @@ final class DevClientSmokeM805 {
         then(1, () -> {
             old[0] = mc.options.guiScale().get();
             mc.options.guiScale().set(2);
-            mc.resizeDisplay();
+            mc.resizeGui();
         });
         fcbMachine("food", true, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
         fcbMachine("crucible", false, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
         then(1, () -> {
             mc.options.guiScale().set(old[0]);
-            mc.resizeDisplay();
+            mc.resizeGui();
         });
     }
 
