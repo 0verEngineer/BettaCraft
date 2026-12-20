@@ -762,6 +762,14 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm81')) {
+                // gradlew runClient -Psmoketestm81: M81, the new species (the four Tylomelania, the sparkling gourami, the white cloud
+                // minnow, the lyretail killifish) and the behaviour of the animals (a tortoise pulled in, a gecko shedding and licking its
+                // eye, fish begging at the glass, a blown-up puffer, crayfish threatening, shrimp skins, pale fish at night), each checked
+                // on the client (run/screenshots/bettacraft_m81_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m81only', 'true'
+            }
             if (project.hasProperty('smoketestm804')) {
                 // gradlew runClient -Psmoketestm804: the M80.4 scene (a tank one block wide at the bottom and two on top, gravel on the floor
                 // under its overhang: the client's copy at the right height; outside from the front, the east, below and above; inside from
