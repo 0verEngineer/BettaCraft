@@ -35,7 +35,7 @@ Create (beheiztes Mischen) oder Thermal (Induktionsschmelzer) machen auch deren 
 den Tag `#c:ingots/stainless_steel`. **Stahl anderer Mods** (`#c:ingots/steel`) ist kein Edelstahl und gilt in den
 Rezepten nicht.
 
-**Rezeptanzeige:** Bei offenem Tiegel legt das **+** seines Rezepts in **JEI**, **REI** oder **EMI** (oder ein Klick in **Fast
+**Rezeptanzeige:** Bei offenem Schmelztiegel legt das **+** seines Rezepts in **JEI**, **REI** oder **EMI** (oder ein Klick in **Fast
 Craft Book**) 4 Eisenbarren, eine Kohle und einen Quarz aus deinem Inventar in die vier Eingänge (Umschalt: so viele
 Schmelzen, wie passen); das Brennstofffeld bleibt, wie es ist (`features.compat.recipeTransfer`).
 
