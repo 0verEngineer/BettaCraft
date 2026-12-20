@@ -149,7 +149,7 @@ public final class TraderOffers {
                 new Product(Target.critter(CritterSpecies.TYLOMELANIA_HIMALAYA), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key()),
                 new Product(Target.critter(CritterSpecies.TYLOMELANIA_GOLD), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key()),
                 new Product(Target.critter(CritterSpecies.TYLOMELANIA_CHOCOLATE), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key())),
-                (trader, random) -> {
+                (traderLevel, trader, random) -> {
                     if (!Features.enabled(Feature.SULAWESI)) return null;
                     RandomGenerator rnd = random::nextLong;
                     CritterSpecies s = switch (random.nextInt(3)) {

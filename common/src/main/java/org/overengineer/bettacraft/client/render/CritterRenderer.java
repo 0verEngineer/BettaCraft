@@ -285,14 +285,14 @@ public final class CritterRenderer {
 
     /** M81 part a: the golden dots on the black body of a Himalaya Tylomelania (they come with its size), or null. */
     @Nullable
-    static Map.Entry<ResourceLocation, Integer> footOverlay(Critter k) {
+    static Map.Entry<Identifier, Integer> footOverlay(Critter k) {
         if (k.species != CritterSpecies.TYLOMELANIA_HIMALAYA) return null;
         float grown = Mth.clamp((k.clientSize - 0.45F) / 0.4F, 0F, 1F);
         if (grown <= 0F) return null;
         return Map.entry(TYLO_DOTS, CritterGenes.mix(0x1C1A18, 0xF0C040, grown));
     }
 
-    private static final ResourceLocation TYLO_DOTS = BettaCraft.id("textures/entity/critters/tylomelania_dots.png");
+    private static final Identifier TYLO_DOTS = BettaCraft.id("textures/entity/critters/tylomelania_dots.png");
 
     private static int pale(int c) {
         return CritterGenes.mix(c, 0xF0ECE4, 0.35F);
@@ -526,7 +526,7 @@ public final class CritterRenderer {
             CritterMesh footMesh = baked.mesh("foot");
             if (fo != null && footPart != null && footMesh != null && alive && !k.buried) {
                 CritterMesh.partMatrix(footPart, base, baseN, GM, GN);
-                footMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(fo.getKey())), argb(alive ? fo.getValue() : dead(fo.getValue())), light, ov, cull);
+                footMesh.draw(GM, GN, buffers.getBuffer(RenderTypes.entityCutoutNoCull(fo.getKey())), argb(alive ? fo.getValue() : dead(fo.getValue())), light, ov, cull);
             }
             // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
             if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {
@@ -551,7 +551,7 @@ public final class CritterRenderer {
         if (claws != null) { // M81: a crayfish threatens with its claws raised (the baked group turned up and lifted, no new parts)
             boolean threat = alive && (k.clientFlags & CritterSync.F_THREAT) != 0;
             claws.xRot = threat ? -0.55F + Mth.sin(phase * 1.3F) * 0.08F : 0F;
-            claws.y = claws.getInitialPose().y - (threat ? 1.4F : 0F);
+            claws.y = claws.getInitialPose().y() - (threat ? 1.4F : 0F);
         }
         // M80.1: the legs move only near (render.critterDetailDistance) and alive; else the legs group is drawn at rest in one piece
         boolean legsMove = legs != null && lod == 0 && alive;

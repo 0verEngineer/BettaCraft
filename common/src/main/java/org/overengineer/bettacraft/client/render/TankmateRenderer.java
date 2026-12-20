@@ -109,8 +109,9 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
 
     /** M81: the night colours: the fish turns pale in a dark tank at night (the white overlay of the vanilla renderer). */
     @Override
-    protected float getWhiteOverlayProgress(TankmateEntity fish, float partialTick) {
-        return Mth.lerp(partialTick, fish.nightPaleO, fish.nightPale) * NIGHT_PALE;
+    protected float getWhiteOverlayProgress(MobState<TankmateEntity> state) {
+        TankmateEntity fish = state.entity;
+        return fish == null ? 0F : Mth.lerp(state.partialTick, fish.nightPaleO, fish.nightPale) * NIGHT_PALE;
     }
 
     /** M81: how pale the night colours make a fish at most (share of white). */
@@ -133,7 +134,7 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
         TankmateEntity fish = state.entity;
         float s = scaleOf(fish);
         // M81: a puffer blows itself up when hurt (round: much higher and wider, a little longer)
-        float puff = fish.species().puffer() ? Mth.lerp(partialTick, fish.puffO, fish.puff) : 0F;
+        float puff = fish.species().puffer() ? Mth.lerp(state.partialTick, fish.puffO, fish.puff) : 0F;
         if (puff > 0) {
             pose.scale(s * (1 + 0.45F * puff), s * (1 + 0.55F * puff), s * (1 + 0.12F * puff));
             return;

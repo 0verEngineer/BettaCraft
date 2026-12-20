@@ -227,7 +227,7 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
 
     /** M81: pulled in now (server: the timer or the sleep; client: the synced action). */
     public boolean withdrawn() {
-        if (level().isClientSide) return action() == Habits.Action.WITHDRAW;
+        if (level().isClientSide()) return action() == Habits.Action.WITHDRAW;
         return withdrawLeft > 0 || sleeping;
     }
 
@@ -287,9 +287,9 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
     }
 
     @Override
-    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
-        boolean hit = super.hurt(source, amount);
-        if (hit && !level().isClientSide && isAlive()) HerpBehaviour.hurt(this);
+    public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hit = super.hurtServer(level, source, amount);
+        if (hit && isAlive()) HerpBehaviour.hurt(this);
         return hit;
     }
 
