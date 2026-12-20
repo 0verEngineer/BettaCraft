@@ -9,6 +9,17 @@ public final class ClientConfig {
     public static final ModConfigSpec.IntValue ANIMATION_DISTANCE;
     /** M80.1: critters further away than this keep their legs at rest, beyond twice as far only their body is drawn (0 = always full detail). */
     public static final ModConfigSpec.IntValue CRITTER_DETAIL_DISTANCE;
+    /** M80.8: critters further away than this are not drawn at all (0 = no limit). */
+    public static final ModConfigSpec.IntValue CRITTER_RENDER_DISTANCE;
+    /** M80.8: how the critters are drawn in the shadow pass of a shader pack (Iris). */
+    public static final ModConfigSpec.EnumValue<CritterShadows> CRITTER_SHADOWS;
+
+    /**
+     * M80.8: the critters (shrimp, snails, crayfish) in the shadow pass of a shader pack: NONE not at all (they cast no shadow; the
+     * shadow of a two-pixel shrimp is next to never seen), SIMPLE only their body and shell (the far form of
+     * {@code render.critterDetailDistance}), FULL like in the picture (before M80.8).
+     */
+    public enum CritterShadows { NONE, SIMPLE, FULL }
     /**
      * M79.6: our animals are drawn at least this far away (blocks, times the entity distance of the video settings), also
      * when vanilla's rule (hitbox size x 64) would hide a tiny one (fry) after two or three blocks. 0 = vanilla.
@@ -83,6 +94,12 @@ public final class ClientConfig {
         CRITTER_DETAIL_DISTANCE = b.comment("Shrimp, snails and crayfish in tanks further away than this (blocks) keep their legs and feelers at rest; beyond twice",
                         "this distance only their body and shell are drawn (a few pixels then). 0 = always full detail")
                 .defineInRange("critterDetailDistance", 12, 0, 64);
+        CRITTER_RENDER_DISTANCE = b.comment("Shrimp, snails and crayfish in tanks further away than this (blocks) are not drawn at all (smaller than a pixel there).",
+                        "0 = no limit (tankDetailDistance still applies to the whole tank)")
+                .defineInRange("critterRenderDistance", 48, 0, 256);
+        CRITTER_SHADOWS = b.comment("With a shader pack (Iris): how shrimp, snails and crayfish in tanks and in the wild are drawn in the shadow pass.",
+                        "NONE = not at all (they cast no shadow, the fastest), SIMPLE = only their body and shell, FULL = in full like in the picture")
+                .defineEnum("critterShadows", CritterShadows.NONE);
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
         MINIATURE_RENDER_DISTANCE = b.comment("Distance (blocks) up to which tank interiors are rendered as miniature").defineInRange("miniatureRenderDistance", 64, 8, 512);
         MINIATURE_PLANT_MESH_DISTANCE = b.comment("Distance (blocks) up to which the miniature of a tank shows the plants with real leaves (like inside, features.visuals.plantMeshes); further away they are drawn as pixels again. 0 = always as pixels")
@@ -176,6 +193,16 @@ public final class ClientConfig {
     /** M80.1: the critters' detail distance (12 while the client config is not loaded). */
     public static int critterDetailDistance() {
         return CommonConfig.getOr(CRITTER_DETAIL_DISTANCE, 12);
+    }
+
+    /** M80.8: the distance beyond which critters are not drawn (48 while the client config is not loaded; 0 = no limit). */
+    public static int critterRenderDistance() {
+        return CommonConfig.getOr(CRITTER_RENDER_DISTANCE, 48);
+    }
+
+    /** M80.8: the critters in the shadow pass (NONE while the client config is not loaded). */
+    public static CritterShadows critterShadows() {
+        return CommonConfig.getOr(CRITTER_SHADOWS, CritterShadows.NONE);
     }
 
     public static double plantSwayTimeBudget() {

@@ -72,6 +72,17 @@ public final class BlockEntityCull {
         return !f.isVisible(box);
     }
 
+    /**
+     * M80.8: the camera's frustum of this frame for a test of many small boxes (the critters of a tank, one by one), or null when
+     * nothing may be culled (no fresh frustum, culling off for a test, the Iris shadow pass).
+     */
+    @javax.annotation.Nullable
+    public static Frustum current() {
+        Frustum f = frustum;
+        if (f == null || disabledForTest || IrisCompat.renderingShadowPass()) return null;
+        return System.nanoTime() - takenAt > 250_000_000L ? null : f;
+    }
+
     /** Logout ({@code ClientSetup.onLogout}): no frustum, no frame counter and no draws of the old level. */
     public static void reset() {
         frustum = null;
