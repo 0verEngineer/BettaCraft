@@ -8,7 +8,7 @@ package org.overengineer.bettacraft.critters;
  * client's game time, set back to the server's with every time update, made them jump back a little too.
  * <p>
  * Now the glide runs on real time ({@link #now}) and lasts as long as the care steps of this tank came apart lately (the shortest
- * of the last few gaps, a tenth longer so that the next step comes in before the animals arrive: they walk on without a stop; a
+ * of the last three gaps, a tenth longer so that the next step comes in before the animals arrive: they walk on without a stop; a
  * step left out because nothing moved does not count). One per tank on the client.
  */
 public final class CritterGlide {
@@ -16,7 +16,7 @@ public final class CritterGlide {
     public static final double DEFAULT_MS = 1000;
     /** Gaps outside this range are not care steps one after the other (an extra update, a pause, a step left out). */
     static final double MIN_GAP_MS = 400, MAX_GAP_MS = 4000;
-    static final int KEPT = 5;
+    static final int KEPT = 3;
     /** The glide is this much longer than the gap between the steps. */
     static final double SLACK = 1.1;
 

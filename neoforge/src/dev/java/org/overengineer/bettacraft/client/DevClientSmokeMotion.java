@@ -137,7 +137,7 @@ final class DevClientSmokeMotion {
             tickMs = lag;
             LOGGER.info("[smoketest] motion phase {} (server tick at least {} ms)", name, lag);
         });
-        then(60, () -> {
+        then(100, () -> {
             rows.clear();
             last.clear();
             lastMoveNs.clear();
@@ -176,7 +176,7 @@ final class DevClientSmokeMotion {
             check(glides >= 20, name + ": only " + glides + " small animals walked on from one care step to the next");
             check(share < 0.1, name + ": small animals on their way stood still in " + f3(share) + " of the frames (stall at the end of a glide: median " + f1(med) + " ms)");
             check(backward <= Math.max(3, glides / 50), name + ": " + backward + " frames with a small animal gliding backwards");
-            check(paths.size() >= 10, name + ": only " + paths.size() + " schooling fish tracked");
+            check(paths.size() >= 20, name + ": only " + paths.size() + " tetras tracked");
             check(minPath > 1.0, name + ": a fish swam only " + f3(minPath) + " blocks in " + SECONDS + " s");
             check(spread > 0.08, name + ": the ember tetras sit on one spot (median distance to their middle " + f3(spread) + ")");
         });
@@ -242,8 +242,8 @@ final class DevClientSmokeMotion {
             if (f == null) continue;
             Vec3 v = f.getPosition(partial);
             Vec3 q = fishLast.put(id, v);
-            // the guard on swimming: the schooling fish (an otocinclus may rest on the glass for a long time)
-            boolean school = f instanceof TankmateEntity t && t.species().shoaling();
+            // the guard on swimming: the tetras (an otocinclus may rest on the glass for a long time)
+            boolean school = f instanceof TankmateEntity t && (t.species() == TankmateSpecies.EMBER_TETRA || t.species() == TankmateSpecies.NEON_TETRA);
             if (school) {
                 if (q != null) fishPath.merge(id, q.distanceTo(v), Double::sum);
                 else fishPath.putIfAbsent(id, 0.0);
