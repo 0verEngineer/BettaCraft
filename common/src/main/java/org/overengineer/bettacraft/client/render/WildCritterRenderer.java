@@ -57,7 +57,7 @@ public class WildCritterRenderer extends EntityRenderer<WildCritterEntity, WildC
                 float off = e.getBbWidth() * 0.5F - 0.01F;
                 pose.translate(wall.getStepX() * off, e.getBbHeight() * 0.3F, wall.getStepZ() * off);
                 CritterRenderer.orientOnGlass(pose, wall.get2DDataValue(), e.getY() < e.yo - 1e-4 ? 180F : 0F);
-                CritterRenderer.drawOne(pose, buffers, k, e.level().getGameTime() + partialTick, state.lightCoords, e.hurtTime > 0);
+                CritterRenderer.drawOne(pose, buffers, k, e.level().getGameTime() + (double) partialTick, state.lightCoords, e.hurtTime > 0);
                 pose.popPose();
                 buffers.submitTo(collector);
                 super.submit(state, pose, collector, camera);
@@ -66,7 +66,7 @@ public class WildCritterRenderer extends EntityRenderer<WildCritterEntity, WildC
             // M54: the models face -z and the critter scale flips z (as in the tank, CritterRenderer#orient): the entity's yaw
             // turns them as it is (180 - yaw, the vanilla turn for the mob models, made them crawl backwards)
             pose.rotate(Axis.YP.rotationDegrees(org.overengineer.bettacraft.critters.CritterFacing.modelTurn(body)));
-            CritterRenderer.drawOne(pose, buffers, k, e.level().getGameTime() + partialTick, state.lightCoords, e.hurtTime > 0);
+            CritterRenderer.drawOne(pose, buffers, k, e.level().getGameTime() + (double) partialTick, state.lightCoords, e.hurtTime > 0);
             pose.popPose();
             buffers.submitTo(collector);
         }

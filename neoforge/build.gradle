@@ -798,12 +798,12 @@ neoForge {
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
             if (project.hasProperty('smoketestmotion')) {
-                // gradlew runClient -Psmoketestmotion [-Pmotionlag=<ms per server tick, 0 = none>] [-Pmotionseconds=<s>] [-Pmotiontag=<name>]:
+                // gradlew runClient -Psmoketestmotion [-Pmotionlag=<ms per server tick, 0 = none>] [-Pmotionseconds=<s>] [-Pmotiontag=<name>] [-Pmotiongametime=<ticks, default 2500000>]:
                 // the movement in a densely stocked tank read out per frame: the small animals glide on between the care steps without
                 // standing still (also on a slowed server), the tankmates (a school of ember tetras) swim (run/motion_<tag>*.tsv)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.motiononly', 'true'
-                ['motionlag', 'motionseconds', 'motiontag'].each { k ->
+                ['motionlag', 'motionseconds', 'motiontag', 'motiongametime'].each { k ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
                 }
             }
