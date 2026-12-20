@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -129,7 +129,7 @@ final class DevClientSmokeM808 {
             setStatic(CritterRenderer.class, "cullDisabledForTest", false);
             if (shadowsBefore != null) setConfig("CRITTER_SHADOWS", shadowsBefore);
             setConfig("TANK_DETAIL_DISTANCE", tankDetailBefore);
-            server(p -> p.server.tickRateManager().setFrozen(false));
+            server(p -> p.level().getServer().tickRateManager().setFrozen(false));
             write("m808perf_", "tag\tpack\tview\tcritter_shadows\tall_ms\tno_critters_ms\tcritter_cost_ms\tcritter_thread_ms\tconsidered_per_frame\tdrawn_per_frame"
                     + "\tculled_per_frame\tfar_per_frame\tshadow_skipped_per_frame", table);
         });
@@ -237,7 +237,7 @@ final class DevClientSmokeM808 {
     private void sweep() {
         double cx = dense[0] + dense[3] / 2.0, cy = dense[1] + dense[4] / 2.0;
         then(1, () -> look(cx, cy, dense[2] - 1.6, 0F, 10F));
-        then(40, () -> server(p -> p.server.tickRateManager().setFrozen(true)));
+        then(40, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(true)));
         waitReady("sweep", denseRegion);
         then(20, () -> {});
         for (int yaw = -70; yaw <= 70; yaw += 10) {
@@ -252,7 +252,7 @@ final class DevClientSmokeM808 {
             }
         }
         then(1, () -> setStatic(CritterRenderer.class, "cullDisabledForTest", false));
-        then(1, () -> server(p -> p.server.tickRateManager().setFrozen(false)));
+        then(1, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(false)));
     }
 
     // ------------------------------------------------------------------ pictures
@@ -261,7 +261,7 @@ final class DevClientSmokeM808 {
         int[] t = closeup;
         double cx = t[0] + t[3] / 2.0;
         then(1, () -> look(cx, t[1] + 1.2, t[2] - 1.0, 0F, 45F));
-        then(40, () -> server(p -> p.server.tickRateManager().setFrozen(true)));
+        then(40, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(true)));
         then(20, () -> {});
         List<String> values = packActive() ? shadowValues() : List.of();
         if (values.isEmpty()) {
@@ -297,7 +297,7 @@ final class DevClientSmokeM808 {
         view("dense_30", dx, dy + 2, d[2] - 30, 0F, 4F);
         view("dense_52", dx, dy + 4, d[2] - 52, 0F, 4F);
         then(1, () -> setConfig("TANK_DETAIL_DISTANCE", tankDetailBefore));
-        then(1, () -> server(p -> p.server.tickRateManager().setFrozen(false)));
+        then(1, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(false)));
     }
 
     private void view(String name, double x, double eyeY, double z, float yaw, float pitch) {
@@ -308,8 +308,8 @@ final class DevClientSmokeM808 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(4500); // the sun at an angle: the shadows of the animals beside them
         DevClientWorldTour.clearWeather(level);
         origin = p.blockPosition().offset(-20, 0, 70);
@@ -337,7 +337,7 @@ final class DevClientSmokeM808 {
             k.age = wild[i].juvenileDays() + 2;
             var e = org.overengineer.bettacraft.entity.critter.WildCritterEntity.of(level, k.saveAnimal());
             if (e == null) continue;
-            e.moveTo(pmin.getX() + 0.5 + i * 0.6, pmin.getY() + 0.02, pmin.getZ() + 0.6 + (i % 2) * 0.6, i * 50F, 0);
+            e.snapTo(pmin.getX() + 0.5 + i * 0.6, pmin.getY() + 0.02, pmin.getZ() + 0.6 + (i % 2) * 0.6, i * 50F, 0);
             e.setNoAi(true);
             e.setPersistenceRequired();
             level.addFreshEntity(e);
@@ -410,7 +410,7 @@ final class DevClientSmokeM808 {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(TankStyle.CLEAN);
             }
         }
@@ -629,8 +629,8 @@ final class DevClientSmokeM808 {
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
-            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.server.overworld(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
-            else p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch);
+            if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
+            else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -676,8 +676,8 @@ final class DevClientSmokeM808 {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m808_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(),
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m808_" + TAG + "_" + packName + "_" + name + ".png", mc.getMainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }
