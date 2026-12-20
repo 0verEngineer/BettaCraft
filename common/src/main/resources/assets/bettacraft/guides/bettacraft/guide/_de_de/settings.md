@@ -121,7 +121,8 @@ Entfernung, ab der sie gar nicht mehr gezeichnet werden (`render.critterRenderDi
 sie kleiner als ein Pixel; 0 = keine Grenze), wie sie im Schattenpass eines Shaderpacks gezeichnet werden
 (`render.critterShadows`: `NONE`, die Vorgabe, zeichnet sie dort gar nicht, sie werfen also keinen Schatten, den Schatten einer
 Garnele sieht man fast nie; `SIMPLE` nur Körper und Schale; `FULL`
-vollständig wie bisher; Kleintiere außerhalb des Blickfelds der Kamera werden nie gezeichnet), die Entfernung, bis zu
+vollständig wie bisher; das betrifft die wilden und Packs oder Renderer, die die Tiere der Becken im Schattenpass zeichnen,
+Iris mit Sodium tut das nicht; Kleintiere außerhalb des Blickfelds der Kamera werden nie gezeichnet), die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,
