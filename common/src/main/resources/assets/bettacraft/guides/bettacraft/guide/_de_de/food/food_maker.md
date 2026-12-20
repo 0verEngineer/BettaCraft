@@ -44,12 +44,14 @@ Die Rezepte sind Daten (`bettacraft:food_maker`), Modpacks können eigene hinzuf
 
 ## Rezeptanzeige
 
-Öffne den Futtermacher, such ein Futter in **JEI**, **REI** oder **EMI** und drück das **+** seines Rezepts: Die Zutaten
+![Die JEI-Seite der Algentabletten mit dem + neben dem Rezept](../images/food_maker_jei.png)
+
+Öffne die Futtermaschine, such ein Futter in **JEI**, **REI** oder **EMI** und drück das **+** seines Rezepts: Die Zutaten
 gehen aus deinem Inventar **in der Menge des Rezepts** in die Eingänge (2 getrockneter Seetang für die Algentabletten), und
-der Futtermacher **wählt dieses Rezept** als Produkt, macht also das Angeklickte, auch wenn vorher ein anderes Produkt
+die Futtermaschine **wählt dieses Rezept** als Produkt, macht also das Angeklickte, auch wenn vorher ein anderes Produkt
 gewählt war. Mit **Umschalt** legt es so viele Portionen hinein, wie in einen Stapel passen. Was in den Eingängen lag, geht
 zurück in dein Inventar. Ein **rotes +** (die fehlenden Felder markiert) heißt: Eine Zutat fehlt. **Fast Craft Book** füllt
-den Futtermacher genauso aus seinem Buch. Das **+** lässt sich abschalten (`features.compat.recipeTransfer`).
+die Futtermaschine genauso aus seinem Buch. Das **+** lässt sich abschalten (`features.compat.recipeTransfer`).
 
 ## Automatisierung
 

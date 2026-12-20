@@ -33,6 +33,8 @@ und 250 mB Wasser** zu **250 mB [Flüssigdünger](fertilizer.md)** (eine Flasche
 * **Rezeptanzeige:** JEI, REI und EMI zeigen ihre Mischung auf einer eigenen Seite (Seetangmehl, Nährsalz, 250 mB Wasser und
   eine leere Flasche ergeben eine Flasche Flüssigdünger). Ihre Zutaten stehen fest, darum hat die Seite kein **+**.
 
+![Die Seite der Düngermaschine in JEI](../images/fertilizer_maker_jei.png)
+
 ## Bezug
 
 Herstellung:
