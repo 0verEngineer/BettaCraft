@@ -54,6 +54,11 @@ import org.slf4j.LoggerFactory;
  * still before the next step comes in (the glide lasts as long as the steps are apart) and never glides backwards; every tankmate
  * swims (path length) and a school does not sit on one spot. Tables {@code run/motion_<tag>_<phase>.tsv} (frames) and
  * {@code motion_<tag>.tsv} (summary).
+ * <p>
+ * Also read out on the server, care step by care step: the height of every small animal that walks on the floor (the tank has
+ * bushes of Anubias, Bucephalandra and Cryptocoryne, moss and Vallisneria like the user's). Guard: no up-down pendulum, the
+ * height of an animal walking on does not turn around from one step to the next (up, down, up ...) more than now and then
+ * (table {@code motion_<tag>_<phase>_steps.tsv}).
  */
 final class DevClientSmokeMotion {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
@@ -81,9 +86,14 @@ final class DevClientSmokeMotion {
 
     DevClientSmokeMotion() {
         LOGGER.info("[smoketest] motion scene, tag {}, lag {} ms per tick, {} s per phase", TAG, LAG_MS, SECONDS);
+        active = this;
         if (!listening) {
             listening = true;
-            GameEvents.listen(ServerTickEvent.Post.class, e -> slow());
+            GameEvents.listen(ServerTickEvent.Post.class, e -> {
+                slow();
+                DevClientSmokeMotion a = active;
+                if (a != null) a.serverSteps();
+            });
         }
         then(1, () -> server(this::build));
         then(1, new Runnable() {
@@ -109,7 +119,7 @@ final class DevClientSmokeMotion {
             tickMs = 0;
             ClientEvents.RENDER_LEVEL.remove(frameHook);
             write(new File(mc.gameDirectory, "motion_" + TAG + ".tsv"), "tag\tphase\ttps\tcritter_packets\tglides\tstall_median_ms\tstall_p90_ms\tstill_share"
-                    + "\tbackward_frames\tfish\tfish_min_path\tfish_median_path\tschool_spread", summary);
+                    + "\tbackward_frames\tfish\tfish_min_path\tfish_median_path\tschool_spread\twalk_steps\ty_steps\ty_flips\tflip_share\tmax_flip_run\ty_per_step", summary);
         });
         then(5, () -> LOGGER.info("[smoketest] motion done: {} problem(s)", problems));
     }
@@ -146,6 +156,12 @@ final class DevClientSmokeMotion {
             fishPath.clear();
             spreads.clear();
             glides = backward = packets = glideFrames = stillFrames = 0;
+            synchronized (stepRows) {
+                stepRows.clear();
+                stepLast.clear();
+                walkSteps = ySteps = yFlips = maxFlipRun = 0;
+                yPath = 0;
+            }
             lastFirst = null;
             phaseStartNs = System.nanoTime();
             phaseStartTick = server().getTickCount();
@@ -178,8 +194,85 @@ final class DevClientSmokeMotion {
             check(paths.size() >= 20, name + ": only " + paths.size() + " tetras tracked");
             check(minPath > 1.0, name + ": a fish swam only " + f3(minPath) + " blocks in " + SECONDS + " s");
             check(spread > 0.08, name + ": the ember tetras sit on one spot (median distance to their middle " + f3(spread) + ")");
+            int ws, ys, fl, run;
+            double yp;
+            synchronized (stepRows) {
+                write(new File(mc.gameDirectory, "motion_" + TAG + "_" + name + "_steps.tsv"), "tick\tid\tspecies\tface\tx\ty\tz\tdy\tground_feet\tground_top", stepRows);
+                ws = walkSteps;
+                ys = ySteps;
+                fl = yFlips;
+                run = maxFlipRun;
+                yp = yPath;
+            }
+            double flipShare = ws == 0 ? 0 : fl / (double) ws;
+            LOGGER.info("[smoketest] motion {} steps: {} walking steps on the floor, {} of them up or down, {} turns up-down-up, share {}, longest pendulum {} steps, "
+                    + "{} blocks up and down per step", name, ws, ys, fl, f3(flipShare), run, f3(ws == 0 ? 0 : yp / ws));
+            summary.set(summary.size() - 1, summary.getLast() + "\t" + ws + "\t" + ys + "\t" + fl + "\t" + f3(flipShare) + "\t" + run + "\t" + f3(ws == 0 ? 0 : yp / ws));
+            check(ws >= 100, name + ": only " + ws + " walking steps of the small animals");
+            // a rough stone or bush top still turns an animal now and then (a pixel up, then a real step down); 1.68.0: 11 to 13 % of the
+            // walking steps turned, up to 4 in a row (the dense tank with bushes, M80.8 bugfix)
+            check(flipShare < 0.03, name + ": the small animals walk up and down like a pendulum: " + fl + " of " + ws + " walking steps turn the height around");
+            check(run < 3, name + ": a small animal went up and down " + run + " steps in a row");
         });
         then(1, () -> shot(name));
+    }
+
+    // ------------------------------------------------------------------ the care steps on the server
+
+    private static volatile DevClientSmokeMotion active;
+    private final List<String> stepRows = new ArrayList<>();
+    /** Per small animal: x, y, z, face, the dy of its last walking step, the tick of that step, the length of its current pendulum. */
+    private final Map<Integer, double[]> stepLast = new HashMap<>();
+    private int walkSteps, ySteps, yFlips, maxFlipRun;
+    private double yPath;
+
+    /** Server thread, every tick: the care step moved the small animals; their heights per step. */
+    private void serverSteps() {
+        if (!recording || controller == null) return;
+        var server = server();
+        if (server == null) return;
+        ServerLevel level = server.overworld();
+        if (!(level.getBlockEntity(controller) instanceof TankBlockEntity be) || be.getTank() == null) return;
+        var tank = be.getTank();
+        int tick = server.getTickCount();
+        org.overengineer.bettacraft.critters.TankTerrain terrain = null;
+        synchronized (stepRows) {
+            for (Critter k : tank.critters()) {
+                double[] q = stepLast.get(k.id);
+                if (q == null) {
+                    stepLast.put(k.id, new double[] {k.x, k.y, k.z, k.face, Double.NaN, -1000, 0});
+                    continue;
+                }
+                if (q[0] == k.x && q[1] == k.y && q[2] == k.z && q[3] == k.face) continue;
+                double dy = k.y - q[1], h = Math.hypot(k.x - q[0], k.z - q[2]);
+                boolean walk = q[3] == Critter.FLOOR && k.face == Critter.FLOOR && h > 0.005 && k.alive();
+                if (walk) {
+                    walkSteps++;
+                    yPath += Math.abs(dy);
+                    if (Math.abs(dy) > 0.02) ySteps++;
+                    boolean next = tick - q[5] <= 25; // the step right after the last one
+                    if (next && Math.abs(dy) > 0.02 && Math.abs(q[4]) > 0.02 && Math.signum(dy) != Math.signum(q[4])) {
+                        yFlips++;
+                        q[6]++;
+                        maxFlipRun = Math.max(maxFlipRun, (int) q[6]);
+                    } else if (Math.abs(dy) > 0.02 || !next) q[6] = 0;
+                    q[4] = dy;
+                    q[5] = tick;
+                    if (stepRows.size() < 200_000) {
+                        if (terrain == null) terrain = org.overengineer.bettacraft.critters.TankCritters.terrain(level, tank);
+                        stepRows.add(tick + "\t" + k.id + "\t" + k.species.id() + "\t" + k.face + "\t" + f4(k.x) + "\t" + f4(k.y) + "\t" + f4(k.z) + "\t" + f4(dy)
+                                + "\t" + f4(terrain.groundAt(k.x, k.y + 0.01, k.z)) + "\t" + f4(terrain.ground(k.x, k.z)));
+                    }
+                } else {
+                    q[4] = Double.NaN;
+                    q[6] = 0;
+                }
+                q[0] = k.x;
+                q[1] = k.y;
+                q[2] = k.z;
+                q[3] = k.face;
+            }
+        }
     }
 
     private final Consumer<RenderLevelStageEvent> frameHook = e -> {
@@ -294,7 +387,7 @@ final class DevClientSmokeMotion {
         floor(level, origin.offset(-12, 0, -20), 30, 30);
         BlockPos dmin = origin.offset(0, 1, 0);
         TankBlockEntity dc = tank(level, p, dmin, DevShowcaseM801.SX, DevShowcaseM801.SY, DevShowcaseM801.SZ, "Motion dense");
-        String what = DevShowcaseM801.fillDense(level, dc, 80100L);
+        String what = DevShowcaseM801.fillDense(level, dc, 80100L) + ", " + bushes(level, dc, 80200L) + " bushes";
         for (int x = 0; x < DevShowcaseM801.SX; x++) {
             level.setBlockAndUpdate(dmin.offset(x, DevShowcaseM801.SY, 1), ModBlocks.TANK_LIGHT.get().defaultBlockState()
                     .setValue(org.overengineer.bettacraft.equipment.TankLightBlock.AXIS, Direction.Axis.X)
@@ -315,6 +408,30 @@ final class DevClientSmokeMotion {
         controller = dc.getBlockPos();
         built = true;
         LOGGER.info("[smoketest] motion scene: dense tank {}: {}; {} fish tracked", dmin, what, fishIds.size());
+    }
+
+    /**
+     * Bushes like the user's tank (Anubias, Bucephalandra, Cryptocoryne) in a band through the middle of the dense tank, between
+     * the stones in front and the Vallisneria at the back: the small animals walk over and under their leaves.
+     */
+    private static int bushes(ServerLevel level, TankBlockEntity c, long seed) {
+        var in = org.overengineer.bettacraft.tank.interior.InteriorManager.interiorLevel(level.getServer());
+        var ir = org.overengineer.bettacraft.tank.interior.InteriorManager.ensureRegion(level, c);
+        RandomSource r = RandomSource.create(seed);
+        org.overengineer.bettacraft.plants.PlantSpecies[] kinds = {org.overengineer.bettacraft.plants.PlantSpecies.ANUBIAS_WHITE,
+                org.overengineer.bettacraft.plants.PlantSpecies.ANUBIAS_PINTO, org.overengineer.bettacraft.plants.PlantSpecies.BUCE_BLUE,
+                org.overengineer.bettacraft.plants.PlantSpecies.ANUBIAS_NANA, org.overengineer.bettacraft.plants.PlantSpecies.CRYPT_GREEN,
+                org.overengineer.bettacraft.plants.PlantSpecies.BUCE_BROWNIE_RED};
+        int n = 0, sx = ir.sizeX(), sz = ir.sizeZ();
+        for (int z = sz * 2 / 5; z < sz * 7 / 10; z += 4 + r.nextInt(3))
+            for (int x = 3 + r.nextInt(3); x < sx - 3; x += 4 + r.nextInt(4)) {
+                var s = kinds[r.nextInt(kinds.length)];
+                int y = 0;
+                while (y < ir.sizeY() && !in.getBlockState(ir.toWorld(x, y, z)).isAir()) y++;
+                if (org.overengineer.bettacraft.plants.InteriorPlants.plantAt(in, ir, s, x, y, z, s.stages(), seed + n * 7L) != null) n++;
+            }
+        org.overengineer.bettacraft.plants.InteriorPlants.settleTint(level, c);
+        return n;
     }
 
     private static void floor(ServerLevel level, BlockPos min, int sx, int sz) {
