@@ -43,6 +43,8 @@ The recipes are data (`bettacraft:food_maker`), so modpacks can add their own; J
 
 ## Recipe viewers
 
+![JEI's page of the algae wafers with the + beside the recipe](../images/food_maker_jei.png)
+
 Open the food maker, look up a food in **JEI**, **REI** or **EMI** and press the **+** of its recipe: the ingredients go
 from your inventory into the inputs **in the recipe's amounts** (2 dried kelp for the algae wafers), and the food maker
 **chooses that recipe** as its product, so it makes what you clicked even if another product was chosen. With **shift**
