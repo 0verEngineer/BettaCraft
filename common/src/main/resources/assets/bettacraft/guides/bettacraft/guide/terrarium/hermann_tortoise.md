@@ -57,6 +57,10 @@ The climate tab shows "in brumation"; the log notes when it starts and ends. A b
 It lays its eggs into sand or soil (see [turtle breeding](turtle_breeding.md)). Pivotal temperature 31.5 °C: a nest
 needs heat mats under the tank to get warm enough for females.
 
+## Behaviour
+
+It pulls in its head and legs when it is hurt, when you walk up to it and after a box; at night it sleeps pulled in, and to brumate it digs itself in halfway. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:hermann_tortoise_box" />: **Wild** in savannas and dry shrublands, alone (spawn weight 4) (config `features.turtles.wildSpawns`).

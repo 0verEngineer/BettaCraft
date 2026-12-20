@@ -35,6 +35,10 @@ Weibchen, etwa 32-33 °C meist Männchen, ab 35 °C wieder Weibchen. Die Zieltem
 einstellen. Morphe: **Tangerine** (orange, wenige Flecken) und **Albino** (blass, rote Augen) tauchen ab und zu in einem
 Gelege auf und vererben sich; wilde Geckos sind immer die normalen gelben.
 
+## Verhalten
+
+Alle paar Tage häutet er sich: einen halben Tag blass und fleckig, er versteckt sich mehr und frisst dann die alte Haut. Ab und zu leckt er sich die Augen. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in Wüsten und Tafelbergen, einzeln (Spawn-Gewicht 4) (Config `features.terrariums.wildHerps`).

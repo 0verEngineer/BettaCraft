@@ -50,12 +50,12 @@ Like a betta: at 25–28 °C the male builds a foam nest at the surface (floatin
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.21–0.25 % per swing (about 1 in 399–473 swings).
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.5–0.59 % per swing (about 1 in 168–199 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.21–0.24 % per swing (about 1 in 412–488 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.47–0.55 % per swing (about 1 in 181–214 swings).
 * **Wild** in rivers, alone (spawn weight 2) (config `features.tankmates.gouramis`).
 * **Wild** in swamps, alone (spawn weight 3) (config `features.tankmates.gouramis`).
-* **Wandering trader** (usual offers): 2 for 3 emeralds; one of 43 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.gouramis`).
+* **Wandering trader** (usual offers): 2 for 3 emeralds; one of 45 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.gouramis`).
 * **[Breeding](breeding.md)**: Builds a foam nest.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

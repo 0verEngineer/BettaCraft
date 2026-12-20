@@ -36,3 +36,7 @@ males are territorial, the angelfish eats small fish and shrimp, and discus youn
 * **Apistogramma**: one male with one or more females, a small cave for each female (coconut shell, slate cave, spawning cave).
 * **Angelfish** eat neons, embers, mosquito rasboras and shrimp, and do not belong with bettas.
 * **Discus** need 30 °C and very soft water; few tankmates like that.
+
+## Behaviour
+
+Hungry cichlids beg at the glass in front of you; at night in a dark tank they rest and turn pale. More: [Animal behaviour](../aquarium/animal_behaviour.md).

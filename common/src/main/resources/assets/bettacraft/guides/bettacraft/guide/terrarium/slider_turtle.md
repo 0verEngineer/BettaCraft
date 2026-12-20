@@ -45,6 +45,10 @@ grown one"). Plan the tank for the grown animal, not for the hatchling.
 * It grows up in 8 game days.
 * It lays eggs into sand or soil on the land: see [turtle breeding](turtle_breeding.md). Pivotal temperature 29.2 °C.
 
+## Behaviour
+
+On the land it slips into the water when you come running; hurt or after a bucket it pulls in its head and legs. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (config `features.turtles.wildSpawns`).

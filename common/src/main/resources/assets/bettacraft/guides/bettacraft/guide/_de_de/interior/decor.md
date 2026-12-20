@@ -41,6 +41,8 @@ Die Größen sind in Blöcken angegeben; bei Maßstab 16 sind es genauso viele P
 | <ItemLink id="bettacraft:decor_almond_leaf" /> | 3x2, 1 hoch |
 | <ItemLink id="bettacraft:decor_cave" /> | 6x4, 5 hoch |
 
+Nachts ruht ein Betta auf dem Blatt der **Betta-Hängematte** (oder auf beliebigen Blättern der Innenwelt), wenn eine in der Nähe ist; stell sie auf einen Stein oder eine Wurzel, damit das Blatt nahe an der Oberfläche liegt ([Verhalten der Tiere](../aquarium/animal_behaviour.md)).
+
 Seit 1.13.2 sind **Dino-Schädel** und **Schiffswrack** etwa doppelt so groß und viel detaillierter: der Schädel mit
 Augenhöhlen, Nasenlöchern, einer Zahnreihe und einem leicht geöffneten Unterkiefer; das Wrack mit Planken-Rumpf, Bug mit
 Bugspriet, Achterkastell, einem Loch in der Seite und einem gebrochenen Mast mit Rah, schräg auf dem Grund liegend.

@@ -54,6 +54,10 @@ deshalb Platz: ein Weibchen wird nur trächtig, solange das Becken nach der [Gr�
 weiteres erwachsenes Tier hat, und es werden nur so viele Junge geboren, wie Platz ist. Sie kommen nicht in einen
 Ablaichkasten, und die anderen Fische fressen sie nicht.
 
+## Verhalten
+
+Beim Ruhen gräbt er sich in den Boden ein, wenn der größtenteils Bodengrund hat. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * **[Großer Kescher](large_net.md)** in Dschungelgewässern: 1,1 % pro Schwung (etwa 1 von 88 Schwüngen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).

@@ -1,12 +1,12 @@
 ---
 navigation:
-  title: Tylomelania Snail
+  title: Orange Tylomelania
   icon: bettacraft:fish_bag
   parent: invertebrates/snails.md
   position: 95
 ---
 
-# Tylomelania Snail
+# Orange Tylomelania
 
 ![Cardinal shrimp and Tylomelania snails on limestone](../images/critters_sulawesi.png)
 
@@ -42,7 +42,7 @@ water** and graze the algae of the glass and the stones.
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 1.3–2.7 % per swing (about 1 in 36–77 swings) (config `features.invertebrates.sulawesi`).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 1.2–2.5 % per swing (about 1 in 40–81 swings) (config `features.invertebrates.sulawesi`).
 * **Wild** in jungle water, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.sulawesi`).
 * **Wandering trader** (rare offers): 2 for 7 emeralds; one of 2 in this offer (config `features.invertebrates.sulawesi`).
 * **Breeding** in the aquarium (male and female).

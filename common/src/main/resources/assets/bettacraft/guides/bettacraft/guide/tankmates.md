@@ -98,6 +98,9 @@ kind, rest on the bottom or stick to the glass, and every species breeds the way
 | <ItemImage id="bettacraft:stickleback_bucket" /> [Three-spined Stickleback](tankmates/stickleback.md) | 2–22 | – | too cool | Spawns in a cave, the male guards |
 | <ItemImage id="bettacraft:golden_orfe_bucket" /> [Golden Orfe](tankmates/golden_orfe.md) | 4–25 | 5 | too cool | Scatters its eggs (fine plants, spawning mop) |
 | <ItemImage id="bettacraft:pumpkinseed_bucket" /> [Pumpkinseed](tankmates/pumpkinseed.md) | 4–30 | – | no (big, nips fins) | Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood |
+| <ItemImage id="bettacraft:sparkling_gourami_bucket" /> [Sparkling Gourami](tankmates/sparkling_gourami.md) | 22–30 | 4 | yes | Builds a foam nest |
+| <ItemImage id="bettacraft:white_cloud_minnow_bucket" /> [White Cloud Mountain Minnow](tankmates/white_cloud_minnow.md) | 10–24 | 6 | too cool | Scatters its eggs (fine plants, spawning mop) |
+| <ItemImage id="bettacraft:lyretail_killi_bucket" /> [Lyretail Killifish](tankmates/lyretail_killi.md) | 21–27 | – | too cool | Scatters its eggs (fine plants, spawning mop) |
 
 ## In this chapter
 

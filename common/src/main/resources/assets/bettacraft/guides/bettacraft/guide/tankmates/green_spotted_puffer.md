@@ -49,6 +49,6 @@ Practically never breeds in a tank.
 
 * **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 4–4.8 % per swing (about 1 in 21–25 swings).
 * **Wild** in mangrove swamps, alone (spawn weight 3) (config `features.tankmates.puffers`).
-* **Wandering trader** (rare offers): 2 for 9 emeralds; one of 15 in this offer.
+* **Wandering trader** (rare offers): 2 for 9 emeralds; one of 16 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

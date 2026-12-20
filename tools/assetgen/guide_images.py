@@ -1445,6 +1445,23 @@ def m80_5(out_en: Path) -> None:
         save(Image.open(src).convert("RGB").crop(box), out_en / f"{name}.png")
 
 
+# M81 scene (DevClientSmokeM81, -Psmoketestm81, 1280 x 960): the four Tylomelania close, the three new fish one by one, the
+# behaviour (a tortoise pulled in, a gecko shedding, fish begging at the glass, the night, crayfish threatening over shrimp skins)
+M81_SHOTS = {"critters_tylomelania": "tylomelania_close", "tm_sparkling_gourami": "fish_sparkling_gourami",
+             "tm_white_cloud_minnow": "fish_white_cloud_minnow", "tm_lyretail_killi": "fish_lyretail_killi",
+             "behaviour_tortoise": "tortoise_withdrawn", "behaviour_gecko_shed": "gecko_shed", "behaviour_begging": "begging",
+             "behaviour_night": "night", "behaviour_critters": "crayfish_and_skins"}
+
+
+def m81(out_en: Path) -> None:
+    for name, shot in M81_SHOTS.items():
+        src = SHOTS / f"bettacraft_m81_{shot}.png"
+        if not src.exists():
+            print("missing", src)
+            continue
+        save(Image.open(src).convert("RGB").crop(M71_BOX).resize((720, 480), Image.LANCZOS), out_en / f"{name}.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1461,6 +1478,9 @@ def main() -> int:
     out_de.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["m80.5"]:
         m80_5(out_en)
+        return 0
+    if sys.argv[1:] == ["m81"]:
+        m81(out_en)
         return 0
     if sys.argv[1:] == ["m80.4"]:
         m80_4(out_en)

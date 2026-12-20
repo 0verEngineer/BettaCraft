@@ -35,6 +35,10 @@ females, about 32-33 °C mostly males, from 35 °C females again. Set the target
 tank. Morphs: **tangerine** (orange, few spots) and **albino** (pale, red eyes) appear now and then in a clutch and pass
 on to the young; wild geckos are always the normal yellow ones.
 
+## Behaviour
+
+Every few days it sheds its skin: half a day pale and patchy, it hides more and then eats the old skin. Now and then it licks its eyes. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in deserts and badlands, alone (spawn weight 4) (config `features.terrariums.wildHerps`).

@@ -79,10 +79,14 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Plants and corals:** 49 aquarium plants that grow from cuttings into many blocks, redden in strong light, need CO2 or
   soft water and sway in the water; floating plants, liquid fertilizer, every plant **wild** in its waters (carpets of
   fine sprigs, moss cushions, Marimo balls); the plants of Minecraft and other mods count too.
-- **Tankmates and small animals:** 50 freshwater fish (tetras, rasboras, corydoras, plecos, loaches, barbs, guppies with
-  28 strains, gouramis, cichlids, puffers) with shoals that swim as schools in the wild too, predators and their own
-  breeding; shrimp in many colours and grades, snails, crayfish, dwarf clawed frogs, axolotls; every animal shows in its
-  bucket's icon, every plant has an icon of its own.
+- **Tankmates and small animals:** 53 freshwater fish (tetras, rasboras, corydoras, plecos, loaches, barbs, guppies with
+  28 strains, gouramis with the croaking sparkling gourami, cichlids, puffers, the white cloud minnow, the lyretail killifish)
+  with shoals that swim as schools in the wild too, predators and their own breeding; shrimp in many colours and grades,
+  snails (four Tylomelania), crayfish, dwarf clawed frogs, axolotls; every animal shows in its bucket's icon, every plant has
+  an icon of its own.
+- **Animal behaviour:** turtles pull in their head when you run up (water turtles dive), the tortoise sleeps pulled in;
+  hungry fish beg at the glass, fish rest and turn pale at night, puffers blow up; shrimp moult and gather at the food, snails
+  pull in and nerites climb out of bad water, crayfish threaten; geckos shed and lick their eyes, frogs call in the rain.
 - **Reef, brackish water and seahorses:** corals that need calcium, alkalinity and magnesium, clownfish larvae on rotifers,
   the Banggai cardinalfish and the mandarinfish, a sump with refugium and calcium reactor; seahorses with a brood pouch;
   archerfish that spit at insects, mudskippers and a mangrove that grows over the water.
@@ -109,8 +113,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
 - **Aquarists:** an aquarist villager trades plants, animals and food and buys your bred animals; a hired aquarist walks
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
-- **For players and packs:** 404 handbook pages in English and German, 77 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 126 quests, 172 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+- **For players and packs:** 411 handbook pages in English and German, 78 advancements, JEI / REI / EMI pages, an FTB
+  Quests chapter of 128 quests, 175 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -256,7 +260,7 @@ switches it off (no request at all); a dedicated server never asks.
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 126 quests in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 128 quests in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
@@ -366,7 +370,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.tankmates.communityFish` | Schooling Fish |
 | `features.tankmates.enabled` | Community Tank, Born Alive |
 | `features.tankmates.gouramis` | Gouramis |
-| `features.tankmates.killifish` | killifish |
+| `features.tankmates.killifish` | Killifish |
 | `features.tankmates.livebearerGenetics` | Strain Breeder, Crossbreed, Strain Collection |
 | `features.tankmates.moreBottomFish` | Bronze Cory and Panda Garra |
 | `features.tankmates.puffers` | Puffers |
@@ -381,7 +385,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.turtles.breeding` | Warm or Cool |
 | `features.turtles.enabled` | Turtles |
 | `features.turtles.seaTurtles` | Ocean Giant |
-| `features.visuals.animalBehaviour` | animal_watcher |
+| `features.visuals.animalBehaviour` | Animal Watcher |
 | `features.waterChemistry.enabled` | Test Your Water |
 | `features.waterChemistry.enabled` + `features.bettas.enabled` | Fresh Start, Plumbing |
 <!-- quests:end -->
@@ -478,7 +482,7 @@ Gradle build does not need Python. The Fabric handbook is converted at build tim
 Development-only code (smoke tests, the showcase world, GameTests) lives in the source set `neoforge/src/dev` (Fabric:
 `fabric/src/dev`, which also compiles the shared GameTests): every `run*` task loads it, the jars do not contain it.
 
-The normal NeoForge GameTests (over 1000 GameTests, a few minutes) include complete breeding runs over several generations
+The normal NeoForge GameTests (over 1200 GameTests, a few minutes) include complete breeding runs over several generations
 (`GenerationsGameTests`): a pair breeds, the young are reared, the chosen ones go by bucket, fish bag, net, transport tub or
 terrarium box into a new tank and breed on, for bettas, guppies, Neocaridina, ramshorns, axolotls, dart frogs, slider
 turtles, leopard geckos, bamboo sharks, stingrays, tropical fish and animals of other mods by their profiles (inheritance,

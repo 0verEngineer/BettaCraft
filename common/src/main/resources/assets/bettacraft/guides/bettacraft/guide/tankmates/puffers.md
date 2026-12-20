@@ -39,3 +39,7 @@ teeth, and nip the fins of long-finned fish.
   Keep them alone or as a species group, **without bettas**.
 * They hunt fry and shrimplets; the green spotted puffer eats shrimp and small fish too.
 * The **green spotted puffer** needs brackish water (5–30 ppt, see [salt water](../saltwater.md)).
+
+## Behaviour
+
+Hurt, a puffer blows itself up for a few seconds; a hungry one begs at the glass in front of you. More: [Animal behaviour](../aquarium/animal_behaviour.md).

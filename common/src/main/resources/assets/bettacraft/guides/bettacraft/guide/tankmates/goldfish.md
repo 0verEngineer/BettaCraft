@@ -48,6 +48,6 @@ At 18–24 °C a group scatters many eggs over fine plants or a spawning mop; th
 
 ## Obtaining
 
-* **Wandering trader** (usual offers): 6 for 12 emeralds; one of 43 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.ponds.pondFish`).
+* **Wandering trader** (usual offers): 6 for 12 emeralds; one of 45 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.ponds.pondFish`).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).

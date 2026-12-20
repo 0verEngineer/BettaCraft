@@ -36,6 +36,7 @@ big animals and the technology. Every advancement below also shows what it is fo
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Water Works** | Fill a tank at least halfway with water |
 | <ItemImage id="bettacraft:algae_scraper" /> | ↳ **Clear View** | Scrape algae off the glass of a tank with the algae scraper |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Back from the Sea** | Raise Amano larvae in brackish water until they settle as young shrimp |
+| <ItemImage id="minecraft:spyglass" /> | ↳ **Animal Watcher** | See an animal do something of its own: a turtle pulls in its head, fish beg at the glass, a gecko sheds its skin |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Colony** | Young shrimp, snails or crayfish are born in a tank |
 | <ItemImage id="minecraft:axolotl_bucket" /> | ↳ **Guest from Afar** | Put an axolotl or an animal of another mod with a Bettacraft profile into a tank |
 | <ItemImage id="bettacraft:dwarf_frog_bucket" /> | ↳ **Tadpoles!** | The spawn of your dwarf clawed frogs hatches in a tank |

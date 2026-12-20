@@ -38,3 +38,7 @@ Garnelen, und Diskus-Junge fressen die Haut ihrer Eltern.
   Schieferhöhle, Laichhöhle).
 * **Skalare** fressen Neonsalmler, Feuersalmler, Moskitobärblinge und Garnelen und gehören nicht zu Bettas.
 * **Diskus** brauchen 30 °C und sehr weiches Wasser; das mögen nur wenige Beifische.
+
+## Verhalten
+
+Hungrige Buntbarsche betteln vor dir an der Scheibe; nachts im dunklen Becken ruhen sie und werden blass. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).

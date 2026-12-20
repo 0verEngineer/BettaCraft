@@ -1,12 +1,12 @@
 ---
 navigation:
-  title: Tylomelania-Schnecke
+  title: Orangene Kaninchenschnecke
   icon: bettacraft:fish_bag
   parent: invertebrates/snails.md
   position: 95
 ---
 
-# Tylomelania-Schnecke
+# Orangene Kaninchenschnecke
 
 ![Kardinalgarnelen und Tylomelania-Schnecken auf Kalkstein](../images/critters_sulawesi.png)
 
@@ -42,7 +42,7 @@ warmem, basischem Wasser** und weiden die Algen von Glas und Steinen ab.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 1,3–2,7 % pro Schwung (etwa 1 von 36–77 Schwüngen) (Config `features.invertebrates.sulawesi`).
+* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 1,2–2,5 % pro Schwung (etwa 1 von 40–81 Schwüngen) (Config `features.invertebrates.sulawesi`).
 * **Wild** in Dschungelgewässern, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.invertebrates.sulawesi`).
 * **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 2 in diesem Angebot (Config `features.invertebrates.sulawesi`).
 * **Vermehrung** im Aquarium (Männchen und Weibchen).
