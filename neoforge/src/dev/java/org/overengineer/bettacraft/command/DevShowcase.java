@@ -604,6 +604,9 @@ public final class DevShowcase {
         // enough behind the M80.1 tanks (20 to 23 blocks behind their row start)
         at = startRow(level, "Aquarist-Wege");
         LOGGER.info("[showcase] M80.3 aquarist ways: {}", DevShowcaseM803.build(level, at.offset(0, 0, 30)));
+        // M81: the new species and the behaviour of the animals, behind the aquarist ways (they reach about 40 blocks behind their row start)
+        at = startRow(level, "Arten und Verhalten");
+        LOGGER.info("[showcase] M81 row: {}", DevShowcaseM81.build(level, at.offset(0, 0, 44)));
     }
 
     /**

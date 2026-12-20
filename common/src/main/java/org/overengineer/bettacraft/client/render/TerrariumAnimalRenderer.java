@@ -57,6 +57,11 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
         net.minecraft.core.Direction wall = e.inTank() ? null : e.herpPose().wall();
         if (wall == null) {
             super.setupRotations(e, pose, bob, bodyRot, partialTick, scale);
+            // M81: a brumating tortoise has dug itself in halfway
+            if (e instanceof org.overengineer.bettacraft.terrarium.HerpEntity t && t.isBrumating() && t.species().needs().habitat()
+                    == org.overengineer.bettacraft.terrarium.TerrariumNeeds.Habitat.DRY && org.overengineer.bettacraft.terrarium.HerpBehaviour.on()) {
+                pose.translate(0, -e.getBbHeight() * 0.45F, 0);
+            }
             return;
         }
         float s = this.scale * e.getAgeScale();

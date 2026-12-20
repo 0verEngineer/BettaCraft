@@ -99,6 +99,11 @@ public final class HerpGameTests {
         return c;
     }
 
+    /** M81: a paludarium with mossy land (for the GameTests of the behaviour). */
+    static TankBlockEntity paludariumForTest(GameTestHelper h, int x) {
+        return paludarium(h, x, Blocks.MOSS_BLOCK.defaultBlockState());
+    }
+
     /** A dry 3x3x3 terrarium with a sand floor. */
     static TankBlockEntity terrarium(GameTestHelper h, int x) {
         TankBlockEntity c = CritterGameTests.tank(h, x, 2, 2, 3, 3, 3, 0);

@@ -159,6 +159,13 @@ public final class TankClimate {
 
     // ------------------------------------------------------------------ the room
 
+    /** M81: rain falls into an open top of the tank. */
+    public static boolean raining(ServerLevel level, TankData t) {
+        if (!level.isRaining()) return false;
+        for (BlockPos top : t.openTops()) if (level.isLoaded(top) && level.isRainingAt(top)) return true;
+        return false;
+    }
+
     /** Relative humidity of the room around the tank (biome rainfall, rain on the tank). */
     public static float roomHumidity(ServerLevel level, TankData t) {
         BlockPos c = BlockPos.containing(org.overengineer.bettacraft.tank.TankInhabitants.tankBox(t).getCenter());
@@ -285,6 +292,8 @@ public final class TankClimate {
                 if (c.misterPowered() && m.spray(now, seconds)) misting++;
             }
         }
+        // M81: a spray or rain into the open top: the frogs call (and the dart frogs court, features.terrariums.rainCourtship)
+        if (misting > 0 || raining(level, t)) t.setRainSeen(now);
         Climate.State next = Climate.step(before, in.withMisting(misting), p, days);
         t.setClimate(next);
         // the FE demand of the next step: what the mats and misters would use with power

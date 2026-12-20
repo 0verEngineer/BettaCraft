@@ -228,13 +228,13 @@ public final class TankCritters {
         // shared stream the breeding of a colony followed their positions (a seeded breeding run differed from run to run)
         RandomGenerator life = new java.util.SplittableRandom(random(level).nextLong());
         RandomGenerator rnd = new java.util.SplittableRandom(random(level).nextLong());
-        TankTerrain terrain = terrain(level, t);
         long now = level.getGameTime();
+        TankTerrain terrain = terrain(level, t).withFood(CritterBehaviour.on() ? t.critterFoodSpot(now) : null); // M81: the shrimp gather at the food
         // one second of movement
         for (Critter k : t.critters()) CritterMovement.step(k, terrain, rnd);
         // apple snails above the water line lay their clutch there
         for (Critter k : t.critters()) {
-            if (k.alive() && CritterMovement.laying(k, terrain) && k.onGlass() && Double.isFinite(terrain.surface()) && k.y > terrain.surface() + 0.005) {
+            if (k.alive() && !k.climbOut && CritterMovement.laying(k, terrain) && k.onGlass() && Double.isFinite(terrain.surface()) && k.y > terrain.surface() + 0.005) {
                 CritterObject o = CritterLife.layClutch(k, t.nextCritterId(), rnd);
                 t.critterObjects().add(o);
                 TankCare.log(level, c, "log.bettacraft.clutch_laid", "@" + k.species.translationKey());
@@ -273,6 +273,7 @@ public final class TankCritters {
         CritterLife.Result r = CritterLife.step(t.critters(), t.critterObjects(), env, days, pool, life, t::nextCritterId);
         t.setCritterFood(pool[0]);
         afterLife(level, c, terrain, r, bettas, rnd);
+        CritterBehaviour.step(level, c, env, days, life); // M81: snails pull in, shrimp moult, crayfish threaten
         BigCrayfish.step(level, c, days, life); // M29 part d: plants and fish
         c.setChanged();
         sync(level, c);

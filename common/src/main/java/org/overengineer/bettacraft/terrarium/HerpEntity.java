@@ -59,6 +59,8 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
     private static final EntityDataAccessor<Integer> DATA_VARIETY = SynchedEntityData.defineId(HerpEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_BRUMATING = SynchedEntityData.defineId(HerpEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_GROWTH = SynchedEntityData.defineId(HerpEntity.class, EntityDataSerializers.FLOAT);
+    /** M81: a gecko sheds its skin (pale and patchy, {@link HerpBehaviour}). */
+    private static final EntityDataAccessor<Boolean> DATA_SHED = SynchedEntityData.defineId(HerpEntity.class, EntityDataSerializers.BOOLEAN);
     /** Air (°C) below which even a brumating tortoise takes harm (frost). */
     public static final double FROST = 2.0;
     private static final double TICKS_PER_DAY = 24000.0;
@@ -104,6 +106,7 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         b.define(DATA_VARIETY, 0);
         b.define(DATA_BRUMATING, false);
         b.define(DATA_GROWTH, 1F);
+        b.define(DATA_SHED, false);
     }
 
     // ------------------------------------------------------------------ sex, variety, growth
@@ -160,6 +163,11 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
     public void tick() {
         super.tick();
         if (!level().isClientSide && isAlive()) habitsTick();
+        if (level() instanceof ServerLevel sl && isAlive() && (tickCount + getId()) % 20 == 0) HerpBehaviour.second(sl, this); // M81
+        if (!level().isClientSide && withdrawn() && !inTank()) { // M81: a pulled-in turtle out of a tank stays where it is
+            getNavigation().stop();
+            setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
+        }
         if (!level().isClientSide && isBaby() && tickCount % 100 == 0) {
             float g = growth();
             if (Math.abs(g - entityData.get(DATA_GROWTH)) > 0.005F) {
@@ -192,7 +200,94 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
     @Nullable
     @Override
     public Habits habits() {
-        return Habits.enabled() && !isTadpole() ? Habits.of(species) : null;
+        Habits h = Habits.enabled() && !isTadpole() ? Habits.of(species) : null;
+        return h != null && isShedding() && HerpBehaviour.on() ? HerpBehaviour.shy(h) : h; // M81: a shedding gecko hides more
+    }
+
+    // ------------------------------------------------------------------ M81: behaviour (HerpBehaviour)
+
+    /** M81: ticks it stays pulled in (a turtle; server). */
+    private int withdrawLeft;
+    /** M81: the tortoise sleeps pulled in (server). */
+    private boolean sleeping;
+    /** M81: game time of the next shed of a gecko (-1: not planned yet) and the end of the current one. */
+    private long nextShed = -1, shedUntil = -1;
+    /** M81: where an animal that displays looks (its rival). */
+    @Nullable
+    private Vec3 faceAt;
+
+    /** M81: pulls head and legs in for at least {@code ticks} (a turtle that is not brumating). */
+    public void withdraw(int ticks) {
+        if (!species.turtle() || isBrumating() || !HerpBehaviour.on()) return;
+        withdrawLeft = Math.max(withdrawLeft, ticks);
+    }
+
+    /** M81: pulled in now (server: the timer or the sleep; client: the synced action). */
+    public boolean withdrawn() {
+        if (level().isClientSide) return action() == Habits.Action.WITHDRAW;
+        return withdrawLeft > 0 || sleeping;
+    }
+
+    void setSleeping(boolean s) {
+        sleeping = s;
+    }
+
+    /** M81: ticks it has not moved. */
+    public int stillTicks() {
+        return still;
+    }
+
+    /** M81: the tank it lives in (server), for the behaviour. */
+    @Nullable
+    TankData tankForBehaviour() {
+        return tankData();
+    }
+
+    /** M81: shedding its skin now (synced). */
+    public boolean isShedding() {
+        return entityData.get(DATA_SHED);
+    }
+
+    public void setShedding(boolean s) {
+        if (s != isShedding()) entityData.set(DATA_SHED, s);
+    }
+
+    long nextShed() {
+        return nextShed;
+    }
+
+    long shedUntil() {
+        return shedUntil;
+    }
+
+    void setShedTimes(long next, long until) {
+        nextShed = next;
+        shedUntil = until;
+    }
+
+    /** M81 GameTests: the next shed starts at this game time. */
+    public void setNextShedForTest(long time) {
+        nextShed = time;
+        shedUntil = -1;
+        setShedding(false);
+    }
+
+    Habits.Action syncedActionNow() {
+        return syncedAction();
+    }
+
+    /** M81: starts an action now for {@code ticks}, facing {@code at} (null: as it is). */
+    void startAction(Habits.Action a, int ticks, @Nullable Vec3 at) {
+        actionLeft = ticks;
+        faceAt = at;
+        setAction(a);
+    }
+
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hit = super.hurt(source, amount);
+        if (hit && !level().isClientSide && isAlive()) HerpBehaviour.hurt(this);
+        return hit;
     }
 
     @Nullable
@@ -206,6 +301,22 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
     private void habitsTick() {
         Habits hb = isBrumating() ? null : habits();
         Habits.Action now = syncedAction();
+        // M81: a turtle pulled in stays so (it does not move: resting); afterwards the head comes out again
+        if (HerpBehaviour.on() && !isBrumating() && (withdrawLeft > 0 || sleeping)) {
+            if (withdrawLeft > 0) withdrawLeft--;
+            if (now != Habits.Action.WITHDRAW) setAction(Habits.Action.WITHDRAW);
+            return;
+        }
+        withdrawLeft = 0;
+        if (now == Habits.Action.WITHDRAW) {
+            setAction(Habits.Action.NONE);
+            now = Habits.Action.NONE;
+        }
+        if (now == Habits.Action.DISPLAY && faceAt != null) { // M81: the mudskipper turns to its rival and hops at it now and then
+            setYRot(Mth.approachDegrees(getYRot(), HerpBehaviour.yawTo(position(), faceAt), 15F));
+            yBodyRot = getYRot();
+            if (!inTank() && onGround() && random.nextInt(25) == 0) setDeltaMovement(getDeltaMovement().add(0, 0.18, 0));
+        }
         if (hb == null) {
             if (now != Habits.Action.NONE) setAction(Habits.Action.NONE);
             return;
@@ -228,8 +339,17 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
             setAction(Habits.Action.COIL);
             return;
         }
+        // M81: a frog calls much more while it rains or a mister sprays
+        if (still > 15 && species.body() == HerpSpecies.Body.FROG && HerpBehaviour.on() && level() instanceof ServerLevel sl
+                && random.nextInt(20) == 0 && HerpBehaviour.raining(sl, this)) {
+            actionLeft = Habits.Action.CALL.ticks(random::nextLong);
+            setAction(Habits.Action.CALL);
+            if (random.nextInt(3) == 0) playAmbientSound();
+            return;
+        }
         if (still > 15 && random.nextInt(settled ? 70 : 140) == 0) {
             Habits.Action a = hb.randomIdle(random::nextLong);
+            if (a.behaviour() && !HerpBehaviour.on()) return; // M81: the eye licking of the geckos
             actionLeft = a.ticks(random::nextLong);
             setAction(a);
         }
@@ -529,7 +649,7 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
 
     @Override
     protected boolean resting() {
-        return isBrumating();
+        return isBrumating() || withdrawn(); // M81: pulled in, it does not walk
     }
 
     @Override
@@ -683,6 +803,7 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
         wild = false;
         if (tag.contains("terrarium")) loadTurtle(tag.getCompound("terrarium"));
+        withdraw(100 + random.nextInt(60)); // M81: carried in a bucket or a box, a turtle comes out pulled in
     }
 
     @Override
@@ -709,6 +830,8 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         tag.putInt("Generation", generation);
         tag.putLong("NextLay", nextLay);
         tag.putBoolean("Brumating", isBrumating());
+        if (nextShed >= 0) tag.putLong("ShedIn", nextShed - level().getGameTime()); // M81: relative, so a bucket keeps the time
+        if (isShedding()) tag.putLong("ShedLeft", shedUntil - level().getGameTime());
         if (nursery != null) { // M56
             tag.putDouble("NurseryX", nursery.x);
             tag.putDouble("NurseryY", nursery.y);
@@ -725,6 +848,11 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         generation = tag.getInt("Generation");
         nextLay = tag.getLong("NextLay");
         setBrumating(tag.getBoolean("Brumating"));
+        if (tag.contains("ShedIn")) nextShed = level().getGameTime() + tag.getLong("ShedIn"); // M81
+        if (tag.contains("ShedLeft")) {
+            shedUntil = level().getGameTime() + tag.getLong("ShedLeft");
+            setShedding(true);
+        }
         nursery = tag.contains("NurseryX") ? new Vec3(tag.getDouble("NurseryX"), tag.getDouble("NurseryY"), tag.getDouble("NurseryZ")) : null; // M56
         if (isBaby()) entityData.set(DATA_GROWTH, growth());
     }

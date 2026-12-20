@@ -145,6 +145,7 @@ public final class TankCare {
         TankBreeding.step(server, be, dt / 24000.0);
         org.overengineer.bettacraft.tankmates.TankmateBreeding.step(server, be, dt / 24000.0); // M19
         org.overengineer.bettacraft.tankmates.Archerfish.step(server, be, dt / 24000.0); // M49: insects above the water, the shots
+        org.overengineer.bettacraft.entity.FishBehaviour.beg(server, be); // M81: the hungry fish beg at the glass in front of a player
         org.overengineer.bettacraft.plants.Mangroves.step(server, be, dt / 24000.0); // M49: the mangroves of the interior
         org.overengineer.bettacraft.critters.AmanoLarvae.step(server, be, dt / 24000.0); // M49: the Amano larvae die or settle
         org.overengineer.bettacraft.reef.ReefCare.step(server, be, dt / 24000.0); // M20: salt shock of frogs and foreign animals
@@ -369,6 +370,9 @@ public final class TankCare {
             if (!org.overengineer.bettacraft.critters.TankCritters.wantFood(controller.getTank())) return 0;
             org.overengineer.bettacraft.critters.TankCritters.addFood(controller.getTank(),
                     BettaFood.FISH_PER_FOOD * ServerConfig.getOr(ServerConfig.DIET_SHRIMP_FOOD_FACTOR, 2.0));
+            TankData ft = controller.getTank(); // M81: the shrimp gather at it
+            org.overengineer.bettacraft.critters.CritterBehaviour.foodAt(ft, (ft.min().getX() + ft.max().getX() + 1) / 2.0, (ft.min().getZ() + ft.max().getZ() + 1) / 2.0,
+                    level.getGameTime());
             log(level, controller, "log.bettacraft.critters_fed", "@" + food.getDescriptionId());
             return 1;
         }
@@ -433,6 +437,11 @@ public final class TankCare {
         if (overfed > 0) overfed = org.overengineer.bettacraft.foreign.ForeignHabits.eatLeftovers(level, controller, overfed);
         // what is left sinks to the floor: the small animals eat it (or a little of what the bettas ate as crumbs)
         org.overengineer.bettacraft.critters.TankCritters.addFood(controller.getTank(), left > 0 ? left : fed * org.overengineer.bettacraft.critters.TankCritters.CRUMBS);
+        if (critters) { // M81: the shrimp gather where it sank (the middle of the tank; hand-fed: where it was thrown, handFeed)
+            TankData t = controller.getTank();
+            org.overengineer.bettacraft.critters.CritterBehaviour.foodAt(t, (t.min().getX() + t.max().getX() + 1) / 2.0,
+                    (t.min().getZ() + t.max().getZ() + 1) / 2.0, level.getGameTime());
+        }
         TankWater.overfed(level, controller, overfed);
         return items;
     }
@@ -485,6 +494,7 @@ public final class TankCare {
         server.sendParticles(ParticleTypes.BUBBLE, spot.x, spot.y - 0.3, spot.z, 6, 0.2, 0.2, 0.2, 0.01);
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.3F, 1.6F);
         long until = level.getGameTime() + 120;
+        if (org.overengineer.bettacraft.critters.TankCritters.alive(tank) > 0) org.overengineer.bettacraft.critters.CritterBehaviour.foodAt(tank, spot.x, spot.z, level.getGameTime()); // M81
         for (BettaEntity b : fish) b.setFoodTarget(spot, until);
         for (var m : mates) m.setFoodTarget(spot, until); // M19
         return ItemInteractionResult.CONSUME;

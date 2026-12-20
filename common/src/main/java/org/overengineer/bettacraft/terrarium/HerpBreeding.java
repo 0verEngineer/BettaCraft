@@ -86,7 +86,9 @@ public final class HerpBreeding {
         TerrariumNeeds.Conditions cond = TankClimate.conditions(t);
         for (HerpEntity f : turtles) {
             if (!breedingOn(f.species())) continue;
-            if (!f.layReady(now)) {
+            // M81: after rain or a spray the dart frogs court: ready again after half the interval
+            long early = HerpBehaviour.courtship(level, t, f.species()) ? Math.round(intervalDays() * 12000) : 0;
+            if (!f.layReady(now + early)) {
                 if (f.nestTarget() != null && f.isBrumating()) f.forgetNest();
                 continue;
             }

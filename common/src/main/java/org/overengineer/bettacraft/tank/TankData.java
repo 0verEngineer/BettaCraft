@@ -382,6 +382,13 @@ public final class TankData {
     public List<org.overengineer.bettacraft.critters.CritterObject> critterObjects() { return critterObjects; }
     public int nextCritterId() { return nextCritterId++; }
     public double critterFood() { return critterFood; }
+    /** M81: where the last food sank for the small animals (x, z) and until when they gather there (not saved). */
+    private double critterFoodX, critterFoodZ;
+    private long critterFoodUntil = Long.MIN_VALUE;
+    public void setCritterFoodSpot(double x, double z, long until) { critterFoodX = x; critterFoodZ = z; critterFoodUntil = until; }
+    /** M81: {x, z} of the food the shrimp gather at now, or null. */
+    @javax.annotation.Nullable
+    public double[] critterFoodSpot(long now) { return now < critterFoodUntil ? new double[]{critterFoodX, critterFoodZ} : null; }
     public void setCritterFood(double f) { this.critterFood = Math.max(0, Double.isFinite(f) ? f : 0); }
     /** M14: algae per block and side face (server: 0..1; client: stage / 4). */
     public it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<float[]> algae() { return algae; }
@@ -473,6 +480,10 @@ public final class TankData {
     public float groundTemp() { return groundTemp; }
     public float baskTemp() { return baskTemp; }
     public float humidity() { return humidity; }
+    /** M81: game time of the last spray of a mister of the tank or rain into its open top (not saved; frogs call, dart frogs court). */
+    private long rainSeen = Long.MIN_VALUE / 2;
+    public long rainSeen() { return rainSeen; }
+    public void setRainSeen(long time) { rainSeen = time; }
     public float uv() { return uv; }
     public float matDuty() { return matDuty; }
     /** Whether the tank has a climate now (a terrarium or paludarium with the feature on). */

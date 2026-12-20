@@ -358,7 +358,26 @@ def write_all() -> list:
         for tex, colour in TEXTURES.get(name, {name: COLOURS.get(name)}).items():
             written.append(save_png(texture(groups, colour, 3150 + i, sizes[name]), TERRA_TEX / f"{tex}.png"))
     written.append(write_java(models, sizes))
+    written.append(save_png(shed_overlay(), TERRA_TEX / "gecko_shed.png"))  # M81
     return written
+
+
+def shed_overlay(size: int = 64) -> np.ndarray:
+    """M81: the old skin of a shedding gecko, drawn over the whole model (HerpRenderer's shed layer): a dull white film in
+    patches with peeling edges and a few gaps where the new, bright skin shows."""
+    rng = np.random.default_rng(8101)
+    img = np.zeros((size, size, 4))
+    y, x = np.mgrid[0:size, 0:size] / size
+    field = (np.sin(x * 23.0 + np.sin(y * 9.0) * 2.1) + np.sin(y * 19.0 + np.sin(x * 7.0) * 1.7)) * 0.5
+    field += rng.normal(0, 0.25, (size, size))
+    alpha = np.clip((field + 0.55) * 0.75, 0.0, 0.78)
+    alpha[field < -0.75] = 0.0  # gaps: the new skin
+    img[..., 0] = 0.93
+    img[..., 1] = 0.93
+    img[..., 2] = 0.91
+    img[..., :3] -= (rng.random((size, size)) * 0.06)[..., None]
+    img[..., 3] = alpha
+    return img
 
 
 if __name__ == "__main__":

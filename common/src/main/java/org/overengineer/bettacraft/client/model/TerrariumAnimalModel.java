@@ -68,23 +68,27 @@ public class TerrariumAnimalModel extends HierarchicalModel<TerrariumAnimalEntit
             head.xRot -= 0.3F * stretch;
             head.y -= 0.3F * stretch;
         }
-        // M31 part b: brumation: head and legs drawn into the shell, no movement
-        if (e instanceof org.overengineer.bettacraft.terrarium.HerpEntity t && t.isBrumating()) {
-            head.yRot = 0;
-            head.xRot = 0.15F;
-            head.z += 2.2F;
-            head.y += 0.4F;
+        // M31 part b: brumation: head and legs drawn into the shell, no movement; M81: the same when it pulls in (disturbed,
+        // carried, asleep), eased in fast and out slowly (the head comes out carefully)
+        float in = e instanceof org.overengineer.bettacraft.terrarium.HerpEntity t && t.isBrumating() ? 1F
+                : e.actionWeight(org.overengineer.bettacraft.terrarium.Habits.Action.WITHDRAW, ageInTicks);
+        if (in > 0) {
+            float out = 1F - in;
+            head.yRot *= out;
+            head.xRot = head.xRot * out + 0.15F * in;
+            head.z += 2.2F * in;
+            head.y += 0.4F * in;
             for (ModelPart leg : new ModelPart[]{legFr, legFl, legBr, legBl}) {
-                leg.yRot = 0;
-                leg.zRot = 0;
-                leg.x *= 0.7F;
-                leg.y -= 0.6F;
+                leg.yRot *= out;
+                leg.zRot *= out;
+                leg.x *= 1F - 0.3F * in;
+                leg.y -= 0.6F * in;
             }
-            legFr.z += 1.0F;
-            legFl.z += 1.0F;
-            legBr.z -= 1.0F;
-            legBl.z -= 1.0F;
-            tail.yRot = 0;
+            legFr.z += 1.0F * in;
+            legFl.z += 1.0F * in;
+            legBr.z -= 1.0F * in;
+            legBl.z -= 1.0F * in;
+            tail.yRot *= out;
         }
     }
 }
