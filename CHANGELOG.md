@@ -7,6 +7,15 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- Shrimp, snails and crayfish further away than `render.critterDetailDistance` (12 blocks) are kept as one ready mesh per tank
+  on the graphics card (M80.9): the mesh is rebuilt on a worker thread only when one of them has visibly moved, turned or
+  changed (at most `render.critterMeshRate` times a second, default 20), so a tank at rest costs a handful of draws per frame
+  and the frame only uploads what the worker wrote. The near animals are still drawn in every frame with their walking legs.
+  With a shader pack the mesh is drawn with the pack's block entity program like before, so the pack lights the animals.
+  New client option `render.critterMesh` (`ON`, the default; `NO_SHADER_PACK` draws them one by one while a pack is on; `OFF`
+  as before). Measured in a tank of 140 critters seen from 16 blocks: their drawing time per frame drops from about 1.2 ms to
+  about 0.15 ms (from 24 blocks 0.57 to 0.15 ms); from in front of the glass, with every animal within 12 blocks, nothing
+  changes.
 - Shrimp, snails and crayfish are drawn cheaper (M80.8): only those in the camera's view (each animal is tested, not only the
   whole tank), not at all beyond the new client option `render.critterRenderDistance` (default 48 blocks, 0 = no limit), and with
   a shader pack by default not in the shadow pass: the new client option `render.critterShadows` (`NONE` = no shadow, the
