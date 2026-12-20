@@ -14,12 +14,17 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.BettaCraft;
+import org.overengineer.bettacraft.client.interior.IrisCompat;
+import org.overengineer.bettacraft.config.ClientConfig;
 import org.overengineer.bettacraft.critters.Critter;
 import org.overengineer.bettacraft.critters.CritterGenes;
 import org.overengineer.bettacraft.critters.CritterObject;
@@ -289,28 +294,73 @@ public final class CritterRenderer {
 
     /** M80.1 bench: the critters are not drawn (the frame time without them). */
     public static volatile boolean hiddenForTest;
-    /** M80.1 bench: running totals of the render-thread time of the critters (ns) and of the animals drawn. */
+    /** M80.8 smoke: the view test per animal off (to compare the pictures with and without it). */
+    public static volatile boolean cullDisabledForTest;
+    /** M80.1 bench: running totals of the render-thread time of the critters (ns) and of the animals considered (both passes). */
     public static long nanosTotal, drawnTotal;
+    /**
+     * M80.8 bench: running totals of the animals drawn, left out by the view test, left out beyond {@code render.critterRenderDistance}
+     * and left out of the shadow pass ({@code render.critterShadows} NONE).
+     */
+    public static long shownTotal, culledTotal, farTotal, shadowSkippedTotal;
+
+    /** M80.8: the room around an animal's box in the view test (blocks): legs and feelers reach past it, nothing pops in at the edge. */
+    static final double CULL_MARGIN = 0.15;
 
     public static void render(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         Level level = be.getLevel();
         if (level == null || (t.critters().isEmpty() && t.critterObjects().isEmpty()) || hiddenForTest) return;
         long t0 = System.nanoTime();
         drawnTotal += t.critters().size();
-        renderAll(be, t, partialTick, pose, buffers, level);
+        // M80.8: the shadow pass of a shader pack as render.critterShadows says (default: the critters cast no shadow)
+        boolean shadow = IrisCompat.renderingShadowPass();
+        ClientConfig.CritterShadows mode = shadow ? ClientConfig.critterShadows() : ClientConfig.CritterShadows.FULL;
+        if (mode == ClientConfig.CritterShadows.NONE) {
+            shadowSkippedTotal += t.critters().size();
+        } else {
+            renderAll(be, t, partialTick, pose, buffers, level, shadow, mode == ClientConfig.CritterShadows.SIMPLE);
+        }
         nanosTotal += System.nanoTime() - t0;
     }
 
-    private static void renderAll(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers, Level level) {
+    /**
+     * M80.8: whether an animal at {@code x, y, z} (world) of body scale {@code s} is left out: beyond {@code hide} blocks from the
+     * camera ({@link AnimationLod#critterHidden}; 0 = no limit) or outside the camera's view ({@code frustum}, null = no test). Counts the reason.
+     */
+    private static boolean skip(double x, double y, double z, double s, Vec3 cam, int hide, @Nullable Frustum frustum) {
+        if (AnimationLod.critterHidden(cam.distanceToSqr(x, y, z), hide)) {
+            farTotal++;
+            return true;
+        }
+        if (frustum != null) {
+            // a model is about one scale unit long around its origin; on the glass or on its side it is turned: a cube around it
+            double r = s + CULL_MARGIN;
+            if (!frustum.isVisible(new AABB(x - r, y - r, z - r, x + r, y + r, z + r))) {
+                culledTotal++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void renderAll(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers, Level level, boolean shadow,
+                                  boolean simple) {
         if (MODELS.isEmpty()) bake();
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        net.minecraft.world.phys.Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
-        int detail = org.overengineer.bettacraft.config.ClientConfig.critterDetailDistance();
-        boolean cull = !org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+        int detail = ClientConfig.critterDetailDistance();
+        boolean cull = !shadow;
+        // M80.8: not drawn beyond render.critterRenderDistance, nor outside the camera's view (not in the shadow pass: the sun sees
+        // them; neither for a travelling tank: it is drawn at its ship, away from the animals' positions in the data)
+        boolean travelling = TravellingTankRenderer.travelling(be);
+        int hide = travelling ? 0 : ClientConfig.critterRenderDistance();
+        Frustum frustum = shadow || travelling || cullDisabledForTest ? null : BlockEntityCull.current();
         java.util.List<Critter> list = t.critters();
         int n = list.size();
+        if (SKIP.length < n) SKIP = new boolean[Math.max(n, SKIP.length * 2)];
+        boolean[] skipped = SKIP;
         // M80.1: the animals by texture (one batch per texture: vanilla draws its shared buffer whenever the texture changes), first
         // their own textures, then the overlays (bands, dots, lines) over them
         if (ORDER.length < n) ORDER = new long[Math.max(n, ORDER.length * 2)];
@@ -330,10 +380,18 @@ public final class CritterRenderer {
                 if (count == 0) break;
                 java.util.Arrays.sort(order, 0, count);
             }
+            if (pass == 1 && simple) break; // M80.8: the simple form in the shadow pass has no overlays
             for (int j = 0; j < count; j++) {
-                Critter k = list.get((int) order[j]);
+                int i = (int) order[j];
+                if (pass == 1 && skipped[i]) continue;
+                Critter k = list.get(i);
                 double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
-                int lod = AnimationLod.critterLevel(cam.distanceToSqr(x, y, z), detail);
+                if (pass == 0) {
+                    skipped[i] = skip(x, y, z, k.species.length() * Math.max(0.3F, k.clientSize), cam, hide, frustum);
+                    if (skipped[i]) continue;
+                    shownTotal++;
+                }
+                int lod = simple ? 2 : AnimationLod.critterLevel(cam.distanceToSqr(x, y, z), detail);
                 if (pass == 1 && lod >= 2) continue; // the simple form far away has no overlays
                 at.set(Mth.floor(x), Mth.floor(y + 0.05), Mth.floor(z));
                 int light;
@@ -347,6 +405,7 @@ public final class CritterRenderer {
             }
         }
         for (CritterObject o : t.critterObjects()) {
+            if (skip(o.x, o.y, o.z, 0.15, cam, hide, frustum)) continue; // M80.8 (clutches, larvae, shed shells)
             at.set(Mth.floor(o.x), Mth.floor(o.y), Mth.floor(o.z));
             int light = AnimationLod.critterLevel(cam.distanceToSqr(o.x, o.y, o.z), detail) == 0 ? LevelRenderer.getLightCoords(level, at) : tankLight(be, t, level, time);
             pose.pushPose();
@@ -359,6 +418,8 @@ public final class CritterRenderer {
 
     /** M80.1: the sort keys of the animals of the tank being drawn (render thread). */
     private static long[] ORDER = new long[64];
+    /** M80.8: the animals of the tank being drawn that are left out (by their index; render thread). */
+    private static boolean[] SKIP = new boolean[64];
 
     /** M80.1: which overlays an animal has (0: none; else a key per overlay texture, the order of the overlay pass). */
     private static int overlayKey(Critter k) {
@@ -426,11 +487,15 @@ public final class CritterRenderer {
     /** M22.3: one animal at the origin of the pose (a wild one in the world), standing on the floor. */
     public static void drawOne(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, boolean hurt) {
         if (MODELS.isEmpty()) bake();
-        boolean cull = !org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass();
+        boolean shadow = IrisCompat.renderingShadowPass();
+        // M80.8: in the shadow pass as render.critterShadows says (NONE: no shadow, SIMPLE: the body and shell, no overlays)
+        ClientConfig.CritterShadows mode = shadow ? ClientConfig.critterShadows() : ClientConfig.CritterShadows.FULL;
+        if (mode == ClientConfig.CritterShadows.NONE) return;
+        boolean simple = mode == ClientConfig.CritterShadows.SIMPLE;
         pose.pushPose();
-        drawCritter(pose, buffers, k, time, light, 0, 0, cull);
+        drawCritter(pose, buffers, k, time, light, simple ? 2 : 0, 0, !shadow);
         pose.popPose();
-        drawCritter(pose, buffers, k, time, light, 0, 1, cull);
+        if (!simple) drawCritter(pose, buffers, k, time, light, 0, 1, !shadow);
     }
 
     /** M22.3: the texture of a body plan. */
