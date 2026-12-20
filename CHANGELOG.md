@@ -19,6 +19,9 @@ version as release notes.
   next step, and on the rough top of a stone, a moss cushion or a bush it went down and up a pixel at every step. A leaf over an
   animal is now something it walks under, it rests on the highest support under its body, and a dip of a pixel does not take
   it down while it walks.
+- In a world played for a long time the legs and feelers of shrimp, crayfish and snails and the floating plants moved in
+  coarse steps: their clock was the game time plus the part of the tick as a float, which at 2.4 million ticks only knows
+  quarter ticks (and whole ticks from 16 million on). They run on a precise clock now.
 
 ## [1.68.0] - 2026-12-18
 
