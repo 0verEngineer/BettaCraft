@@ -27,7 +27,10 @@ Schnecken halten das Glas sauber.
 | [Blasenschnecke](bladder_snail.md) | 10–30 | ein Tier genügt | etwas |
 | [Turmdeckelschnecke](trumpet_snail.md) | 18–32 | ein Tier genügt | kaum |
 | [Raubschnecke](assassin_snail.md) | 20–30 | Paar | kaum |
-| [Tylomelania-Schnecke](tylomelania.md) | 24–30 | Paar | etwas |
+| [Orangene Kaninchenschnecke](tylomelania.md) | 24–30 | Paar | etwas |
+| [Himalaya-Turmdeckelschnecke](tylomelania_himalaya.md) | 23–28 | Paar | etwas |
+| [Goldene Kaninchenschnecke](tylomelania_gold.md) | 24–30 | Paar | etwas |
+| [Schoko-Kaninchenschnecke](tylomelania_chocolate.md) | 24–30 | Paar | etwas |
 
 ## Rennschnecken: jede ein bisschen anders
 
@@ -64,3 +67,7 @@ darauf zielen oder im Menü **Gelege weg** drücken.
 * Keine Schnecke vermehrt sich rasant; jedes Vermehrungstempo ist per Config einstellbar (`invertebrates.snailBreeding`).
 * Mit Pflanzen kommen keine Schnecken mit: Es gibt keine Anhalter.
 * 50 Schnecken zählen beim [Besatz](stocking.md) wie ein Fisch.
+
+## Verhalten
+
+Schnecken ziehen sich in ihre Gehäuse zurück, wenn ihnen das Wasser nicht bekommt; Rennschnecken klettern an der Scheibe aus dem Wasser, ein echtes Warnzeichen. Das Beckenprotokoll sagt es. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).

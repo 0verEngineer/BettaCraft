@@ -27,7 +27,10 @@ keep the glass clean.
 | [Bladder Snail](bladder_snail.md) | 10–30 | one is enough | some |
 | [Malaysian Trumpet Snail](trumpet_snail.md) | 18–32 | one is enough | hardly |
 | [Assassin Snail](assassin_snail.md) | 20–30 | pair | hardly |
-| [Tylomelania Snail](tylomelania.md) | 24–30 | pair | some |
+| [Orange Tylomelania](tylomelania.md) | 24–30 | pair | some |
+| [Himalaya Tylomelania](tylomelania_himalaya.md) | 23–28 | pair | some |
+| [Gold Tylomelania](tylomelania_gold.md) | 24–30 | pair | some |
+| [Chocolate Tylomelania](tylomelania_chocolate.md) | 24–30 | pair | some |
 
 ## Racer nerites: every one a little different
 
@@ -63,3 +66,7 @@ air above the water: the air gap under the glass (`tank.waterHeadroom` > 0) or a
 * No snail breeds fast; every breeding speed is a config option (`invertebrates.snailBreeding`).
 * No snails come along with plants: there are no hitchhikers.
 * 50 snails count as one fish for the [stocking](stocking.md).
+
+## Behaviour
+
+Snails pull into their shells when the water does not suit them; racer nerites climb out of the water up the glass, a real warning sign. The tank log says so. More: [Animal behaviour](../aquarium/animal_behaviour.md).

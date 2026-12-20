@@ -32,6 +32,10 @@ glass. Its eyes sit high on the head like a frog's.
 * It digs its burrows in the mud to breed, which never works in a tank: it does not breed.
 * It travels in a terrarium box; the box catches it in mangrove swamps.
 
+## Behaviour
+
+Two males display to each other: the dorsal fin up, the head raised, they hop at each other. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in mangrove swamps, alone (spawn weight 6) (config `features.brackish.mudskipper`).

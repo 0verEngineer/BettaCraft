@@ -41,6 +41,8 @@ Sizes are in blocks; at scale 16 that is the same number of pixels in the aquari
 | <ItemLink id="bettacraft:decor_almond_leaf" /> | 3x2, 1 high |
 | <ItemLink id="bettacraft:decor_cave" /> | 6x4, 5 high |
 
+At night a betta rests on the leaf of the **betta hammock** (or on any leaves of the interior) when one is near; set it on a stone or a root so that the leaf is close to the surface ([animal behaviour](../aquarium/animal_behaviour.md)).
+
 Since 1.13.2 the **dinosaur skull** and the **shipwreck** are about twice as big and much more detailed: the skull with
 eye sockets, nostrils, a row of teeth and a lower jaw that is a little open; the wreck with a planked hull, a bow with a
 bowsprit, a stern castle, a hole in its side and a broken mast with its yard, lying tilted on the bottom. Skulls and

@@ -68,6 +68,10 @@ shrimp, overfeeding hardly fouls the water.
 * 18 to 28 °C. Shrimp are sensitive: below 45 % water quality they die off.
 * Food: a tank grows some on its own; plants and algae add to it. A big colony needs leftovers of the fish food.
 
+## Behaviour
+
+Every few days a shrimp moults and leaves its pale skin on the floor (the others eat it); after a feeding they gather where the food sank. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 9.1–11 % per swing (about 1 in 9–11 swings), 1–3 at a time.

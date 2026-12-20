@@ -39,3 +39,7 @@ brauchen Schnecken oder hartes Futter für ihre Zähne und zupfen langflossigen 
   (`tankmates.behaviour.finNipping`). Allein oder als Artgruppe halten, **ohne Bettas**.
 * Sie jagen Jungfische und Garnelenjunge; der Grüne Kugelfisch frisst auch Garnelen und kleine Fische.
 * Der **Grüne Kugelfisch** braucht Brackwasser (5–30 ppt, siehe [Meerwasser](../saltwater.md)).
+
+## Verhalten
+
+Verletzt bläst sich ein Kugelfisch ein paar Sekunden auf; ein hungriger bettelt vor dir an der Scheibe. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).

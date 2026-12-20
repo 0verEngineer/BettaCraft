@@ -46,11 +46,11 @@ Wie ein Betta: Bei 27–29 °C baut das Männchen ein Schaumnest an der Oberflä
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,42–0,49 % pro Schwung (etwa 1 von 202–239 Schwüngen).
-* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 646–765 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,39–0,46 % pro Schwung (etwa 1 von 217–257 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 659–780 Schwüngen).
 * **Wild** in Sümpfen, einzeln (Spawn-Gewicht 3) (Config `features.tankmates.gouramis`).
 * **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.gouramis`).
-* **Fahrender Händler** (übliche Angebote): 2 für 5 Smaragde; eins von 43 in diesem Angebot.
+* **Fahrender Händler** (übliche Angebote): 2 für 5 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: baut ein Schaumnest.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

@@ -52,6 +52,6 @@ above the water with a jet of water** from its mouth.
 
 * **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 3.3–4 % per swing (about 1 in 25–30 swings), 1–4 at a time.
 * **Wild** in mangrove swamps, in groups of 3–3 (spawn weight 3) (config `features.brackish.archerfish`).
-* **Wandering trader** (rare offers): 6 for 15 emeralds; one of 15 in this offer.
+* **Wandering trader** (rare offers): 6 for 15 emeralds; one of 16 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

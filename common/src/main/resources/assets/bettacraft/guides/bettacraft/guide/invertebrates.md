@@ -50,10 +50,13 @@ gets our care and breeding in a cool tank.
 | [Assassin Snail](invertebrates/assassin_snail.md) | 20–30 | pair | hardly |
 | [Bee Shrimp](invertebrates/caridina.md) | 18–26 | pair | hardly |
 | [Cardinal Shrimp](invertebrates/sulawesi_shrimp.md) | 25–31 | pair | hardly |
-| [Tylomelania Snail](invertebrates/tylomelania.md) | 24–30 | pair | some |
+| [Orange Tylomelania](invertebrates/tylomelania.md) | 24–30 | pair | some |
 | [Florida Crayfish](invertebrates/florida_crayfish.md) | 15–28 | pair | hardly |
 | [Marbled Crayfish](invertebrates/marbled_crayfish.md) | 12–30 | one is enough | hardly |
 | [Amano Shrimp](brackish/amano_shrimp.md) | 18–28 | pair | some |
+| [Himalaya Tylomelania](invertebrates/tylomelania_himalaya.md) | 23–28 | pair | some |
+| [Gold Tylomelania](invertebrates/tylomelania_gold.md) | 24–30 | pair | some |
+| [Chocolate Tylomelania](invertebrates/tylomelania_chocolate.md) | 24–30 | pair | some |
 | [Dwarf Clawed Frog](invertebrates/dwarf_clawed_frog.md) | 20–28 | no | no |
 
 ## In this chapter

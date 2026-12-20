@@ -36,6 +36,7 @@ Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 | <ItemImage id="minecraft:water_bucket" /> | ↳ **Wasserwerk** | Fülle ein Aquarium mindestens zur Hälfte mit Wasser |
 | <ItemImage id="bettacraft:algae_scraper" /> | ↳ **Klare Sicht** | Kratze mit dem Algenschaber Algen von der Scheibe eines Beckens |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Zurück vom Meer** | Ziehe Amano-Larven im Brackwasser auf, bis sie sich als junge Garnelen niederlassen |
+| <ItemImage id="minecraft:spyglass" /> | ↳ **Tierbeobachter** | Sieh einem Tier bei etwas Eigenem zu: eine Schildkröte zieht den Kopf ein, Fische betteln an der Scheibe, ein Gecko häutet sich |
 | <ItemImage id="bettacraft:critter_bucket" /> | ↳ **Kolonie** | In einem Becken kommen junge Garnelen, Schnecken oder Krebse zur Welt |
 | <ItemImage id="minecraft:axolotl_bucket" /> | ↳ **Gast von weit her** | Setze einen Axolotl oder ein Tier einer anderen Mod mit Bettacraft-Profil in ein Becken |
 | <ItemImage id="bettacraft:dwarf_frog_bucket" /> | ↳ **Kaulquappen!** | Der Laich deiner Zwergkrallenfrösche schlüpft in einem Becken |

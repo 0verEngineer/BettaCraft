@@ -46,11 +46,11 @@ Bei 18–26 °C gräbt das Männchen eine Nestgrube im Grund; das Paar bewacht E
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,21–0,25 % pro Schwung (etwa 1 von 399–473 Schwüngen).
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,42–0,49 % pro Schwung (etwa 1 von 202–239 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,21–0,24 % pro Schwung (etwa 1 von 412–488 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,39–0,46 % pro Schwung (etwa 1 von 217–257 Schwüngen).
 * **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
 * **Wild** in Sümpfen, einzeln (Spawn-Gewicht 3) (Config `features.ponds.pondFish`).
-* **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 15 in diesem Angebot.
+* **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

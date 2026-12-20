@@ -46,11 +46,11 @@ At 18–26 °C the male digs a nest pit in the ground; the pair guards eggs and 
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.21–0.25 % per swing (about 1 in 399–473 swings).
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.42–0.49 % per swing (about 1 in 202–239 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.21–0.24 % per swing (about 1 in 412–488 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.39–0.46 % per swing (about 1 in 217–257 swings).
 * **Wild** in rivers, alone (spawn weight 2) (config `features.ponds.pondFish`).
 * **Wild** in swamps, alone (spawn weight 3) (config `features.ponds.pondFish`).
-* **Wandering trader** (rare offers): 2 for 7 emeralds; one of 15 in this offer.
+* **Wandering trader** (rare offers): 2 for 7 emeralds; one of 16 in this offer.
 * **[Breeding](breeding.md)**: Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

@@ -119,7 +119,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 ## Tankmates and small animals
 
-- **50 freshwater tankmates** with their own models and behaviour: tetras (neons also Diamond, Gold and Albino, gold
+- **53 freshwater tankmates** with their own models and behaviour: tetras (neons also Diamond, Gold and Albino, gold
   cardinals, albino glowlights), rasboras and danios, rainbowfish, corydoras (albino and longfin panda, albino sterbai, the
   bronze cory with Albino and Gold Laser), plecos, otocinclus, loaches, the garra and the panda garra, barbs, guppies and
   endlers (own genetics with 28 strains), platys, mollies and swordtails, gouramis, **cichlids** (rams in six forms with
@@ -130,12 +130,21 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   go) a shoal swims as a school behind its leader too. In a tank or a pond the fish **keep their distance** instead of
   pushing each other about, and pick spots away from the others when they swim on (`features.visuals.fishSpacing`).
 - **Small animals:** Neocaridina in eleven colours with selection grades, bee shrimp (Crystal Red/Black S to SSS, Blue
-  Bolt, Wine Red, Tiger), Sulawesi shrimp and snails, dwarf crayfish, nerites, apple snails, ramshorns and more crawl
+  Bolt, Wine Red, Tiger), Sulawesi shrimp and four Tylomelania (orange, the Himalaya with its ribbed shell and golden dots,
+  gold, chocolate), dwarf crayfish, nerites, apple snails, ramshorns and more crawl
   over floor, plants and glass; algae grow and the cleaning crew eats them. Crayfish stay in their hides by day and come
   out at night. **Dwarf clawed frogs** breed like in nature: a cool water change sets a pair off (amplexus), the spawn
   floats at the surface (fish eat it, floating plants hide it), the tadpoles need infusoria and become froglets. **Big
   crayfish** (the Florida crayfish in blue and orange, the all-female marbled crayfish) eat plants, dig them up and catch
   slow fish.
+- **New in M81:** the sparkling gourami (the males **croak**, you hear them outside the tank), the white cloud mountain
+  minnow (cool water, also a pond fish in summer) and the lyretail killifish, each with its own textures and the minnow and
+  the killifish with a gold form.
+- **Animal behaviour** (`features.visuals.animalBehaviour`): hungry cichlids, puffers, pond fish and bettas **beg at the
+  glass** in front of you; at night in a dark tank the fish **rest and turn pale** (bettas under the surface or on the betta
+  hammock); puffers **blow themselves up** when hurt; stingrays dig into the sand. Snails **pull into their shells** in water
+  that does not suit them and racer nerites **climb out** of bad water; shrimp **moult** and leave their skins and **gather
+  at the food**; crayfish **raise their claws** at each other.
 - **Every animal has its own icon** in its bucket, fish bag or transport tub (and every amphibian and reptile in its box):
   you see which fish, shrimp, snail or crayfish is inside (the gene-coloured ones in their colour).
 - **Axolotls** (vanilla) get real care in a tank: cool water with a cooler, eggs on the plants, larvae, and the five
@@ -301,6 +310,12 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   snake climb one-block steps instead of jumping (the snake lays its body over the edge: head on top, a piece on the face,
   the rest on the floor), the crested gecko climbs whole walls (to the top and over, or part of
   the way to hold on), the mudskipper climbs logs and mangrove roots; snails and shrimp climb walls under water.
+- **Behaviour** (`features.visuals.animalBehaviour`): turtles **pull in head and legs** when hurt, when you walk up to them or
+  after a box or bucket; the tortoise sleeps pulled in at night and digs in halfway to brumate; water turtles **dive off the
+  land** when you come running. Geckos **shed their skin** (pale and patchy for half a day; a crested gecko in dry air sheds
+  badly) and lick their eyes; two male mudskippers display; frogs **call when the mister sprays** or it rains, and the dart
+  frogs court after it (`features.terrariums.rainCourtship`). The handbook page *Animal behaviour* lists it all, the quest
+  *Animal Watcher* asks you to see it.
 
 ![A desert terrarium in motion: the leopard geckos walk and look around, the corn snake crawls](docs/images/bettacraft-desert-terrarium-walking.gif)
 
@@ -436,12 +451,12 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
-- 404 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
+- 411 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
-  Modonomicon book (1.21.11 and 26.x), converted at build time. 77 advancements, information pages in JEI (and REI and
+  Modonomicon book (1.21.11 and 26.x), converted at build time. 78 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
-  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 126 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 172 feature switches in all): off, it loses its recipes,
+  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 128 quests for modpacks.
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 175 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
