@@ -33,6 +33,8 @@ and 250 mB of water** into **250 mB of [liquid fertilizer](fertilizer.md)** (a b
 * **Recipe viewers:** JEI, REI and EMI show its mix on a page of its own (kelp meal, nutrient salt, 250 mB of water and an
   empty bottle give a bottle of liquid fertilizer). Its ingredients are fixed, so the page has no **+**.
 
+![The fertilizer maker's page in JEI](../images/fertilizer_maker_jei.png)
+
 ## Obtaining
 
 Crafting:

@@ -186,7 +186,7 @@ Zucht-Schalter `breeding.enabled`, Schildkröten die Terrarien). Aus heißt:
 | `sounds.enabled` | die Gerätesounds schweigen |
 | `foreignAnimals.enabled`, `decor.enabled`, `compat.create.enabled` | ihre Unterschalter (Pflege, Zucht, Laub, Contraptions ...) |
 | `compat.jei`, `compat.overlays`, `compat.guideme`, `compat.betterFishTanks` | die Anbindung an diese Mod (keine JEI-Seiten, keine Overlay-Zeilen, kein Handbuch-Item, kein Aussetzen in BFT-Becken) |
-| `compat.recipeTransfer` | das **+** von JEI, REI und EMI (und Fast Craft Book) an den Rezepten von Futtermacher und Tiegel |
+| `compat.recipeTransfer` | das **+** von JEI, REI und EMI (und Fast Craft Book) an den Rezepten von Futtermaschine und Schmelztiegel |
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | das Edelstahl-Rezept der Maschine dieser Mod |
 | `aquaristNpc.enabled` | kein [angestellter Aquarist](getting_started/hired_aquarist.md) kommt; angestellte warten, ohne zu arbeiten |
 | `visuals.fishSpacing` | die Fische in Becken und Teichen schubsen sich wieder gegenseitig weg (das Schubsen von Minecraft), statt Abstand zu halten |

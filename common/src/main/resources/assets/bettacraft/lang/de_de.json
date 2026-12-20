@@ -958,7 +958,7 @@
   "bettacraft.configuration.features.compat.jei": "JEI",
   "bettacraft.configuration.features.compat.jei.tooltip": "Anbindung an JEI (und EMI / REI über JEI): unsere Rezeptkategorien, Infoseiten und das Ausblenden der Items abgeschalteter Funktionen.",
   "bettacraft.configuration.features.compat.recipeTransfer": "Rezept übertragen (+-Knopf)",
-  "bettacraft.configuration.features.compat.recipeTransfer.tooltip": "Der +-Knopf von JEI, REI und EMI (und Fast Craft Book) an den Rezepten des Futtermachers und des Tiegels: Er legt die Zutaten in der richtigen Menge aus deinem Inventar in die Eingänge der Maschine (Umschalt: so viele Portionen, wie in einen Stapel passen) und wählt im Futtermacher dieses Rezept; den Brennstoff des Tiegels lässt er in Ruhe (aus: kein +-Knopf an diesen Rezepten)",
+  "bettacraft.configuration.features.compat.recipeTransfer.tooltip": "Der +-Knopf von JEI, REI und EMI (und Fast Craft Book) an den Rezepten der Futtermaschine und des Schmelztiegels: Er legt die Zutaten in der richtigen Menge aus deinem Inventar in die Eingänge der Maschine (Umschalt: so viele Portionen, wie in einen Stapel passen) und wählt in der Futtermaschine dieses Rezept; den Brennstoff des Schmelztiegels lässt er in Ruhe (aus: kein +-Knopf an diesen Rezepten)",
   "jei.bettacraft.fertilizer_maker.water": "%s mB Wasser",
   "bettacraft.configuration.features.compat.overlays": "Jade, The One Probe, WTHIT",
   "bettacraft.configuration.features.compat.overlays.tooltip": "Die Zeilen zu Becken, Kampffischen, Filtern und Kulturen in den Overlay-Mods Jade, The One Probe und WTHIT (compat.overlayProvider wählt, welche).",
