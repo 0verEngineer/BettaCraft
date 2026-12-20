@@ -74,7 +74,7 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
                 return Result.createFailed(Component.translatable("error.rei.not.enough.materials")).tooltipMissing(missing);
             }
             if (!ctx.isActuallyCrafting()) return Result.createSuccessful();
-            ctx.getMinecraft().setScreen(ctx.getContainerScreen());
+            ctx.getMinecraft().gui.setScreen(ctx.getContainerScreen());
             org.overengineer.bettacraft.compat.RecipeTransfer.request(menu, d.id(), ctx.isStackedCrafting());
             return Result.createSuccessful();
         }

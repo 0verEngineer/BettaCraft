@@ -142,8 +142,8 @@ final class DevClientSmokeM805 {
         then(1, () -> server(this::reset));
         then(10, () -> open(maker));
         then(25, () -> {
-            if (!(mc.screen instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof FoodMakerMenu)) {
-                problem(viewer + ": no food maker window: " + mc.screen);
+            if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof FoodMakerMenu)) {
+                problem(viewer + ": no food maker window: " + mc.gui.screen());
                 return;
             }
             machineScreen = s;
@@ -152,7 +152,7 @@ final class DevClientSmokeM805 {
         });
         then(40, () -> shot(viewer + "_food_page"));
         then(1, () -> {
-            if (machineScreen != null) mc.setScreen(machineScreen);
+            if (machineScreen != null) mc.gui.setScreen(machineScreen);
         });
         then(5, () -> expect(viewer, "food maker", transfer(viewer, WAFER, true), true));
         then(20, () -> {
@@ -178,8 +178,8 @@ final class DevClientSmokeM805 {
         then(1, () -> server(this::reset));
         then(10, () -> open(crucible));
         then(25, () -> {
-            if (!(mc.screen instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof CrucibleMenu)) {
-                problem(viewer + ": no crucible window: " + mc.screen);
+            if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof CrucibleMenu)) {
+                problem(viewer + ": no crucible window: " + mc.gui.screen());
                 return;
             }
             machineScreen = s;
@@ -187,7 +187,7 @@ final class DevClientSmokeM805 {
         });
         then(40, () -> shot(viewer + "_crucible_page"));
         then(1, () -> {
-            if (machineScreen != null) mc.setScreen(machineScreen);
+            if (machineScreen != null) mc.gui.setScreen(machineScreen);
         });
         then(5, () -> expect(viewer, "crucible", transfer(viewer, STEEL, true), true));
         then(20, () -> {
@@ -202,7 +202,7 @@ final class DevClientSmokeM805 {
         then(1, () -> showPage(viewer, BettaCraft.id("fertilizer_maker")));
         then(40, () -> shot(viewer + "_fertilizer_page"));
         then(1, () -> server(ServerPlayer::closeContainer));
-        then(5, () -> mc.setScreen(null));
+        then(5, () -> mc.gui.setScreen(null));
     }
 
     private void expect(String viewer, String what, String result, boolean ok) {
@@ -317,7 +317,7 @@ final class DevClientSmokeM805 {
             shot("fcb_" + name + "_after");
         });
         then(1, () -> server(ServerPlayer::closeContainer));
-        then(5, () -> mc.setScreen(null));
+        then(5, () -> mc.gui.setScreen(null));
     }
 
     /** Whether the book is open (its static, package-private isOpen). */
@@ -336,8 +336,8 @@ final class DevClientSmokeM805 {
         Class<?> ctl = cls("org.overengineer.fastcraftbook.ui.BookController");
         try {
             Object used = ctl.getMethod("onMousePressed", net.minecraft.client.gui.screens.Screen.class, double.class, double.class, int.class)
-                    .invoke(null, mc.screen, (double) x, (double) y, 0);
-            ctl.getMethod("onMouseReleased", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.screen);
+                    .invoke(null, mc.gui.screen(), (double) x, (double) y, 0);
+            ctl.getMethod("onMouseReleased", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.gui.screen());
             LOGGER.info("[smoketest] M80.5 fast craft book click at {} {}: {}", x, y, used);
         } catch (ReflectiveOperationException | RuntimeException e) {
             problem("fast craft book: the click threw " + e);
@@ -417,8 +417,8 @@ final class DevClientSmokeM805 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -442,6 +442,6 @@ final class DevClientSmokeM805 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m805_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m805_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }
