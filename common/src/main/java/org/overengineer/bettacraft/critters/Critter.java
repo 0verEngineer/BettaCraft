@@ -203,7 +203,10 @@ public final class Critter {
         return c;
     }
 
-    /** Client: drawn position at {@code time} (client game time + partial tick), moving linearly over {@code duration} ticks. */
+    /**
+     * Client: drawn position at {@code time}, moving linearly over {@code duration} from {@link #lerpStart} (the same clock: the renderer
+     * passes real time in ms, {@link CritterGlide}).
+     */
     public double renderX(double time, double duration) {
         return px + (x - px) * lerp(time, duration);
     }
