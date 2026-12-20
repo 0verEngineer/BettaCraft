@@ -52,6 +52,12 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
     }
 
     static final class MachineTransfer implements me.shedaniel.rei.api.client.registry.transfer.TransferHandler {
+        /** Before REI's own handlers (called highest first): its generic one would take our displays and fill the wrong slots. */
+        @Override
+        public double getPriority() {
+            return 100;
+        }
+
         @Override
         public Result handle(Context ctx) {
             if (!(ctx.getDisplay() instanceof Simple d) || d.id() == null || d.category() == FERTILIZER_MAKER) return Result.createNotApplicable();
