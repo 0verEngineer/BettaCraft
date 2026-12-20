@@ -47,7 +47,8 @@ final class RecipeViewerM805Checks {
             for (var h : me.shedaniel.rei.api.client.registry.transfer.TransferHandlerRegistry.getInstance()) {
                 var r = h.handle(ctx);
                 if (!r.isApplicable()) continue;
-                return r.isSuccessful() ? "ok" : "failed:" + (r.getError() == null ? "" : r.getError().getString());
+                String by = " (" + h.getClass().getName() + ")";
+                return (r.isSuccessful() ? "ok" : "failed:" + (r.getError() == null ? "" : r.getError().getString())) + by;
             }
             return "nohandler";
         }
