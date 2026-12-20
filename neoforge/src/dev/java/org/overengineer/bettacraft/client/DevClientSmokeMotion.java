@@ -115,6 +115,7 @@ final class DevClientSmokeMotion {
         });
         then(200, () -> shot("start"));
         phase("normal", 0);
+        legShots();
         if (LAG_MS > 0) phase("lag", LAG_MS);
         then(1, () -> {
             tickMs = 0;
@@ -125,18 +126,57 @@ final class DevClientSmokeMotion {
         then(5, () -> LOGGER.info("[smoketest] motion done: {} problem(s)", problems));
     }
 
+    // ------------------------------------------------------------------ the legs up close
+
+    private Critter legTarget;
+
+    /** Pictures of the legs: the camera just in front of a small animal on the floor near the front glass, eight frames apart. */
+    private void legShots() {
+        then(1, () -> {
+            var level = mc.level;
+            if (level == null || !(level.getBlockEntity(controller) instanceof TankBlockEntity be) || be.getTank() == null) return;
+            double front = dense[2];
+            Critter best = null;
+            for (Critter k : be.getTank().critters()) {
+                if (k.face != Critter.FLOOR || !k.species.isShrimp() || (k.clientFlags & org.overengineer.bettacraft.critters.CritterSync.F_DEAD) != 0) continue;
+                if (best == null || k.z - front < best.z - front) best = k;
+            }
+            legTarget = best;
+            if (best != null) {
+                LOGGER.info("[smoketest] motion legs: close-up of {}", best.debug());
+                look(best.x, best.y + 0.25, front - 0.55, 0F, 20F);
+            }
+        });
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            then(n == 0 ? 30 : 4, () -> {
+                if (legTarget != null) LOGGER.info("[smoketest] motion legs shot {}: moving {} at {}", n, legTarget.moving, legTarget.debug());
+                shot("legs_" + n);
+            });
+        }
+        then(1, () -> {
+            double cx = dense[0] + dense[3] / 2.0, cy = dense[1] + dense[4] / 2.0;
+            look(cx, cy + 0.4, dense[2] - 3.5, 0F, 10F);
+        });
+    }
+
     // ------------------------------------------------------------------ a phase
 
     private final List<String> rows = new ArrayList<>();
     private boolean recording;
     private long phaseStartNs;
     private int phaseStartTick;
+    private long phaseStartClientTime;
     /** Per tracked critter: the last drawn position, its last frame with movement (ns), the segment it glides in. */
     private final Map<Integer, double[]> last = new HashMap<>();
     private final Map<Integer, Long> lastMoveNs = new HashMap<>();
     private final Map<Integer, double[]> segment = new HashMap<>();
     private final List<Double> stalls = new ArrayList<>();
     private int glides, backward, packets, glideFrames, stillFrames;
+    /** Frames of a small animal near the camera (legs drawn moving) that is drawn moving; of them the frames its legs walk in. */
+    private int nearMoveFrames, legWalkFrames, repeatedStages;
+    private long lastFrame;
+    private final Map<Integer, Double> legPhase = new HashMap<>();
     private Object lastFirst;
     private final Map<Integer, Vec3> fishLast = new HashMap<>();
     private final Map<Integer, Double> fishPath = new HashMap<>();
@@ -157,6 +197,8 @@ final class DevClientSmokeMotion {
             fishPath.clear();
             spreads.clear();
             glides = backward = packets = glideFrames = stillFrames = 0;
+            nearMoveFrames = legWalkFrames = repeatedStages = 0;
+            legPhase.clear();
             synchronized (stepRows) {
                 stepRows.clear();
                 stepLast.clear();
@@ -166,12 +208,17 @@ final class DevClientSmokeMotion {
             lastFirst = null;
             phaseStartNs = System.nanoTime();
             phaseStartTick = server().getTickCount();
+            phaseStartClientTime = mc.level.getGameTime();
             recording = true;
         });
         then(SECONDS * 20, () -> {
             recording = false;
             double secs = (System.nanoTime() - phaseStartNs) / 1e9;
             double tps = (server().getTickCount() - phaseStartTick) / secs;
+            // the client's game time drives the legs, feelers and swaying of the small animals (CritterRenderer.legPhase)
+            double clientTps = (mc.level.getGameTime() - phaseStartClientTime) / secs;
+            LOGGER.info("[smoketest] motion {}: client game time {} ticks a second, {} level stages repeated in a frame", name, f1(clientTps), repeatedStages);
+            check(clientTps > 8, name + ": the client's game time runs at " + f1(clientTps) + " ticks a second (the legs of the small animals hardly move)");
             write(new File(mc.gameDirectory, "motion_" + TAG + "_" + name + ".tsv"), "real_ms\tclient_time\tpacket\tkind\tid\tx\ty\tz", rows);
             List<Double> s = new ArrayList<>(stalls);
             s.sort(Double::compare);
@@ -192,6 +239,12 @@ final class DevClientSmokeMotion {
             check(glides >= 20, name + ": only " + glides + " small animals walked on from one care step to the next");
             check(share < 0.1, name + ": small animals on their way stood still in " + f3(share) + " of the frames (stall at the end of a glide: median " + f1(med) + " ms)");
             check(backward <= Math.max(3, glides / 50), name + ": " + backward + " frames with a small animal gliding backwards");
+            // M80.8 bugfix: the legs walk while the animal walks (CritterRenderer: walking = Critter#moving, the leg phase from the time)
+            double legShare = nearMoveFrames == 0 ? 0 : legWalkFrames / (double) nearMoveFrames;
+            LOGGER.info("[smoketest] motion {} legs: {} frames of a walking small animal near the camera, legs walking in {} of them ({})", name, nearMoveFrames,
+                    legWalkFrames, f3(legShare));
+            check(nearMoveFrames >= 200, name + ": only " + nearMoveFrames + " frames of a walking small animal near the camera");
+            check(legShare > 0.9, name + ": the legs of walking small animals stand still (" + legWalkFrames + " of " + nearMoveFrames + " frames walking)");
             check(paths.size() >= 20, name + ": only " + paths.size() + " tetras tracked");
             check(minPath > 1.0, name + ": a fish swam only " + f3(minPath) + " blocks in " + SECONDS + " s");
             check(spread > 0.08, name + ": the ember tetras sit on one spot (median distance to their middle " + f3(spread) + ")");
@@ -282,8 +335,15 @@ final class DevClientSmokeMotion {
         var level = mc.level;
         if (level == null || controller == null || !(level.getBlockEntity(controller) instanceof TankBlockEntity be) || be.getTank() == null) return;
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double time = level.getGameTime() + partial;
+        double time = level.getGameTime() + (double) partial;
         long now = System.nanoTime();
+        // the level stage can come twice in one frame (another mod draws the level again, Create's Sable sub-levels): once per frame
+        long frame = net.minecraft.client.Minecraft.getInstance().getFrameTimeNs();
+        if (frame == lastFrame) {
+            repeatedStages++;
+            return;
+        }
+        lastFrame = frame;
         long ms = (now - phaseStartNs) / 1_000_000;
         List<Critter> cs = be.getTank().critters();
         boolean packet = !cs.isEmpty() && cs.getFirst() != lastFirst;
@@ -316,6 +376,19 @@ final class DevClientSmokeMotion {
                     // on its way in this care step: a frame where it does not move is a stop
                     glideFrames++;
                     if (d <= 1e-6) stillFrames++;
+                }
+                if (d > 1e-5 && k.face == Critter.FLOOR) {
+                    // the legs as CritterRenderer draws them: walking when the animal moved in the last update (Critter#moving), near the
+                    // camera (the detail distance), their phase from the time
+                    var cam = mc.gameRenderer.getMainCamera().getPosition();
+                    boolean near = org.overengineer.bettacraft.client.render.AnimationLod.critterLevel(cam.distanceToSqr(p[0], p[1], p[2]),
+                            org.overengineer.bettacraft.config.ClientConfig.critterDetailDistance()) == 0;
+                    double ph = org.overengineer.bettacraft.client.render.CritterRenderer.legPhase(k, time);
+                    Double lp = legPhase.put(k.id, ph);
+                    if (near && lp != null) {
+                        nearMoveFrames++;
+                        if (k.moving && Math.abs(ph - lp) > 1e-4) legWalkFrames++;
+                    }
                 }
                 if (d > 1e-5) {
                     lastMoveNs.put(k.id, now);
@@ -383,6 +456,16 @@ final class DevClientSmokeMotion {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
+        // a world played for a long time (the user's: 2.4 million ticks): the legs' phase comes from the game time (by name: the
+        // level data differs between the versions)
+        long gameTime = Long.getLong("bettacraft.smoketest.motiongametime", 2_500_000L); // 0: the new world's time
+        if (gameTime > 0) {
+            try {
+                level.getLevelData().getClass().getMethod("setGameTime", long.class).invoke(level.getLevelData(), gameTime);
+            } catch (ReflectiveOperationException ex) {
+                LOGGER.warn("[smoketest] motion: no game time set ({})", ex.toString());
+            }
+        }
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-20, 0, 70);
         floor(level, origin.offset(-12, 0, -20), 30, 30);
