@@ -16,6 +16,13 @@ version as release notes.
   pellets and mosquito larvae), with a new paragraph on the portions: who eats first, the small animals, the tadpoles and the
   plankton larvae sharing one portion each, the leftovers. Overfeeding does the fish no harm but fouls the water (the food
   page and the feeder said it did no harm at all).
+- Shrimp, snails and crayfish in a tank no longer stop and go about once a second on a server that runs slower than 20 ticks
+  a second (a busy modpack): they glided over 20 ticks of the client's game time, which the server sets back with every time
+  update, so each one stood still at the end of a care step and slid back a little. Their glide runs on real time now and
+  lasts as long as the care steps of the tank come apart.
+- A school of fish that had got into the decoration (a dense Vallisneria wall) no longer stays there for good, all of them
+  on one spot: every way out of the decoration counted as blocked, so the leader never picked a new spot, and the others
+  swam right onto it. A fish in the decoration may swim out of it now, and the others keep a little apart from the leader.
 
 ### Development
 - Release workflow: the jar is built and checked in a job without write access and without secrets; a separate job without
