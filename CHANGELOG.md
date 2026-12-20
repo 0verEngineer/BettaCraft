@@ -14,6 +14,11 @@ version as release notes.
 - A school of fish that had got into the decoration (a dense Vallisneria wall) no longer stays there for good, all of them
   on one spot: every way out of the decoration counted as blocked, so the leader never picked a new spot, and the others
   swam right onto it. A fish in the decoration may swim out of it now, and the others keep a little apart from the leader.
+- Shrimp, snails and crayfish in a planted tank no longer walk up and down every second like a zigzag: every leaf up to half a
+  block over a shrimp counted as the ground, so it popped up onto the leaves of a bush beside it and dropped down again at the
+  next step, and on the rough top of a stone, a moss cushion or a bush it went down and up a pixel at every step. A leaf over an
+  animal is now something it walks under, it rests on the highest support under its body, and a dip of a pixel does not take
+  it down while it walks.
 
 ## [1.68.0] - 2026-12-18
 
