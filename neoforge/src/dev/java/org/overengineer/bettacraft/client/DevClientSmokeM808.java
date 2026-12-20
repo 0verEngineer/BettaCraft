@@ -76,7 +76,7 @@ final class DevClientSmokeM808 {
     private String packName = "default";
     private BlockPos origin;
     /** The dense tank, the close-up tank (min corner, size). */
-    private int[] dense, closeup;
+    private int[] dense, closeup, pool;
     private int denseRegion = -1;
     private int critterCount;
     private final List<String> table = new ArrayList<>();
@@ -224,7 +224,6 @@ final class DevClientSmokeM808 {
                 if (what.equals("far")) check(drawn == 0 && far > 0, "far: " + f1(drawn) + " critters drawn per frame at 52 blocks (render.critterRenderDistance 48)");
                 if (what.equals("front") && !packActive()) check(culled == 0 && drawn >= critterCount * 0.99, "front: every critter in view drawn (" + f1(drawn) + " of " + critterCount + ", " + f1(culled) + " culled)");
                 if (what.equals("edge")) check(culled > 0, "edge: no critter left out of the view test");
-                if (what.equals("shadow") && "NONE".equals(sh)) check(skipped > 0, "shadow NONE: no critter left out of the shadow pass");
                 if (what.equals("shadow") && "FULL".equals(sh)) check(skipped == 0, "shadow FULL: critters left out of the shadow pass");
             }
             if (tankDetail > 0) setConfig("TANK_DETAIL_DISTANCE", tankDetailBefore);
@@ -268,11 +267,26 @@ final class DevClientSmokeM808 {
         if (values.isEmpty()) {
             view("closeup_above", cx, t[1] + 1.2, t[2] - 1.0, 0F, 45F);
             view("closeup_front", cx, t[1] + 0.4, t[2] - 0.7, 0F, 15F);
+            view("wild", pool[0] + 2.0, pool[1] + 1.3, pool[2] - 0.6, 0F, 50F);
         }
         for (String v : values) {
             then(1, () -> setConfig("CRITTER_SHADOWS", enumValue("CRITTER_SHADOWS", v)));
             view("closeup_above_" + v.toLowerCase(Locale.ROOT), cx, t[1] + 1.2, t[2] - 1.0, 0F, 45F);
             view("closeup_front_" + v.toLowerCase(Locale.ROOT), cx, t[1] + 0.4, t[2] - 0.7, 0F, 15F);
+            // the wild ones in the pool (entities: the packs draw them in the shadow pass) and the shadow draws over 40 frames
+            then(1, () -> look(pool[0] + 2.0, pool[1] + 1.3, pool[2] - 0.6, 0F, 50F));
+            double[] mark = new double[2];
+            then(20, () -> {
+                mark[0] = counter("shadowDrawnTotal");
+                mark[1] = counter("shadowSkippedTotal");
+            });
+            then(40, () -> {
+                double drawn = counter("shadowDrawnTotal") - mark[0], skipped = counter("shadowSkippedTotal") - mark[1];
+                LOGGER.info("[smoketest] M80.8 shadow pass {} {}: {} critters drawn, {} left out over 40 ticks", packName, v, (long) drawn, (long) skipped);
+                if (v.equals("NONE")) check(drawn == 0, "shadow NONE: " + (long) drawn + " critters drawn in the shadow pass");
+                if (!v.equals("NONE") && drawn == 0) LOGGER.info("[smoketest] M80.8 note: {} draws no critter in its shadow pass ({}): its entity shadows are off", packName, v);
+                shot("wild_" + v.toLowerCase(Locale.ROOT));
+            });
         }
         then(1, () -> {
             if (shadowsBefore != null) setConfig("CRITTER_SHADOWS", shadowsBefore);
@@ -312,6 +326,22 @@ final class DevClientSmokeM808 {
         closeup = new int[] {cmin.getX(), cmin.getY(), cmin.getZ(), 3, 1, 1};
         InteriorManager.ensureRegion(level, cc);
         arrange(level, cc);
+        // a pool in front of the close-up tank with wild critters (entities, no AI): their shadows with a pack
+        BlockPos pmin = origin.offset(-10, 1, -4);
+        pool = new int[] {pmin.getX(), pmin.getY(), pmin.getZ()};
+        for (int x = 0; x < 4; x++) for (int z = 0; z < 2; z++) level.setBlockAndUpdate(pmin.offset(x, 0, z), Blocks.WATER.defaultBlockState());
+        CritterSpecies[] wild = {CritterSpecies.NEOCARIDINA, CritterSpecies.AMANO_SHRIMP, CritterSpecies.DWARF_CRAYFISH, CritterSpecies.ZEBRA_NERITE,
+                CritterSpecies.APPLE_SNAIL, CritterSpecies.RAMSHORN};
+        for (int i = 0; i < wild.length; i++) {
+            Critter k = new Critter(0, wild[i], true, CritterGenes.WILD, 0, 0, 0);
+            k.age = wild[i].juvenileDays() + 2;
+            var e = org.overengineer.bettacraft.entity.critter.WildCritterEntity.of(level, k.saveAnimal());
+            if (e == null) continue;
+            e.moveTo(pmin.getX() + 0.5 + i * 0.6, pmin.getY() + 0.02, pmin.getZ() + 0.6 + (i % 2) * 0.6, i * 50F, 0);
+            e.setNoAi(true);
+            e.setPersistenceRequired();
+            level.addFreshEntity(e);
+        }
         built = true;
         LOGGER.info("[smoketest] M80.8 scene at {}: dense tank {} region {}: {} ({} critters)", origin, dmin, denseRegion, what, critterCount);
     }
