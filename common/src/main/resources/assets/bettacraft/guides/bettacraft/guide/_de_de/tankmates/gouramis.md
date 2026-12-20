@@ -20,6 +20,7 @@ Guramis (Osphronemidae) sind Labyrinthfische wie die Bettas: Sie atmen Luft an d
 | <ItemImage id="bettacraft:honey_gourami_bucket" /> [Honigfadenfisch](honey_gourami.md) | 22–28 | – | ja | baut ein Schaumnest |
 | <ItemImage id="bettacraft:chocolate_gourami_bucket" /> [Schokoladengurami](chocolate_gourami.md) | 25–30 | 4 | ja | maulbrütend |
 | <ItemImage id="bettacraft:pearl_gourami_bucket" /> [Mosaikfadenfisch](pearl_gourami.md) | 24–30 | – | nein | baut ein Schaumnest |
+| <ItemImage id="bettacraft:sparkling_gourami_bucket" /> [Knurrender Zwerggurami](sparkling_gourami.md) | 22–30 | 4 | ja | baut ein Schaumnest |
 
 ## Vergesellschaftung
 

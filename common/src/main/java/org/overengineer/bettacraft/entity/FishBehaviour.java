@@ -46,9 +46,14 @@ public final class FishBehaviour {
         return Features.enabled(Feature.ANIMAL_BEHAVIOUR);
     }
 
-    /** Night and no lamp lighting the fish (client and server alike). */
+    /**
+     * Night (by the time of day, as the clients know it too: their sky darkness is not kept up to date) and no lamp lighting the
+     * fish (block light; the tank lights, torches); the same on the client and the server.
+     */
     public static boolean dark(Level level, BlockPos at) {
-        return !level.isDay() && level.getMaxLocalRawBrightness(at) < DARK;
+        if (level.dimensionType().hasFixedTime()) return false;
+        long t = Math.floorMod(level.getDayTime(), 24000L);
+        return t >= 13000 && t < 23000 && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) < DARK;
     }
 
     /** The day fish that turn pale at night (the night colours of tetras, rasboras, barbs, rainbowfish, cichlids, gouramis ...). */
@@ -122,7 +127,7 @@ public final class FishBehaviour {
         double x = Math.max(box.minX + 0.3, Math.min(box.maxX - 0.3, eye.x));
         double z = Math.max(box.minZ + 0.3, Math.min(box.maxZ - 0.3, eye.z));
         double top = box.minY + Math.max(0.4, t.waterMb() / 1000.0 / Math.max(1, t.sizeX() * t.sizeZ())) - 0.3;
-        double y = Math.max(box.minY + 0.3, Math.min(top, eye.y - 0.4));
+        double y = Math.max(box.minY + 0.5, Math.min(top, eye.y - 0.2));
         return new Vec3(x, y, z);
     }
 

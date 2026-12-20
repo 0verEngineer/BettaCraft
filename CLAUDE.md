@@ -217,7 +217,7 @@ py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloa
   Industrial Foregoing, Athena and Farmer's Delight for EnderIO's models and Ice and Fire's recipes, of ATM10AA). The GameTest server then runs in `run/gametest-integration`: the whole normal suite plus
   the integration-only tests of `gametest/integration` (registered by `IntegrationSuite` only with `bettacraft.integration`;
   they fail when a mod of the group is missing, `IntegrationGroupTests` also checks every foreign id of our data). About 5-6
-  minutes for over 1000 tests. `gradlew zooTests` (below) takes about 7 minutes. `-Pgametests=<prefix>[,...]` runs only the tests whose method name or batch starts with a prefix
+  minutes for over 1200 tests. `gradlew zooTests` (below) takes about 7 minutes. `-Pgametests=<prefix>[,...]` runs only the tests whose method name or batch starts with a prefix
   (e.g. `-Pgametests=bettacraft_integration`), also for the normal suite. The client side: `runClient -Pintegration
   -Psmoketestm42` (JEI, GuideME), `-Psmoketestm8` (overlays; with `-Ptop -PnoJade` / `-Pwthit -PnoJade`), `-Psmoketestm32d`
   (JourneyMap). CI: the manual workflow `integration.yml` (suite `all` / `integration` / `zoo` / `fabric`) runs `integrationTests`,

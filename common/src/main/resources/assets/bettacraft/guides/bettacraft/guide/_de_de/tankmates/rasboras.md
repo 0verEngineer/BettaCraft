@@ -18,3 +18,4 @@ Schwarmfische aus den Sümpfen und Torfgewässern Südostasiens, der Heimat der 
 | <ItemImage id="bettacraft:mosquito_rasbora_bucket" /> [Moskitobärbling](mosquito_rasbora.md) | 22–28 | 8 | ja | Freilaicher (feinblättrige Pflanzen, Laichmop) |
 | <ItemImage id="bettacraft:zebra_danio_bucket" /> [Zebrabärbling](zebra_danio.md) | 18–27 | 6 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
 | <ItemImage id="bettacraft:celestial_pearl_danio_bucket" /> [Perlhuhnbärbling](celestial_pearl_danio.md) | 20–26 | 6 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:white_cloud_minnow_bucket" /> [Kardinalfisch](white_cloud_minnow.md) | 10–24 | 6 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |

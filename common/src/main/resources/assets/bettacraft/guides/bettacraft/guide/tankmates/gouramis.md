@@ -20,6 +20,7 @@ Gouramis (Osphronemidae) are labyrinth fish like the bettas: they breathe air at
 | <ItemImage id="bettacraft:honey_gourami_bucket" /> [Honey Gourami](honey_gourami.md) | 22–28 | – | yes | Builds a foam nest |
 | <ItemImage id="bettacraft:chocolate_gourami_bucket" /> [Chocolate Gourami](chocolate_gourami.md) | 25–30 | 4 | yes | Mouthbrooder |
 | <ItemImage id="bettacraft:pearl_gourami_bucket" /> [Pearl Gourami](pearl_gourami.md) | 24–30 | – | no | Builds a foam nest |
+| <ItemImage id="bettacraft:sparkling_gourami_bucket" /> [Sparkling Gourami](sparkling_gourami.md) | 22–30 | 4 | yes | Builds a foam nest |
 
 ## Getting along
 

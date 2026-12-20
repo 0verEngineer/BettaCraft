@@ -48,10 +48,10 @@ Bei 10–16 °C (früh im Jahr) laicht ein Schwarm über Pflanzen und Kies.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,28–0,33 % pro Schwung (etwa 1 von 299–355 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
 * **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
-* **Fahrender Händler** (übliche Angebote): 6 für 14 Smaragde; eins von 43 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 22 in diesem Angebot (Config `features.ponds.pondFish`).
+* **Fahrender Händler** (übliche Angebote): 6 für 14 Smaragde; eins von 45 in diesem Angebot.
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.ponds.pondFish`).
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

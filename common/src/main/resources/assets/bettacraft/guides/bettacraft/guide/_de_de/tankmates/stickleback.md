@@ -46,13 +46,13 @@ Das Männchen baut am Grund ein Tunnelnest aus Pflanzenteilen und führt die Wei
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,42–0,5 % pro Schwung (etwa 1 von 200–236 Schwüngen).
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,33–0,4 % pro Schwung (etwa 1 von 253–299 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,41–0,49 % pro Schwung (etwa 1 von 206–244 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,31–0,37 % pro Schwung (etwa 1 von 271–321 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 1,3–1,6 % pro Schwung (etwa 1 von 63–75 Schwüngen).
 * **Wild** in Flüssen, einzeln (Spawn-Gewicht 3) (Config `features.ponds.pondFish`).
 * **Wild** in Sümpfen, einzeln (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
 * **Wild** in Mangrovensümpfen, einzeln (Spawn-Gewicht 1) (Config `features.ponds.pondFish`).
-* **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 43 in diesem Angebot.
+* **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: laicht in Höhlen, das Männchen bewacht.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

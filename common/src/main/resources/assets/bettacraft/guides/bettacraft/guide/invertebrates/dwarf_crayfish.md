@@ -48,9 +48,13 @@ the net). For half a day after the moult the crayfish is **soft**: more sensitiv
 * Below 40 % water quality they suffer.
 * Stocking: 12 crayfish count as one fish (`stocking.crayfishPerFish`).
 
+## Behaviour
+
+Two crayfish that meet raise their claws at each other. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 2.6–3 % per swing (about 1 in 33–38 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 2.5–2.8 % per swing (about 1 in 35–41 swings).
 * **Wild** in jungle water, in groups of 2–5 (spawn weight 2) (config `features.invertebrates.wildSpawns`).
 * **Wandering trader** (usual offers): 2 for 5 emeralds.
 * **Breeding** in the aquarium (male and female).
