@@ -144,6 +144,21 @@ public final class TraderOffers {
                             : TankCritters.bagOf(CritterSpecies.TYLOMELANIA, 2, () -> CritterGenes.WILD, rnd, true);
                     return new MerchantOffer(new ItemCost(Items.EMERALD, 7), Optional.empty(), bag, 2, 1, 0.05F);
                 }));
+        // M81 part a: the Himalaya, gold and chocolate Tylomelania (species of their own), a pair in a bag, rare
+        out.add(new Offer("tylomelania_forms", Slot.RARE, 2, () -> List.of(
+                new Product(Target.critter(CritterSpecies.TYLOMELANIA_HIMALAYA), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key()),
+                new Product(Target.critter(CritterSpecies.TYLOMELANIA_GOLD), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key()),
+                new Product(Target.critter(CritterSpecies.TYLOMELANIA_CHOCOLATE), 2, 9, 1.0 / 3, false, Feature.SULAWESI.key())),
+                (trader, random) -> {
+                    if (!Features.enabled(Feature.SULAWESI)) return null;
+                    RandomGenerator rnd = random::nextLong;
+                    CritterSpecies s = switch (random.nextInt(3)) {
+                        case 0 -> CritterSpecies.TYLOMELANIA_HIMALAYA;
+                        case 1 -> CritterSpecies.TYLOMELANIA_GOLD;
+                        default -> CritterSpecies.TYLOMELANIA_CHOCOLATE;
+                    };
+                    return new MerchantOffer(new ItemCost(Items.EMERALD, 9), Optional.empty(), TankCritters.bagOf(s, 2, () -> CritterGenes.WILD, rnd, true), 2, 1, 0.05F);
+                }));
         // M29 part d: the big crayfish, one per bag: a blue or an orange Florida crayfish, a marbled crayfish
         out.add(new Offer("florida_crayfish", Slot.RARE, 2, () -> List.of(
                 new Product(Target.critter(CritterSpecies.FLORIDA_CRAYFISH), 1, 8, 1.0, false, Feature.BIG_CRAYFISH.key())),
