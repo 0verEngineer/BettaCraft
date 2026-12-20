@@ -77,6 +77,7 @@ public final class CritterRenderer {
 
     /** Forgets the baked models (resource reload); they are baked again when drawn. */
     public static void reset() {
+        CritterMeshes.releaseAll(); // M80.9: the meshes point to the baked models
         MODELS.clear();
         GROUPS.clear();
         LEGS.clear();
@@ -316,10 +317,118 @@ public final class CritterRenderer {
         ClientConfig.CritterShadows mode = shadow ? ClientConfig.critterShadows() : ClientConfig.CritterShadows.FULL;
         if (mode == ClientConfig.CritterShadows.NONE) {
             shadowSkippedTotal += t.critters().size();
+        } else if (!shadow && meshed(be)) {
+            renderMeshed(be, t, partialTick, pose, buffers, level);
         } else {
-            renderAll(be, t, partialTick, pose, buffers, level, shadow, mode == ClientConfig.CritterShadows.SIMPLE);
+            if (!shadow) CritterMeshes.release(be);
+            renderAll(be, t, partialTick, pose, buffers, level, shadow, mode == ClientConfig.CritterShadows.SIMPLE, null);
         }
         nanosTotal += System.nanoTime() - t0;
+    }
+
+    /** M80.9: whether the critters of {@code be} beyond the detail distance are drawn from a mesh ({@code render.critterMesh}; never on a ship). */
+    private static boolean meshed(TankBlockEntity be) {
+        ClientConfig.CritterMesh m = ClientConfig.critterMesh();
+        if (m == ClientConfig.CritterMesh.OFF || m == ClientConfig.CritterMesh.NO_SHADER_PACK && IrisCompat.shaderPackInUse()) return false;
+        return !TravellingTankRenderer.travelling(be);
+    }
+
+    /** M80.9: per animal of the tank being drawn its level of detail for the mesh (-1: not in it; render thread). */
+    private static int[] LODS = new int[64];
+    /** M80.9: per animal of the tank being drawn whether the uploaded mesh shows it (render thread). */
+    private static boolean[] MESHED = new boolean[64];
+
+    /**
+     * M80.9: the animals beyond {@code render.critterDetailDistance} from the tank's mesh ({@link CritterMeshes}), the near ones and those
+     * the mesh does not hold yet one by one ({@link #renderAll}). A stale mesh is rebuilt from a plan made here.
+     */
+    private static void renderMeshed(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers, Level level) {
+        if (MODELS.isEmpty()) bake();
+        CritterMeshes.Batch b = CritterMeshes.batch(be);
+        if (b.broken) {
+            renderAll(be, t, partialTick, pose, buffers, level, false, false, null);
+            return;
+        }
+        boolean pack = IrisCompat.shaderPackInUse();
+        b.poll(pack);
+        double time = level.getGameTime() + partialTick;
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        int detail = ClientConfig.critterDetailDistance(), hide = ClientConfig.critterRenderDistance();
+        int light = tankLight(be, t, level, time);
+        java.util.List<Critter> list = t.critters();
+        int n = list.size();
+        if (MESHED.length < n) MESHED = new boolean[Math.max(n, MESHED.length * 2)];
+        if (LODS.length < n) LODS = new int[Math.max(n, LODS.length * 2)];
+        boolean[] meshed = MESHED;
+        int[] lods = LODS;
+        boolean usable = b.usable(pack);
+        boolean stale = usable ? b.light != light : b.has;
+        int inMesh = 0;
+        for (int i = 0; i < n; i++) {
+            Critter k = list.get(i);
+            double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
+            double d2 = cam.distanceToSqr(x, y, z);
+            int slot = usable ? b.slot(k.id) : -1;
+            meshed[i] = slot >= 0;
+            if (slot >= 0) inMesh++;
+            int lod = AnimationLod.critterHidden(d2, hide) ? -1 : AnimationLod.critterLevel(d2, detail);
+            lods[i] = lod >= 1 ? lod : -1;
+            if (lod >= 1) {
+                if (slot < 0 || b.stale(slot, x, y, z, k.renderYaw(time, TankPlants.SYNC_TICKS), lod, signature(k), staleDistance(d2))) stale = true;
+            } else if (slot >= 0) {
+                stale = true; // near now (or too far): out of the mesh
+            }
+            if (CritterMeshes.trackForTest && (lod >= 0 || slot >= 0)) {
+                if (slot >= 0) CritterMeshes.track(be, k.id, b.builtX(slot), b.builtY(slot), b.builtZ(slot), x, y, z, true, cam);
+                else CritterMeshes.track(be, k.id, x, y, z, x, y, z, false, cam);
+            }
+        }
+        if (usable && inMesh != b.count()) stale = true; // animals gone
+        long now = System.nanoTime();
+        if (stale && b.canSubmit(now, ClientConfig.critterMeshRate())) {
+            CritterMeshes.Plan plan = new CritterMeshes.Plan(pack, light, level instanceof net.minecraft.client.multiplayer.ClientLevel cl && cl.effects().constantAmbientLight(), pack ? IrisCompat.entityIds() : null);
+            BlockPos origin = be.getBlockPos();
+            PoseStack ps = new PoseStack();
+            for (int i = 0; i < n; i++) {
+                int lod = lods[i];
+                if (lod < 1) continue;
+                Critter k = list.get(i);
+                double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
+                float yaw = k.renderYaw(time, TankPlants.SYNC_TICKS);
+                plan.animal(k.id, x, y, z, yaw, lod, signature(k));
+                for (int pass = 0; pass < (lod >= 2 ? 1 : 2); pass++) {
+                    ps.pushPose();
+                    ps.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
+                    orient(ps, k.face, yaw);
+                    drawCritter(ps, buffers, k, time, light, lod, pass, false, plan);
+                    ps.popPose();
+                }
+            }
+            b.submit(plan, now);
+            CritterMeshes.planNanosTotal += System.nanoTime() - now;
+        }
+        if (usable) {
+            b.draw(pose);
+            CritterMeshes.meshAnimalsTotal += inMesh;
+        }
+        renderAll(be, t, partialTick, pose, buffers, level, false, false, usable ? meshed : null);
+    }
+
+    /** M80.9: how far an animal in the mesh may be from where it was built (blocks): a quarter of a pixel at its distance. */
+    static double staleDistance(double distSq) {
+        return Math.max(0.0005, Math.sqrt(distSq) * 0.00025);
+    }
+
+    /** M80.9: what of an animal's look the mesh depends on (besides its place, heading and level of detail). */
+    private static int signature(Critter k) {
+        int h = k.species.ordinal();
+        h = h * 31 + k.clientColor;
+        h = h * 31 + Float.floatToIntBits(k.clientGrade);
+        h = h * 31 + Float.floatToIntBits(k.clientSize);
+        h = h * 31 + k.clientFlags;
+        h = h * 31 + k.look;
+        h = h * 31 + k.face;
+        return h * 31 + (k.buried ? 1 : 0);
     }
 
     /**
@@ -342,8 +451,9 @@ public final class CritterRenderer {
         return false;
     }
 
+    /** {@code meshed} (M80.9): per animal whether the tank's mesh draws it (null: none). */
     private static void renderAll(TankBlockEntity be, TankData t, float partialTick, PoseStack pose, MultiBufferSource buffers, Level level, boolean shadow,
-                                  boolean simple) {
+                                  boolean simple, @Nullable boolean[] meshed) {
         if (MODELS.isEmpty()) bake();
         BlockPos origin = be.getBlockPos();
         double time = level.getGameTime() + partialTick;
@@ -386,8 +496,13 @@ public final class CritterRenderer {
                 Critter k = list.get(i);
                 double x = k.renderX(time, TankPlants.SYNC_TICKS), y = k.renderY(time, TankPlants.SYNC_TICKS), z = k.renderZ(time, TankPlants.SYNC_TICKS);
                 if (pass == 0) {
+                    if (meshed != null && meshed[i]) {
+                        skipped[i] = true;
+                        continue;
+                    }
                     skipped[i] = skip(x, y, z, k.species.length() * Math.max(0.3F, k.clientSize), cam, hide, frustum);
                     if (skipped[i]) continue;
+                    if (CritterMeshes.trackForTest && meshed == null) CritterMeshes.track(be, k.id, x, y, z, x, y, z, false, cam); // M80.9 smoke
                     shownTotal++;
                     if (shadow) shadowDrawnTotal++;
                 }
@@ -400,7 +515,7 @@ public final class CritterRenderer {
                 pose.pushPose();
                 pose.translate(x - origin.getX(), y - origin.getY(), z - origin.getZ());
                 orient(pose, k.face, k.renderYaw(time, TankPlants.SYNC_TICKS));
-                drawCritter(pose, buffers, k, time, light, lod, pass, cull);
+                drawCritter(pose, buffers, k, time, light, lod, pass, cull, null);
                 pose.popPose();
             }
         }
@@ -497,9 +612,9 @@ public final class CritterRenderer {
         if (shadow) shadowDrawnTotal++;
         boolean simple = mode == ClientConfig.CritterShadows.SIMPLE;
         pose.pushPose();
-        drawCritter(pose, buffers, k, time, light, simple ? 2 : 0, 0, !shadow);
+        drawCritter(pose, buffers, k, time, light, simple ? 2 : 0, 0, !shadow, null);
         pose.popPose();
-        if (!simple) drawCritter(pose, buffers, k, time, light, 0, 1, !shadow);
+        if (!simple) drawCritter(pose, buffers, k, time, light, 0, 1, !shadow, null);
     }
 
     /** M22.3: the texture of a body plan. */
@@ -514,9 +629,10 @@ public final class CritterRenderer {
     /**
      * One animal at the origin of the pose. {@code pass} 0: its own texture (every group in its tint), 1: the overlays over the body
      * and the shell. M80.1: from the baked quads ({@link CritterMesh}); {@code lod} as {@link AnimationLod#critterLevel}; {@code cull}
-     * leaves out the back faces of the opaque boxes.
+     * leaves out the back faces of the opaque boxes. {@code plan} (M80.9): the parts go into the plan of a tank's mesh, not into the buffers.
      */
-    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod, int pass, boolean cull) {
+    private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod, int pass, boolean cull,
+                                    @Nullable CritterMeshes.Plan plan) {
         CritterSpecies.Model m = k.species.model();
         Baked baked = BAKED.get(m);
         if (baked == null) return;
@@ -550,7 +666,8 @@ public final class CritterRenderer {
             if (bo != null && bodyPart != null && bodyMesh != null && bodyPart.visible) {
                 int oc = soft ? CritterGenes.mix(bo.getValue(), 0xF4ECE0, 0.45F) : bo.getValue();
                 CritterMesh.partMatrix(bodyPart, base, baseN, GM, GN);
-                bodyMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(bo.getKey())), argb(alive ? oc : dead(oc)), light, ov, cull);
+                if (plan != null) plan.part(bodyMesh, CritterMeshes.texture(bo.getKey(), true), argb(alive ? oc : dead(oc)), GM, GN);
+                else bodyMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(bo.getKey())), argb(alive ? oc : dead(oc)), light, ov, cull);
             }
             // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
             if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {
@@ -559,7 +676,8 @@ public final class CritterRenderer {
                 if (shell != null && shellMesh != null && shell.visible) {
                     int lc = alive ? lk.lines() : dead(lk.lines());
                     CritterMesh.partMatrix(shell, base, baseN, GM, GN);
-                    shellMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(LINES.get(lk.kind()))), argb(lc), light, ov, cull);
+                    if (plan != null) plan.part(shellMesh, CritterMeshes.texture(LINES.get(lk.kind()), true), argb(lc), GM, GN);
+                    else shellMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(LINES.get(lk.kind()))), argb(lc), light, ov, cull);
                 }
             }
             return;
@@ -588,7 +706,8 @@ public final class CritterRenderer {
         if (eggs != null) eggs.visible = berried && alive;
         if (horns != null) horns.visible = k.species == CritterSpecies.HORNED_NERITE;
         int skin = alive ? skinColor(k) : dead(skinColor(k));
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURES.get(m)));
+        VertexConsumer vc = plan != null ? null : buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURES.get(m)));
+        int tex = plan != null ? CritterMeshes.texture(TEXTURES.get(m), false) : -1;
         String[] names = baked.names();
         for (int gi = 0; gi < names.length; gi++) {
             ModelPart p = baked.parts()[gi];
@@ -613,8 +732,11 @@ public final class CritterRenderer {
                 java.util.List<Leg> ls = LEGS.get(m);
                 for (int li = 0; li < ls.size(); li++) {
                     CritterMesh.partMatrix(ls.get(li).part(), GM, GN, LM, LN);
-                    baked.legs()[li].draw(LM, LN, vc, color, light, ov, cull);
+                    if (plan != null) plan.part(baked.legs()[li], tex, color, LM, LN);
+                    else baked.legs()[li].draw(LM, LN, vc, color, light, ov, cull);
                 }
+            } else if (plan != null) {
+                plan.part(baked.meshes()[gi], tex, color, GM, GN);
             } else {
                 baked.meshes()[gi].draw(GM, GN, vc, color, light, ov, cull);
             }

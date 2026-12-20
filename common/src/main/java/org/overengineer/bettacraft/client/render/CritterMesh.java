@@ -29,9 +29,19 @@ final class CritterMesh {
     /** Per quad: its box shows only opaque texels (its back faces may be left out). */
     final boolean[] cullable;
 
+    /** M80.9: whether some quads are {@link #cullable} and whether some are not (the buffers of {@link CritterMeshes} they go into). */
+    final boolean hasCullable, hasOpen;
+
     private CritterMesh(float[] quads, boolean[] cullable) {
         this.quads = quads;
         this.cullable = cullable;
+        boolean c = false, o = false;
+        for (boolean b : cullable) {
+            if (b) c = true;
+            else o = true;
+        }
+        hasCullable = c;
+        hasOpen = o;
     }
 
     int quadCount() {
@@ -127,6 +137,49 @@ final class CritterMesh {
                         nx, ny, nz);
             }
         }
+    }
+
+    /**
+     * M80.9 (worker thread of {@link CritterMeshes}): writes every quad through the matrices at {@code mat[o]} (4x3 position, then 3x3
+     * normal, as {@link #draw} reads them from its {@code Matrix4f} and {@code Matrix3f}): the quads of the closed opaque boxes into
+     * {@code culled} (the graphics card leaves out their back faces), the others into {@code open}. {@code lights}: the entity shader's
+     * two light directions, baked into the colour (null: the colour as it is, the shader lights it). Returns the vertices written.
+     */
+    int emit(float[] mat, int o, int color, int light, @Nullable float[] lights, @Nullable VertexConsumer open, @Nullable VertexConsumer culled) {
+        float[] q = quads;
+        float m00 = mat[o], m01 = mat[o + 1], m02 = mat[o + 2], m10 = mat[o + 3], m11 = mat[o + 4], m12 = mat[o + 5], m20 = mat[o + 6], m21 = mat[o + 7], m22 = mat[o + 8];
+        float m30 = mat[o + 9], m31 = mat[o + 10], m32 = mat[o + 11];
+        float n00 = mat[o + 12], n01 = mat[o + 13], n02 = mat[o + 14], n10 = mat[o + 15], n11 = mat[o + 16], n12 = mat[o + 17], n20 = mat[o + 18], n21 = mat[o + 19],
+                n22 = mat[o + 20];
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        int quadsN = q.length / QUAD, written = 0;
+        for (int i = 0, b = 0; i < quadsN; i++, b += QUAD) {
+            VertexConsumer vc = cullable[i] ? culled : open;
+            if (vc == null) continue;
+            float ax = q[b], ay = q[b + 1], az = q[b + 2];
+            float nx = n00 * ax + n10 * ay + n20 * az, ny = n01 * ax + n11 * ay + n21 * az, nz = n02 * ax + n12 * ay + n22 * az;
+            float len = nx * nx + ny * ny + nz * nz;
+            if (len > 0) {
+                float inv = (float) (1.0 / Math.sqrt(len));
+                nx *= inv;
+                ny *= inv;
+                nz *= inv;
+            }
+            int c = color;
+            if (lights != null) {
+                // minecraft_mix_light of the entity shader: two lights, power 0.6, ambient 0.4
+                float l = Math.min(1F, (Math.max(0F, lights[0] * nx + lights[1] * ny + lights[2] * nz) + Math.max(0F, lights[3] * nx + lights[4] * ny + lights[5] * nz)) * 0.6F + 0.4F);
+                c = color & 0xFF000000 | Math.round((color >> 16 & 255) * l) << 16 | Math.round((color >> 8 & 255) * l) << 8 | Math.round((color & 255) * l);
+            }
+            for (int k = 0; k < 4; k++) {
+                int pc = b + 3 + k * 5;
+                float x = q[pc], y = q[pc + 1], z = q[pc + 2];
+                vc.addVertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32, c, q[pc + 3], q[pc + 4], overlay, light,
+                        nx, ny, nz);
+            }
+            written += 4;
+        }
+        return written;
     }
 
     /** The matrices of a part in its parent's frame ({@code ModelPart#translateAndRotate}) without a {@code PoseStack}. */
