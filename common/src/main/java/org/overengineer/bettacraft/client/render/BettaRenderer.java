@@ -36,6 +36,13 @@ import org.overengineer.bettacraft.genetics.BettaPatterns;
  * z-fight coplanar passes nor drop the translucent ones.
  */
 public class BettaRenderer extends MobRenderer<BettaEntity, MobState<BettaEntity>, BettaModel> {
+    /** M81: the night colours: a betta turns paler in a dark tank at night (the white overlay of the vanilla renderer). */
+    @Override
+    protected float getWhiteOverlayProgress(MobState<BettaEntity> state) {
+        BettaEntity fish = state.entity;
+        return fish == null ? 0F : net.minecraft.util.Mth.lerp(state.partialTick, fish.nightPaleO, fish.nightPale) * 0.3F;
+    }
+
     public static final Map<BettaModelDefinitions.Shape, ModelLayerLocation> LAYERS = new EnumMap<>(BettaModelDefinitions.Shape.class);
 
     static {

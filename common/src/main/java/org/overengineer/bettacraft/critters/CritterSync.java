@@ -12,7 +12,9 @@ import java.util.Map;
  * client view and every care step while the tank has animals; clients glide them to the new spot.
  */
 public final class CritterSync {
-    public static final int F_FEMALE = 1, F_BERRIED = 2, F_DEAD = 4, F_BURIED = 8, F_RETRACT = 16, F_SOFT = 32, F_ADULT = 64;
+    public static final int F_FEMALE = 1, F_BERRIED = 2, F_DEAD = 4, F_BURIED = 8, F_RETRACT = 16, F_SOFT = 32, F_ADULT = 64,
+            /** M81: a crayfish raises its claws ({@link CritterBehaviour}); the last free bit of the flags byte. */
+            F_THREAT = 128;
     private static final double UNIT = 512.0;
 
     private CritterSync() {}
@@ -28,7 +30,7 @@ public final class CritterSync {
             b.putInt(c.id);
             b.put((byte) c.species.ordinal());
             int f = (c.female ? F_FEMALE : 0) | (c.berried() ? F_BERRIED : 0) | (c.alive() ? 0 : F_DEAD) | (c.buried ? F_BURIED : 0)
-                    | (now < c.retractUntil ? F_RETRACT : 0) | (c.soft() ? F_SOFT : 0) | (c.adult() ? F_ADULT : 0);
+                    | (now < c.retractUntil ? F_RETRACT : 0) | (c.soft() ? F_SOFT : 0) | (c.adult() ? F_ADULT : 0) | (now < c.threatUntil ? F_THREAT : 0);
             b.put((byte) f);
             b.put(c.face);
             int color = c.genes.color(c.species);

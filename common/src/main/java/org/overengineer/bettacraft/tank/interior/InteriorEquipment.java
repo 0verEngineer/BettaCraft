@@ -30,6 +30,8 @@ public final class InteriorEquipment {
     final LongOpenHashSet mopBlocks = new LongOpenHashSet();
     /** M29: blocks of the small caves for the cave brooding cichlids ({@code #bettacraft:small_caves}). */
     final LongOpenHashSet smallCaveBlocks = new LongOpenHashSet();
+    /** M81: leaves in the interior (the betta hammock, any leaves): a betta rests on them at night. */
+    final LongOpenHashSet leafBlocks = new LongOpenHashSet();
     /** Bumped whenever a cave or mop block changes (cached cave/mop clusters). */
     int spawningVersion;
     /** M20: anchors of the flow pumps and the number of live rock blocks (biological filter in salt water). */
@@ -76,6 +78,7 @@ public final class InteriorEquipment {
     public LongOpenHashSet caveBlocks() { return caveBlocks; }
     public LongOpenHashSet mopBlocks() { return mopBlocks; }
     public LongOpenHashSet smallCaveBlocks() { return smallCaveBlocks; }
+    public LongOpenHashSet leafBlocks() { return leafBlocks; }
     public int spawningVersion() { return spawningVersion; }
     public LongOpenHashSet pumps() { return pumps; }
     public int liveRock() { return liveRock; }
@@ -232,6 +235,7 @@ public final class InteriorEquipment {
             spawningVersion++;
         }
         if (s.is(ModTags.SMALL_CAVES) && smallCaveBlocks.remove(key)) spawningVersion++; // M29
+        if (s.is(net.minecraft.tags.BlockTags.LEAVES) && leafBlocks.remove(key)) spawningVersion++; // M81
     }
 
     private void add(long key, BlockState s) {
@@ -269,6 +273,7 @@ public final class InteriorEquipment {
             spawningVersion++;
         }
         if (s.is(ModTags.SMALL_CAVES) && smallCaveBlocks.add(key)) spawningVersion++; // M29
+        if (s.is(net.minecraft.tags.BlockTags.LEAVES) && leafBlocks.add(key)) spawningVersion++; // M81
     }
 
     static boolean isAnchor(BlockState s, net.minecraft.world.level.block.Block b) {
@@ -300,6 +305,7 @@ public final class InteriorEquipment {
         caveBlocks.clear();
         mopBlocks.clear();
         smallCaveBlocks.clear();
+        leafBlocks.clear(); // M81
         pumps.clear();
         clearM23();
         plumbing.clear();
@@ -393,6 +399,7 @@ public final class InteriorEquipment {
         t.putLongArray("caves", caveBlocks.toLongArray()); // M19
         t.putLongArray("mops", mopBlocks.toLongArray());
         t.putLongArray("small_caves", smallCaveBlocks.toLongArray()); // M29
+        t.putLongArray("leaves", leafBlocks.toLongArray()); // M81
         t.putBoolean("dry", true); // M29.1: scanned for stray water blocks
         t.putLongArray("pumps", pumps.toLongArray()); // M20
         t.putInt("live_rock", liveRock);
@@ -465,6 +472,8 @@ public final class InteriorEquipment {
         for (long l : t.getLongArray("mops").orElse(new long[0])) mopBlocks.add(l);
         smallCaveBlocks.clear();
         for (long l : t.getLongArray("small_caves").orElse(new long[0])) smallCaveBlocks.add(l);
+        leafBlocks.clear(); // M81
+        for (long l : t.getLongArray("leaves").orElse(new long[0])) leafBlocks.add(l);
         pumps.clear();
         for (long l : t.getLongArray("pumps").orElse(new long[0])) pumps.add(l);
         liveRock = Math.max(0, t.getIntOr("live_rock", 0));
@@ -487,6 +496,7 @@ public final class InteriorEquipment {
         substrate = t.getIntOr("substrate", 0);
         needsScan = t.getBooleanOr("rescan", false);
         if (!t.contains("small_caves")) needsScan = true; // M29: regions of earlier versions find their small caves once
+        if (!t.contains("leaves")) needsScan = true; // M81: regions of earlier versions find their leaves once
         if (!t.getBooleanOr("dry", false)) needsScan = true; // M29.1: regions of earlier versions lose their stray water blocks once
         int[] chem = t.getIntArray("chem").orElse(new int[0]); // M25: regions of earlier versions count the soil, limestone and wood once
         if (chem.length >= 5) {

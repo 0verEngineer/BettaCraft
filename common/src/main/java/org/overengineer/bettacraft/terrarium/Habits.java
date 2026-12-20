@@ -58,7 +58,18 @@ public record Habits(Rhythm rhythm, double tempo, double dashChance, double dash
         /** a turtle: stretches its neck far out; a gecko: stretches up on its legs */
         STRETCH,
         /** a gecko: waves the tip of its tail */
-        TAIL;
+        TAIL,
+        /** M81: a turtle pulls its head and legs into the shell (disturbed, carried; the tortoise asleep at night) */
+        WITHDRAW,
+        /** M81: a gecko licks its eye clean with its tongue */
+        LICK,
+        /** M81: a mudskipper displays to another one: the dorsal fin up, the mouth open, a little jump */
+        DISPLAY;
+
+        /** M81: the actions of {@code features.visuals.animalBehaviour} (none of them while it is off). */
+        public boolean behaviour() {
+            return this == WITHDRAW || this == LICK || this == DISPLAY;
+        }
 
         public static Action of(int ordinal) {
             Action[] all = values();
@@ -74,6 +85,9 @@ public record Habits(Rhythm rhythm, double tempo, double dashChance, double dash
                 case CALL -> 40 + r.nextInt(40);
                 case STRETCH -> 50 + r.nextInt(60);
                 case TAIL -> 25 + r.nextInt(25);
+                case WITHDRAW -> 60 + r.nextInt(100);
+                case LICK -> 20 + r.nextInt(16);
+                case DISPLAY -> 50 + r.nextInt(40);
                 case COIL -> Integer.MAX_VALUE;
                 case NONE -> 0;
             };
@@ -144,10 +158,10 @@ public record Habits(Rhythm rhythm, double tempo, double dashChance, double dash
             List.of(Action.HEAD_UP, Action.TONGUE, Action.LOOK), true);
     /** Leopard gecko: a night animal of the rocks, walks deliberately and sprints off; hides by day, climbs low rocks. */
     public static final Habits LEOPARD_GECKO = new Habits(Rhythm.NOCTURNAL, 1.4, 0.2, 3.2, 14, 0.12, 0.35, 0.5,
-            List.of(Action.LOOK, Action.TAIL, Action.STRETCH), false);
+            List.of(Action.LOOK, Action.TAIL, Action.STRETCH, Action.LICK), false);
     /** Crested gecko: a night climber, slow and jumpy; sits on branches and leaves high up. */
     public static final Habits CRESTED_GECKO = new Habits(Rhythm.NOCTURNAL, 1.1, 0.15, 3.0, 10, 0.3, 0.12, 0.8,
-            List.of(Action.LOOK, Action.TAIL), false);
+            List.of(Action.LOOK, Action.TAIL, Action.LICK), false);
     /** Dart frogs: busy by day, hop in quick series, sit on leaves, call; under the leaves at night. */
     public static final Habits DART_FROG = new Habits(Rhythm.DIURNAL, 1.2, 0.18, 1.8, 40, 0.32, 0.12, 0.5,
             List.of(Action.LOOK, Action.CALL), false);

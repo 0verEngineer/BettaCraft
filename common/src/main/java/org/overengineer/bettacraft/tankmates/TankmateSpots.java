@@ -33,7 +33,7 @@ public final class TankmateSpots {
         }
     }
 
-    private record Cache(int region, int version, List<Spot> caves, List<Spot> mops, List<Spot> smallCaves) {}
+    private record Cache(int region, int version, List<Spot> caves, List<Spot> mops, List<Spot> smallCaves, List<Spot> leaves) {}
 
     /** M29: smallest cluster of small cave blocks (coconut shell, slate cave) that counts as a cave for the dwarf cichlids. */
     public static final int SMALL_CAVE_MIN_BLOCKS = 12;
@@ -85,6 +85,22 @@ public final class TankmateSpots {
         return floor;
     }
 
+    /**
+     * M81: the leaves of the interior a betta rests on at night (the betta hammock, any leaves): a spot just above each patch of
+     * at least two leaf blocks.
+     */
+    public static List<Spot> leaves(MinecraftServer server, TankData t) {
+        Cache c = cache(server, t);
+        return c == null ? List.of() : c.leaves;
+    }
+
+    private static List<Spot> leafTops(TankData t, InteriorRegion r, LongOpenHashSet blocks) {
+        List<Spot> out = new ArrayList<>();
+        double fy = (t.sizeY() - 2 * TankTerrain.MARGIN) / r.sizeY();
+        for (Spot s : clusters(t, r, blocks, 2, false)) out.add(new Spot(s.pos().add(0, 1.5 * fy + 0.04, 0), s.blocks()));
+        return out;
+    }
+
     /** Spawning mops: clusters of mop strands, at their centre, with their size. */
     public static List<Spot> mops(MinecraftServer server, TankData t) {
         Cache c = cache(server, t);
@@ -99,7 +115,7 @@ public final class TankmateSpots {
         Cache c = CACHE.get(r.id());
         if (c != null && c.version == eq.spawningVersion() && c.region == r.id()) return c;
         c = new Cache(r.id(), eq.spawningVersion(), clusters(t, r, eq.caveBlocks(), CAVE_MIN_BLOCKS, true), clusters(t, r, eq.mopBlocks(), 3, false),
-                smallCaves(t, r, eq.smallCaveBlocks()));
+                smallCaves(t, r, eq.smallCaveBlocks()), leafTops(t, r, eq.leafBlocks()));
         CACHE.put(r.id(), c);
         return c;
     }

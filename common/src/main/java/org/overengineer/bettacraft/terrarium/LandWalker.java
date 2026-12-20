@@ -229,6 +229,45 @@ public final class LandWalker {
         path = way != null && !way.isEmpty() ? way : null;
     }
 
+    /** M81: ticks of a flight into the water (fast, whatever its habits). */
+    private int flee;
+
+    /**
+     * M81: a water turtle on the land slips into the water now (a player came running): a spot in the water, at more than twice
+     * its pace. False when the tank has no water to swim in.
+     */
+    public boolean flee(Mob mob, ServerLevel level, TankData t, Gait gait) {
+        if (gait.swim() <= 0) return false;
+        TankTerrain ter = terrain(level, t);
+        if (!Double.isFinite(ter.surface())) return false;
+        Vec3 target = null;
+        double best = Double.MAX_VALUE;
+        RandomSource r = mob.getRandom();
+        for (int i = 0; i < 4; i++) { // the nearest of a few water spots
+            Vec3 s = spot1(t, ter, r, false, gait);
+            if (s != null && s.distanceToSqr(mob.position()) < best) {
+                best = s.distanceToSqr(mob.position());
+                target = s;
+            }
+        }
+        if (target == null) return false;
+        activity = Activity.WATER;
+        goal = target;
+        goalTicks = 160;
+        atGoal = false;
+        buried = false;
+        flee = 50;
+        pathIndex = 0;
+        List<Vec3> way = InteriorPaths.walk(level.getServer(), t, mob.position(), target, Double.NaN);
+        path = way != null && !way.isEmpty() ? way : null;
+        return true;
+    }
+
+    /** M81 (GameTests): diving into the water after a player came running. */
+    public boolean fleeing() {
+        return flee > 0;
+    }
+
     /** M31 part b: whether the animal stands at this goal (within {@code reach} blocks, ignoring the height). */
     public static boolean arrivedAt(Mob mob, Vec3 target, double reach) {
         double dx = mob.getX() - target.x, dz = mob.getZ() - target.z;
@@ -296,6 +335,10 @@ public final class LandWalker {
                 dash--;
                 if (gait.style() != Style.HOP) speed *= habits.dashFactor();
             }
+        }
+        if (flee > 0) { // M81: diving off the land
+            flee--;
+            speed *= 2.4;
         }
         if (activity == Activity.REST) speed = 0;
         double maxStep = climbing(gait) ? Math.max(gait.maxStep(), habits.climb()) : gait.maxStep();
