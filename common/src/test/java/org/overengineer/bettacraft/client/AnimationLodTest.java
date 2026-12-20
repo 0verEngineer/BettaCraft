@@ -21,6 +21,15 @@ class AnimationLodTest {
     }
 
     @Test
+    void critterHiddenBeyondTheRenderDistance() {
+        // M80.8: render.critterRenderDistance (default 48): not drawn at all beyond it, 0 = no limit
+        assertFalse(AnimationLod.critterHidden(48 * 48, 48));
+        assertTrue(AnimationLod.critterHidden(48.1 * 48.1, 48));
+        assertFalse(AnimationLod.critterHidden(1000 * 1000, 0));
+        assertFalse(AnimationLod.critterHidden(0, 1));
+    }
+
+    @Test
     void critterLevels() {
         // M80.1: render.critterDetailDistance (default 12): legs at rest beyond it, the body alone beyond twice it, 0 = always full
         assertEquals(0, AnimationLod.critterLevel(0, 12));

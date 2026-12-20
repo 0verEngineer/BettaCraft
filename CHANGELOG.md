@@ -7,6 +7,10 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- Shrimp, snails and crayfish are drawn cheaper (M80.8): only those in the camera's view (each animal is tested, not only the
+  whole tank), not at all beyond the new client option `render.critterRenderDistance` (default 48 blocks, 0 = no limit), and with
+  a shader pack by default not in the shadow pass: the new client option `render.critterShadows` (`NONE` = no shadow, the
+  default; `SIMPLE` = only body and shell cast a shadow; `FULL` = in full as before). Also for the critters living in the wild.
 - Recipe viewers: the **+** (recipe transfer) of JEI (NeoForge and Fabric), REI and EMI (Fabric) at the food maker and crucible
   recipes. It puts the ingredients from your inventory into the machine's inputs in the recipe's amounts (2 dried kelp for the
   algae wafers), with shift as many batches as fit in a stack; what lay in the inputs goes back to the inventory, the crucible's
