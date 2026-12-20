@@ -74,7 +74,7 @@ public final class DecorPreview {
         org.overengineer.bettacraft.client.render.ImmediateBuffers buffers = org.overengineer.bettacraft.client.render.ImmediateBuffers.shared();
         RenderType rt = Sheets.translucentBlockItemSheet();
         // M5: more visible - stronger alpha, a slight cyan glow and an outline of the whole footprint
-        float pulse = 0.68F + 0.12F * (float) Math.sin((mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.2);
+        float pulse = 0.68F + 0.12F * (float) Math.sin((mc.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.2);
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         boolean blocked = false;
