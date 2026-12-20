@@ -193,7 +193,9 @@ final class DevClientSmokeM805 {
         then(20, () -> {
             checkInputs(viewer + " crucible", STEEL, 1);
             ItemStack fuel = mc.player.containerMenu.slots.get(CrucibleBlockEntity.FUEL).getItem();
-            if (!fuel.is(Items.BLAZE_ROD) || fuel.getCount() != 2) problem(viewer + ": the crucible's fuel changed: " + fuel);
+            // the crucible may already burn one rod (it heats as soon as its inputs are full); none may leave the slot
+            int rods = mc.player.getInventory().countItem(Items.BLAZE_ROD);
+            if (!fuel.is(Items.BLAZE_ROD) || fuel.getCount() < 1 || rods != 0) problem(viewer + ": the crucible's fuel changed: " + fuel + ", " + rods + " in the inventory");
             shot(viewer + "_crucible_after");
         });
         // the fertilizer maker's page (no "+")
@@ -255,13 +257,13 @@ final class DevClientSmokeM805 {
     // ------------------------------------------------------------------ Fast Craft Book (reflection: no compile dependency)
 
     private void fcbPart() {
-        fcbMachine("food", maker, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
-        fcbMachine("crucible", crucible, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
+        fcbMachine("food", true, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
+        fcbMachine("crucible", false, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
     }
 
-    private void fcbMachine(String name, BlockPos at, String search, net.minecraft.world.item.Item result, String category, ResourceLocation id) {
+    private void fcbMachine(String name, boolean food, String search, net.minecraft.world.item.Item result, String category, ResourceLocation id) {
         then(1, () -> server(this::reset));
-        then(10, () -> open(at == maker ? maker : crucible));
+        then(10, () -> open(food ? maker : crucible));
         then(80, () -> { // the book builds its index while the window opens
             Object panel = fcb("org.overengineer.fastcraftbook.ui.BookController", "panel");
             if (panel == null) {
@@ -271,6 +273,7 @@ final class DevClientSmokeM805 {
             List<String> cats = fcbCategories(panel);
             LOGGER.info("[smoketest] M80.5 fast craft book at the {}: station categories {}", name, cats);
             if (cats.stream().noneMatch(c -> c.contains(category))) problem("fast craft book: the " + name + " window's book has no " + category + " category: " + cats);
+            call(panel, "debugSetOpen", new Class<?>[]{boolean.class}, true);
             call(panel, "debugSearch", new Class<?>[]{String.class}, search);
             shot("fcb_" + name + "_book");
         });
