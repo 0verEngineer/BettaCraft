@@ -82,20 +82,20 @@ final class DevClientSmokeM81 {
         }
         // ---------------------------------------------------------------- terrarium: the tortoise pulled in, a gecko sheds, one licks
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             Vec3 min = tank("terrarium");
             for (HerpEntity h : herps(level, "terrarium")) {
                 SmokeFreeze.freeze(h, false);
                 double y = h.getY();
                 if (h.species() == HerpSpecies.HERMANN) {
                     h.withdraw(2400);
-                    h.moveTo(min.x + 1.0, y, min.z + 0.8, 90F, 0F);
+                    h.snapTo(min.x + 1.0, y, min.z + 0.8, 90F, 0F);
                 } else if (h.isFemale()) {
                     h.setNextShedForTest(level.getGameTime());
                     HerpBehaviour.second(level, h);
-                    h.moveTo(min.x + 2.1, y, min.z + 0.7, 90F, 0F);
+                    h.snapTo(min.x + 2.1, y, min.z + 0.7, 90F, 0F);
                 } else {
-                    h.moveTo(min.x + 3.0, y, min.z + 0.7, 90F, 0F);
+                    h.snapTo(min.x + 3.0, y, min.z + 0.7, 90F, 0F);
                 }
                 h.setYBodyRot(90F);
                 h.setYHeadRot(90F);
@@ -120,7 +120,7 @@ final class DevClientSmokeM81 {
         then(10, () -> shot("gecko_lick"));
         // ---------------------------------------------------------------- the aquarium: begging, the puffer, crayfish and shrimp skins
         then(1, () -> server(p -> {
-            for (Entity e : serverEntities(p.serverLevel(), "aquarium")) {
+            for (Entity e : serverEntities(p.level(), "aquarium")) {
                 if (e instanceof TankmateEntity m) m.health().feedPoorly(1.0);
                 if (e instanceof BettaEntity b) b.health().feedPoorly(1.0);
             }
@@ -131,7 +131,7 @@ final class DevClientSmokeM81 {
             shot("begging");
         });
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             TankBlockEntity c = controller(level, "aquarium");
             if (c == null) return;
             // two dwarf crayfish meet, the shrimp are due to moult
@@ -154,14 +154,14 @@ final class DevClientSmokeM81 {
             }
             TankCritters.sync(level, c);
             for (Entity e : serverEntities(level, "aquarium")) {
-                if (e instanceof TankmateEntity m && m.species().puffer()) m.hurt(level.damageSources().generic(), 0.01F);
+                if (e instanceof TankmateEntity m && m.species().puffer()) m.hurtServer(level, level.damageSources().generic(), 0.01F);
             }
         }));
         then(1, () -> server(p -> {
-            for (Entity e : serverEntities(p.serverLevel(), "aquarium")) {
+            for (Entity e : serverEntities(p.level(), "aquarium")) {
                 if (e instanceof TankmateEntity m && m.species().puffer()) {
                     Vec3 c = tank("aquarium").add(2.0, 0.7, 0.55);
-                    stage(p.serverLevel(), "aquarium", m, c, 90F, 4);
+                    stage(p.level(), "aquarium", m, c, 90F, 4);
                     eyeAt(new Vec3(c.x, c.y + 0.05, tank("aquarium").z - 0.45), c);
                     return;
                 }
@@ -172,9 +172,9 @@ final class DevClientSmokeM81 {
         then(30, () -> server(p -> { // the fish to the back for the picture of the floor
             Vec3 min = tank("aquarium");
             int i = 0;
-            for (Entity e : serverEntities(p.serverLevel(), "aquarium")) {
+            for (Entity e : serverEntities(p.level(), "aquarium")) {
                 if (e instanceof Mob m) {
-                    m.moveTo(min.x + 3.6 - (i % 3) * 0.3, min.y + 1.0 + (i / 3) * 0.25, min.z + 1.75, 0F, 0F);
+                    m.snapTo(min.x + 3.6 - (i % 3) * 0.3, min.y + 1.0 + (i / 3) * 0.25, min.z + 1.75, 0F, 0F);
                     i++;
                 }
             }
@@ -186,7 +186,7 @@ final class DevClientSmokeM81 {
         });
         // ---------------------------------------------------------------- the night: the lights off, the fish pale
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             level.setDayTime(18000);
             // every lamp of the scene off (the tank lights, the basking lamp of the terrarium lit the aquarium beside it)
             BlockPos min = at.get("tylos");
@@ -205,7 +205,7 @@ final class DevClientSmokeM81 {
         then(30, () -> shot("night_fish"));
         then(1, () -> {
             mc.options.hideGui = false;
-            server(p -> p.serverLevel().setDayTime(6000));
+            server(p -> p.level().setDayTime(6000));
         });
         then(20, () -> LOGGER.info("[smoketest] M81 done: {} problem(s)", problems));
     }
@@ -217,8 +217,8 @@ final class DevClientSmokeM81 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         DevClientWorldTour.clearWeather(level);
         level.setDayTime(6000);
         p.getAbilities().mayfly = true;
@@ -281,7 +281,7 @@ final class DevClientSmokeM81 {
     private void portrait(TankmateSpecies s) {
         server(p -> {
             Mob best = null;
-            for (Entity e : serverEntities(p.serverLevel(), "fish")) {
+            for (Entity e : serverEntities(p.level(), "fish")) {
                 if (e instanceof TankmateEntity m && m.species() == s && (best == null || !m.isFemale())) best = m;
             }
             if (best == null) {
@@ -289,7 +289,7 @@ final class DevClientSmokeM81 {
                 return;
             }
             Vec3 c = tank("fish").add(1.6, 0.95, 0.55);
-            stage(p.serverLevel(), "fish", best, c, 90F, 4);
+            stage(p.level(), "fish", best, c, 90F, 4);
             eyeAt(new Vec3(c.x, c.y + 0.03, tank("fish").z - 0.55), c);
         });
     }
@@ -306,10 +306,10 @@ final class DevClientSmokeM81 {
             SmokeFreeze.freeze(m, !(e instanceof HerpEntity));
             if (e == subject) continue;
             if (e instanceof HerpEntity) continue;
-            m.moveTo(min.x + sx - 0.35 - (i % 3) * 0.3, min.y + 0.45 + (i / 3) * 0.3, min.z + 1.75, 0F, 0F);
+            m.snapTo(min.x + sx - 0.35 - (i % 3) * 0.3, min.y + 0.45 + (i / 3) * 0.3, min.z + 1.75, 0F, 0F);
             i++;
         }
-        subject.moveTo(spot.x, spot.y, spot.z, yaw, 0F);
+        subject.snapTo(spot.x, spot.y, spot.z, yaw, 0F);
         if (subject instanceof Mob m) {
             m.setYBodyRot(yaw);
             m.setYHeadRot(yaw);
@@ -319,7 +319,7 @@ final class DevClientSmokeM81 {
     /** The eye close in front of the first animal of the tank that matches (outside the front glass), at its height. */
     private void closeTo(String key, java.util.function.Predicate<Entity> which) {
         server(p -> {
-            for (Entity e : serverEntities(p.serverLevel(), key)) {
+            for (Entity e : serverEntities(p.level(), key)) {
                 if (!which.test(e)) continue;
                 Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
                 eyeAt(new Vec3(c.x + 0.25, c.y + 0.4, tank(key).z - 0.35), c);
@@ -426,7 +426,7 @@ final class DevClientSmokeM81 {
         Vec3 d = target.subtract(eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
-        server(p -> p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -439,7 +439,7 @@ final class DevClientSmokeM81 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -463,6 +463,6 @@ final class DevClientSmokeM81 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m81_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m81_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }
