@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -95,10 +95,9 @@ final class DevClientSmokeMotion {
             }
         });
         then(1, () -> {
-            mc.options.hideGui = true;
+            org.overengineer.bettacraft.client.DevHud.setHidden(mc, true);
             mc.options.framerateLimit().set(120);
             mc.options.enableVsync().set(false);
-            mc.getWindow().updateVsync(false);
             ClientEvents.RENDER_LEVEL.add(frameHook);
             double cx = dense[0] + dense[3] / 2.0, cy = dense[1] + dense[4] / 2.0;
             look(cx, cy + 0.4, dense[2] - 3.5, 0F, 10F);
@@ -287,9 +286,9 @@ final class DevClientSmokeMotion {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
-        level.setDayTime(6000);
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-20, 0, 70);
         floor(level, origin.offset(-12, 0, -20), 30, 30);
@@ -335,7 +334,7 @@ final class DevClientSmokeMotion {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(TankStyle.CLEAN);
             }
         }
@@ -390,7 +389,7 @@ final class DevClientSmokeMotion {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -402,7 +401,7 @@ final class DevClientSmokeMotion {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
         if (steps.isEmpty()) return true;
         Step s = steps.peek();
         if (wait < s.delay()) {
@@ -430,8 +429,8 @@ final class DevClientSmokeMotion {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_motion_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(),
+        mc.gui.toastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_motion_" + TAG + "_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }
