@@ -63,6 +63,8 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
     int orphanCheck = 40;
     /** M17: last critter / floating plant payloads (sent only when they change). */
     public final SyncGate critterSync = new SyncGate(), plantSync = new SyncGate();
+    /** Client: the glide of the small animals between two care steps (real time, as long as the steps come apart). */
+    public final org.overengineer.bettacraft.critters.CritterGlide critterGlide = new org.overengineer.bettacraft.critters.CritterGlide();
     /** M17: outer faces of the tank for the equipment scan (outside position and direction), for {@link #equipmentFacesOf}. */
     long[] equipmentFaces = new long[0];
     byte[] equipmentFaceDirs = new byte[0];
@@ -392,7 +394,7 @@ public class TankBlockEntity extends BlockEntity implements org.overengineer.bet
                     level.getGameTime(), org.overengineer.bettacraft.tank.plants.TankPlants.SYNC_TICKS);
             // M14: the small animals too
             if (old != null && level != null) org.overengineer.bettacraft.critters.CritterSync.adopt(old.critters(), tank.critters(),
-                    level.getGameTime(), org.overengineer.bettacraft.tank.plants.TankPlants.SYNC_TICKS);
+                    org.overengineer.bettacraft.critters.CritterGlide.now(), critterGlide.duration());
             // M32 part b: a controller's view at another position than its controller = Create's copy on a contraption
             // (block entities there sit at contraption-local positions): its data moves to the local position, so the
             // sign, nest, plants and small animals are drawn on the contraption
