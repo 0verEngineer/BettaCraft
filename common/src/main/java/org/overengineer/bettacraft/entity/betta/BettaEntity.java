@@ -575,14 +575,7 @@ public class BettaEntity extends AbstractFish {
         if (!(level() instanceof ServerLevel server)) return true;
         var c = org.overengineer.bettacraft.tank.TankInhabitants.resolveController(server, this);
         if (c == null || c.getTank().regionId() < 0) return true;
-        double len = a.distanceTo(b);
-        int steps = Math.max(1, (int) Math.ceil(len * 8));
-        for (int i = 1; i <= steps; i++) {
-            if (org.overengineer.bettacraft.tank.interior.InteriorObstacles.blocked(server.getServer(), c.getTank(), a.lerp(b, i / (double) steps))) {
-                return false;
-            }
-        }
-        return true;
+        return org.overengineer.bettacraft.tank.interior.InteriorObstacles.lineFree(server.getServer(), c.getTank(), a, b);
     }
 
     @Override

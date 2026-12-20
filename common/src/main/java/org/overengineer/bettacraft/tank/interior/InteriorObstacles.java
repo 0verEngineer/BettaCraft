@@ -114,6 +114,26 @@ public final class InteriorObstacles {
         return g.cells[i] == SOLID;
     }
 
+    /**
+     * Whether the straight line from {@code a} to {@code b} (world positions in the tank) is free of decoration, sampled every 1/8
+     * block. An animal that is in the decoration itself (a plant grew round it, it followed its school in there) may swim out of it:
+     * the samples are only checked from where the line has left the decoration it starts in. Before, every line out of it counted as
+     * blocked, so the fish never picked a new spot and stayed there for good, and its school gathered on it.
+     */
+    public static boolean lineFree(MinecraftServer server, TankData tank, Vec3 a, Vec3 b) {
+        double len = a.distanceTo(b);
+        int steps = Math.max(1, (int) Math.ceil(len * 8));
+        boolean leaving = blocked(server, tank, a);
+        for (int i = 1; i <= steps; i++) {
+            if (blocked(server, tank, a.lerp(b, i / (double) steps))) {
+                if (!leaving) return false;
+            } else {
+                leaving = false;
+            }
+        }
+        return true;
+    }
+
     private static byte compute(ServerLevel interior, InteriorRegion r, Grid g, int cx, int cy, int cz) {
         int x0 = r.originX() + cx * g.cell, y0 = InteriorRegion.BASE_Y + cy * g.cell, z0 = r.originZ() + cz * g.cell;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
