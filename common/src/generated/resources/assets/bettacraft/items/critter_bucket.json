@@ -66,30 +66,114 @@
                                               "type": "minecraft:condition",
                                               "name": "bettacraft:animal",
                                               "on_false": {
-                                                "type": "minecraft:model",
-                                                "model": "bettacraft:item/critter_bucket",
-                                                "tints": [
-                                                  {
-                                                    "type": "bettacraft:tint",
-                                                    "index": 0
+                                                "type": "minecraft:condition",
+                                                "name": "bettacraft:animal",
+                                                "on_false": {
+                                                  "type": "minecraft:condition",
+                                                  "name": "bettacraft:animal",
+                                                  "on_false": {
+                                                    "type": "minecraft:condition",
+                                                    "name": "bettacraft:animal",
+                                                    "on_false": {
+                                                      "type": "minecraft:model",
+                                                      "model": "bettacraft:item/critter_bucket",
+                                                      "tints": [
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 0
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 1
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 2
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 3
+                                                        }
+                                                      ]
+                                                    },
+                                                    "on_true": {
+                                                      "type": "minecraft:model",
+                                                      "model": "bettacraft:item/critter_bucket_neocaridina",
+                                                      "tints": [
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 0
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 1
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 2
+                                                        },
+                                                        {
+                                                          "type": "bettacraft:tint",
+                                                          "index": 3
+                                                        }
+                                                      ]
+                                                    },
+                                                    "property": "bettacraft:property",
+                                                    "threshold": 0.0835
                                                   },
-                                                  {
-                                                    "type": "bettacraft:tint",
-                                                    "index": 1
+                                                  "on_true": {
+                                                    "type": "minecraft:model",
+                                                    "model": "bettacraft:item/critter_bucket_dwarf_crayfish",
+                                                    "tints": [
+                                                      {
+                                                        "type": "bettacraft:tint",
+                                                        "index": 0
+                                                      },
+                                                      {
+                                                        "type": "bettacraft:tint",
+                                                        "index": 1
+                                                      },
+                                                      {
+                                                        "type": "bettacraft:tint",
+                                                        "index": 2
+                                                      },
+                                                      {
+                                                        "type": "bettacraft:tint",
+                                                        "index": 3
+                                                      }
+                                                    ]
                                                   },
-                                                  {
-                                                    "type": "bettacraft:tint",
-                                                    "index": 2
-                                                  },
-                                                  {
-                                                    "type": "bettacraft:tint",
-                                                    "index": 3
-                                                  }
-                                                ]
+                                                  "property": "bettacraft:property",
+                                                  "threshold": 0.0845
+                                                },
+                                                "on_true": {
+                                                  "type": "minecraft:model",
+                                                  "model": "bettacraft:item/critter_bucket_zebra_nerite",
+                                                  "tints": [
+                                                    {
+                                                      "type": "bettacraft:tint",
+                                                      "index": 0
+                                                    },
+                                                    {
+                                                      "type": "bettacraft:tint",
+                                                      "index": 1
+                                                    },
+                                                    {
+                                                      "type": "bettacraft:tint",
+                                                      "index": 2
+                                                    },
+                                                    {
+                                                      "type": "bettacraft:tint",
+                                                      "index": 3
+                                                    }
+                                                  ]
+                                                },
+                                                "property": "bettacraft:property",
+                                                "threshold": 0.0855
                                               },
                                               "on_true": {
                                                 "type": "minecraft:model",
-                                                "model": "bettacraft:item/critter_bucket_neocaridina",
+                                                "model": "bettacraft:item/critter_bucket_horned_nerite",
                                                 "tints": [
                                                   {
                                                     "type": "bettacraft:tint",
@@ -110,11 +194,11 @@
                                                 ]
                                               },
                                               "property": "bettacraft:property",
-                                              "threshold": 0.0805
+                                              "threshold": 0.0865
                                             },
                                             "on_true": {
                                               "type": "minecraft:model",
-                                              "model": "bettacraft:item/critter_bucket_dwarf_crayfish",
+                                              "model": "bettacraft:item/critter_bucket_olive_nerite",
                                               "tints": [
                                                 {
                                                   "type": "bettacraft:tint",
@@ -135,11 +219,11 @@
                                               ]
                                             },
                                             "property": "bettacraft:property",
-                                            "threshold": 0.0815
+                                            "threshold": 0.0875
                                           },
                                           "on_true": {
                                             "type": "minecraft:model",
-                                            "model": "bettacraft:item/critter_bucket_zebra_nerite",
+                                            "model": "bettacraft:item/critter_bucket_red_nerite",
                                             "tints": [
                                               {
                                                 "type": "bettacraft:tint",
@@ -160,11 +244,11 @@
                                             ]
                                           },
                                           "property": "bettacraft:property",
-                                          "threshold": 0.0825
+                                          "threshold": 0.0885
                                         },
                                         "on_true": {
                                           "type": "minecraft:model",
-                                          "model": "bettacraft:item/critter_bucket_horned_nerite",
+                                          "model": "bettacraft:item/critter_bucket_yellow_nerite",
                                           "tints": [
                                             {
                                               "type": "bettacraft:tint",
@@ -185,11 +269,11 @@
                                           ]
                                         },
                                         "property": "bettacraft:property",
-                                        "threshold": 0.0835
+                                        "threshold": 0.0895
                                       },
                                       "on_true": {
                                         "type": "minecraft:model",
-                                        "model": "bettacraft:item/critter_bucket_olive_nerite",
+                                        "model": "bettacraft:item/critter_bucket_apple_snail",
                                         "tints": [
                                           {
                                             "type": "bettacraft:tint",
@@ -210,11 +294,11 @@
                                         ]
                                       },
                                       "property": "bettacraft:property",
-                                      "threshold": 0.0845
+                                      "threshold": 0.0905
                                     },
                                     "on_true": {
                                       "type": "minecraft:model",
-                                      "model": "bettacraft:item/critter_bucket_red_nerite",
+                                      "model": "bettacraft:item/critter_bucket_ramshorn",
                                       "tints": [
                                         {
                                           "type": "bettacraft:tint",
@@ -235,11 +319,11 @@
                                       ]
                                     },
                                     "property": "bettacraft:property",
-                                    "threshold": 0.0855
+                                    "threshold": 0.0915
                                   },
                                   "on_true": {
                                     "type": "minecraft:model",
-                                    "model": "bettacraft:item/critter_bucket_yellow_nerite",
+                                    "model": "bettacraft:item/critter_bucket_bladder_snail",
                                     "tints": [
                                       {
                                         "type": "bettacraft:tint",
@@ -260,11 +344,11 @@
                                     ]
                                   },
                                   "property": "bettacraft:property",
-                                  "threshold": 0.0865
+                                  "threshold": 0.0925
                                 },
                                 "on_true": {
                                   "type": "minecraft:model",
-                                  "model": "bettacraft:item/critter_bucket_apple_snail",
+                                  "model": "bettacraft:item/critter_bucket_trumpet_snail",
                                   "tints": [
                                     {
                                       "type": "bettacraft:tint",
@@ -285,11 +369,11 @@
                                   ]
                                 },
                                 "property": "bettacraft:property",
-                                "threshold": 0.0875
+                                "threshold": 0.0935
                               },
                               "on_true": {
                                 "type": "minecraft:model",
-                                "model": "bettacraft:item/critter_bucket_ramshorn",
+                                "model": "bettacraft:item/critter_bucket_assassin_snail",
                                 "tints": [
                                   {
                                     "type": "bettacraft:tint",
@@ -310,11 +394,11 @@
                                 ]
                               },
                               "property": "bettacraft:property",
-                              "threshold": 0.0885
+                              "threshold": 0.0945
                             },
                             "on_true": {
                               "type": "minecraft:model",
-                              "model": "bettacraft:item/critter_bucket_bladder_snail",
+                              "model": "bettacraft:item/critter_bucket_cleaner_shrimp",
                               "tints": [
                                 {
                                   "type": "bettacraft:tint",
@@ -335,11 +419,11 @@
                               ]
                             },
                             "property": "bettacraft:property",
-                            "threshold": 0.0895
+                            "threshold": 0.0955
                           },
                           "on_true": {
                             "type": "minecraft:model",
-                            "model": "bettacraft:item/critter_bucket_trumpet_snail",
+                            "model": "bettacraft:item/critter_bucket_hermit_crab",
                             "tints": [
                               {
                                 "type": "bettacraft:tint",
@@ -360,11 +444,11 @@
                             ]
                           },
                           "property": "bettacraft:property",
-                          "threshold": 0.0905
+                          "threshold": 0.0965
                         },
                         "on_true": {
                           "type": "minecraft:model",
-                          "model": "bettacraft:item/critter_bucket_assassin_snail",
+                          "model": "bettacraft:item/critter_bucket_turbo_snail",
                           "tints": [
                             {
                               "type": "bettacraft:tint",
@@ -385,11 +469,11 @@
                           ]
                         },
                         "property": "bettacraft:property",
-                        "threshold": 0.0915
+                        "threshold": 0.0975
                       },
                       "on_true": {
                         "type": "minecraft:model",
-                        "model": "bettacraft:item/critter_bucket_cleaner_shrimp",
+                        "model": "bettacraft:item/critter_bucket_caridina",
                         "tints": [
                           {
                             "type": "bettacraft:tint",
@@ -410,11 +494,11 @@
                         ]
                       },
                       "property": "bettacraft:property",
-                      "threshold": 0.0925
+                      "threshold": 0.0985
                     },
                     "on_true": {
                       "type": "minecraft:model",
-                      "model": "bettacraft:item/critter_bucket_hermit_crab",
+                      "model": "bettacraft:item/critter_bucket_sulawesi_shrimp",
                       "tints": [
                         {
                           "type": "bettacraft:tint",
@@ -435,11 +519,11 @@
                       ]
                     },
                     "property": "bettacraft:property",
-                    "threshold": 0.0935
+                    "threshold": 0.0995
                   },
                   "on_true": {
                     "type": "minecraft:model",
-                    "model": "bettacraft:item/critter_bucket_turbo_snail",
+                    "model": "bettacraft:item/critter_bucket_tylomelania",
                     "tints": [
                       {
                         "type": "bettacraft:tint",
@@ -460,11 +544,11 @@
                     ]
                   },
                   "property": "bettacraft:property",
-                  "threshold": 0.0945
+                  "threshold": 0.1005
                 },
                 "on_true": {
                   "type": "minecraft:model",
-                  "model": "bettacraft:item/critter_bucket_caridina",
+                  "model": "bettacraft:item/critter_bucket_florida_crayfish",
                   "tints": [
                     {
                       "type": "bettacraft:tint",
@@ -485,11 +569,11 @@
                   ]
                 },
                 "property": "bettacraft:property",
-                "threshold": 0.0955
+                "threshold": 0.1015
               },
               "on_true": {
                 "type": "minecraft:model",
-                "model": "bettacraft:item/critter_bucket_sulawesi_shrimp",
+                "model": "bettacraft:item/critter_bucket_marbled_crayfish",
                 "tints": [
                   {
                     "type": "bettacraft:tint",
@@ -510,11 +594,11 @@
                 ]
               },
               "property": "bettacraft:property",
-              "threshold": 0.0965
+              "threshold": 0.1025
             },
             "on_true": {
               "type": "minecraft:model",
-              "model": "bettacraft:item/critter_bucket_tylomelania",
+              "model": "bettacraft:item/critter_bucket_fire_shrimp",
               "tints": [
                 {
                   "type": "bettacraft:tint",
@@ -535,11 +619,11 @@
               ]
             },
             "property": "bettacraft:property",
-            "threshold": 0.0975
+            "threshold": 0.1035
           },
           "on_true": {
             "type": "minecraft:model",
-            "model": "bettacraft:item/critter_bucket_florida_crayfish",
+            "model": "bettacraft:item/critter_bucket_amano_shrimp",
             "tints": [
               {
                 "type": "bettacraft:tint",
@@ -560,11 +644,11 @@
             ]
           },
           "property": "bettacraft:property",
-          "threshold": 0.0985
+          "threshold": 0.1045
         },
         "on_true": {
           "type": "minecraft:model",
-          "model": "bettacraft:item/critter_bucket_marbled_crayfish",
+          "model": "bettacraft:item/critter_bucket_tylomelania_himalaya",
           "tints": [
             {
               "type": "bettacraft:tint",
@@ -585,11 +669,11 @@
           ]
         },
         "property": "bettacraft:property",
-        "threshold": 0.0995
+        "threshold": 0.1055
       },
       "on_true": {
         "type": "minecraft:model",
-        "model": "bettacraft:item/critter_bucket_fire_shrimp",
+        "model": "bettacraft:item/critter_bucket_tylomelania_gold",
         "tints": [
           {
             "type": "bettacraft:tint",
@@ -610,11 +694,11 @@
         ]
       },
       "property": "bettacraft:property",
-      "threshold": 0.1005
+      "threshold": 0.1065
     },
     "on_true": {
       "type": "minecraft:model",
-      "model": "bettacraft:item/critter_bucket_amano_shrimp",
+      "model": "bettacraft:item/critter_bucket_tylomelania_chocolate",
       "tints": [
         {
           "type": "bettacraft:tint",
@@ -635,6 +719,6 @@
       ]
     },
     "property": "bettacraft:property",
-    "threshold": 0.1015
+    "threshold": 0.1075
   }
 }
