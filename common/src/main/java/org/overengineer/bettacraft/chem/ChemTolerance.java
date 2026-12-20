@@ -95,7 +95,7 @@ public final class ChemTolerance {
         return switch (s) {
             case NEOCARIDINA -> Range.fresh(6.2, 8.2, 80, 500);
             case CARIDINA -> CARIDINA; // M25 part c: soft water only
-            case SULAWESI_SHRIMP, TYLOMELANIA -> SULAWESI;
+            case SULAWESI_SHRIMP, TYLOMELANIA, TYLOMELANIA_HIMALAYA, TYLOMELANIA_GOLD, TYLOMELANIA_CHOCOLATE -> SULAWESI;
             case DWARF_CRAYFISH -> Range.fresh(6.5, 8.5, 100, 600);
             case AMANO_SHRIMP -> Range.fresh(6.5, 8.2, 50, 600); // M49: hardy, medium hard water
             case RAMSHORN, BLADDER_SNAIL, TRUMPET_SNAIL -> Range.fresh(6.2, 8.6, 50, 800);
@@ -133,6 +133,11 @@ public final class ChemTolerance {
             case RUMMY_NOSE_TETRA, BLACK_PHANTOM_TETRA, EMPEROR_TETRA, CELESTIAL_PEARL_DANIO -> SOFT;
             case FORKTAIL_RAINBOW, NEON_DWARF_RAINBOW -> Range.fresh(6.5, 8.5, 50, 700);
             case HONEY_GOURAMI, PEARL_GOURAMI -> GOURAMI;
+            // M81 part a: the sparkling gourami of soft, slightly acid ditches; the white cloud minnow of hill streams (hardy); the
+            // lyretail killifish of soft, acid coastal swamps
+            case SPARKLING_GOURAMI -> Range.fresh(5.8, 7.8, 0, 400);
+            case WHITE_CLOUD_MINNOW -> Range.fresh(6.0, 8.5, 0, 700);
+            case LYRETAIL_KILLI -> Range.fresh(5.5, 7.5, 0, 350);
             case CHOCOLATE_GOURAMI -> Range.fresh(4.5, 7.0, 0, 200);
             case BLACK_MOLLY, SWORDTAIL -> LIVEBEARER;
             // M30 part b: the Amazon giants want soft to medium water, the stingray soft, clean water; the wels of European

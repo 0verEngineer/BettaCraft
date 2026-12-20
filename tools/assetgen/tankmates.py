@@ -1319,6 +1319,8 @@ def looks(species, variety, female):
         return pondfish_look(sp, var, female)
     if sp in ("zebra_danio", "celestial_pearl_danio"):
         return danio_look(sp, var, female)
+    if sp in ("sparkling_gourami", "white_cloud_minnow", "lyretail_killi"):
+        return m81_look(sp, var, female)
     if sp in ("forktail_rainbow", "neon_dwarf_rainbow"):
         return rainbow_look(sp, var, female)
     if sp in ("honey_gourami", "chocolate_gourami", "pearl_gourami"):
@@ -1786,6 +1788,77 @@ def gourami29_look(sp, var, female):
             return C("#f0ece0") if k > 0.6 else C("#9a8a78")
         return C("#c8c0b0")
     return Look(body, fins)
+
+
+def m81_look(sp, var, female):
+    """M81 part a. Sparkling gourami: olive brown with a dark line from the snout into the tail and a fainter one under it,
+    blue-green sparkles above, fins clear with red dots and a blue seam. White cloud minnow: olive back, a gold line over a dark
+    one, a silver belly, red fins with white edges (Gold: pale gold, the lines faint). Lyretail killifish: the male orange-brown
+    with red dots and a blue sheen on the front, the lyre tail with orange, white and black edges on its two lobes and dark middle
+    rays (Gold: orange-gold); the female plain brown with a few red dots and round, brownish fins."""
+    rnd = _spangles(3150 + len(sp) + len(var) + (7 if female else 0))
+
+    def body(t, v, x, z, y):
+        if sp == "sparkling_gourami":
+            if v > 0.82:
+                return C("#d8ccb0")
+            if 0.42 < v < 0.52 and t > 0.06:
+                return C("#2a2018")
+            if 0.6 < v < 0.66 and t > 0.25:
+                return C("#5a4630")
+            k = rnd[int(abs(z) * 3.0 + abs(x)) % 64, int((y + 30) * 3.0) % 64]
+            if k > 0.78 and v < 0.42 and t > 0.1:
+                return C("#48d0c0")
+            return mix(C("#6a5a40"), C("#a08a64"), v)
+        if sp == "white_cloud_minnow":
+            gold = var == "gold"
+            if v > 0.78:
+                return C("#f0ecdc")
+            if 0.4 < v < 0.48 and t > 0.08:
+                return C("#f4d870") if not gold else C("#fff0b0")
+            if 0.48 <= v < 0.56 and t > 0.1:
+                return C("#2a2a30") if not gold else C("#d8a868")
+            return mix(C("#5a5a3a"), C("#a09a70"), v) if not gold else mix(C("#e8c070"), C("#f6e0a8"), v)
+        # lyretail killifish
+        if female:
+            k = rnd[int(abs(z) * 2.4 + abs(x)) % 64, int((y + 30) * 2.4) % 64]
+            if k > 0.86 and 0.15 < t < 0.85 and v < 0.75:
+                return C("#a03020")
+            return mix(C("#7a5a3a"), C("#c8b090"), v)
+        k = rnd[int(abs(z) * 2.6 + abs(x)) % 64, int((y + 30) * 2.6) % 64]
+        if k > 0.72 and 0.12 < t < 0.9 and v < 0.8:
+            return C("#c01a14")
+        base = mix(C("#c0602a"), C("#e8a050"), v) if var != "gold" else mix(C("#e8901e"), C("#f8c050"), v)
+        if t < 0.3 and v < 0.6 and var != "gold":
+            base = mix(base, C("#4a7ac0"), 0.35 * (1 - t / 0.3))
+        return base
+
+    def fins(part, a, b, t, v, z, y):
+        if sp == "sparkling_gourami":
+            if part in ("anal", "tail", "dorsal") and (a > 0.85 or abs(b) > 0.88):
+                return C("#3a8ad8")
+            k = rnd[int(abs(z) * 3.0) % 64, int((y + 30) * 3.0) % 64]
+            if part in ("anal", "tail", "dorsal") and k > 0.7:
+                return C("#d03028")
+            return C("#b8b0a0")
+        if sp == "white_cloud_minnow":
+            if part in ("dorsal", "anal", "tail") and (a > 0.82 or abs(b) > 0.85):
+                return C("#f4f0e8")
+            return C("#e03a24") if part in ("dorsal", "anal", "tail") else C("#e8b0a0")
+        if female:
+            return C("#a89070")
+        if part == "tail":
+            if abs(b) > 0.82:
+                return C("#141414") if abs(b) > 0.94 else C("#f4f0e4")
+            if abs(b) > 0.6:
+                return C("#f08a28")
+            return C("#6a3020")
+        if part in ("dorsal", "dorsal2", "anal"):
+            if a > 0.8:
+                return C("#f4f0e4")
+            return C("#d05a24") if int(a * 5) % 2 == 0 else C("#a02018")
+        return C("#e0a070")
+    return Look(body, fins, eye="#141414", ring="#d8b040" if sp == "white_cloud_minnow" else "#c0c0c0")
 
 
 def tetra29_look(sp, var, female):
@@ -3067,6 +3140,10 @@ SPECIES = [
     ("golden_orfe", "rasbora", ["wild", "golden", "blue"], False),
     ("pumpkinseed", "cichlid", ["wild"], False),
     ("garibaldi", "damsel", ["wild"], False),
+    # M81 part a
+    ("sparkling_gourami", "gourami", ["wild"], False),
+    ("white_cloud_minnow", "rasbora", ["wild", "gold"], False),
+    ("lyretail_killi", "rainbow", ["wild", "gold"], True),
 ]
 
 
