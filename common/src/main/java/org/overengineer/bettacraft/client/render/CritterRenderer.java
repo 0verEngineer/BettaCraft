@@ -547,6 +547,11 @@ public final class CritterRenderer {
         ModelPart claws = group(m, "claws");
         float drawnIn = side ? 0.45F : 1F;
         for (ModelPart limb : new ModelPart[]{legs, claws, ant}) if (limb != null) limb.xScale = drawnIn;
+        if (claws != null) { // M81: a crayfish threatens with its claws raised (the baked group turned up and lifted, no new parts)
+            boolean threat = alive && (k.clientFlags & CritterSync.F_THREAT) != 0;
+            claws.xRot = threat ? -0.55F + Mth.sin(phase * 1.3F) * 0.08F : 0F;
+            claws.y = claws.getInitialPose().y - (threat ? 1.4F : 0F);
+        }
         // M80.1: the legs move only near (render.critterDetailDistance) and alive; else the legs group is drawn at rest in one piece
         boolean legsMove = legs != null && lod == 0 && alive;
         if (legsMove) animateLegs(m, phase, walking, true);
@@ -559,7 +564,8 @@ public final class CritterRenderer {
             tent.yRot = lod == 0 ? Mth.sin(phase * 0.2F) * 0.12F : 0F;
             tent.xScale = tent.yScale = tent.zScale = 1F;
         }
-        if (foot != null) foot.visible = alive && !k.buried;
+        // M81: a snail pulled into its shell (bad water) shows no foot either
+        if (foot != null) foot.visible = alive && !k.buried && !(retract && k.species.isSnail() && k.species != CritterSpecies.HERMIT_CRAB && k.species != CritterSpecies.APPLE_SNAIL);
         if (eggs != null) eggs.visible = berried && alive;
         if (horns != null) horns.visible = k.species == CritterSpecies.HORNED_NERITE;
         int skin = alive ? skinColor(k) : dead(skinColor(k));

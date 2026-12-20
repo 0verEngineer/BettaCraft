@@ -79,6 +79,12 @@ public final class CritterMovement {
             return null;
         }
 
+        /** M81: where the food sank after a feeding ({x, z}; the shrimp gather there), or null. */
+        @javax.annotation.Nullable
+        default double[] food() {
+            return null;
+        }
+
         /** M54: lively movement on (crayfish hide by day and come out at night). */
         default boolean lively() {
             return false;
@@ -303,8 +309,9 @@ public final class CritterMovement {
         if (c.onGlass() && c.y > top && !laying(c, t)) c.y = Math.max(Math.max(top, glassLow(c, t, t.ground(c.x, c.z))), c.y - 0.2);
     }
 
-    /** An apple snail on her way up to lay a clutch above the water line. */
+    /** An apple snail on her way up to lay a clutch above the water line; M81: a racer nerite climbing out of bad water. */
     public static boolean laying(Critter c, Terrain t) {
+        if (c.climbOut && Double.isFinite(t.airTop())) return true;
         return c.species.breeding() == CritterSpecies.Breeding.PAIR_CLUTCH && c.female && c.eggs >= 0 && Double.isFinite(t.airTop());
     }
 
@@ -566,6 +573,19 @@ public final class CritterMovement {
     /** Picks the next spot: the glass, a jump (shrimp) or a spot on the floor nearby. */
     public static void pick(Critter c, Terrain t, RandomGenerator rnd) {
         boolean lay = laying(c, t);
+        // M81: after a feeding the shrimp walk to where the food sank and crowd round it
+        double[] food = c.species.isShrimp() ? t.food() : null;
+        if (food != null && !lay && rnd.nextDouble() < 0.8) {
+            for (int i = 0; i < 6; i++) {
+                double x = food[0] + (rnd.nextDouble() * 2 - 1) * 0.3, z = food[1] + (rnd.nextDouble() * 2 - 1) * 0.3;
+                if (!Double.isFinite(groundFor(t, c.species, x, z))) continue;
+                c.path = null;
+                c.tx = x;
+                c.tz = z;
+                c.goalFace = 0;
+                return;
+            }
+        }
         if (lay || rnd.nextDouble() < glassChance(c.species)) {
             if (glassGoal(c, t, rnd)) return;
         }

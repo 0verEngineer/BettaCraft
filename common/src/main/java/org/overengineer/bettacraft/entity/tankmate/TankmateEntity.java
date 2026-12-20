@@ -52,7 +52,9 @@ public class TankmateEntity extends AbstractFish {
     /** Variety, sex and stage for the renderer (server -> client). */
     private static final EntityDataAccessor<String> DATA_LOOK = SynchedEntityData.defineId(TankmateEntity.class, EntityDataSerializers.STRING); // M52b: SNBT
     private static final EntityDataAccessor<Byte> DATA_FLAGS = SynchedEntityData.defineId(TankmateEntity.class, EntityDataSerializers.BYTE);
-    public static final int FLAG_SICK = 1, FLAG_GRAVID = 2, FLAG_GUARD = 4, FLAG_GLASS = 8, FLAG_REST = 16, FLAG_STRESS = 32, FLAG_HIDDEN = 64;
+    public static final int FLAG_SICK = 1, FLAG_GRAVID = 2, FLAG_GUARD = 4, FLAG_GLASS = 8, FLAG_REST = 16, FLAG_STRESS = 32, FLAG_HIDDEN = 64,
+            /** M81: a resting stingray dug into the substrate ({@link org.overengineer.bettacraft.entity.FishBehaviour}). */
+            FLAG_BURIED = 128;
     public static final String KEY = "tankmate";
     /** M48 part b: copepods a mandarin ate since its last meal (portions, not saved). */
     public double copepodMeal;
@@ -458,6 +460,11 @@ public class TankmateEntity extends AbstractFish {
         this.foodUntil = until;
     }
 
+    /** M81 GameTests: until when it swims to food or to a begging spot. */
+    public long foodUntilForTest() {
+        return foodUntil;
+    }
+
     public void flee(Entity from, long until) {
         this.fleeFrom = from;
         this.fleeUntil = until;
@@ -626,12 +633,32 @@ public class TankmateEntity extends AbstractFish {
         super.tick();
         if (level() instanceof ServerLevel server && isAlive()) TankmateCare.serverTick(server, this);
         if (level().isClientSide()) {
+            behaviourLook();
             tickSwimPose(swimPose);
             if (Features.enabled(Feature.SMOOTH_SWIMMING)) {
                 yBodyRot = swimPose.yaw();
                 yHeadRot = yBodyRot;
             }
         }
+    }
+
+    /** M81 (client): how pale it is at night (0..1) and how far a puffer is blown up (0..1), with the values of the last tick. */
+    public float nightPale, nightPaleO, puff, puffO;
+    private boolean darkNow;
+    private int puffTicks;
+
+    /** M81 (client): the night colours and the blown-up puffer ease in and out ({@link org.overengineer.bettacraft.entity.FishBehaviour}). */
+    private void behaviourLook() {
+        nightPaleO = nightPale;
+        puffO = puff;
+        boolean on = org.overengineer.bettacraft.entity.FishBehaviour.on();
+        if ((tickCount + getId()) % 10 == 0) {
+            darkNow = on && org.overengineer.bettacraft.entity.FishBehaviour.pales(species) && org.overengineer.bettacraft.entity.FishBehaviour.dark(level(), blockPosition());
+        }
+        nightPale = Mth.approach(nightPale, darkNow ? 1F : 0F, 0.01F);
+        if (species.puffer() && on && hurtTime > 0) puffTicks = 70;
+        if (puffTicks > 0) puffTicks--;
+        puff = Mth.approach(puff, puffTicks > 0 ? 1F : 0F, puffTicks > 0 ? 0.2F : 0.04F);
     }
 
     /** One client tick of a swimming pose of this fish (M72: also run on the server by the GameTests that measure the beat). */

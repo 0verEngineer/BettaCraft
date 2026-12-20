@@ -32,5 +32,17 @@ final class LangM81 {
         a.accept("info.bettacraft.tankmate.lyretail_killi", "Lyretail Killifish (Aphyosemion australe), the Cape Lopez lyretail of the coastal swamps of Gabon: the male orange-brown with red dots and a lyre-shaped tail with white and orange tips, the female plain brown; about 5.5 cm.\nA pair or a trio near the surface, 21–27 °C, soft, slightly acid water.\nLays its eggs into moss or a spawning mop at 22–25 °C. The gold form is orange-gold.\nCatch: aquarium net in swamps and jungle water, wild there, wandering trader (rare).");
         a.accept("variety.bettacraft.lyretail_killi.wild", "Wild type");
         a.accept("variety.bettacraft.lyretail_killi.gold", "Gold");
+        a.accept("quest.bettacraft.killifish.title", "Killifish");
+        a.accept("quest.bettacraft.killifish.desc", "Killifish are a hobby of their own: small, colourful fish that are kept as a pair or a trio. The lyretail killifish comes from the coastal swamps of Gabon; the male has a lyre-shaped tail with white and orange tips. Keep them in soft, slightly acid water at 21–27 °C near the surface, and give them moss or a spawning mop for their eggs.");
+        // ---------------------------------------------------------------- parts b and c: behaviour
+        a.accept("advancements.bettacraft.animal_watcher.title", "Animal Watcher");
+        a.accept("advancements.bettacraft.animal_watcher.description", "See an animal do something of its own: a turtle pulls in its head, fish beg at the glass, a gecko sheds its skin");
+        a.accept("quest.bettacraft.animal_watcher.title", "Animal Watcher");
+        a.accept("quest.bettacraft.animal_watcher.desc", "The animals react to you and live their own lives. Walk up to a turtle quickly and it pulls in its head and legs (a water turtle dives off its basking spot); stand in front of a tank with hungry cichlids, goldfish, puffers or bettas and they come to the glass to beg. At night in a dark tank the fish rest and turn pale; shrimp moult and leave their skins, geckos shed theirs, frogs call when the mister sprays. Watch for it: the handbook page Animal behaviour lists everything.");
+        a.accept("log.bettacraft.behaviour.gecko_shed", "%s sheds its skin");
+        a.accept("log.bettacraft.behaviour.gecko_shed_dry", "%s sheds its skin badly: the air is too dry");
+        a.accept("log.bettacraft.behaviour.shrimp_molt", "The shrimp are moulting: their shed skins lie on the floor");
+        a.accept("log.bettacraft.behaviour.snails_retract", "The snails pull into their shells: the water does not suit them");
+        a.accept("log.bettacraft.behaviour.nerites_out", "Racer nerites climb out of the water: the water does not suit them!");
     }
 }

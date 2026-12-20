@@ -107,6 +107,15 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
         super.submit(state, pose, collector, camera);
     }
 
+    /** M81: the night colours: the fish turns pale in a dark tank at night (the white overlay of the vanilla renderer). */
+    @Override
+    protected float getWhiteOverlayProgress(TankmateEntity fish, float partialTick) {
+        return Mth.lerp(partialTick, fish.nightPaleO, fish.nightPale) * NIGHT_PALE;
+    }
+
+    /** M81: how pale the night colours make a fish at most (share of white). */
+    public static final float NIGHT_PALE = 0.4F;
+
     @Override
     public Identifier getTextureLocation(MobState<TankmateEntity> state) {
         return state.skin != null ? state.skin : texture(state.entity.species(), state.entity.variety(), state.entity.isFemale());
@@ -123,6 +132,12 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
     protected void scale(MobState<TankmateEntity> state, PoseStack pose) {
         TankmateEntity fish = state.entity;
         float s = scaleOf(fish);
+        // M81: a puffer blows itself up when hurt (round: much higher and wider, a little longer)
+        float puff = fish.species().puffer() ? Mth.lerp(partialTick, fish.puffO, fish.puff) : 0F;
+        if (puff > 0) {
+            pose.scale(s * (1 + 0.45F * puff), s * (1 + 0.55F * puff), s * (1 + 0.12F * puff));
+            return;
+        }
         // M29: the balloon ram is short and round (a bred body shape on the colour locus)
         if (fish.species() == TankmateSpecies.RAM_CICHLID && "balloon".equals(fish.variety())) pose.scale(s * 1.08F, s * TankmateExtents.heightScale(fish), s * 0.78F);
         else pose.scale(s, s, s);
@@ -171,6 +186,8 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
         }
         float pitch = sp.pitch(partialTick) * (1 - g);
         if (pitch != 0) pose.rotate(Axis.XP.rotationDegrees(pitch));
+        // M81: a stingray dug into the substrate: only its eyes and the edge of its disc show
+        if (ray && fish.flag(TankmateEntity.FLAG_BURIED)) pose.translate(0, -0.06F * fish.getAgeScale(), 0);
     }
 
     /** Up to M21: raw last-tick movement, thresholds (features.visuals.smoothSwimming off). */
