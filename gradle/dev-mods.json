@@ -57,11 +57,11 @@
   ],
   "fcb-mods": [
    {
-    "file": "fast-craft-book-neoforge-26.2-0.2.25.jar",
-    "maven": "curse.maven:cf-1870625:10310201",
-    "size": 581072,
-    "sha1": "04bdb4fa6b27d50d2fd593755a6b78656e1410f3",
-    "sha256": "ff8974f243c886b1f1df28387ee1534bd7b8b571e753c1981b2179b793e4da31"
+    "file": "fast-craft-book-neoforge-26.3-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10310273",
+    "size": 581036,
+    "sha1": "84dd3f34a699fbbfc4f27fdc53af8b1a7a70d9b1",
+    "sha256": "f4f7caed7ee599bbbad07fcff5d05466bd38a055280762794ac2e994fc6839fb"
    }
   ],
   "integration-mods": [
@@ -350,11 +350,11 @@
  "fabric": {
   "fcb-mods": [
    {
-    "file": "fast-craft-book-fabric-26.2-0.2.25.jar",
-    "maven": "curse.maven:cf-1870625:10309206",
-    "size": 575630,
-    "sha1": "c517459bc13cbe48c47e518df026f7cde5a15d53",
-    "sha256": "0f372bbfd022662587bcc0144dd276559b7f1dca5fd326e5b42c1782d916322b"
+    "file": "fast-craft-book-fabric-26.3-0.2.25.jar",
+    "maven": "curse.maven:cf-1870625:10310329",
+    "size": 575587,
+    "sha1": "5491b842777a4b535f588b4c5f51d237ff8c4a43",
+    "sha256": "a83e9dc0555c304c610f01c5f6d97a4e06a9c9791770da91385e8b89f4fc9f66"
    }
   ],
   "integration-mods": [
