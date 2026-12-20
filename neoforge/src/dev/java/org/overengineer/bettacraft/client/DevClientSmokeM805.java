@@ -338,7 +338,7 @@ final class DevClientSmokeM805 {
         Class<?> ctl = cls("org.overengineer.fastcraftbook.ui.BookController");
         try {
             Object used = ctl.getMethod("onMousePressed", net.minecraft.client.gui.screens.Screen.class, double.class, double.class, int.class)
-                    .invoke(null, mc.gui.screen(), (double) x, (double) y, 0);
+                    .invoke(null, mc.gui.screen(), (double) x, (double) y, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT); // 26.3: the left button is 1
             ctl.getMethod("onMouseReleased", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.gui.screen());
             LOGGER.info("[smoketest] M80.5 fast craft book click at {} {}: {}", x, y, used);
         } catch (ReflectiveOperationException | RuntimeException e) {
