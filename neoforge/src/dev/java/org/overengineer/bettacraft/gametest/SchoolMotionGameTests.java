@@ -3,14 +3,14 @@ package org.overengineer.bettacraft.gametest;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.entity.betta.LifeStage;
 import org.overengineer.bettacraft.entity.tankmate.TankmateEntity;
@@ -70,7 +70,7 @@ public final class SchoolMotionGameTests {
             Vec3 p = free.add((i % 3 - 1) * 0.1, 0, (i / 3 - 1) * 0.05);
             TankmateEntity e = TankmateBreeding.spawn(level, c, TankmateSpecies.EMBER_TETRA, TankmateGenes.wild(TankmateSpecies.EMBER_TETRA), i % 2 == 0,
                     LifeStage.ADULT, 0, p);
-            if (e == null) throw new GameTestAssertException("ember tetra " + i + " not spawned");
+            if (e == null) throw new GameTestFailure("ember tetra " + i + " not spawned");
             e.health().feed();
             fish.add(e);
         }
@@ -81,7 +81,7 @@ public final class SchoolMotionGameTests {
                 TankmateEntity e = fish.get(i);
                 h.assertTrue(e.isInTank(), "the ember tetras know their tank");
                 Vec3 p = start.add((i % 3 - 1) * 0.02, 0, (i / 3 - 1) * 0.02);
-                e.moveTo(p.x, p.y, p.z, e.getYRot(), 0);
+                e.snapTo(p.x, p.y, p.z, e.getYRot(), 0);
                 e.setDeltaMovement(Vec3.ZERO);
             }
         });
@@ -113,7 +113,7 @@ public final class SchoolMotionGameTests {
 
     /** A block of stone in the middle of a 2 x 2 x 4 tank: interior x 8..23, y 0..23, z 24..39 (a tank block wide and deep). */
     private static void stone(GameTestHelper h, TankBlockEntity c) {
-        if (InteriorManager.interiorLevel(h.getLevel().getServer()) == null) throw new GameTestAssertException("no interior dimension");
+        if (InteriorManager.interiorLevel(h.getLevel().getServer()) == null) throw new GameTestFailure("no interior dimension");
         InteriorRegion r = InteriorManager.ensureRegion(h.getLevel(), c);
         ServerLevel in = InteriorManager.interiorLevel(h.getLevel().getServer());
         for (int x = 8; x <= 23; x++) for (int y = 0; y <= 23; y++) for (int z = 24; z <= 39; z++) {
