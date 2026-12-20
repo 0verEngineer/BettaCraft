@@ -26,7 +26,7 @@ public final class CritterGlide {
 
     /** The glide clock (real time, ms; also while the game's ticks lag behind). */
     public static long now() {
-        return net.minecraft.Util.getMillis();
+        return System.nanoTime() / 1_000_000L;
     }
 
     /** An update of the animals came in at {@code ms} ({@link #now}): remembers the gap to the last one. */
