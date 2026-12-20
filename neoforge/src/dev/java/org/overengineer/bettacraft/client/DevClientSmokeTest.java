@@ -215,6 +215,8 @@ final class DevClientSmokeTest {
     private static final boolean M77_ONLY = Boolean.getBoolean("bettacraft.smoketest.m77only"); // M77: the plant sway without the budget
     private static DevClientSmokeM77 m77;
     private static final boolean M795_JEI_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795jeionly"); // M79.5: JEI / REI / EMI subtypes
+    private static final boolean M808_ONLY = Boolean.getBoolean("bettacraft.smoketest.m808only"); // M80.8: critters drawn cheaper
+    private static DevClientSmokeM808 m808;
     private static final boolean M801_ONLY = Boolean.getBoolean("bettacraft.smoketest.m801only"); // M80.1: the dense tank, frame and tick times
     private static DevClientSmokeM801 m801;
     private static final boolean M805_ONLY = Boolean.getBoolean("bettacraft.smoketest.m805only"); // M80.5: the recipe transfer
@@ -620,6 +622,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M80.4 only)");
                     LOGGER.info(m804.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.4 (" + m804.problems() + " problems)");
                     m804 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M808_ONLY) {
+                if (ticks == 60) m808 = new DevClientSmokeM808();
+                if (m808 != null && m808.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M80.8 only)");
+                    LOGGER.info(m808.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.8 (" + m808.problems() + " problems)");
+                    m808 = null;
                     mc.stop();
                 }
                 return;
