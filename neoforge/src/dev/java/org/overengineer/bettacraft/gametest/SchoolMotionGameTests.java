@@ -56,7 +56,7 @@ public final class SchoolMotionGameTests {
     }
 
     /** Ten ember tetras put into the middle of a block of decoration swim out and do not sit on one spot. */
-    @GameTest(template = EMPTY, batch = "bettacraft_school_motion", timeoutTicks = 1000)
+    @GameTest(template = EMPTY, batch = "bettacraft_school_motion", timeoutTicks = 1100)
     public static void schoolSwimsOutOfDecoration(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         TankBlockEntity c = BigTankGameTests.tank(h, 2, 2, 2, 2, 2, 4, 0F);
@@ -65,15 +65,27 @@ public final class SchoolMotionGameTests {
         Vec3 start = at(t, 1.0, 0.75, 2.0);
         h.assertTrue(blocked(h, t, start), "the stone is an obstacle");
         List<TankmateEntity> fish = new ArrayList<>();
+        Vec3 free = at(t, 1.0, 0.75, 0.5);
         for (int i = 0; i < 10; i++) {
-            Vec3 p = start.add((i % 3 - 1) * 0.02, 0, (i / 3 - 1) * 0.02);
+            Vec3 p = free.add((i % 3 - 1) * 0.1, 0, (i / 3 - 1) * 0.05);
             TankmateEntity e = TankmateBreeding.spawn(level, c, TankmateSpecies.EMBER_TETRA, TankmateGenes.wild(TankmateSpecies.EMBER_TETRA), i % 2 == 0,
                     LifeStage.ADULT, 0, p);
             if (e == null) throw new GameTestAssertException("ember tetra " + i + " not spawned");
             e.health().feed();
             fish.add(e);
         }
-        h.runAfterDelay(800, () -> {
+        // they know their tank first (their care), then the whole school is in the stone, as if it had followed its leader in
+        // (held there for 6 seconds: every fish picks its next move in there, none swims on to a spot it picked outside)
+        for (int k = 60; k <= 180; k += 2) h.runAfterDelay(k, () -> {
+            for (int i = 0; i < fish.size(); i++) {
+                TankmateEntity e = fish.get(i);
+                h.assertTrue(e.isInTank(), "the ember tetras know their tank");
+                Vec3 p = start.add((i % 3 - 1) * 0.02, 0, (i / 3 - 1) * 0.02);
+                e.moveTo(p.x, p.y, p.z, e.getYRot(), 0);
+                e.setDeltaMovement(Vec3.ZERO);
+            }
+        });
+        h.runAfterDelay(900, () -> {
             int inStone = 0;
             double moved = 0;
             Vec3 mid = Vec3.ZERO;
@@ -89,6 +101,9 @@ public final class SchoolMotionGameTests {
             moved /= fish.size();
             LOGGER.info("[gametest] school motion: {} of {} still in the stone, mean distance from the start {}, spread {}", inStone, fish.size(),
                     String.format("%.3f", moved), String.format("%.3f", spread));
+            // the leader of the school (the lowest id) is out: in the stone it never found a way out, and the others followed it in
+            TankmateEntity lead = fish.stream().min(java.util.Comparator.comparingInt(TankmateEntity::getId)).orElseThrow();
+            h.assertFalse(blocked(h, t, lead.position()), "the leader of the school is still in the decoration at " + lead.position());
             h.assertTrue(inStone <= 3, inStone + " of " + fish.size() + " ember tetras still in the decoration");
             h.assertTrue(moved > 0.5, "the school stayed where it was put (mean " + moved + " blocks)");
             h.assertTrue(spread > 0.05, "the school sits on one spot (spread " + spread + ")");
