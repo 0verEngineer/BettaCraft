@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -287,8 +287,8 @@ final class DevClientSmokeMotion {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-20, 0, 70);
@@ -335,7 +335,7 @@ final class DevClientSmokeMotion {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
-                be.setGlassId(ResourceLocation.withDefaultNamespace("glass"));
+                be.setGlassId(Identifier.withDefaultNamespace("glass"));
                 be.setStyle(TankStyle.CLEAN);
             }
         }
@@ -390,7 +390,7 @@ final class DevClientSmokeMotion {
     }
 
     private void look(double x, double eyeY, double z, float yaw, float pitch) {
-        server(p -> p.teleportTo(p.serverLevel(), x, eyeY - p.getEyeHeight(), z, yaw, pitch));
+        server(p -> p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false));
     }
 
     private void then(int delay, Runnable action) {
@@ -430,8 +430,8 @@ final class DevClientSmokeMotion {
     }
 
     private void shot(String name) {
-        mc.getToasts().clear();
-        Screenshot.grab(mc.gameDirectory, "bettacraft_motion_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(),
+        mc.getToastManager().clear();
+        Screenshot.grab(mc.gameDirectory, "bettacraft_motion_" + TAG + "_" + name + ".png", mc.getMainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 }
