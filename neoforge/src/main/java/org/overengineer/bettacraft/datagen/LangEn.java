@@ -688,6 +688,10 @@ final class LangEn {
         a.accept("bettacraft.configuration.animationDistance.tooltip", "Fish further away than this (blocks) are not animated");
         a.accept("bettacraft.configuration.critterDetailDistance", "Critter detail distance"); // M80.1
         a.accept("bettacraft.configuration.critterDetailDistance.tooltip", "Shrimp, snails and crayfish in tanks further away than this (blocks) keep their legs and feelers at rest; beyond twice this distance only their body and shell are drawn (a few pixels then). 0 = always full detail");
+        a.accept("bettacraft.configuration.critterRenderDistance", "Critters drawn up to"); // M80.8
+        a.accept("bettacraft.configuration.critterRenderDistance.tooltip", "Shrimp, snails and crayfish in tanks further away than this (blocks) are not drawn at all (they are smaller than a pixel there). 0 = no limit (the tank detail distance still applies to the whole tank)");
+        a.accept("bettacraft.configuration.critterShadows", "Critter shadows with shaders"); // M80.8
+        a.accept("bettacraft.configuration.critterShadows.tooltip", "With a shader pack: how shrimp, snails and crayfish are drawn in the shadow pass. NONE = not at all, they cast no shadow (the fastest; the shadow of such a small animal is hardly ever seen); SIMPLE = only their body and shell; FULL = in full, like in the picture");
         a.accept("bettacraft.configuration.waterSurfaceAnimation", "Water surface animation");
         a.accept("bettacraft.configuration.waterSurfaceAnimation.tooltip", "Animated glitter on the tank water surface");
         a.accept("bettacraft.configuration.miniatureRenderDistance", "Miniature render distance");

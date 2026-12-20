@@ -23,6 +23,14 @@ public final class AnimationLod {
         return distSq <= 4.0 * detail * detail ? 1 : 2;
     }
 
+    /**
+     * M80.8: whether a critter at {@code distSq} (squared blocks) is not drawn at all for {@code render.critterRenderDistance} =
+     * {@code renderDistance} (blocks; 0 = no limit).
+     */
+    public static boolean critterHidden(double distSq, int renderDistance) {
+        return renderDistance > 0 && distSq > (double) renderDistance * renderDistance;
+    }
+
     /** Switches a model's animation off (rest pose) or on, by the distance of {@code e} to the camera. */
     public static void apply(Object model, Entity e) {
         if (model instanceof org.overengineer.bettacraft.client.model.FarPose f) f.setFar(far(e));
