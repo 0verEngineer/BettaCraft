@@ -259,9 +259,19 @@ public final class M81GameTests {
             k.sinceMolt = 50;
             shrimp.add(k);
         }
-        hours(h, c, 4);
-        long skins = c.getTank().critterObjects().stream().filter(o -> o.kind == CritterObject.Kind.MOLT && o.species == CritterSpecies.NEOCARIDINA).count();
-        h.assertTrue(skins > 0 && skins <= CritterBehaviour.MAX_SHRIMP_MOLTS, "shrimp skins 1.." + CritterBehaviour.MAX_SHRIMP_MOLTS + ": " + skins);
+        long skins = 0;
+        for (int i = 0; i < 72 && skins == 0; i++) { // each shrimp that is due moults with a chance of the step's share of a day
+            hours(h, c, 1);
+            skins = c.getTank().critterObjects().stream().filter(o -> o.kind == CritterObject.Kind.MOLT && o.species == CritterSpecies.NEOCARIDINA).count();
+        }
+        h.assertTrue(skins > 0, "a shrimp moulted and left its skin");
+        for (Critter k : shrimp) k.sinceMolt = 50; // all due at once: still at most six skins lie there
+        long most = 0;
+        for (int i = 0; i < 24; i++) {
+            hours(h, c, 1);
+            most = Math.max(most, c.getTank().critterObjects().stream().filter(o -> o.kind == CritterObject.Kind.MOLT && o.species == CritterSpecies.NEOCARIDINA).count());
+        }
+        h.assertTrue(most <= CritterBehaviour.MAX_SHRIMP_MOLTS, "at most " + CritterBehaviour.MAX_SHRIMP_MOLTS + " shrimp skins: " + most);
         // crayfish: two next to each other raise their claws (the flag in the sync)
         TankBlockEntity cr = CritterGameTests.tank(h, 11, 2, 1, 3, 2, 2, 12000);
         Critter a = TankCritters.add(level, cr, CritterSpecies.DWARF_CRAYFISH, CritterGenes.WILD, true, 10);
