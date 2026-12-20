@@ -366,6 +366,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.tankmates.communityFish` | Schooling Fish |
 | `features.tankmates.enabled` | Community Tank, Born Alive |
 | `features.tankmates.gouramis` | Gouramis |
+| `features.tankmates.killifish` | killifish |
 | `features.tankmates.livebearerGenetics` | Strain Breeder, Crossbreed, Strain Collection |
 | `features.tankmates.moreBottomFish` | Bronze Cory and Panda Garra |
 | `features.tankmates.puffers` | Puffers |
@@ -380,6 +381,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.turtles.breeding` | Warm or Cool |
 | `features.turtles.enabled` | Turtles |
 | `features.turtles.seaTurtles` | Ocean Giant |
+| `features.visuals.animalBehaviour` | animal_watcher |
 | `features.waterChemistry.enabled` | Test Your Water |
 | `features.waterChemistry.enabled` + `features.bettas.enabled` | Fresh Start, Plumbing |
 <!-- quests:end -->

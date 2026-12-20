@@ -134,6 +134,8 @@ def leopard_gecko() -> list[Group]:
         c("snout", (0, -2.0, -8.1), (2.8, 1.7, 1.4), (0, 0, 0), "head"),
         c("eye_r", (1.95, -2.9, -6.0), (0.5, 1.0, 1.1), (0, 0, 0), "eye"),
         c("eye_l", (-1.95, -2.9, -6.0), (0.5, 1.0, 1.1), (0, 0, 0), "eye"),
+        # M81: the tongue, hidden in the mouth until the gecko licks its eye (GeckoModel)
+        c("tongue", (0, -1.4, -8.6), (0.7, 0.25, 1.4), (0, 0, 0), "tongue"),
     ])
     tail = Group("tail", pivot=(0, -1.8, 4.6), cubes=[
         c("base", (0, -1.8, 6.2), (3.4, 2.1, 3.2), (0, 0, 0), "tail"),
@@ -159,6 +161,7 @@ def crested_gecko() -> list[Group]:
         c("crest_l", (-2.2, -3.75, -5.2), (0.5, 0.7, 3.6), (0, 0, 0), "crest"),
         c("eye_r", (2.25, -2.8, -6.1), (0.6, 1.3, 1.4), (0, 0, 0), "eye"),
         c("eye_l", (-2.25, -2.8, -6.1), (0.6, 1.3, 1.4), (0, 0, 0), "eye"),
+        c("tongue", (0, -1.5, -8.3), (0.7, 0.25, 1.4), (0, 0, 0), "tongue"),  # M81 (GeckoModel)
     ])
     tail = Group("tail", pivot=(0, -1.7, 4.0), cubes=[
         c("base", (0, -1.7, 5.4), (2.2, 1.6, 3.0), (0, 0, 0), "tail"),
@@ -357,6 +360,8 @@ def _leopard(morph: str):
     def colour(cu, face, px, py, pz, rng):
         if cu.pattern == "eye":
             return eye
+        if cu.pattern == "tongue":  # M81: pink
+            return np.array([0.88, 0.48, 0.52]) * _shade(face)
         if face == "bottom":
             return np.clip(belly * _shade(face) + (rng.random() - 0.5) * 0.03, 0, 1)
         col = ground
@@ -385,6 +390,8 @@ def _crested(morph: str):
     def colour(cu, face, px, py, pz, rng):
         if cu.pattern == "eye":
             return np.array([0.70, 0.55, 0.25]) if abs(pz + 6.1) > 0.3 else np.array([0.05, 0.04, 0.03])
+        if cu.pattern == "tongue":  # M81: pink
+            return np.array([0.86, 0.46, 0.50]) * _shade(face)
         col = ground
         if morph == "tiger":
             if face != "bottom" and abs(math.sin(pz * 1.25 + px * 0.25)) < 0.33:

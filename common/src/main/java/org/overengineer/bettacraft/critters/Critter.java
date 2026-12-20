@@ -59,6 +59,10 @@ public final class Critter {
     java.util.List<double[]> path;
     /** Server time until the feelers stay pulled in (a betta nipped at them). */
     public long retractUntil;
+    /** M81: server time until a crayfish raises its claws at another one ({@link CritterBehaviour}). */
+    public long threatUntil;
+    /** M81: a racer nerite climbs out of bad water (up the glass above the water line). */
+    public boolean climbOut;
 
     // client
     public double px, py, pz;
@@ -161,7 +165,7 @@ public final class Critter {
             t.putDouble("eggs", eggs);
             if (father != null) t.put("father", father.save());
         }
-        if (species.isCrayfish()) t.putDouble("molt", sinceMolt);
+        if (species.isCrayfish() || species.isShrimp()) t.putDouble("molt", sinceMolt); // M81: the shrimp moult too
         if (dead >= 0) t.putDouble("dead", dead);
         if (look != 0) t.putInt("look", look);
         org.overengineer.bettacraft.genetics.GeneVisibility.write(t, analysed); // M22.3

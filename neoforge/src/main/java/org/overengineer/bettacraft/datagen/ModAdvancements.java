@@ -59,7 +59,9 @@ final class ModAdvancements implements net.minecraft.data.advancements.Advanceme
             // M75
             "substrate_trowel",
             // M79.6
-            "culture_jars"};
+            "culture_jars",
+            // M81
+            "animal_watcher"};
 
     /** Generation a betta must reach for "Dynasty". */
     static final int DYNASTY_GENERATION = 5;
@@ -190,6 +192,7 @@ final class ModAdvancements implements net.minecraft.data.advancements.Advanceme
                 Progress.BANGGAI_YOUNG);
         event(filled, "critters_bred", ModItems.CRITTER_BUCKET.get(), AdvancementType.TASK, Progress.CRITTERS_BRED);
         event(filled, "algae_scraped", ModItems.ALGAE_SCRAPER.get(), AdvancementType.TASK, Progress.ALGAE_SCRAPED);
+        event(filled, "animal_watcher", Items.SPYGLASS, AdvancementType.TASK, Progress.ANIMAL_WATCHER); // M81: an animal's own behaviour seen
         AdvancementHolder palu = event(tank, "paludarium", Items.MOSS_BLOCK, AdvancementType.TASK, Progress.PALUDARIUM);
         AdvancementHolder herpClutch = event(palu, "herp_clutch", ModItems.TERRARIUM_BOX.get(), AdvancementType.GOAL, Progress.HERP_CLUTCH);
         // M56: a terrarium plant grown in a terrarium; a dart frog tadpole raised in a bromeliad

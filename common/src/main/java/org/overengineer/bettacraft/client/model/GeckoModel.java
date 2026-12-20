@@ -13,6 +13,8 @@ import org.overengineer.bettacraft.terrarium.TerrariumAnimalEntity;
  */
 public class GeckoModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
     private final ModelPart body, head, tail, tip, legFr, legFl, legBr, legBl;
+    /** M81: the tongue of the geckos (licks an eye), the dorsal fins of the mudskipper (raised when it displays); null without. */
+    private final ModelPart tongue, dorsal1, dorsal2;
 
     public GeckoModel(ModelPart root) {
         super(root);
@@ -25,6 +27,9 @@ public class GeckoModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
         this.legFl = animal.getChild("leg_fl");
         this.legBr = animal.getChild("leg_br");
         this.legBl = animal.getChild("leg_bl");
+        this.tongue = head.hasChild("tongue") ? head.getChild("tongue") : null;
+        this.dorsal1 = body.hasChild("dorsal1") ? body.getChild("dorsal1") : null;
+        this.dorsal2 = tail.hasChild("dorsal2") ? tail.getChild("dorsal2") : null;
     }
 
     @Override
@@ -32,6 +37,7 @@ public class GeckoModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
         TerrariumAnimalEntity e = state.entity;
         float limbSwing = state.walkAnimationPos, limbSwingAmount = state.walkAnimationSpeed, ageInTicks = state.ageInTicks, netHeadYaw = state.yRot, headPitch = state.xRot;
         root().getAllParts().forEach(ModelPart::resetPose);
+        if (tongue != null) tongue.visible = false; // M81: only out while it licks an eye
         if (state.far) return; // M70 F1: rest pose beyond the animation distance
         float amount = Math.min(1F, limbSwingAmount * 4F);
         float phase = limbSwing * 2.4F;
@@ -68,6 +74,34 @@ public class GeckoModel extends EntityModel<MobState<TerrariumAnimalEntity>> {
             head.y -= 0.7F * stretch;
             legFr.y += 0.4F * stretch;
             legFl.y += 0.4F * stretch;
+        }
+        // M81: a gecko licks its eye: the head tilts to one side, the tongue comes out and sweeps up over the eye, twice or three
+        // times
+        float lick = e.actionWeight(org.overengineer.bettacraft.terrarium.Habits.Action.LICK, ageInTicks);
+        if (lick > 0) {
+            float side = (e.getId() & 1) == 0 ? 1F : -1F;
+            head.zRot += 0.25F * side * lick;
+            head.yRot += 0.2F * side * lick;
+            if (tongue != null && lick > 0.3F) {
+                float sweep = Mth.sin(ageInTicks * 0.9F);
+                tongue.visible = sweep > -0.3F;
+                tongue.zScale = 0.6F + 0.4F * Math.max(0F, sweep);
+                tongue.xRot = -0.9F - 0.5F * Math.max(0F, sweep);
+                tongue.yRot = 0.7F * side;
+                tongue.y -= 0.6F * Math.max(0F, sweep);
+            }
+        }
+        // M81: a mudskipper displays to a rival: the dorsal fins up and spread, the head raised with the mouth wide
+        float display = e.actionWeight(org.overengineer.bettacraft.terrarium.Habits.Action.DISPLAY, ageInTicks);
+        if (display > 0) {
+            if (dorsal1 != null) {
+                dorsal1.yScale = 1F + 0.7F * display;
+                dorsal1.y -= 0.6F * display;
+            }
+            if (dorsal2 != null) dorsal2.yScale = 1F + 0.5F * display;
+            head.xRot -= 0.3F * display;
+            body.xRot -= 0.08F * display;
+            body.y -= Math.max(0F, Mth.sin(ageInTicks * 0.5F)) * 0.6F * display;
         }
         if (e.herpPose().wall() != null) {
             // clinging to the glass: legs out wide

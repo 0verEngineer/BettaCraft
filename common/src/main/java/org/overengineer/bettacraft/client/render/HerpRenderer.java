@@ -52,6 +52,7 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
         this.scale = scale;
         this.buryDepth = buryDepth;
         this.climb = ClimbPose.of(ctx.bakeLayer(TerrariumAnimalRenderer.layer(species.id())), 90F);
+        if (species.body() == HerpSpecies.Body.GECKO) addLayer(new ShedLayer(this)); // M81: the old skin while it sheds
     }
 
     private static EntityModel<MobState<TerrariumAnimalEntity>> model(EntityRendererProvider.Context ctx, HerpSpecies s) {

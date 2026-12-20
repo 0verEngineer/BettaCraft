@@ -147,6 +147,8 @@ public final class Progress {
     public static final String CULTURE_JARS = "culture_jars";
     /** M71 part D: a koi lives in a working pond near the player. */
     public static final String POND_KOI = "pond_koi";
+    /** M81: an animal showed its behaviour to the player (a turtle pulled in, a shrimp moulted, a gecko shed its skin ...). */
+    public static final String ANIMAL_WATCHER = "animal_watcher";
     /** M51: the breeding events (the hired aquarist comes after one, and after a refusal only after another one). */
     static final java.util.Set<String> BREEDING_EVENTS = java.util.Set.of(SPAWNED, FRY_FREE, LITTER, SEAHORSE_FRY, CRITTERS_BRED, HERP_CLUTCH, TURTLE_CLUTCH,
             FROG_TADPOLE, CLOWN_LARVAE, BANGGAI_YOUNG, AMANO_YOUNG);
@@ -193,6 +195,7 @@ public final class Progress {
     public static void onTankLog(ServerLevel level, TankBlockEntity controller, String key) {
         String event = switch (key) {
             case "log.bettacraft.nest_built" -> NEST_BUILT;
+            case "log.bettacraft.behaviour.gecko_shed", "log.bettacraft.behaviour.gecko_shed_dry", "log.bettacraft.behaviour.shrimp_molt" -> ANIMAL_WATCHER; // M81
             case "log.bettacraft.spawned" -> SPAWNED;
             case "log.bettacraft.fry_free" -> FRY_FREE;
             case "log.bettacraft.fight" -> FIGHT;
