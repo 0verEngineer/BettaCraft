@@ -184,9 +184,54 @@ public final class CritterMovement {
 
     /** M21: like {@link #groundFor(Terrain, CritterSpecies, double, double)} at the height of the animal (under overhangs). */
     public static double groundFor(Terrain t, CritterSpecies s, double x, double y, double z) {
-        double g = t.groundAt(x, y + climb(s), z);
+        double g = t.groundAt(x, y + FEET, z);
         if (!Double.isFinite(g)) return Double.NaN;
         return standable(t, x, g, z, margin(s)) ? g : Double.NaN;
+    }
+
+    /**
+     * Where an animal at height {@code y} looks for the ground of a spot, above its feet: what fills the spot at this height is a
+     * step (the top of the whole stack, it climbs onto it or turns away), anything higher with free water under it is an overhang
+     * it walks under (a leaf of a bush, a bent ribbon, a stone roof). Less than half an interior pixel (1/16 of 1/16 block).
+     * <p>
+     * Up to 1.68.0 this was the animal's climbing height ({@link #climb}, half a block for shrimp): every leaf up to half a block
+     * over a shrimp was the ground, it popped up onto the leaf, the next spot had no leaf and it dropped down again, up and down
+     * every second (the user's report with a planted tank, M80.8 bugfix).
+     */
+    static final double FEET = 0.03;
+
+    /**
+     * The height an animal walking on the floor stands at, at (x, z) coming from height {@code y}: the ground under its middle
+     * ({@link #FEET}; higher there: a step it climbs) or, when that is lower, the ground under its body all round up to its own
+     * height (it rests on the highest support under it). A gap between leaves or stones narrower than the animal does not make it
+     * dip in and climb out again; the ground beside it never lifts it (a falling animal is not caught by every leaf it passes).
+     * NaN where there is no ground.
+     */
+    static double support(Terrain t, Critter c, double x, double y, double z) {
+        double g = t.groundAt(x, y + FEET, z);
+        if (!Double.isFinite(g) || g >= y) return g;
+        double r = Math.max(0.06, c.species.length() * c.size() * 0.6);
+        for (int i = 0; i < 8 && g < y; i++) {
+            double a = i * Math.PI / 4;
+            double s = t.groundAt(x + Math.cos(a) * r, y + FEET, z + Math.sin(a) * r);
+            if (Double.isFinite(s) && s > g) g = Math.min(s, y);
+        }
+        return g;
+    }
+
+    /**
+     * M80.8 bugfix: a dip of the ground under a walking animal up to this deep (a little more than one interior pixel) does not
+     * take it down: it walks on at its height over the rough top of a stone, a moss cushion or a bush (it rests on the leaves
+     * around), instead of going down and up a pixel every step. Deeper, it goes down (a step: a little at a time); resting, it settles onto the ground.
+     */
+    static final double DIP = 0.07;
+
+    /** The new height of an animal on the floor at height {@code y} over the support {@code g} (see {@link #DIP}). */
+    static double settle(double y, double g) {
+        double dy = g - y;
+        if (dy < -0.2) return Math.max(g, y - 0.2); // down a step: drops (a little at a time)
+        if (dy < 0 && dy >= -DIP) return y;
+        return g;
     }
 
     /** M21: how often an animal heads for a sheltered spot (under an overhang, in a cave) when it picks a new one. */
@@ -264,7 +309,7 @@ public final class CritterMovement {
     }
 
     private static void floor(Critter c, Terrain t, RandomGenerator rnd) {
-        double g0 = t.groundAt(c.x, c.y + climb(c.species), c.z);
+        double g0 = c.idle > 0 ? support(t, c, c.x, c.y, c.z) : Double.NaN;
         if (Double.isFinite(g0) && Math.abs(c.y - g0) > 1e-3 && c.idle > 0) c.y = g0 < c.y ? Math.max(g0, c.y - 0.2) : Math.min(g0, c.y + climb(c.species));
         if (c.idle > 0) {
             c.idle--;
@@ -298,7 +343,7 @@ public final class CritterMovement {
         }
         // where it stands now is too close to the glass (it came off it, or the water went down): it may walk out of there
         boolean stuck = !Double.isFinite(groundFor(t, c.species, c.x, c.y, c.z));
-        double g = stuck ? t.groundAt(nx, c.y + climb(c.species), nz) : groundFor(t, c.species, nx, c.y, nz);
+        double g = stuck || Double.isFinite(groundFor(t, c.species, nx, c.y, nz)) ? support(t, c, nx, c.y, nz) : Double.NaN;
         if (!Double.isFinite(g)) {
             c.idle = 1;
             c.goalFace = 0;
@@ -319,7 +364,7 @@ public final class CritterMovement {
         }
         c.x = nx;
         c.z = nz;
-        c.y = dy < -0.2 ? Math.max(g, c.y - 0.2) : g; // down a step: drops (a little at a time)
+        c.y = settle(c.y, g); // down a step: drops (a little at a time); not into a dip of a pixel
         c.yaw = yawOf(dx, dz);
     }
 
@@ -332,7 +377,7 @@ public final class CritterMovement {
             if (d <= budget) {
                 c.x = n[0];
                 c.z = n[2];
-                c.y = n[1];
+                c.y = n[1] < c.y && n[1] >= c.y - DIP ? c.y : n[1]; // not into a dip of a pixel (M80.8)
                 c.path.remove(0);
                 budget -= d;
                 if (d > 1e-4) c.yaw = yawOf(dx, dz);
@@ -340,8 +385,8 @@ public final class CritterMovement {
             }
             c.x += dx / d * budget;
             c.z += dz / d * budget;
-            double g = t.groundAt(c.x, Math.max(c.y, n[1]) + climb(c.species), c.z);
-            c.y = Double.isFinite(g) && Math.abs(g - c.y) < 0.6 ? g : c.y + (n[1] - c.y) * Math.min(1, budget / d);
+            double g = t.groundAt(c.x, Math.max(c.y, n[1]) + FEET, c.z);
+            c.y = Double.isFinite(g) && Math.abs(g - c.y) < 0.6 ? (g < c.y && g >= c.y - DIP ? c.y : g) : c.y + (n[1] - c.y) * Math.min(1, budget / d);
             c.yaw = yawOf(dx, dz);
             budget = 0;
         }
