@@ -287,6 +287,10 @@ CRITTER_SPRITES = {
     "trumpet_snail": (_TRUMPET, "#6e5a40", [_E, _E, ".........r..", ".......r....", ".....r..r...", "...r..r.....", _E], {"F": "#8a7a6a"}),
     "assassin_snail": (_ASSASSIN, "#d0a030", [_E, "........NN..", "......NN....", ".....N...N..", "...N...N....", _E, _E], {"F": "#c0b090"}),
     "tylomelania": (_TYLOMELANIA, "#3a2c22", [_E, "..........k.", "........k...", "......k...k.", "....k...k...", _E, _E], {"F": "#e88a2a", "t": "#f0a040"}),
+    # M81 part a: the Himalaya (pale ribbed shell, black body with golden dots), gold and chocolate Tylomelania
+    "tylomelania_himalaya": (_TYLOMELANIA, "#d8c8a4", [_E, "..........n.", "........n...", "......n...n.", "....n...n...", "..y.y.y.....", _E], {"F": "#1c1a18", "t": "#2a2622"}),
+    "tylomelania_gold": (_TYLOMELANIA, "#3e2c1e", [_E, "..........k.", "........k...", "......k...k.", "....k...k...", _E, _E], {"F": "#f0bc1e", "t": "#f4cc40"}),
+    "tylomelania_chocolate": (_TYLOMELANIA, "#241a14", [_E, _E, "........N...", "......N...N.", "....N...N...", _E, _E], {"F": "#4a2c1c", "t": "#5e3a26"}),
     "turbo_snail": (_TURBO, "#6a6a3e", [_E, _E, "......V.....", ".....V.V....", "....V...V...", _E, _E], {"F": "#9a8a70"}),
     "hermit_crab": (_HERMIT, "#c8b08a", [_E, _E, ".....n......", "....n...n...", "......n.....", _E, _E], {"c": "#3a6ad0", "l": "#3a6ad0"}),
 }

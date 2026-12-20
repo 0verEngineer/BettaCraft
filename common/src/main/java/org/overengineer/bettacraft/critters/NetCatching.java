@@ -132,6 +132,10 @@ public final class NetCatching {
                 if (CritterSpecies.SULAWESI_SHRIMP.available()) {
                     out.add(new Catch(CritterSpecies.SULAWESI_SHRIMP, 2 * hard));
                     out.add(new Catch(CritterSpecies.TYLOMELANIA, 2.5 * hard));
+                    // M81 part a: the other Tylomelania, rarer
+                    out.add(new Catch(CritterSpecies.TYLOMELANIA_HIMALAYA, 1.0 * hard));
+                    out.add(new Catch(CritterSpecies.TYLOMELANIA_GOLD, 1.0 * hard));
+                    out.add(new Catch(CritterSpecies.TYLOMELANIA_CHOCOLATE, 0.8 * hard));
                 }
             }
             case CAVE -> {
@@ -231,8 +235,7 @@ public final class NetCatching {
         int n = switch (s.group()) {
             case SHRIMP -> 1 + rnd.nextInt(3);
             case CRAYFISH -> 1;
-            case SNAIL -> s == CritterSpecies.APPLE_SNAIL || s == CritterSpecies.ASSASSIN_SNAIL || s == CritterSpecies.RED_NERITE
-                    || s == CritterSpecies.YELLOW_NERITE || s == CritterSpecies.TYLOMELANIA ? 1 : 1 + rnd.nextInt(2);
+            case SNAIL -> s.fewAtOnce() ? 1 : 1 + rnd.nextInt(2);
         };
         return TankCritters.bagOf(s, n, () -> org.overengineer.bettacraft.world.Wildlife.critter(s, rnd), rnd, true); // M22.3: rarely a colour
     }

@@ -422,135 +422,171 @@
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_neocaridina",
+      "model": "bettacraft:item/fish_bag_sparkling_gourami",
       "predicate": {
         "bettacraft:animal": 0.0805
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_dwarf_crayfish",
+      "model": "bettacraft:item/fish_bag_white_cloud_minnow",
       "predicate": {
         "bettacraft:animal": 0.0815
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_zebra_nerite",
+      "model": "bettacraft:item/fish_bag_lyretail_killi",
       "predicate": {
         "bettacraft:animal": 0.0825
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_horned_nerite",
+      "model": "bettacraft:item/fish_bag_neocaridina",
       "predicate": {
         "bettacraft:animal": 0.0835
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_olive_nerite",
+      "model": "bettacraft:item/fish_bag_dwarf_crayfish",
       "predicate": {
         "bettacraft:animal": 0.0845
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_red_nerite",
+      "model": "bettacraft:item/fish_bag_zebra_nerite",
       "predicate": {
         "bettacraft:animal": 0.0855
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_yellow_nerite",
+      "model": "bettacraft:item/fish_bag_horned_nerite",
       "predicate": {
         "bettacraft:animal": 0.0865
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_apple_snail",
+      "model": "bettacraft:item/fish_bag_olive_nerite",
       "predicate": {
         "bettacraft:animal": 0.0875
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_ramshorn",
+      "model": "bettacraft:item/fish_bag_red_nerite",
       "predicate": {
         "bettacraft:animal": 0.0885
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_bladder_snail",
+      "model": "bettacraft:item/fish_bag_yellow_nerite",
       "predicate": {
         "bettacraft:animal": 0.0895
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_trumpet_snail",
+      "model": "bettacraft:item/fish_bag_apple_snail",
       "predicate": {
         "bettacraft:animal": 0.0905
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_assassin_snail",
+      "model": "bettacraft:item/fish_bag_ramshorn",
       "predicate": {
         "bettacraft:animal": 0.0915
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_cleaner_shrimp",
+      "model": "bettacraft:item/fish_bag_bladder_snail",
       "predicate": {
         "bettacraft:animal": 0.0925
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_hermit_crab",
+      "model": "bettacraft:item/fish_bag_trumpet_snail",
       "predicate": {
         "bettacraft:animal": 0.0935
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_turbo_snail",
+      "model": "bettacraft:item/fish_bag_assassin_snail",
       "predicate": {
         "bettacraft:animal": 0.0945
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_caridina",
+      "model": "bettacraft:item/fish_bag_cleaner_shrimp",
       "predicate": {
         "bettacraft:animal": 0.0955
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_sulawesi_shrimp",
+      "model": "bettacraft:item/fish_bag_hermit_crab",
       "predicate": {
         "bettacraft:animal": 0.0965
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_tylomelania",
+      "model": "bettacraft:item/fish_bag_turbo_snail",
       "predicate": {
         "bettacraft:animal": 0.0975
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_florida_crayfish",
+      "model": "bettacraft:item/fish_bag_caridina",
       "predicate": {
         "bettacraft:animal": 0.0985
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_marbled_crayfish",
+      "model": "bettacraft:item/fish_bag_sulawesi_shrimp",
       "predicate": {
         "bettacraft:animal": 0.0995
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_fire_shrimp",
+      "model": "bettacraft:item/fish_bag_tylomelania",
       "predicate": {
         "bettacraft:animal": 0.1005
       }
     },
     {
-      "model": "bettacraft:item/fish_bag_amano_shrimp",
+      "model": "bettacraft:item/fish_bag_florida_crayfish",
       "predicate": {
         "bettacraft:animal": 0.1015
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_marbled_crayfish",
+      "predicate": {
+        "bettacraft:animal": 0.1025
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_fire_shrimp",
+      "predicate": {
+        "bettacraft:animal": 0.1035
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_amano_shrimp",
+      "predicate": {
+        "bettacraft:animal": 0.1045
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_tylomelania_himalaya",
+      "predicate": {
+        "bettacraft:animal": 0.1055
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_tylomelania_gold",
+      "predicate": {
+        "bettacraft:animal": 0.1065
+      }
+    },
+    {
+      "model": "bettacraft:item/fish_bag_tylomelania_chocolate",
+      "predicate": {
+        "bettacraft:animal": 0.1075
       }
     }
   ],

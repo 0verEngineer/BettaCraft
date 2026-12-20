@@ -55,6 +55,7 @@ Per sound
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -366,6 +367,34 @@ def fountain_splash(seed: int, dur: float) -> np.ndarray:
     return finish(jet + fft_filter(drops, hi=4500, order=4) + body, rms_db=-24)
 
 
+def gourami_croak(seed: int, bursts: int) -> np.ndarray:
+    """M81 part a: the croak of the sparkling gourami (Trichopsis pumila): the males purr with their pectoral fins, a few short
+    bursts of fast clicks (about 40 a second) with a carrier around 1-2.5 kHz, each burst rising and falling; faint, as heard
+    through the glass."""
+    rng = np.random.default_rng(seed)
+    dur = 0.18 + bursts * 0.22
+    n = int(dur * SR)
+    y = np.zeros(n)
+    t0 = 0.04
+    for b in range(bursts):
+        clicks = int(rng.integers(7, 13))
+        rate = rng.uniform(34, 46)
+        f0 = rng.uniform(1100, 1700)
+        for k in range(clicks):
+            env = math.sin(math.pi * (k + 0.5) / clicks) ** 0.7
+            i = int((t0 + k / rate) * SR)
+            m = int(0.012 * SR)
+            if i + m >= n:
+                break
+            tt = np.arange(m) / SR
+            sig = (np.sin(2 * np.pi * f0 * tt) * 0.7 + np.sin(2 * np.pi * f0 * 1.9 * tt) * 0.35) * np.exp(-tt / 0.0035)
+            sig[:6] *= np.linspace(0, 1, 6)
+            y[i:i + m] += env * rng.uniform(0.7, 1.0) * sig
+        t0 += clicks / rate + rng.uniform(0.05, 0.09)
+    y = fft_filter(y - np.mean(y), lo=300.0, hi=5000.0)
+    return finish(y, peak_db=-6, highpass=False, one_shot=False)
+
+
 SOUNDS = {
     "filter/running1": lambda: filter_running(2301, 2.6),
     "filter/running2": lambda: filter_running(2302, 2.4),
@@ -390,6 +419,12 @@ SOUNDS = {
     "garden_fountain/splash3": lambda: fountain_splash(2423, 2.8),
 }
 LOOPS = {"air_pump/hum", "flow_pump/whir"}
+# M81 part a: the sounds of animals (sounds/entity/...)
+ENTITY_SOUNDS = {
+    "sparkling_gourami/croak1": lambda: gourami_croak(2501, 2),
+    "sparkling_gourami/croak2": lambda: gourami_croak(2502, 3),
+    "sparkling_gourami/croak3": lambda: gourami_croak(2503, 2),
+}
 
 
 # ---------------------------------------------------------------------------- report
@@ -444,9 +479,9 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--report", type=Path, default=None, help="directory for spectrogram PNGs")
     args = ap.parse_args()
-    for name, make in SOUNDS.items():
+    for name, make in list(SOUNDS.items()) + [("../entity/" + k, v) for k, v in ENTITY_SOUNDS.items()]:
         x = make()
-        p = args.out / f"{name}.ogg"
+        p = (args.out / f"{name}.ogg").resolve()
         p.parent.mkdir(parents=True, exist_ok=True)
         # Vorbis can overshoot the PCM peak on sharp bubble transients: decode, and if the
         # decoded peak is above -1.3 dBFS, scale down and encode again

@@ -115,8 +115,7 @@ public final class Sources {
             return switch (s.group()) {
                 case SHRIMP -> new int[]{1, 3};
                 case CRAYFISH -> new int[]{1, 1};
-                case SNAIL -> s == CritterSpecies.APPLE_SNAIL || s == CritterSpecies.ASSASSIN_SNAIL || s == CritterSpecies.RED_NERITE
-                        || s == CritterSpecies.YELLOW_NERITE || s == CritterSpecies.TYLOMELANIA ? new int[]{1, 1} : new int[]{1, 2};
+                case SNAIL -> s.fewAtOnce() ? new int[]{1, 1} : new int[]{1, 2};
             };
         }
         return new int[]{1, 1};

@@ -213,6 +213,9 @@ public final class CritterRenderer {
     public static org.overengineer.bettacraft.critters.CritterLooks.Look look(Critter k) {
         int c = CritterGenes.rgb(k.species, k.clientColor, k.clientGrade);
         if (k.species.nerite() || k.species == CritterSpecies.ASSASSIN_SNAIL) c = k.species.wildColor();
+        // M81 part a: the pale shell of a Himalaya Tylomelania with its brown ribs
+        if (k.species == CritterSpecies.TYLOMELANIA_HIMALAYA)
+            return new org.overengineer.bettacraft.critters.CritterLooks.Look(k.species.wildColor(), 0x6A5038, org.overengineer.bettacraft.critters.CritterLooks.Lines.RIBS);
         return org.overengineer.bettacraft.critters.CritterLooks.of(k.species, k.clientColor, c, k.look);
     }
 
@@ -220,7 +223,8 @@ public final class CritterRenderer {
     private static final Map<org.overengineer.bettacraft.critters.CritterLooks.Lines, net.minecraft.resources.ResourceLocation> LINES = Map.of(
             org.overengineer.bettacraft.critters.CritterLooks.Lines.FINE, BettaCraft.id("textures/entity/critters/nerite_lines_fine.png"),
             org.overengineer.bettacraft.critters.CritterLooks.Lines.WIDE, BettaCraft.id("textures/entity/critters/nerite_lines_wide.png"),
-            org.overengineer.bettacraft.critters.CritterLooks.Lines.BANDS, BettaCraft.id("textures/entity/critters/apple_bands.png"));
+            org.overengineer.bettacraft.critters.CritterLooks.Lines.BANDS, BettaCraft.id("textures/entity/critters/apple_bands.png"),
+            org.overengineer.bettacraft.critters.CritterLooks.Lines.RIBS, BettaCraft.id("textures/entity/critters/tylomelania_ribs.png"));
 
     /** M25 part c: the bands of a bee shrimp (by banding grade), tiger stripes, the dots of the cardinal shrimp. */
     private static final ResourceLocation[] BEE = {BettaCraft.id("textures/entity/critters/shrimp_bee_a.png"),
@@ -270,9 +274,24 @@ public final class CritterRenderer {
             case TRUMPET_SNAIL -> 0x8A7A68;
             case ASSASSIN_SNAIL -> 0x6E6A50;
             case TYLOMELANIA -> 0xF0861C; // M25 part c: the orange body of a rabbit snail
+            // M81 part a: the Himalaya black (its colour comes with the golden dots as it grows), gold, dark chocolate
+            case TYLOMELANIA_HIMALAYA -> 0x1C1A18;
+            case TYLOMELANIA_GOLD -> 0xF0BC1E;
+            case TYLOMELANIA_CHOCOLATE -> 0x4A2C1C;
             default -> 0x8A8070;
         };
     }
+
+    /** M81 part a: the golden dots on the black body of a Himalaya Tylomelania (they come with its size), or null. */
+    @Nullable
+    static Map.Entry<ResourceLocation, Integer> footOverlay(Critter k) {
+        if (k.species != CritterSpecies.TYLOMELANIA_HIMALAYA) return null;
+        float grown = Mth.clamp((k.clientSize - 0.45F) / 0.4F, 0F, 1F);
+        if (grown <= 0F) return null;
+        return Map.entry(TYLO_DOTS, CritterGenes.mix(0x1C1A18, 0xF0C040, grown));
+    }
+
+    private static final ResourceLocation TYLO_DOTS = BettaCraft.id("textures/entity/critters/tylomelania_dots.png");
 
     private static int pale(int c) {
         return CritterGenes.mix(c, 0xF0ECE4, 0.35F);
@@ -368,6 +387,7 @@ public final class CritterRenderer {
     private static int overlayKey(Critter k) {
         var bo = bodyOverlay(k);
         if (bo != null) return 1 + (bo.getKey().hashCode() & 0x3FFF);
+        if (footOverlay(k) != null) return 0x4000; // M81 part a (the Himalaya also has ribs: drawn in the same step)
         var lines = look(k).kind();
         return lines == org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE ? 0 : 0x8000 + lines.ordinal();
     }
@@ -486,6 +506,14 @@ public final class CritterRenderer {
                 int oc = soft ? CritterGenes.mix(bo.getValue(), 0xF4ECE0, 0.45F) : bo.getValue();
                 CritterMesh.partMatrix(bodyPart, base, baseN, GM, GN);
                 bodyMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(bo.getKey())), argb(alive ? oc : dead(oc)), light, ov, cull);
+            }
+            // M81 part a: the golden dots on the foot of a Himalaya Tylomelania
+            var fo = footOverlay(k);
+            ModelPart footPart = group(m, "foot");
+            CritterMesh footMesh = baked.mesh("foot");
+            if (fo != null && footPart != null && footMesh != null && alive && !k.buried) {
+                CritterMesh.partMatrix(footPart, base, baseN, GM, GN);
+                footMesh.draw(GM, GN, buffers.getBuffer(RenderType.entityCutoutNoCull(fo.getKey())), argb(alive ? fo.getValue() : dead(fo.getValue())), light, ov, cull);
             }
             // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
             if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {
