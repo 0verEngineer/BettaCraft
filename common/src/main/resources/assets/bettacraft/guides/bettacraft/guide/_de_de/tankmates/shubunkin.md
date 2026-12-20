@@ -44,5 +44,5 @@ Wie der Goldfisch: bei 18–24 °C streut eine Gruppe ihre Eier über feine Pfla
 
 ## Bezug
 
-* **Fahrender Händler** (übliche Angebote): 6 für 11 Smaragde; eins von 43 in diesem Angebot.
+* **Fahrender Händler** (übliche Angebote): 6 für 11 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).

@@ -101,6 +101,9 @@ schwärmen mit ihresgleichen, ruhen am Boden oder saugen sich ans Glas, und jede
 | <ItemImage id="bettacraft:stickleback_bucket" /> [Dreistachliger Stichling](tankmates/stickleback.md) | 2–22 | – | zu kühl | laicht in Höhlen, das Männchen bewacht |
 | <ItemImage id="bettacraft:golden_orfe_bucket" /> [Goldorfe](tankmates/golden_orfe.md) | 4–25 | 5 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
 | <ItemImage id="bettacraft:pumpkinseed_bucket" /> [Gemeiner Sonnenbarsch](tankmates/pumpkinseed.md) | 4–30 | – | nein (groß, zupft Flossen) | Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut |
+| <ItemImage id="bettacraft:sparkling_gourami_bucket" /> [Knurrender Zwerggurami](tankmates/sparkling_gourami.md) | 22–30 | 4 | ja | baut ein Schaumnest |
+| <ItemImage id="bettacraft:white_cloud_minnow_bucket" /> [Kardinalfisch](tankmates/white_cloud_minnow.md) | 10–24 | 6 | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
+| <ItemImage id="bettacraft:lyretail_killi_bucket" /> [Bunter Prachtkärpfling](tankmates/lyretail_killi.md) | 21–27 | – | zu kühl | Freilaicher (feinblättrige Pflanzen, Laichmop) |
 
 ## In diesem Kapitel
 

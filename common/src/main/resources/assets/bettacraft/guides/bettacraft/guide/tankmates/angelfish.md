@@ -50,10 +50,10 @@ At 26–29 °C a pair forms: the male and the nearest free female clean a **broa
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.17–0.21 % per swing (about 1 in 485–574 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.17–0.2 % per swing (about 1 in 494–585 swings).
 * **Wild** in jungle water, alone (spawn weight 2) (config `features.tankmates.cichlids`).
-* **Wandering trader** (usual offers): 2 for 5 emeralds; one of 43 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.cichlids`).
+* **Wandering trader** (usual offers): 2 for 5 emeralds; one of 45 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.cichlids`).
 * **[Breeding](breeding.md)**: Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

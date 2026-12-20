@@ -54,6 +54,10 @@ only the look: the stocking, the breeding and the fish's data stay the same, so 
 
 ![The same tank at Normal (left) and Large (right)](images/betta_sizes.png)
 
+## Behaviour
+
+At night in a dark tank a betta rests just under the surface, on the betta hammock or a leaf if there is one, and turns paler; a hungry one begs at the glass in front of you. More: [Animal behaviour](aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * **Wild** in swamps, in groups of 1–2 (spawn weight 8).

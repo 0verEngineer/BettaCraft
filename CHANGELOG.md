@@ -7,6 +7,24 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- New species: three more **Tylomelania** of the Sulawesi lakes, each a species of its own (they do not cross): the
+  **Himalaya** (*T. marwotoae*: a black body with golden dots under a pale, ribbed shell; the young are black and get their dots
+  as they grow), the **gold** and the **chocolate** Tylomelania; jungle net, wild and a rare trader offer
+  (`features.invertebrates.sulawesi`). The old one is now called **Orange Tylomelania** (saved animals keep their id).
+- New fish: the **sparkling gourami** (*Trichopsis pumila*; the males croak, a procedural purring you hear outside the tank;
+  `features.tankmates.gouramis`), the **white cloud mountain minnow** (*Tanichthys albonubes*, with its gold form; 10-24 °C, no
+  heater, a pond fish in summer; `features.tankmates.communityFish`) and the **lyretail killifish** (*Aphyosemion australe*, with
+  its gold form; a new group Killifish, `features.tankmates.killifish`). Handbook pages, quest Killifish.
+- **Animal behaviour** (`features.visuals.animalBehaviour`, handbook page *Animal behaviour*): turtles pull in their head and
+  legs when hurt, when a player walks up to them (not sneaking) and after a box or bucket; the tortoise sleeps pulled in at
+  night and digs in halfway to brumate; water turtles dive off the land when a player comes running. Fish rest at night in a
+  dark tank and turn pale (bettas rest under the surface or on the betta hammock); hungry cichlids, puffers, pond fish and
+  bettas beg at the glass in front of a player; puffers blow themselves up when hurt; stingrays dig into the substrate. Snails
+  pull into their shells in water that does not suit them and racer nerites climb out of bad water (a warning in the tank
+  log); shrimp moult and leave their skins, gather at the food; crayfish raise their claws at each other. Geckos shed their
+  skin (a crested gecko in dry air badly) and lick their eyes; two male mudskippers display; frogs call while a mister sprays
+  or it rains, and the dart frogs court after it (`features.terrariums.rainCourtship`). Advancement and quest **Animal
+  Watcher**.
 - Recipe viewers: the **+** (recipe transfer) of JEI (NeoForge and Fabric), REI and EMI (Fabric) at the food maker and crucible
   recipes. It puts the ingredients from your inventory into the machine's inputs in the recipe's amounts (2 dried kelp for the
   algae wafers), with shift as many batches as fit in a stack; what lay in the inputs goes back to the inventory, the crucible's

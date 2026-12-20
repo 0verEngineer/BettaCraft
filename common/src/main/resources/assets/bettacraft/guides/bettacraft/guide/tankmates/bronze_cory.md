@@ -58,12 +58,12 @@ raise them in a tank without adults.
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.56–0.67 % per swing (about 1 in 150–177 swings), 1–4 at a time.
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.26–0.31 % per swing (about 1 in 323–383 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.55–0.65 % per swing (about 1 in 154–183 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.26–0.3 % per swing (about 1 in 329–390 swings), 1–4 at a time.
 * **Wild** in rivers, in groups of 3–6 (spawn weight 4) (config `features.tankmates.moreBottomFish`).
 * **Wild** in jungle water, in groups of 3–6 (spawn weight 3) (config `features.tankmates.moreBottomFish`).
-* **Wandering trader** (usual offers): 6 for 5 emeralds; one of 43 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.moreBottomFish`).
+* **Wandering trader** (usual offers): 6 for 5 emeralds; one of 45 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.moreBottomFish`).
 * **[Breeding](breeding.md)**: Glues its eggs to the glass (after a cool water change).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

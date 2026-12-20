@@ -31,6 +31,10 @@ yellow-green wavy lines on its head. It likes it a little cooler than the slider
 * It grows up in 6 game days and lays eggs into sand or soil (see [turtle breeding](turtle_breeding.md)). Pivotal
   temperature 28.5 °C.
 
+## Behaviour
+
+On the land it slips into the water when you come running; hurt or after a bucket it pulls in its head and legs. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:reeves_turtle_bucket" />: **Wild** in rivers, in groups of 1–2 (spawn weight 3) (config `features.turtles.wildSpawns`).

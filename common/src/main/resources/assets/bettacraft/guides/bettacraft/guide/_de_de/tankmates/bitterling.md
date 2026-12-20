@@ -44,11 +44,11 @@ In der Natur legt das Weibchen seine Eier mit einer Legeröhre in eine lebende T
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,28–0,33 % pro Schwung (etwa 1 von 299–355 Schwüngen), 1–4 auf einmal.
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,42–0,49 % pro Schwung (etwa 1 von 202–239 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,39–0,46 % pro Schwung (etwa 1 von 217–257 Schwüngen), 1–4 auf einmal.
 * **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
 * **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.ponds.pondFish`).
-* **Fahrender Händler** (übliche Angebote): 6 für 4 Smaragde; eins von 43 in diesem Angebot.
+* **Fahrender Händler** (übliche Angebote): 6 für 4 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

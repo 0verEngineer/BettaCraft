@@ -41,6 +41,10 @@ gewachsenen Bromelie eine Kaulquappe, wie in der Natur. Dort braucht sie weder o
 und kommt als Jungfrosch heraus; ein Paludarium ohne Wasser kann so viele Junge aufziehen, wie es Bromelien hat
 (`features.terrariumPlants.bromeliadTadpoles`).
 
+## Verhalten
+
+Sie rufen viel öfter, während der Nebler sprüht oder Regen ins offene Becken fällt; mit `features.terrariums.rainCourtship` balzen sie dann und legen einen Tag lang doppelt so oft. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:dart_frog_box" />: **Wild** auf dem Boden von Dschungeln, in Gruppen von 1–2 (Spawn-Gewicht 4) (Config `features.terrariums.wildHerps`).

@@ -51,10 +51,13 @@ bekommt in einem kühlen Becken unsere Pflege und Zucht.
 | [Raubschnecke](invertebrates/assassin_snail.md) | 20–30 | Paar | kaum |
 | [Bienengarnele](invertebrates/caridina.md) | 18–26 | Paar | kaum |
 | [Kardinalgarnele](invertebrates/sulawesi_shrimp.md) | 25–31 | Paar | kaum |
-| [Tylomelania-Schnecke](invertebrates/tylomelania.md) | 24–30 | Paar | etwas |
+| [Orangene Kaninchenschnecke](invertebrates/tylomelania.md) | 24–30 | Paar | etwas |
 | [Floridakrebs](invertebrates/florida_crayfish.md) | 15–28 | Paar | kaum |
 | [Marmorkrebs](invertebrates/marbled_crayfish.md) | 12–30 | ein Tier genügt | kaum |
 | [Amano-Garnele](brackish/amano_shrimp.md) | 18–28 | Paar | etwas |
+| [Himalaya-Turmdeckelschnecke](invertebrates/tylomelania_himalaya.md) | 23–28 | Paar | etwas |
+| [Goldene Kaninchenschnecke](invertebrates/tylomelania_gold.md) | 24–30 | Paar | etwas |
+| [Schoko-Kaninchenschnecke](invertebrates/tylomelania_chocolate.md) | 24–30 | Paar | etwas |
 | [Zwergkrallenfrosch](invertebrates/dwarf_clawed_frog.md) | 20–28 | nein | nein |
 
 ## In diesem Kapitel

@@ -44,11 +44,11 @@ At 16–22 °C the female lays her eggs in rings round plant stems (fine plants,
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.28–0.33 % per swing (about 1 in 299–355 swings), 1–4 at a time.
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.67–0.79 % per swing (about 1 in 126–150 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings), 1–4 at a time.
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.62–0.74 % per swing (about 1 in 136–161 swings), 1–4 at a time.
 * **Wild** in rivers, in groups of 3–6 (spawn weight 2) (config `features.ponds.pondFish`).
 * **Wild** in swamps, in groups of 3–6 (spawn weight 4) (config `features.ponds.pondFish`).
-* **Wandering trader** (usual offers): 8 for 5 emeralds; one of 43 in this offer.
+* **Wandering trader** (usual offers): 8 for 5 emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

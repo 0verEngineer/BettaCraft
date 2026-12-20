@@ -31,6 +31,10 @@ gelbgrüne Wellenlinien am Kopf. Sie mag es etwas kühler als die Schmuckschildk
 * Sie wächst in 6 Spieltagen heran und legt Eier in Sand oder Erde (siehe [Schildkrötenzucht](turtle_breeding.md)).
   Pivottemperatur 28,5 °C.
 
+## Verhalten
+
+Auf dem Land springt sie ins Wasser, wenn du herangerannt kommst; verletzt oder nach einem Eimer zieht sie Kopf und Beine ein. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:reeves_turtle_bucket" />: **Wild** in Flüssen, in Gruppen von 1–2 (Spawn-Gewicht 3) (Config `features.turtles.wildSpawns`).

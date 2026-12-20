@@ -69,6 +69,10 @@ Garnelen verdirbt Überfüttern das Wasser kaum.
 * Futter: Ein Becken bildet etwas von selbst; Pflanzen und Algen geben mehr. Eine große Kolonie braucht Reste des
   Fischfutters.
 
+## Verhalten
+
+Alle paar Tage häutet sich eine Garnele und lässt ihre blasse Haut am Boden liegen (die anderen fressen sie); nach dem Füttern sammeln sie sich dort, wo das Futter abgesunken ist. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 9,1–11 % pro Schwung (etwa 1 von 9–11 Schwüngen), 1–3 auf einmal.
