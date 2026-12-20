@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  */
 class CritterSimTest {
     /** A 4x2x2 tank at the origin with a flat floor (1/32), an optional rock in the middle and water up to {@code surface}. */
-    static final class Box implements CritterMovement.Terrain {
+    static class Box implements CritterMovement.Terrain {
         double surface = 1.9;
         double rockTop = -1;
         boolean day = true;
@@ -496,5 +496,83 @@ class CritterSimTest {
         assertEquals(a.eggs, back.eggs);
         assertEquals(Critter.GLASS_WEST, back.face);
         assertEquals(clutch.face, CritterObject.load(clutch.save()).face);
+    }
+
+    /**
+     * A planted floor in pixel columns (1/16 block along x): every column has a solid stack from the floor up to {@code top(x)}
+     * and, optionally, a leaf from {@code leafLo} to {@code leafHi} with free water under it (an overhang). The ground "at or
+     * below y" like {@code TankTerrain#groundAt}: inside a stack or the leaf its top, else the next surface below.
+     */
+    static final class Planted extends Box {
+        java.util.function.DoubleUnaryOperator top = x -> 1.0 / 32;
+        java.util.function.DoublePredicate leaf = x -> false;
+        double leafLo = 0.25, leafHi = 0.3125;
+
+        @Override
+        public double groundAt(double x, double y, double z) {
+            if (Double.isNaN(ground(x, z))) return Double.NaN;
+            double px = Math.floor(x * 16) / 16, t = top.applyAsDouble(px);
+            boolean l = leaf.test(px);
+            if (l && y >= leafLo) return leafHi; // in the leaf or above it: on the leaf
+            return t; // in the stack or above it, under the leaf: the top of the stack
+        }
+
+        @Override
+        public double ground(double x, double z) {
+            double g = super.ground(x, z);
+            if (Double.isNaN(g)) return g;
+            double px = Math.floor(x * 16) / 16;
+            return leaf.test(px) ? leafHi : top.applyAsDouble(px);
+        }
+    }
+
+    /** Turns of the height (up, then down, or down, then up) of a shrimp walking along x over {@code t} for {@code secs} steps. */
+    private static int[] walkAlong(Planted t, double y0, int secs) {
+        Critter c = adult(1, CritterSpecies.NEOCARIDINA, true);
+        c.x = 0.5;
+        c.z = 1.0;
+        c.y = y0;
+        int flips = 0, ups = 0;
+        double last = 0;
+        Random rnd = new Random(3);
+        for (int i = 0; i < secs; i++) {
+            c.idle = 0;
+            c.tx = 3.5;
+            c.tz = 1.0;
+            c.goalFace = 0;
+            double y = c.y;
+            CritterMovement.step(c, t, rnd);
+            if (c.face != Critter.FLOOR) break;
+            double dy = c.y - y;
+            if (Math.abs(dy) > 0.02) {
+                ups++;
+                if (Math.abs(last) > 0.02 && Math.signum(dy) != Math.signum(last)) flips++;
+            }
+            last = dy;
+            if (c.x >= 3.4) break;
+        }
+        return new int[] {flips, ups};
+    }
+
+    /**
+     * M80.8 bugfix: a shrimp walking on the floor under the leaves of a bush (every second pixel column has a leaf 0.25 blocks
+     * up, free water under it) stays on the floor; up to 1.68.0 it popped up onto every leaf within half a block and dropped down
+     * again beside it, up and down every second.
+     */
+    @Test
+    void shrimpWalksUnderLeavesWithoutPoppingUpOntoThem() {
+        Planted t = new Planted();
+        t.leaf = x -> Math.floorMod((int) Math.round(x * 16), 2) == 0;
+        int[] r = walkAlong(t, 1.0 / 32, 60);
+        assertEquals(0, r[1], "the height changed " + r[1] + " times (" + r[0] + " turns) walking under the leaves");
+    }
+
+    /** M80.8 bugfix: on top of a bush with leaves of uneven height (a pixel lower every second column) it does not dip into each gap. */
+    @Test
+    void shrimpWalksOverUnevenLeavesWithoutPendulum() {
+        Planted t = new Planted();
+        t.top = x -> Math.floorMod((int) Math.round(x * 16), 2) == 0 ? 0.30 : 0.24;
+        int[] r = walkAlong(t, 0.30, 60);
+        assertTrue(r[0] <= 1, "the height turned around " + r[0] + " times walking over the leaves (" + r[1] + " steps up or down)");
     }
 }
