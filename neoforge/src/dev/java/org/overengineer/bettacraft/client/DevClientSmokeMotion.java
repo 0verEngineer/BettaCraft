@@ -379,7 +379,7 @@ final class DevClientSmokeMotion {
                 if (d > 1e-5 && k.face == Critter.FLOOR) {
                     // the legs as CritterRenderer draws them: walking when the animal moved in the last update (Critter#moving), near the
                     // camera (the detail distance), their phase from the time
-                    var cam = mc.gameRenderer.getMainCamera().getPosition();
+                    var cam = mc.gameRenderer.getMainCamera().position();
                     boolean near = org.overengineer.bettacraft.client.render.AnimationLod.critterLevel(cam.distanceToSqr(p[0], p[1], p[2]),
                             org.overengineer.bettacraft.config.ClientConfig.critterDetailDistance()) == 0;
                     double ph = org.overengineer.bettacraft.client.render.CritterRenderer.legPhase(k, time);
