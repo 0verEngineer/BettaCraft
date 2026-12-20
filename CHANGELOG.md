@@ -73,6 +73,12 @@ version as release notes.
   substrate of every floor height (a floor pseudo section per world section). GameTests `OverhangFloorGameTests`, client smoke
   `-Psmoketestm804`, the showcase station "Form: Überhang".
 
+### Minecraft 26.2
+- Recipe transfer: EMI has no build for 26.2 (Modrinth, CurseForge 580555 and maven.terraformersmc.com checked
+  2026-12-20), so the + and the fertilizer maker's page are in JEI (both loaders) and REI (Fabric). The client has no
+  recipe book of the server since 1.21.2: the viewers find the food maker and crucible recipes (and the id the server gets)
+  in Bettacraft's recipe sync. Fast Craft Book 0.2.25 for 26.2 is in the dev mod manifest (`-Pfcb`, both loaders).
+
 ## [1.68.0] - 2026-12-18
 
 Big, densely stocked tanks draw much faster: in front of a 6 x 3 x 3 tank like a player's (about 140 shrimp and snails, a wall
