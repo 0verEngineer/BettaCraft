@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -41,9 +41,9 @@ import org.slf4j.LoggerFactory;
  */
 final class DevClientSmokeM805 {
     private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
-    private static final ResourceLocation WAFER = BettaCraft.id("food_maker/algae_wafer");
-    private static final ResourceLocation PELLETS = BettaCraft.id("food_maker/betta_pellets");
-    private static final ResourceLocation STEEL = BettaCraft.id("stainless_steel_ingot_from_crucible");
+    private static final Identifier WAFER = BettaCraft.id("food_maker/algae_wafer");
+    private static final Identifier PELLETS = BettaCraft.id("food_maker/betta_pellets");
+    private static final Identifier STEEL = BettaCraft.id("stainless_steel_ingot_from_crucible");
 
     private record Step(int delay, Runnable action) {}
 
@@ -84,8 +84,8 @@ final class DevClientSmokeM805 {
     // ------------------------------------------------------------------ the scene
 
     private void build(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        ServerLevel level = p.level();
+        level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         level.setDayTime(6000);
         BlockPos b = p.blockPosition().offset(0, 0, 3);
         for (BlockPos q : BlockPos.betweenClosed(b.offset(-3, -1, -4), b.offset(4, 3, 3))) {
@@ -96,7 +96,7 @@ final class DevClientSmokeM805 {
         p.getAbilities().mayfly = true;
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
-        p.teleportTo(level, b.getX() + 1.5, b.getY(), b.getZ() - 2.5, 0F, 30F);
+        p.teleportTo(level, b.getX() + 1.5, b.getY(), b.getZ() - 2.5, java.util.Set.of(), 0F, 30F, false);
         maker = b;
         crucible = b.east(2);
         reset(p);
@@ -105,7 +105,7 @@ final class DevClientSmokeM805 {
 
     /** Empty machines, the pellets chosen, 2 blaze rods of fuel, the inventory: 3 batches of algae wafers, one melt of steel. */
     private void reset(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
+        ServerLevel level = p.level();
         p.closeContainer();
         p.getInventory().clearContent();
         if (level.getBlockEntity(maker) instanceof FoodMakerBlockEntity m) {
@@ -120,8 +120,8 @@ final class DevClientSmokeM805 {
         give(p, STEEL, 1);
     }
 
-    private void give(ServerPlayer p, ResourceLocation id, int sets) {
-        var h = p.serverLevel().getRecipeManager().byKey(id).orElse(null);
+    private void give(ServerPlayer p, Identifier id, int sets) {
+        var h = p.level().recipeAccess().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id)).orElse(null);
         if (h == null) {
             problem("no recipe " + id);
             return;
@@ -131,7 +131,7 @@ final class DevClientSmokeM805 {
 
     private void open(BlockPos at) {
         server(p -> {
-            if (p.serverLevel().getBlockEntity(at) instanceof net.minecraft.world.MenuProvider be) Platform.get().openMenu(p, be, buf -> buf.writeBlockPos(at));
+            if (p.level().getBlockEntity(at) instanceof net.minecraft.world.MenuProvider be) Platform.get().openMenu(p, be, buf -> buf.writeBlockPos(at));
         });
     }
 
@@ -158,7 +158,7 @@ final class DevClientSmokeM805 {
         then(20, () -> {
             checkInputs(viewer + " food maker", WAFER, 1);
             server(p -> {
-                if (p.serverLevel().getBlockEntity(maker) instanceof FoodMakerBlockEntity m && !WAFER.equals(m.selected())) {
+                if (p.level().getBlockEntity(maker) instanceof FoodMakerBlockEntity m && !WAFER.equals(m.selected())) {
                     problem(viewer + ": the food maker chose " + m.selected() + ", not the algae wafers");
                 }
             });
@@ -212,15 +212,15 @@ final class DevClientSmokeM805 {
     }
 
     /** The open menu's inputs hold the recipe's ingredients in their amounts (as the client sees them). */
-    private void checkInputs(String what, ResourceLocation id, int sets) {
+    private void checkInputs(String what, Identifier id, int sets) {
         LOGGER.info("[smoketest] M80.5 {}: the server's last transfer {}, last refusal {}", what, RecipeTransfer.lastForTest, RecipeTransfer.lastRefusalForTest);
-        var h = mc.getConnection().getRecipeManager().byKey(id).orElse(null);
+        Object h = RecipeTransfer.clientRecipe(id); // ports: the client has the recipes of our recipe sync only
         AbstractContainerMenu menu = mc.player.containerMenu;
         if (h == null || !RecipeTransfer.supports(menu)) {
             problem(what + ": no recipe or no machine window");
             return;
         }
-        List<SizedIngredient> in = RecipeTransfer.ingredients(h.value());
+        List<SizedIngredient> in = RecipeTransfer.ingredients(h);
         List<String> got = new ArrayList<>();
         for (int i = 0; i < RecipeTransfer.INPUTS; i++) {
             ItemStack s = menu.slots.get(i).getItem();
@@ -232,22 +232,22 @@ final class DevClientSmokeM805 {
 
     // ------------------------------------------------------------------ the viewers (JEI here, REI / EMI in the Fabric dev class)
 
-    private void showPage(String viewer, ResourceLocation id) {
+    private void showPage(String viewer, Identifier id) {
         boolean shown = viewer.equals("jei") ? org.overengineer.bettacraft.compat.jei.BettaCraftJeiPlugin.showRecipeForTest(id)
                 : "ok".equals(fabric("open", viewer, id, false));
         if (!shown) problem(viewer + ": no page for " + id);
     }
 
-    private String transfer(String viewer, ResourceLocation id, boolean doIt) {
+    private String transfer(String viewer, Identifier id, boolean doIt) {
         if (viewer.equals("jei")) return org.overengineer.bettacraft.compat.jei.BettaCraftJeiPlugin.transferForTest(mc.player.containerMenu, mc.player, id, false, doIt);
         return fabric("transfer", viewer, id, doIt);
     }
 
     /** REI and EMI live in the Fabric dev class {@code RecipeViewerM805Checks} (reflection: only there on Fabric). */
-    private String fabric(String what, String viewer, ResourceLocation id, boolean doIt) {
+    private String fabric(String what, String viewer, Identifier id, boolean doIt) {
         try {
             Class<?> c = Class.forName("org.overengineer.bettacraft.client.RecipeViewerM805Checks");
-            return (String) c.getDeclaredMethod(what, String.class, AbstractContainerScreen.class, ResourceLocation.class, boolean.class)
+            return (String) c.getDeclaredMethod(what, String.class, AbstractContainerScreen.class, Identifier.class, boolean.class)
                     .invoke(null, viewer, machineScreen, id, doIt);
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.error("[smoketest] M80.5 {} {} threw", viewer, what, e);
@@ -265,15 +265,15 @@ final class DevClientSmokeM805 {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
         });
-        fcbMachine("food", true, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
-        fcbMachine("crucible", false, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
+        fcbMachine("food", true, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
+        fcbMachine("crucible", false, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
         then(1, () -> {
             mc.options.guiScale().set(old[0]);
             mc.resizeDisplay();
         });
     }
 
-    private void fcbMachine(String name, boolean food, String search, net.minecraft.world.item.Item result, String category, ResourceLocation id) {
+    private void fcbMachine(String name, boolean food, String search, net.minecraft.world.item.Item result, String category, Identifier id) {
         then(1, () -> server(this::reset));
         then(10, () -> open(food ? maker : crucible));
         then(80, () -> { // the book builds its index while the window opens
@@ -418,7 +418,7 @@ final class DevClientSmokeM805 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -442,6 +442,6 @@ final class DevClientSmokeM805 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m805_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m805_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }

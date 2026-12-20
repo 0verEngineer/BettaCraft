@@ -165,7 +165,7 @@ public final class RecipeTransferGameTests {
     /** The crucible: four iron, a coal and a quartz in the inputs, the blaze rod in the fuel slot and the output untouched. */
     @GameTest(template = EMPTY, batch = "bettacraft_m805", timeoutTicks = 40)
     public static void recipeTransferFillsTheCrucibleAndLeavesTheFuel(GameTestHelper h) {
-        if (!RecipeTransfer.enabled() || h.getLevel().getRecipeManager().byKey(STEEL).isEmpty()) { // stainless steel off: no melt
+        if (!RecipeTransfer.enabled() || h.getLevel().recipeAccess().byKey(key(STEEL)).isEmpty()) { // stainless steel off: no melt
             h.succeed();
             return;
         }
