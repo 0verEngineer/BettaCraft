@@ -244,7 +244,7 @@ public final class RecipeTransfer {
             }
             menu.slots.get(i).set(want.copy());
         }
-        for (ItemStack t : out) if (!t.isEmpty()) player.getInventory().placeItemBackInInventory(t);
+        for (ItemStack t : out) if (!t.isEmpty()) player.getInventory().placeItemBackInInventory(t, net.minecraft.util.Prediction.SERVER_ONLY);
         if (menu instanceof FoodMakerMenu fm && fm.blockEntity() != null) fm.blockEntity().select(id);
         menu.broadcastChanges();
         lastForTest = id + " x" + plan.sets();

@@ -166,7 +166,9 @@ final class DevClientSmokeM805 {
         });
         // a dried kelp short: the "+" is refused (only checked, nothing sent)
         then(1, () -> server(p -> {
-            p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.DRIED_KELP), -1, p.inventoryMenu.getCraftSlots());
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) { // 26.3: clearOrCountMatchingItems takes other arguments
+                if (p.getInventory().getItem(i).is(Items.DRIED_KELP)) p.getInventory().setItem(i, ItemStack.EMPTY);
+            }
             if (p.containerMenu instanceof FoodMakerMenu fm) for (int i = 0; i < RecipeTransfer.INPUTS; i++) fm.slots.get(i).set(ItemStack.EMPTY);
             p.getInventory().add(new ItemStack(Items.DRIED_KELP, 1));
             p.containerMenu.broadcastChanges();
