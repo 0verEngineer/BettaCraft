@@ -495,7 +495,9 @@ final class TankmateBehaviour {
         }
         Vec3 t = band(w, s, clamp(w, lead.position().add(offset)));
         double d = fish.position().distanceTo(t);
-        if (!pathFree(server, fish.position(), t)) t = band(w, s, clamp(w, lead.position()));
+        // no way to its place beside the leader: closer to the leader, but still at its own place (each one went right onto the
+        // leader's spot before; with no pushing in tanks since M80.1 the whole school sat on that one point)
+        if (!pathFree(server, fish.position(), t)) t = band(w, s, clamp(w, lead.position().add(offset.scale(0.35))));
         go(t, d > 1.5 ? 1.3 : 0.85, Mode.CRUISE);
         ticks = 12 + r.nextInt(18);
     }
@@ -870,12 +872,7 @@ final class TankmateBehaviour {
     private boolean pathFree(ServerLevel server, Vec3 a, Vec3 b) {
         TankBlockEntity c = TankInhabitants.resolveController(server, fish);
         if (c == null || c.getTank().regionId() < 0) return true;
-        double len = a.distanceTo(b);
-        int steps = Math.max(1, (int) Math.ceil(len * 8));
-        for (int i = 1; i <= steps; i++) {
-            if (InteriorObstacles.blocked(server.getServer(), c.getTank(), a.lerp(b, i / (double) steps))) return false;
-        }
-        return true;
+        return InteriorObstacles.lineFree(server.getServer(), c.getTank(), a, b);
     }
 
     private final org.overengineer.bettacraft.tank.interior.PathFollower path = new org.overengineer.bettacraft.tank.interior.PathFollower();
