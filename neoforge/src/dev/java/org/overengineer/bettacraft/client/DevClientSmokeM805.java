@@ -213,6 +213,7 @@ final class DevClientSmokeM805 {
 
     /** The open menu's inputs hold the recipe's ingredients in their amounts (as the client sees them). */
     private void checkInputs(String what, ResourceLocation id, int sets) {
+        LOGGER.info("[smoketest] M80.5 {}: the server's last transfer {}, last refusal {}", what, RecipeTransfer.lastForTest, RecipeTransfer.lastRefusalForTest);
         var h = mc.getConnection().getRecipeManager().byKey(id).orElse(null);
         AbstractContainerMenu menu = mc.player.containerMenu;
         if (h == null || !RecipeTransfer.supports(menu)) {
@@ -257,8 +258,19 @@ final class DevClientSmokeM805 {
     // ------------------------------------------------------------------ Fast Craft Book (reflection: no compile dependency)
 
     private void fcbPart() {
+        // GUI scale 2: room for the book beside the window (at the window's default scale 4 there is none and the book stays shut)
+        int[] old = {0};
+        then(1, () -> {
+            old[0] = mc.options.guiScale().get();
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
         fcbMachine("food", true, "algae", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("algae_wafer")), "food_maker", WAFER);
         fcbMachine("crucible", false, "stainless", net.minecraft.core.registries.BuiltInRegistries.ITEM.get(BettaCraft.id("stainless_steel_ingot")), "crucible", STEEL);
+        then(1, () -> {
+            mc.options.guiScale().set(old[0]);
+            mc.resizeDisplay();
+        });
     }
 
     private void fcbMachine(String name, boolean food, String search, net.minecraft.world.item.Item result, String category, ResourceLocation id) {
@@ -273,10 +285,17 @@ final class DevClientSmokeM805 {
             List<String> cats = fcbCategories(panel);
             LOGGER.info("[smoketest] M80.5 fast craft book at the {}: station categories {}", name, cats);
             if (cats.stream().noneMatch(c -> c.contains(category))) problem("fast craft book: the " + name + " window's book has no " + category + " category: " + cats);
-            call(panel, "debugSetOpen", new Class<?>[]{boolean.class}, true);
-            call(panel, "debugSearch", new Class<?>[]{String.class}, search);
-            shot("fcb_" + name + "_book");
+            if (!fcbOpen(panel)) {
+                // the book button beside the window, pressed the way the loader's screen events pass it to the book
+                int[] t = (int[]) call(panel, "debugToggleCenter", new Class<?>[0]);
+                if (t != null) fcbClick(t[0], t[1]);
+            }
         });
+        then(20, () -> {
+            Object panel = fcb("org.overengineer.fastcraftbook.ui.BookController", "panel");
+            if (panel != null) call(panel, "debugSearch", new Class<?>[]{String.class}, search);
+        });
+        then(20, () -> shot("fcb_" + name + "_book"));
         then(30, () -> {
             Object panel = fcb("org.overengineer.fastcraftbook.ui.BookController", "panel");
             int pos = panel == null ? -1 : fcbFind(panel, result);
@@ -287,14 +306,11 @@ final class DevClientSmokeM805 {
             }
             if (!Boolean.TRUE.equals(call(panel, "debugEntryCraftable", new Class<?>[]{int.class}, pos))) problem("fast craft book: " + result + " not craftable");
             int[] c = (int[]) call(panel, "debugCellCenter", new Class<?>[]{int.class}, pos);
-            if (c == null) return;
-            Class<?> ctl = cls("org.overengineer.fastcraftbook.ui.BookController");
-            try {
-                ctl.getMethod("onMousePressed", net.minecraft.client.gui.screens.Screen.class, double.class, double.class, int.class).invoke(null, mc.screen, (double) c[0], (double) c[1], 0);
-                ctl.getMethod("onMouseReleased", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.screen);
-            } catch (ReflectiveOperationException | RuntimeException e) {
-                problem("fast craft book: the click threw " + e);
+            if (c == null) {
+                problem("fast craft book: the " + result + " entry has no cell on screen (book shut?)");
+                return;
             }
+            fcbClick(c[0], c[1]);
         });
         then(30, () -> {
             checkInputs("fast craft book " + name, id, 1);
@@ -302,6 +318,30 @@ final class DevClientSmokeM805 {
         });
         then(1, () -> server(ServerPlayer::closeContainer));
         then(5, () -> mc.setScreen(null));
+    }
+
+    /** Whether the book is open (its static, package-private isOpen). */
+    private boolean fcbOpen(Object panel) {
+        try {
+            var m = panel.getClass().getDeclaredMethod("isOpen");
+            m.setAccessible(true);
+            return Boolean.TRUE.equals(m.invoke(null));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** A left click on the book: press and release through Fast Craft Book's screen hooks (what the loader's screen events call). */
+    private void fcbClick(int x, int y) {
+        Class<?> ctl = cls("org.overengineer.fastcraftbook.ui.BookController");
+        try {
+            Object used = ctl.getMethod("onMousePressed", net.minecraft.client.gui.screens.Screen.class, double.class, double.class, int.class)
+                    .invoke(null, mc.screen, (double) x, (double) y, 0);
+            ctl.getMethod("onMouseReleased", net.minecraft.client.gui.screens.Screen.class).invoke(null, mc.screen);
+            LOGGER.info("[smoketest] M80.5 fast craft book click at {} {}: {}", x, y, used);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            problem("fast craft book: the click threw " + e);
+        }
     }
 
     private List<String> fcbCategories(Object panel) {
