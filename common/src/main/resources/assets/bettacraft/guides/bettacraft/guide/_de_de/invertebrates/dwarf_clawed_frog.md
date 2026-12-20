@@ -61,7 +61,7 @@ Infusorien-Kultur sind das beste Zuchtbecken.
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 1,3 % pro Schwung (etwa 1 von 76 Schwüngen).
-* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 4,2–4,8 % pro Schwung (etwa 1 von 21–24 Schwüngen).
+* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 3,9–4,5 % pro Schwung (etwa 1 von 22–25 Schwüngen).
 * **Wild** in Sümpfen, in Gruppen von 1–2 (Spawn-Gewicht 3) (Config `features.frogs.wildSpawns`).
 * **Wild** in Dschungelgewässern, in Gruppen von 1–2 (Spawn-Gewicht 4) (Config `features.frogs.wildSpawns`).
 * **Fahrender Händler** (seltene Angebote): 1 für 6 Smaragde.

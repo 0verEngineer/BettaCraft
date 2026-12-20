@@ -57,6 +57,10 @@ hin- und herschalten.
 
 ![Dasselbe Becken in Normal (links) und Groß (rechts)](images/betta_sizes.png)
 
+## Verhalten
+
+Nachts im dunklen Becken ruht ein Betta knapp unter der Oberfläche, auf der Betta-Hängematte oder einem Blatt, wenn es eines gibt, und wird blasser; ein hungriger bettelt vor dir an der Scheibe. Mehr: [Verhalten der Tiere](aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * **Wild** in Sümpfen, in Gruppen von 1–2 (Spawn-Gewicht 8).

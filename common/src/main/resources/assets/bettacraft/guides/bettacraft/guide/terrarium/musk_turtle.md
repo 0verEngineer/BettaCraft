@@ -37,6 +37,10 @@ a root to bask.
   at both ends of the temperature range and males in the middle (22 to 26 °C).
 * It grows up in 4 game days. A water bucket catches it outside a tank.
 
+## Behaviour
+
+On the land it slips into the water when you come running; hurt or after a bucket it pulls in its head and legs. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (config `features.turtles.wildSpawns`).

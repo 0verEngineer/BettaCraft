@@ -46,6 +46,10 @@ Becken für das ausgewachsene Tier, nicht für den Schlüpfling.
 * Sie wächst in 8 Spieltagen heran.
 * Sie legt Eier in Sand oder Erde auf dem Land: siehe [Schildkrötenzucht](turtle_breeding.md). Pivottemperatur 29,2 °C.
 
+## Verhalten
+
+Auf dem Land springt sie ins Wasser, wenn du herangerannt kommst; verletzt oder nach einem Eimer zieht sie Kopf und Beine ein. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in Sümpfen, in Gruppen von 1–2 (Spawn-Gewicht 4) (Config `features.turtles.wildSpawns`).

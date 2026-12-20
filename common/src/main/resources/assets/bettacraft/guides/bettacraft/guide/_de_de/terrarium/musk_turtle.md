@@ -37,6 +37,10 @@ oder auf eine Wurzel, um sich zu sonnen.
   Weibchen an beiden Enden des Temperaturbereichs und Männchen in der Mitte (22 bis 26 °C).
 * Sie wächst in 4 Spieltagen heran. Ein Wassereimer fängt sie außerhalb eines Beckens.
 
+## Verhalten
+
+Auf dem Land springt sie ins Wasser, wenn du herangerannt kommst; verletzt oder nach einem Eimer zieht sie Kopf und Beine ein. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in Sümpfen, in Gruppen von 1–2 (Spawn-Gewicht 4) (Config `features.turtles.wildSpawns`).

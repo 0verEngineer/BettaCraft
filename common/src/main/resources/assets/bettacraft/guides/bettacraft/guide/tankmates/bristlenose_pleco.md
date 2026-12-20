@@ -51,12 +51,12 @@ Needs a **spawning cave** (decoration) and 23–27 °C. Every male claims a cave
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.28–0.33 % per swing (about 1 in 299–355 swings).
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.44–0.52 % per swing (about 1 in 194–230 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.43–0.51 % per swing (about 1 in 198–234 swings).
 * **Wild** in rivers, alone (spawn weight 2) (config `features.tankmates.wildSpawns`).
 * **Wild** in jungle water, alone (spawn weight 5) (config `features.tankmates.wildSpawns`).
-* **Wandering trader** (usual offers): 2 for 4 emeralds; one of 43 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 22 in this offer (config `features.tankmates.wildSpawns`).
+* **Wandering trader** (usual offers): 2 for 4 emeralds; one of 45 in this offer.
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.wildSpawns`).
 * **[Breeding](breeding.md)**: Spawns in a cave, the male guards.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

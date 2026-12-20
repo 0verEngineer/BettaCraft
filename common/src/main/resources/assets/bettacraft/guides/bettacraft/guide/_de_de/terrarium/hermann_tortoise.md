@@ -60,6 +60,10 @@ Der Klima-Reiter zeigt „in Winterstarre“; das Logbuch notiert Anfang und End
 Sie legt ihre Eier in Sand oder Erde (siehe [Schildkrötenzucht](turtle_breeding.md)). Pivottemperatur 31,5 °C: ein Nest
 braucht Heizmatten unter dem Becken, um warm genug für Weibchen zu werden.
 
+## Verhalten
+
+Sie zieht Kopf und Beine ein, wenn sie verletzt wird, wenn du zu ihr läufst und nach einer Box; nachts schläft sie eingezogen, und zur Winterstarre gräbt sie sich halb ein. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:hermann_tortoise_box" />: **Wild** in Savannen und trockenem Buschland, einzeln (Spawn-Gewicht 4) (Config `features.turtles.wildSpawns`).

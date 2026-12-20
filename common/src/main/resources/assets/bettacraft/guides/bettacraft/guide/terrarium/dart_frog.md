@@ -40,6 +40,10 @@ become froglets at 40 % of their growth. See [amphibians and reptiles](herps.md)
 every half-grown bromeliad, as in the wild. There it needs no open water and no food (the mother feeds it) and leaves as a
 froglet; a paludarium without water can raise as many young as it has bromeliads (`features.terrariumPlants.bromeliadTadpoles`).
 
+## Behaviour
+
+They call much more while the mister sprays or rain falls into the open tank; with `features.terrariums.rainCourtship` they court then and lay twice as often for a day. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:dart_frog_box" />: **Wild** on the floor of jungles, in groups of 1–2 (spawn weight 4) (config `features.terrariums.wildHerps`).

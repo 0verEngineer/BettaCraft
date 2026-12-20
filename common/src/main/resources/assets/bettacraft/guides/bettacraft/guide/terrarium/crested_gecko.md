@@ -33,6 +33,10 @@ glass** and the decoration.
 A pair lays two eggs into sand or soil; the sex is genetic. Morphs: **flame** (a cream back) and **harlequin** (cream
 sides and legs) appear now and then; wild geckos are the brown tiger form.
 
+## Behaviour
+
+Every few days it sheds its skin (half a day pale and patchy); in air that is too dry it sheds badly and the tank log warns. Now and then it licks its eyes. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** on the floor of jungles, alone (spawn weight 3) (config `features.terrariums.wildHerps`).

@@ -44,5 +44,5 @@ Like the goldfish: at 18–24 °C a group scatters its eggs over fine plants or 
 
 ## Obtaining
 
-* **Wandering trader** (usual offers): 6 for 11 emeralds; one of 43 in this offer.
+* **Wandering trader** (usual offers): 6 for 11 emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).

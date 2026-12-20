@@ -33,6 +33,10 @@ Stachelige Kämme laufen über seine Augen und den Rücken hinab; seine breiten 
 Ein Paar legt zwei Eier in Sand oder Erde; das Geschlecht ist genetisch. Morphe: **Flame** (ein cremefarbener Rücken) und
 **Harlequin** (cremefarbene Seiten und Beine) tauchen ab und zu auf; wilde Geckos sind die braune Tiger-Form.
 
+## Verhalten
+
+Alle paar Tage häutet er sich (einen halben Tag blass und fleckig); in zu trockener Luft häutet er sich schlecht, und das Beckenprotokoll warnt. Ab und zu leckt er sich die Augen. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** auf dem Boden von Dschungeln, einzeln (Spawn-Gewicht 3) (Config `features.terrariums.wildHerps`).

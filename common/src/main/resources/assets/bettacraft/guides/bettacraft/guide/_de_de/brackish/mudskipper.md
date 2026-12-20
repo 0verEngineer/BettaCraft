@@ -32,6 +32,10 @@ die an Land lebt: Er atmet über seine feuchte Haut, **hüpft auf seinen kräfti
 * Zum Laichen gräbt er Höhlen in den Schlamm, das klappt im Becken nie: Er vermehrt sich nicht.
 * Er reist in einer Terrarienbox; die Box fängt ihn in Mangrovensümpfen.
 
+## Verhalten
+
+Zwei Männchen imponieren einander: die Rückenflosse hoch, der Kopf erhoben, sie hüpfen aufeinander zu. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+
 ## Bezug
 
 * <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in Mangrovensümpfen, einzeln (Spawn-Gewicht 6) (Config `features.brackish.mudskipper`).

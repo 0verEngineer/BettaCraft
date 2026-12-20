@@ -18,3 +18,4 @@ Shoal fish from the swamps and peat waters of South-East Asia, the homeland of t
 | <ItemImage id="bettacraft:mosquito_rasbora_bucket" /> [Mosquito Rasbora](mosquito_rasbora.md) | 22–28 | 8 | yes | Scatters its eggs (fine plants, spawning mop) |
 | <ItemImage id="bettacraft:zebra_danio_bucket" /> [Zebra Danio](zebra_danio.md) | 18–27 | 6 | too cool | Scatters its eggs (fine plants, spawning mop) |
 | <ItemImage id="bettacraft:celestial_pearl_danio_bucket" /> [Celestial Pearl Danio](celestial_pearl_danio.md) | 20–26 | 6 | too cool | Scatters its eggs (fine plants, spawning mop) |
+| <ItemImage id="bettacraft:white_cloud_minnow_bucket" /> [White Cloud Mountain Minnow](white_cloud_minnow.md) | 10–24 | 6 | too cool | Scatters its eggs (fine plants, spawning mop) |

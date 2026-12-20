@@ -52,6 +52,10 @@ gives birth to **2–5 pups**. The pups are born fully formed and large, so they
 while the tank has room for one more adult by the [size rule](../big_tanks.md), and only as many pups are born as there
 is room for. They do not go into a breeding box, and the other fish do not eat them.
 
+## Behaviour
+
+Resting, it digs itself into the floor when most of it has substrate. More: [Animal behaviour](../aquarium/animal_behaviour.md).
+
 ## Obtaining
 
 * **[Large net](large_net.md)** in jungle water: 1.1 % per swing (about 1 in 88 swings), into an empty transport tub (config `features.bigTanks.bigAnimals`).
