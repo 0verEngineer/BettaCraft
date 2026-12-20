@@ -402,7 +402,27 @@ public enum TankmateSpecies {
     GARIBALDI(d("garibaldi", "Hypsypops rubicundus", Model.DAMSEL, Group.POND, Breeding.NONE, Zone.LOW)
             .size(1.0).hitbox(0.6, 0.5).temp(12, 24).breed(15, 21).quality(0.5).shoal(1).stock(2.5).brood(0, 0).growth(2.0)
             .eats(0.4).territorial().egg(0xE85A08, 0xFF9A30).native_(Water.LUKEWARM_OCEAN, 4).trader(Trade.RARE)
-            .salt(Salinity.Range.MARINE));
+            .salt(Salinity.Range.MARINE)),
+    // ---------------------------------------------------------------- M81 part a: three small fish
+    // the sparkling (pygmy) gourami of the rice fields and ditches of South-East Asia: 3.5 cm, brown with a dark line, blue-green
+    // sparkles and a red-dotted fin seam; the males "croak" with their pectoral fins (a purring heard outside the tank); a foam
+    // nest under a leaf (features.tankmates.gouramis)
+    SPARKLING_GOURAMI(d("sparkling_gourami", "Trichopsis pumila", Model.GOURAMI, Group.GOURAMI, Breeding.FOAM_NEST, Zone.MID)
+            .size(0.3).temp(22, 30).breed(26, 29).quality(0.6).shoal(4).stock(0.3).brood(15, 50).growth(0.9)
+            .eats(0.3).labyrinth().egg(0x8A6A48, 0x3AC0B0).native_(Water.SWAMP, 6).native_(Water.JUNGLE, 2).trader(Trade.COMMON)),
+    // the white cloud mountain minnow of the cool hill streams of southern China: small, slim, a gold line over a dark one, red
+    // fins; 10-24 C (no heater: in a pond through the summer), a shoal near the surface; the gold form of the trade is pale gold
+    // with red fins (features.tankmates.communityFish)
+    WHITE_CLOUD_MINNOW(d("white_cloud_minnow", "Tanichthys albonubes", Model.RASBORA, Group.RASBORA, Breeding.SCATTER, Zone.UPPER)
+            .size(0.33).temp(10, 24).breed(18, 22).quality(0.45).shoal(6).stock(0.3).brood(20, 60).growth(0.9)
+            .eats(0.4).egg(0x8A7A5A, 0xE0402A).native_(Water.RIVER, 5).trader(Trade.COMMON).varieties("wild", "gold")),
+    // the lyretail killifish (Cape Lopez lyretail) of the coastal swamps of Gabon: the male orange-brown with red dots and a
+    // lyre-shaped tail with white and orange tips, the female plain brown; a pair or a trio; the eggs go into moss or a spawning
+    // mop (features.tankmates.killifish)
+    LYRETAIL_KILLI(d("lyretail_killi", "Aphyosemion australe", Model.RAINBOW, Group.KILLIFISH, Breeding.SCATTER, Zone.UPPER)
+            .size(0.45).temp(21, 27).breed(22, 25).quality(0.55).shoal(1).stock(0.4).brood(10, 30).growth(0.9)
+            .eats(0.4).dimorphic().egg(0xC86A2A, 0xE03020).native_(Water.SWAMP, 4).native_(Water.JUNGLE, 3).trader(Trade.RARE)
+            .varieties("wild", "gold"));
 
     /** Body plan of the renderer (and of {@code tools/assetgen/tankmates.py}). */
     public enum Model { TETRA, RASBORA, CORY, PLECO, OTO, KUHLI, LOACH, LIVEBEARER, PLATY, GOURAMI, CLOWN, TANG, GOBY, DAMSEL, SEAHORSE,
@@ -450,7 +470,9 @@ public enum TankmateSpecies {
         /** M49 part b: the archerfish of the mangroves. */
         ARCHERFISH,
         /** M71 part b: the fish of garden ponds (koi, goldfish, shubunkin, the native pond fish, the garibaldi). */
-        POND }
+        POND,
+        /** M81 part a: the killifish (the lyretail killifish). */
+        KILLIFISH }
 
     public enum Breeding {
         /** The female glues the eggs onto the glass, decoration and leaves; a cool water change sets them off (corydoras, otocinclus). */
@@ -587,6 +609,8 @@ public enum TankmateSpecies {
     public boolean longFins(boolean female) {
         return this == ANGELFISH || def.group == Group.GOURAMI || this == GUPPY && !female;
     }
+    /** M81 part a: croaks (the sparkling gourami: an adult male purrs now and then, heard outside the tank). */
+    public boolean croaks() { return this == SPARKLING_GOURAMI; }
     /** M29 part b: a puffer (eats snails, its teeth overgrow without snails or hard food). */
     public boolean puffer() { return def.group == Group.PUFFER; }
     /** M29: a cichlid (open and cave brooders guarding their brood). */
@@ -618,6 +642,7 @@ public enum TankmateSpecies {
         if (puffer()) return Feature.PUFFERS;
         if (barbOrNewLoach()) return Feature.BARBS_AND_LOACHES;
         if (newGourami()) return Feature.GOURAMIS;
+        if (def.group == Group.KILLIFISH) return Feature.KILLIFISH; // M81 part a
         if (communityFish()) return Feature.COMMUNITY_FISH;
         if (this == BRONZE_CORY || this == PANDA_GARRA) return Feature.MORE_BOTTOM_FISH; // M48 part a
         if (this == ARCHERFISH) return Feature.ARCHERFISH; // M49 part b
@@ -691,14 +716,14 @@ public enum TankmateSpecies {
 
     /** M29 part c: the honey, chocolate and pearl gourami (switched with features.tankmates.gouramis). */
     private boolean newGourami() {
-        return this == HONEY_GOURAMI || this == CHOCOLATE_GOURAMI || this == PEARL_GOURAMI;
+        return this == HONEY_GOURAMI || this == CHOCOLATE_GOURAMI || this == PEARL_GOURAMI || this == SPARKLING_GOURAMI; // M81: the sparkling gourami
     }
 
     /** M29 part c: danios, rainbowfish, tetras, molly and swordtail (switched with features.tankmates.communityFish). */
     private boolean communityFish() {
         return switch (this) {
             case ZEBRA_DANIO, CELESTIAL_PEARL_DANIO, FORKTAIL_RAINBOW, NEON_DWARF_RAINBOW, EMPEROR_TETRA, RUMMY_NOSE_TETRA, BLACK_PHANTOM_TETRA,
-                 BLACK_MOLLY, SWORDTAIL -> true;
+                 BLACK_MOLLY, SWORDTAIL, WHITE_CLOUD_MINNOW -> true; // M81 part a: the white cloud minnow
             default -> false;
         };
     }

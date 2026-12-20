@@ -45,6 +45,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FOUNTAIN_SPLASH = register("block.garden_fountain.splash");
     public static final Supplier<SoundEvent> FOUNTAIN_SPLASH_VANILLA = register("block.garden_fountain.splash_vanilla");
 
+    /** M81 part a: the croak of the sparkling gourami (procedural, tools/assetgen/sounds.py). */
+    public static final Supplier<SoundEvent> GOURAMI_CROAK = register("entity.sparkling_gourami.croak");
+
     /** M33 part b: the devices make their sounds ({@code features.sounds.enabled}; on a client: the server's switch). */
     public static boolean devices() {
         return org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.SOUNDS);

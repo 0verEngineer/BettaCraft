@@ -742,7 +742,16 @@ public class TankmateEntity extends AbstractFish {
 
     @Override
     protected SoundEvent getAmbientSound() {
+        // M81 part a: an adult male sparkling gourami croaks now and then (in the water; out of it it only flops)
+        if (species().croaks() && !isFemale() && isInWater() && lifeStage().ordinal() >= LifeStage.SUBADULT.ordinal())
+            return org.overengineer.bettacraft.registry.ModSounds.GOURAMI_CROAK.get();
         return SoundEvents.TROPICAL_FISH_AMBIENT;
+    }
+
+    /** M81 part a: the croaking gourami calls about every half minute (the other fish keep the vanilla interval). */
+    @Override
+    public int getAmbientSoundInterval() {
+        return species().croaks() ? 500 : super.getAmbientSoundInterval();
     }
 
     /** M79.6: drawn at least {@code render.smallAnimalRenderDistance} blocks away, however tiny the hitbox ({@link org.overengineer.bettacraft.entity.RenderReach}). */

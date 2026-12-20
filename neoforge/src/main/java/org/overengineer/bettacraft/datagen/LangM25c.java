@@ -13,7 +13,7 @@ final class LangM25c {
         // animals
         a.accept("critter.bettacraft.caridina", "Bee Shrimp");
         a.accept("critter.bettacraft.sulawesi_shrimp", "Cardinal Shrimp");
-        a.accept("critter.bettacraft.tylomelania", "Tylomelania Snail");
+        a.accept("critter.bettacraft.tylomelania", "Orange Tylomelania"); // M81: renamed (three more Tylomelania)
         a.accept("variety.bettacraft.caridina.wild", "Wild Form");
         for (String line : new String[]{"red", "black"}) {
             String name = "Crystal " + (line.equals("red") ? "Red" : "Black");

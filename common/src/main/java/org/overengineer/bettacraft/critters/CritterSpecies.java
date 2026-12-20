@@ -75,7 +75,18 @@ public enum CritterSpecies {
     // translucent with a dotted line along the side, the strongest algae eater of the small shrimp. It mates in fresh water,
     // but its larvae drift down to the sea: in a tank they only grow up in brackish water ({@link AmanoLarvae})
     AMANO_SHRIMP("amano_shrimp", Group.SHRIMP, Model.SHRIMP, 0.42, 0.08, true, Breeding.PAIR_BERRIED, 0.18, 3.0, 8, 18, 6.0, 18, 28, 0.45, 0.05, 0.5,
-            new String[0], 0x8A8C7A);
+            new String[0], 0x8A8C7A),
+    // M81 part a: three more Tylomelania of the Malili lakes of Sulawesi, each its own species (they do not cross; the first
+    // one, "tylomelania", is the orange one of the trade): the Himalaya (T. marwotoae: a black body with golden dots and a pale,
+    // ribbed shell; the young are black and get their colour as they grow; a little smaller and cooler), the gold (T. sp.
+    // "Gold": a golden yellow body under a dark shell) and the chocolate (T. sp. "Chocolate": the biggest, a dark brown body,
+    // an almost black shell)
+    TYLOMELANIA_HIMALAYA("tylomelania_himalaya", Group.SNAIL, Model.TYLOMELANIA, 0.38, 0.02, true, Breeding.PAIR, 0.05, 0, 1, 1, 8.0, 23, 28, 0.35, 0.03, 0.6,
+            new String[0], 0xD8C8A4),
+    TYLOMELANIA_GOLD("tylomelania_gold", Group.SNAIL, Model.TYLOMELANIA, 0.44, 0.02, true, Breeding.PAIR, 0.05, 0, 1, 1, 8.0, 24, 30, 0.35, 0.03, 0.8,
+            new String[0], 0x3E2C1E),
+    TYLOMELANIA_CHOCOLATE("tylomelania_chocolate", Group.SNAIL, Model.TYLOMELANIA, 0.48, 0.018, true, Breeding.PAIR, 0.04, 0, 1, 1, 9.0, 24, 30, 0.35, 0.035, 0.9,
+            new String[0], 0x241A14);
 
     /** Stocking group: how many of them count as one fish ({@code stocking.*PerFish}). */
     public enum Group { SHRIMP, CRAYFISH, SNAIL }
@@ -178,6 +189,12 @@ public enum CritterSpecies {
     public boolean big() { return group == Group.CRAYFISH && length >= 0.6; }
     /** M29 part d: how many of the group's stocking share one animal counts (a big crayfish 9 dwarf crayfish, 0.75 fish). */
     public double stockScale() { return big() ? 9.0 : 1.0; }
+    /** M81 part a: one of the Tylomelania (rabbit snails; four species of their own, one body plan). */
+    public boolean tylomelania() { return model == Model.TYLOMELANIA; }
+    /** M81 part a: one young at a time and rare in the wild: the apple, assassin, red and yellow racer nerites and the Tylomelania. */
+    public boolean fewAtOnce() {
+        return this == APPLE_SNAIL || this == ASSASSIN_SNAIL || this == RED_NERITE || this == YELLOW_NERITE || tylomelania();
+    }
     /** Trumpet snails dig into the substrate by day. */
     public boolean burrows() { return this == TRUMPET_SNAIL; }
     /** Animals with a colour line also have a grade (colour density) that is bred up over generations. */
@@ -190,7 +207,7 @@ public enum CritterSpecies {
     public Feature feature() {
         return switch (this) {
             case CARIDINA -> Feature.CARIDINA;
-            case SULAWESI_SHRIMP, TYLOMELANIA -> Feature.SULAWESI;
+            case SULAWESI_SHRIMP, TYLOMELANIA, TYLOMELANIA_HIMALAYA, TYLOMELANIA_GOLD, TYLOMELANIA_CHOCOLATE -> Feature.SULAWESI; // M81: the new Tylomelania
             case YELLOW_NERITE -> Feature.SNAIL_COLORS;
             case FLORIDA_CRAYFISH, MARBLED_CRAYFISH -> Feature.BIG_CRAYFISH;
             case FIRE_SHRIMP -> Feature.REEF_ANIMALS; // M48 part b
