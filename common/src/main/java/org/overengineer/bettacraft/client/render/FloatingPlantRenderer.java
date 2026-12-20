@@ -80,7 +80,7 @@ public final class FloatingPlantRenderer {
         Level level = be.getLevel();
         if (level == null || t.plants().isEmpty()) return;
         BlockPos origin = be.getBlockPos();
-        double time = level.getGameTime() + partialTick;
+        double time = level.getGameTime() + (double) partialTick; // M80.8: long + float is a float (quarter ticks at 2.4 million ticks)
         int layer = TankPlants.surfaceLayer(t);
         boolean dry = t.waterMb() <= 0;
         BlockPos.MutableBlockPos col = new BlockPos.MutableBlockPos();
