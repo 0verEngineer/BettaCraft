@@ -134,6 +134,18 @@ public class BettaEntity extends AbstractFish {
         builder.define(DATA_FLAGS, (byte) 0);
     }
 
+    private BettaBehaviourGoals.NightRest nightRest;
+
+    /** M81 GameTests: where it rests at night (null: not resting). */
+    @javax.annotation.Nullable
+    public Vec3 nightRestSpot() {
+        return nightRest == null ? null : nightRest.spot();
+    }
+
+    /** M81 (client): how pale it is in a dark tank at night (0..1), and the last tick's value. */
+    public float nightPale, nightPaleO;
+    private boolean darkNow;
+
     @Override
     protected void registerGoals() {
         // Not calling super: AbstractFish's random swim goal is replaced by one that knows the tank.
@@ -148,6 +160,7 @@ public class BettaEntity extends AbstractFish {
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0F, 1.6, 1.4,
                 e -> EntitySelector.NO_SPECTATORS.test(e) && tankWater == null));
         this.goalSelector.addGoal(3, new BettaBehaviourGoals.Nest(this));
+        this.goalSelector.addGoal(4, nightRest = new BettaBehaviourGoals.NightRest(this)); // M81
         this.goalSelector.addGoal(4, new BettaSwimGoal(this));
     }
 
@@ -338,6 +351,11 @@ public class BettaEntity extends AbstractFish {
         return breeding;
     }
 
+    /** M81 GameTests: until when it swims to food or to a begging spot. */
+    public long foodUntilForTest() {
+        return foodUntil;
+    }
+
     /** Hand-fed food: swim towards {@code spot} until game time {@code until}. */
     public void setFoodTarget(Vec3 spot, long until) {
         this.foodTarget = spot;
@@ -492,6 +510,11 @@ public class BettaEntity extends AbstractFish {
             // fins spread and fold smoothly (~8 ticks) instead of jumping when the synced flare flag toggles
             flareAmountO = flareAmount;
             flareAmount = net.minecraft.util.Mth.approach(flareAmount, isFlaring() ? 1F : 0F, 0.125F);
+            // M81: the night colours (paler in a dark tank at night)
+            nightPaleO = nightPale;
+            if ((tickCount + getId()) % 10 == 0) darkNow = org.overengineer.bettacraft.entity.FishBehaviour.on()
+                    && org.overengineer.bettacraft.entity.FishBehaviour.dark(level(), blockPosition());
+            nightPale = net.minecraft.util.Mth.approach(nightPale, darkNow ? 1F : 0F, 0.01F);
             // M21.5: eased swimming speed and body yaw (the wiggle followed the raw last-tick speed, the body the synced yaw steps)
             swimPose.tick(this, 0.6F, 0F, 0F, false);
             if (Features.enabled(Feature.SMOOTH_SWIMMING)) {

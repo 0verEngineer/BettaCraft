@@ -61,6 +61,9 @@ class TankDataMergeFieldsTest {
             Map.entry("plants", Merge.JOIN), Map.entry("nextPlantId", Merge.MAIN),
             Map.entry("critters", Merge.JOIN), Map.entry("critterObjects", Merge.JOIN), Map.entry("nextCritterId", Merge.MAIN),
             Map.entry("critterFood", Merge.COMBINE),
+            // M81: transient (not saved): the food spot of the shrimp and the last rain or spray of the frogs start again after a merge
+            Map.entry("critterFoodX", Merge.DERIVED), Map.entry("critterFoodZ", Merge.DERIVED), Map.entry("critterFoodUntil", Merge.DERIVED),
+            Map.entry("rainSeen", Merge.DERIVED),
             Map.entry("algae", Merge.JOIN),
             Map.entry("clutches", Merge.JOIN), Map.entry("nextClutchId", Merge.MAIN),
             Map.entry("breedingBox", Merge.MAIN_OR_DROP),

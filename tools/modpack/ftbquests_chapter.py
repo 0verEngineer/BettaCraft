@@ -247,6 +247,9 @@ QUESTS = [
     # ------------------------------------------------------------ M56: terrarium plants, the dart frog tadpoles in bromeliads
     ("terrarium_plants", [adv("terrarium_plant_grown")], ["terrarium"], -3.50, -6.00, 50, None),
     ("bromeliad_tadpoles", [adv("bromeliad_tadpole")], ["herp_clutch", "terrarium_plants"], -7.25, -6.00, 150, None),
+    # ------------------------------------------------------------ M81: the killifish, the animal watcher (behaviour)
+    ("killifish", [item("lyretail_killi_bucket")], ["tankmates"], -5.60, 7.00, 50, None),
+    ("animal_watcher", [adv("animal_watcher")], ["fish_bag"], 0.25, 5.90, 50, None),
 ]
 
 # The feature switches of each quest (Feature constant names; the tags add those of the dependencies). None: the core of
@@ -286,6 +289,7 @@ OWN_FEATURES = {
     "powered_trip": ["CREATE_TRAVEL_CARE"],
     "aquarist_hired": ["AQUARIST_NPC"], "aquarist_team": ["AQUARIST_TEAM"], "shared_tank": ["TANK_USERS"],
     "terrarium_plants": ["TERRARIUM_PLANTS"], "bromeliad_tadpoles": ["BROMELIAD_TADPOLES"],
+    "killifish": ["KILLIFISH"], "animal_watcher": ["ANIMAL_BEHAVIOUR"],  # M81
 }
 
 # Other mods a quest needs (hidden without them) and quests that only work with a power option of the server config on.

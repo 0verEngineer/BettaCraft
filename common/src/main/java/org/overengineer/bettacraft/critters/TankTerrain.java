@@ -199,6 +199,21 @@ public final class TankTerrain implements CritterMovement.Terrain {
         return low == Integer.MAX_VALUE ? t.min().getY() : low;
     }
 
+    /** M81: the food the shrimp gather at ({x, z}) or null. */
+    @Nullable
+    private double[] food;
+
+    public TankTerrain withFood(@Nullable double[] spot) {
+        food = spot;
+        return this;
+    }
+
+    @Nullable
+    @Override
+    public double[] food() {
+        return food;
+    }
+
     @Override
     public boolean lively() {
         return Features.enabled(Feature.LIVELY_MOVEMENT); // M54

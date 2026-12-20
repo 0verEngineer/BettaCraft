@@ -166,7 +166,7 @@ final class TankmateBehaviour {
                         if (++travel < 600) ticks++;
                     } else {
                         move().stop();
-                        behaviourFlags = TankmateEntity.FLAG_REST;
+                        behaviourFlags = TankmateEntity.FLAG_REST | (buries(server) ? TankmateEntity.FLAG_BURIED : 0); // M81: a stingray digs in
                         Vec3 v = fish.getDeltaMovement();
                         fish.setDeltaMovement(v.x * 0.85, Mth.clamp(d.y * 0.15, -0.04, 0.02), v.z * 0.85);
                     }
@@ -231,6 +231,7 @@ final class TankmateBehaviour {
     /** Picks the next thing to do. */
     private void decide(ServerLevel server, TankWaterVolume w, TankmateSpecies s) {
         behaviourFlags = 0;
+        buriedChecked = 0;
         glassFace = -1;
         sheltered = false;
         travel = 0;
@@ -246,6 +247,22 @@ final class TankmateBehaviour {
             return;
         }
         boolean night = !server.isBrightOutside();
+        // M81: at night in a dark tank the day fish rest: bottom fish lie on the ground, the others stand still low in the water
+        if (org.overengineer.bettacraft.entity.FishBehaviour.nightRest(server, fish) && !eel(s)) {
+            if (s.zone().bottom()) {
+                rest(server, w, 300 + r.nextInt(300));
+                return;
+            }
+            if (r.nextDouble() < 0.85) {
+                Vec3 p = fish.position();
+                double low = w.box().minY + (w.surface() - w.box().minY) * (s.zone().lo + 0.05);
+                target = clamp(w, new Vec3(p.x, Math.max(low, p.y - 0.1 - r.nextDouble() * 0.2), p.z));
+                mode = Mode.REST;
+                ticks = 300 + r.nextInt(300);
+                behaviourFlags = TankmateEntity.FLAG_REST;
+                return;
+            }
+        }
         double restChance = s.nocturnal() ? (night ? 0.15 : 0.75) : 0.3;
         boolean lively = Features.enabled(Feature.LIVELY_MOVEMENT);
         if (lively && night && !s.nocturnal()) restChance = 0.6; // M54: a day fish rests more at night
@@ -299,6 +316,22 @@ final class TankmateBehaviour {
     }
 
     // ------------------------------------------------------------------ modes
+
+    /** M81: a resting stingray digs into the substrate when most of the floor of its tank has some. */
+    private boolean buries(ServerLevel server) {
+        var l = fish.species().large();
+        if (l == null || !l.ray() || fish.species().model() != TankmateSpecies.Model.STINGRAY || !org.overengineer.bettacraft.entity.FishBehaviour.on()) return false;
+        if (buriedChecked != 0) return buriedChecked > 0;
+        var c = TankInhabitants.resolveController(server, fish);
+        var r = c == null ? null : org.overengineer.bettacraft.critters.TankCritters.region(server, c.getTank());
+        if (r == null) return false;
+        var eq = org.overengineer.bettacraft.tank.interior.InteriorManager.equipment(server.getServer(), r);
+        buriedChecked = eq.floorBlocks() > 0 && eq.substrateCount() * 2 >= eq.floorBlocks() ? 1 : -1;
+        return buriedChecked > 0;
+    }
+
+    /** M81: whether the tank's floor was found mostly substrate (1), not (-1), not looked at yet in this rest (0). */
+    private int buriedChecked;
 
     /** M30: the far goal of a cruising big animal (null: none; {@link #target} is the next point on the way to it). */
     @Nullable
