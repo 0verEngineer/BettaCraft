@@ -350,7 +350,7 @@ public final class CritterRenderer {
                                   boolean simple) {
         if (MODELS.isEmpty()) bake();
         BlockPos origin = be.getBlockPos();
-        double time = level.getGameTime() + partialTick;
+        double time = level.getGameTime() + (double) partialTick; // M80.8: long + float is a float (quarter ticks at 2.4 million ticks)
         // the glide between two care steps runs on real time, as long as the steps of this tank come apart (CritterGlide)
         double glideNow = org.overengineer.bettacraft.critters.CritterGlide.now(), glideMs = be.critterGlide.duration();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -522,6 +522,18 @@ public final class CritterRenderer {
      * and the shell. M80.1: from the baked quads ({@link CritterMesh}); {@code lod} as {@link AnimationLod#critterLevel}; {@code cull}
      * leaves out the back faces of the opaque boxes.
      */
+    /**
+     * The phase of the legs and feelers of a small animal at {@code time} (client game time + partial tick). M80.8 bugfix: from the
+     * game time within a period of {@link #PHASE_PERIOD} ticks (once in 55 minutes the pose jumps once): from the whole game time
+     * of a world played for long the float phase grows coarse (2.4 million ticks: steps of 1/16, above 16 million ticks whole ticks).
+     */
+    public static float legPhase(Critter k, double time) {
+        return (float) ((time % PHASE_PERIOD) * 0.25 + (k.id * 1.37) % (Math.PI * 2));
+    }
+
+    /** Ticks of the phase period of {@link #legPhase} (about 55 minutes). */
+    static final double PHASE_PERIOD = 65536;
+
     private static void drawCritter(PoseStack pose, MultiBufferSource buffers, Critter k, double time, int light, int lod, int pass, boolean cull) {
         CritterSpecies.Model m = k.species.model();
         Baked baked = BAKED.get(m);
@@ -570,7 +582,7 @@ public final class CritterRenderer {
             }
             return;
         }
-        float phase = (float) (time * 0.25 + k.id * 1.37);
+        float phase = legPhase(k, time);
         boolean walking = k.moving && alive;
         // animation of the groups
         ModelPart legs = group(m, "legs"), ant = group(m, "antennae"), tent = group(m, "tentacles"), eggs = group(m, "eggs"), horns = group(m, "horns");
