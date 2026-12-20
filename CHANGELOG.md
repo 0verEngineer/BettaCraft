@@ -10,8 +10,11 @@ version as release notes.
 - Shrimp, snails and crayfish are drawn cheaper (M80.8): only those in the camera's view (each animal is tested, not only the
   whole tank), not at all beyond the new client option `render.critterRenderDistance` (default 48 blocks, 0 = no limit), and with
   a shader pack by default not in the shadow pass: the new client option `render.critterShadows` (`NONE` = no shadow, the
-  default; `SIMPLE` = only body and shell cast a shadow; `FULL` = in full as before); with Iris and Sodium this concerns the
-  critters living in the wild, the ones in tanks were never drawn in its shadow pass. Measured in a tank of 140 critters:
+  default; `SIMPLE` = only body and shell cast a shadow; `FULL` = in full as before). On Minecraft 1.21.11 Iris draws the tanks'
+  critters in its shadow pass with packs that give block entities a shadow (BSL: in a tank of 140 critters 5.7 ms per frame
+  with `FULL`, 2.9 ms with `SIMPLE`, 2.0 ms with `NONE`); Complementary Reimagined leaves block entity shadows off by
+  default, there it concerns the critters living in the wild (unlike 1.21.1, where Iris never draws the tanks' critters in its
+  shadow pass). Measured in a tank of 140 critters:
   their drawing time per frame drops by about half when half the tank is out of view, and the animals more than 48 blocks
   away cost nothing (before, a large tank or a raised `render.tankDetailDistance` drew them all).
 - Recipe viewers: the **+** (recipe transfer) of JEI (NeoForge and Fabric), REI and EMI (Fabric) at the food maker and crucible

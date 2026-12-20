@@ -120,8 +120,8 @@ stand still, beyond twice the distance only their body and shell are drawn; 0 = 
 they are not drawn at all (`render.critterRenderDistance`, 0 to 256 blocks, default 48: smaller than a pixel there; 0 = no
 limit), how they are drawn in the shadow pass of a shader pack (`render.critterShadows`: `NONE`, the default, draws them
 not at all, so they cast no shadow, the shadow of a shrimp is hardly ever seen;
-`SIMPLE` only their body and shell; `FULL` in full as before; this concerns the wild ones and packs or renderers that draw
-the tanks' animals in their shadow pass, Iris with Sodium does not; critters outside the camera's view are never drawn), the distance up to which the
+`SIMPLE` only their body and shell; `FULL` in full as before; with Iris this concerns the wild ones and, with packs that give
+block entities a shadow (such as BSL), the tanks' animals too; critters outside the camera's view are never drawn), the distance up to which the
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
 default 12, measured to each plant; every plant this close sways, further away they stand still at almost no cost; the
