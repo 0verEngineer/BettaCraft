@@ -216,6 +216,8 @@ final class DevClientSmokeTest {
     private static final boolean M795_JEI_ONLY = Boolean.getBoolean("bettacraft.smoketest.m795jeionly"); // M79.5: JEI / REI / EMI subtypes
     private static final boolean M808_ONLY = Boolean.getBoolean("bettacraft.smoketest.m808only"); // M80.8: critters drawn cheaper
     private static DevClientSmokeM808 m808;
+    private static final boolean MOTION_ONLY = Boolean.getBoolean("bettacraft.smoketest.motiononly"); // the movement in a dense tank
+    private static DevClientSmokeMotion motion;
     private static final boolean M801_ONLY = Boolean.getBoolean("bettacraft.smoketest.m801only"); // M80.1: the dense tank, frame and tick times
     private static DevClientSmokeM801 m801;
     private static final boolean M805_ONLY = Boolean.getBoolean("bettacraft.smoketest.m805only"); // M80.5: the recipe transfer
@@ -631,6 +633,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M80.8 only)");
                     LOGGER.info(m808.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.8 (" + m808.problems() + " problems)");
                     m808 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (MOTION_ONLY) {
+                if (ticks == 60) motion = new DevClientSmokeMotion();
+                if (motion != null && motion.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (motion only)");
+                    LOGGER.info(motion.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: motion (" + motion.problems() + " problems)");
+                    motion = null;
                     mc.stop();
                 }
                 return;
