@@ -71,8 +71,8 @@ public final class M81GameTests {
             h.assertTrue(s.ordinal() < 64, "the species fits the 6 bits of the small-animal objects");
         }
         h.assertTrue(CritterSpecies.TYLOMELANIA.tylomelania(), "the orange one keeps its id");
-        h.assertTrue(TankmateSpecies.SPARKLING_GOURAMI.featureKey().equals("tankmates.gouramis") && TankmateSpecies.SPARKLING_GOURAMI.croaks(), "sparkling gourami");
-        h.assertTrue(TankmateSpecies.WHITE_CLOUD_MINNOW.featureKey().equals("tankmates.communityFish") && TankmateSpecies.WHITE_CLOUD_MINNOW.tempMin() <= 12, "white cloud minnow");
+        h.assertTrue(TankmateSpecies.SPARKLING_GOURAMI.featureKey().equals("features.tankmates.gouramis") && TankmateSpecies.SPARKLING_GOURAMI.croaks(), "sparkling gourami");
+        h.assertTrue(TankmateSpecies.WHITE_CLOUD_MINNOW.featureKey().equals("features.tankmates.communityFish") && TankmateSpecies.WHITE_CLOUD_MINNOW.tempMin() <= 12, "white cloud minnow");
         h.assertTrue(TankmateSpecies.LYRETAIL_KILLI.feature() == Feature.KILLIFISH, "lyretail killifish");
         // the fish live in a tank
         TankBlockEntity c = CritterGameTests.tank(h, 1, 2, 1, 3, 2, 2, 12000);
