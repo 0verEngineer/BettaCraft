@@ -116,7 +116,17 @@ auch Explosionen und Kolben abhält. Die **Client-Config** enthält Animations- 
 sichtbar bleiben (`render.smallAnimalRenderDistance`, 0 bis 64 Blöcke, Vorgabe 8, mal der Entity-Distanz der
 Grafikeinstellungen; Minecraft allein blendet ein Tier mit winziger Hitbox nach zwei, drei Blöcken aus; 0 = wie Minecraft), die
 Detail-Entfernung der Garnelen, Schnecken und Krebse (`render.critterDetailDistance`, 0 bis 64 Blöcke, Vorgabe 12: weiter weg
-stehen Beine und Fühler still, ab der doppelten Entfernung werden nur Körper und Schale gezeichnet; 0 = immer volle Details), die Entfernung, bis zu
+stehen Beine und Fühler still, ab der doppelten Entfernung werden nur Körper und Schale gezeichnet; 0 = immer volle Details), die
+Entfernung, ab der sie gar nicht mehr gezeichnet werden (`render.critterRenderDistance`, 0 bis 256 Blöcke, Vorgabe 48: dort sind
+sie kleiner als ein Pixel; 0 = keine Grenze), wie sie im Schattenpass eines Shaderpacks gezeichnet werden
+(`render.critterShadows`: `NONE`, die Vorgabe, zeichnet sie dort gar nicht, sie werfen also keinen Schatten, den Schatten einer
+Garnele sieht man fast nie; `SIMPLE` nur Körper und Schale; `FULL`
+vollständig wie bisher; das betrifft die wilden und Packs oder Renderer, die die Tiere der Becken im Schattenpass zeichnen,
+Iris mit Sodium tut das nicht; Kleintiere außerhalb des Blickfelds der Kamera werden nie gezeichnet), ob die Kleintiere jenseits
+ihrer Detail-Entfernung als ein fertiges Mesh pro Becken auf der Grafikkarte liegen (`render.critterMesh`: `ON`, die Vorgabe:
+neu gebaut nur, wenn sich eines sichtbar bewegt hat, ein ruhendes Becken kostet fast nichts; `NO_SHADER_PACK` zeichnet sie einzeln,
+solange ein Shaderpack aktiv ist; `OFF` immer einzeln wie bisher) und wie oft pro Sekunde dieses Mesh höchstens neu gebaut wird,
+während sich Tiere darin bewegen (`render.critterMeshRate`, 2 bis 60, Vorgabe 20; die nahen Tiere laufen ohnehin in jedem Bild), die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,

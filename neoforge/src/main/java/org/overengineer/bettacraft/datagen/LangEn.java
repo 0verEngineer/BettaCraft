@@ -689,6 +689,14 @@ final class LangEn {
         a.accept("bettacraft.configuration.animationDistance.tooltip", "Fish further away than this (blocks) are not animated");
         a.accept("bettacraft.configuration.critterDetailDistance", "Critter detail distance"); // M80.1
         a.accept("bettacraft.configuration.critterDetailDistance.tooltip", "Shrimp, snails and crayfish in tanks further away than this (blocks) keep their legs and feelers at rest; beyond twice this distance only their body and shell are drawn (a few pixels then). 0 = always full detail");
+        a.accept("bettacraft.configuration.critterRenderDistance", "Critters drawn up to"); // M80.8
+        a.accept("bettacraft.configuration.critterRenderDistance.tooltip", "Shrimp, snails and crayfish in tanks further away than this (blocks) are not drawn at all (they are smaller than a pixel there). 0 = no limit (the tank detail distance still applies to the whole tank)");
+        a.accept("bettacraft.configuration.critterShadows", "Critter shadows with shaders"); // M80.8
+        a.accept("bettacraft.configuration.critterShadows.tooltip", "With a shader pack: how shrimp, snails and crayfish are drawn in the shadow pass. NONE = not at all, they cast no shadow (the fastest; the shadow of such a small animal is hardly ever seen); SIMPLE = only their body and shell; FULL = in full, like in the picture");
+        a.accept("bettacraft.configuration.critterMesh", "Critters as one mesh"); // M80.9
+        a.accept("bettacraft.configuration.critterMesh.tooltip", "Shrimp, snails and crayfish in tanks beyond the critter detail distance are kept as one ready mesh per tank on the graphics card and rebuilt only when an animal has visibly moved (much less work per frame in densely stocked tanks). ON = always; NO_SHADER_PACK = not while a shader pack is in use (then drawn one by one); OFF = always drawn one by one, as before");
+        a.accept("bettacraft.configuration.critterMeshRate", "Critter mesh rebuilds per second"); // M80.9
+        a.accept("bettacraft.configuration.critterMeshRate.tooltip", "How often per second the critter mesh of a tank is rebuilt at most while animals in it move (the near animals within the detail distance move in every frame anyway)");
         a.accept("bettacraft.configuration.waterSurfaceAnimation", "Water surface animation");
         a.accept("bettacraft.configuration.waterSurfaceAnimation.tooltip", "Animated glitter on the tank water surface");
         a.accept("bettacraft.configuration.miniatureRenderDistance", "Miniature render distance");

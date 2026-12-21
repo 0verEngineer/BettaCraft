@@ -40,7 +40,7 @@ def devZoo = devHas('zoo') || devTasks.any { it.endsWith('zootests') }
 // the groups of each loader and the flags that switch them on (keep in step with the loader build.gradle files; the JUnit
 // test DevModsManifestTest checks that every group folder they read is in dev-mods.json or listed there as a gap)
 def neoFlags = [shaders: 'shader-mods', power: 'power-mods', aquatic: 'aquatic-mods', biomes: 'biome-mods', storage: 'storage-mods',
-                create: 'create-mods', quests: 'quest-mods', maps: 'map-mods', perf: 'perf-mods', kubejs: 'kubejs-mods',
+                create: 'create-mods', quests: 'quest-mods', maps: 'map-mods', perf: 'perf-mods', kubejs: 'kubejs-mods', spark: 'profiler-mods',
                 facades: 'facade-mods', pipes: 'pipe-mods', compare: 'compare-mods', fcb: 'fcb-mods']
 def neoIntegration = ['power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'kubejs-mods',
                       'facade-mods', 'pipe-mods', 'integration-mods']
