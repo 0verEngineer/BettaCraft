@@ -219,6 +219,8 @@ final class DevClientSmokeTest {
     private static DevClientSmokeMotion motion;
     private static final boolean M801_ONLY = Boolean.getBoolean("bettacraft.smoketest.m801only"); // M80.1: the dense tank, frame and tick times
     private static DevClientSmokeM801 m801;
+    private static final boolean SPARKBENCH_ONLY = Boolean.getBoolean("bettacraft.smoketest.sparkbenchonly"); // spark profiles of the dense tank per camera position
+    private static DevClientSmokeSparkBench sparkBench;
     private static final boolean M805_ONLY = Boolean.getBoolean("bettacraft.smoketest.m805only"); // M80.5: the recipe transfer
     private static DevClientSmokeM805 m805;
     private static final boolean M804_ONLY = Boolean.getBoolean("bettacraft.smoketest.m804only"); // M80.4: the floor under an overhang
@@ -602,6 +604,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (overlays only)");
                     LOGGER.info(overlays.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: overlays (" + overlays.problems() + " problems)");
                     overlays = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (SPARKBENCH_ONLY) {
+                if (ticks == 60) sparkBench = new DevClientSmokeSparkBench();
+                if (sparkBench != null && sparkBench.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (spark bench only)");
+                    LOGGER.info(sparkBench.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: spark bench (" + sparkBench.problems() + " problems)");
+                    sparkBench = null;
                     mc.stop();
                 }
                 return;

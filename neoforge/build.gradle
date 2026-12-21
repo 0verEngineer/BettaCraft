@@ -753,6 +753,17 @@ neoForge {
                 systemProperty 'bettacraft.media.world', mediaCopy.name
                 if (project.hasProperty('mediaparts')) systemProperty 'bettacraft.media.parts', project.property('mediaparts').toString()
             }
+            if (project.hasProperty('smoketestsparkbench')) {
+                // gradlew runClient -Psmoketestsparkbench -Pspark [-Pshaders] [-Psparkbenchparts=near,mid,far,wall] [-Psparkbenchtag=<name>]
+                // [-Psparkbenchseconds=65] [-Psparkbenchpack=<pack.zip>|none]: the dense tank of M80.1 from fixed camera positions, each
+                // profiled by spark with every thread and saved to a file (never uploaded; run/config/spark or run/spark), the frame and
+                // critter times per position (run/sparkbench_<tag>.tsv); the same scene on every build, all client options at their defaults
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.sparkbenchonly', 'true'
+                ['sparkbenchparts', 'sparkbenchtag', 'sparkbenchseconds', 'sparkbenchpack'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm805')) {
                 // gradlew runClient -Psmoketestm805 [-Pm805parts=jei,rei,emi,fcb] [-Pfcb]: M80.5, the "+" of JEI at the food maker and the
                 // crucible pressed through JEI's own API (inputs with the recipe amounts, the product chosen, the fuel untouched, refused
@@ -1222,6 +1233,8 @@ idea {
 //               FTB Teams, Architectury from Modrinth / the FTB maven) for runClient: the alarm waypoints
 //   -Pperf    : run/perf-mods (M53: ImmediatelyFast, Entity Culling, ModernFix, FerriteCore, Distant Horizons and other render
 //               mods of ATM10/ATM11, see gradle/dev-mods.json) for runClient: the render matrix
+//   -Pspark   : run/profiler-mods (spark 1.10.124, the version of ATM10 / ATM10AA, from Modrinth) for runClient: the profiles of
+//               the spark bench (-Psmoketestsparkbench, every thread, saved to files, never uploaded)
 //   -Pkubejs  : run/kubejs-mods (M32 part d: KubeJS and Rhino of ATM10AA) for runClient, runServer and runGameTestServer;
 //               the example script of modpack/kubejs is copied into the run's kubejs/server_scripts (its lines go to
 //               logs/kubejs/server.log)
@@ -1257,6 +1270,8 @@ def extraMods = [
         [dir: rootProject.file('run/map-mods'), on: withGroup('maps'), tasks: ['runClient']],
         // M53: the performance mods (ImmediatelyFast, Entity Culling, ModernFix, FerriteCore, Distant Horizons, More Culling ...)
         [dir: rootProject.file('run/perf-mods'), on: project.hasProperty('perf'), tasks: ['runClient']],
+        // the profiler spark (the version of ATM10 / ATM10AA) for the spark bench (-Psmoketestsparkbench), client only
+        [dir: rootProject.file('run/profiler-mods'), on: project.hasProperty('spark'), tasks: ['runClient']],
         [dir: rootProject.file('run/kubejs-mods'), on: withGroup('kubejs'), tasks: ['runClient', 'runServer', 'runGameTestServer']],
         [dir: rootProject.file('run/facade-mods'), on: withGroup('facades'), tasks: ['runClient', 'runServer', 'runGameTestServer']],
         [dir: rootProject.file('run/pipe-mods'), on: withGroup('pipes'), tasks: ['runClient', 'runServer', 'runGameTestServer']],
@@ -1543,7 +1558,7 @@ tasks.register('runMultiplayerTest') {
         // the extra mods of -Pshaders / -Ppower / -Paquatic / -Pbiomes / -Pstorage are not part of this test; M50: -Pcreate puts
         // Create, Create Aeronautics and Sable on the server and both clients (a tank turns on a bearing, DevSmokeMP)
         def mpCreate = project.hasProperty('create')
-        ['run/shader-mods', 'run/power-mods', 'run/aquatic-mods', 'run/biome-mods', 'run/storage-mods', 'run/create-mods', 'run/quest-mods', 'run/map-mods', 'run/perf-mods', 'run/kubejs-mods', 'run/facade-mods', 'run/pipe-mods', 'run/compare-mods', 'run/fcb-mods', 'run/integration-mods', 'run/zoo-mods', 'run/local-mods'].each { d ->
+        ['run/shader-mods', 'run/power-mods', 'run/aquatic-mods', 'run/biome-mods', 'run/storage-mods', 'run/create-mods', 'run/quest-mods', 'run/map-mods', 'run/perf-mods', 'run/profiler-mods', 'run/kubejs-mods', 'run/facade-mods', 'run/pipe-mods', 'run/compare-mods', 'run/fcb-mods', 'run/integration-mods', 'run/zoo-mods', 'run/local-mods'].each { d ->
             (rootProject.file(d).listFiles() ?: []).findAll { it.name.endsWith('.jar') }.each { j ->
                 ['mods', 'client1/mods', 'client2/mods'].each { m ->
                     def dst = new File(runDir, "${m}/${j.name}")
