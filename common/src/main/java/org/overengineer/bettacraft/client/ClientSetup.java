@@ -274,6 +274,7 @@ public final class ClientSetup {
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.render.BlockEntityCull::onRenderStage); // M66.5
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.interior.PlantMeshRenderer::onRenderStage);
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.interior.MiniatureRenderer::onRenderStage);
+        org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.render.CritterMeshes::onRenderStage); // M80.9: the queued critter meshes
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.decor.DecorPreview::onRenderStage);
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.render.WaterFeatureRenderer::onRenderStage); // M74
         org.overengineer.bettacraft.platform.client.ClientEvents.RENDER_LEVEL.add(org.overengineer.bettacraft.client.screen.FilterLinkScreen::onRenderStage); // M62
@@ -366,6 +367,7 @@ public final class ClientSetup {
         org.overengineer.bettacraft.client.map.AlarmWaypoints.clear(); // M32 part d
         org.overengineer.bettacraft.crafting.RecipeSync.clear(); // M52b
         org.overengineer.bettacraft.client.render.BlockEntityCull.reset(); // M76: no frustum, frame counter or draws of the old level
+        org.overengineer.bettacraft.client.render.CritterMeshes.releaseAll(); // M80.9: the critter meshes of the old level
         // back to the built-in genetics (the next server sends its own); not while our integrated server still runs
         if (net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() == null) {
             org.overengineer.bettacraft.genetics.GeneticsData.reset();

@@ -820,6 +820,28 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m804only', 'true'
             }
+            if (project.hasProperty('smoketestm809')) {
+                // gradlew runClient -Psmoketestm809 [-Pm809parts=bench,compare,frames] [-Pm809tag=<name>] [-Pshaders -Pm809packs=none,<pack.zip>,...]:
+                // M80.9, the critters beyond the detail distance as one mesh per tank: frame and critter times of the dense tank of M80.1 with
+                // the mesh on and off, pictures one by one against the mesh, consecutive frames of the moving animals
+                // (run/m809perf_<tag>.tsv, m809compare_<tag>.tsv, m809frames_<tag>.tsv, screenshots/m809_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m809only', 'true'
+                ['m809parts', 'm809tag', 'm809packs', 'm809rounds', 'm809window'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
+            if (project.hasProperty('smoketestm808')) {
+                // gradlew runClient -Psmoketestm808 [-Pm808parts=bench,shadow,sweep,pictures] [-Pm808tag=<name>] [-Pshaders -Pm808packs=none,<pack.zip>,...]:
+                // M80.8, the critters drawn cheaper: frame and critter times of the dense tank of M80.1 from four views, with a shader pack
+                // once per value of render.critterShadows, a camera sweep with the view test per animal on and off, pictures
+                // (run/m808perf_<tag>.tsv, screenshots/bettacraft_m808_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m808only', 'true'
+                ['m808parts', 'm808tag', 'm808packs', 'm808rounds', 'm808window'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestmotion')) {
                 // gradlew runClient -Psmoketestmotion [-Pmotionlag=<ms per server tick, 0 = none>] [-Pmotionseconds=<s>] [-Pmotiontag=<name>] [-Pmotiongametime=<ticks, default 2500000>]:
                 // the movement in a densely stocked tank read out per frame: the small animals glide on between the care steps without
