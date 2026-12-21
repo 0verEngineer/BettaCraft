@@ -286,7 +286,7 @@ final class DevClientSmokeM809 {
     }
 
     private void pair(String name, double x, double eyeY, double z, float yaw, float pitch) {
-        BufferedImage[] img = new BufferedImage[4];
+        BufferedImage[] img = new BufferedImage[5];
         double[] builds = new double[2];
         // the mesh first, then one by one a few frames later (the world around can change over longer waits: the water, the light)
         then(1, () -> {
@@ -313,8 +313,10 @@ final class DevClientSmokeM809 {
         // and without the critters: where they are in the picture (the compare counts only there, a pack's water and the sun's
         // glare change the rest of the picture from frame to frame)
         then(4, () -> DevWaterFrames.start(1));
+        then(3, () -> img[3] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img());
+        then(4, () -> DevWaterFrames.start(1));
         then(3, () -> {
-            img[3] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
+            img[4] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
             CritterRenderer.hiddenForTest = false;
             mesh(true);
         });
@@ -323,7 +325,7 @@ final class DevClientSmokeM809 {
                 check(false, "compare " + name + ": no picture");
                 return;
             }
-            boolean[] mask = critterMask(img[0], img[1], img[3]);
+            boolean[] mask = critterMask(img[0], img[1], img[3], img[4]);
             double share = masked(img[0], img[1], mask, 24);
             double noise = img[2] == null ? 0 : masked(img[0], img[2], mask, 24);
             int px = (int) Math.round(share * img[0].getWidth() * img[0].getHeight());
@@ -341,10 +343,11 @@ final class DevClientSmokeM809 {
 
     /**
      * Where the critters are in either picture ({@code a} one by one, {@code b} the mesh): the pixels that differ from the picture
-     * without them ({@code none}) by more than 24, widened by 2 pixels; null (everything) without that picture.
+     * without them ({@code none}) by more than 24, widened by 2 pixels, less those that change between two pictures without them
+     * ({@code none2}: a shader pack's water surface and glare); null (everything) without those pictures.
      */
-    private static boolean[] critterMask(BufferedImage a, BufferedImage b, BufferedImage none) {
-        if (none == null) return null;
+    private static boolean[] critterMask(BufferedImage a, BufferedImage b, BufferedImage none, BufferedImage none2) {
+        if (none == null || none2 == null) return null;
         int w = a.getWidth(), h = a.getHeight();
         boolean[] core = new boolean[w * h], mask = new boolean[w * h];
         for (int y = 0; y < h; y++)
@@ -355,6 +358,8 @@ final class DevClientSmokeM809 {
                 for (int yy = Math.max(0, y - 2); yy <= Math.min(h - 1, y + 2); yy++)
                     for (int xx = Math.max(0, x - 2); xx <= Math.min(w - 1, x + 2); xx++) mask[yy * w + xx] = true;
             }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) if (diff(none.getRGB(x, y), none2.getRGB(x, y)) > 24) mask[y * w + x] = false;
         return mask;
     }
 
