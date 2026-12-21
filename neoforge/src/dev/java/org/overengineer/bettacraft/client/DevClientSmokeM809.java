@@ -380,6 +380,9 @@ final class DevClientSmokeM809 {
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
                 int pn = none.getRGB(x, y), pn2 = none2.getRGB(x, y);
+                // what moves on its own (the water, the sun's glare: it changes between the two pictures without the critters) and the
+                // glare itself (near white) are left out
+                if (diff(pn, pn2) > 24 || bright(pn) || bright(pn2) || bright(a.getRGB(x, y)) || bright(b.getRGB(x, y))) continue;
                 boolean inA = diff(a.getRGB(x, y), pn) > 48 && diff(a.getRGB(x, y), pn2) > 48;
                 boolean inB = diff(b.getRGB(x, y), pn) > 48 && diff(b.getRGB(x, y), pn2) > 48;
                 boolean noneA = diff(a.getRGB(x, y), pn) <= 8 || diff(a.getRGB(x, y), pn2) <= 8;
@@ -387,6 +390,10 @@ final class DevClientSmokeM809 {
                 if (inA && noneB || inB && noneA) n++;
             }
         return n / (double) Math.max(1, w * h);
+    }
+
+    private static boolean bright(int p) {
+        return (p >> 16 & 255) > 215 && (p >> 8 & 255) > 215 && (p & 255) > 215;
     }
 
     private static int diff(int p, int q) {
