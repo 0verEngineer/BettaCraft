@@ -248,7 +248,8 @@ final class TankmateBehaviour {
         }
         boolean night = !server.isBrightOutside();
         // M81: at night in a dark tank the day fish rest: bottom fish lie on the ground, the others stand still low in the water
-        if (org.overengineer.bettacraft.entity.FishBehaviour.nightRest(server, fish) && !eel(s)) {
+        // (never inside decoration: a fish caught in it swims out first)
+        if (org.overengineer.bettacraft.entity.FishBehaviour.nightRest(server, fish) && !eel(s) && !inDecoration(server)) {
             if (s.zone().bottom()) {
                 rest(server, w, 300 + r.nextInt(300));
                 return;
@@ -899,6 +900,12 @@ final class TankmateBehaviour {
         terrain = new TankTerrain(t, server.getServer(), region, server.isBrightOutside());
         terrainAt = now;
         return terrain;
+    }
+
+    /** M81: the fish is inside interior decoration (it must not rest there). */
+    private boolean inDecoration(ServerLevel server) {
+        TankBlockEntity c = TankInhabitants.resolveController(server, fish);
+        return c != null && c.getTank().regionId() >= 0 && InteriorObstacles.blocked(server.getServer(), c.getTank(), fish.position());
     }
 
     /** The straight line does not cross interior decoration (samples every 1/8 block). */
