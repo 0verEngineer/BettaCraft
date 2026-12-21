@@ -27,7 +27,6 @@ public class ShedLayer extends RenderLayer<MobState<TerrariumAnimalEntity>, Enti
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, MobState<TerrariumAnimalEntity> state, float yRot, float xRot) {
         if (!(state.entity instanceof HerpEntity h) || !h.isShedding() || state.isInvisible) return;
-        collector.order(1).submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(SHED), light, OverlayTexture.NO_OVERLAY, -1, null,
-                state.outlineColor, null);
+        collector.order(1).submitModel(getParentModel(), state, pose, RenderTypes.entityTranslucent(SHED), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
     }
 }

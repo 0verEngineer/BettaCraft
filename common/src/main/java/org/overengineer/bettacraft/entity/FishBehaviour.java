@@ -52,7 +52,7 @@ public final class FishBehaviour {
      */
     public static boolean dark(Level level, BlockPos at) {
         if (level.dimensionType().hasFixedTime()) return false;
-        long t = Math.floorMod(level.getDayTime(), 24000L);
+        long t = Math.floorMod(level.getOverworldClockTime(), 24000L);
         return t >= 13000 && t < 23000 && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) < DARK;
     }
 

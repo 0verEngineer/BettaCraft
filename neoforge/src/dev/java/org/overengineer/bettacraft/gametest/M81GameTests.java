@@ -3,15 +3,15 @@ package org.overengineer.bettacraft.gametest;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.config.Feature;
 import org.overengineer.bettacraft.config.Features;
@@ -102,10 +102,10 @@ public final class M81GameTests {
     // ------------------------------------------------------------------ turtles
 
     private static HerpEntity loose(GameTestHelper h, HerpSpecies s, BlockPos at, boolean female) {
-        HerpEntity e = ModEntities.herp(s).create(h.getLevel());
-        if (e == null) throw new GameTestAssertException("no " + s.id());
+        HerpEntity e = ModEntities.herp(s).create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (e == null) throw new GameTestFailure("no " + s.id());
         BlockPos p = h.absolutePos(at);
-        e.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);
+        e.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);
         e.setFemale(female);
         h.getLevel().addFreshEntity(e);
         return e;
@@ -114,7 +114,7 @@ public final class M81GameTests {
     /** A player at {@code dist} blocks from the animal, coming at it at {@code speed} blocks a tick (sneaking or not). */
     private static ServerPlayer coming(GameTestHelper h, HerpEntity e, double dist, double speed, boolean sneak) {
         ServerPlayer p = MockPlayers.serverPlayer(h);
-        p.moveTo(e.getX() - dist, e.getY(), e.getZ(), 0, 0);
+        p.snapTo(e.getX() - dist, e.getY(), e.getZ(), 0, 0);
         p.xo = p.getX() - speed;
         p.zo = p.getZ();
         p.setShiftKeyDown(sneak);
@@ -132,9 +132,9 @@ public final class M81GameTests {
         h.assertTrue(t.withdrawn(), "out of the box: pulled in");
         HerpEntity loose = loose(h, HerpSpecies.HERMANN, new BlockPos(20, 2, 20), false);
         h.runAfterDelay(200, () -> {
-            if (h.getLevel().isDay()) h.assertTrue(!t.withdrawn(), "the head is out again after a few seconds"); // (at night the tortoise sleeps pulled in)
+            if (h.getLevel().isBrightOutside()) h.assertTrue(!t.withdrawn(), "the head is out again after a few seconds"); // (at night the tortoise sleeps pulled in)
             Vec3 before = t.position();
-            t.hurt(h.getLevel().damageSources().generic(), 0.5F);
+            t.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 0.5F);
             h.assertTrue(t.withdrawn(), "hurt: pulled in");
             h.runAfterDelay(40, () -> {
                 h.assertTrue(t.withdrawn() && t.position().distanceToSqr(before) < 1e-4, "pulled in, it stays where it is: " + t.position() + " " + before);
@@ -163,7 +163,7 @@ public final class M81GameTests {
         h.runAfterDelay(170, () -> {
             // on the land part (x >= 16 of the 48 interior blocks: the right two thirds)
             TankData t = c.getTank();
-            s.moveTo(t.min().getX() + 2.4, t.min().getY() + 1.6, t.min().getZ() + 1.5, 0, 0);
+            s.snapTo(t.min().getX() + 2.4, t.min().getY() + 1.6, t.min().getZ() + 1.5, 0, 0);
             ServerPlayer p = coming(h, s, 1.4, 0.28, false);
             HerpBehaviour.second(h.getLevel(), s);
             p.discard();
@@ -192,7 +192,7 @@ public final class M81GameTests {
         // two male mudskippers side by side display to each other
         HerpEntity a = loose(h, HerpSpecies.MUDSKIPPER, new BlockPos(20, 2, 20), false);
         HerpEntity b = loose(h, HerpSpecies.MUDSKIPPER, new BlockPos(20, 2, 20), false);
-        b.moveTo(a.getX() + 0.5, a.getY(), a.getZ(), 0, 0);
+        b.snapTo(a.getX() + 0.5, a.getY(), a.getZ(), 0, 0);
         a.setNoAi(true);
         b.setNoAi(true);
         boolean shown = false;
@@ -339,7 +339,7 @@ public final class M81GameTests {
                 Vec3.atCenterOf(c.getTank().min()));
         BettaData d = BettaData.create(BettaGenotype.randomDomestic(net.minecraft.util.RandomSource.create(8101)), true, 0).withStage(LifeStage.ADULT);
         var err = TankInhabitants.insert(level, c, BettaBucketItem.withFish(new ItemStack(ModItems.BETTA_BUCKET.get()), d), ModEntities.BETTA.get(), null, false);
-        if (err != null) throw new GameTestAssertException("betta not inserted: " + err.getString());
+        if (err != null) throw new GameTestFailure("betta not inserted: " + err.getString());
         h.runAfterDelay(5, () -> {
             BettaEntity b = level.getEntitiesOfClass(BettaEntity.class, TankInhabitants.tankBox(c.getTank())).get(0);
             ram.health().feedPoorly(1.0);
@@ -348,7 +348,7 @@ public final class M81GameTests {
             // a player two blocks in front of the north glass, looking into the tank
             TankData t = c.getTank();
             ServerPlayer p = MockPlayers.serverPlayer(h);
-            p.moveTo(t.min().getX() + 1.5, t.min().getY() + 0.2, t.min().getZ() - 2.0, 0F, 10F); // yaw 0 looks south (+z)
+            p.snapTo(t.min().getX() + 1.5, t.min().getY() + 0.2, t.min().getZ() - 2.0, 0F, 10F); // yaw 0 looks south (+z)
             p.setYHeadRot(0F);
             FishBehaviour.beg(level, c);
             long now = level.getGameTime();
@@ -368,7 +368,7 @@ public final class M81GameTests {
         Features.set(Feature.ANIMAL_BEHAVIOUR, false);
         ServerLevel level = h.getLevel();
         HerpEntity t = loose(h, HerpSpecies.HERMANN, new BlockPos(20, 2, 20), true);
-        t.hurt(level.damageSources().generic(), 0.5F);
+        t.hurtServer(level, level.damageSources().generic(), 0.5F);
         h.assertTrue(!t.withdrawn(), "Feature.ANIMAL_BEHAVIOUR off: the tortoise does not pull in");
         TankBlockEntity bad = CritterGameTests.tank(h, 1, 2, 1, 3, 3, 3, 13000);
         Critter ram = TankCritters.add(level, bad, CritterSpecies.RAMSHORN, CritterGenes.WILD, true, 10);
