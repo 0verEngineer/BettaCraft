@@ -562,7 +562,18 @@ public final class CritterMeshes {
         if (batches.isEmpty()) return;
         RenderSystem.AutoStorageIndexBuffer seq = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer indices = seq.getBuffer(maxQuads * 6);
+        // the textures are looked up before the pass: a texture used for the first time is loaded and uploaded, which no open pass allows
         var textures = mc.getTextureManager();
+        List<Object[]> views = new ArrayList<>();
+        for (Batch b : batches) {
+            Object[] v = new Object[b.textures.length * 2];
+            for (int j = 0; j < b.textures.length; j++) {
+                var tex = textures.getTexture(TEXTURES.get(b.textures[j]));
+                v[j * 2] = tex.getTextureView();
+                v[j * 2 + 1] = tex.getSampler();
+            }
+            views.add(v);
+        }
         var target = mc.getMainRenderTarget();
         var color = RenderSystem.outputColorTextureOverride != null ? RenderSystem.outputColorTextureOverride : target.getColorTextureView();
         var depth = target.useDepth ? RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : target.getDepthTextureView() : null;
@@ -580,8 +591,8 @@ public final class CritterMeshes {
                 pass.setUniform("DynamicTransforms", transforms.get(i));
                 pass.setVertexBuffer(0, b.buffer);
                 for (int j = 0; j < b.textures.length; j++) {
-                    var tex = textures.getTexture(TEXTURES.get(b.textures[j]));
-                    pass.bindTexture("Sampler0", tex.getTextureView(), tex.getSampler());
+                    Object[] v = views.get(i);
+                    pass.bindTexture("Sampler0", (com.mojang.blaze3d.textures.GpuTextureView) v[j * 2], (com.mojang.blaze3d.textures.GpuSampler) v[j * 2 + 1]);
                     pass.drawIndexed(b.first[j], 0, b.quads[j] * 6, 1);
                     meshDrawsTotal++;
                 }
