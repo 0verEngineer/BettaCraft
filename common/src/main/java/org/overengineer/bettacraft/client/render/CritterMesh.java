@@ -29,9 +29,19 @@ final class CritterMesh {
     /** Per quad: its box shows only opaque texels (its back faces may be left out). */
     final boolean[] cullable;
 
+    /** M80.9: whether some quads are {@link #cullable} and whether some are not (the buffers of {@link CritterMeshes} they go into). */
+    final boolean hasCullable, hasOpen;
+
     private CritterMesh(float[] quads, boolean[] cullable) {
         this.quads = quads;
         this.cullable = cullable;
+        boolean c = false, o = false;
+        for (boolean b : cullable) {
+            if (b) c = true;
+            else o = true;
+        }
+        hasCullable = c;
+        hasOpen = o;
     }
 
     int quadCount() {
@@ -127,6 +137,37 @@ final class CritterMesh {
                         nx, ny, nz);
             }
         }
+    }
+
+    /**
+     * M80.9 (worker thread of {@link CritterMeshes}): writes every quad through the matrices at {@code mat[o]} (4x3 position, then 3x3
+     * normal, as {@link #draw} reads them from its {@code Matrix4f} and {@code Matrix3f}) in tint {@code color} into {@code w}; the
+     * entity shader lights them. Returns the vertices written.
+     */
+    int emit(float[] mat, int o, int color, CritterMeshes.Writer w) {
+        float[] q = quads;
+        float m00 = mat[o], m01 = mat[o + 1], m02 = mat[o + 2], m10 = mat[o + 3], m11 = mat[o + 4], m12 = mat[o + 5], m20 = mat[o + 6], m21 = mat[o + 7], m22 = mat[o + 8];
+        float m30 = mat[o + 9], m31 = mat[o + 10], m32 = mat[o + 11];
+        float n00 = mat[o + 12], n01 = mat[o + 13], n02 = mat[o + 14], n10 = mat[o + 15], n11 = mat[o + 16], n12 = mat[o + 17], n20 = mat[o + 18], n21 = mat[o + 19],
+                n22 = mat[o + 20];
+        int quadsN = q.length / QUAD;
+        for (int i = 0, b = 0; i < quadsN; i++, b += QUAD) {
+            float ax = q[b], ay = q[b + 1], az = q[b + 2];
+            float nx = n00 * ax + n10 * ay + n20 * az, ny = n01 * ax + n11 * ay + n21 * az, nz = n02 * ax + n12 * ay + n22 * az;
+            float len = nx * nx + ny * ny + nz * nz;
+            if (len > 0) {
+                float inv = (float) (1.0 / Math.sqrt(len));
+                nx *= inv;
+                ny *= inv;
+                nz *= inv;
+            }
+            for (int k = 0; k < 4; k++) {
+                int pc = b + 3 + k * 5;
+                float x = q[pc], y = q[pc + 1], z = q[pc + 2];
+                w.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32, q[pc + 3], q[pc + 4], nx, ny, nz, color);
+            }
+        }
+        return quadsN * 4;
     }
 
     /** The matrices of a part in its parent's frame ({@code ModelPart#translateAndRotate}) without a {@code PoseStack}. */
