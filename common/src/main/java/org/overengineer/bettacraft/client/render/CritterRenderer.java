@@ -526,7 +526,7 @@ public final class CritterRenderer {
             CritterMesh footMesh = baked.mesh("foot");
             if (fo != null && footPart != null && footMesh != null && alive && !k.buried) {
                 CritterMesh.partMatrix(footPart, base, baseN, GM, GN);
-                footMesh.draw(GM, GN, buffers.getBuffer(RenderTypes.entityCutoutNoCull(fo.getKey())), argb(alive ? fo.getValue() : dead(fo.getValue())), light, ov, cull);
+                footMesh.draw(GM, GN, buffers.getBuffer(RenderTypes.entityCutout(fo.getKey())), argb(alive ? fo.getValue() : dead(fo.getValue())), light, ov, cull);
             }
             // M21.5: lines or bands over the shell (same model part, an overlay texture with its own colour)
             if (lk.kind() != org.overengineer.bettacraft.critters.CritterLooks.Lines.NONE) {

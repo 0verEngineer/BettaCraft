@@ -187,7 +187,7 @@ final class DevClientSmokeM81 {
         // ---------------------------------------------------------------- the night: the lights off, the fish pale
         then(1, () -> server(p -> {
             ServerLevel level = p.level();
-            level.setDayTime(18000);
+            org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 18000);
             // every lamp of the scene off (the tank lights, the basking lamp of the terrarium lit the aquarium beside it)
             BlockPos min = at.get("tylos");
             if (min != null) {
@@ -205,7 +205,7 @@ final class DevClientSmokeM81 {
         then(30, () -> shot("night_fish"));
         then(1, () -> {
             mc.options.hideGui = false;
-            server(p -> p.level().setDayTime(6000));
+            server(p -> org.overengineer.bettacraft.gametest.framework.DevTime.set(p.level(), 6000));
         });
         then(20, () -> LOGGER.info("[smoketest] M81 done: {} problem(s)", problems));
     }
@@ -220,7 +220,7 @@ final class DevClientSmokeM81 {
         ServerLevel level = p.level();
         level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, level.getServer());
         DevClientWorldTour.clearWeather(level);
-        level.setDayTime(6000);
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 6000);
         p.getAbilities().mayfly = true;
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
@@ -407,7 +407,7 @@ final class DevClientSmokeM81 {
             if (e instanceof BettaEntity b) pale = Math.max(pale, b.nightPale);
         }
         Entity any = clientEntities("aquarium", 4).stream().filter(e -> e instanceof TankmateEntity).findFirst().orElse(null);
-        if (any != null) LOGGER.info("[smoketest] M81 night: day time {}, block light {}, sky light {}, dark {}", mc.level.getDayTime(),
+        if (any != null) LOGGER.info("[smoketest] M81 night: day time {}, block light {}, sky light {}, dark {}", mc.level.getOverworldClockTime(),
                 mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, any.blockPosition()),
                 mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, any.blockPosition()),
                 org.overengineer.bettacraft.entity.FishBehaviour.dark(mc.level, any.blockPosition()));
