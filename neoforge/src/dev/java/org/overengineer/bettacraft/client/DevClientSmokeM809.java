@@ -344,7 +344,7 @@ final class DevClientSmokeM809 {
     }
 
     private void pair(String name, double x, double eyeY, double z, float yaw, float pitch) {
-        BufferedImage[] img = new BufferedImage[4];
+        BufferedImage[] img = new BufferedImage[5];
         double[] builds = new double[2];
         // the mesh first, then one by one a few frames later (the world around can change over longer waits: the water, the light)
         then(1, () -> {
@@ -371,8 +371,10 @@ final class DevClientSmokeM809 {
         // and without the critters: where they are in the picture (the compare counts only there, a pack's water and the sun's
         // glare change the rest of the picture from frame to frame)
         then(4, () -> DevWaterFrames.start(1));
+        then(3, () -> img[3] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img());
+        then(4, () -> DevWaterFrames.start(1));
         then(3, () -> {
-            img[3] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
+            img[4] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
             CritterRenderer.hiddenForTest = false;
             mesh(true);
         });
@@ -381,7 +383,7 @@ final class DevClientSmokeM809 {
                 check(false, "compare " + name + ": no picture");
                 return;
             }
-            boolean[] mask = critterMask(img[0], img[1], img[3]);
+            boolean[] mask = critterMask(img[0], img[1], img[3], img[4]);
             double share = masked(img[0], img[1], mask, 24);
             double noise = img[2] == null ? 0 : masked(img[0], img[2], mask, 24);
             int px = (int) Math.round(share * img[0].getWidth() * img[0].getHeight());
@@ -392,17 +394,28 @@ final class DevClientSmokeM809 {
                     + "frozen ticks", packName, name, px, String.format(Locale.ROOT, "%.4f%%", share * 100), String.format(Locale.ROOT, "%.4f%%", noise * 100), rest);
             check(rest == 0, "compare " + name + ": a tank at rest rebuilt its mesh " + rest + " times");
             // a shader pack changes the picture on its own between frames (its water, the sun's glare): measured by the second picture
-            check(share < 0.002 + 1.5 * noise, "compare " + name + ": " + px + " pixels differ between one by one and the mesh");
+            if (packName.equals("none")) {
+                check(share < 0.002 + 1.5 * noise, "compare " + name + ": " + px + " pixels differ between one by one and the mesh");
+            } else {
+                // with a pack the frames differ on their own (temporal anti-aliasing at every edge, the water): an animal missing in
+                // the mesh or one too many shows against both pictures without the critters in one picture and not in the other
+                double missing = img[3] == null || img[4] == null ? 0 : missing(img[0], img[1], img[3], img[4]);
+                double noiseMissing = img[2] == null || img[3] == null || img[4] == null ? 0 : missing(img[0], img[2], img[3], img[4]);
+                LOGGER.info("[smoketest] M80.9 compare {} {}: {} shown in one picture only (one by one against one by one: {})", packName, name,
+                        String.format(Locale.ROOT, "%.4f%%", missing * 100), String.format(Locale.ROOT, "%.4f%%", noiseMissing * 100));
+                check(missing < 0.001 + 2 * noiseMissing, "compare " + name + ": animals missing or extra in the mesh (" + String.format(Locale.ROOT, "%.4f%%", missing * 100) + ")");
+            }
             savePair(name, img[0], img[1]);
         });
     }
 
     /**
      * Where the critters are in either picture ({@code a} one by one, {@code b} the mesh): the pixels that differ from the picture
-     * without them ({@code none}) by more than 24, widened by 2 pixels; null (everything) without that picture.
+     * without them ({@code none}) by more than 24, widened by 2 pixels, less those that change between two pictures without them
+     * ({@code none2}: a shader pack's water surface and glare); null (everything) without those pictures.
      */
-    private static boolean[] critterMask(BufferedImage a, BufferedImage b, BufferedImage none) {
-        if (none == null) return null;
+    private static boolean[] critterMask(BufferedImage a, BufferedImage b, BufferedImage none, BufferedImage none2) {
+        if (none == null || none2 == null) return null;
         int w = a.getWidth(), h = a.getHeight();
         boolean[] core = new boolean[w * h], mask = new boolean[w * h];
         for (int y = 0; y < h; y++)
@@ -413,7 +426,24 @@ final class DevClientSmokeM809 {
                 for (int yy = Math.max(0, y - 2); yy <= Math.min(h - 1, y + 2); yy++)
                     for (int xx = Math.max(0, x - 2); xx <= Math.min(w - 1, x + 2); xx++) mask[yy * w + xx] = true;
             }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) if (diff(none.getRGB(x, y), none2.getRGB(x, y)) > 24) mask[y * w + x] = false;
         return mask;
+    }
+
+    /** The share of pixels where one picture shows an animal (differs from both pictures without them) and the other shows none. */
+    private static double missing(BufferedImage a, BufferedImage b, BufferedImage none, BufferedImage none2) {
+        int w = a.getWidth(), h = a.getHeight(), n = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int pn = none.getRGB(x, y), pn2 = none2.getRGB(x, y);
+                boolean inA = diff(a.getRGB(x, y), pn) > 48 && diff(a.getRGB(x, y), pn2) > 48;
+                boolean inB = diff(b.getRGB(x, y), pn) > 48 && diff(b.getRGB(x, y), pn2) > 48;
+                boolean noneA = diff(a.getRGB(x, y), pn) <= 8 || diff(a.getRGB(x, y), pn2) <= 8;
+                boolean noneB = diff(b.getRGB(x, y), pn) <= 8 || diff(b.getRGB(x, y), pn2) <= 8;
+                if (inA && noneB || inB && noneA) n++;
+            }
+        return n / (double) Math.max(1, w * h);
     }
 
     private static int diff(int p, int q) {
