@@ -84,7 +84,8 @@ public final class DevShowcaseM81 {
         InteriorPlants.plantAt(in, r, PlantSpecies.AMAZON_SWORD, 10, 0, 24, PlantSpecies.AMAZON_SWORD.stages(), 8120);
         hammock(level, r, 30, 10);
         RandomSource rnd = RandomSource.create(8121);
-        DevShowcase.fish(level, c, TankmateSpecies.RAM_CICHLID, 2, rnd);
+        // two males: a pair would spawn and guard its eggs instead of begging
+        for (int i = 0; i < 2; i++) DevShowcase.fish(level, c, TankmateSpecies.RAM_CICHLID, TankmateGenes.wild(TankmateSpecies.RAM_CICHLID), false, rnd);
         DevShowcase.fish(level, c, TankmateSpecies.DWARF_PUFFER, 1, rnd);
         DevShowcase.betta(level, c, Map.of(), false);
         DevShowcase.critters(level, c, CritterSpecies.NEOCARIDINA, 8);
