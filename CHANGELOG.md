@@ -25,6 +25,25 @@ version as release notes.
   skin (a crested gecko in dry air badly) and lick their eyes; two male mudskippers display; frogs call while a mister sprays
   or it rains, and the dart frogs court after it (`features.terrariums.rainCourtship`). Advancement and quest **Animal
   Watcher**.
+- Shrimp, snails and crayfish further away than `render.critterDetailDistance` (12 blocks) are kept as one ready mesh per tank
+  on the graphics card (M80.9): the mesh is rebuilt on a worker thread only when one of them has visibly moved, turned or
+  changed (at most `render.critterMeshRate` times a second, default 20), so a tank at rest costs a handful of draws per frame
+  and the frame only uploads what the worker wrote. The near animals are still drawn in every frame with their walking legs.
+  With a shader pack the mesh is drawn with the pack's block entity program like before, so the pack lights the animals.
+  New client option `render.critterMesh` (`ON`, the default; `NO_SHADER_PACK` draws them one by one while a pack is on; `OFF`
+  as before). On this version the tank's renderer queues its mesh and it is drawn after the block entities with the entity
+  cut-out pipeline from a vertex buffer of its own. From in front of the glass, with every animal within 12 blocks, nothing
+  changes; further away the critters' drawing time per frame falls to a small rest.
+- Shrimp, snails and crayfish are drawn cheaper (M80.8): only those in the camera's view (each animal is tested, not only the
+  whole tank), not at all beyond the new client option `render.critterRenderDistance` (default 48 blocks, 0 = no limit), and with
+  a shader pack by default not in the shadow pass: the new client option `render.critterShadows` (`NONE` = no shadow, the
+  default; `SIMPLE` = only body and shell cast a shadow; `FULL` = in full as before). On Minecraft 26.2 Iris draws the tanks'
+  critters in its shadow pass with packs that give block entities a shadow (BSL: in a tank of 140 critters 5.4 ms per frame
+  with `FULL`, 2.9 ms with `SIMPLE`, 1.9 ms with `NONE`); Complementary Reimagined leaves block entity shadows off by
+  default, there it concerns the critters living in the wild (unlike 1.21.1, where Iris never draws the tanks' critters in its
+  shadow pass). Measured in a tank of 140 critters:
+  their drawing time per frame drops by about half when half the tank is out of view, and the animals more than 48 blocks
+  away cost nothing (before, a large tank or a raised `render.tankDetailDistance` drew them all).
 - Recipe viewers: the **+** (recipe transfer) of JEI (NeoForge and Fabric), REI and EMI (Fabric) at the food maker and crucible
   recipes. It puts the ingredients from your inventory into the machine's inputs in the recipe's amounts (2 dried kelp for the
   algae wafers), with shift as many batches as fit in a stack; what lay in the inputs goes back to the inventory, the crucible's
@@ -45,6 +64,11 @@ version as release notes.
   search of his also goes into the debug log (area `aquarist`).
 
 ### Fixed
+- The new looks and poses of M81 also in the critter mesh of M80.9: the golden dots of a Himalaya Tylomelania, the ribs of its
+  shell, a crayfish's raised claws and a snail pulled into its shell are drawn from the tank's mesh like one by one, and each of
+  them (a crayfish starting or ending its threat, a snail pulling in or coming out, a Himalaya growing its dots) rebuilds the mesh.
+  A threatening crayfish's claws tremble only near (like the feelers); the dots of a Himalaya no longer float in the water when it
+  pulls its foot into the shell.
 - An aquarium that gets wider towards the top (a block of the shape over the air, e.g. one block wide at the bottom and two on
   top) now has a real floor under the overhang: a terrace in the interior 16 blocks above the lower floor, at the height of the
   block's glass bottom. It takes substrate by hand and with the trowel (a fill stays on its height), plants and decoration, and
