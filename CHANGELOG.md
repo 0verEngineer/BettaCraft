@@ -33,7 +33,8 @@ version as release notes.
   New client option `render.critterMesh` (`ON`, the default; `NO_SHADER_PACK` draws them one by one while a pack is on; `OFF`
   as before). On this version the tank's renderer queues its mesh and it is drawn after the block entities with the entity
   cut-out pipeline from a vertex buffer of its own. From in front of the glass, with every animal within 12 blocks, nothing
-  changes; further away the critters' drawing time per frame falls to a small rest.
+  changes; further away it falls to a small rest (measured on 26.4.1 in a tank of 140 critters from 16 blocks: about 2.1 ms
+  to 0.3 ms per frame without a shader pack, 2.3-2.4 ms to 0.1-0.5 ms with Complementary Reimagined or BSL).
 - Shrimp, snails and crayfish are drawn cheaper (M80.8): only those in the camera's view (each animal is tested, not only the
   whole tank), not at all beyond the new client option `render.critterRenderDistance` (default 48 blocks, 0 = no limit), and with
   a shader pack by default not in the shadow pass: the new client option `render.critterShadows` (`NONE` = no shadow, the
