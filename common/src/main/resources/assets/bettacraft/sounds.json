@@ -7,6 +7,12 @@
       {"name": "bettacraft:entity/sparkling_gourami/croak3", "volume": 0.5}
     ]
   },
+  "entity.sparkling_gourami.croak_vanilla": {
+    "subtitle": "subtitles.bettacraft.entity.sparkling_gourami.croak",
+    "sounds": [
+      {"name": "minecraft:entity.cat.purr", "type": "event", "volume": 0.3, "pitch": 1.8}
+    ]
+  },
   "block.filter.running": {
     "subtitle": "subtitles.bettacraft.block.filter.running",
     "sounds": [
