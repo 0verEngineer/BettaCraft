@@ -81,7 +81,7 @@ public final class HerpBehaviour {
             Player p = fastPlayer(level, e);
             if (p != null) startled(level, e, p);
             // the tortoise sleeps pulled in through the night (once it has settled)
-            e.setSleeping(s == HerpSpecies.HERMANN && !level.isDay() && e.stillTicks() > 40);
+            e.setSleeping(s == HerpSpecies.HERMANN && !level.isBrightOutside() && e.stillTicks() > 40);
         }
         if (s.body() == HerpSpecies.Body.GECKO) shed(level, e, now);
         if (s.body() == HerpSpecies.Body.MUDSKIPPER) display(level, e);
