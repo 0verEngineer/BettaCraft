@@ -20,6 +20,17 @@ public final class ClientConfig {
      * {@code render.critterDetailDistance}), FULL like in the picture (before M80.8).
      */
     public enum CritterShadows { NONE, SIMPLE, FULL }
+    /** M80.9: the critters of a tank beyond the detail distance as one mesh on the graphics card (or drawn one by one as before). */
+    public static final ModConfigSpec.EnumValue<CritterMesh> CRITTER_MESH;
+    /** M80.9: how often a tank's critter mesh is rebuilt at most while animals move (per second). */
+    public static final ModConfigSpec.IntValue CRITTER_MESH_RATE;
+
+    /**
+     * M80.9: ON the critters of a tank beyond {@code render.critterDetailDistance} are kept as one mesh on the graphics card, rebuilt
+     * only when one of them has visibly moved (at most {@code render.critterMeshRate} times a second); NO_SHADER_PACK the same, but
+     * with a shader pack (Iris) in use they are drawn one by one as before; OFF always one by one (before M80.9).
+     */
+    public enum CritterMesh { ON, NO_SHADER_PACK, OFF }
     /**
      * M79.6: our animals are drawn at least this far away (blocks, times the entity distance of the video settings), also
      * when vanilla's rule (hitbox size x 64) would hide a tiny one (fry) after two or three blocks. 0 = vanilla.
@@ -100,6 +111,11 @@ public final class ClientConfig {
         CRITTER_SHADOWS = b.comment("With a shader pack (Iris): how shrimp, snails and crayfish in tanks and in the wild are drawn in the shadow pass.",
                         "NONE = not at all (they cast no shadow, the fastest), SIMPLE = only their body and shell, FULL = in full like in the picture")
                 .defineEnum("critterShadows", CritterShadows.NONE);
+        CRITTER_MESH = b.comment("Shrimp, snails and crayfish in tanks beyond critterDetailDistance as one ready mesh per tank on the graphics card, rebuilt only",
+                        "when an animal has visibly moved (ON); NO_SHADER_PACK = the same, but drawn one by one while a shader pack is in use; OFF = always one by one")
+                .defineEnum("critterMesh", CritterMesh.ON);
+        CRITTER_MESH_RATE = b.comment("How often per second the critter mesh of a tank is rebuilt at most while animals in it move")
+                .defineInRange("critterMeshRate", 20, 2, 60);
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
         MINIATURE_RENDER_DISTANCE = b.comment("Distance (blocks) up to which tank interiors are rendered as miniature").defineInRange("miniatureRenderDistance", 64, 8, 512);
         MINIATURE_PLANT_MESH_DISTANCE = b.comment("Distance (blocks) up to which the miniature of a tank shows the plants with real leaves (like inside, features.visuals.plantMeshes); further away they are drawn as pixels again. 0 = always as pixels")
@@ -203,6 +219,16 @@ public final class ClientConfig {
     /** M80.8: the critters in the shadow pass (NONE while the client config is not loaded). */
     public static CritterShadows critterShadows() {
         return CommonConfig.getOr(CRITTER_SHADOWS, CritterShadows.NONE);
+    }
+
+    /** M80.9: the critter mesh (ON while the client config is not loaded). */
+    public static CritterMesh critterMesh() {
+        return CommonConfig.getOr(CRITTER_MESH, CritterMesh.ON);
+    }
+
+    /** M80.9: the most rebuilds of a tank's critter mesh per second (20 while the client config is not loaded). */
+    public static int critterMeshRate() {
+        return CommonConfig.getOr(CRITTER_MESH_RATE, 20);
     }
 
     public static double plantSwayTimeBudget() {
