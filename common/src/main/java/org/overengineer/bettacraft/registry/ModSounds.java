@@ -47,6 +47,7 @@ public final class ModSounds {
 
     /** M81 part a: the croak of the sparkling gourami (procedural, tools/assetgen/sounds.py). */
     public static final Supplier<SoundEvent> GOURAMI_CROAK = register("entity.sparkling_gourami.croak");
+    public static final Supplier<SoundEvent> GOURAMI_CROAK_VANILLA = register("entity.sparkling_gourami.croak_vanilla");
 
     /** M33 part b: the devices make their sounds ({@code features.sounds.enabled}; on a client: the server's switch). */
     public static boolean devices() {
