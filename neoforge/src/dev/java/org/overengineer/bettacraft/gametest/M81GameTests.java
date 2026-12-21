@@ -130,7 +130,8 @@ public final class M81GameTests {
         TankBlockEntity c = HerpGameTests.terrarium(h, 1);
         HerpEntity t = HerpGameTests.put(h, c, HerpSpecies.HERMANN, true, 0);
         h.assertTrue(t.withdrawn(), "out of the box: pulled in");
-        HerpEntity loose = loose(h, HerpSpecies.HERMANN, new BlockPos(20, 2, 20), false);
+        // a slider out of a tank (the tortoise sleeps pulled in at night: the test must not depend on the time of day)
+        HerpEntity loose = loose(h, HerpSpecies.SLIDER, new BlockPos(20, 2, 20), false);
         h.runAfterDelay(200, () -> {
             if (h.getLevel().isBrightOutside()) h.assertTrue(!t.withdrawn(), "the head is out again after a few seconds"); // (at night the tortoise sleeps pulled in)
             Vec3 before = t.position();
