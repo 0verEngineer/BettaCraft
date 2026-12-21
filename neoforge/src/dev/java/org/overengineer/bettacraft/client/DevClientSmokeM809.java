@@ -394,7 +394,17 @@ final class DevClientSmokeM809 {
                     + "frozen ticks", packName, name, px, String.format(Locale.ROOT, "%.4f%%", share * 100), String.format(Locale.ROOT, "%.4f%%", noise * 100), rest);
             check(rest == 0, "compare " + name + ": a tank at rest rebuilt its mesh " + rest + " times");
             // a shader pack changes the picture on its own between frames (its water, the sun's glare): measured by the second picture
-            check(share < 0.002 + 1.5 * noise, "compare " + name + ": " + px + " pixels differ between one by one and the mesh");
+            if (packName.equals("none")) {
+                check(share < 0.002 + 1.5 * noise, "compare " + name + ": " + px + " pixels differ between one by one and the mesh");
+            } else {
+                // with a pack the frames differ on their own (temporal anti-aliasing at every edge, the water): an animal missing in
+                // the mesh or one too many shows against both pictures without the critters in one picture and not in the other
+                double missing = img[3] == null || img[4] == null ? 0 : missing(img[0], img[1], img[3], img[4]);
+                double noiseMissing = img[2] == null || img[3] == null || img[4] == null ? 0 : missing(img[0], img[2], img[3], img[4]);
+                LOGGER.info("[smoketest] M80.9 compare {} {}: {} shown in one picture only (one by one against one by one: {})", packName, name,
+                        String.format(Locale.ROOT, "%.4f%%", missing * 100), String.format(Locale.ROOT, "%.4f%%", noiseMissing * 100));
+                check(missing < 0.001 + 2 * noiseMissing, "compare " + name + ": animals missing or extra in the mesh (" + String.format(Locale.ROOT, "%.4f%%", missing * 100) + ")");
+            }
             savePair(name, img[0], img[1]);
         });
     }
@@ -419,6 +429,21 @@ final class DevClientSmokeM809 {
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) if (diff(none.getRGB(x, y), none2.getRGB(x, y)) > 24) mask[y * w + x] = false;
         return mask;
+    }
+
+    /** The share of pixels where one picture shows an animal (differs from both pictures without them) and the other shows none. */
+    private static double missing(BufferedImage a, BufferedImage b, BufferedImage none, BufferedImage none2) {
+        int w = a.getWidth(), h = a.getHeight(), n = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                int pn = none.getRGB(x, y), pn2 = none2.getRGB(x, y);
+                boolean inA = diff(a.getRGB(x, y), pn) > 48 && diff(a.getRGB(x, y), pn2) > 48;
+                boolean inB = diff(b.getRGB(x, y), pn) > 48 && diff(b.getRGB(x, y), pn2) > 48;
+                boolean noneA = diff(a.getRGB(x, y), pn) <= 8 || diff(a.getRGB(x, y), pn2) <= 8;
+                boolean noneB = diff(b.getRGB(x, y), pn) <= 8 || diff(b.getRGB(x, y), pn2) <= 8;
+                if (inA && noneB || inB && noneA) n++;
+            }
+        return n / (double) Math.max(1, w * h);
     }
 
     private static int diff(int p, int q) {
