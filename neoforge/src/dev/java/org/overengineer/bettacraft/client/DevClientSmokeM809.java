@@ -437,6 +437,9 @@ final class DevClientSmokeM809 {
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++) {
                 int pn = none.getRGB(x, y), pn2 = none2.getRGB(x, y);
+                // what moves on its own (the water, the sun's glare: it changes between the two pictures without the critters) and the
+                // glare itself (near white) are left out
+                if (diff(pn, pn2) > 24 || bright(pn) || bright(pn2) || bright(a.getRGB(x, y)) || bright(b.getRGB(x, y))) continue;
                 boolean inA = diff(a.getRGB(x, y), pn) > 48 && diff(a.getRGB(x, y), pn2) > 48;
                 boolean inB = diff(b.getRGB(x, y), pn) > 48 && diff(b.getRGB(x, y), pn2) > 48;
                 boolean noneA = diff(a.getRGB(x, y), pn) <= 8 || diff(a.getRGB(x, y), pn2) <= 8;
@@ -444,6 +447,10 @@ final class DevClientSmokeM809 {
                 if (inA && noneB || inB && noneA) n++;
             }
         return n / (double) Math.max(1, w * h);
+    }
+
+    private static boolean bright(int p) {
+        return (p >> 16 & 255) > 215 && (p >> 8 & 255) > 215 && (p & 255) > 215;
     }
 
     private static int diff(int p, int q) {
@@ -528,7 +535,10 @@ final class DevClientSmokeM809 {
                     // beyond the jumps it really makes (a shrimp darting off: those are seen one by one too)
                     check(max(steps) < max(real) + 2.0, "frames: an animal jumped " + f3(max(steps)) + " px in one frame with the mesh (really " + f3(max(real)) + ")");
                     // at a low frame rate (a shader pack) the animals move more per frame anyway: against their real steps
-                    check(pct(steps, 0.95) < Math.max(2.5, pct(real, 0.95) + 1.5), "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh (really "
+                    // the mesh is rebuilt at most render.critterMeshRate (20) times a second: above that frame rate one step of the mesh
+                    // holds the moves of several frames
+                    double perBuild = Math.max(1.0, fps / 20.0);
+                    check(pct(steps, 0.95) < Math.max(2.5, pct(real, 0.95) * perBuild + 1.5), "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh (really "
                             + f3(pct(real, 0.95)) + ")");
                     check(meshed > critterCount * 0.5, "frames: too few critters from the mesh (" + f1(meshed) + ")");
                 }
