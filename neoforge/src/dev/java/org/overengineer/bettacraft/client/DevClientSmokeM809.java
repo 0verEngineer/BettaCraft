@@ -286,7 +286,7 @@ final class DevClientSmokeM809 {
     }
 
     private void pair(String name, double x, double eyeY, double z, float yaw, float pitch) {
-        BufferedImage[] img = new BufferedImage[3];
+        BufferedImage[] img = new BufferedImage[4];
         double[] builds = new double[2];
         // the mesh first, then one by one a few frames later (the world around can change over longer waits: the water, the light)
         then(1, () -> {
@@ -308,6 +308,14 @@ final class DevClientSmokeM809 {
         then(4, () -> DevWaterFrames.start(1));
         then(3, () -> {
             img[2] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
+            CritterRenderer.hiddenForTest = true;
+        });
+        // and without the critters: where they are in the picture (the compare counts only there, a pack's water and the sun's
+        // glare change the rest of the picture from frame to frame)
+        then(4, () -> DevWaterFrames.start(1));
+        then(3, () -> {
+            img[3] = DevWaterFrames.frames().isEmpty() ? null : DevWaterFrames.frames().getLast().img();
+            CritterRenderer.hiddenForTest = false;
             mesh(true);
         });
         then(1, () -> {
@@ -315,9 +323,9 @@ final class DevClientSmokeM809 {
                 check(false, "compare " + name + ": no picture");
                 return;
             }
-            DevWaterFrames.Box all = new DevWaterFrames.Box(0, 0, 1, 1);
-            double share = DevWaterFrames.differ(img[0], img[1], all, 24);
-            double noise = img[2] == null ? 0 : DevWaterFrames.differ(img[0], img[2], all, 24);
+            boolean[] mask = critterMask(img[0], img[1], img[3]);
+            double share = masked(img[0], img[1], mask, 24);
+            double noise = img[2] == null ? 0 : masked(img[0], img[2], mask, 24);
             int px = (int) Math.round(share * img[0].getWidth() * img[0].getHeight());
             long rest = (long) (builds[1] - builds[0]);
             compareRows.add(String.join("	", TAG, packName, name, String.format(Locale.ROOT, "%.5f", share), String.valueOf(px), String.format(Locale.ROOT, "%.5f", noise),
@@ -329,6 +337,37 @@ final class DevClientSmokeM809 {
             check(share < 0.002 + 1.5 * noise, "compare " + name + ": " + px + " pixels differ between one by one and the mesh");
             savePair(name, img[0], img[1]);
         });
+    }
+
+    /**
+     * Where the critters are in either picture ({@code a} one by one, {@code b} the mesh): the pixels that differ from the picture
+     * without them ({@code none}) by more than 24, widened by 2 pixels; null (everything) without that picture.
+     */
+    private static boolean[] critterMask(BufferedImage a, BufferedImage b, BufferedImage none) {
+        if (none == null) return null;
+        int w = a.getWidth(), h = a.getHeight();
+        boolean[] core = new boolean[w * h], mask = new boolean[w * h];
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) core[y * w + x] = diff(a.getRGB(x, y), none.getRGB(x, y)) > 24 || diff(b.getRGB(x, y), none.getRGB(x, y)) > 24;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                if (!core[y * w + x]) continue;
+                for (int yy = Math.max(0, y - 2); yy <= Math.min(h - 1, y + 2); yy++)
+                    for (int xx = Math.max(0, x - 2); xx <= Math.min(w - 1, x + 2); xx++) mask[yy * w + xx] = true;
+            }
+        return mask;
+    }
+
+    private static int diff(int p, int q) {
+        return (Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255))) / 3;
+    }
+
+    /** The share of the whole picture that differs by more than {@code limit} inside {@code mask} (null: everywhere). */
+    private static double masked(BufferedImage a, BufferedImage b, boolean[] mask, int limit) {
+        int w = a.getWidth(), h = a.getHeight(), n = 0;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) if ((mask == null || mask[y * w + x]) && diff(a.getRGB(x, y), b.getRGB(x, y)) > limit) n++;
+        return n / (double) Math.max(1, w * h);
     }
 
     private void savePair(String name, BufferedImage a, BufferedImage b) {
@@ -400,7 +439,9 @@ final class DevClientSmokeM809 {
                     // a mesh at most 20 times a second: an animal at 16 blocks must not jump by more than a pixel or two on a 1080p screen
                     // beyond the jumps it really makes (a shrimp darting off: those are seen one by one too)
                     check(max(steps) < max(real) + 2.0, "frames: an animal jumped " + f3(max(steps)) + " px in one frame with the mesh (really " + f3(max(real)) + ")");
-                    check(pct(steps, 0.95) < 2.5, "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh");
+                    // at a low frame rate (a shader pack) the animals move more per frame anyway: against their real steps
+                    check(pct(steps, 0.95) < Math.max(2.5, pct(real, 0.95) + 1.5), "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh (really "
+                            + f3(pct(real, 0.95)) + ")");
                     check(meshed > critterCount * 0.5, "frames: too few critters from the mesh (" + f1(meshed) + ")");
                 }
                 List<BufferedImage> imgs = new ArrayList<>();
