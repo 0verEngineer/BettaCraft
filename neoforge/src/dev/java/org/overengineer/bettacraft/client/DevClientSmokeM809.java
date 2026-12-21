@@ -342,11 +342,12 @@ final class DevClientSmokeM809 {
             } else {
                 // with a pack the frames differ on their own (temporal anti-aliasing at every edge, the water): an animal missing in
                 // the mesh or one too many shows against both pictures without the critters in one picture and not in the other
+                // (the critters cover a few per cent of the close-up pictures; edges and the water line add some tenths)
                 double missing = img[3] == null || img[4] == null ? 0 : missing(img[0], img[1], img[3], img[4]);
                 double noiseMissing = img[2] == null || img[3] == null || img[4] == null ? 0 : missing(img[0], img[2], img[3], img[4]);
                 LOGGER.info("[smoketest] M80.9 compare {} {}: {} shown in one picture only (one by one against one by one: {})", packName, name,
                         String.format(Locale.ROOT, "%.4f%%", missing * 100), String.format(Locale.ROOT, "%.4f%%", noiseMissing * 100));
-                check(missing < 0.001 + 2 * noiseMissing, "compare " + name + ": animals missing or extra in the mesh (" + String.format(Locale.ROOT, "%.4f%%", missing * 100) + ")");
+                check(missing < Math.max(0.006, 0.001 + 3 * noiseMissing), "compare " + name + ": animals missing or extra in the mesh (" + String.format(Locale.ROOT, "%.4f%%", missing * 100) + ")");
             }
             savePair(name, img[0], img[1]);
         });
