@@ -534,7 +534,10 @@ final class DevClientSmokeM809 {
                     // beyond the jumps it really makes (a shrimp darting off: those are seen one by one too)
                     check(max(steps) < max(real) + 2.0, "frames: an animal jumped " + f3(max(steps)) + " px in one frame with the mesh (really " + f3(max(real)) + ")");
                     // at a low frame rate (a shader pack) the animals move more per frame anyway: against their real steps
-                    check(pct(steps, 0.95) < Math.max(2.5, pct(real, 0.95) + 1.5), "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh (really "
+                    // the mesh is rebuilt at most render.critterMeshRate (20) times a second: above that frame rate one step of the mesh
+                    // holds the moves of several frames
+                    double perBuild = Math.max(1.0, fps / 20.0);
+                    check(pct(steps, 0.95) < Math.max(2.5, pct(real, 0.95) * perBuild + 1.5), "frames: the animals step " + f3(pct(steps, 0.95)) + " px (p95) in one frame with the mesh (really "
                             + f3(pct(real, 0.95)) + ")");
                     check(meshed > critterCount * 0.5, "frames: too few critters from the mesh (" + f1(meshed) + ")");
                 }
