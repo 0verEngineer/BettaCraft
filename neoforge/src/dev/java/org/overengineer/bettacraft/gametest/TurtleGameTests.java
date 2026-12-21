@@ -351,6 +351,11 @@ public final class TurtleGameTests {
      */
     @GameTest(template = EMPTY, batch = "bettacraft_m72_climb", timeoutTicks = 2600)
     public static void turtlesWanderTheirTanksUnhurt(GameTestHelper h) {
+        // M81: without the behaviour of the animals (the tortoise sleeps pulled in at night, the test must walk at any time of day;
+        // the batch's climb tests do not depend on it)
+        boolean behaviour = org.overengineer.bettacraft.config.Features.own(org.overengineer.bettacraft.config.Feature.ANIMAL_BEHAVIOUR);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.ANIMAL_BEHAVIOUR, behaviour));
+        org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.ANIMAL_BEHAVIOUR, false);
         List<HerpEntity> all = new ArrayList<>();
         HerpSpecies[] water = {HerpSpecies.REEVES, HerpSpecies.MUSK, HerpSpecies.SLIDER};
         for (int i = 0; i < water.length; i++) {
