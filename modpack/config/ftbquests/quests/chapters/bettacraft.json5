@@ -1687,6 +1687,32 @@
 			title: "{\"translate\":\"quest.bettacraft.bromeliad_tadpoles.title\"}",
 			x: -7.2,
 			y: -6.0
+		},
+		{
+			dependencies: ["54D6D4C90E19DD2D"],
+			description: ["{\"translate\":\"quest.bettacraft.killifish.desc\"}"],
+			id: "650A773F81319A42",
+			rewards: [{ id: "418946100A2AF60A", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature_tankmates__killifish"],
+			tasks: [
+				{ id: "6C2E46D9F66F085B", item: { count: 1, id: "bettacraft:lyretail_killi_bucket" }, type: "item" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.killifish.title\"}",
+			x: -5.6,
+			y: 7.0
+		},
+		{
+			dependencies: ["1B3A9B6D7AD9A5B2"],
+			description: ["{\"translate\":\"quest.bettacraft.animal_watcher.desc\"}"],
+			id: "6D67B65BEEA4200D",
+			rewards: [{ id: "5BE122AD7FA9C721", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature_visuals__animalbehaviour"],
+			tasks: [
+				{ advancement: "bettacraft:animal_watcher", criterion: "", id: "03FA3E545AE0BBEC", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.animal_watcher.title\"}",
+			x: 0.2,
+			y: 5.9
 		}
 	],
 	subtitle: ["{\"translate\":\"quest.bettacraft.chapter.subtitle\"}"],
