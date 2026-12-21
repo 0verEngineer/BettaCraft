@@ -23,6 +23,14 @@ public final class AnimationLod {
         return distSq <= 4.0 * detail * detail ? 1 : 2;
     }
 
+    /**
+     * M80.8: whether a critter at {@code distSq} (squared blocks) is not drawn at all for {@code render.critterRenderDistance} =
+     * {@code renderDistance} (blocks; 0 = no limit).
+     */
+    public static boolean critterHidden(double distSq, int renderDistance) {
+        return renderDistance > 0 && distSq > (double) renderDistance * renderDistance;
+    }
+
     /** True when {@code e} is further from the camera than the configured animation distance. */
     public static boolean far(Entity e) {
         Minecraft mc = Minecraft.getInstance();
