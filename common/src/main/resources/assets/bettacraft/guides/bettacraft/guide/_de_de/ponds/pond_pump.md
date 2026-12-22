@@ -73,7 +73,8 @@ Sechs Reiter, wie im Menü eines Beckens:
   ändert (Regen, Verdunstung), die Tiere und der Besatz, die Pflanzen, der Grund und das Eis.
 * **Wasser:** Qualität, Nitrat, Sauerstoff und sein Austausch, Salz, Temperatur; mit Teichheizern an den Leitungen ihre
   **Zieltemperatur** (die Knöpfe -/+, Schleichen: 2-°C-Schritte), Regen und der Anteil, den die Filter sauber halten.
-* **Tiere:** jedes Tier im Teich mit Gesundheit und Futter; **eines herausnehmen** in einen leeren Eimer, Fischbeutel (oder
+* **Tiere:** jedes Tier im Teich mit Gesundheit und Futter und den [Zustandszeichen](../aquarium/menu.md) hinter dem Namen
+  (hungrig, krank, trägt Eier, gestresst); **eines herausnehmen** in einen leeren Eimer, Fischbeutel (oder
   Kescher) oder, bei einem großen wie dem Koi, eine Transportwanne.
 * **Zucht:** ob Wasser und Platz Jungtiere erlauben, der Anteil der Jungen, die überleben (mehr mit Pflanzen), die fitten
   Männchen und Weibchen jeder Art, ihre Zuchttemperatur und wie bereit sie ist, und die letzten Jungtiere.

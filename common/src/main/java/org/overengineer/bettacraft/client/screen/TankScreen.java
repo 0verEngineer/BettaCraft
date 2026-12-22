@@ -998,6 +998,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80: only the bars this frame draws take the mouse
+        StatusMarkIcons.beginFrame(); // M82.1
         if (tab == Tab.DEVICES) placeDeviceWidgets(view());
         super.render(g, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) {
@@ -2286,6 +2287,17 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     public void showFishPageForTest() {
         critterPage = false;
         setTab(Tab.INHABITANTS);
+    }
+
+    /** Dev smoke test only (M82.1): the list of small animals with every kind folded. */
+    public void collapseCrittersForTest() {
+        critterExpanded = false;
+        selectedCritter = null;
+    }
+
+    /** Dev smoke test only (M82.1): the left, top and right edge of the animal lists on the screen. */
+    public int[] listBoundsForTest() {
+        return new int[]{leftPos + ox + 10, topPos + oy + 20, leftPos + ox + 10 + listW};
     }
 
     /** Dev smoke test only: the page of the small animals in the animals tab (M14). */

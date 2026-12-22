@@ -272,6 +272,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80
+        StatusMarkIcons.beginFrame(); // M82.1
         super.render(g, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) g.renderComponentTooltip(font, pendingTooltip, mouseX, mouseY);
         else renderTooltip(g, mouseX, mouseY);

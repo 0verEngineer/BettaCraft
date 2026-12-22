@@ -72,7 +72,8 @@ Six tabs, like the menu of a tank:
   animals and the stocking, the plants, the ground and the ice.
 * **Water:** quality, nitrate, oxygen and its exchange, salt, temperature; with pond heaters on the lines their **target
   temperature** (the -/+ buttons, sneak: 2 °C steps), rain and the share the filters keep clean.
-* **Animals:** every animal in the pond with its health and food; **take one out** into an empty bucket, fish bag (or net) or,
+* **Animals:** every animal in the pond with its health and food and the [status marks](../aquarium/menu.md) behind its name
+  (hungry, sick, carrying eggs, stressed); **take one out** into an empty bucket, fish bag (or net) or,
   for a big one such as a koi, a transport tub.
 * **Breeding:** whether the water and the room allow young, the share of the young that survive (more with plants), each
   species' fit males and females, its breeding temperature and how ready it is, and the last young.

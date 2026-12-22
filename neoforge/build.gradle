@@ -773,6 +773,13 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm821')) {
+                // gradlew runClient -Psmoketestm821: M82.1, the status marks of the animal lists (hungry, sick, carrying eggs, stressed):
+                // the fish and small animals of an aquarium (kinds collapsed and open, a long name, the tooltips), a terrarium, a pond;
+                // the marks drawn are checked against the menu view (run/screenshots/bettacraft_m821_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m821only', 'true'
+            }
             if (project.hasProperty('smoketestm81')) {
                 // gradlew runClient -Psmoketestm81: M81, the new species (the four Tylomelania, the sparkling gourami, the white cloud
                 // minnow, the lyretail killifish) and the behaviour of the animals (a tortoise pulled in, a gecko shedding and licking its

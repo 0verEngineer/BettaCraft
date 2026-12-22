@@ -57,7 +57,7 @@ public final class StatusMarks {
         if (!enabled()) return 0;
         if (e instanceof BettaEntity b) {
             int m = fish(b.health(), BettaCare.params());
-            if (b.isFemale() && b.isAdult() && b.isInBreedingMood()) m |= GRAVID;
+            if (b.isFemale() && b.isAdult() && b.inBreedingMoodAt(now)) m |= GRAVID;
             return m;
         }
         if (e instanceof TankmateEntity t) {

@@ -27,14 +27,14 @@ PALETTE = {
 }
 
 MARKS = {
-    # a fish bone: tail at the left, spine, ribs, the skull at the right (with a shadow instead of an outline)
+    # a fish bone: the spine with its ribs, the tail fork at the right (with a shadow instead of an outline)
     "hungry": [
         ".......",
+        "......b",
         ".b.b.b.",
-        "Bb.b.bb",
-        "bbbbbbb",
-        "Bb.b.bb",
+        "bbbbbb.",
         ".b.b.b.",
+        "......b",
         ".......",
     ],
     "sick": [

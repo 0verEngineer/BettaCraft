@@ -25,13 +25,23 @@ public final class StatusMarkIcons {
         for (int i = 0; i < SPRITES.length; i++) SPRITES[i] = ResourceLocation.fromNamespaceAndPath(BettaCraft.MOD_ID, "status/" + StatusMarks.KEYS[i]);
     }
 
-    /** Dev smoke test only: every mark drawn since the last {@link #resetDrawn} ("hungry", "sick" ...), in drawing order. */
-    public static final List<String> DRAWN = new ArrayList<>();
+    /** Dev smoke test only: a mark drawn at (x, y) of the screen (scaled GUI pixels). */
+    public record Drawn(String key, int x, int y) {}
+
+    /** Dev smoke test only: every mark drawn since the last {@link #resetDrawn}, in drawing order. */
+    public static final List<Drawn> DRAWN = new ArrayList<>();
+    /** Dev smoke test only: whether {@link #DRAWN} is filled. */
+    public static boolean recordForTest;
 
     private StatusMarkIcons() {}
 
     public static void resetDrawn() {
         DRAWN.clear();
+    }
+
+    /** Called by the menus at the start of every frame: {@link #DRAWN} holds the marks of the last frame only. */
+    public static void beginFrame() {
+        if (recordForTest) DRAWN.clear();
     }
 
     /** The width the marks take (0 without marks), with a gap of one pixel before them. */
@@ -56,7 +66,10 @@ public final class StatusMarkIcons {
             int m = StatusMarks.ALL[i];
             if ((marks & m) == 0) continue;
             g.blitSprite(SPRITES[i], ix, y, SIZE, SIZE);
-            DRAWN.add(StatusMarks.KEYS[i]);
+            if (recordForTest && DRAWN.size() < 256) {
+                org.joml.Vector3f at = g.pose().last().pose().transformPosition(ix, y, 0, new org.joml.Vector3f());
+                DRAWN.add(new Drawn(StatusMarks.KEYS[i], Math.round(at.x), Math.round(at.y)));
+            }
             if (mx >= ix && mx < ix + SIZE && my >= y - 1 && my < y + SIZE + 1) tip = tooltip(m, count, total);
             ix += STEP;
         }

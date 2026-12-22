@@ -1479,6 +1479,23 @@ def m81(out_en: Path) -> None:
         save(Image.open(src).convert("RGB").crop(M71_BOX).resize((720, 480), Image.LANCZOS), out_en / f"{name}.png")
 
 
+# M82.1 scene (DevClientSmokeM821, -Psmoketestm821, 1280 x 960 at GUI scale 4): the upper part of the tank menu (tabs and lists)
+# with the status marks of the fish (the tooltip of a mark) and of the small animals (a kind opened)
+M82_1_BOX = (150, 20, 1130, 580)
+M82_1_SHOTS = {"menu_status_marks": "fish_tooltip", "menu_status_marks_critters": "critters_open"}
+
+
+def m82_1(out_en: Path, out_de: Path) -> None:
+    for name, shot in M82_1_SHOTS.items():
+        for suffix, out in (("", out_en), ("_de", out_de)):
+            src = SHOTS / f"bettacraft_m821_{shot}{suffix}.png"
+            if not src.exists():
+                print("missing", src)
+                continue
+            im = Image.open(src).convert("RGB").crop(M82_1_BOX)
+            save(im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS), out / f"{name}.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1495,6 +1512,9 @@ def main() -> int:
     out_de.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["m80.5"]:
         m80_5(out_en)
+        return 0
+    if sys.argv[1:] == ["m82.1"]:
+        m82_1(out_en, out_de)
         return 0
     if sys.argv[1:] == ["m81"]:
         m81(out_en)

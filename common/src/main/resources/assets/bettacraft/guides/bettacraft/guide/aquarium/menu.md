@@ -67,6 +67,27 @@ fish bag or a bucket (the second button). **Clutches off** takes the apple snail
 
 ![The small animals page](../images/menu_critters.png)
 
+### Status marks
+
+Small marks right behind a name tell at a glance what an animal needs (switch `features.visuals.statusMarks`); hold the
+mouse over a mark for its name:
+
+| Mark | Meaning |
+|---|---|
+| fish bone | **hungry**: a meal is due (the same point from which the fish eat from a feeder; small animals: a day without enough food) |
+| red cross | **sick** (the name is red as well); it recovers in good conditions |
+| egg | **pregnant or carrying eggs**: a pregnant livebearer, a betta female ready to spawn, a reptile or amphibian female whose clutch is due, a berried shrimp |
+| murky drop | **stressed**: the water (quality, chemistry, oxygen, salt, temperature) or, in a terrarium, the climate has been bad for a while |
+
+A kind of small animals shows a mark as soon as one of its animals has it, and its tooltip counts them ("Hungry: 1 of 6");
+fold the kind open and every animal shows its own. A long name is cut shorter, the marks always stay visible. Small animals
+never get sick, so they never show the cross. The same marks are in the animal list of a terrarium or paludarium and in the
+[pond menu](../ponds/pond_pump.md).
+
+![Status marks in the animal list](../images/menu_status_marks.png)
+
+![Status marks of the small animals, one kind opened](../images/menu_status_marks_critters.png)
+
 ## Breeding
 
 A button at the top switches between the **groups of animals** that are in the aquarium: bettas, tankmates, small animals (shrimp,
