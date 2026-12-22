@@ -540,6 +540,26 @@ repositories {
 // configuration, before any task runs: a directory filled by a task held the jars of the previous run then (after a branch
 // switch: libraries of another Minecraft version, so the first run failed). A new key (other jars, other branch) clears the
 // directory and extracts again; the same key reuses it.
+// M83: the jars nested in a nested jar (bytes), at any depth: found(chain of entry names, file name) for each one not seen yet
+def entryBytes = { byte[] jar, String entry ->
+    new java.util.zip.ZipInputStream(new ByteArrayInputStream(jar)).withCloseable { zin ->
+        for (def ie = zin.nextEntry; ie != null; ie = zin.nextEntry) if (ie.name == entry) return zin.readAllBytes()
+        return null
+    }
+}
+def innerJars
+innerJars = { byte[] jar, List chain, Set<String> seen, Closure found ->
+    new java.util.zip.ZipInputStream(new ByteArrayInputStream(jar)).withCloseable { zin ->
+        for (def ie = zin.nextEntry; ie != null; ie = zin.nextEntry) {
+            if (ie.directory || !(ie.name ==~ /META-INF\/jars\/[^\/]+\.jar/)) continue
+            def inner = ie.name.substring(ie.name.lastIndexOf('/') + 1)
+            byte[] b = zin.readAllBytes()
+            if (inner.startsWith('energy-') || !seen.add(inner)) continue
+            found(chain + [ie.name], inner)
+            innerJars(b, chain + [ie.name], seen, found)
+        }
+    }
+}
 def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> accept ->
     // the nested jars to take (first one of a name wins); they are part of the key, so a changed filter extracts again
     def wanted = []
@@ -552,6 +572,8 @@ def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> ac
                 // M83: a jar nested under the outer jar's own name is written under another name (Loom keys its mod cache by name)
                 def out = name == src.name ? "nested-${name}".toString() : name
                 if (accept(name, src.name) && seen.add(out)) wanted << [src, e.name, out]
+                // M83: that other half has jars of its own (LambDynamicLights' runtime: its API, SpruceUI, Yumi; and theirs), at any depth
+                if (name == src.name) innerJars(zip.getInputStream(e).bytes, [e.name], seen) { chain, inner -> wanted << [src, chain, inner] }
             }
         }
     }
@@ -567,7 +589,13 @@ def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> ac
         dir.mkdirs()
         wanted.each { w ->
             new java.util.zip.ZipFile(w[0]).withCloseable { zip ->
-                new File(dir, w[2]).withOutputStream { out -> zip.getInputStream(zip.getEntry(w[1])).withCloseable { out << it } }
+                if (w[1] instanceof List) { // a jar inside a nested jar: the chain of entries down to it
+                    byte[] bytes = zip.getInputStream(zip.getEntry(w[1][0])).bytes
+                    w[1].drop(1).each { n -> bytes = entryBytes(bytes, n) }
+                    new File(dir, w[2]).bytes = bytes
+                } else {
+                    new File(dir, w[2]).withOutputStream { out -> zip.getInputStream(zip.getEntry(w[1])).withCloseable { out << it } }
+                }
             }
         }
         done.text = wanted.collect { it[2] }.join(' ')
