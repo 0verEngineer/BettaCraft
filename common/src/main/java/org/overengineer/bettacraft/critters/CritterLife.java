@@ -422,6 +422,28 @@ public final class CritterLife {
         return distance < org.overengineer.bettacraft.chem.ChemTolerance.BAD_FROM ? 0 : 0.1 + 0.3 * (distance - org.overengineer.bettacraft.chem.ChemTolerance.BAD_FROM);
     }
 
+    /** M82.1: a small animal counts as hungry (the status mark) from a day without enough food: from then on it does not breed. */
+    public static final double HUNGRY_DAYS = 1.0;
+
+    public static boolean hungry(Critter c) {
+        return c.hunger >= HUNGRY_DAYS;
+    }
+
+    /**
+     * M82.1: whether the water stresses a small animal (the status mark): every condition of the death step above except hunger
+     * and the hunters (water quality below the species' limit, temperature out of its range, an oxygen shortage, the wrong salinity,
+     * pH / TDS / CO2 far out of its range). Nothing with {@code care.mode} DECOR.
+     */
+    public static boolean stressed(Critter c, Env env) {
+        if (!env.needs()) return false;
+        if (env.qualityEnabled() && env.quality() < c.species.badWater()) return true;
+        if (env.temp() < c.species.minTemp() || env.temp() > c.species.maxTemp()) return true;
+        if (env.oxygenShortage() > 0) return true;
+        if (org.overengineer.bettacraft.tank.Salinity.shockPerDay(org.overengineer.bettacraft.reef.SaltTolerance.critter(c.species),
+                env.salinity(), env.saltSpeed()) > 0) return true;
+        return env.chemDistance(c.species) >= org.overengineer.bettacraft.chem.ChemTolerance.BAD_FROM;
+    }
+
     /** Whether conditions allow a brood: fed, water not bad, temperature in the range (M25: and pH / TDS). */
     public static double fitness(Critter c, Env env) {
         if (c.hunger >= 1) return 0;

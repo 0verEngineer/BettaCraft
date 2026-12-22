@@ -277,6 +277,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80
+        StatusMarkIcons.beginFrame(); // M82.1
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         if (pendingTooltip != null) g.setComponentTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
     }
@@ -496,7 +497,14 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             if (!a.sex().isEmpty()) name.append(a.sex().equals("f") ? "♀ " : "♂ ");
             name.append(a.displayName());
             int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
-            fitLine(g, name, x + 1, ry, color, LIST_W - 3);
+            // M82.1: the status marks right behind the name; a long name is cut shorter for them
+            int room = LIST_W - 3 - StatusMarkIcons.width(a.marks());
+            String full = name.getString(), cut = StatusMarkIcons.cut(font, full, room);
+            g.text(font, cut.equals(full) ? name : Component.literal(cut), x + 1, ry, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
+            boolean hover = mx >= x && mx < x + LIST_W - 2 && my >= ry - 1 && my < ry + 9;
+            if (hover && !cut.equals(full)) pendingTooltip = List.of(name);
+            List<Component> tip = StatusMarkIcons.draw(g, a.marks(), x + 1 + font.width(cut), ry, mx, my, null, 1);
+            if (tip != null) pendingTooltip = tip;
         }
         listBar.layoutAndDraw(g, leftPos, topPos, CX + LIST_W + 1, CY + 2, 2, CH - 4, v.inhabitants.size(), rows, false);
         if (sel == null) return;

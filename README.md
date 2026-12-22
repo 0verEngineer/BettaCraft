@@ -75,7 +75,8 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   real entities, two equal tanks side by side with the **tank divider**; step **inside** into a pocket dimension at 16 blocks per tank block and aquascape with any block and 29
   decorations (the **substrate trowel** lays mixed substrate over a whole floor at once), shown outside as a live miniature; care (temperature, hunger, water quality, oxygen, sickness), a tank menu
   that grows with your screen, with genes, Punnett squares, water, devices, plants, **users** (caretakers and viewers) and
-  log; a shoal that is too small is named with its count ("Neon Tetra: 3 of 6").
+  log; marks behind the names show who is hungry, sick, carrying eggs or stressed; a shoal that is too small is named with its
+  count ("Neon Tetra: 3 of 6").
 - **Plants and corals:** 49 aquarium plants that grow from cuttings into many blocks, redden in strong light, need CO2 or
   soft water and sway in the water; floating plants, liquid fertilizer, every plant **wild** in its waters (carpets of
   fine sprigs, moss cushions, Marimo balls); the plants of Minecraft and other mods count too.
@@ -114,7 +115,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
 - **For players and packs:** 411 handbook pages in English and German, 78 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 128 quests, 175 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+  Quests chapter of 128 quests, 176 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
