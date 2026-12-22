@@ -61,6 +61,7 @@ public class TankSignRenderer extends org.overengineer.bettacraft.client.render.
             OcclusionCull.tankDrawsSkipped++;
             return;
         }
+        if (org.overengineer.bettacraft.client.interior.IrisCompat.renderingShadowPass()) OcclusionCull.tankDrawsInShadow++; // never culled there
         long t0 = System.nanoTime();
         draw(be, t, partialTick, pose, buffers, light);
         RenderCost.drawn(RenderCost.Kind.TANK, t0);
