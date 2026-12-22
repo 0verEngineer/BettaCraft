@@ -1223,6 +1223,8 @@
   "bettacraft.configuration.nitrateLethalFrom.tooltip": "From this nitrate (mg/L) the water counts as bad: the animals get sick and in the end die (only after many weeks without a water change)",
   "bettacraft.configuration.nitrateStressFrom": "Nitrate stress from",
   "bettacraft.configuration.nitrateStressFrom.tooltip": "From this nitrate (mg/L) the fish breed less, the algae grow faster and the tank log warns (the recommended water changes keep a normally stocked tank below 40)",
+  "bettacraft.configuration.occlusionCulling": "Skip hidden tanks and animals",
+  "bettacraft.configuration.occlusionCulling.tooltip": "Tanks, terraria and paludaria that full opaque blocks (stone, wood, dirt; not glass or leaves) hide completely are not drawn: no miniature, small animals, floating plants, sign, and none of our fish, reptiles and amphibians in them; our animals in ponds and in the world the same. A few rays from the camera per tank, only on your client (off: drawn as before)",
   "bettacraft.configuration.oceanWaterIsSalty": "Sea water from the ocean",
   "bettacraft.configuration.oceanWaterIsSalty.tooltip": "An empty bucket filled in an ocean or at a beach gives a bucket of sea water (for reef tanks; it pours like water)",
   "bettacraft.configuration.offerDays": "Waits for an answer (days)",
