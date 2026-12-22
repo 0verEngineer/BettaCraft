@@ -72,6 +72,8 @@ unter einem leuchtenden Wärmespot viel wärmer (12 K, `terrarium.baskingSpotLif
 * Im Reiter **Klima** des Beckenmenüs: die Art des Beckens, Land- und Wasseranteil, alle Werte mit Balken, die Geräte und
   was den Tieren fehlt.
 * Der Übersichts-Reiter zeigt die Luft statt nur das Wasser.
+* Der Reiter Tiere: die [Zustandszeichen](aquarium/menu.md) hinter den Namen zeigen, wer hungrig, krank, trächtig (ein Weibchen,
+  dessen Gelege fällig ist) oder vom Klima gestresst ist.
 * Das [Thermo-Hygrometer](terrarium/thermo_hygrometer.md) am Glas, die Info-Anzeigen (Jade, The One Probe, WTHIT) und die
   [Monitore](equipment/monitor.md) (Werte Lufttemperatur, Luftfeuchte, UV).
 

@@ -200,6 +200,7 @@ Zucht-Schalter `breeding.enabled`, Schildkröten die Terrarien). Aus heißt:
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | das Edelstahl-Rezept der Maschine dieser Mod |
 | `aquaristNpc.enabled` | kein [angestellter Aquarist](getting_started/hired_aquarist.md) kommt; angestellte warten, ohne zu arbeiten |
 | `visuals.fishSpacing` | die Fische in Becken und Teichen schubsen sich wieder gegenseitig weg (das Schubsen von Minecraft), statt Abstand zu halten |
+| `visuals.statusMarks` | keine Zeichen für hungrig, krank, trägt Eier und gestresst hinter den Namen der Tierlisten (der Name eines kranken Tiers bleibt rot) |
 
 Jeder Schalter hat in den Mod-Einstellungen seine eigene Zeile mit Erklärung. Eine Config von vor 1.26 wird beim Start von
 selbst auf diese Schlüssel umgestellt (die alte Datei bleibt als `bettacraft-common.toml.pre-m33`); nach einer Änderung in der

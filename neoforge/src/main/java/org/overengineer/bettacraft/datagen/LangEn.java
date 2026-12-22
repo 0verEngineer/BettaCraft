@@ -97,6 +97,7 @@ final class LangEn {
         LangM796Cult.addAll(a); // M79.6: culture jars set down on a block
         LangM796Cab.addAll(a); // M79.6: 2 heaters per external filter of the cabinet group
         LangM81.addAll(a); // M81: new species and the behaviour of the animals
+        LangM821.addAll(a); // M82.1: the status marks of the animal lists
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
