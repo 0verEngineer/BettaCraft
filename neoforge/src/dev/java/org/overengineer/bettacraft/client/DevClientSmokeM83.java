@@ -86,8 +86,11 @@ final class DevClientSmokeM83 {
     private static final String EC_BASE = "dev.tr7zw.entityculling.EntityCullingModBase";
     private static final String EC_CULLABLE = "dev.tr7zw.entityculling.access.Cullable";
     private static final int CONTROL_DX = 16, TERR_DX = -30, POND_DX = 40;
-    /** The share of pixels that may differ between the pictures with the test on and off (animals and plants still move a little). */
-    private static final double IMAGE_LIMIT = Double.parseDouble(System.getProperty("bettacraft.smoketest.m83imagelimit", "0.08"));
+    /**
+     * The share of picture blocks ({@link #imageDiff}) that may differ between the pictures with the test on and off: the dense tank's
+     * 140 small animals and swaying plants still move (measured up to 0.04; behind waving leaves of a shader pack 0.08; a vanished tank changes about half), the terrarium and the pond stand still (0.001).
+     */
+    private static final double IMAGE_LIMIT_DENSE = 0.15, IMAGE_LIMIT_STILL = 0.03;
 
     private record Step(int delay, Runnable action) {}
 
@@ -355,26 +358,39 @@ final class DevClientSmokeM83 {
                 String a = shots.get(what + "_" + m.trim()), b = shots.get(what + "_" + off);
                 if (a == null || b == null) continue;
                 double d = imageDiff(new File(mc.gameDirectory, "screenshots/" + a), new File(mc.gameDirectory, "screenshots/" + b));
-                LOGGER.info("[smoketest] M83 {} picture {} vs {}: {} of the pixels differ", what, m.trim(), off, f3(d));
+                LOGGER.info("[smoketest] M83 {} picture {} vs {}: {} of the picture differs", what, m.trim(), off, f3(d));
                 table.add(String.join("\t", TAG, loader, IrisCompat.shaderPackInUse() ? PACK.replace(".zip", "") : "none", what, "image " + m.trim() + "/" + off,
                         "diff", f3(d)));
                 check(d >= 0, what + ": the pictures could not be compared");
-                check(d <= IMAGE_LIMIT, what + ": the picture with the test on differs from the one with it off (" + f3(d) + " of the pixels)");
+                double limit = scene(what) == 0 ? IMAGE_LIMIT_DENSE : IMAGE_LIMIT_STILL;
+                check(d <= limit, what + ": the picture with the test on differs from the one with it off (" + f3(d) + " of the picture)");
             }
         });
     }
 
-    /** Share of pixels whose colour differs by more than 48 in a channel; -1 when a picture is missing. */
+    /**
+     * Share of 16 x 16 pixel blocks below the top quarter (the sky with its clouds) whose mean colour differs by more than 24 in a
+     * channel; -1 when a picture is missing. The block means smooth out the small animals and plants that still move; a tank that
+     * vanished changes every block it covered (the dense tank about half the picture, the terrarium's sand alone 5 %).
+     */
     private static double imageDiff(File a, File b) {
         try {
             java.awt.image.BufferedImage ia = javax.imageio.ImageIO.read(a), ib = javax.imageio.ImageIO.read(b);
             if (ia == null || ib == null || ia.getWidth() != ib.getWidth() || ia.getHeight() != ib.getHeight()) return -1;
+            int bw = ia.getWidth() / 16, bh = ia.getHeight() / 16;
             long diff = 0, all = 0;
-            for (int y = 0; y < ia.getHeight(); y += 2)
-                for (int x = 0; x < ia.getWidth(); x += 2) {
-                    int p = ia.getRGB(x, y), q = ib.getRGB(x, y);
-                    int dr = Math.abs((p >> 16 & 255) - (q >> 16 & 255)), dg = Math.abs((p >> 8 & 255) - (q >> 8 & 255)), db = Math.abs((p & 255) - (q & 255));
-                    if (Math.max(dr, Math.max(dg, db)) > 48) diff++;
+            for (int by = bh / 4; by < bh; by++)
+                for (int bx = 0; bx < bw; bx++) {
+                    long[] sa = new long[3], sb = new long[3];
+                    for (int y = by * 16; y < by * 16 + 16; y++)
+                        for (int x = bx * 16; x < bx * 16 + 16; x++) {
+                            int p = ia.getRGB(x, y), q = ib.getRGB(x, y);
+                            sa[0] += p >> 16 & 255; sa[1] += p >> 8 & 255; sa[2] += p & 255;
+                            sb[0] += q >> 16 & 255; sb[1] += q >> 8 & 255; sb[2] += q & 255;
+                        }
+                    long m = 0;
+                    for (int c = 0; c < 3; c++) m = Math.max(m, Math.abs(sa[c] - sb[c]) / 256);
+                    if (m > 24) diff++;
                     all++;
                 }
             return all == 0 ? -1 : (double) diff / all;
