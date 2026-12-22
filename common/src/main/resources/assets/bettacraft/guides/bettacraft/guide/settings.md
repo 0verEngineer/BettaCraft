@@ -197,6 +197,7 @@ another group (reef fish and seahorses need the tankmates, corals need salt wate
 | `compat.mekanism`, `compat.enderio`, `compat.thermal` | the stainless steel recipe of that mod's machine |
 | `aquaristNpc.enabled` | no [hired aquarist](getting_started/hired_aquarist.md) comes; hired ones wait without working |
 | `visuals.fishSpacing` | the fish in tanks and ponds push each other about again (the pushing of Minecraft) instead of keeping their distance |
+| `visuals.statusMarks` | no marks for hungry, sick, carrying eggs and stressed behind the names of the animal lists (a sick animal's name stays red) |
 
 Every switch has its own line in the Mod settings with an explanation. A config from before 1.26 is moved to these keys
 by itself when the game starts (the old file stays as `bettacraft-common.toml.pre-m33`); after a change in the file `/reload`

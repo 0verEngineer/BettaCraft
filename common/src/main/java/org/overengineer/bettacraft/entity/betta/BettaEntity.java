@@ -407,6 +407,11 @@ public class BettaEntity extends AbstractFish {
         breeding().train();
     }
 
+    /** M82.1 (server): whether the breeding mood lasts at {@code now} (the synced flag follows a tick later). */
+    public boolean inBreedingMoodAt(long now) {
+        return now < moodUntil;
+    }
+
     public void showBreedingMood(long until) {
         this.moodUntil = Math.max(moodUntil, until);
     }

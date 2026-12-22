@@ -46,7 +46,8 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
   miniature, and several players can build at once.
 - **Care:** temperature from biome and time of day, heaters and coolers, hunger, stocking, water quality, oxygen,
   sickness and recovery. A tank menu with tabs (overview, inhabitants and their genes, breeding, water, devices, plants,
-  users, log), name sign, owner lock, break protection and tank users (owner, caretakers, viewers).
+  users, log; marks behind the names show who is hungry, sick, carrying eggs or stressed), name sign, owner lock, break
+  protection and tank users (owner, caretakers, viewers).
 
 ![Inside the planted tank at 16 blocks per tank block, plants swaying](images/bettacraft-tank-interior-swaying.gif)
 
@@ -366,7 +367,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-175 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+176 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 
