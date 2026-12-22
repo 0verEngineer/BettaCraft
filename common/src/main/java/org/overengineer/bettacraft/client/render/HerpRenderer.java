@@ -44,6 +44,12 @@ public class HerpRenderer extends MobRenderer<TerrariumAnimalEntity, MobState<Te
     /** M72: how the model lies on a face it climbs in the world (its feet on the side of the hitbox). */
     private final ClimbPose climb;
 
+    /** M83: not drawn while full opaque blocks hide it (in a hidden tank: the tank's test; in a pond or the world: its own box). */
+    @Override
+    public boolean shouldRender(TerrariumAnimalEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender(e, frustum, x, y, z) && !OcclusionCull.entityHidden(e);
+    }
+
     public HerpRenderer(EntityRendererProvider.Context ctx, HerpSpecies species, float scale, float shadow, float buryDepth) {
         super(ctx, model(ctx, species), shadow);
         this.species = species;

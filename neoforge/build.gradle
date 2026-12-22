@@ -806,13 +806,15 @@ neoForge {
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
             if (project.hasProperty('smoketestm83')) {
-                // gradlew runClient -Psmoketestm83 [-Pperf] [-Pshaders] [-Pm83parts=free,wall23,hidden,control] [-Pm83tag=<name>]
-                // [-Pm83seconds=15] [-Pm83pack=<pack.zip>|none]: M83 step 1, a measurement: the dense tank free, two thirds and fully
-                // behind a wall and a control wall without a tank; with Entity Culling (-Pperf) each case with its culling on and off
+                // gradlew runClient -Psmoketestm83 [-Pperf] [-Pshaders] [-Pm83parts=free,wall23,hidden,...] [-Pm83tag=<name>]
+                // [-Pm83seconds=6] [-Pm83pack=<pack.zip>|none] [-Pm83modes=on,off|on-ecOn,off-ecOn,off-ecOff]: M83, the occlusion culling of
+                // hidden tanks (render.occlusionCulling on / off; with Entity Culling (-Pperf) also its culling on / off): the dense tank free,
+                // two thirds, fully behind a wall (at the glass and a block before it), behind leaves, a terrarium and a pond free and hidden,
+                // a control wall; counters prove the skipping, the pictures of the visible cases are compared on / off
                 // (run/m83_<tag>.tsv, run/screenshots/bettacraft_m83_*.png)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m83only', 'true'
-                ['m83parts', 'm83tag', 'm83seconds', 'm83pack'].each { k ->
+                ['m83parts', 'm83tag', 'm83seconds', 'm83pack', 'm83modes'].each { k ->
                     if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
                 }
             }

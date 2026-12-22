@@ -19,6 +19,12 @@ public class TerrariumAnimalRenderer extends MobRenderer<TerrariumAnimalEntity, 
     /** M72: how the turtle lies on a step it climbs (its front on the side of the hitbox, its rear on the ground). */
     private final ClimbPose climb;
 
+    /** M83: not drawn while full opaque blocks hide it (in a hidden tank: the tank's test; in a pond or the world: its own box). */
+    @Override
+    public boolean shouldRender(TerrariumAnimalEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender(e, frustum, x, y, z) && !OcclusionCull.entityHidden(e);
+    }
+
     public TerrariumAnimalRenderer(EntityRendererProvider.Context ctx, String model, float scale, float shadow) {
         super(ctx, new TerrariumAnimalModel(ctx.bakeLayer(layer(model))), shadow);
         this.texture = BettaCraft.id("textures/entity/terrarium/" + model + ".png");

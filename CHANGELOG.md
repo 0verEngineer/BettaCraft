@@ -7,6 +7,14 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- **Hidden tanks are not drawn** (client option `render.occlusionCulling`, on by default): a tank, terrarium or paludarium
+  that full opaque blocks (stone, wood, dirt; not glass, leaves or fences) hide completely is skipped, with its miniature, small
+  animals (also the far critter mesh), floating plants, algae, nest, clutches and sign, and so are our fish, reptiles and
+  amphibians inside it; our animals in ponds and in the world are tested with their own box. A few rays from the camera to the
+  faces of the tank, tested again whenever the camera moves; never in the shadow pass of a shader pack, never for a tank you
+  stand in or right at, never for a tank travelling on a Create contraption or a Sable ship. A wall right against the glass
+  counts too. Entity Culling hid only the fish of such a tank (it draws our tanks anyway, they are drawn off screen); a densely
+  stocked tank behind a wall cost about as much as one in plain view (2.4-3.6 ms per frame in the M83 bench), now nearly nothing.
 - **Status marks in the animal lists** (`features.visuals.statusMarks`): small marks right behind the names in the animal and
   small animal lists of the tank menu (aquariums, terraria, paludaria) and in the pond menu: **hungry** (a fish bone; the care's
   own threshold: a meal is due), **sick** (a red cross), **pregnant / carrying eggs** (an egg: pregnant livebearers, a betta
@@ -126,6 +134,10 @@ version as release notes.
   quarter ticks (and whole ticks from 16 million on). They run on a precise clock now.
 
 ### Development
+- M83: client smoke `-Psmoketestm83` (both loaders): the dense tank free, two thirds and fully behind a wall (at the glass and a
+  block before it), behind leaves, a terrarium and a pond free and hidden, with the occlusion test on and off (and Entity Culling
+  on and off with `-Pperf`); counters prove the skipping, the pictures of the visible cases are compared on / off. The Fabric
+  1.21.1 dev group `-Pperf` starts again (LambDynamicLights' runtime is nested under the outer jar's own name and was not extracted).
 - Release workflow: the jar is built and checked in a job without write access and without secrets; a separate job without
   Gradle checks the checksums and makes the GitHub release, Modrinth and CurseForge check them before uploading.
   `gradle/actions/setup-gradle` is pinned to a commit. The tag script stops with its error message when a property is
