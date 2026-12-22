@@ -575,9 +575,11 @@ def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> ac
                 def name = e.name.substring(e.name.lastIndexOf('/') + 1)
                 // M83: a jar nested under the outer jar's own name is written under another name (Loom keys its mod cache by name)
                 def out = name == src.name ? "nested-${name}".toString() : name
-                if (accept(name, src.name) && seen.add(out)) wanted << [src, e.name, out]
+                // M83: the mod's other half (LambDynamicLights' runtime): nested under the outer jar's own name (4.8, 1.21.1) or <outer>-fabric.jar (4.9)
+                boolean half = name == src.name || name == src.name.replaceFirst(/\.jar$/, '-fabric.jar')
+                if ((half || accept(name, src.name)) && seen.add(out)) wanted << [src, e.name, out]
                 // M83: that other half has jars of its own (LambDynamicLights' runtime: its API, SpruceUI, Yumi; and theirs), at any depth
-                if (name == src.name) innerJars(zip.getInputStream(e).bytes, [e.name], seen) { chain, inner -> wanted << [src, chain, inner] }
+                if (half) innerJars(zip.getInputStream(e).bytes, [e.name], seen) { chain, inner -> wanted << [src, chain, inner] }
             }
         }
     }
@@ -696,9 +698,8 @@ dependencies {
         modLocalRuntime files(nestedJars('nested-mods', groupJars.values(), { String n, String outer ->
             // energy: we bundle it; Night Config (core-3.6.x.jar, toml-3.6.x.jar) comes with Forge Config API Port (M52b: an older
             // copy nested in another mod would win); not Porting Lib's core-3.1.0-beta...jar (nested in Fabric mods of 1.21.1)
-            // M83: a jar nested under its outer jar's own file name is that mod's other half, not a library the groups bring
-            // (LambDynamicLights 4.8 of 1.21.1: lambdynlights_runtime inside lambdynamiclights-4.8.11+1.21.1.jar; -Pperf did not start)
-            !n.startsWith('energy-') && !(n ==~ /(core|toml)-3\.\d+\.\d+\.jar/) && (n == outer || !own.any { o -> o && n.startsWith(o) })
+            // (M83: a mod's other half nested in it is taken by nestedJars itself, LambDynamicLights' runtime)
+            !n.startsWith('energy-') && !(n ==~ /(core|toml)-3\.\d+\.\d+\.jar/) && !own.any { o -> o && n.startsWith(o) }
         }))
     }
 
