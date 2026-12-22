@@ -126,7 +126,7 @@ Iris mit Sodium tut das nicht; Kleintiere außerhalb des Blickfelds der Kamera w
 ihrer Detail-Entfernung als ein fertiges Mesh pro Becken auf der Grafikkarte liegen (`render.critterMesh`: `ON`, die Vorgabe:
 neu gebaut nur, wenn sich eines sichtbar bewegt hat, ein ruhendes Becken kostet fast nichts; `NO_SHADER_PACK` zeichnet sie einzeln,
 solange ein Shaderpack aktiv ist; `OFF` immer einzeln wie bisher) und wie oft pro Sekunde dieses Mesh höchstens neu gebaut wird,
-während sich Tiere darin bewegen (`render.critterMeshRate`, 2 bis 60, Vorgabe 20; die nahen Tiere laufen ohnehin in jedem Bild), die Entfernung, bis zu
+während sich Tiere darin bewegen (`render.critterMeshRate`, 2 bis 60, Vorgabe 20; die nahen Tiere laufen ohnehin in jedem Bild), ob Becken hinter Wänden übersprungen werden (`render.occlusionCulling`, Vorgabe an: ein Becken, Terrarium oder Paludarium, das volle undurchsichtige Blöcke wie Stein, Holz oder Erde ganz verdecken, wird nicht gezeichnet, weder seine Miniatur, Kleintiere, Schwimmpflanzen und das Schild noch unsere Fische, Reptilien und Amphibien darin; unsere Tiere in Teichen und in der Welt ebenso; Glas, Blätter und Zäune verdecken nie etwas; ein paar Strahlen von der Kamera je Becken, neu geprüft, sobald du dich bewegst; aus: wie früher gezeichnet), die Entfernung, bis zu
 der die Miniatur diese Pflanzen mit echten Blättern zeigt (`render.miniaturePlantMeshDistance`, 32; weiter weg Pixel,
 0 = immer Pixel), die Entfernung, bis zu der diese Blätter wiegen und die Korallen sich bewegen
 (`render.miniaturePlantSwayDistance`, 0 bis 64, Vorgabe 12, gemessen bis zur einzelnen Pflanze; jede Pflanze so nah wiegt,

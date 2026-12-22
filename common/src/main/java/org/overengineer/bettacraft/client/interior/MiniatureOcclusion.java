@@ -72,7 +72,23 @@ public final class MiniatureOcclusion {
 
     /** True when the world renderer drew none of the tank's sections this frame (main pass only). */
     static boolean hidden(AABB tank, Vec3 cam) {
+        return hidden(null, tank, cam);
+    }
+
+    /**
+     * M83: also hidden when the tank's own ray test ({@link org.overengineer.bettacraft.client.render.OcclusionCull}) says so (a wall
+     * in the same chunk section, which the section test never sees).
+     */
+    static boolean hidden(@javax.annotation.Nullable org.overengineer.bettacraft.tank.TankBlockEntity be, AABB tank, Vec3 cam) {
         if (disabledForTest || tank.contains(cam)) return false;
+        if (be != null && org.overengineer.bettacraft.client.render.OcclusionCull.tankHidden(be)) {
+            org.overengineer.bettacraft.client.render.OcclusionCull.miniaturesSkipped++;
+            return true;
+        }
+        return sectionHidden(tank);
+    }
+
+    private static boolean sectionHidden(AABB tank) {
         if (SODIUM_INSTANCE != null) {
             MiniatureStats.occlusionSource = "sodium";
             try {

@@ -13,6 +13,12 @@ public class DwarfFrogRenderer extends MobRenderer<DwarfFrogEntity, DwarfFrogMod
     private static final ResourceLocation TEXTURE = BettaCraft.id("textures/entity/critters/frog.png");
     public static final float SCALE = 0.3F;
 
+    /** M83: not drawn while full opaque blocks hide it (in a hidden tank: the tank's test; in a pond or the world: its own box). */
+    @Override
+    public boolean shouldRender(DwarfFrogEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender(e, frustum, x, y, z) && !OcclusionCull.entityHidden(e);
+    }
+
     public DwarfFrogRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new DwarfFrogModel(ctx.bakeLayer(CritterRenderer.FROG_LAYER)), 0.1F);
     }

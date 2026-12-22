@@ -36,6 +36,11 @@ public final class ClientConfig {
      * when vanilla's rule (hitbox size x 64) would hide a tiny one (fry) after two or three blocks. 0 = vanilla.
      */
     public static final ModConfigSpec.IntValue SMALL_ANIMAL_RENDER_DISTANCE;
+    /**
+     * M83: tanks, terraria and paludaria hidden behind full opaque blocks (and our animals hidden there, or in ponds) are not drawn
+     * (a ray test from the camera, {@code client/render/OcclusionCull}). Off: drawn as before.
+     */
+    public static final ModConfigSpec.BooleanValue OCCLUSION_CULLING;
     public static final ModConfigSpec.BooleanValue FILTER_SOUND;
     public static final ModConfigSpec.BooleanValue WATER_SURFACE_ANIMATION;
     public static final ModConfigSpec.IntValue MINIATURE_RENDER_DISTANCE;
@@ -116,6 +121,10 @@ public final class ClientConfig {
                 .defineEnum("critterMesh", CritterMesh.ON);
         CRITTER_MESH_RATE = b.comment("How often per second the critter mesh of a tank is rebuilt at most while animals in it move")
                 .defineInRange("critterMeshRate", 20, 2, 60);
+        OCCLUSION_CULLING = b.comment("Do not draw tanks, terraria and paludaria (miniature, small animals, floating plants, sign, our fish and reptiles in them)",
+                        "nor our animals in ponds and in the world while full opaque blocks (stone, wood, dirt; not glass or leaves) hide them completely.",
+                        "Off = drawn as before")
+                .define("occlusionCulling", true);
         WATER_SURFACE_ANIMATION = b.comment("Animated glitter on the tank water surface").define("waterSurfaceAnimation", true);
         MINIATURE_RENDER_DISTANCE = b.comment("Distance (blocks) up to which tank interiors are rendered as miniature").defineInRange("miniatureRenderDistance", 64, 8, 512);
         MINIATURE_PLANT_MESH_DISTANCE = b.comment("Distance (blocks) up to which the miniature of a tank shows the plants with real leaves (like inside, features.visuals.plantMeshes); further away they are drawn as pixels again. 0 = always as pixels")
@@ -222,6 +231,11 @@ public final class ClientConfig {
     }
 
     /** M80.9: the critter mesh (ON while the client config is not loaded). */
+    /** M83: whether hidden tanks and animals are left out ({@code render.occlusionCulling}; on while the client config is not loaded). */
+    public static boolean occlusionCulling() {
+        return CommonConfig.getOr(OCCLUSION_CULLING, true);
+    }
+
     public static CritterMesh critterMesh() {
         return CommonConfig.getOr(CRITTER_MESH, CritterMesh.ON);
     }

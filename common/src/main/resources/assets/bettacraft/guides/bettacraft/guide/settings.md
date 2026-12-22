@@ -125,7 +125,7 @@ the tanks' animals in their shadow pass, Iris with Sodium does not; critters out
 critters beyond their detail distance are kept as one ready mesh per tank on the graphics card (`render.critterMesh`: `ON`, the
 default: rebuilt only when one of them has visibly moved, a tank at rest costs next to nothing; `NO_SHADER_PACK` draws them one by
 one while a shader pack is on; `OFF` always one by one as before) and how often a second that mesh is rebuilt at most while
-animals in it move (`render.critterMeshRate`, 2 to 60, default 20; the near animals walk in every frame anyway), the distance up to which the
+animals in it move (`render.critterMeshRate`, 2 to 60, default 20; the near animals walk in every frame anyway), whether tanks hidden behind walls are skipped (`render.occlusionCulling`, on by default: a tank, terrarium or paludarium that full opaque blocks such as stone, wood or dirt hide completely is not drawn, neither its miniature, small animals, floating plants and sign nor our fish, reptiles and amphibians in it; our animals in ponds and in the world the same; glass, leaves and fences never hide anything; a few rays from the camera per tank, tested again as soon as you move; off: drawn as before), the distance up to which the
 miniature shows those plants with real leaves (`render.miniaturePlantMeshDistance`, 32; further away pixels, 0 = always
 pixels), the distance up to which those leaves sway and the corals move (`render.miniaturePlantSwayDistance`, 0 to 64,
 default 12, measured to each plant; every plant this close sways, further away they stand still at almost no cost; the

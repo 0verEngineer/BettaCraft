@@ -56,6 +56,11 @@ public class TankSignRenderer implements BlockEntityRenderer<TankBlockEntity> {
         // M66.5: Sodium draws the global list without a view test (a travelling tank is drawn at its ship); M76: Fabric draws a block
         // entity drawn off screen twice a frame (the small animals, floating plants, algae and the sign twice)
         if (!RenderCost.admit(RenderCost.Kind.TANK, be, !TravellingTankRenderer.travelling(be) && BlockEntityCull.outside(getRenderBoundingBox(be)))) return;
+        // M83: hidden behind full opaque blocks (the small animals, floating plants, algae, sign: nothing of it can be seen)
+        if (OcclusionCull.tankHidden(be)) {
+            OcclusionCull.tankDrawsSkipped++;
+            return;
+        }
         long t0 = System.nanoTime();
         draw(be, t, partialTick, pose, buffers, light);
         RenderCost.drawn(RenderCost.Kind.TANK, t0);
