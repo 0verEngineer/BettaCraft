@@ -698,6 +698,8 @@ final class LangEn {
         a.accept("bettacraft.configuration.critterMesh.tooltip", "Shrimp, snails and crayfish in tanks beyond the critter detail distance are kept as one ready mesh per tank on the graphics card and rebuilt only when an animal has visibly moved (much less work per frame in densely stocked tanks). ON = always; NO_SHADER_PACK = not while a shader pack is in use (then drawn one by one); OFF = always drawn one by one, as before");
         a.accept("bettacraft.configuration.critterMeshRate", "Critter mesh rebuilds per second"); // M80.9
         a.accept("bettacraft.configuration.critterMeshRate.tooltip", "How often per second the critter mesh of a tank is rebuilt at most while animals in it move (the near animals within the detail distance move in every frame anyway)");
+        a.accept("bettacraft.configuration.occlusionCulling", "Skip hidden tanks and animals"); // M83
+        a.accept("bettacraft.configuration.occlusionCulling.tooltip", "Tanks, terraria and paludaria that full opaque blocks (stone, wood, dirt; not glass or leaves) hide completely are not drawn: no miniature, small animals, floating plants, sign, and none of our fish, reptiles and amphibians in them; our animals in ponds and in the world the same. A few rays from the camera per tank, only on your client (off: drawn as before)");
         a.accept("bettacraft.configuration.waterSurfaceAnimation", "Water surface animation");
         a.accept("bettacraft.configuration.waterSurfaceAnimation.tooltip", "Animated glitter on the tank water surface");
         a.accept("bettacraft.configuration.miniatureRenderDistance", "Miniature render distance");

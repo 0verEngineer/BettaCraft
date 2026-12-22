@@ -65,6 +65,12 @@ public class BettaRenderer extends MobRenderer<BettaEntity, MobState<BettaEntity
     private static final int SHEEN_STEPS = 6;
     private final Map<BettaModelDefinitions.Shape, BettaModel> models = new EnumMap<>(BettaModelDefinitions.Shape.class);
 
+    /** M83: not drawn while full opaque blocks hide it (in a hidden tank: the tank's test; in a pond or the world: its own box). */
+    @Override
+    public boolean shouldRender(BettaEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender(e, frustum, x, y, z) && !OcclusionCull.entityHidden(e);
+    }
+
     public BettaRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new BettaModel(ctx.bakeLayer(LAYERS.get(BettaModelDefinitions.Shape.ROUND))), 0.15F);
         for (BettaModelDefinitions.Shape s : BettaModelDefinitions.Shape.values()) {
