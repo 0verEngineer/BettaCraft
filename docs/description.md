@@ -385,7 +385,7 @@ switches it off; a dedicated server never asks.
 **Do I need power?** No. By default no device needs energy; with the power options on they take Forge Energy (Team Reborn
 Energy on Fabric), a crank or Create rotation.
 
-**Is it heavy on the frame rate?** Worlds with many and large tanks were tuned: only the tanks in view are drawn, plants
+**Is it heavy on the frame rate?** Worlds with many and large tanks were tuned: only the tanks in view are drawn (and none hidden behind walls), plants
 and animals far away keep a simpler form and their rest pose, and on the server the interiors of unloaded tanks are read
 from a snapshot and fish far from every player think less often. The client options `render.*` trade detail for speed.
 

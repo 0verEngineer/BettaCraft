@@ -42,6 +42,12 @@ public class TankmateRenderer extends MobRenderer<TankmateEntity, MobState<Tankm
     private final Map<TankmateSpecies.Model, TankmateModel> models = new EnumMap<>(TankmateSpecies.Model.class);
     private final org.overengineer.bettacraft.client.model.GuppyModel guppyModel;
 
+    /** M83: not drawn while full opaque blocks hide it (in a hidden tank: the tank's test; in a pond or the world: its own box). */
+    @Override
+    public boolean shouldRender(TankmateEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z, float partialTick) {
+        return super.shouldRender(e, frustum, x, y, z, partialTick) && !OcclusionCull.entityHidden(e);
+    }
+
     public TankmateRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new TankmateModel(ctx.bakeLayer(LAYERS.get(TankmateSpecies.Model.TETRA))), 0.08F);
         for (TankmateSpecies.Model m : TankmateSpecies.Model.values()) models.put(m, new TankmateModel(ctx.bakeLayer(LAYERS.get(m))));
