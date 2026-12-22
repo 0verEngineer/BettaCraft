@@ -46,7 +46,7 @@ public final class OcclusionCull {
     /** Tests: the culling off regardless of the option. */
     public static volatile boolean disabledForTest;
     /** Counters for the smokes (render thread). */
-    public static long tests, rays, steps, nanos, tanksHidden, tankDrawsSkipped, miniaturesSkipped, entitiesSkipped, entityTests;
+    public static long tests, rays, steps, nanos, tanksHidden, tankDrawsSkipped, tankDrawsInShadow, miniaturesSkipped, entitiesSkipped, entityTests;
 
     private static final class Entry {
         double cx = Double.NaN, cy, cz;
