@@ -211,7 +211,7 @@ final class DevClientSmokeM83 {
     private final class Snap {
         long time, levelFrames, critNs, considered, shown, culled, far, miniNs, miniFrames;
         long tankNs, tankDraws, tankCulled, tankRepeats;
-        long occTests, occNs, occRays, occSkipped, occMini, occEnt;
+        long occTests, occNs, occRays, occSkipped, occMini, occEnt, occShadow;
         long ecRendE = -1, ecSkipE = -1, ecRendBE = -1, ecSkipBE = -1;
 
         void take() {
@@ -235,6 +235,7 @@ final class DevClientSmokeM83 {
             occSkipped = OcclusionCull.tankDrawsSkipped;
             occMini = OcclusionCull.miniaturesSkipped;
             occEnt = OcclusionCull.entitiesSkipped;
+            occShadow = OcclusionCull.tankDrawsInShadow;
             if (ec) {
                 ecRendE = ecInt("renderedEntities");
                 ecSkipE = ecInt("skippedEntities");
@@ -295,6 +296,8 @@ final class DevClientSmokeM83 {
         double occSkip = (double) (b.occSkipped - a.occSkipped) / frames, occMini = (double) (b.occMini - a.occMini) / frames;
         double occEnt = (double) (b.occEnt - a.occEnt) / frames, occTests = (double) (b.occTests - a.occTests) / frames;
         double occMs = (b.occNs - a.occNs) / 1e6 / frames, occRays = (double) (b.occRays - a.occRays) / frames;
+        // the shader pack's shadow pass draws the tank as before (a hidden tank still casts its shadow): the main pass alone counts
+        double mainDraws = tankDraws - (double) (b.occShadow - a.occShadow) / frames;
         int n = Math.max(1, samples);
         double fishN = fishSum / n, fishV = fishView / n, fishEc = fishEcCulled / n, ctrlEc = ctrlEcCulled / n;
         double ecRE = ec ? (double) (b.ecRendE - a.ecRendE) / frames : Double.NaN, ecSE = ec ? (double) (b.ecSkipE - a.ecSkipE) / frames : Double.NaN;
@@ -325,7 +328,7 @@ final class DevClientSmokeM83 {
             }
             case "hidden", "hidden2", "terrHidden" -> {
                 if (on) {
-                    check(occSkip > 0.9 && tankDraws < 0.1, c + "the hidden tank was not skipped (" + f2(occSkip) + " skipped, " + f2(tankDraws) + " drawn)");
+                    check(occSkip > 0.9 && mainDraws < 0.1, c + "the hidden tank was not skipped (" + f2(occSkip) + " skipped, " + f2(mainDraws) + " drawn in the main pass)");
                     check(scene(what) != 0 || occMini > 0.9, c + "the hidden miniature was not skipped (" + f2(occMini) + ")");
                     check(occEnt > 0.5, c + "the animals of the hidden tank were not skipped (" + f2(occEnt) + ")");
                 } else {
