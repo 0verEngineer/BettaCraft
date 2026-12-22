@@ -492,7 +492,14 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             if (!a.sex().isEmpty()) name.append(a.sex().equals("f") ? "♀ " : "♂ ");
             name.append(a.displayName());
             int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
-            fitLine(g, name, x + 1, ry, color, LIST_W - 3);
+            // M82.1: the status marks right behind the name; a long name is cut shorter for them
+            int room = LIST_W - 3 - StatusMarkIcons.width(a.marks());
+            String full = name.getString(), cut = StatusMarkIcons.cut(font, full, room);
+            g.drawString(font, cut.equals(full) ? name : Component.literal(cut), x + 1, ry, color, false);
+            boolean hover = mx >= x && mx < x + LIST_W - 2 && my >= ry - 1 && my < ry + 9;
+            if (hover && !cut.equals(full)) pendingTooltip = List.of(name);
+            List<Component> tip = StatusMarkIcons.draw(g, a.marks(), x + 1 + font.width(cut), ry, mx, my, null, 1);
+            if (tip != null) pendingTooltip = tip;
         }
         listBar.layoutAndDraw(g, leftPos, topPos, CX + LIST_W + 1, CY + 2, 2, CH - 4, v.inhabitants.size(), rows, false);
         if (sel == null) return;

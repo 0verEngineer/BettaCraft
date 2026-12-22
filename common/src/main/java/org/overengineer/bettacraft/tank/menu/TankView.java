@@ -44,7 +44,22 @@ public final class TankView {
     public record Inhabitant(UUID uuid, String customName, String typeKey, boolean betta, boolean female, String stage,
                              boolean adult, float health, float satiation, boolean sick, boolean bucketable, BettaGenome genome,
                              BettaGenotype genotype, float hp, float progress, int generation, boolean frog, float air, boolean noAir,
-                             CompoundTag tankmate, boolean analysed, boolean genesVisible) {
+                             CompoundTag tankmate, boolean analysed, boolean genesVisible, int marks) {
+        /** Without the status marks (M82.1: {@link StatusMarks}, set by {@link #withMarks}). */
+        public Inhabitant(UUID uuid, String customName, String typeKey, boolean betta, boolean female, String stage,
+                          boolean adult, float health, float satiation, boolean sick, boolean bucketable, BettaGenome genome,
+                          BettaGenotype genotype, float hp, float progress, int generation, boolean frog, float air, boolean noAir,
+                          CompoundTag tankmate, boolean analysed, boolean genesVisible) {
+            this(uuid, customName, typeKey, betta, female, stage, adult, health, satiation, sick, bucketable, genome, genotype, hp, progress,
+                    generation, frog, air, noAir, tankmate, analysed, genesVisible, 0);
+        }
+
+        /** M82.1: the same animal with these status marks. */
+        public Inhabitant withMarks(int m) {
+            return new Inhabitant(uuid, customName, typeKey, betta, female, stage, adult, health, satiation, sick, bucketable, genome, genotype, hp,
+                    progress, generation, frog, air, noAir, tankmate, analysed, genesVisible, m);
+        }
+
         /** M22.3: without the analysis state (animals without hidden genes). */
         public Inhabitant(UUID uuid, String customName, String typeKey, boolean betta, boolean female, String stage,
                           boolean adult, float health, float satiation, boolean sick, boolean bucketable, BettaGenome genome,
@@ -99,6 +114,7 @@ public final class TankView {
             if (!tankmate.isEmpty()) t.put("tm", tankmate);
             t.putBoolean("analysed", analysed);
             t.putBoolean("genes_visible", genesVisible);
+            if (marks != 0) t.putByte("marks", (byte) marks);
             return t;
         }
 
@@ -108,7 +124,7 @@ public final class TankView {
                     t.getString("stage"), t.getBoolean("adult"), t.getFloat("health"), t.getFloat("sat"), t.getBoolean("sick"),
                     t.getBoolean("bucketable"), g, BettaGenotype.load(t.getCompound("genotype")), t.getFloat("hp"), t.getFloat("progress"),
                     t.getInt("gen"), t.getBoolean("frog"), t.getFloat("air"), t.getBoolean("no_air"), t.getCompound("tm"),
-                    !t.contains("analysed") || t.getBoolean("analysed"), !t.contains("genes_visible") || t.getBoolean("genes_visible"));
+                    !t.contains("analysed") || t.getBoolean("analysed"), !t.contains("genes_visible") || t.getBoolean("genes_visible"), t.getByte("marks") & 0xFF);
         }
     }
 
@@ -303,7 +319,30 @@ public final class TankView {
 
     /** One kind of small animal in the tank: species and variety with its counts and grades. */
     public record CritterGroup(int species, String variety, int rgb, int adults, int young, int females, int males, int berried,
-                               float gradeAvg, float gradeMax, float gradeMin) {
+                               float gradeAvg, float gradeMax, float gradeMin, int hungry, int sick, int gravid, int stressed) {
+        /** Without the status marks (M82.1). */
+        public CritterGroup(int species, String variety, int rgb, int adults, int young, int females, int males, int berried,
+                            float gradeAvg, float gradeMax, float gradeMin) {
+            this(species, variety, rgb, adults, young, females, males, berried, gradeAvg, gradeMax, gradeMin, 0, 0, 0, 0);
+        }
+
+        /** M82.1: the marks of the kind: one when at least one of its animals has it (the counts are 0 with the switch off). */
+        public int marks() {
+            return (hungry > 0 ? StatusMarks.HUNGRY : 0) | (sick > 0 ? StatusMarks.SICK : 0) | (gravid > 0 ? StatusMarks.GRAVID : 0)
+                    | (stressed > 0 ? StatusMarks.STRESSED : 0);
+        }
+
+        /** M82.1: how many animals of the kind have the mark. */
+        public int count(int mark) {
+            return switch (mark) {
+                case StatusMarks.HUNGRY -> hungry;
+                case StatusMarks.SICK -> sick;
+                case StatusMarks.GRAVID -> gravid;
+                case StatusMarks.STRESSED -> stressed;
+                default -> 0;
+            };
+        }
+
         public String key() {
             return org.overengineer.bettacraft.critters.CritterSpecies.values()[species].id() + ":" + variety;
         }
@@ -314,7 +353,12 @@ public final class TankView {
      * age, colour density and genes (empty while they are not analysed).
      */
     public record CritterInfo(int id, int species, String variety, boolean female, boolean adult, float ageDays, float grade, String genes,
-                              boolean analysed, boolean berried, String lookKey, int rgb) {
+                              boolean analysed, boolean berried, String lookKey, int rgb, int marks) {
+        public CritterInfo(int id, int species, String variety, boolean female, boolean adult, float ageDays, float grade, String genes,
+                           boolean analysed, boolean berried, String lookKey, int rgb) {
+            this(id, species, variety, female, adult, ageDays, grade, genes, analysed, berried, lookKey, rgb, 0);
+        }
+
         public String key() {
             return org.overengineer.bettacraft.critters.CritterSpecies.values()[species].id() + ":" + variety;
         }
@@ -328,6 +372,7 @@ public final class TankView {
             c.putFloat("g", grade);
             if (!genes.isEmpty()) c.putString("genes", genes);
             if (!lookKey.isEmpty()) c.putString("look", lookKey);
+            if (marks != 0) c.putByte("m", (byte) marks); // M82.1
             return c;
         }
 
@@ -336,7 +381,7 @@ public final class TankView {
             if (n.length != 3 || n[1] < 0 || n[1] >= org.overengineer.bettacraft.critters.CritterSpecies.values().length) return null;
             byte f = c.getByte("f");
             return new CritterInfo(n[0], n[1], c.getString("v"), (f & 1) != 0, (f & 2) != 0, c.getFloat("age"), c.getFloat("g"), c.getString("genes"),
-                    (f & 4) != 0, (f & 8) != 0, c.getString("look"), n[2]);
+                    (f & 4) != 0, (f & 8) != 0, c.getString("look"), n[2], c.getByte("m") & 0xFF);
         }
     }
 
@@ -354,7 +399,8 @@ public final class TankView {
             ListTag l = new ListTag();
             for (CritterGroup g : groups) {
                 CompoundTag c = new CompoundTag();
-                c.putIntArray("n", new int[]{g.species(), g.rgb(), g.adults(), g.young(), g.females(), g.males(), g.berried()});
+                c.putIntArray("n", new int[]{g.species(), g.rgb(), g.adults(), g.young(), g.females(), g.males(), g.berried(), g.hungry(), g.sick(),
+                        g.gravid(), g.stressed()}); // M82.1: with the counts of the status marks
                 c.putString("v", g.variety());
                 c.putFloat("ga", g.gradeAvg());
                 c.putFloat("gx", g.gradeMax());
@@ -382,8 +428,10 @@ public final class TankView {
             for (int i = 0; i < l.size(); i++) {
                 CompoundTag c = l.getCompound(i);
                 int[] n = c.getIntArray("n");
-                if (n.length != 7 || n[0] < 0 || n[0] >= species) continue;
-                groups.add(new CritterGroup(n[0], c.getString("v"), n[1], n[2], n[3], n[4], n[5], n[6], c.getFloat("ga"), c.getFloat("gx"), c.getFloat("gn")));
+                if (n.length != 7 && n.length != 11 || n[0] < 0 || n[0] >= species) continue;
+                boolean m = n.length == 11;
+                groups.add(new CritterGroup(n[0], c.getString("v"), n[1], n[2], n[3], n[4], n[5], n[6], c.getFloat("ga"), c.getFloat("gx"), c.getFloat("gn"),
+                        m ? n[7] : 0, m ? n[8] : 0, m ? n[9] : 0, m ? n[10] : 0));
             }
             ListTag a = t.getList("animals", Tag.TAG_COMPOUND);
             for (int i = 0; i < a.size(); i++) {
@@ -422,9 +470,12 @@ public final class TankView {
             }
             by.computeIfAbsent(org.overengineer.bettacraft.critters.TankCritters.groupKey(k), x -> new ArrayList<>()).add(k);
         }
+        // M82.1: the water of the tank for the status marks
+        org.overengineer.bettacraft.critters.CritterLife.Env env = org.overengineer.bettacraft.critters.TankCritters.env(t, 0, 0, 0, false);
         for (var e : by.values()) {
             var first = e.getFirst();
             int adults = 0, young = 0, females = 0, males = 0, berried = 0;
+            int[] marks = new int[StatusMarks.ALL.length];
             float sum = 0, mx = 0, mn = 1;
             for (var k : e) {
                 if (k.adult()) adults++;
@@ -434,12 +485,14 @@ public final class TankView {
                     else males++;
                 }
                 if (k.berried()) berried++;
+                int km = StatusMarks.critter(k, env);
+                for (int i = 0; i < marks.length; i++) if ((km & StatusMarks.ALL[i]) != 0) marks[i]++;
                 sum += k.genes.grade();
                 mx = Math.max(mx, k.genes.grade());
                 mn = Math.min(mn, k.genes.grade());
             }
             out.groups.add(new CritterGroup(first.species.ordinal(), first.genes.variety(first.species), first.genes.rgb(first.species), adults, young,
-                    females, males, berried, sum / e.size(), mx, mn));
+                    females, males, berried, sum / e.size(), mx, mn, marks[0], marks[1], marks[2], marks[3]));
             if (Features.enabled(Feature.ANIMAL_LIST)) {
                 // M22.3: every animal of the kind, the best first
                 List<org.overengineer.bettacraft.critters.Critter> each = new ArrayList<>(e);
@@ -450,7 +503,7 @@ public final class TankView {
                     String look = org.overengineer.bettacraft.critters.CritterLooks.nameKey(k.species, k.look);
                     out.animals.add(new CritterInfo(k.id, k.species.ordinal(), k.genes.variety(k.species), k.female && k.species.hasSexes(), k.adult(),
                             (float) k.age, k.genes.grade(), known && k.species.loci().length > 0 ? k.genes.genotypeText(k.species) : "", k.analysed,
-                            k.berried(), look == null ? "" : look, k.genes.rgb(k.species)));
+                            k.berried(), look == null ? "" : look, k.genes.rgb(k.species), StatusMarks.critter(k, env)));
                 }
             }
         }
@@ -1321,7 +1374,7 @@ public final class TankView {
                         fv != null ? round(fv[0]) : 1F, fv != null ? round(fv[1]) : 1F, fv != null && fv[2] > 0, e instanceof Bucketable, BettaGenome.DEFAULT, BettaGenotype.homozygous(BettaGenome.DEFAULT), hp, 1F, 0,
                         false, 0F, false);
             }
-            inh.add(i.save());
+            inh.add(i.withMarks(StatusMarks.of(e, live, level.getGameTime())).save()); // M82.1
         }
         out.put("inhabitants", inh);
         out.putInt("adults", TankInhabitants.countAdults(live));

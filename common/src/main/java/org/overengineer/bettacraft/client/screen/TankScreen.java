@@ -2602,15 +2602,17 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             else if (hover) g.fill(lx, y, lx + listW - 1, y + ROW_H, 0x30FFFFFF);
             String sym = i.betta() || i.isTankmate() || i.sexed() ? (i.female() ? "♀ " : "♂ ") : ""; // M39: foreign animals with a sex of ours
             Component name = Component.literal(sym).append(inhabitantName(i));
-            // M62: a name that does not fit ends in "...", the whole name shows when the mouse is on it
-            int room = listW - 8;
-            String full = name.getString(), s = full;
-            if (font.width(full) > room) s = font.plainSubstrByWidth(full, room - font.width("...")) + "...";
+            // M62: a name that does not fit ends in "...", the whole name shows when the mouse is on it; M82.1: the status marks
+            // behind the name always stay visible (the name is cut shorter for them)
+            int room = listW - 8 - StatusMarkIcons.width(i.marks());
+            String full = name.getString(), s = StatusMarkIcons.cut(font, full, room);
             // M62: red: sick; orange: a shoaling fish whose shoal is too small
             boolean smallShoal = i.isTankmate() && (i.tankmate().getInt("stress") & org.overengineer.bettacraft.entity.tankmate.TankmateCare.STRESS_SHOAL) != 0;
             int color = i.sick() ? 0xFF8080 : smallShoal ? 0xFFC060 : 0xFFFFFF;
             g.drawString(font, s, lx + 2, y + 2, color, false);
             if (hover && !s.equals(full)) pendingTooltip = List.of(Component.literal(full));
+            List<Component> markTip = StatusMarkIcons.draw(g, i.marks(), lx + 2 + font.width(s), y + 2, mx, my, null, 1);
+            if (markTip != null) pendingTooltip = markTip;
         }
         listBar(g, inhabitantBar, lx + listW - 3, ly, rows * ROW_H, v.inhabitants.size(), rows);
         TankView.Inhabitant sel = selectedInhabitant(v);
@@ -2876,8 +2878,13 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
                 if (sp.hasGrade()) t.append(" " + Math.round(k.grade() * 100) + "%");
                 if (sp.loci().length > 0) t.append(" ").append(k.genes().isEmpty() ? Component.literal("?").withStyle(ChatFormatting.GRAY)
                         : Component.literal(k.genes()).withStyle(ChatFormatting.AQUA));
-                if (k.berried()) t.append(" ").append(Component.literal("•").withStyle(ChatFormatting.LIGHT_PURPLE));
-                fitLine(g, t, lx + 12, y + 2, 0xE0E0E0, listW - 14);
+                // M82.1: with the status marks the eggs are a mark of their own (the old dot without them)
+                if (k.berried() && (k.marks() & org.overengineer.bettacraft.tank.menu.StatusMarks.GRAVID) == 0)
+                    t.append(" ").append(Component.literal("•").withStyle(ChatFormatting.LIGHT_PURPLE));
+                int kRoom = listW - 14 - StatusMarkIcons.width(k.marks());
+                fitLine(g, t, lx + 12, y + 2, 0xE0E0E0, kRoom);
+                List<Component> kTip = StatusMarkIcons.draw(g, k.marks(), lx + 12 + Math.min(font.width(t), kRoom), y + 2, mx, my, null, 1);
+                if (kTip != null) pendingTooltip = kTip;
                 continue;
             }
             if (gr.key().equals(selectedGroup) && selectedCritter == null) g.fill(lx, y, lx + listW - 1, y + ROW_H, 0x80FFFFFF);
@@ -2890,8 +2897,12 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
                     : "wild".equals(gr.variety()) ? org.overengineer.bettacraft.critters.TankCritters.name(sp, gr.variety())
                     : Component.translatable("variety.bettacraft." + sp.id() + "." + gr.variety());
             String count = " " + (gr.adults() + gr.young());
-            int room = listW - 15 - font.width(count);
+            // M82.1: the marks of the kind (at least one animal has it; the tooltip counts them) right behind the name
+            int gm = gr.marks();
+            int room = listW - 15 - font.width(count) - StatusMarkIcons.width(gm);
             clipLine(g, name, lx + 10, y + 2, 0xFFFFFF, room, mx, my);
+            List<Component> gTip = StatusMarkIcons.draw(g, gm, lx + 10 + Math.min(font.width(name), room), y + 2, mx, my, gr::count, gr.adults() + gr.young());
+            if (gTip != null) pendingTooltip = gTip;
             g.drawString(font, count, lx + listW - 5 - font.width(count), y + 2, 0xC8C8C8, false);
         }
         groupScroll = Mth.clamp(groupScroll, 0, Math.max(0, rows.size() - critterRowCount()));

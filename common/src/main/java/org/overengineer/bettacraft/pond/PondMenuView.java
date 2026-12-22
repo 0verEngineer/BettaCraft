@@ -70,7 +70,7 @@ public final class PondMenuView {
 
     /** One animal of the pond as the animals tab lists it. */
     public record Animal(UUID id, String typeKey, String name, boolean betta, String sex, String stage, float health, float satiation, float hp,
-                         boolean sick, int generation, boolean big) {
+                         boolean sick, int generation, boolean big, int marks) {
         public Component displayName() {
             return name.isEmpty() ? Component.translatable(typeKey) : Component.literal(name);
         }
@@ -170,7 +170,12 @@ public final class PondMenuView {
         List<Entity> live = be.status == PondStatus.POND ? PondCare.inhabitants(level, be) : List.of();
         out.putInt("animals", live.size());
         ListTag inh = new ListTag();
-        for (Entity e : live) inh.add(animal(e));
+        for (Entity e : live) {
+            CompoundTag a = animal(e);
+            int m = org.overengineer.bettacraft.tank.menu.StatusMarks.of(e, live, level.getGameTime()); // M82.1
+            if (m != 0) a.putByte("marks", (byte) m);
+            inh.add(a);
+        }
         out.put("inhabitants", inh);
         out.put("breeding", lines(breedingLines(be, live)));
         out.put("devices", lines(deviceLines(be, dev)));
@@ -461,7 +466,8 @@ public final class PondMenuView {
         for (int i = 0; i < il.size(); i++) {
             CompoundTag a = il.getCompound(i);
             inh.add(new Animal(a.getUUID("id"), a.getString("type"), a.getString("name"), a.getBoolean("betta"), a.getString("sex"), a.getString("stage"),
-                    a.getFloat("health"), a.getFloat("sat"), a.getFloat("hp"), a.getBoolean("sick"), a.getInt("gen"), a.getBoolean("big")));
+                    a.getFloat("health"), a.getFloat("sat"), a.getFloat("hp"), a.getBoolean("sick"), a.getInt("gen"), a.getBoolean("big"),
+                    a.getByte("marks") & 0xFF));
         }
         v.inhabitants = List.copyOf(inh);
         v.breeding = readLines(t.getList("breeding", Tag.TAG_COMPOUND));
