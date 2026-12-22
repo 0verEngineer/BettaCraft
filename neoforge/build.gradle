@@ -805,6 +805,17 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm83')) {
+                // gradlew runClient -Psmoketestm83 [-Pperf] [-Pshaders] [-Pm83parts=free,wall23,hidden,control] [-Pm83tag=<name>]
+                // [-Pm83seconds=15] [-Pm83pack=<pack.zip>|none]: M83 step 1, a measurement: the dense tank free, two thirds and fully
+                // behind a wall and a control wall without a tank; with Entity Culling (-Pperf) each case with its culling on and off
+                // (run/m83_<tag>.tsv, run/screenshots/bettacraft_m83_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m83only', 'true'
+                ['m83parts', 'm83tag', 'm83seconds', 'm83pack'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm821')) {
                 // gradlew runClient -Psmoketestm821: M82.1, the status marks of the animal lists (hungry, sick, carrying eggs, stressed):
                 // the fish and small animals of an aquarium (kinds collapsed and open, a long name, the tooltips), a terrarium, a pond;
