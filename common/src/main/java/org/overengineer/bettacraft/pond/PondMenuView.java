@@ -70,7 +70,7 @@ public final class PondMenuView {
 
     /** One animal of the pond as the animals tab lists it. */
     public record Animal(UUID id, String typeKey, String name, boolean betta, String sex, String stage, float health, float satiation, float hp,
-                         boolean sick, int generation, boolean big) {
+                         boolean sick, int generation, boolean big, int marks) {
         public Component displayName() {
             return name.isEmpty() ? Component.translatable(typeKey) : Component.literal(name);
         }
@@ -170,7 +170,12 @@ public final class PondMenuView {
         List<Entity> live = be.status == PondStatus.POND ? PondCare.inhabitants(level, be) : List.of();
         out.putInt("animals", live.size());
         ListTag inh = new ListTag();
-        for (Entity e : live) inh.add(animal(e));
+        for (Entity e : live) {
+            CompoundTag a = animal(e);
+            int m = org.overengineer.bettacraft.tank.menu.StatusMarks.of(e, live, level.getGameTime()); // M82.1
+            if (m != 0) a.putByte("marks", (byte) m);
+            inh.add(a);
+        }
         out.put("inhabitants", inh);
         out.put("breeding", lines(breedingLines(be, live)));
         out.put("devices", lines(deviceLines(be, dev)));
@@ -461,7 +466,8 @@ public final class PondMenuView {
         for (int i = 0; i < il.size(); i++) {
             CompoundTag a = il.getCompoundOrEmpty(i);
             inh.add(new Animal(org.overengineer.bettacraft.util.NbtCompat.getUUID(a, "id"), a.getStringOr("type", ""), a.getStringOr("name", ""), a.getBooleanOr("betta", false), a.getStringOr("sex", ""), a.getStringOr("stage", ""),
-                    a.getFloatOr("health", 0f), a.getFloatOr("sat", 0f), a.getFloatOr("hp", 0f), a.getBooleanOr("sick", false), a.getIntOr("gen", 0), a.getBooleanOr("big", false)));
+                    a.getFloatOr("health", 0f), a.getFloatOr("sat", 0f), a.getFloatOr("hp", 0f), a.getBooleanOr("sick", false), a.getIntOr("gen", 0), a.getBooleanOr("big", false),
+                    a.getByteOr("marks", (byte) 0) & 0xFF));
         }
         v.inhabitants = List.copyOf(inh);
         v.breeding = readLines(t.getListOrEmpty("breeding"));

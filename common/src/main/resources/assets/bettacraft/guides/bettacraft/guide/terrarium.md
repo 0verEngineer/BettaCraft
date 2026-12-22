@@ -69,6 +69,8 @@ a lit lamp much warmer (12 K, `terrarium.baskingSpotLift`).
 * The **Climate** tab of the tank menu: the kind of tank, its land and water share, all values with bars, the devices
   and what the animals lack.
 * The overview tab shows the air instead of only the water.
+* The animals tab: the [status marks](aquarium/menu.md) behind the names show who is hungry, sick, carrying eggs (a female whose
+  clutch is due) or stressed by the climate.
 * The [thermo-hygrometer](terrarium/thermo_hygrometer.md) on the glass, the info overlays (Jade, The One Probe, WTHIT)
   and the [monitors](equipment/monitor.md) (values air temperature, humidity, UV).
 

@@ -7,6 +7,14 @@ version as release notes.
 ## [Unreleased]
 
 ### Added
+- **Status marks in the animal lists** (`features.visuals.statusMarks`): small marks right behind the names in the animal and
+  small animal lists of the tank menu (aquariums, terraria, paludaria) and in the pond menu: **hungry** (a fish bone; the care's
+  own threshold: a meal is due), **sick** (a red cross), **pregnant / carrying eggs** (an egg: pregnant livebearers, a betta
+  female ready to spawn, a reptile or amphibian female whose clutch is due, berried shrimp) and **stressed** (a murky drop: the
+  water or the climate has been bad for a while, the values the hired aquarist warns about). A kind of shrimp, snails or
+  crayfish shows a mark when at least one of its animals has it, the tooltip counts them ("Hungry: 1 of 6"); opened, every
+  animal shows its own. A long name is cut shorter so the marks always stay visible; the tooltip of a mark names it. The red
+  name of a sick animal stays. Small animals have no sickness, so they never show the cross.
 - New species: three more **Tylomelania** of the Sulawesi lakes, each a species of its own (they do not cross): the
   **Himalaya** (*T. marwotoae*: a black body with golden dots under a pale, ribbed shell; the young are black and get their dots
   as they grow), the **gold** and the **chocolate** Tylomelania; jungle net, wild and a rare trader offer

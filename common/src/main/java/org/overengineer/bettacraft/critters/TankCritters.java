@@ -258,17 +258,10 @@ public final class TankCritters {
         addFood(t, foodPerDay(level, t) * days);
         int adults = 0;
         for (BettaEntity b : bettas) if (b.isAdult()) adults++;
-        boolean dry = t.waterMb() <= 0;
         // breeding stops at the limit of the tank, and when the stocking (fish + small animals) is at the hard cap
         int cap = maxPerTank();
         if (TankInhabitants.stocking(level, t) >= TankInhabitants.hardCap(t.systemBlocks()) - 1e-6) cap = Math.min(cap, alive(t));
-        CritterLife.Env env = new CritterLife.Env(dry ? 0F : t.waterQuality(), TankWater.qualityEnabled() || dry, t.waterTemp(), adults,
-                hiding(level, t), cap, breeding(), Double.isFinite(terrain.airTop()),
-                ServerConfig.getOr(ServerConfig.CRITTERS_BETTAS_HUNT, true), t.salinity(), org.overengineer.bettacraft.reef.SaltTolerance.speed(),
-                dry ? 0 : org.overengineer.bettacraft.tank.TankAeration.shortage(t), // M23
-                dry || !org.overengineer.bettacraft.chem.TankChemistry.enabled() ? Double.NaN : t.ph(), t.tds(), // M25
-                dry || !org.overengineer.bettacraft.co2.TankCo2.enabled() ? Double.NaN : t.co2(), // M25 part b
-                org.overengineer.bettacraft.config.Care.mode()); // M33 part c
+        CritterLife.Env env = env(t, adults, hiding(level, t), cap, Double.isFinite(terrain.airTop()));
         double[] pool = {t.critterFood()};
         CritterLife.Result r = CritterLife.step(t.critters(), t.critterObjects(), env, days, pool, life, t::nextCritterId);
         t.setCritterFood(pool[0]);
@@ -277,6 +270,21 @@ public final class TankCritters {
         BigCrayfish.step(level, c, days, life); // M29 part d: plants and fish
         c.setChanged();
         sync(level, c);
+    }
+
+    /**
+     * The conditions of the tank for the small animals' step ({@link CritterLife#step}); M82.1: also the menu's status marks (with
+     * no hunters, hiding, cap or air: only the water counts there).
+     */
+    public static CritterLife.Env env(TankData t, int bettaAdults, double hiding, int cap, boolean air) {
+        boolean dry = t.waterMb() <= 0;
+        return new CritterLife.Env(dry ? 0F : t.waterQuality(), TankWater.qualityEnabled() || dry, t.waterTemp(), bettaAdults,
+                hiding, cap, breeding(), air,
+                ServerConfig.getOr(ServerConfig.CRITTERS_BETTAS_HUNT, true), t.salinity(), org.overengineer.bettacraft.reef.SaltTolerance.speed(),
+                dry ? 0 : org.overengineer.bettacraft.tank.TankAeration.shortage(t), // M23
+                dry || !org.overengineer.bettacraft.chem.TankChemistry.enabled() ? Double.NaN : t.ph(), t.tds(), // M25
+                dry || !org.overengineer.bettacraft.co2.TankCo2.enabled() ? Double.NaN : t.co2(), // M25 part b
+                org.overengineer.bettacraft.config.Care.mode()); // M33 part c
     }
 
     private static void afterLife(ServerLevel level, TankBlockEntity c, TankTerrain terrain, CritterLife.Result r, List<BettaEntity> bettas,

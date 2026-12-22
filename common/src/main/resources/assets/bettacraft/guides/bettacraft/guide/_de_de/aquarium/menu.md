@@ -70,6 +70,27 @@ nimmt die Gelege der Apfelschnecken vom Glas.
 
 ![Die Seite Kleintiere](../images/menu_critters.png)
 
+### Zustandszeichen
+
+Kleine Zeichen direkt hinter einem Namen zeigen auf einen Blick, was ein Tier braucht (Schalter
+`features.visuals.statusMarks`); unter der Maus nennt der Tooltip das Zeichen:
+
+| Zeichen | Bedeutung |
+|---|---|
+| Gräte | **hungrig**: eine Mahlzeit ist fällig (derselbe Punkt, ab dem die Fische aus einem Futterautomaten fressen; Kleintiere: ein Tag ohne genug Futter) |
+| rotes Kreuz | **krank** (der Name ist dazu rot); es erholt sich bei guten Bedingungen |
+| Ei | **trächtig oder trägt Eier**: ein trächtiger Lebendgebärender, ein laichbereites Betta-Weibchen, ein Reptilien- oder Amphibienweibchen, dessen Gelege fällig ist, eine Garnele mit Eiern |
+| trüber Tropfen | **gestresst**: das Wasser (Qualität, Chemie, Sauerstoff, Salz, Temperatur) oder im Terrarium das Klima ist schon eine Weile schlecht |
+
+Eine Sorte Kleintiere zeigt ein Zeichen, sobald eines ihrer Tiere es hat, und ihr Tooltip zählt sie („Hungrig: 1 von 6");
+klappst du die Sorte auf, zeigt jedes Tier seine eigenen. Ein langer Name wird gekürzt, die Zeichen bleiben immer sichtbar.
+Kleintiere werden nie krank, darum zeigen sie nie das Kreuz. Dieselben Zeichen stehen in der Tierliste eines Terrariums oder
+Paludariums und im [Teich-Menü](../ponds/pond_pump.md).
+
+![Zustandszeichen in der Tierliste](../images/menu_status_marks.png)
+
+![Zustandszeichen der Kleintiere, eine Sorte aufgeklappt](../images/menu_status_marks_critters.png)
+
 ## Zucht
 
 Ein Knopf oben schaltet zwischen den **Tiergruppen** um, die im Aquarium sind: Bettas, Beifische, Kleintiere (Garnelen, Schnecken,

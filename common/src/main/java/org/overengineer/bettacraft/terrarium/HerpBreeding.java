@@ -141,6 +141,19 @@ public final class HerpBreeding {
         return s.body() == HerpSpecies.Body.FROG ? ModTags.FROG_NEST_GROUND : ModTags.TURTLE_NEST_GROUND;
     }
 
+    /**
+     * M82.1: whether a female carries eggs (the status mark of the animal lists): she is on her way to a nest, or her next clutch
+     * is due and a grown male of her species lives with her (what {@link #step} waits for before she looks for a nest).
+     */
+    public static boolean carryingEggs(HerpEntity f, List<? extends Entity> live, long now) {
+        if (!f.isFemale() || f.isBaby() || !breedingOn(f.species())) return false;
+        if (f.nestTarget() != null) return true;
+        if (!f.layReady(now)) return false;
+        List<HerpEntity> herps = new ArrayList<>();
+        for (Entity e : live) if (e instanceof HerpEntity h && h.isAlive()) herps.add(h);
+        return hasMale(herps, f);
+    }
+
     private static boolean hasMale(List<HerpEntity> all, HerpEntity f) {
         return mateOf(all, f) != null;
     }

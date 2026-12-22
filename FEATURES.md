@@ -70,7 +70,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   sickness and recovery; a tank log tells you what happened. Tank menu with overview, inhabitants and their genotype,
   breeding tab with Punnett squares, water, devices, plants, users and log; name sign, owner lock and a break protection.
   The menu grows with the screen where the GUI scale leaves room (longer lists, full-size labels, all warnings at once,
-  long names in full under the mouse); a shoal that is too small is named with its fish and minimum ("Neon Tetra: 3 of
+  long names in full under the mouse); small marks behind the names in the animal lists show who is hungry, sick, pregnant or
+  carrying eggs, or stressed by bad water (`features.visuals.statusMarks`, also in the pond menu); a shoal that is too small is named with its fish and minimum ("Neon Tetra: 3 of
   6") in the overview, the breeding tab and the info overlays.
 - **Tank users:** the users tab lists other players as **caretakers** (they may do everything the owner may) or
   **viewers** (they see the menu and change nothing); everybody else is ruled by the lock, the owner's FTB Teams party
@@ -456,7 +457,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Modonomicon book (1.21.11 and 26.x), converted at build time. 78 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
   inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 128 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 175 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 176 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).
