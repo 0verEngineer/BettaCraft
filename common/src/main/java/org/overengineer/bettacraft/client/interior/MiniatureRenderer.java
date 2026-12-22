@@ -548,7 +548,7 @@ public final class MiniatureRenderer {
             double edge = PlantStages.distanceToBox(cam.x, cam.y, cam.z, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
             region.edgeDist = edge;
             boolean visible = frustum.isVisible(box);
-            region.occluded = visible && MiniatureOcclusion.hidden(box, cam);
+            region.occluded = visible && MiniatureOcclusion.hidden(be, box, cam);
             if (region.occluded) MiniatureStats.tanksOccluded++;
             FRAMES.add(new Frame(region, t, edge, visible && !region.occluded));
         }

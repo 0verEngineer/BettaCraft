@@ -208,7 +208,7 @@ loom {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m83only', 'true'
-                ['m83parts', 'm83tag', 'm83seconds', 'm83pack'].each { k ->
+                ['m83parts', 'm83tag', 'm83seconds', 'm83pack', 'm83modes'].each { k ->
                     if (project.hasProperty(k)) property "bettacraft.smoketest.${k}", project.property(k).toString()
                 }
             }
@@ -547,7 +547,9 @@ def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> ac
             zip.entries().toList().each { e ->
                 if (e.directory || !(e.name ==~ /META-INF\/jars\/[^\/]+\.jar/)) return
                 def name = e.name.substring(e.name.lastIndexOf('/') + 1)
-                if (accept(name) && seen.add(name)) wanted << [src, e.name, name]
+                // M83: a jar nested under the outer jar's own name is written under another name (Loom keys its mod cache by name)
+                def out = name == src.name ? "nested-${name}".toString() : name
+                if (accept(name, src.name) && seen.add(out)) wanted << [src, e.name, out]
             }
         }
     }
@@ -608,7 +610,7 @@ dependencies {
     if (!project.hasProperty('noPatchouli') && !project.hasProperty('noModonomicon')) {
         localRuntime "maven.modrinth:modonomicon:${modonomicon_fabric_version}"
         // its nested config library (Fiber; the dev runtime does not load the jars inside a mod jar): extracted, read only
-        localRuntime files(nestedJars('patchouli-libraries', configurations.patchouliJar.files, { true }))
+        localRuntime files(nestedJars('patchouli-libraries', configurations.patchouliJar.files, { n, outer -> true }))
     }
 
     // M52: the info overlays and the recipe viewer, the same plugin classes as on NeoForge (neoforge/compat/{jade,jei,wthit},
@@ -657,10 +659,12 @@ dependencies {
         // their jar-in-jar libraries (the dev runtime does not load nested jars), extracted read only; not the ones we or
         // the groups bring ourselves
         def own = groupJars.keySet().collect { it.replaceAll(/[-_+]?\d.*$/, '') }
-        localRuntime files(nestedJars('nested-mods', groupJars.values(), { String n ->
+        localRuntime files(nestedJars('nested-mods', groupJars.values(), { String n, String outer ->
             // energy: we bundle it; Night Config (core-3.6.x.jar, toml-3.6.x.jar) comes with Forge Config API Port (M52b: an older
             // copy nested in another mod would win); not Porting Lib's core-3.1.0-beta...jar (nested in Fabric mods of 1.21.1)
-            !n.startsWith('energy-') && !(n ==~ /(core|toml)-3\.\d+\.\d+\.jar/) && !own.any { o -> o && n.startsWith(o) }
+            // M83: a jar nested under its outer jar's own file name is that mod's other half, not a library the groups bring
+            // (LambDynamicLights 4.8 of 1.21.1: lambdynlights_runtime inside lambdynamiclights-4.8.11+1.21.1.jar; -Pperf did not start)
+            !n.startsWith('energy-') && !(n ==~ /(core|toml)-3\.\d+\.\d+\.jar/) && (n == outer || !own.any { o -> o && n.startsWith(o) })
         }))
     }
 
@@ -1035,7 +1039,7 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm83')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m83only=true']
-            ['m83parts', 'm83tag', 'm83seconds', 'm83pack'].each { k ->
+            ['m83parts', 'm83tag', 'm83seconds', 'm83pack', 'm83modes'].each { k ->
                 if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${k}=${project.property(k)}".toString()]
             }
         }
