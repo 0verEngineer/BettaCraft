@@ -779,7 +779,10 @@ neoForge {
                 // hidden tanks (render.occlusionCulling on / off; with Entity Culling (-Pperf) also its culling on / off): the dense tank free,
                 // two thirds, fully behind a wall (at the glass and a block before it), behind leaves, a terrarium and a pond free and hidden,
                 // a control wall; counters prove the skipping, the pictures of the visible cases are compared on / off
-                // (run/m83_<tag>.tsv, run/screenshots/bettacraft_m83_*.png)
+                // (run/m83_<tag>.tsv, run/screenshots/bettacraft_m83_*.png). M83.1 parts (DevClientSmokeM831, run/m831_<tag>.tsv): multi (15 tanks
+                // 10-80 blocks away, a moving camera: tests, lookups and time per frame, on / off), sweep (past a wall's corner in half-block
+                // steps, pictures on / off per step), breakwall (drawn at most a tick after the wall opened), pondswim (box tests per swimming
+                // fish and tick), travel (-Pcreate: a turning tank behind a wall is never tested or skipped)
                 systemProperty 'bettacraft.smoketest.world', 'true'
                 systemProperty 'bettacraft.smoketest.m83only', 'true'
                 ['m83parts', 'm83tag', 'm83seconds', 'm83pack', 'm83modes'].each { k ->
