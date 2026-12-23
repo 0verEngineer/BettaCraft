@@ -76,12 +76,12 @@ import org.slf4j.LoggerFactory;
  * it off. Writes {@code run/m83_<tag>.tsv} (appends) and {@code run/screenshots/bettacraft_m83_<tag>_<case>_<mode>.png}.
  */
 final class DevClientSmokeM83 {
-    private static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
+    static final Logger LOGGER = LoggerFactory.getLogger("bettacraft/smoketest");
     private static final String PARTS = System.getProperty("bettacraft.smoketest.m83parts",
-            "free,wall23,hidden,hidden2,leaves,terrFree,terrHidden,pondFree,pondHidden,oracle,control");
-    private static final String TAG = System.getProperty("bettacraft.smoketest.m83tag", "run");
+            "free,wall23,hidden,hidden2,leaves,terrFree,terrHidden,pondFree,pondHidden,oracle,control,multi,sweep,breakwall,pondswim,travel");
+    static final String TAG = System.getProperty("bettacraft.smoketest.m83tag", "run");
     private static final String PACK = System.getProperty("bettacraft.smoketest.m83pack", "ComplementaryReimagined_r5.10.zip");
-    private static final int HOLD = Integer.getInteger("bettacraft.smoketest.m83seconds", 6) * 20;
+    static final int HOLD = Integer.getInteger("bettacraft.smoketest.m83seconds", 6) * 20;
     private static final String CLIENT_CONFIG = "org.overengineer.bettacraft.config.ClientConfig";
     private static final String EC_BASE = "dev.tr7zw.entityculling.EntityCullingModBase";
     private static final String EC_CULLABLE = "dev.tr7zw.entityculling.access.Cullable";
@@ -90,21 +90,24 @@ final class DevClientSmokeM83 {
      * The share of picture blocks ({@link #imageDiff}) that may differ between the pictures with the test on and off: the dense tank's
      * 140 small animals and swaying plants still move (measured up to 0.04; behind waving leaves of a shader pack 0.08; a vanished tank changes about half), the terrarium and the pond stand still (0.001).
      */
-    private static final double IMAGE_LIMIT_DENSE = 0.15, IMAGE_LIMIT_STILL = 0.03;
+    static final double IMAGE_LIMIT_DENSE = 0.15, IMAGE_LIMIT_STILL = 0.03;
 
-    private record Step(int delay, Runnable action) {}
+    record Step(int delay, Runnable action) {}
 
-    private final Minecraft mc = Minecraft.getInstance();
-    private final Deque<Step> steps = new ArrayDeque<>();
+    final Minecraft mc = Minecraft.getInstance();
+    final Deque<Step> steps = new ArrayDeque<>();
     private int wait, problems, waited;
-    private int[] dense, terr, pond;
+    int[] dense, terr, pond;
+    /** M83.1: the scene's origin (the dense tank's corner on the floor) and the new parts. */
+    volatile BlockPos origin;
+    private final DevClientSmokeM831 m831 = new DevClientSmokeM831(this);
     private BlockPos controller;
     private int denseRegion = -1, terrRegion = -1;
     private volatile boolean built;
-    private final List<String> table = new ArrayList<>();
+    final List<String> table = new ArrayList<>();
     private final Map<Object, Object> configBefore = new LinkedHashMap<>();
     private final boolean ec = present(EC_BASE);
-    private final String loader = present("net.fabricmc.loader.api.FabricLoader") ? "fabric" : "neoforge";
+    final String loader = present("net.fabricmc.loader.api.FabricLoader") ? "fabric" : "neoforge";
     private final String modes = System.getProperty("bettacraft.smoketest.m83modes", ec ? "on-ecOn,off-ecOn" : "on,off");
     /** The picture of each case and mode (for the compare). */
     private final Map<String, String> shots = new HashMap<>();
@@ -146,12 +149,14 @@ final class DevClientSmokeM83 {
                         compare(c);
                     }
                     case "oracle" -> position(c, ec ? "off-ecOn" : "off");
+                    case "multi", "sweep", "breakwall", "pondswim", "travel" -> m831.part(c); // M83.1
                     default -> LOGGER.warn("[smoketest] M83: unknown part {}", p);
                 }
             }
         });
         then(1, () -> {
             ClientEvents.RENDER_LEVEL.remove(frameHook);
+            m831.end();
             restoreDefaults();
             ecSkip(false);
             if (oldPack != null) iris(oldPack.isEmpty() ? null : oldPack, oldEnabled);
@@ -375,7 +380,7 @@ final class DevClientSmokeM83 {
      * channel; -1 when a picture is missing. The block means smooth out the small animals and plants that still move; a tank that
      * vanished changes every block it covered (the dense tank about half the picture, the terrarium's sand alone 5 %).
      */
-    private static double imageDiff(File a, File b) {
+    static double imageDiff(File a, File b) {
         try {
             java.awt.image.BufferedImage ia = javax.imageio.ImageIO.read(a), ib = javax.imageio.ImageIO.read(b);
             if (ia == null || ib == null || ia.getWidth() != ib.getWidth() || ia.getHeight() != ib.getHeight()) return -1;
@@ -482,7 +487,7 @@ final class DevClientSmokeM83 {
         }
     }
 
-    private static boolean present(String cls) {
+    static boolean present(String cls) {
         try {
             Class.forName(cls, false, DevClientSmokeM83.class.getClassLoader());
             return true;
@@ -492,7 +497,7 @@ final class DevClientSmokeM83 {
     }
 
     /** The client option {@code render.occlusionCulling}. */
-    private void occlusion(boolean on) {
+    void occlusion(boolean on) {
         try {
             Object v = Class.forName(CLIENT_CONFIG).getField("OCCLUSION_CULLING").get(null);
             v.getClass().getMethod("set", Object.class).invoke(v, on);
@@ -553,6 +558,7 @@ final class DevClientSmokeM83 {
         org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 4500);
         DevClientWorldTour.clearWeather(level);
         BlockPos origin = p.blockPosition().offset(-20, 0, 70);
+        this.origin = origin;
         floor(level, origin.offset(-44, 0, -60), 104, 76);
         BlockPos dmin = origin.offset(0, 1, 0);
         List<BlockPos> blocks = new ArrayList<>();
@@ -657,7 +663,7 @@ final class DevClientSmokeM83 {
     }
 
     /** A wall {@code before} blocks in front of a scene's front (north), x from {@code fromX} to {@code toX}, {@code above} rows over its top. */
-    private static void wall(ServerLevel level, int[] at, int fromX, int toX, int before, BlockState state, int above) {
+    static void wall(ServerLevel level, int[] at, int fromX, int toX, int before, BlockState state, int above) {
         for (int x = fromX; x <= toX; x++)
             for (int y = -1; y <= at[4] + above; y++) {
                 BlockPos pos = new BlockPos(at[0] + x, at[1] + y, at[2] - before);
@@ -665,7 +671,7 @@ final class DevClientSmokeM83 {
             }
     }
 
-    private static void floor(ServerLevel level, BlockPos min, int sx, int sz) {
+    static void floor(ServerLevel level, BlockPos min, int sx, int sz) {
         for (int x = 0; x < sx; x++)
             for (int z = 0; z < sz; z++) {
                 for (int y = 1; y < 12; y++) {
@@ -676,7 +682,7 @@ final class DevClientSmokeM83 {
             }
     }
 
-    private static TankBlockEntity tank(ServerLevel level, ServerPlayer p, List<BlockPos> blocks, BlockPos min) {
+    static TankBlockEntity tank(ServerLevel level, ServerPlayer p, List<BlockPos> blocks, BlockPos min) {
         for (BlockPos pos : blocks) {
             level.setBlockAndUpdate(pos, ModBlocks.TANK.get().defaultBlockState());
             if (level.getBlockEntity(pos) instanceof TankBlockEntity be) {
@@ -700,8 +706,8 @@ final class DevClientSmokeM83 {
 
     // ------------------------------------------------------------------ frame times
 
-    private final List<Long> frames = new ArrayList<>();
-    private boolean measuring;
+    final List<Long> frames = new ArrayList<>();
+    boolean measuring;
     private long lastFrame;
     private final Consumer<RenderLevelStageEvent> frameHook = e -> {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || IrisCompat.renderingShadowPass()) return;
@@ -714,7 +720,7 @@ final class DevClientSmokeM83 {
         lastFrame = now;
     };
 
-    private void waitReady(String what, int region) {
+    void waitReady(String what, int region) {
         then(1, () -> waited = 0);
         then(1, new Runnable() {
             int calm;
@@ -749,15 +755,15 @@ final class DevClientSmokeM83 {
 
     // ------------------------------------------------------------------ helpers
 
-    private static String f3(double d) {
+    static String f3(double d) {
         return String.format(Locale.ROOT, "%.3f", d);
     }
 
-    private static String f2(double d) {
+    static String f2(double d) {
         return String.format(Locale.ROOT, "%.2f", d);
     }
 
-    private static String f1(double d) {
+    static String f1(double d) {
         return String.format(Locale.ROOT, "%.1f", d);
     }
 
@@ -787,13 +793,13 @@ final class DevClientSmokeM83 {
         return problems;
     }
 
-    private void check(boolean ok, String what) {
+    void check(boolean ok, String what) {
         if (ok) return;
         problems++;
         LOGGER.error("[smoketest] M83 FAIL: {}", what);
     }
 
-    private void look(double x, double eyeY, double z, float yaw, float pitch) {
+    void look(double x, double eyeY, double z, float yaw, float pitch) {
         server(p -> {
             if (InteriorManager.isInterior(p.level())) p.teleportTo(p.level().getServer().overworld(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
             else p.teleportTo(p.level(), x, eyeY - p.getEyeHeight(), z, java.util.Set.of(), yaw, pitch, false);
@@ -809,7 +815,7 @@ final class DevClientSmokeM83 {
         });
     }
 
-    private void then(int delay, Runnable action) {
+    void then(int delay, Runnable action) {
         steps.add(new Step(delay, action));
     }
 
@@ -836,12 +842,12 @@ final class DevClientSmokeM83 {
         return steps.isEmpty();
     }
 
-    private void server(Consumer<ServerPlayer> action) {
+    void server(Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
         server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
     }
 
-    private void shot(String what, String mode) {
+    void shot(String what, String mode) {
         mc.gui.toastManager().clear();
         String name = "bettacraft_m83_" + TAG + "_" + what + "_" + mode + ".png";
         shots.put(what + "_" + mode, name);
