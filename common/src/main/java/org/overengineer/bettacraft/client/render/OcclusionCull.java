@@ -1,11 +1,18 @@
 package org.overengineer.bettacraft.client.render;
 
-import java.util.Map;
-import java.util.WeakHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.overengineer.bettacraft.client.interior.IrisCompat;
@@ -28,37 +35,29 @@ import org.overengineer.bettacraft.tank.TankData;
  * or right at the box, never for a travelling tank (Create, Sable); only full opaque blocks occlude ({@code isSolidRender}:
  * not glass, leaves, fences, slabs). Off with the client option {@code render.occlusionCulling}.
  * <p>
- * Cost: a result is kept per tank / animal. A hidden result is tested again whenever the camera or the game tick changed (a
- * tank must never appear late); a visible one is kept while the camera stays within {@link #VISIBLE_MOVE} blocks for at most
- * {@link #VISIBLE_TICKS} ticks (it only becomes hidden a little later). Everything runs on the render thread: a test is cheap
- * (a visible box: mostly one ray; a hidden one: rays that end at the wall in front of it), so no background thread is needed.
+ * Cost (M83.1): the results are kept per tank / animal by {@link OcclusionCache} (its rules there); the rays test their blocks from
+ * the box's end first ({@link OcclusionRays}); the block lookups keep the last chunk section ({@link SectionGrid}); our animals find
+ * their tank in an index made once per tick ({@link #tankAt}) instead of a loop over every controller per animal and frame.
+ * Everything runs on the render thread.
  */
 public final class OcclusionCull {
     /** Block tests of one box at most (then: visible). */
-    static final int BUDGET = 20_000;
-    /** A visible result is kept while the camera moved less than this (blocks) ... */
-    static final double VISIBLE_MOVE = 0.75;
-    /** ... and for at most this many ticks. */
-    static final int VISIBLE_TICKS = 8;
-    /** Our animals' boxes are widened by this much (they move between two tests). */
-    static final double ANIMAL_MARGIN = 0.25;
+    static final int BUDGET = OcclusionCache.BUDGET;
+    /** Our animals' boxes are widened by this much (they move between two tests; kept while inside it). */
+    static final double ANIMAL_MARGIN = OcclusionCache.ANIMAL_MARGIN;
 
     /** Tests: the culling off regardless of the option. */
     public static volatile boolean disabledForTest;
     /** Counters for the smokes (render thread). */
     public static long tests, rays, steps, nanos, tanksHidden, tankDrawsSkipped, tankDrawsInShadow, miniaturesSkipped, entitiesSkipped, entityTests;
+    /**
+     * M83.1 counters: answers kept, block lookups, lookups that needed a new chunk section, point lists made, tank index rebuilds, tests
+     * of animal boxes (outside tanks), questions about a travelling tank (never tested, always drawn).
+     */
+    public static long cacheHits, lookups, sectionMisses, pointLists, indexBuilds, animalTests, travellingAsked;
 
-    private static final class Entry {
-        double cx = Double.NaN, cy, cz;
-        long tick = Long.MIN_VALUE;
-        double minX, minY, minZ, maxX, maxY, maxZ;
-        boolean hidden;
-        int hint;
-    }
-
-    private static final Map<Object, Entry> CACHE = new WeakHashMap<>();
-    private static final OcclusionRays.Result RESULT = new OcclusionRays.Result();
-    private static final BlockPos.MutableBlockPos POS = new BlockPos.MutableBlockPos();
+    private static final OcclusionCache CACHE = new OcclusionCache();
+    private static final SectionGrid GRID = new SectionGrid();
 
     private OcclusionCull() {}
 
@@ -83,10 +82,13 @@ public final class OcclusionCull {
     public static boolean tankHidden(TankBlockEntity be) {
         if (!active()) return false;
         TankData t = be.getTank();
-        if (t == null || be.getLevel() == null || TravellingTankRenderer.travelling(be)) return false;
+        if (t == null || be.getLevel() == null) return false;
+        if (TravellingTankRenderer.travelling(be)) {
+            travellingAsked++;
+            return false;
+        }
         BlockPos mn = t.min(), mx = t.max();
-        boolean h = hidden(be, mn.getX(), mn.getY(), mn.getZ(), mx.getX() + 1, mx.getY() + 1, mx.getZ() + 1);
-        return h;
+        return hidden(be, mn.getX(), mn.getY(), mn.getZ(), mx.getX() + 1, mx.getY() + 1, mx.getZ() + 1, 0);
     }
 
     /**
@@ -95,69 +97,148 @@ public final class OcclusionCull {
      */
     public static boolean entityHidden(Entity e) {
         if (!active()) return false;
-        Vec3 p = e.position();
-        for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
-            TankData t = be.getTank();
-            if (t == null || be.getLevel() != e.level()) continue;
-            BlockPos mn = t.min(), mx = t.max();
-            if (p.x >= mn.getX() && p.x <= mx.getX() + 1 && p.y >= mn.getY() && p.y <= mx.getY() + 1 && p.z >= mn.getZ() && p.z <= mx.getZ() + 1) {
-                boolean h = tankHidden(be);
-                if (h) entitiesSkipped++;
-                return h;
-            }
+        TankBlockEntity be = tankAt(e.level(), e.position());
+        if (be != null) {
+            boolean h = tankHidden(be);
+            if (h) entitiesSkipped++;
+            return h;
         }
-        AABB b = e.getBoundingBox().inflate(ANIMAL_MARGIN);
+        AABB b = e.getBoundingBox();
         entityTests++;
-        boolean h = hidden(e, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+        boolean h = hidden(e, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, ANIMAL_MARGIN);
         if (h) entitiesSkipped++;
         return h;
     }
 
-    /** The cached test of one box for {@code key}. */
-    static boolean hidden(Object key, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+    // ------------------------------------------------------------------ the tank index (M83.1)
+
+    /** Controllers by chunk section of their box, made once per tick (and when the controllers or the level change). */
+    private static final Long2ObjectOpenHashMap<List<TankBlockEntity>> INDEX = new Long2ObjectOpenHashMap<>();
+    private static long indexTick = Long.MIN_VALUE;
+    private static int indexCount = -1;
+    private static Level indexLevel;
+
+    /** The client controller whose tank box holds the point (box edges included, as before), null if none. */
+    static TankBlockEntity tankAt(Level level, Vec3 p) {
+        long tick = level.getGameTime();
+        int count = TankBlockEntity.CLIENT_CONTROLLERS.size();
+        if (tick != indexTick || count != indexCount || level != indexLevel) {
+            INDEX.clear();
+            for (TankBlockEntity be : TankBlockEntity.CLIENT_CONTROLLERS) {
+                TankData t = be.getTank();
+                if (t == null || be.getLevel() != level) continue;
+                BlockPos mn = t.min(), mx = t.max();
+                // the box's far edges (max + 1) belong to it too: their sections as well
+                for (int sx = mn.getX() >> 4; sx <= (mx.getX() + 1) >> 4; sx++)
+                    for (int sy = mn.getY() >> 4; sy <= (mx.getY() + 1) >> 4; sy++)
+                        for (int sz = mn.getZ() >> 4; sz <= (mx.getZ() + 1) >> 4; sz++)
+                            INDEX.computeIfAbsent(SectionPos.asLong(sx, sy, sz), k -> new ArrayList<>(1)).add(be);
+            }
+            indexTick = tick;
+            indexCount = count;
+            indexLevel = level;
+            indexBuilds++;
+        }
+        if (INDEX.isEmpty()) return null;
+        List<TankBlockEntity> list = INDEX.get(SectionPos.asLong(OcclusionRays.floor(p.x) >> 4, OcclusionRays.floor(p.y) >> 4, OcclusionRays.floor(p.z) >> 4));
+        if (list == null) return null;
+        for (TankBlockEntity be : list) {
+            TankData t = be.getTank();
+            if (t == null || be.getLevel() != level) continue;
+            BlockPos mn = t.min(), mx = t.max();
+            if (p.x >= mn.getX() && p.x <= mx.getX() + 1 && p.y >= mn.getY() && p.y <= mx.getY() + 1 && p.z >= mn.getZ() && p.z <= mx.getZ() + 1) return be;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ the test
+
+    /** The cached test of one box for {@code key} ({@code margin} above 0: an animal, see {@link OcclusionCache}). */
+    static boolean hidden(Object key, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double margin) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return false;
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         long tick = level.getGameTime();
-        Entry en = CACHE.get(key);
-        if (en == null) CACHE.put(key, en = new Entry());
-        boolean sameBox = en.minX == minX && en.minY == minY && en.minZ == minZ && en.maxX == maxX && en.maxY == maxY && en.maxZ == maxZ;
-        if (sameBox && !Double.isNaN(en.cx)) {
-            if (en.hidden) {
-                if (en.cx == cam.x && en.cy == cam.y && en.cz == cam.z && en.tick == tick) return true;
-            } else {
-                double dx = en.cx - cam.x, dy = en.cy - cam.y, dz = en.cz - cam.z;
-                if (dx * dx + dy * dy + dz * dz < VISIBLE_MOVE * VISIBLE_MOVE && tick - en.tick >= 0 && tick - en.tick < VISIBLE_TICKS) return false;
-            }
+        long t0 = CACHE.tests, h0 = CACHE.hits, s0 = CACHE.steps, r0 = CACHE.rays, n0 = CACHE.nanos, p0 = CACHE.pointLists;
+        GRID.reset(level);
+        boolean h = CACHE.hidden(key, GRID, cam.x, cam.y, cam.z, tick, minX, minY, minZ, maxX, maxY, maxZ, margin);
+        tests += CACHE.tests - t0;
+        cacheHits += CACHE.hits - h0;
+        steps += CACHE.steps - s0;
+        rays += CACHE.rays - r0;
+        nanos += CACHE.nanos - n0;
+        pointLists += CACHE.pointLists - p0;
+        lookups += GRID.lookups;
+        sectionMisses += GRID.misses;
+        if (CACHE.tests != t0) {
+            if (margin > 0) animalTests++;
+            else if (h) tanksHidden++;
         }
-        long t0 = System.nanoTime();
-        OcclusionRays.test((x, y, z) -> {
-            var s = level.getBlockState(POS.set(x, y, z));
-            return s.isSolidRender();
-        }, cam.x, cam.y, cam.z, minX, minY, minZ, maxX, maxY, maxZ, en.hint, BUDGET, RESULT);
-        nanos += System.nanoTime() - t0;
-        tests++;
-        rays += RESULT.rays;
-        steps += RESULT.steps;
-        en.cx = cam.x;
-        en.cy = cam.y;
-        en.cz = cam.z;
-        en.tick = tick;
-        en.minX = minX;
-        en.minY = minY;
-        en.minZ = minZ;
-        en.maxX = maxX;
-        en.maxY = maxY;
-        en.maxZ = maxZ;
-        en.hidden = RESULT.hidden;
-        if (RESULT.freeRay >= 0) en.hint = RESULT.freeRay;
-        if (en.hidden && key instanceof TankBlockEntity) tanksHidden++;
-        return en.hidden;
+        return h;
+    }
+
+    /** Client tick: a level that was left (or none) is forgotten, so the index and the cache hold none of its tanks. */
+    public static void tick() {
+        Level now = Minecraft.getInstance().level;
+        if (indexLevel != null && indexLevel != now) clear();
     }
 
     /** A new level was loaded: forget everything. */
     public static void clear() {
         CACHE.clear();
+        INDEX.clear();
+        indexLevel = null;
+        indexTick = Long.MIN_VALUE;
+        GRID.reset(null);
+    }
+
+    /**
+     * M83.1: the block grid of the rays on the client level, keeping the last chunk section (the blocks of a ray mostly lie in the
+     * same section; {@code Level.getBlockState} looked the chunk up for every block). Reset for every test ({@link #reset}), so a
+     * section never outlives the frame it was read in. Missing chunks, empty sections and blocks outside the build height are air,
+     * as {@code Level.getBlockState} answers there.
+     */
+    static final class SectionGrid implements OcclusionRays.Grid {
+        private ClientLevel level;
+        private int secX, secY, secZ;
+        private boolean valid;
+        private LevelChunkSection section; // null: air (missing chunk, empty section, outside the height)
+        int lookups, misses;
+
+        void reset(ClientLevel level) {
+            this.level = level;
+            valid = false;
+            section = null;
+            lookups = misses = 0;
+        }
+
+        @Override
+        public boolean occludes(int x, int y, int z) {
+            lookups++;
+            int sx = x >> 4, sy = y >> 4, sz = z >> 4;
+            if (!valid || sx != secX || sy != secY || sz != secZ) {
+                misses++;
+                secX = sx;
+                secY = sy;
+                secZ = sz;
+                valid = true;
+                section = section(sx, sy, sz);
+            }
+            if (section == null) return false;
+            BlockState s = section.getBlockState(x & 15, y & 15, z & 15);
+            return s.isSolidRender();
+        }
+
+        private LevelChunkSection section(int sx, int sy, int sz) {
+            if (level == null) return null;
+            LevelChunk chunk = level.getChunkSource().getChunkNow(sx, sz);
+            if (chunk == null || chunk instanceof EmptyLevelChunk) return null;
+            LevelChunkSection[] secs = chunk.getSections();
+            int idx = chunk.getSectionIndexFromSectionY(sy);
+            if (idx < 0 || idx >= secs.length) return null;
+            LevelChunkSection s = secs[idx];
+            return s == null || s.hasOnlyAir() ? null : s;
+        }
     }
 }
