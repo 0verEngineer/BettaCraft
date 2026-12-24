@@ -575,25 +575,25 @@ final class DevClientSmokeM831 {
             h.occlusion(true);
             h.look(bearingPos.getX() + 1.5, bearingPos.getY() + 2.0, bearingPos.getZ() - 9.0, 0F, 4F);
         });
-        Map<String, Long>[] a = new Map[1];
-        long[] frames = new long[1];
-        h.then(80, () -> {
-            a[0] = counters();
-            frames[0] = 0;
-            setHook(e -> {
-                if (mainFrame(e)) frames[0]++;
+        // per tick: was the travelling tank asked (drawn) since the last tick? (frames are not counted: with Create and Sable the
+        // level stages run more than once per frame)
+        long[] last = {-1}, ticks = {0, 0};
+        h.then(80, () -> last[0] = OcclusionCull.travellingAsked);
+        for (int i = 0; i < DevClientSmokeM83.HOLD; i++) h.then(1, () -> {
+            h.server(p -> {
+                if (!Float.isNaN(angle)) holdBearing(angle += 1.5F);
             });
+            long now = OcclusionCull.travellingAsked;
+            ticks[0]++;
+            if (now > last[0]) ticks[1]++;
+            last[0] = now;
         });
-        for (int i = 0; i < DevClientSmokeM83.HOLD; i++) h.then(1, () -> h.server(p -> {
-            if (!Float.isNaN(angle)) holdBearing(angle += 1.5F);
-        }));
         h.then(1, () -> {
-            setHook(null);
-            Map<String, Long> b = counters();
-            double asked = delta(a[0], b, "travellingAsked") / Math.max(1, frames[0]);
-            row("travel", "on", "travelling_asked_per_frame", DevClientSmokeM83.f2(asked));
-            DevClientSmokeM83.LOGGER.info("[smoketest] M83.1 travel: the travelling tank asked {} times per frame (never tested: always drawn)", DevClientSmokeM83.f2(asked));
-            h.check(!Double.isNaN(asked) && asked > 0.9, "travel: the travelling tank behind the wall was not drawn every frame (" + DevClientSmokeM83.f2(asked) + ")");
+            double share = ticks[0] == 0 ? Double.NaN : (double) ticks[1] / ticks[0];
+            row("travel", "on", "ticks_with_the_travelling_tank_drawn", DevClientSmokeM83.f3(share));
+            DevClientSmokeM83.LOGGER.info("[smoketest] M83.1 travel: the travelling tank behind the wall was asked (drawn, never tested) in {} of {} ticks",
+                    DevClientSmokeM83.f3(share), ticks[0]);
+            h.check(share > 0.95, "travel: the travelling tank behind the wall was not drawn in every tick (" + DevClientSmokeM83.f3(share) + ")");
             angle = Float.NaN;
         });
     }
