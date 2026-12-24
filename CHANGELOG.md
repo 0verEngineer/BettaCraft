@@ -11,7 +11,7 @@ version as release notes.
   that full opaque blocks (stone, wood, dirt; not glass, leaves or fences) hide completely is skipped, with its miniature, small
   animals (also the far critter mesh), floating plants, algae, nest, clutches and sign, and so are our fish, reptiles and
   amphibians inside it; our animals in ponds and in the world are tested with their own box. A few rays from the camera to the
-  faces of the tank, tested again whenever the camera moves; never in the shadow pass of a shader pack, never for a tank you
+  faces of the tank, tested again as the camera moves; never in the shadow pass of a shader pack, never for a tank you
   stand in or right at, never for a tank travelling on a Create contraption or a Sable ship. A wall right against the glass
   counts too. Entity Culling hid only the fish of such a tank (it draws our tanks anyway, they are drawn off screen); a densely
   stocked tank behind a wall cost about as much as one in plain view (2.4-3.6 ms per frame in the M83 bench), now nearly nothing.
