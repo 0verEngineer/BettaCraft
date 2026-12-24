@@ -36,11 +36,12 @@ import org.overengineer.bettacraft.tank.TankMultiblock;
  * M83.1: the parts of {@code -Psmoketestm83} that check and measure the cheaper occlusion test ({@link OcclusionCull}); run by
  * {@link DevClientSmokeM83} (its scene, helpers and options).
  * <ul>
- *     <li>{@code multi}: 15 tanks (3 x 2 x 2 up to 12 x 5 x 5) 10 to 80 blocks in front of a camera that moves sideways: free ones,
+ *     <li>{@code multi}: 16 tanks (3 x 2 x 2 up to 12 x 5 x 5) 10 to 80 blocks in front of a camera that moves sideways: free ones,
  *     a wall over a part, a wall at the glass or two blocks before it, a room around it, a mound halfway. Per mode (on / off): the
  *     tests, block lookups, kept answers and the time of the test per frame and its share of the frame. Guards: a free or partly
  *     covered tank is never hidden, a walled or roomed one is hidden in nearly every frame (with the test on).</li>
- *     <li>{@code sweep}: the camera walks in half-block steps past the corner of a wall that hides a still tank; per step a picture
+ *     <li>{@code sweep}: the camera walks in steps of 0.2 blocks (less than the quarter block a hidden answer is kept for) past the
+ *     corner of a wall that hides a still tank; per step a picture
  *     with the test on (right after the step) and off: they must match (the tank never appears late).</li>
  *     <li>{@code breakwall}: a block of the wall in front of the hidden tank is broken: the tank is drawn at the latest one tick after
  *     the client has the change.</li>
@@ -154,12 +155,17 @@ final class DevClientSmokeM831 {
     /** One tank of the field: offset from the camera's foot (x across, z ahead), size, what stands around it. */
     private record Spot(int dx, int dz, int sx, int sy, int sz, Kind kind) {}
 
+    /**
+     * The field: the visible tanks on the right (nothing opaque between them and the camera on its whole path; tanks are glass), the
+     * hidden ones on the left (their walls, rooms and mounds hide nothing of the right half).
+     */
     private static final Spot[] FIELD = {
-            new Spot(-4, 10, 3, 2, 2, Kind.FREE), new Spot(5, 12, 4, 2, 3, Kind.WALL0), new Spot(-9, 18, 6, 3, 3, Kind.ROOM),
-            new Spot(8, 20, 6, 3, 3, Kind.PART), new Spot(-2, 26, 4, 2, 3, Kind.WALL2), new Spot(-16, 32, 8, 4, 4, Kind.WALL0),
-            new Spot(12, 34, 12, 5, 5, Kind.FREE), new Spot(-6, 42, 12, 5, 5, Kind.ROOM), new Spot(22, 46, 6, 3, 3, Kind.MOUND),
-            new Spot(-26, 52, 6, 3, 3, Kind.FREE), new Spot(4, 58, 12, 5, 5, Kind.WALL0), new Spot(-20, 64, 8, 4, 4, Kind.MOUND),
-            new Spot(26, 68, 4, 2, 3, Kind.ROOM), new Spot(-6, 76, 12, 5, 5, Kind.WALL2), new Spot(16, 80, 12, 5, 5, Kind.ROOM)};
+            new Spot(0, 10, 3, 2, 2, Kind.FREE), new Spot(24, 22, 6, 3, 3, Kind.PART), new Spot(6, 34, 12, 5, 5, Kind.FREE),
+            new Spot(12, 52, 6, 3, 3, Kind.FREE), new Spot(20, 70, 8, 4, 4, Kind.FREE),
+            new Spot(-10, 12, 4, 2, 3, Kind.WALL0), new Spot(-16, 18, 6, 3, 3, Kind.ROOM), new Spot(-12, 26, 4, 2, 3, Kind.WALL2),
+            new Spot(-22, 32, 8, 4, 4, Kind.WALL0), new Spot(-14, 42, 12, 5, 5, Kind.ROOM), new Spot(-30, 46, 6, 3, 3, Kind.MOUND),
+            new Spot(-30, 58, 12, 5, 5, Kind.WALL0), new Spot(-20, 64, 8, 4, 4, Kind.MOUND), new Spot(-34, 68, 4, 2, 3, Kind.ROOM),
+            new Spot(-16, 76, 12, 5, 5, Kind.WALL2), new Spot(-36, 82, 12, 5, 5, Kind.ROOM)};
 
     private BlockPos fieldFoot;
     private final List<BlockPos> fieldControllers = new ArrayList<>();
@@ -170,7 +176,7 @@ final class DevClientSmokeM831 {
         waitFlag(() -> fieldBuilt, "the tank field");
         h.then(1, () -> {
             h.occlusion(true);
-            fieldCamera(0);
+            fieldTeleport(0);
         });
         h.then(200, () -> {}); // chunks, interiors, miniatures
         for (String mode : new String[] {"on", "off"}) measureField(mode);
@@ -234,7 +240,16 @@ final class DevClientSmokeM831 {
         for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) level.setBlock(new BlockPos(x, y, z), s, Block.UPDATE_CLIENTS);
     }
 
-    /** The camera of the field at a sideways offset (blocks), looking south (+z) a little down. */
+    /**
+     * The camera of the field at a sideways offset by the server (a jump: the server refuses a client moving that far and puts the
+     * player back); the small steps after it are the client's own ({@link #fieldCamera}).
+     */
+    private void fieldTeleport(double dx) {
+        if (fieldFoot == null) return;
+        h.look(fieldFoot.getX() + 0.5 + dx, fieldFoot.getY() + 1 + 2.4, fieldFoot.getZ() + 0.5, 0F, 4F);
+    }
+
+    /** The camera of the field at a sideways offset (blocks), looking south (+z) a little down: a small step of the client. */
     private void fieldCamera(double dx) {
         if (mc.player == null || fieldFoot == null) return;
         double eye = fieldFoot.getY() + 1 + 2.4;
@@ -253,9 +268,10 @@ final class DevClientSmokeM831 {
         int hold = DevClientSmokeM83.HOLD;
         h.then(1, () -> {
             h.occlusion(mode.equals("on"));
-            fieldCamera(-6);
+            fieldTeleport(-6);
         });
         h.then(40, () -> {
+            h.shot("multi", mode);
             fieldHiddenFrames = new int[FIELD.length];
             fieldSeenFrames = new int[FIELD.length];
             fieldNs = fieldFrames = 0;
@@ -362,33 +378,26 @@ final class DevClientSmokeM831 {
 
     /** The camera 8 blocks in front of the still tank's glass at {@code x}, eye at the tank's middle, looking at its centre. */
     private void stillCamera(double x) {
-        if (mc.player == null || stillMin == null) return;
+        if (stillMin == null) return;
         double eye = stillMin.getY() + 1.5, z = stillMin.getZ() - 8.0;
         double tx = stillMin.getX() + 2.0, ty = stillMin.getY() + 1.5, tz = stillMin.getZ() + 1.5;
         double dx = tx - x, dz = tz - z, dy = ty - eye;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        mc.player.setPos(x, eye - mc.player.getEyeHeight(), z);
-        mc.player.setYRot(yaw);
-        mc.player.setXRot(pitch);
-        mc.player.xo = mc.player.getX();
-        mc.player.yo = mc.player.getY();
-        mc.player.zo = mc.player.getZ();
-        mc.player.yRotO = yaw;
-        mc.player.xRotO = pitch;
+        h.look(x, eye, z, yaw, pitch); // by the server (a client jump would be refused)
     }
 
     private void sweep() {
         if (!stillBuilt) buildStill();
         List<String[]> pairs = new ArrayList<>();
-        int stepsN = 37;
+        int stepsN = 91;
         for (int i = 0; i < stepsN; i++) {
             int k = i;
-            // from well behind the wall to well past its corner, half a block per step
+            // from well behind the wall to well past its corner, 0.2 blocks per step
             h.then(1, () -> {
                 h.occlusion(true);
-                stillCamera(stillMin.getX() - 4.0 + 0.5 * k);
+                stillCamera(stillMin.getX() - 4.0 + 0.2 * k);
             });
-            h.then(2, () -> h.shot("sweep" + k, "on"));
+            h.then(4, () -> h.shot("sweep" + k, "on")); // the server's teleport has arrived
             h.then(1, () -> h.occlusion(false));
             h.then(2, () -> {
                 h.shot("sweep" + k, "off");
@@ -407,7 +416,7 @@ final class DevClientSmokeM831 {
                 worst = Math.max(worst, d);
                 compared++;
                 // the passing pairs are not kept (two pictures per step); every sixth stays as a sample
-                if (d >= 0 && d <= DevClientSmokeM83.IMAGE_LIMIT_STILL && i % 6 != 0) {
+                if (d >= 0 && d <= DevClientSmokeM83.IMAGE_LIMIT_STILL && i % 15 != 0) {
                     a.delete();
                     b.delete();
                 }
