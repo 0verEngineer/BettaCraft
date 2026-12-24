@@ -35,7 +35,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * or right at the box, never for a travelling tank (Create, Sable); only full opaque blocks occlude ({@code isSolidRender}:
  * not glass, leaves, fences, slabs). Off with the client option {@code render.occlusionCulling}.
  * <p>
- * Cost (M83.1): the results are kept per tank / animal by {@link OcclusionCache} (its rules there); the rays test their blocks from
+ * Cost (M83.1): the results are kept per tank / animal by {@link OcclusionCache} (its rules there: a hidden answer is kept while the
+ * camera moves less than a quarter block, for at most 10 ticks and while no block between changed); the rays test their blocks from
  * the box's end first ({@link OcclusionRays}); the block lookups keep the last chunk section ({@link SectionGrid}); our animals find
  * their tank in an index made once per tick ({@link #tankAt}) instead of a loop over every controller per animal and frame.
  * Everything runs on the render thread.
@@ -54,7 +55,7 @@ public final class OcclusionCull {
      * M83.1 counters: answers kept, block lookups, lookups that needed a new chunk section, point lists made, tank index rebuilds, tests
      * of animal boxes (outside tanks), questions about a travelling tank (never tested, always drawn).
      */
-    public static long cacheHits, lookups, sectionMisses, pointLists, indexBuilds, animalTests, travellingAsked;
+    public static long cacheHits, lookups, sectionMisses, pointLists, indexBuilds, animalTests, travellingAsked, blockInvalidations;
 
     private static final OcclusionCache CACHE = new OcclusionCache();
     private static final SectionGrid GRID = new SectionGrid();
@@ -160,7 +161,7 @@ public final class OcclusionCull {
         if (level == null) return false;
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         long tick = level.getGameTime();
-        long t0 = CACHE.tests, h0 = CACHE.hits, s0 = CACHE.steps, r0 = CACHE.rays, n0 = CACHE.nanos, p0 = CACHE.pointLists;
+        long t0 = CACHE.tests, h0 = CACHE.hits, s0 = CACHE.steps, r0 = CACHE.rays, n0 = CACHE.nanos, p0 = CACHE.pointLists, b0 = CACHE.blockInvalidations;
         GRID.reset(level);
         boolean h = CACHE.hidden(key, GRID, cam.x, cam.y, cam.z, tick, minX, minY, minZ, maxX, maxY, maxZ, margin);
         tests += CACHE.tests - t0;
@@ -169,6 +170,7 @@ public final class OcclusionCull {
         rays += CACHE.rays - r0;
         nanos += CACHE.nanos - n0;
         pointLists += CACHE.pointLists - p0;
+        blockInvalidations += CACHE.blockInvalidations - b0;
         lookups += GRID.lookups;
         sectionMisses += GRID.misses;
         if (CACHE.tests != t0) {
@@ -176,6 +178,14 @@ public final class OcclusionCull {
             else if (h) tanksHidden++;
         }
         return h;
+    }
+
+    /**
+     * A block of the client level changed (from {@code ClientLevel.sendBlockUpdated}): a hidden answer whose rays may pass it is
+     * tested again at once (a wall broken open shows the tank in the next frame, not only after the camera moved).
+     */
+    public static void onBlockChanged(BlockPos pos) {
+        if (pos != null && Minecraft.getInstance().isSameThread()) CACHE.blockChanged(pos.getX(), pos.getY(), pos.getZ());
     }
 
     /** Client tick: a level that was left (or none) is forgotten, so the index and the cache hold none of its tanks. */
@@ -194,22 +204,25 @@ public final class OcclusionCull {
     }
 
     /**
-     * M83.1: the block grid of the rays on the client level, keeping the last chunk section (the blocks of a ray mostly lie in the
-     * same section; {@code Level.getBlockState} looked the chunk up for every block). Reset for every test ({@link #reset}), so a
+     * M83.1: the block grid of the rays on the client level, keeping the chunk sections it read (the blocks of a ray mostly lie in a
+     * few sections; {@code Level.getBlockState} looked the chunk up for every block). Reset for every test ({@link #reset}), so a
      * section never outlives the frame it was read in. Missing chunks, empty sections and blocks outside the build height are air,
      * as {@code Level.getBlockState} answers there.
      */
     static final class SectionGrid implements OcclusionRays.Grid {
+        /** Sections kept per test (direct mapped): a ray's two ends and the rays next to it share a few sections. */
+        private static final int SLOTS = 16;
         private ClientLevel level;
-        private int secX, secY, secZ;
-        private boolean valid;
-        private LevelChunkSection section; // null: air (missing chunk, empty section, outside the height)
+        private final long[] keys = new long[SLOTS];
+        private final LevelChunkSection[] sections = new LevelChunkSection[SLOTS]; // null: air (missing chunk, empty section, outside the height)
+        private int last = -1;
         int lookups, misses;
 
         void reset(ClientLevel level) {
             this.level = level;
-            valid = false;
-            section = null;
+            java.util.Arrays.fill(keys, Long.MIN_VALUE);
+            java.util.Arrays.fill(sections, null);
+            last = -1;
             lookups = misses = 0;
         }
 
@@ -217,14 +230,18 @@ public final class OcclusionCull {
         public boolean occludes(int x, int y, int z) {
             lookups++;
             int sx = x >> 4, sy = y >> 4, sz = z >> 4;
-            if (!valid || sx != secX || sy != secY || sz != secZ) {
-                misses++;
-                secX = sx;
-                secY = sy;
-                secZ = sz;
-                valid = true;
-                section = section(sx, sy, sz);
+            long key = SectionPos.asLong(sx, sy, sz);
+            int slot = last;
+            if (slot < 0 || keys[slot] != key) {
+                slot = (int) ((sx * 0x9E3779B1L + sy * 0x85EBCA6BL + sz * 0xC2B2AE35L) >>> 28) & (SLOTS - 1);
+                if (keys[slot] != key) {
+                    misses++;
+                    keys[slot] = key;
+                    sections[slot] = section(sx, sy, sz);
+                }
+                last = slot;
             }
+            LevelChunkSection section = sections[slot];
             if (section == null) return false;
             BlockState s = section.getBlockState(x & 15, y & 15, z & 15);
             return s.isSolidRender();
