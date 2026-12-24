@@ -40,6 +40,7 @@ public abstract class ClientLevelMixin {
     @Inject(method = "sendBlockUpdated", at = @At("HEAD"))
     private void bettacraft$plantMeshBlockChanged(BlockPos pos, BlockState oldState, BlockState newState, int flags, CallbackInfo ci) {
         PlantMeshRenderer.onBlockChanged((ClientLevel) (Object) this, pos, oldState, newState);
+        org.overengineer.bettacraft.client.render.OcclusionCull.onBlockChanged(pos); // M83.1: a hidden tank's wall may have opened
     }
 
     /** Light packets and chunks whose light arrived (the light engine of the client itself: {@code ClientChunkCacheMixin}). */

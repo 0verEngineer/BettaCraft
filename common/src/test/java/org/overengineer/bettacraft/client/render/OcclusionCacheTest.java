@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * M83.1: the kept answers of the occlusion test. A pond animal swimming a little keeps its answer (before, its box changed every
- * frame and every frame tested again); a tank keeps its point list while the camera stays on the same side.
+ * tick and was tested again); a hidden tank keeps its answer while the camera moves less than a quarter block, for at most 10
+ * ticks and while no block between changed; a tank keeps its point list while the camera stays on the same side.
  */
 class OcclusionCacheTest {
     /** A stone wall at z = -1 from x -10 to 20, y -5 to 10. */
@@ -22,19 +23,19 @@ class OcclusionCacheTest {
     void swimmingAnimalHitsTheCache() {
         OcclusionCache c = new OcclusionCache();
         Object fish = new Object();
-        // hidden behind the wall: tested once, then kept for the same camera and tick while it swims within the margin
+        // hidden behind the wall: tested once, then kept while it swims within the margin
         assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 100, 2.0, 1.2, 1.0, 2.4, 1.5, 1.5, M));
         assertEquals(1, c.tests);
         assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 100, 2.1, 1.2, 1.05, 2.5, 1.5, 1.55, M));
-        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 100, 1.9, 1.25, 0.9, 2.3, 1.55, 1.4, M));
+        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 101, 1.9, 1.25, 0.9, 2.3, 1.55, 1.4, M));
         assertEquals(1, c.tests, "the shifted boxes hit the cache");
         assertEquals(2, c.hits);
-        // the next tick: a hidden answer is tested again (never late), with the same box and points
-        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 101, 2.1, 1.2, 1.05, 2.5, 1.5, 1.55, M));
+        // ten ticks later a hidden answer is tested again, with the same box and points
+        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 110, 2.1, 1.2, 1.05, 2.5, 1.5, 1.55, M));
         assertEquals(2, c.tests);
         assertEquals(1, c.pointLists, "the points are kept");
-        // swum out of the widened box: a new box
-        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 101, 2.5, 1.2, 1.0, 2.9, 1.5, 1.5, M));
+        // swum out of its margin: a new box
+        assertTrue(c.hidden(fish, WALL, 3, 2.6, -6, 110, 2.5, 1.2, 1.0, 2.9, 1.5, 1.5, M));
         assertEquals(3, c.tests);
         assertEquals(2, c.pointLists);
     }
@@ -52,18 +53,56 @@ class OcclusionCacheTest {
     }
 
     @Test
-    void tankKeepsItsPointsWhileTheCameraStaysOnOneSide() {
+    void hiddenTankIsTestedAgainEveryQuarterBlock() {
         OcclusionCache c = new OcclusionCache();
         Object tank = new Object();
-        for (int f = 0; f < 20; f++) assertTrue(c.hidden(tank, LOW, 3 + f * 0.1, 2.6, -6 - f * 0.05, 100 + f, 0, 1, 0, 6, 4, 3, 0));
-        assertEquals(20, c.tests, "a hidden tank is tested whenever the camera moved");
+        // the camera walks sideways 0.1 blocks per frame, three frames per tick
+        for (int f = 0; f < 30; f++) assertTrue(c.hidden(tank, LOW, 3 + f * 0.1, 2.6, -6, 100 + f / 3, 0, 1, 0, 6, 4, 3, 0));
+        assertEquals(10, c.tests, "a test every 0.3 blocks (the first step past a quarter block)");
         assertEquals(1, c.pointLists);
+        // standing still: tested again after 10 ticks
+        long before = c.tests;
+        for (int t = 0; t < 25; t++) assertTrue(c.hidden(tank, LOW, 6, 2.6, -6, 200 + t, 0, 1, 0, 6, 4, 3, 0));
+        assertEquals(before + 3, c.tests, "ticks 200, 210, 220");
         // the camera rises above the tank: its top face joins, a new list
-        assertFalse(c.hidden(tank, LOW, 3, 12, -6, 200, 0, 1, 0, 6, 4, 3, 0));
+        assertFalse(c.hidden(tank, LOW, 3, 12, -6, 300, 0, 1, 0, 6, 4, 3, 0));
         assertEquals(2, c.pointLists);
-        // the same camera and tick: kept
-        assertFalse(c.hidden(tank, LOW, 3, 12, -6, 200, 0, 1, 0, 6, 4, 3, 0));
-        assertEquals(21, c.tests);
+    }
+
+    @Test
+    void blockChangedBetweenTestsAgainAtOnce() {
+        OcclusionCache c = new OcclusionCache();
+        Object tank = new Object();
+        boolean[] hole = {false};
+        OcclusionRays.Grid g = (x, y, z) -> WALL.occludes(x, y, z) && !(hole[0] && x == 3 && y == 2 && z == -1);
+        assertTrue(c.hidden(tank, g, 3.2, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
+        // a block far away changed: kept
+        c.blockChanged(100, 2, 50);
+        assertTrue(c.hidden(tank, g, 3.2, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
+        assertEquals(1, c.tests);
+        // the wall opened right in front of the camera: tested again in the same tick, now visible
+        hole[0] = true;
+        c.blockChanged(3, 2, -1);
+        assertFalse(c.hidden(tank, g, 3.2, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
+        assertEquals(2, c.tests);
+        assertEquals(1, c.blockInvalidations);
+    }
+
+    @Test
+    void manyBlockChangesTestAgain() {
+        OcclusionCache c = new OcclusionCache();
+        Object tank = new Object();
+        assertTrue(c.hidden(tank, WALL, 3.2, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
+        for (int i = 0; i <= OcclusionCache.CHANGES; i++) c.blockChanged(500 + i, 0, 500);
+        assertTrue(c.hidden(tank, WALL, 3.2, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
+        assertEquals(2, c.tests, "more changes than remembered: tested again");
+    }
+
+    @Test
+    void wallAtTheGlassHidesTheWidenedBox() {
+        // the box is tested a quarter block wider; a wall right at the glass still hides it
+        OcclusionCache c = new OcclusionCache();
+        assertTrue(c.hidden(new Object(), LOW, 3, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
     }
 
     @Test
@@ -71,7 +110,7 @@ class OcclusionCacheTest {
         OcclusionCache c = new OcclusionCache();
         Object tank = new Object();
         assertFalse(c.hidden(tank, NOTHING, 3, 2.6, -6, 100, 0, 1, 0, 6, 4, 3, 0));
-        // a tank that grew (a new block): tested again at once, the box is not widened
+        // a tank that grew (a new block): tested again at once
         assertFalse(c.hidden(tank, NOTHING, 3, 2.6, -6, 100, 0, 1, 0, 6, 4, 4, 0));
         assertEquals(2, c.tests);
     }
