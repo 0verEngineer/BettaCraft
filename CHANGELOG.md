@@ -84,9 +84,13 @@ version as release notes.
 - The hidden-tank test costs a fraction of before (M83.1): each ray tests its blocks from the tank's end first (the wall that
   hides a tank usually stands right at it), so a tank behind a wall costs about one block lookup per ray instead of one per
   block of the whole distance; the answer is the same. A large tank far behind a wall (12 x 5 x 5 from about 40 blocks) ran out
-  of the test's budget and was drawn anyway; it is now skipped. Fish swimming in a pond keep their answer while they swim within
-  a quarter block (they were tested again every tick); the block lookups keep their chunk section, our animals find their tank
-  once per tick, and a tank keeps its sample points while the camera stays on the same side.
+  of the test's budget and was drawn anyway; it is now skipped. A hidden tank is tested again when the camera has moved a quarter
+  block (it was tested in every frame while you moved), after 10 ticks, or at once when a block between it and the camera changes
+  (a wall broken open shows the tank in the next frame); it is tested a quarter block wider for that. Fish swimming in a pond keep
+  their answer while they swim within a quarter block (they were tested again every tick); the block lookups keep their chunk
+  sections, our animals find their tank once per tick, and a tank keeps its sample points while the camera stays on the same side.
+  In a scene of 16 tanks (11 hidden, up to 12 x 5 x 5 and 80 blocks away) with a walking camera the test went from 0.20 ms and
+  about 7500 block lookups per frame to 0.0014 ms and 70.
 - The new looks and poses of M81 also in the critter mesh of M80.9: the golden dots of a Himalaya Tylomelania, the ribs of its
   shell, a crayfish's raised claws and a snail pulled into its shell are drawn from the tank's mesh like one by one, and each of
   them (a crayfish starting or ending its threat, a snail pulling in or coming out, a Himalaya growing its dots) rebuilds the mesh.
@@ -140,8 +144,8 @@ version as release notes.
   quarter ticks (and whole ticks from 16 million on). They run on a precise clock now.
 
 ### Development
-- M83.1: client smoke `-Psmoketestm83` parts `multi` (15 tanks 10-80 blocks away, a moving camera: tests, block lookups and
-  time of the test per frame, on / off), `sweep` (past a wall's corner in half-block steps, pictures on / off per step),
+- M83.1: client smoke `-Psmoketestm83` parts `multi` (16 tanks 10-80 blocks away, a moving camera: tests, block lookups and
+  time of the test per frame, on / off), `sweep` (past a wall's corner in 0.2-block steps, pictures on / off per step),
   `breakwall` (the tank is drawn at most a tick after its wall is opened), `pondswim` (box tests per swimming fish and tick),
   `travel` (`-Pcreate`: a turning tank behind a wall is never tested or skipped); `run/m831_<tag>.tsv`. Unit tests compare the
   new ray walk with the old one on 6000 random scenes (over a million rays).
