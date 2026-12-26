@@ -19,7 +19,7 @@ Wand größer als 8 x 5 wird in mehrere Bildschirme geteilt.
 
 ![Ein Monitor-Bildschirm aus 3 x 2 Blöcken mit Ampel, Verlauf, Alarm, Wert, Tieren, Geräten und Logbuch](../images/monitor_dashboard.png)
 
-Der Bildschirm findet von selbst **jedes Becken im Umkreis von 32 Blöcken** (`monitor.range`, gemessen bis zum
+Der Bildschirm findet von selbst **jedes Becken im Umkreis von 32 Blöcken** (<Setting key="monitor.range"/>, gemessen bis zum
 nächsten Punkt des Beckens) und zeigt seine Werte auf Kacheln. Jedes Becken heißt wie sein
 [Namensschild](../aquarium/menu.md). Ab Werk richtet sich der Bildschirm selbst ein: zwei Kacheln pro Becken, die
 **Temperatur** mit einem kleinen Verlauf des letzten Tages und die **Wasserqualität**. Ein Rechtsklick auf einen
@@ -32,7 +32,7 @@ seine Größe und wie viele Becken er gefunden hat.
 * Jedes Becken zeichnet seine Werte der letzten 7 Spieltage auf (ein Punkt pro Spielstunde), auch wenn kein Monitor
   hinschaut; ein neuer Monitor zeigt also sofort die Vergangenheit.
 * Mit Stromkosten (siehe [Strom](power.md)) braucht ein Monitor **1 FE pro Tick und Block**
-  (`monitor.fePerBlock`); ohne FE zeigt er „Kein Strom“. Jeder Block des Bildschirms nimmt FE an.
+  (<Setting key="monitor.fePerBlock"/>); ohne FE zeigt er „Kein Strom“. Jeder Block des Bildschirms nimmt FE an.
 
 ## Kacheln
 
@@ -76,7 +76,7 @@ Alarm aus.
 Alarm aus, bekommen der Besitzer des Beckens und seine eingetragenen [Nutzer](../aquarium/menu.md#nutzer) einen roten
 Wegpunkt „Becken-Alarm“ am Becken (jeder schaltet seinen eigenen im Nutzer-Tab; standardmäßig nur beim Besitzer an); er
 verschwindet, wenn der letzte Alarm
-des Beckens aus ist. Server-Schalter `features.compat.journeymap`, für dich selbst `map.showAlarmWaypoints` in der
+des Beckens aus ist. Server-Schalter <Setting key="features.compat.journeymap"/>, für dich selbst <Setting key="map.showAlarmWaypoints"/> in der
 Client-Config. Modpack-Skripte bekommen den Alarm als Event, siehe [Modpacks: Quests und Skripte](../settings/modpacks.md).
 
 ## Bezug

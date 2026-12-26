@@ -30,11 +30,11 @@ Eine fleischfressende Pflanze des tropischen Hochlands: aus ihren Blättern trag
 | Schere | 1 Steckling(e) pro Schnitt |
 | Farbe | röter bei viel Licht |
 | Gibt Feuchte ab | ja |
-| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung `features.terrariumPlants.hiding`) |
+| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 6 in diesem Angebot.
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
 

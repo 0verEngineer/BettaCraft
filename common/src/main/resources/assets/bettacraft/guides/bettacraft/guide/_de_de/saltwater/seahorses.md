@@ -26,15 +26,15 @@ brauchen sie ein ruhiges eigenes Meerwasserbecken statt eines belebten Gesellsch
 
 * **Haltepunkte**: Aquarienpflanzen, Korallen oder Deko, die im Innenraum aus dem Bodengrund aufragen. Ein Seepferdchen
   schwimmt hin, rollt den Schwanz darum und bleibt dort; im Menü *hält es sich an einem Haltepunkt fest*. Ohne Haltepunkt
-  liegt es am Boden und hat Stress (`seahorses.needHitchingPosts`). Seegras und Seetang aus Minecraft zählen auch; eine
+  liegt es am Boden und hat Stress (<Setting key="seahorses.needHitchingPosts"/>). Seegras und Seetang aus Minecraft zählen auch; eine
   Seegraswiese mit ein paar Tangstängeln ist ideal.
 * **Wenig Strömung**: Sie schwimmen schlecht. Strömungspumpen und starke Filter setzen sie unter Stress
-  (`seahorses.maxFlow`, Standard 0,6; ein Außenfilter in einem Becken mit 16 Wasserblöcken gibt 0,5). Bei starker Strömung
+  (<Setting key="seahorses.maxFlow"/>, Standard 0,6; ein Außenfilter in einem Becken mit 16 Wasserblöcken gibt 0,5). Bei starker Strömung
   lassen sie ihren Haltepunkt kaum noch los. Direkt vor einem Filterauslass strömt das Wasser fast doppelt so stark: den
   Auslass von ihren Haltepunkten weg richten (ein Schrankfilter kann eine andere [Auslass-Seite](../equipment/cabinet.md)
   nutzen).
 * **Lebendfutter, oft**: Seepferdchen haben keinen Magen. Sie fressen nur **Artemia-Nauplien** und **Mückenlarven** (keine
-  Pellets, Tabletten oder Infusorien) und wollen **zweimal am Tag** gefüttert werden (`seahorses.feedingsPerDay`). Neben
+  Pellets, Tabletten oder Infusorien) und wollen **zweimal am Tag** gefüttert werden (<Setting key="seahorses.feedingsPerDay"/>). Neben
   schnellen Fressern (Bettas, Fische im freien Wasser) bekommen sie nur ab und zu ihren Anteil.
 * **Ruhige Mitbewohner**: Doktorfische, Riffbarsche, Schwalbenschwänzchen und Clownfische sind zu schnell und
   aufdringlich; sie bedrängen Seepferdchen (das Menü zeigt *Wird gejagt*). Grundeln, Putzergarnelen, Turboschnecken und
@@ -48,6 +48,6 @@ brauchen sie ein ruhiges eigenes Meerwasserbecken statt eines belebten Gesellsch
 
 Seepferdchen vermehren sich im Becken, wenn ein gesundes, gefüttertes Paar in Wasser mit 21–25 °C lebt
 (Zwergseepferdchen 24–27 °C). Das **Weibchen legt seine Eier in die Bruttasche des Männchens**; sein Bauch schwillt an, und
-das Menü zeigt *Bruttasche voll* mit dem Fortschritt. Nach einigen Tagen (`seahorses.pouchDays`, Standard 4) **gebiert er**
+das Menü zeigt *Bruttasche voll* mit dem Fortschritt. Nach einigen Tagen (<Setting key="seahorses.pouchDays"/>, Standard 4) **gebiert er**
 die Jungen. Junge Seepferdchen sind groß genug, um vom ersten Tag an **Artemia-Nauplien** zu fressen; halte einen
 [Artemia-Ansatz](../food.md) bereit. Lebendfutter bringt das Paar doppelt so schnell in Stimmung.

@@ -42,9 +42,9 @@ water** and graze the algae of the glass and the stones.
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 1.2–2.5 % per swing (about 1 in 40–81 swings) (config `features.invertebrates.sulawesi`).
-* **Wild** in jungle water, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.sulawesi`).
-* **Wandering trader** (rare offers): 2 for 7 emeralds; one of 2 in this offer (config `features.invertebrates.sulawesi`).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 1.2–2.5 % per swing (about 1 in 40–81 swings) (setting <Setting key="features.invertebrates.sulawesi"/>).
+* **Wild** in jungle water, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.sulawesi"/>).
+* **Wandering trader** (rare offers): 2 for 7 emeralds; one of 2 in this offer (setting <Setting key="features.invertebrates.sulawesi"/>).
 * **Breeding** in the aquarium (male and female).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

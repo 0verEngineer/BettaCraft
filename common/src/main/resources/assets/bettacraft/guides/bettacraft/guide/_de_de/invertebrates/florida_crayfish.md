@@ -35,12 +35,12 @@ großen, schnellen Fischen.
 Ein großer Krebs (auch der [Marmorkrebs](marbled_crayfish.md)) ist Räuber und Gräber:
 
 * **Kleintiere:** Er fängt Garnelen, kleine Schnecken, junge Schnecken und Zwergkrebse (etwa 0,4 am Tag,
-  `invertebrates.bigCrayfishPreyPerDay`). Dichte Pflanzen, Moos, Tonröhren und Laub verstecken sie.
+  <Setting key="invertebrates.bigCrayfishPreyPerDay"/>). Dichte Pflanzen, Moos, Tonröhren und Laub verstecken sie.
 * **Fische:** Er frisst Brut, Jungfische und kleine Bodenfische (Panzerwelse, kleine Schmerlen) und **zwickt** Bettas
-  und andere langsame Fische, die am Boden ruhen (etwa 0,15 Fische am Tag, `invertebrates.bigCrayfishFishPerDay`).
+  und andere langsame Fische, die am Boden ruhen (etwa 0,15 Fische am Tag, <Setting key="invertebrates.bigCrayfishFishPerDay"/>).
   Pflanzen verstecken sie.
 * **Pflanzen:** Ab und zu frisst er eine gewachsene Pflanze eine Stufe zurück und gräbt junge, eingepflanzte Pflanzen
-  (Stecklinge) aus dem Boden (etwa 0,3 am Tag, `invertebrates.bigCrayfishPlantsPerDay`). Aufsitzer und Moos auf Holz und
+  (Stecklinge) aus dem Boden (etwa 0,3 am Tag, <Setting key="invertebrates.bigCrayfishPlantsPerDay"/>). Aufsitzer und Moos auf Holz und
   Stein (Anubias, Javafarn, Javamoos) sind sicher: die klassische Bepflanzung für ein Krebsbecken.
 * Er frisst Reste und das Futter, das zu Boden sinkt, wie jeder Krebs; alle paar Tage häutet er sich und ist danach
   einen halben Tag weich.
@@ -60,9 +60,9 @@ Verstecke helfen. 15 bis 28 °C, robust beim Wasser.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 1,1–1,4 % pro Schwung (etwa 1 von 73–95 Schwüngen) (Config `features.invertebrates.bigCrayfish`).
-* **Wild** in Sümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.invertebrates.bigCrayfish`).
-* **Fahrender Händler** (seltene Angebote): 1 für 8 Smaragde (Config `features.invertebrates.bigCrayfish`).
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 1,1–1,4 % pro Schwung (etwa 1 von 73–95 Schwüngen) (Einstellung <Setting key="features.invertebrates.bigCrayfish"/>).
+* **Wild** in Sümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.invertebrates.bigCrayfish"/>).
+* **Fahrender Händler** (seltene Angebote): 1 für 8 Smaragde (Einstellung <Setting key="features.invertebrates.bigCrayfish"/>).
 * **Vermehrung** im Aquarium (Männchen und Weibchen).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

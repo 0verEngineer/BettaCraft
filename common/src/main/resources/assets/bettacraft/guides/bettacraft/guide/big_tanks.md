@@ -8,7 +8,7 @@ feature: bigTanks.enabled
 
 # Big tanks and big animals
 
-Tanks can grow up to **32 × 16 × 32 blocks** (config `bigTankRules.bigMaxSize*`). Such a tank holds the **big animals**:
+Tanks can grow up to **32 × 16 × 32 blocks** (config <Setting key="bigTankRules.*"/>). Such a tank holds the **big animals**:
 giant catfish, sharks, rays and even the vanilla **dolphin**. Small fish go into any tank as before; a big animal only goes
 into a tank that is big enough for it.
 
@@ -23,7 +23,7 @@ An animal of known length needs, per metre of its length:
 
 So a 1 m pangasius or bamboo shark needs at least 12 × 6 blocks and 3 blocks of height (100 water blocks), a 2.6 m dolphin
 32 × 16 blocks and 8 blocks of height (about 1760 water blocks; two dolphins fit into 32 × 16 × 8). When a tank is too
-small, the message names the size the animal needs. The factors are in the config (`bigAnimalRules.*`).
+small, the message names the size the animal needs. The factors are in the config (<Setting key="bigAnimalRules.*"/>).
 
 Whales, bosses and hostile mobs never go into a tank; animals of other mods count as big when they are in the tag
 `#bettacraft:big_tank_animals` (their length comes from their size).
@@ -31,7 +31,7 @@ Whales, bosses and hostile mobs never go into a tank; animals of other mods coun
 ## The interior of a big tank
 
 A tank longer than **16 blocks** gets a smaller interior scale: **8** instead of 16 (and **4** from 33 blocks), so its
-interior stays about 256 blocks long (`bigTankRules.interiorScale8Above`, `interiorScale4Above`). Tanks up to 16 blocks keep
+interior stays about 256 blocks long (<Setting key="bigTankRules.interiorScale8Above"/>, `interiorScale4Above`). Tanks up to 16 blocks keep
 scale 16.
 
 When a tank with a decorated interior **grows past 16 blocks**, its interior is **shrunk** into the coarser one: every
@@ -46,7 +46,7 @@ The vanilla dolphin lives only in a **very large sea water tank** (from 32 × 16
 it breathes at the surface and stays wet by itself. Feed it **raw fish** by right-clicking the tank with it, or put raw
 fish into a [feeder](equipment/feeder.md) on the tank: at each feeding every dolphin that has not had fish for a while gets
 one. A dolphin that has gone a day without fish **hunts the small fish** of its tank (tankmates, bettas, frogs; one a
-day); after two days without fish (`bigAnimalRules.dolphinHungryDays`) it loses health, also in too fresh water. Catch one
+day); after two days without fish (<Setting key="bigAnimalRules.dolphinHungryDays"/>) it loses health, also in too fresh water. Catch one
 with the [large net](big_tanks/large_net.md) into a [transport tub](big_tanks/transport_tub.md).
 
 ## Catching and carrying

@@ -26,7 +26,7 @@ grows stage by stage over the days when the conditions are right:
 Every coral of the mod and the bubble tip anemone also grow **wild on the warm ocean reefs**, as big colonies among the
 vanilla corals (new chunks; also the warm oceans of biome mods, `#bettacraft:coral_reef_biomes`). Right-click a colony with **shears**: a frag comes off for your reef tank, and the colony
 grows back after a while. Broken, a colony drops nothing (silk touch: itself, for a reef of your own under water).
-Config switch: `features.corals.wildCorals`.
+Config switch: <Setting key="features.corals.wildCorals"/>.
 
 ## Species
 
@@ -68,5 +68,5 @@ growing). The colour follows over about two days.
   bubble coral → hammer coral, fire coral → Acropora, horn coral → leather coral.
 * The **wandering trader** sells zoanthids, mushrooms, star polyps and the anemone; the [net](reef_animals.md) on a warm
   reef sometimes brings up a frag.
-* Vanilla coral blocks, corals and fans also live in the tank interior. With the config `saltwater.vanillaCoralsNeedSalt`
+* Vanilla coral blocks, corals and fans also live in the tank interior. With the config <Setting key="saltwater.vanillaCoralsNeedSalt"/>
   they die in fresh water like on land (off by default, so decorated freshwater tanks stay as they are).

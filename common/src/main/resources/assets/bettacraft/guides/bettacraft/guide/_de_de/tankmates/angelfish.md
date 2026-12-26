@@ -41,19 +41,19 @@ Farbformen: Wildform (silber), Schwarz, Marmor, Koi, Platin. Die Wildform ist do
 
 ## Zucht
 
-Bei 26–29 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen ein **breites Blatt** (Schwertpflanzen, Anubias) oder sonst **die Scheibe** und laichen dort 30–80 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config `tankmates.behaviour.broodDefence`). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
+Bei 26–29 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen ein **breites Blatt** (Schwertpflanzen, Anubias) oder sonst **die Scheibe** und laichen dort 30–80 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config <Setting key="tankmates.behaviour.broodDefence"/>). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
 
 ## Haltung
 
-* **Frisst kleine Fische und Garnelen**: Neonsalmler, Feuersalmler, Moskitobärblinge und andere Beifische bis 3 cm und jede Garnele (Config `tankmates.behaviour.angelfishPreyPerDay`). Pflanzen verstecken einige davon.
+* **Frisst kleine Fische und Garnelen**: Neonsalmler, Feuersalmler, Moskitobärblinge und andere Beifische bis 3 cm und jede Garnele (Config <Setting key="tankmates.behaviour.angelfishPreyPerDay"/>). Pflanzen verstecken einige davon.
 * Nicht mit Bettas: er zupft ihre Flossen und der Betta zupft zurück. Groß (zählt 2 Fische) und hoch: braucht ein hohes Becken. Einer passt in einen Eimer oder eine Fischtüte.
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,17–0,2 % pro Schwung (etwa 1 von 494–585 Schwüngen).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.cichlids`).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 5 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.cichlids`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **[Zucht](breeding.md)**: Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

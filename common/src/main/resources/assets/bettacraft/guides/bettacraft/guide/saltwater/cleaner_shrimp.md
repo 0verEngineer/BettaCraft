@@ -35,8 +35,8 @@ The Pacific cleaner shrimp (*Lysmata amboinensis*) from the Indo-Pacific: red an
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 6–6.9 % per swing (about 1 in 14–17 swings), 1–3 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in lukewarm oceans: 1.8–2.1 % per swing (about 1 in 47–55 swings), 1–3 at a time.
-* **Wild** in warm oceans (coral reefs), in groups of 2–5 (spawn weight 1) (config `features.invertebrates.wildSpawns`).
-* **Wild** in lukewarm oceans, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.wildSpawns`).
+* **Wild** in warm oceans (coral reefs), in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.wildSpawns"/>).
+* **Wild** in lukewarm oceans, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.wildSpawns"/>).
 * **Wandering trader** (rare offers): 1 for 5 emeralds; one of 2 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

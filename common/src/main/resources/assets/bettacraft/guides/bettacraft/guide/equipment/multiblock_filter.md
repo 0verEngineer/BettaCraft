@@ -38,7 +38,7 @@ blocks), less the dirtier the medium is, times the power regulator. Clogged spon
 
 Right-click the pump head (or a chamber with an empty hand): the filter's screen with its size, problems, the aquarium
 it cleans, the flow and every chamber's medium with its dirt. Sneak + mouse wheel: [power regulator](regulator.md).
-With power costs (`power.costs` `EASY` or `HARD`) the pump head needs FE.
+With power costs (<Setting key="power.costs"/> `EASY` or `HARD`) the pump head needs FE.
 
 **Under the aquarium:** the filter may also stand directly under its aquarium, like a cabinet filter: chambers on the
 floor, the inlet and the outlet on top of them with their sockets facing up into the aquarium's floor (or chambers
@@ -62,7 +62,7 @@ coolers have no place on the filter (put them into the tank or an external filte
 
 A multiblock filter is the filter of a [pond](../ponds.md): any part of it that touches the [pond pump](../ponds/pond_pump.md)
 or a pipe of its lines makes it work for that pond (no guards needed). For example the inlet right on the pump, the chambers
-beside it and the outlet facing into the pond's water. In a pond it cleans `ponds.multiblockFilterFactor` times (3) the water
+beside it and the outlet facing into the pond's water. In a pond it cleans <Setting key="ponds.multiblockFilterFactor"/> times (3) the water
 blocks of its media, and its pond heater and cooler segments warm or cool the pond. Its screen lists the ponds it runs for.
 External filters do nothing for a pond.
 

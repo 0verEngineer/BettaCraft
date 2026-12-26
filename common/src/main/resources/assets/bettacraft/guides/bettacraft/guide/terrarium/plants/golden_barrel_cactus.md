@@ -32,7 +32,7 @@ A squat, ribbed ball of a cactus with a crown of golden spines; grows very slowl
 
 ## Obtaining
 
-* **Shears** on a wild plant in deserts and badlands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant in deserts and badlands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Offsets**: shears on a grown plant take an offset (a small rooted plant); it also spreads by itself (offsets around it).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

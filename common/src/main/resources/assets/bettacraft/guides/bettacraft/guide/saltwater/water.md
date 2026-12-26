@@ -15,7 +15,7 @@ item_ids:
 ## Getting sea water
 
 * **Bucket of sea water**: use an empty bucket on water in an ocean or at a beach (server config
-  `saltwater.oceanWaterIsSalty`). In the world it pours like plain water; poured into a tank it brings 35 ‰ of salt.
+  <Setting key="saltwater.oceanWaterIsSalty"/>). In the world it pours like plain water; poured into a tank it brings 35 ‰ of salt.
 * **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader. A water bucket and sea
   salt make a bucket of sea water.
 * Right-click a tank with **sea salt**: one portion salts one bucket (1000 mB) of its water to sea water; **sneak** to put
@@ -38,7 +38,7 @@ water. The tank log notes when the water turns brackish, salty or fresh again.
 
 An animal outside of its range gets a **salt shock**: a few ‰ too much only stress it (like bad water), a freshwater fish
 in sea water dies within hours, and so does a reef fish in fresh water. The tank refuses an animal when the water would
-kill it (config `saltwater.refuseDeadlyWater`). Vanilla and modded water animals do not care about salt by default
+kill it (config <Setting key="saltwater.refuseDeadlyWater"/>). Vanilla and modded water animals do not care about salt by default
 (`saltwater.foreignAnimals = LENIENT`); with `REALISTIC` cod, tropical fish, pufferfish and squid need salt water and
 axolotls and tadpoles fresh water.
 

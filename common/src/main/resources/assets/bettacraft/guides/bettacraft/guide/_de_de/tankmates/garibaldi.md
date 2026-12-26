@@ -45,7 +45,7 @@ Das Männchen putzt einen Nistplatz aus Rotalgen und bewacht die Eier, doch die 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 1,3–1,5 % pro Schwung (etwa 1 von 66–79 Schwüngen).
-* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
+* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 9 Smaragde; eins von 6 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

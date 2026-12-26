@@ -21,7 +21,7 @@ is **sand or soil** (sand, red sand, dirt, grass, podzol, mud, coarse dirt, moss
 terrarium). Stone, gravel, wood or land under water: no nest, no eggs (the log says so once a day).
 
 There she lays **2 to 6 eggs** (by species), half buried: you see them in the miniature, and as a block in the
-[interior](../interior.md). Then she waits 4 game days (`terrarium.clutchIntervalDays`).
+[interior](../interior.md). Then she waits 4 game days (<Setting key="terrarium.clutchIntervalDays"/>).
 
 She does not lay while her hatchlings would **overcrowd** the tank (the stocking counts water and land, the eggs too).
 When they hatch, only as many come out as the tank's hard limit allows; the others die in the egg.
@@ -45,7 +45,7 @@ them the air. Warmer also hatches faster.
 The musk turtle has the pattern of its genus (*Sternotherus*): females at **both** ends, males in the middle. The others:
 cool makes males, warm makes females. Below 18 °C the eggs do not develop (they wait); above 36 °C the embryos die;
 water over the nest drowns them. A player who breaks the eggs in the interior destroys them. Each clutch has a fixed seed:
-it always gives the same young. The config `terrarium.incubationSpeed` speeds it up.
+it always gives the same young. The config <Setting key="terrarium.incubationSpeed"/> speeds it up.
 
 Every hatchling takes the variety of its mother or its father (the slider: red-eared or yellow-bellied). A hatchling is
 small (about a third of a grown one) and grows up in 4 to 8 game days; its sex shows when it is grown (the tooltip of the
@@ -63,5 +63,5 @@ fern, oxeye daisy).
 
 ## Settings
 
-Common config `features.turtles.breeding` (off: no new clutches; laid ones still hatch). Server config
-`terrarium.incubationSpeed`, `terrarium.clutchIntervalDays`, `terrarium.brumation`, `terrarium.brumationBelow`.
+Common config <Setting key="features.turtles.breeding"/> (off: no new clutches; laid ones still hatch). Server config
+<Setting key="terrarium.incubationSpeed"/>, <Setting key="terrarium.clutchIntervalDays"/>, <Setting key="terrarium.brumation"/>, <Setting key="terrarium.brumationBelow"/>.

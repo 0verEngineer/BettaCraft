@@ -45,7 +45,7 @@ The male cleans a nest site of red algae and guards the eggs, but the larvae dri
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in lukewarm oceans: 1.3–1.5 % per swing (about 1 in 66–79 swings).
-* **Wild** in lukewarm oceans, alone (spawn weight 2) (config `features.ponds.pondFish`).
+* **Wild** in lukewarm oceans, alone (spawn weight 2) (setting <Setting key="features.ponds.pondFish"/>).
 * **Wandering trader** (rare offers): 2 for 9 emeralds; one of 6 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

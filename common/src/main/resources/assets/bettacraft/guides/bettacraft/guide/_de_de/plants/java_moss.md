@@ -22,7 +22,7 @@ Javamoos (*Taxiphyllum barbieri*) aus Südostasien: feine grüne Triebe, die Ste
 | Wächst auf | der Oberseite, einer Seite oder der Unterseite jedes festen Blocks (nicht am Glas) |
 | Licht | wenig |
 | Volle Größe | nach etwa 6 Tagen |
-| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Ableger pro Schnitt | 2 |
 
 ## Haltung
@@ -32,13 +32,13 @@ Javamoos (*Taxiphyllum barbieri*) aus Südostasien: feine grüne Triebe, die Ste
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,6–0,72 % pro Schwung (etwa 1 von 139–167 Schwüngen) (Config `features.aquaticPlants.netCatches`).
-* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,68–0,81 % pro Schwung (etwa 1 von 123–148 Schwüngen) (Config `features.aquaticPlants.netCatches`).
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,6–0,72 % pro Schwung (etwa 1 von 139–167 Schwüngen) (Einstellung <Setting key="features.aquaticPlants.netCatches"/>).
+* **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,68–0,81 % pro Schwung (etwa 1 von 123–148 Schwüngen) (Einstellung <Setting key="features.aquaticPlants.netCatches"/>).
 * **Schere** an einem Moosblock neben Wasser: 50 % pro Schnitt.
-* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Schere** an einem wilden Pflanzenbestand in Mangrovensümpfen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Schere** an einem wilden Pflanzenbestand in üppigen Höhlen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Config `features.sources.aquaristVillager`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
+* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Schere** an einem wilden Pflanzenbestand in Mangrovensümpfen: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Schere** an einem wilden Pflanzenbestand in üppigen Höhlen: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

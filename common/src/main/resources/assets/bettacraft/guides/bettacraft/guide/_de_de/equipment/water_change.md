@@ -85,8 +85,8 @@ sie liest den Sensor ohne Kabel und gibt dazu, was fehlt (ab 50 mB, bis zu 1.000
 salzige Quelle wird abgelehnt, so bleibt das Salz eines [Riffbeckens](../saltwater.md), wo es war. Ohne Sensor wechselt sie
 nur Wasser; ohne Steuerung misst ein Sensor nur.
 
-Mit Stromkosten (`power.costs` `EASY` oder `HARD`) braucht sie FE (8 FE je 100 mB). Schalter:
-`features.pipes.autoWaterChange`, `topOff`, `filterWater` (einen Multiblock-Filter versorgen).
+Mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) braucht sie FE (8 FE je 100 mB). Schalter:
+<Setting key="features.pipes.autoWaterChange"/>, `topOff`, `filterWater` (einen Multiblock-Filter versorgen).
 
 ## Bezug
 

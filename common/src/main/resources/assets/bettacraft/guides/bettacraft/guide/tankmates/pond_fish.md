@@ -14,7 +14,7 @@ feature: ponds.pondFish
 The fish of garden ponds and cool water: the **koi** and the **goldfish** with their colour varieties, the **shubunkin**, the
 native **sunbleak**, **bitterling**, **three-spined stickleback** and **golden orfe**, the **pumpkinseed** sunfish and, for cool
 salt water, the **garibaldi**. They are hardy cold-water fish: no heater, but too cool for a betta tank. They live in big tanks
-and in ponds (`features.ponds.pondFish`).
+and in ponds (<Setting key="features.ponds.pondFish"/>).
 
 * The **koi** is a big animal (0.8 m): it needs a big tank (10 × 5 × 3 blocks) or a pond and comes in a transport tub.
 * **Koi, goldfish and golden orfe** have colour varieties on one gene: the wild colour is dominant, of two bred colours the

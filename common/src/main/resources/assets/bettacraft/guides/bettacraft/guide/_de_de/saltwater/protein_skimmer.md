@@ -13,8 +13,8 @@ item_ids:
 <ItemImage id="bettacraft:protein_skimmer" scale="2" />
 
 Wird wie der [Außenfilter](../equipment/filters.md) an eine Seite des Beckens gehängt. Im Salzwasser schäumt er den
-Abfall aus: ein zusätzlicher Filter für 48 Wasserblöcke (Config `saltwater.skimmerBlocks`). Im Süßwasser schäumt nichts,
-und er tut nichts. Mit Stromkosten (`power.costs` `EASY` oder `HARD`) braucht er Strom wie ein Filter.
+Abfall aus: ein zusätzlicher Filter für 48 Wasserblöcke (Config <Setting key="saltwater.skimmerBlocks"/>). Im Süßwasser schäumt nichts,
+und er tut nichts. Mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) braucht er Strom wie ein Filter.
 
 ## Bezug
 

@@ -32,7 +32,7 @@ Ein gedrungener, gerippter Kugelkaktus mit einer Krone aus goldenen Dornen; wäc
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Ableger**: eine Schere an einer gewachsenen Pflanze nimmt einen Ableger ab (eine kleine bewurzelte Pflanze); sie breitet sich auch selbst aus (Ableger rundherum).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

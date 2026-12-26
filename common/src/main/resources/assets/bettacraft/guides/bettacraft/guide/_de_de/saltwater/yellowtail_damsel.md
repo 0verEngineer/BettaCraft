@@ -40,8 +40,8 @@ Der Gelbschwanz-Demoiselle (*Chrysiptera parasema*) aus dem westlichen Pazifik: 
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 1,7–2 % pro Schwung (etwa 1 von 50–59 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 3,8–4,5 % pro Schwung (etwa 1 von 22–26 Schwüngen).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 5) (Config `features.saltwater.reefFish`).
-* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 6) (Config `features.saltwater.reefFish`).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 5) (Einstellung <Setting key="features.saltwater.reefFish"/>).
+* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 6) (Einstellung <Setting key="features.saltwater.reefFish"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 5 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

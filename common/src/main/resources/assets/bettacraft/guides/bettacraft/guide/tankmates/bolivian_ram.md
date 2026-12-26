@@ -37,7 +37,7 @@ Bigger, calmer and hardier than the ram: beige with a yellow front, a black spot
 
 ## Breeding
 
-At 25–28 °C a pair forms: the male and the nearest free female clean a **flat stone** (else a pit in the substrate) and spawn 20–60 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config `tankmates.behaviour.broodDefence`). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
+At 25–28 °C a pair forms: the male and the nearest free female clean a **flat stone** (else a pit in the substrate) and spawn 20–60 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config <Setting key="tankmates.behaviour.broodDefence"/>). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
 
 ## Keeping
 
@@ -48,8 +48,8 @@ At 25–28 °C a pair forms: the male and the nearest free female clean a **flat
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings).
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.09–0.1 % per swing (about 1 in 988–1170 swings).
-* **Wild** in rivers, alone (spawn weight 2) (config `features.tankmates.cichlids`).
-* **Wild** in jungle water, alone (spawn weight 1) (config `features.tankmates.cichlids`).
+* **Wild** in rivers, alone (spawn weight 2) (setting <Setting key="features.tankmates.cichlids"/>).
+* **Wild** in jungle water, alone (spawn weight 1) (setting <Setting key="features.tankmates.cichlids"/>).
 * **Wandering trader** (rare offers): 2 for 7 emeralds; one of 16 in this offer.
 * **[Breeding](breeding.md)**: Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood.
 

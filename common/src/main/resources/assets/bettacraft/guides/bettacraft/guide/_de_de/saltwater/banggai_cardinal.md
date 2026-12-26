@@ -36,7 +36,7 @@ Der Banggai-Kardinalbarsch (*Pterapogon kauderni*): silbern mit drei schwarzen B
 ## Zucht
 
 Ein **Maulbrüter**, bei dem das **Männchen** brütet: Bei 25–28 °C übergibt das Weibchen seine Eier dem Männchen, das sie im Maul
-trägt (das Protokoll meldet es). Nach anderthalbmal der Tragzeit eines Lebendgebärenden (`tankmates.gestationDays` x 1,5) entlässt
+trägt (das Protokoll meldet es). Nach anderthalbmal der Tragzeit eines Lebendgebärenden (<Setting key="tankmates.breeding.gestationDays"/> x 1,5) entlässt
 er 8–20 Junge, die **fertig entwickelt** herauskommen: Sie sind sofort Jungfische, brauchen kein Aufzuchtfutter und keinen
 Ablaichkasten. Ein Paar halten; andere Fische erwischen die Jungen selten.
 
@@ -47,7 +47,7 @@ Ablaichkasten. Ein Paar halten; andere Fische erwischen die Jungen selten.
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 0,67–0,8 % pro Schwung (etwa 1 von 124–148 Schwüngen).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Config `features.saltwater.moreReefAnimals`).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 5 in diesem Angebot.
 * **[Zucht](reef_animals.md)**: Maulbrüter: Das Männchen trägt die Eier im Maul, die Jungen kommen fertig entwickelt heraus.
 

@@ -39,8 +39,8 @@ oder ein anderes Segment), wo Platz ist: auf die Kammern, daneben, gestapelt.
   tun für einen Teich nichts (weder in einem Außenfilter an den Leitungen der Pumpe noch anderswo).
 * **Geteilt:** die Segmente wirken für jeden Teich und jedes Becken, für das der Filter läuft, geteilt nach ihrem Wasser, und
   nur, solange seine Pumpe läuft (kein Redstone-Signal, Leistung über 0 %, mit Stromkosten ihr FE).
-* **Strom:** mit Stromkosten (`power.costs` `EASY` oder `HARD`) nimmt der Anteil eines Teichs sein FE aus dem Speicher des
-  Pumpenkopfs (`power.heaterFePerBlock` je beheiztem Wasserblock, bei `EASY` ein Drittel); den Anteil eines Beckens zahlt der
+* **Strom:** mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) nimmt der Anteil eines Teichs sein FE aus dem Speicher des
+  Pumpenkopfs (<Setting key="power.heaterFePerBlock"/> je beheiztem Wasserblock, bei `EASY` ein Drittel); den Anteil eines Beckens zahlt der
   Speicher des Beckens wie bei jedem Heizer. Ohne genug FE sagen es das Filterfenster und die Overlays, und die Teichheizer
   stehen still.
 * **Abbauen:** ein abgebautes Segment zählt sofort nicht mehr; alle zählen nicht mehr, wenn der Filter zerbricht (kein

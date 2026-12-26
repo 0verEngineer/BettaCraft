@@ -53,10 +53,10 @@ Braucht eine **Laichhöhle** (Deko) und 23–27 °C. Jedes Männchen besetzt ein
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,43–0,51 % pro Schwung (etwa 1 von 198–234 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.wildSpawns`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 5) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 5) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 4 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.wildSpawns`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **[Zucht](breeding.md)**: laicht in Höhlen, das Männchen bewacht.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

@@ -22,7 +22,7 @@ What the chambers of the [multiblock filter](multiblock_filter.md) hold:
 | <ItemLink id="bettacraft:activated_carbon" /> | 16 water blocks (chemical) | used up, then replace it |
 | <ItemLink id="bettacraft:filter_peat" /> | 6 water blocks; softens the water and lowers the [pH](../aquarium/water_chemistry.md) | used up slowly |
 
-Media get dirty while the filter runs, faster with more fish (`multiblockFilter.dirtPerDay`). The tooltip and the
+Media get dirty while the filter runs, faster with more fish (<Setting key="multiblockFilter.dirtPerDay"/>). The tooltip and the
 filter's screen show the dirt; a clogged sponge or ceramic still cleans a fifth.
 
 **Cleaning:** right-click a **water cauldron** with a dirty sponge or ceramic rings: it is washed clean and the
@@ -31,7 +31,7 @@ more leaves <ItemLink id="bettacraft:mulm" /> (two from three quarters): food fo
 
 **Automation:** hoppers, pipes and the buses of ME and RS put a fresh medium into an empty chamber and take a medium
 out once it is used up (fully clogged or spent); a medium that still works stays in, so an import bus never pulls the new
-one straight back out. Config switch: `features.equipment.filterMediaAutomation`.
+one straight back out. Config switch: <Setting key="features.equipment.filterMediaAutomation"/>.
 
 ## Obtaining
 

@@ -23,7 +23,7 @@ Die Pflanzen von Gartenteichen und ihren Ufern. Sie sind Blöcke in der Welt: di
 
 ## In der Natur
 
-Kleine Gruppen wachsen wild in neuen Chunks: an den Ufern und im Flachwasser von Sümpfen (die meisten), Flüssen (Schilf, Rohrkolben, Schwertlilie, Schwanenblume, Pfeilkraut, Teichrose, Sumpfdotterblume, Tannenwedel), kalten Gewässern (Schilf, Tannenwedel, Sumpfdotterblume, Teichrose), Dschungeln (Lotosblume, rosa und rote Seerosen, Hechtkraut) und Mangrovensümpfen (Schilf, Lotosblume). Auch der fahrende Händler bringt sie. Config: `features.ponds.pondPlants`, `spawn.wildPlantFrequency`.
+Kleine Gruppen wachsen wild in neuen Chunks: an den Ufern und im Flachwasser von Sümpfen (die meisten), Flüssen (Schilf, Rohrkolben, Schwertlilie, Schwanenblume, Pfeilkraut, Teichrose, Sumpfdotterblume, Tannenwedel), kalten Gewässern (Schilf, Tannenwedel, Sumpfdotterblume, Teichrose), Dschungeln (Lotosblume, rosa und rote Seerosen, Hechtkraut) und Mangrovensümpfen (Schilf, Lotosblume). Auch der fahrende Händler bringt sie. Config: <Setting key="features.ponds.pondPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
 
 ## Arten
 

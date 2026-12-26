@@ -43,7 +43,7 @@ Weibchen sind grau mit kleinen Schwänzen, tragen die Gene aber mit. Fische, der
 Zuchtform entspricht, bekommen ihren Namen: Red Cobra, Blue Moskau, Full Gold, Tuxedo Koi, Japan Blue, Blue Grass
 und viele mehr. Guppys kreuzen sich mit Endlern (Hybride). Alles dazu: [Guppy-Genetik](guppy_genetics.md).
 
-Mit `features.tankmates.livebearerGenetics` aus zeigen sich die alten festen Farbformen: Wildform, Rot, Blue Grass, Green
+Mit <Setting key="features.tankmates.livebearerGenetics"/> aus zeigen sich die alten festen Farbformen: Wildform, Rot, Blue Grass, Green
 Cobra, Tuxedo.
 
 ## Zucht
@@ -52,12 +52,12 @@ Bei 23–28 °C wird ein Weibchen mit einem Männchen trächtig und bringt nach 
 
 ## Haltung
 
-* Betta-Männchen jagen die Männchen dieser Art (Config `tankmates.behaviour.bettaAggression`).
+* Betta-Männchen jagen die Männchen dieser Art (Config <Setting key="tankmates.behaviour.bettaAggression"/>).
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,82–0,97 % pro Schwung (etwa 1 von 103–122 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–3 (Spawn-Gewicht 6) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Flüssen, in Gruppen von 3–3 (Spawn-Gewicht 6) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 4+ Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: lebendgebärend.
 

@@ -25,8 +25,8 @@ corals and no salinity. In return they work a little less than ours.
 
 The blocks of one plant that touch each other are one plant: a kelp column, a seagrass with both halves, a carpet of
 algae, a giant lily pad of four blocks. Each plant works like a **full-grown plant of Bettacraft of the same growth form**
-(a stem plant, a rosette, a carpet ...), times `interiorPlants.foreignPlantFactor` (default 0.6). At most
-`interiorPlants.maxPlantsPerTank` of them count in one aquarium, like our own plants.
+(a stem plant, a rosette, a carpet ...), times <Setting key="interiorPlants.foreignPlantFactor"/> (default 0.6). At most
+<Setting key="interiorPlants.maxPlantsPerTank"/> of them count in one aquarium, like our own plants.
 
 ![Corals and sea pickles of Minecraft on Fintastic's live rock in a salt water aquarium](../images/foreign_corals.png)
 
@@ -86,4 +86,4 @@ What a block counts as is in data pack profiles, `data/<namespace>/bettacraft/fo
 top of the config factor. Profiles of mods that are not installed are skipped quietly; an id missing from a mod that is
 loaded (renamed in a newer version) is written to the log with similar ids of that mod. `/bettacraft foreign plants`
 (operators) lists the plants of other mods in the aquarium you look at, or in every aquarium nearby, with their profile,
-and the plant blocks of other mods in there that have none. Switch: `features.aquaticPlants.foreignPlants`.
+and the plant blocks of other mods in there that have none. Switch: <Setting key="features.aquaticPlants.foreignPlants"/>.

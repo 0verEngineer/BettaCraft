@@ -22,7 +22,7 @@ Flame moss (*Taxiphyllum* sp. "Flame"): upright, twisted tufts like little green
 | Grows on | the top, a side or the underside of any solid block (not the glass) |
 | Light | low |
 | Full size | after about 8 days |
-| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
+| Spreads | onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Cuttings per trim | 2 |
 
 ## Care
@@ -32,10 +32,10 @@ Flame moss (*Taxiphyllum* sp. "Flame"): upright, twisted tufts like little green
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.2–0.24 % per swing (about 1 in 417–500 swings) (config `features.aquaticPlants.netCatches`).
+* **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.2–0.24 % per swing (about 1 in 417–500 swings) (setting <Setting key="features.aquaticPlants.netCatches"/>).
 * **Fishing** in rivers: 0.1 % per catch (about 1 in 1033 catches), instead of the fish.
-* **Shears** on a wild plant in rivers: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Shears** on a wild plant in lush caves: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Cuttings**: shears on a grown plant give 2 cuttings per trim; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
+* **Shears** on a wild plant in rivers: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Shears** on a wild plant in lush caves: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Cuttings**: shears on a grown plant give 2 cuttings per trim; it also spreads by itself (onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

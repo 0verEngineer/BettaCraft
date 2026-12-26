@@ -29,12 +29,12 @@ The yellow racer nerite, the yellow form of *Vittina waigiensis*: yellow or gold
 ## Care
 
 * Every one has its own shade; it cannot be bred.
-* Only with `features.invertebrates.snailColors`; never multiplies in fresh water.
+* Only with <Setting key="features.invertebrates.snailColors"/>; never multiplies in fresh water.
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 1.1–1.3 % per swing (about 1 in 80–88 swings) (config `features.invertebrates.snailColors`).
-* **Wild** in mangrove swamps, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.snailColors`).
-* **Wandering trader** (rare offers): 2 for 4 emeralds; one of 2 in this offer (config `features.invertebrates.snailColors`).
+* **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 1.1–1.3 % per swing (about 1 in 80–88 swings) (setting <Setting key="features.invertebrates.snailColors"/>).
+* **Wild** in mangrove swamps, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.snailColors"/>).
+* **Wandering trader** (rare offers): 2 for 4 emeralds; one of 2 in this offer (setting <Setting key="features.invertebrates.snailColors"/>).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

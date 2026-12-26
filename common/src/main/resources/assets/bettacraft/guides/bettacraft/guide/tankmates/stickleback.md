@@ -49,9 +49,9 @@ The male builds a tunnel nest of plant bits on the ground and leads the females 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.41–0.49 % per swing (about 1 in 206–244 swings).
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.31–0.37 % per swing (about 1 in 271–321 swings).
 * **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 1.3–1.6 % per swing (about 1 in 63–75 swings).
-* **Wild** in rivers, alone (spawn weight 3) (config `features.ponds.pondFish`).
-* **Wild** in swamps, alone (spawn weight 2) (config `features.ponds.pondFish`).
-* **Wild** in mangrove swamps, alone (spawn weight 1) (config `features.ponds.pondFish`).
+* **Wild** in rivers, alone (spawn weight 3) (setting <Setting key="features.ponds.pondFish"/>).
+* **Wild** in swamps, alone (spawn weight 2) (setting <Setting key="features.ponds.pondFish"/>).
+* **Wild** in mangrove swamps, alone (spawn weight 1) (setting <Setting key="features.ponds.pondFish"/>).
 * **Wandering trader** (usual offers): 2 for 3 emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Spawns in a cave, the male guards.
 

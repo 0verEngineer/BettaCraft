@@ -16,7 +16,7 @@ Ein **Technikbecken** (Sump) ist ein zweites, kleines Becken im [Unterschrank](c
 läuft über einen Überlauf hinunter, eine Rücklaufpumpe bringt es wieder hoch. Das Technikbecken kommt in den
 **Technikbecken-Platz** eines Unterschranks (in der Gruppen-Leiste des Schrank-Menüs, rechts der Luftpumpen).
 
-* **Mehr Wasser:** Jedes Technikbecken fügt dem Becken **0,5 Blöcke Wasser** hinzu (`sump.sumpWaterBlocks`): Abfall, Nitrat
+* **Mehr Wasser:** Jedes Technikbecken fügt dem Becken **0,5 Blöcke Wasser** hinzu (<Setting key="sump.sumpWaterBlocks"/>): Abfall, Nitrat
   und dosierte Werte verteilen sich auf mehr Wasser und ändern sich langsamer, und das Becken hat Platz für mehr Tiere.
 * **Ein Filter:** Seine Rücklaufpumpe läuft wie ein [Außenfilter](filters.md) (mit FE, wo das Becken Strom braucht); der
   Überlauf saugt keine Jungfische an.
@@ -40,7 +40,7 @@ läuft über einen Überlauf hinunter, eine Rücklaufpumpe bringt es wieder hoch
 ![Der Tab Sump des Beckenmenüs](../images/sump_tab.png)
 
 Alte Unterschränke bekommen den neuen Platz leer; für ein Becken ohne Technikbecken ändert sich nichts. Schalter:
-`features.sump.enabled`.
+<Setting key="features.sump.enabled"/>.
 
 ## Bezug
 

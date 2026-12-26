@@ -69,6 +69,6 @@ Ableger, nehmen Abfallstoffe aus dem Wasser auf und bieten dem Männchen einen g
 
 ![Die Schwimmpflanzen-Seite des Aquarium-Menüs](../images/menu_plants.png)
 
-Alle Werte lassen sich in der Server-Config ändern (`floatingPlants.*`): Wachstumsgeschwindigkeit (0 = kein
+Alle Werte lassen sich in der Server-Config ändern (<Setting key="floatingPlants.*"/>): Wachstumsgeschwindigkeit (0 = kein
 Wachstum), höchste Bedeckung, dichte Decke, Abfallaufnahme, Zuchtbonus, Futter auf den Blättern, die Chancen der
 Flasche und beim Angeln.

@@ -48,8 +48,8 @@ Selten, bei 22–26 °C: einzelne Eier an Glas und Blättern (6–18).
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,43–0,51 % pro Schwung (etwa 1 von 198–234 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.tankmates.wildSpawns`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–5 (Spawn-Gewicht 5) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–5 (Spawn-Gewicht 5) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 3 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: klebt Eier ans Glas (nach kühlem Wasserwechsel).
 

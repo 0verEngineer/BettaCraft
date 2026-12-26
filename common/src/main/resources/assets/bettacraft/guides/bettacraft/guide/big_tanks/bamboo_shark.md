@@ -46,7 +46,7 @@ snout with two barbels, small eyes high on the head, two dorsal fins far back an
 
 The bamboo shark lays **egg cases** ("mermaid's purses"): a fit female with a male lays one or two at a time, under a
 ledge or a cave of the decoration (else on the ground). Each leathery, dark brown case holds **one pup** that grows for
-about **ten days** (four months in nature; `tankmates.clutchSpeed`). The other fish cannot eat it.
+about **ten days** (four months in nature; <Setting key="tankmates.breeding.clutchSpeed"/>). The other fish cannot eat it.
 
 * A female only lays while the tank has room by the [size rule](../big_tanks.md) for the pups of all its cases.
 * A ripe pup hatches only when there is **room for it**; until then it waits in its case (the tank log says so). Make room
@@ -58,12 +58,12 @@ about **ten days** (four months in nature; `tankmates.clutchSpeed`). The other f
 
 ## Obtaining
 
-* **[Large net](large_net.md)** in warm oceans (coral reefs): 1.1 % per swing (about 1 in 88 swings), into an empty transport tub (config `features.bigTanks.bigAnimals`).
-* **[Steel leader](steel_leader.md)** (fishing) in warm oceans (coral reefs): 1.4 % per catch (about 1 in 70 catches), into an empty transport tub (config `features.bigTanks.bigAnimals`).
-* **[Large net](large_net.md)** in lukewarm oceans: 1.3 % per swing (about 1 in 75 swings), into an empty transport tub (config `features.bigTanks.bigAnimals`).
-* **[Steel leader](steel_leader.md)** (fishing) in lukewarm oceans: 1.7 % per catch (about 1 in 60 catches), into an empty transport tub (config `features.bigTanks.bigAnimals`).
-* **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (config `features.bigTanks.bigAnimals`).
-* **Wild** in lukewarm oceans, alone (spawn weight 1) (config `features.bigTanks.bigAnimals`).
+* **[Large net](large_net.md)** in warm oceans (coral reefs): 1.1 % per swing (about 1 in 88 swings), into an empty transport tub (setting <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Steel leader](steel_leader.md)** (fishing) in warm oceans (coral reefs): 1.4 % per catch (about 1 in 70 catches), into an empty transport tub (setting <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Large net](large_net.md)** in lukewarm oceans: 1.3 % per swing (about 1 in 75 swings), into an empty transport tub (setting <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Steel leader](steel_leader.md)** (fishing) in lukewarm oceans: 1.7 % per catch (about 1 in 60 catches), into an empty transport tub (setting <Setting key="features.bigTanks.bigAnimals"/>).
+* **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (setting <Setting key="features.bigTanks.bigAnimals"/>).
+* **Wild** in lukewarm oceans, alone (spawn weight 1) (setting <Setting key="features.bigTanks.bigAnimals"/>).
 * **[Breeding](../big_tanks.md)**: Lays egg cases.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

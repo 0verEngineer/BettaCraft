@@ -4,6 +4,50 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+### Added
+- **Food bench** and the hired aquarist's task **Food** (`features.aquaristNpc.food`): benches placed side by side join into one
+  table (the top runs through, legs at the outer corners, up to 16 blocks); a right-click shows its size, the food devices on
+  and beside it and its free places. Within 8 blocks of his breeding basin the aquarist works at it about once a minute when
+  something is due: level 1 harvests the ripe culture jars, the larvae of the larva tubs (into glass bottles from his chests)
+  and the filled bottles of tubs and hatcheries into his chests; level 2 also refills the tubs (organic matter, water buckets,
+  artemia cysts, salt water bottles, glass bottles) and works the food makers beside the bench (food out, the ingredients of one
+  batch in: the chosen recipe or the first his chests hold); level 3 also sets up new culture jars and larva tubs or hatcheries
+  from his chests on the free places of the bench. He touches nothing outside the bench and says once a day when a refill finds
+  nothing in his chests. The seventh task is not per tank (the Tanks tab keeps six). Advancement and quest *Kitchen Help*.
+- **Fish bags for the young** (`features.aquaristNpc.bags`): the aquarist moves young animals in empty fish bags (or buckets)
+  from his chests and brings them back empty; without any he says so ("no fish bags") and leaves the young where they are.
+  Off: the bags come from nowhere as before.
+- **Food sizes** (`features.foodVariety.foodSizes`): worms and grubs (`#bettacraft:food_size/large`) only feed big fish,
+  terrarium animals and the animals of other mods; infusoria, rotifers, artemia nauplii, phytoplankton and fry powder
+  (`#bettacraft:food_size/tiny`) do not feed big fish and terrarium animals.
+- **Food of other mods**: Fish of Thieves grubs and leeches and the Actually Additions worm are live food (all optional tag
+  entries, no dependency); every worm (`#bettacraft:worms`: also Aquaculture's worm and Fish of Thieves' earthworms) is organic
+  matter for the larva tub and protein for food granules.
+- The handbook shows the food of each other mod only while that mod is installed (a new GuideME tag `<IfMod id="...">`, on Fabric
+  the Patchouli book gets the flag `mod:<id>` on those pages), and the Naturalist pages only with Naturalist.
+- Client option **Technical details in the handbook** (`handbook.technicalDetails`, off): shows the config key behind the name of
+  every option the handbook mentions.
+
+### Changed
+- **Larva tub without bottles**: it counts its larvae itself (up to 16) and needs no glass bottles to work; a glass bottle in hand
+  takes one bottle of larvae per click, sneak + right-click puts bottles into its slot, and bottles in the slot (by hand, hopper
+  or pipe) are filled by the tub into its output for hoppers below. Filled bottles of an older world stay in the tub. The
+  artemia hatchery is unchanged.
+- **Food granules** take any protein (`#bettacraft:granule_protein`: spider eye, raw fish, worms, mosquito larvae, artemia
+  nauplii) instead of the spider eye alone.
+- The handbook names options by their name in the config screen (in the reader's language) instead of their config keys; every
+  key is listed once on the settings page, in a generated table (option, key, default) of all three config files.
+- **Food maker** window: the inputs, the arrow and the output moved six pixels to the right, so the energy bar and the spring
+  gauge no longer touch the inputs.
+
+### Fixed
+- **Dark Mode Everywhere** (and similar mods that darken the GUI by its textured draws) now darkens our windows too: their
+  panels, slot fields, frames, list backgrounds and separators are drawn as textures (procedural nine-slice sprites and a
+  tinted white texture) instead of flat rectangles, so they no longer stay light while the text turns white. Without such a mod
+  every window looks exactly as before (compared pixel by pixel); gauges and coloured marks stay as they were.
+
 ## [1.69.0] - 2026-12-26
 
 ### Added

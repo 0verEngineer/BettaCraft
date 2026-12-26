@@ -46,8 +46,8 @@ In der Natur legt das Weibchen seine Eier mit einer Legeröhre in eine lebende T
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,39–0,46 % pro Schwung (etwa 1 von 217–257 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
-* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.ponds.pondFish`).
+* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Einstellung <Setting key="features.ponds.pondFish"/>).
+* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 3) (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 4 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

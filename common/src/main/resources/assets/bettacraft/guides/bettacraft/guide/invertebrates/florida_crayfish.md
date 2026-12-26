@@ -34,11 +34,11 @@ than twice the size of a [dwarf crayfish](dwarf_crayfish.md), with strong claws.
 A big crayfish (also the [marbled crayfish](marbled_crayfish.md)) is a predator and a digger:
 
 * **Small animals:** it catches shrimp, small snails, the young of the snails and dwarf crayfish (about 0.4 a day,
-  `invertebrates.bigCrayfishPreyPerDay`). Dense plants, moss, clay tubes and leaf litter hide them.
+  <Setting key="invertebrates.bigCrayfishPreyPerDay"/>). Dense plants, moss, clay tubes and leaf litter hide them.
 * **Fish:** it eats fry, young fish and small bottom fish (corydoras, small loaches) and **pinches** bettas and other slow
-  fish that rest near the floor (about 0.15 fish a day, `invertebrates.bigCrayfishFishPerDay`). Plants hide them.
+  fish that rest near the floor (about 0.15 fish a day, <Setting key="invertebrates.bigCrayfishFishPerDay"/>). Plants hide them.
 * **Plants:** it eats a grown plant back by a stage now and then, and digs young rooted plants (cuttings) out of the
-  substrate (about 0.3 a day, `invertebrates.bigCrayfishPlantsPerDay`). Epiphytes and moss on wood and stone (anubias,
+  substrate (about 0.3 a day, <Setting key="invertebrates.bigCrayfishPlantsPerDay"/>). Epiphytes and moss on wood and stone (anubias,
   Java fern, Java moss) are safe: the classic planting for a crayfish tank.
 * It eats the leftovers and the food that sinks to the floor, like every crayfish; it moults every few days and is soft
   for half a day afterwards.
@@ -57,9 +57,9 @@ Male and female; the female carries her eggs under the tail for 4 days, 3 to 6 y
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 1.1–1.4 % per swing (about 1 in 73–95 swings) (config `features.invertebrates.bigCrayfish`).
-* **Wild** in swamps, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.bigCrayfish`).
-* **Wandering trader** (rare offers): 1 for 8 emeralds (config `features.invertebrates.bigCrayfish`).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 1.1–1.4 % per swing (about 1 in 73–95 swings) (setting <Setting key="features.invertebrates.bigCrayfish"/>).
+* **Wild** in swamps, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.bigCrayfish"/>).
+* **Wandering trader** (rare offers): 1 for 8 emeralds (setting <Setting key="features.invertebrates.bigCrayfish"/>).
 * **Breeding** in the aquarium (male and female).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

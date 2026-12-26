@@ -27,18 +27,18 @@ schneller wachsen. Sie wachsen auch ohne ihn; Pflanzen anderer Mods in einem Bec
 * **Von Hand düngen:** Rechtsklicke ein Aquarium mit einer Flasche <ItemLink id="bettacraft:liquid_fertilizer" />. Eine
   Flasche hat fünf Portionen; eine Portion bringt 4 Wasserblöcke auf den richtigen Spiegel (100 %). Die letzte Portion
   lässt die Glasflasche übrig.
-* **Bis 100 %** wachsen die Pflanzen bis zu **anderthalbmal so schnell** (`fertilizer.growthBoost`); weniger Dünger hilft
+* **Bis 100 %** wachsen die Pflanzen bis zu **anderthalbmal so schnell** (<Setting key="fertilizer.growthBoost"/>); weniger Dünger hilft
   weniger. Der Tab **Wasser** im Aquarium-Menü zeigt den Spiegel: keiner, wenig, gut oder überdüngt.
 * Die **Pflanzen verbrauchen ihn**, ein dicht bepflanztes Becken schneller als ein karges, und etwas geht von selbst
   verloren. Wasserwechsel verdünnen ihn; in Rohren reist er mit dem Wasser, ein Filterkreislauf behält ihn also.
-* **Überdüngt** ab 150 % (`fertilizer.overdoseAt`): mehr bringt kein Wachstum mehr, aber die **Algen** wachsen schneller
+* **Überdüngt** ab 150 % (<Setting key="fertilizer.overdoseAt"/>): mehr bringt kein Wachstum mehr, aber die **Algen** wachsen schneller
   und breiten sich auf dem Glas aus (bei 300 % dreimal so schnell). Ein Wasserwechsel senkt ihn wieder.
 
 ## Automatisch düngen
 
 * Die [Düngermaschine](fertilizer_maker.md) schiebt ihren Dünger per Rohr in ein Aquarium: das Aquarium nimmt ihn nur bis
-  100 % (`fertilizer.pipeUpTo`), ein Rohr überdüngt also nie.
-* Der **Dosierer** der Riffbecken dosiert auch Dünger (`features.fertilizer.dosing`): lege einen
+  100 % (<Setting key="fertilizer.pipeUpTo"/>), ein Rohr überdüngt also nie.
+* Der **Dosierer** der Riffbecken dosiert auch Dünger (<Setting key="features.fertilizer.dosing"/>): lege einen
   <ItemLink id="bettacraft:fertilizer_canister" /> (500 mL, zwei Flaschen) in einen Kanal und stelle seine mL pro Tag ein.
   Er gibt den Dünger in Süß- und Salzwasserbecken (50 mL = eine Portion).
 

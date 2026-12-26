@@ -9,10 +9,10 @@ feature: power.enabled
 
 # Strom
 
-Standardmäßig braucht **keine Ausrüstung Strom**. Ein Server wählt mit **einer Einstellung**, `power.costs`, was die
+Standardmäßig braucht **keine Ausrüstung Strom**. Ein Server wählt mit **einer Einstellung**, <Setting key="power.costs"/>, was die
 Geräte kosten:
 
-| `power.costs` | Was die Geräte nehmen |
+| <Setting key="power.costs"/> | Was die Geräte nehmen |
 |---|---|
 | `OFF` (Standard) | nichts: jedes Gerät läuft einfach |
 | `EASY` | ein Drittel der FE-Werte unten, bei allen Geräten |
@@ -32,8 +32,8 @@ jedes Gerät des Beckens zieht von dort:
   Strom-Mod): etwa **20 Sekunden** Halten laden einen Tag eines mittleren Beckens auf `EASY`;
 * mit Create ein [Antriebsadapter](drive_adapter.md) am Becken oder eine Welle am Schrank darunter.
 
-Der Speicher **wächst mit dem Becken**: 80.000 FE je Wasserblock (`power.storePerWaterBlock`) und 20.000 FE je
-Schrankblock darunter (`power.storePerCabinet`; daran angebaute Schränke zählen mit). Ein voller Speicher betreibt ein
+Der Speicher **wächst mit dem Becken**: 80.000 FE je Wasserblock (<Setting key="power.storePerWaterBlock"/>) und 20.000 FE je
+Schrankblock darunter (<Setting key="power.storePerCabinet"/>; daran angebaute Schränke zählen mit). Ein voller Speicher betreibt ein
 2 x 2 x 2-Becken mit Filter, Licht und heizendem Heizer **einen Spieltag** auf `EASY` (ein Drittel Tag auf `HARD`); ein
 größeres Becken hat einen größeren Speicher und braucht mehr.
 
@@ -53,7 +53,7 @@ Die Werte gelten für `HARD`; `EASY` nimmt jeweils ein Drittel.
   läuft es wieder.
 
 Geräte ohne Becken (Wasserpumpen, Multiblock-Filter, Wasserwechsel-Steuerung, Osmoseanlage, Futter- und Düngermaschine,
-CO2-Kompressor, Schmelztiegel) haben einen eigenen kleinen Puffer und folgen demselben `power.costs`; die meisten haben
+CO2-Kompressor, Schmelztiegel) haben einen eigenen kleinen Puffer und folgen demselben <Setting key="power.costs"/>; die meisten haben
 eine eigene Feder für die Kurbel.
 
 Die **Übersicht** des Beckenmenüs zeigt das gespeicherte FE, die Kapazität und den Verbrauch des Aquariums; ihr Tooltip

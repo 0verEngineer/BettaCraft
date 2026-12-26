@@ -12,7 +12,7 @@ Die Filter machen aus dem Abfall der Tiere **Nitrat**. Erst ist es harmlos, aber
 entfernen es**: auch ein gut gefiltertes Aquarium braucht ab und zu frisches Wasser. Der Reiter **Wasser** des
 Aquarium-Menüs zeigt es (Maus auf die Zeile für eine Erklärung): mg/L, wie es steht und wie viel es pro Tag steigt.
 
-| Schwierigkeit (`waterchange.difficulty`) | 25 % Frischwasser etwa alle |
+| Schwierigkeit (<Setting key="waterchange.difficulty"/>) | 25 % Frischwasser etwa alle |
 |---|---|
 | OFF | nie (kein Nitrat) |
 | EASY | 20 Tage |

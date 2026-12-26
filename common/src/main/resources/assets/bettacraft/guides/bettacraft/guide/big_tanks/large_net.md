@@ -17,7 +17,7 @@ The net for **big animals** (giant catfish, sharks, rays, dolphins). It needs an
 
 * **On a wild big animal:** right-click it to catch it.
 * **In open water:** swung like the aquarium net it now and then brings up a big animal of that water (4 % per swing by
-  default, `bigAnimalRules.largeNetChance`); see the Obtaining section of each big animal.
+  default, <Setting key="bigAnimalRules.largeNetChance"/>); see the Obtaining section of each big animal.
 * Small fish go into the [aquarium net](../equipment/tank_net.md) and a fish bag.
 
 ## Obtaining

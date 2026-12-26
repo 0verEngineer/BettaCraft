@@ -32,6 +32,6 @@ item_ids:
 
 ## Bezug
 
-* **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Config `features.ponds.pondPlants`).
-* **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Config `features.ponds.pondPlants`).
+* **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
+* **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
 * **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 7 in diesem Angebot.

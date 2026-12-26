@@ -22,7 +22,7 @@ item_ids:
 | Grows on | the top or a side of stone, wood and decoration, the sides of the substrate (not the glass, never buried in the substrate) |
 | Light | low |
 | Full size | after about 20 days |
-| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
+| Spreads | onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Cuttings per trim | 1 |
 
 ## Care
@@ -33,7 +33,7 @@ item_ids:
 
 * **Fishing** in jungle water: 0.45 % per catch (about 1 in 225 catches), instead of the fish.
 * **Fishing** in rivers: 0.42 % per catch (about 1 in 238 catches), instead of the fish.
-* **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
+* **Shears** on a wild plant in jungle water: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

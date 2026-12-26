@@ -32,13 +32,13 @@ canister of solution and its own mL per day. It doses a little every second, day
   channel with **-** and **+** (sneak: by 10; 0 = off). The window shows what the pump does and the calcium, alkalinity,
   magnesium and trace elements of the tank.
 * It **only doses into salt water** (from 20 ‰). Fresh and brackish tanks are left alone.
-* A canister holds 500 mL (`dosing.canisterMl`). Used up it turns into an empty canister: refill it in the crafting
+* A canister holds 500 mL (<Setting key="dosing.canisterMl"/>). Used up it turns into an empty canister: refill it in the crafting
   grid. Hoppers put full canisters in and take empty ones out; a comparator reads how full the emptiest canister is.
 
 ## How much?
 
 One mL of solution raises one block of water by 2 mg/L calcium, 0.07 dKH alkalinity, 4 mg/L magnesium or 15 % trace
-elements (`dosing.*PerMl`): a tank of 40 water blocks with 10 mL of calcium a day gets 0.5 mg/L a day. Watch the values
+elements (<Setting key="dosing.*"/>): a tank of 40 water blocks with 10 mL of calcium a day gets 0.5 mg/L a day. Watch the values
 in the window or the [tank menu](../aquarium/menu.md) for a few days and adjust:
 
 * **Calcium and alkalinity** in about **equal mL**: the stony corals use them in that ratio.

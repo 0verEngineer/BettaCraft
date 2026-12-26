@@ -32,5 +32,5 @@ item_ids:
 
 ## Bezug
 
-* **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Config `features.ponds.pondPlants`).
+* **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 2 Smaragde; eins von 9 in diesem Angebot.

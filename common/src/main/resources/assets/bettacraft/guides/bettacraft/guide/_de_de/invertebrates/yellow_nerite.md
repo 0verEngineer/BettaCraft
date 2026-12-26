@@ -29,12 +29,12 @@ Die Gelbe Rennschnecke, die gelbe Form von *Vittina waigiensis*: gelb oder goldg
 ## Haltung
 
 * Jede hat ihren eigenen Farbton; er lässt sich nicht züchten.
-* Nur mit `features.invertebrates.snailColors`; vermehrt sich im Süßwasser nie.
+* Nur mit <Setting key="features.invertebrates.snailColors"/>; vermehrt sich im Süßwasser nie.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 1,1–1,3 % pro Schwung (etwa 1 von 80–88 Schwüngen) (Config `features.invertebrates.snailColors`).
-* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.invertebrates.snailColors`).
-* **Fahrender Händler** (seltene Angebote): 2 für 4 Smaragde; eins von 2 in diesem Angebot (Config `features.invertebrates.snailColors`).
+* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 1,1–1,3 % pro Schwung (etwa 1 von 80–88 Schwüngen) (Einstellung <Setting key="features.invertebrates.snailColors"/>).
+* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.invertebrates.snailColors"/>).
+* **Fahrender Händler** (seltene Angebote): 2 für 4 Smaragde; eins von 2 in diesem Angebot (Einstellung <Setting key="features.invertebrates.snailColors"/>).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

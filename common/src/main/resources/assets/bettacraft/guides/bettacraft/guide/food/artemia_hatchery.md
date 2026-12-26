@@ -20,7 +20,7 @@ and works with hoppers and pipes.
 3. Every bottle of nauplii needs a **glass bottle**: right-click with glass bottles or let a hopper add them.
 4. After **1 in-game day** a batch yields 2 bottles of nauplii. Take them with an empty hand or with a hopper below.
 
-Right-clicking with an empty hand shows the state; Jade, The One Probe and WTHIT show the same (`foodBreeding.*`).
+Right-clicking with an empty hand shows the state; Jade, The One Probe and WTHIT show the same (<Setting key="foodBreeding.*"/>).
 
 ## Obtaining
 

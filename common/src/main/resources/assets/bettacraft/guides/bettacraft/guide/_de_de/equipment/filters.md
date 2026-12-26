@@ -12,7 +12,7 @@ item_ids:
 # Filter
 
 Filter bringen Bewegung ins Aquarium: einen Wasserstrahl, Blasen und ein leises Blubbern (abschaltbar in der
-Client-Config, `sound.filterSound`). Die Strömung selbst wirkt nicht auf die Fische, aber Filter **halten das Wasser
+Client-Config, <Setting key="sound.filterSound"/>). Die Strömung selbst wirkt nicht auf die Fische, aber Filter **halten das Wasser
 sauber**: Ein Außenfilter schafft 32 Wasserblöcke, ein Innenfilter unter Wasser 16 (siehe
 [Wasserqualität](../aquarium/water_quality.md)).
 
@@ -57,7 +57,7 @@ Boden neben einem Unterbau) rät er nicht, denn bei mehreren Becken nebeneinande
 Seite und wie weit der Filter darunter steht. Das Becken unter der Maus wird in der Welt **umrandet** (türkis, der
 Wandblock, an dem der Schlauch hochgeht, gelb). Klick eines an: der Filter dreht sich dorthin, und der Schlauch läuft den
 längeren Weg am Schrank und am Glas hoch. Mit demselben Klick wechselt ein Filter zwischen zwei Becken sein Becken.
-Filter älterer Welten direkt an ihrem Becken bleiben angeschlossen. Die Einstellung `features.equipment.filterBelowTank`
+Filter älterer Welten direkt an ihrem Becken bleiben angeschlossen. Die Einstellung <Setting key="features.equipment.filterBelowTank"/>
 erlaubt wieder nur Filter direkt neben einem Becken (ein gewähltes Becken darunter bleibt für später gespeichert).
 
 ## Weitere Innenfilter, Jungfische und der Leistungsregler

@@ -22,7 +22,7 @@ Jede Kultur im Glas oder in der Flasche lässt sich hinstellen, statt sie herumz
 * **Hinstellen:** schleichen und mit der Kultur auf die Oberseite eines Blocks rechtsklicken. Bis zu **vier Gläser** passen
   auf einen Block, wie Kerzen, und die Sorten dürfen gemischt sein. Ohne Schleichen macht der Rechtsklick, was er immer
   gemacht hat.
-* **Reifen:** ein Glas auf einem Block reift genau wie im Inventar: nach `food.cultureDays` ab dem Ansetzen. Die Kulturen,
+* **Reifen:** ein Glas auf einem Block reift genau wie im Inventar: nach <Setting key="food.cultureDays"/> ab dem Ansetzen. Die Kulturen,
   die Licht brauchen (Artemia, Phytoplankton, Grünwasser), brauchen zum Fertigwerden **Licht 9 oder mehr am Block**. Ein
   schon angesetztes Glas behält seine Zeit.
 * **Reife Gläser sehen anders aus:** das Wasser wird trüb und voll (Infusorien, Rotatorien, Artemia), tiefgrün
@@ -34,5 +34,5 @@ Jede Kultur im Glas oder in der Flasche lässt sich hinstellen, statt sie herumz
   Rand eines Trichters. Ein Komparator liest drei pro reifem Glas.
 
 Jade, The One Probe und WTHIT zeigen für jedes Glas auf dem Block die Restzeit, und der Tooltip einer angesetzten Kultur
-zeigt ihre Restzeit auch. Der Schalter ist `features.liveFood.cultureJars`: aus lässt sich kein Glas hinstellen; Gläser,
+zeigt ihre Restzeit auch. Der Schalter ist <Setting key="features.liveFood.cultureJars"/>: aus lässt sich kein Glas hinstellen; Gläser,
 die schon auf einem Block stehen, ruhen (ihre Zeit steht still) und lassen sich weiter herausnehmen.

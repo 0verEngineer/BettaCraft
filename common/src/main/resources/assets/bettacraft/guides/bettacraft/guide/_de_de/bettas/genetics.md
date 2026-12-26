@@ -29,7 +29,7 @@ neun Loci auf.
 
 Für jeden Locus bekommt ein Jungtier ein zufälliges Allel der Mutter und eines des Vaters (klassische Mendel-Genetik).
 Das Geschlecht ist zu 50 % männlich, zu 50 % weiblich. Jedes Allel kann außerdem mit kleiner Wahrscheinlichkeit zu
-einem zufälligen anderen Allel **mutieren** (`breeding.mutationChance`, 1 %).
+einem zufälligen anderen Allel **mutieren** (<Setting key="breeding.mutationChance"/>, 1 %).
 
 Beispiel: Zwei Halbmonde, die beide einen verborgenen Schleierschwanz tragen (Schleierschwanz / Halbmond), ergeben etwa
 75 % Schleierschwänze und 25 % Halbmonde, weil Schleierschwanz über Halbmond dominiert.

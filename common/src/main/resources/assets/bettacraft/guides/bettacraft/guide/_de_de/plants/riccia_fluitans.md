@@ -22,7 +22,7 @@ Teichlebermoos (*Riccia fluitans*): ein Lebermoos aus kleinen, gegabelten Thalli
 | Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko (nicht am Glas); oder schwimmend an der Oberfläche |
 | Licht | viel |
 | Volle Größe | nach etwa 4 Tagen |
-| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Ableger pro Schnitt | 2 |
 | Schwimmend | ja: von außen auf ein Aquarium anwenden |
 
@@ -33,10 +33,10 @@ Teichlebermoos (*Riccia fluitans*): ein Lebermoos aus kleinen, gegabelten Thalli
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,23–0,28 % pro Schwung (etwa 1 von 361–433 Schwüngen) (Config `features.aquaticPlants.netCatches`).
+* **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,23–0,28 % pro Schwung (etwa 1 von 361–433 Schwüngen) (Einstellung <Setting key="features.aquaticPlants.netCatches"/>).
 * **Angeln** in Sümpfen: 0,13 % pro Fang (etwa 1 von 793 Fängen), statt des Fischs.
-* **Wilde Schwimmpflanzen abbauen** in Sümpfen: 100 % pro Block (Config `features.aquaticPlants.wildPlants`).
-* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
+* **Wilde Schwimmpflanzen abbauen** in Sümpfen: 100 % pro Block (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

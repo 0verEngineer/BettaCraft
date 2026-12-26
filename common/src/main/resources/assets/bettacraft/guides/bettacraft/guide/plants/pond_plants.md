@@ -23,7 +23,7 @@ The plants of garden ponds and their banks. They are blocks in the world: the **
 
 ## In the wild
 
-Small groups grow wild in new chunks: at the banks and in the shallows of swamps (most of them), rivers (reed, cattail, iris, flowering rush, arrowhead, yellow pond lily, marsh marigold, mare's tail), cold waters (reed, mare's tail, marsh marigold, yellow pond lily), jungles (sacred lotus, pink and red water lilies, pickerelweed) and mangrove swamps (reed, lotus). The wandering trader brings them too. Config: `features.ponds.pondPlants`, `spawn.wildPlantFrequency`.
+Small groups grow wild in new chunks: at the banks and in the shallows of swamps (most of them), rivers (reed, cattail, iris, flowering rush, arrowhead, yellow pond lily, marsh marigold, mare's tail), cold waters (reed, mare's tail, marsh marigold, yellow pond lily), jungles (sacred lotus, pink and red water lilies, pickerelweed) and mangrove swamps (reed, lotus). The wandering trader brings them too. Config: <Setting key="features.ponds.pondPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
 
 ## Species
 
