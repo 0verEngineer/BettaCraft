@@ -174,10 +174,10 @@ public final class FoodBottleGameTests {
         // an older world: filled bottles in the output, no larvae count
         net.minecraft.nbt.CompoundTag old = tub.saveWithoutMetadata(level.registryAccess());
         old.remove("larvae");
-        net.minecraft.nbt.CompoundTag items = old.getCompound("items");
+        net.minecraft.nbt.CompoundTag items = old.getCompoundOrEmpty("items");
         tub.items().setStackInSlot(CultureTubBlockEntity.OUTPUT, new ItemStack(ModItems.MOSQUITO_LARVAE.get(), 5));
         old.put("items", tub.items().serializeNBT(level.registryAccess()));
-        tub.loadWithComponents(old, level.registryAccess());
+        tub.loadWithComponents(org.overengineer.bettacraft.util.NbtCompat.input(level.registryAccess(), old));
         check(tub.larvae() == 0 && tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).getCount() == 5, "the old filled bottles stay");
         check(items != null, "items saved");
         h.succeed();

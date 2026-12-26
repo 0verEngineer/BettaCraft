@@ -1784,13 +1784,13 @@ public final class ModDataGen {
                 obj(ModTags.BETTA_FOOD).add(net.minecraft.tags.TagEntry.optionalElement(f));
             }
             // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
-            for (var f : Compat.WORMS) tag(ModTags.WORMS).addOptional(f);
-            tag(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
-            tag(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
-                    ModItems.FRY_POWDER.get()).addOptional(Compat.rl(Compat.FINTASTIC, "copepod"));
-            tag(ModTags.GRANULE_PROTEIN).add(Items.SPIDER_EYE, ModItems.MOSQUITO_LARVAE.get(), ModItems.ARTEMIA_NAUPLII.get()).addTag(ModTags.PELLET_FISH)
+            for (var f : Compat.WORMS) obj(ModTags.WORMS).add(net.minecraft.tags.TagEntry.optionalElement(f));
+            obj(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
+            obj(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
+                    ModItems.FRY_POWDER.get()).add(net.minecraft.tags.TagEntry.optionalElement(Compat.rl(Compat.FINTASTIC, "copepod")));
+            obj(ModTags.GRANULE_PROTEIN).add(Items.SPIDER_EYE, ModItems.MOSQUITO_LARVAE.get(), ModItems.ARTEMIA_NAUPLII.get()).addTag(ModTags.PELLET_FISH)
                     .addTag(ModTags.WORMS);
-            tag(ModTags.LARVA_TUB_FOOD).addTag(ModTags.WORMS);
+            obj(ModTags.LARVA_TUB_FOOD).addTag(ModTags.WORMS);
         }
     
         /** M52d: objects to resource keys (26.2 tag providers take keys only). */
