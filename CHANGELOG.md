@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.69.0] - 2026-12-26
 
 ### Added
 - **Hidden tanks are not drawn** (client option `render.occlusionCulling`, on by default): a tank, terrarium or paludarium
