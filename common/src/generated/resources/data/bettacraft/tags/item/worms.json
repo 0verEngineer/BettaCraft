@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "aquaculture:worm",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:earthworms",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:grubs",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:leeches",
+      "required": false
+    },
+    {
+      "id": "actuallyadditions:worm",
+      "required": false
+    }
+  ]
+}

@@ -355,6 +355,7 @@ public final class ModDataGen {
             DataGenM68.blockStates(this); // M68 part C: the interior bundles
             DataGenM71.blockStates(this); // M71: the pond pump
             DataGenM74.blockStates(this); // M74: the water features
+            DataGenM84.blockStates(this); // M84: the food bench
             DataGenM72.blockStates(this); // M72: the pond heater and cooler segments
             DataGenM40b.blockStates(this); // M40 part b
             DataGenM25b.blockStates(this); // M25 part b
@@ -765,6 +766,7 @@ public final class ModDataGen {
             DataGenM71Plants.itemModels(this); // M71 part C
             DataGenM71.itemModels(this); // M71
             DataGenM74.itemModels(this); // M74
+            DataGenM84.itemModels(this); // M84
             DataGenM25.itemModels(this); // M25
             DataGenM25b.itemModels(this);
             DataGenM25c.itemModels(this);
@@ -1284,6 +1286,7 @@ public final class ModDataGen {
             DataGenM68.recipes(output, hasIt(ModItems.STAINLESS_STEEL_PIPE.get())); // M68: the pipe pliers
             DataGenM71.recipes(output, hasIt(ModItems.WATER_PUMP.get())); // M71: the pond pump
             DataGenM74.recipes(output, hasIt(ModItems.POND_PUMP.get())); // M74: the water features
+            DataGenM84.recipes(output, hasIt(ModItems.LARVA_TUB.get())); // M84: the food bench
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1482,6 +1485,7 @@ public final class ModDataGen {
             dropSelf(ModBlocks.POND_PUMP.get()); // M71
             for (Block b : DataGenM72.blocks()) dropSelf(b); // M72: the pond heater and cooler
             for (Block b : DataGenM74.blocks()) dropSelf(b); // M74: the water features
+            for (Block b : DataGenM84.blocks()) dropSelf(b); // M84: the food bench
             // M25: the cylinder keeps its gas and its solenoid valve
             dropSelf(ModBlocks.BIO_CO2.get());
             dropSelf(ModBlocks.CO2_STATION.get());
@@ -1552,6 +1556,7 @@ public final class ModDataGen {
                         l.add(ModBlocks.POND_PUMP.get()); // M71
                         l.addAll(DataGenM72.blocks()); // M72
                         l.addAll(DataGenM74.blocks()); // M74
+                        l.addAll(DataGenM84.blocks()); // M84
                         l.addAll(DataGenM25b.blocks()); // M25
                         l.addAll(DataGenM25c.blocks());
                         l.addAll(DataGenM31.blocks()); // M31 part a
@@ -1714,6 +1719,7 @@ public final class ModDataGen {
             DataGenM71Plants.blockTags(this::obj); // M71 part C: the pond plants, their soil, the plants a pond counts
             DataGenM71.blockTags(this::obj); // M71: the pond pump
             DataGenM74.blockTags(this::obj); // M74
+            DataGenM84.blockTags(this::obj); // M84
             DataGenM72.blockTags(this::obj); // M72: the pond heater and cooler
             // M25: water chemistry
             obj(ModTags.ACID_SUBSTRATE).addTag(BlockTags.SUBSTRATE_OVERWORLD).add(net.minecraft.world.level.block.Blocks.SOUL_SOIL);
@@ -1804,6 +1810,14 @@ public final class ModDataGen {
                 obj(ModTags.LIVE_FOOD).add(net.minecraft.tags.TagEntry.optionalElement(f));
                 obj(ModTags.BETTA_FOOD).add(net.minecraft.tags.TagEntry.optionalElement(f));
             }
+            // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
+            for (var f : Compat.WORMS) tag(ModTags.WORMS).addOptional(f);
+            tag(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
+            tag(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
+                    ModItems.FRY_POWDER.get()).addOptional(Compat.rl(Compat.FINTASTIC, "copepod"));
+            tag(ModTags.GRANULE_PROTEIN).add(Items.SPIDER_EYE, ModItems.MOSQUITO_LARVAE.get(), ModItems.ARTEMIA_NAUPLII.get()).addTag(ModTags.PELLET_FISH)
+                    .addTag(ModTags.WORMS);
+            tag(ModTags.LARVA_TUB_FOOD).addTag(ModTags.WORMS);
         }
     
         /** M52d: objects to resource keys (26.2 tag providers take keys only). */

@@ -93,7 +93,8 @@ final class DataGenM26b {
         // dry food from vanilla ingredients (fish and spider eyes are the protein, wheat binds, kelp and vegetables are the plants)
         make(out, "betta_pellets", ModItems.BETTA_PELLETS.get(), 12, in(ModTags.PELLET_FISH, 1), in(Items.WHEAT, 1), in(Items.DRIED_KELP, 1));
         make(out, "fish_flakes", ModItems.FISH_FLAKES.get(), 12, in(ModTags.PELLET_FISH, 1), in(Items.WHEAT, 1), in(Items.KELP, 1), in(Items.SUGAR, 1));
-        make(out, "food_granules", ModItems.FOOD_GRANULES.get(), 12, in(Items.SPIDER_EYE, 1), in(Items.WHEAT, 2), in(Items.DRIED_KELP, 1));
+        // M84 (F5): any protein (spider eye, raw fish, worms, mosquito larvae, artemia nauplii) instead of the spider eye alone
+        make(out, "food_granules", ModItems.FOOD_GRANULES.get(), 12, in(ModTags.GRANULE_PROTEIN, 1), in(Items.WHEAT, 2), in(Items.DRIED_KELP, 1));
         make(out, "algae_wafer", ModItems.ALGAE_WAFER.get(), 8, in(Items.DRIED_KELP, 2), in(ModTags.FOOD_VEGETABLES, 1), in(Items.WHEAT, 1));
         make(out, "shrimp_food", ModItems.SHRIMP_FOOD.get(), 8, in(Items.KELP, 1), in(ModTags.FOOD_VEGETABLES, 1), in(Items.BONE_MEAL, 1));
         make(out, "fry_powder", ModItems.FRY_POWDER.get(), 8, in(Items.EGG, 1), in(Items.WHEAT, 1));

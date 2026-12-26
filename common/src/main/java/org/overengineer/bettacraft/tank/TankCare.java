@@ -398,6 +398,17 @@ public final class TankCare {
         // M32 part a: the animals of other mods with a profile
         List<net.minecraft.world.entity.LivingEntity> foreign = wafer ? new ArrayList<>() : org.overengineer.bettacraft.foreign.ForeignCare.eaters(level, controller.getTank(), food, kind);
         if (round != null) foreign.removeIf(e -> round.contains(e.getUUID()));
+        // M84 (F4 b): food sizes: worms only for the big animals, the finest food not for them
+        if (org.overengineer.bettacraft.food.FoodSize.enabled() && org.overengineer.bettacraft.food.FoodSize.of(food) != org.overengineer.bettacraft.food.FoodSize.Size.NORMAL) {
+            fish.removeIf(b -> !org.overengineer.bettacraft.food.FoodSize.fits(b, food));
+            mates.removeIf(m -> !org.overengineer.bettacraft.food.FoodSize.fits(m, food));
+            frogs.removeIf(f -> !org.overengineer.bettacraft.food.FoodSize.fits(f, food));
+            terra.removeIf(e -> !org.overengineer.bettacraft.food.FoodSize.fits(e, food));
+            boolean small = org.overengineer.bettacraft.food.FoodSize.fitsSmall(food);
+            critters &= small;
+            tadpoles &= small;
+            larvae &= small;
+        }
         if (fish.isEmpty() && mates.isEmpty() && frogs.isEmpty() && !critters && !tadpoles && !larvae && terra.isEmpty() && foreign.isEmpty()) return 0;
         fish.sort(Comparator.comparingDouble((BettaEntity b) -> b.health().daysSinceFed()).reversed());
         int per = BettaFood.fishPerItem(kind);
@@ -451,6 +462,11 @@ public final class TankCare {
         BettaFood.Kind kind = BettaFood.kind(food);
         if (kind == null) return false;
         if (food.is(org.overengineer.bettacraft.registry.ModTags.CRITTER_FOOD)) return org.overengineer.bettacraft.critters.TankCritters.wantFood(tank);
+        if (org.overengineer.bettacraft.food.FoodSize.enabled() && org.overengineer.bettacraft.food.FoodSize.of(food) != org.overengineer.bettacraft.food.FoodSize.Size.NORMAL) {
+            // M84 (F4 b): only the animals the food's size fits
+            for (Entity e : TankInhabitants.liveInhabitants(level, tank)) if (org.overengineer.bettacraft.food.FoodSize.fits(e, food) && !(e instanceof BettaEntity) || e instanceof BettaEntity b && org.overengineer.bettacraft.food.FoodSize.fits(b, food) && eaters(level, tank, kind).contains(b)) return true;
+            return org.overengineer.bettacraft.food.FoodSize.fitsSmall(food) && org.overengineer.bettacraft.critters.TankCritters.wantFood(tank);
+        }
         boolean wafer = org.overengineer.bettacraft.tankmates.TankmateFeeding.bottomFood(food);
         if (!wafer && !eaters(level, tank, kind).isEmpty()) return true;
         if (!org.overengineer.bettacraft.tankmates.TankmateFeeding.eaters(level, tank, kind, wafer).isEmpty()) return true;

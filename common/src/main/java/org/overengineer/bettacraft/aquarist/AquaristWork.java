@@ -57,7 +57,8 @@ import org.overengineer.bettacraft.tank.plants.TankPlants;
  * back into their tank (or as a filled fish bag into a chest), food and cuttings into the chests.
  */
 public final class AquaristWork {
-    public enum Kind { FETCH_FOOD, TEND, FETCH_WATER, CHANGE_WATER, TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, DEPOSIT }
+    /** M84: FETCH_BAGS (empty fish bags for the young), FETCH_FOOD_SUPPLIES and FOOD_WORK (the task Food at a food bench, {@link AquaristFood}). */
+    public enum Kind { FETCH_FOOD, TEND, FETCH_WATER, CHANGE_WATER, TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, DEPOSIT, FETCH_BAGS, FETCH_FOOD_SUPPLIES, FOOD_WORK }
 
     /**
      * One job: what, at which tank (null: at the workplace); M66: {@code to} = the rearing tank the young of a TAKE_YOUNG go to;
@@ -73,7 +74,8 @@ public final class AquaristWork {
         }
 
         public boolean atWorkplace() {
-            return kind == Kind.FETCH_FOOD || kind == Kind.FETCH_WATER || kind == Kind.DEPOSIT;
+            return kind == Kind.FETCH_FOOD || kind == Kind.FETCH_WATER || kind == Kind.DEPOSIT || kind == Kind.FETCH_BAGS || kind == Kind.FETCH_FOOD_SUPPLIES
+                    || kind == Kind.FOOD_WORK; // M84: the food bench is a place near the workplace (its block is at)
         }
     }
 
@@ -314,10 +316,12 @@ public final class AquaristWork {
         }
         // M80.3: no way to his workplace or his chest a short while ago: no round until he tries again
         if (npc.unreachableNow(level, "workplace") || npc.unreachableNow(level, "chest")) return jobs;
+        List<Job> food = foodJobs(level, npc); // M84: the task Food at a food bench
         List<TankBlockEntity> tanks = tanks(level, npc);
         tanks.removeIf(c -> npc.unreachableNow(level, String.valueOf(c.getTank().id()))); // M80.3: no way there a short while ago
         if (tanks.isEmpty()) {
-            if (npc.hasCarriedItems()) jobs.add(new Job(Kind.DEPOSIT, null));
+            jobs.addAll(food);
+            if (!jobs.isEmpty() || npc.hasCarriedItems()) jobs.add(new Job(Kind.DEPOSIT, null));
             return jobs;
         }
         boolean anyFeed = false;
@@ -371,13 +375,37 @@ public final class AquaristWork {
                     if (target != null) break;
                 }
                 if (target == null) continue;
+                // M84 (F3): empty fish bags (or buckets) from his chests; without any he says so and the young stay
+                if (bagsNeeded()) {
+                    int have = containers(List.of(npc.bag())), inChests = containers(chests(level, npc));
+                    if (have + inChests <= 0) {
+                        npc.complain(level, "no_bags", c);
+                        break;
+                    }
+                    if (have < YOUNG_PER_TRIP[perTrip - 1] && inChests > 0) jobs.add(new Job(Kind.FETCH_BAGS, null));
+                }
                 jobs.add(new Job(Kind.TAKE_YOUNG, c.getTank().id(), target.getTank().id()));
                 jobs.add(new Job(Kind.RELEASE_YOUNG, target.getTank().id()));
                 break;
             }
         }
+        jobs.addAll(food);
         if (!jobs.isEmpty() || npc.hasCarriedItems()) jobs.add(new Job(Kind.DEPOSIT, null));
         return jobs;
+    }
+
+    /** M84 (F2): a food round when one is due (at most every AquaristFood.EVERY ticks): fetch the supplies, work at the bench. */
+    static List<Job> foodJobs(ServerLevel level, AquaristEntity npc) {
+        List<Job> out = new ArrayList<>();
+        if (!AquaristFood.on(npc) || npc.unreachableNow(level, "bench")) return out;
+        long now = level.getGameTime();
+        if (now - npc.lastFoodRound() < AquaristFood.EVERY && now >= npc.lastFoodRound()) return out;
+        npc.setLastFoodRound(now);
+        AquaristFood.Need n = AquaristFood.due(level, npc);
+        if (n == null) return out;
+        if (!n.fetch().isEmpty()) out.add(new Job(Kind.FETCH_FOOD_SUPPLIES, null));
+        out.add(new Job(Kind.FOOD_WORK, null, null, n.bench().getFirst()));
+        return out;
     }
 
     // ------------------------------------------------------------------ doing
@@ -418,6 +446,14 @@ public final class AquaristWork {
                 }
             }
             case DEPOSIT -> deposit(level, npc);
+            case FETCH_BAGS -> fetchBags(level, npc);
+            case FETCH_FOOD_SUPPLIES -> {
+                AquaristFood.Need n = AquaristFood.due(level, npc);
+                if (n != null) AquaristFood.fetch(level, npc, n);
+            }
+            case FOOD_WORK -> {
+                if (job.at() != null) AquaristFood.work(level, npc, List.of(job.at()));
+            }
         }
         return next;
     }
@@ -738,6 +774,14 @@ public final class AquaristWork {
             if ((r != null && !r.takes(speciesKey(e))) || !rearingTakes(level, rearing, e) || t.waterMb() < TankInhabitants.BAG_MB) continue;
             ItemStack bag = FishBagItem.fillWith(e);
             if (TankInhabitants.containedType(bag) != e.getType()) continue;
+            if (bagsNeeded()) { // M84 (F3): one empty bag or bucket of his for each animal
+                ItemStack used = takeContainer(npc);
+                if (used.isEmpty()) {
+                    npc.complain(level, "no_bags", c);
+                    break;
+                }
+                npc.usedContainers().add(used);
+            }
             TankInhabitants.release(e);
             TankCare.log(level, c, "log.bettacraft.aquarist.young_out", npc.logName(), TankCare.nameArg(e));
             t.inhabitants().remove(e.getUUID());
@@ -765,12 +809,59 @@ public final class AquaristWork {
             else left.add(bag);
         }
         npc.setCarried(left);
+        // M84 (F3): an empty bag (or bucket) back into his bag for every animal let out
+        for (int k = 0; k < in && !npc.usedContainers().isEmpty(); k++) npc.putInBag(level, npc.usedContainers().removeLast());
         if (in > 0) {
             if (!back) c.getTank().setAquaristDone(AquaristTask.YOUNG.id(), level.getGameTime());
             TankCare.log(level, c, back ? "log.bettacraft.aquarist.young_back" : "log.bettacraft.aquarist.young_in", npc.logName(), String.valueOf(in));
             level.playSound(null, c.getBlockPos(), SoundEvents.BUCKET_EMPTY_FISH, SoundSource.NEUTRAL, 0.8F, 1.0F);
         }
         return left.size();
+    }
+
+    // ---- M84 (F3): the bags for the young
+
+    static boolean bagsNeeded() {
+        return Features.enabled(Feature.AQUARIST_BAGS);
+    }
+
+    /** An empty fish bag, an empty bucket or a water bucket: what he carries a young animal in. */
+    public static boolean isContainer(ItemStack s) {
+        return (s.getItem() instanceof FishBagItem && !FishBagItem.isFilled(s)) || s.is(net.minecraft.world.item.Items.BUCKET)
+                || s.is(net.minecraft.world.item.Items.WATER_BUCKET);
+    }
+
+    static int containers(List<IItemHandler> hs) {
+        return AquaristFood.count(hs, AquaristWork::isContainer);
+    }
+
+    /** At the chest: empty bags (or buckets) for one trip into his bag. */
+    static void fetchBags(ServerLevel level, AquaristEntity npc) {
+        int want = YOUNG_PER_TRIP[Math.max(1, npc.taskLevel(AquaristTask.YOUNG)) - 1] - containers(List.of(npc.bag()));
+        for (boolean bags : new boolean[]{true, false}) { // fish bags first, then buckets
+            for (IItemHandler h : chests(level, npc)) {
+                for (int i = 0; i < h.getSlots() && want > 0; i++) {
+                    ItemStack s = h.getStackInSlot(i);
+                    if (!isContainer(s) || (s.getItem() instanceof FishBagItem) != bags) continue;
+                    ItemStack got = h.extractItem(i, want, false);
+                    ItemStack rest = ItemHandlerHelper.insertItemStacked(npc.bag(), got, false);
+                    if (!rest.isEmpty()) ItemHandlerHelper.insertItemStacked(h, rest, false);
+                    want -= got.getCount() - rest.getCount();
+                }
+            }
+        }
+        npc.swingWork(level, npc.workplace());
+    }
+
+    /** One empty container out of his bag (fish bags first); EMPTY when he has none. */
+    static ItemStack takeContainer(AquaristEntity npc) {
+        for (boolean bags : new boolean[]{true, false}) {
+            for (int i = 0; i < npc.bag().getSlots(); i++) {
+                ItemStack s = npc.bag().getStackInSlot(i);
+                if (isContainer(s) && (s.getItem() instanceof FishBagItem) == bags) return npc.bag().extractItem(i, 1, false);
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     // ---- warnings

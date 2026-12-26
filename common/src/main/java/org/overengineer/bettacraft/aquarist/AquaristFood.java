@@ -1,0 +1,342 @@
+package org.overengineer.bettacraft.aquarist;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.Block;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
+import org.overengineer.bettacraft.food.CultureItem;
+import org.overengineer.bettacraft.food.CultureJarsBlock;
+import org.overengineer.bettacraft.food.CultureJarsBlockEntity;
+import org.overengineer.bettacraft.food.CultureTubBlock;
+import org.overengineer.bettacraft.food.CultureTubBlockEntity;
+import org.overengineer.bettacraft.food.FoodBenchBlock;
+import org.overengineer.bettacraft.food.FoodMakerBlockEntity;
+import org.overengineer.bettacraft.food.FoodMakerRecipe;
+import org.overengineer.bettacraft.platform.crafting.SizedIngredient;
+import org.overengineer.bettacraft.platform.item.IItemHandler;
+import org.overengineer.bettacraft.platform.item.ItemHandlerHelper;
+import org.overengineer.bettacraft.registry.ModBlocks;
+import org.overengineer.bettacraft.registry.ModItems;
+import org.overengineer.bettacraft.registry.ModTags;
+
+/**
+ * M84 (F2): the hired aquarist's task Food at the food benches ({@link FoodBenchBlock}) within {@link #BENCH_RADIUS} of his
+ * workplace. A food round is planned at most every {@link #EVERY} ticks when something is due: he fetches what the bench needs from
+ * his chests ({@link AquaristWork.Kind#FETCH_FOOD_SUPPLIES}), works at the bench ({@link AquaristWork.Kind#FOOD_WORK}) and puts the
+ * harvest into his chests (the round's deposit). What he does by the level of the task:
+ * <ol>
+ * <li>harvests: the ripe culture jars on the bench (the food), the larvae of the larva tubs (into glass bottles from his chests) and the
+ * filled bottles of the tubs and hatcheries on and beside the bench;</li>
+ * <li>also refills the tubs: organic matter, water buckets (larva tub), artemia cysts, salt water bottles and glass bottles (hatchery),
+ * and works the food makers beside the bench: takes the food out and puts the ingredients of one batch in (the chosen recipe, or
+ * the first recipe his chests hold);</li>
+ * <li>also puts new culture jars (cultures from his chests) and larva tubs or hatcheries onto the free places of the bench.</li>
+ * </ol>
+ * He touches nothing but the bench and what stands on and beside it. Without what a refill needs he says so once a day.
+ */
+public final class AquaristFood {
+    public static final int BENCH_RADIUS = 8;
+    /** Ticks between two food rounds. */
+    public static final long EVERY = 1200;
+    static final int ORGANIC_PER_TUB = 4, CYSTS_PER_HATCHERY = 2, SALT_BOTTLES = 3, CULTURES_PER_PLACE = 4;
+
+    private AquaristFood() {}
+
+    public static boolean on(AquaristEntity npc) {
+        return npc.taskLevel(AquaristTask.FOOD) > 0 && Features.enabled(Feature.AQUARIST_FOOD);
+    }
+
+    /** The food benches within {@link #BENCH_RADIUS} of the workplace, each as its blocks (one entry per bench). */
+    public static List<List<BlockPos>> benches(ServerLevel level, @Nullable BlockPos wp) {
+        List<List<BlockPos>> out = new ArrayList<>();
+        if (wp == null) return out;
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        int r = BENCH_RADIUS;
+        for (BlockPos p : BlockPos.betweenClosed(wp.offset(-r, -3, -r), wp.offset(r, 3, r))) {
+            if (seen.contains(p) || !level.isLoaded(p) || !(level.getBlockState(p).getBlock() instanceof FoodBenchBlock)) continue;
+            List<BlockPos> g = FoodBenchBlock.group(level, p.immutable());
+            seen.addAll(g);
+            out.add(g);
+        }
+        return out;
+    }
+
+    /** What a round at one bench needs: the bench, whether there is something to harvest, the supplies to fetch. */
+    public record Need(List<BlockPos> bench, boolean harvest, List<Want> fetch) {
+        public boolean any() {
+            return harvest || !fetch.isEmpty();
+        }
+    }
+
+    /** Items of a kind the round needs from the chests: what, how many. */
+    public record Want(String what, Predicate<ItemStack> test, int count) {}
+
+    /** The first bench that needs something (null: nothing due). */
+    @Nullable
+    public static Need due(ServerLevel level, AquaristEntity npc) {
+        if (!on(npc) || npc.workplace() == null || npc.employer() == null) return null;
+        for (List<BlockPos> bench : benches(level, npc.workplace())) {
+            Need n = need(level, npc, bench);
+            if (n.any()) return n;
+        }
+        return null;
+    }
+
+    /** What the bench needs now (pure about the world: nothing is moved). */
+    public static Need need(ServerLevel level, AquaristEntity npc, List<BlockPos> bench) {
+        int lvl = npc.taskLevel(AquaristTask.FOOD);
+        boolean harvest = false;
+        List<Want> fetch = new ArrayList<>();
+        int bottles = 0, organic = 0, cysts = 0, waterBuckets = 0, salt = 0;
+        List<IItemHandler> chests = AquaristWork.chests(level, npc);
+        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+            var be = level.getBlockEntity(p);
+            if (be instanceof CultureJarsBlockEntity jars) {
+                if (jars.ripeCount() > 0) harvest = true;
+            } else if (be instanceof CultureTubBlockEntity tub) {
+                if (!tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).isEmpty()) harvest = true;
+                if (!tub.artemia() && tub.larvae() > 0) bottles += tub.larvae();
+                if (lvl >= 2) {
+                    if (tub.ingredientUses() == 0) {
+                        if (tub.artemia()) cysts += CYSTS_PER_HATCHERY;
+                        else organic += ORGANIC_PER_TUB;
+                    }
+                    if (tub.water() < CultureTubBlockEntity.WATER_PER_BATCH * 2) {
+                        if (tub.artemia()) salt += SALT_BOTTLES;
+                        else waterBuckets++;
+                    }
+                    if (tub.artemia() && tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() < tub.batchYield()) bottles += tub.batchYield();
+                }
+            } else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) {
+                if (!maker.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty()) harvest = true;
+                if (maker.current(level) == null && inputsEmpty(maker)) {
+                    FoodMakerRecipe r = recipeFor(level, maker, chests);
+                    if (r != null) for (SizedIngredient si : r.ingredients()) fetch.add(new Want("ingredient", si.ingredient(), si.count()));
+                }
+            }
+        }
+        if (bottles > 0) addIf(fetch, chests, "bottles", s -> s.is(Items.GLASS_BOTTLE), bottles);
+        if (organic > 0) addIf(fetch, chests, "organic", s -> s.is(ModTags.LARVA_TUB_FOOD), organic);
+        if (cysts > 0) addIf(fetch, chests, "cysts", s -> s.is(ModItems.ARTEMIA_CYSTS.get()), cysts);
+        if (waterBuckets > 0) addIf(fetch, chests, "water", s -> s.is(Items.WATER_BUCKET), waterBuckets);
+        if (salt > 0) addIf(fetch, chests, "salt_water", s -> s.is(ModItems.SALT_WATER_BOTTLE.get()), salt);
+        if ((organic > 0 || cysts > 0 || waterBuckets > 0 || salt > 0) && fetch.stream().noneMatch(w -> !w.what().equals("bottles") && !w.what().equals("ingredient")))
+            npc.complain(level, "no_food_supplies", null);
+        if (lvl >= 3) {
+            int free = 0;
+            for (BlockPos b : bench) if (freePlace(level, b)) free++;
+            if (free > 0) {
+                addIf(fetch, chests, "tubs", AquaristFood::isTub, free);
+                addIf(fetch, chests, "cultures", s -> s.getItem() instanceof CultureItem, free * CULTURES_PER_PLACE);
+            }
+        }
+        return new Need(bench, harvest, fetch);
+    }
+
+    private static void addIf(List<Want> fetch, List<IItemHandler> chests, String what, Predicate<ItemStack> p, int n) {
+        if (n > 0 && count(chests, p) > 0) fetch.add(new Want(what, p, n));
+    }
+
+    static int count(List<IItemHandler> hs, Predicate<ItemStack> p) {
+        int n = 0;
+        for (IItemHandler h : hs) for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty() && p.test(h.getStackInSlot(i))) n += h.getStackInSlot(i).getCount();
+        return n;
+    }
+
+    static boolean isTub(ItemStack s) {
+        return s.getItem() instanceof BlockItem b && b.getBlock() instanceof CultureTubBlock;
+    }
+
+    /** A bench block with nothing on it (air above): a jar or a tub may go there. */
+    public static boolean freePlace(ServerLevel level, BlockPos bench) {
+        return level.getBlockState(bench.above()).isAir();
+    }
+
+    private static boolean inputsEmpty(FoodMakerBlockEntity maker) {
+        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) if (!maker.items().getStackInSlot(i).isEmpty()) return false;
+        return true;
+    }
+
+    /** The recipe he loads into the maker: the chosen one, or (automatic) the first whose ingredients his chests hold. */
+    @Nullable
+    static FoodMakerRecipe recipeFor(ServerLevel level, FoodMakerBlockEntity maker, List<IItemHandler> chests) {
+        List<RecipeHolder<FoodMakerRecipe>> all = FoodMakerBlockEntity.recipes(level.getRecipeManager());
+        for (RecipeHolder<FoodMakerRecipe> h : all) {
+            if (maker.selected() != null && !h.id().equals(maker.selected())) continue;
+            boolean ok = true;
+            for (SizedIngredient si : h.value().ingredients()) if (count(chests, si.ingredient()) < si.count()) ok = false;
+            if (ok) return h.value();
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ doing
+
+    /** At the chest: takes what the round needs into his bag. */
+    public static void fetch(ServerLevel level, AquaristEntity npc, Need need) {
+        List<IItemHandler> chests = AquaristWork.chests(level, npc);
+        int got = 0;
+        for (Want w : need.fetch()) {
+            int left = w.count();
+            for (IItemHandler h : chests) {
+                for (int i = 0; i < h.getSlots() && left > 0; i++) {
+                    ItemStack s = h.getStackInSlot(i);
+                    if (s.isEmpty() || !w.test().test(s)) continue;
+                    ItemStack sim = h.extractItem(i, left, true);
+                    ItemStack rest = ItemHandlerHelper.insertItemStacked(npc.bag(), sim, true);
+                    int fits = sim.getCount() - rest.getCount();
+                    if (fits <= 0) continue;
+                    ItemStack taken = h.extractItem(i, fits, false);
+                    ItemStack back = ItemHandlerHelper.insertItemStacked(npc.bag(), taken, false);
+                    if (!back.isEmpty()) ItemHandlerHelper.insertItemStacked(h, back, false); // never lost
+                    left -= taken.getCount() - back.getCount();
+                    got += taken.getCount() - back.getCount();
+                }
+            }
+        }
+        if (got > 0) npc.swingWork(level, npc.workplace());
+    }
+
+    /** At the bench: harvest, refill, the food makers, new jars and tubs. Returns how many things he did. */
+    public static int work(ServerLevel level, AquaristEntity npc, List<BlockPos> bench) {
+        int lvl = npc.taskLevel(AquaristTask.FOOD), done = 0;
+        if (bench.isEmpty() || !(level.getBlockState(bench.getFirst()).getBlock() instanceof FoodBenchBlock)) return 0;
+        bench = FoodBenchBlock.group(level, bench.getFirst());
+        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+            var be = level.getBlockEntity(p);
+            if (be instanceof CultureJarsBlockEntity jars) done += harvestJars(level, npc, jars);
+            else if (be instanceof CultureTubBlockEntity tub) done += tub(level, npc, tub, lvl);
+            else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) done += maker(level, npc, maker);
+        }
+        if (lvl >= 3) for (BlockPos b : bench) if (freePlace(level, b)) done += place(level, npc, b);
+        if (done > 0) {
+            npc.swingWork(level, bench.getFirst());
+            if (npc.employer() != null) org.overengineer.bettacraft.progression.Progress.award(level.getServer().getPlayerList().getPlayer(npc.employer()),
+                    org.overengineer.bettacraft.progression.Progress.AQUARIST_FOOD);
+        }
+        return done;
+    }
+
+    private static int harvestJars(ServerLevel level, AquaristEntity npc, CultureJarsBlockEntity jars) {
+        int n = 0;
+        for (int i = jars.jars().size() - 1; i >= 0; i--) {
+            if (!jars.jars().get(i).ripe()) continue;
+            npc.putInBag(level, jars.takeOut(i));
+            n++;
+        }
+        if (n > 0) level.playSound(null, jars.getBlockPos(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 0.6F, 1.2F);
+        return n;
+    }
+
+    private static int tub(ServerLevel level, AquaristEntity npc, CultureTubBlockEntity tub, int lvl) {
+        int n = 0;
+        // the larvae into the glass bottles he brought (one bottle each)
+        while (!tub.artemia() && tub.larvae() > 0 && takeFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), 1)) {
+            tub.fillOneBottle();
+            npc.putInBag(level, tub.result().copyWithCount(1));
+            n++;
+        }
+        ItemStack out = tub.items().extractItem(CultureTubBlockEntity.OUTPUT, CultureTubBlockEntity.OUTPUT_MAX, false);
+        if (!out.isEmpty()) {
+            npc.putInBag(level, out);
+            n++;
+        }
+        if (lvl >= 2) {
+            // organic matter / cysts into the input
+            n += moveFromBag(npc, s -> tub.isIngredient(s), stack -> tub.items().insertItem(CultureTubBlockEntity.INPUT, stack, false), tub.artemia() ? CYSTS_PER_HATCHERY : ORGANIC_PER_TUB);
+            if (tub.artemia()) {
+                while (tub.water() + CultureTubBlockEntity.SALT_WATER_BOTTLE_MB <= CultureTubBlockEntity.WATER_CAPACITY
+                        && tub.water() < CultureTubBlockEntity.WATER_PER_BATCH * 2 && takeFromBag(npc, s -> s.is(ModItems.SALT_WATER_BOTTLE.get()), 1)) {
+                    tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(ModItems.SALT_WATER_BOTTLE.get()), false);
+                    n++;
+                }
+                n += moveFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), stack -> tub.items().insertItem(CultureTubBlockEntity.BOTTLES, stack, false), tub.batchYield());
+            } else if (tub.water() + 1000 <= CultureTubBlockEntity.WATER_CAPACITY && tub.water() < CultureTubBlockEntity.WATER_PER_BATCH * 2
+                    && takeFromBag(npc, s -> s.is(Items.WATER_BUCKET), 1)) {
+                tub.setWater(tub.water() + 1000);
+                npc.putInBag(level, new ItemStack(Items.BUCKET));
+                level.playSound(null, tub.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.6F, 1.0F);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
+        int n = 0;
+        ItemStack out = maker.items().extractItem(FoodMakerBlockEntity.OUTPUT, 64, false);
+        if (!out.isEmpty()) {
+            npc.putInBag(level, out);
+            n++;
+        }
+        if (maker.current(level) == null && inputsEmpty(maker)) {
+            FoodMakerRecipe r = recipeFor(level, maker, List.of(npc.bag()));
+            if (r != null) {
+                int slot = 0;
+                for (SizedIngredient si : r.ingredients()) {
+                    if (slot >= FoodMakerBlockEntity.INPUTS) break;
+                    int s = slot++;
+                    moveFromBag(npc, si.ingredient(), stack -> maker.items().insertItem(s, stack, false), si.count());
+                }
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Level 3: a tub from his bag, else up to four cultures as jars, on the free bench block {@code b}. */
+    private static int place(ServerLevel level, AquaristEntity npc, BlockPos b) {
+        BlockPos at = b.above();
+        for (int i = 0; i < npc.bag().getSlots(); i++) {
+            ItemStack s = npc.bag().getStackInSlot(i);
+            if (!isTub(s)) continue;
+            Block block = ((BlockItem) s.getItem()).getBlock();
+            level.setBlock(at, block.defaultBlockState(), Block.UPDATE_ALL);
+            npc.bag().extractItem(i, 1, false);
+            level.playSound(null, at, SoundEvents.WOOD_PLACE, SoundSource.NEUTRAL, 0.8F, 1.0F);
+            return 1;
+        }
+        if (!Features.enabled(Feature.CULTURE_JARS) || !CultureJarsBlock.supports(level, b)) return 0;
+        int n = 0;
+        for (int i = 0; i < npc.bag().getSlots() && n < CultureJarsBlock.MAX_JARS; i++) {
+            while (n < CultureJarsBlock.MAX_JARS && npc.bag().getStackInSlot(i).getItem() instanceof CultureItem) {
+                if (n == 0 && !level.getBlockState(at).is(ModBlocks.CULTURE_JARS.get())) level.setBlock(at, ModBlocks.CULTURE_JARS.get().defaultBlockState(), Block.UPDATE_ALL);
+                if (!(level.getBlockEntity(at) instanceof CultureJarsBlockEntity jars) || !jars.add(npc.bag().getStackInSlot(i).copyWithCount(1), level.getGameTime())) return n;
+                npc.bag().extractItem(i, 1, false);
+                n++;
+            }
+        }
+        if (n > 0) level.playSound(null, at, SoundEvents.GLASS_PLACE, SoundSource.NEUTRAL, 0.8F, 1.2F);
+        return n;
+    }
+
+    /** Takes {@code n} items of a kind out of his bag (all or nothing). */
+    static boolean takeFromBag(AquaristEntity npc, Predicate<ItemStack> p, int n) {
+        return AquaristEntity.takeExactly(List.of(npc.bag()), p, n);
+    }
+
+    /** Moves up to {@code max} items of a kind from his bag into a place; what does not fit stays in the bag. Returns 1 if any moved. */
+    private static int moveFromBag(AquaristEntity npc, Predicate<ItemStack> p, java.util.function.UnaryOperator<ItemStack> into, int max) {
+        int moved = 0;
+        for (int i = 0; i < npc.bag().getSlots() && moved < max; i++) {
+            ItemStack s = npc.bag().getStackInSlot(i);
+            if (s.isEmpty() || !p.test(s)) continue;
+            ItemStack offer = npc.bag().extractItem(i, max - moved, false);
+            ItemStack rest = into.apply(offer);
+            moved += offer.getCount() - rest.getCount();
+            if (!rest.isEmpty()) ItemHandlerHelper.insertItemStacked(npc.bag(), rest, false);
+        }
+        return moved > 0 ? 1 : 0;
+    }
+}
