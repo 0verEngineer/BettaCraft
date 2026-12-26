@@ -111,6 +111,15 @@
     "sha256": "39eb6036ecbe085c718440cb733d24e1ae4292c3ce0a2970848dfa9798dc4a6e"
    }
   ],
+  "darkmode-mods": [
+   {
+    "file": "darkmodeeverywhere-neoforge-26.1.2-26.1.2-2.0.0.jar",
+    "maven": "maven.modrinth:dark-mode-everywhere:m36HNBpE",
+    "size": 41352,
+    "sha1": "ac7be83360040cd8be52c35c0eb10a2c987a9bf8",
+    "sha256": "743388040b896c3056027fe08fa77a1b143997ae0a28f493be08d92bc13de5ea"
+   }
+  ],
   "facade-mods": [
    {
     "file": "cable_facades-26.1.2-NeoForge-2.1.4.jar",
@@ -592,6 +601,15 @@
   ]
  },
  "fabric": {
+  "darkmode-mods": [
+   {
+    "file": "darkmodeeverywhere-fabric-26.1.2-26.1.2-2.0.0.jar",
+    "maven": "maven.modrinth:dark-mode-everywhere:gq9rLXUH",
+    "size": 43093,
+    "sha1": "72910f5531b2401e76e9b432d30684c9b952b0d8",
+    "sha256": "e6f6228669c27151a6b0275b57d134fb526db201b95f79c95b9366b79ca54b11"
+   }
+  ],
   "fcb-mods": [
    {
     "file": "fast-craft-book-fabric-26.1.2-0.2.25.jar",

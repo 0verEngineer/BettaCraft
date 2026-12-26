@@ -112,11 +112,11 @@ public final class ConfirmEmptyScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         int H = boxHeight();
         int left = (width - W) / 2, top = (height - H) / 2;
-        g.fill(left, top, left + W, top + H, 0xE0101820);
+        GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101820);
         g.outline(left, top, W, H, 0xFF6A8CA8);
         g.item(stack, left + 10, top + 9);
         g.text(font, title, left + 32, top + 13, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));

@@ -44,25 +44,21 @@ public class DosingPumpScreen extends AbstractContainerScreen<DosingPumpMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         // the channel columns
-        for (int ch = 1; ch < DosingPumpBlockEntity.CHANNELS; ch++) g.fill(x + 3 + ch * 43 - 1, y + 17, x + 3 + ch * 43, y + 72, 0xFFA8A8A8);
+        for (int ch = 1; ch < DosingPumpBlockEntity.CHANNELS; ch++) GuiSkin.fill(g, x + 3 + ch * 43 - 1, y + 17, x + 3 + ch * 43, y + 72, 0xFFA8A8A8);
         for (Slot s : menu.slots) {
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
         }
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, titleLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         for (int ch = 0; ch < DosingPumpBlockEntity.CHANNELS; ch++) {
@@ -87,7 +83,7 @@ public class DosingPumpScreen extends AbstractContainerScreen<DosingPumpMenu> {
     }
 
     /** Centred text at 0.75 scale (shrunk further to fit the width). */
-    private void small(GuiGraphicsExtractor g, Component c, int cx, int y, int color, int max) {
+    private void small(GuiGraphics g, Component c, int cx, int y, int color, int max) {
         float s = 0.75F;
         int w = font.width(c);
         if (w * s > max) s = max / (float) w;
@@ -99,7 +95,7 @@ public class DosingPumpScreen extends AbstractContainerScreen<DosingPumpMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 }
