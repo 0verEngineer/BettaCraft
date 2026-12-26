@@ -169,8 +169,9 @@ public class AquaristScreen extends Screen {
         homeButton(bx, top + 38, "basin", AquaristMenu.ASSIGN_BASIN, AquaristMenu.AUTO_BASIN);
         homeButton(bx, top + 54, "bed", AquaristMenu.ASSIGN_BED, AquaristMenu.AUTO_BED);
         homeButton(bx, top + 70, "chest", AquaristMenu.ASSIGN_CHEST, AquaristMenu.AUTO_CHEST);
+        int taskRows = (AquaristTask.ALL.length + 1) / 2; // M84: seven tasks in two columns of four
         for (AquaristTask t : AquaristTask.ALL) {
-            int i = t.ordinal(), col = i / 3, row = i % 3;
+            int i = t.ordinal(), col = i / taskRows, row = i % taskRows;
             // M80: two columns that share the width (168 apart in the full 344, closer in a narrow screen)
             int step = Math.min(168, (W - 8) / 2), taskW = step - 38;
             int x = left + 8 + col * step, y = top + 128 + row * 17;
@@ -215,6 +216,7 @@ public class AquaristScreen extends Screen {
 
         // ---- tanks tab: what he does at the tank that is selected
         for (AquaristTask t : AquaristTask.ALL) {
+            if (!t.perTank()) continue; // M84: the food task is done at the food benches, not per tank
             int i = t.ordinal(), col = i / 3, row = i % 3;
             int step = Math.min(168, (W - 8) / 2); // M80: narrower in a narrow screen
             tankTaskButtons[i] = addRenderableWidget(new TankScreen.FitButton(left + 8 + col * step, top + H - 72 + row * 15, step - 8, 14, Component.empty(), b -> {
@@ -348,6 +350,7 @@ public class AquaristScreen extends Screen {
         if (sel != null) {
             for (AquaristTask t : AquaristTask.ALL) {
                 Button b = tankTaskButtons[t.ordinal()];
+                if (b == null) continue; // M84: not per tank
                 boolean on = (sel.getInt("off") & (1 << t.ordinal())) == 0;
                 b.setMessage(Component.literal(on ? "☑ " : "☐ ").append(Component.translatable(t.translationKey())).withStyle(on ? ChatFormatting.WHITE : ChatFormatting.GRAY));
                 b.setTooltip(Tooltip.create(Component.translatable(t.translationKey() + ".tooltip")));
@@ -638,7 +641,7 @@ public class AquaristScreen extends Screen {
             // M69: a tank another aquarist of the team looks after
             if (works(v) && c.hasUUID("who") && view.hasUUID("uuid") && !c.getUUID("who").equals(view.getUUID("uuid"))) {
                 verdict = Component.translatable("gui.bettacraft.aquarist.tank.other", memberName(c.getUUID("who"))).withStyle(ChatFormatting.DARK_AQUA);
-            } else if (works(v) && off > 0) verdict = Component.translatable("gui.bettacraft.aquarist.tanks.some_off", AquaristTask.ALL.length - off, AquaristTask.ALL.length).withStyle(ChatFormatting.YELLOW);
+            } else if (works(v) && off > 0) verdict = Component.translatable("gui.bettacraft.aquarist.tanks.some_off", AquaristTask.ALL.length - 1 - off, AquaristTask.ALL.length - 1) /* M84: the food task is not per tank */.withStyle(ChatFormatting.YELLOW);
             fit(g, verdict, left + 186, y + 2, W - 186 - 16);
         }
         if (list.isEmpty()) {

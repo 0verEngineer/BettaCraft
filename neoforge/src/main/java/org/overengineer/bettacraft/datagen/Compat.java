@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class Compat {
     public static final String BFT = "betterfishtanks", FINTASTIC = "fintastic", FOT = "fishofthieves",
-            AQUACULTURE = "aquaculture", NATURALIST = "naturalist";
+            AQUACULTURE = "aquaculture", NATURALIST = "naturalist", ACTUALLY_ADDITIONS = "actuallyadditions";
     /** M16: other mods of the ATM10 pack with water animals (see meilensteine/M16.md for the whole inventory). */
     public static final String SHINY = "shiny", DEEPER_DARKER = "deeperdarker", CATACLYSM = "cataclysm", CRITTERS = "crittersandcompanions",
             LIVING_THINGS = "livingthings", SUSHI = "sushigocrafting", ALEXS_CAVES = "alexscaves";
@@ -75,7 +75,12 @@ public final class Compat {
 
     /** Live food of other mods (conditions for breeding like mosquito larvae). */
     public static final List<ResourceLocation> LIVE_FOOD = List.of(
-            rl(AQUACULTURE, "worm"), rl(FOT, "earthworms"), rl(BFT, "raw_minishrimp"));
+            rl(AQUACULTURE, "worm"), rl(FOT, "earthworms"), rl(BFT, "raw_minishrimp"),
+            rl(FOT, "grubs"), rl(FOT, "leeches"), rl(ACTUALLY_ADDITIONS, "worm")); // M84 (F4)
+
+    /** M84 (F4): worms and grubs of other mods (tag {@code #bettacraft:worms}: large food, food maker protein, larva tub matter). */
+    public static final List<ResourceLocation> WORMS = List.of(
+            rl(AQUACULTURE, "worm"), rl(FOT, "earthworms"), rl(FOT, "grubs"), rl(FOT, "leeches"), rl(ACTUALLY_ADDITIONS, "worm"));
 
     /** Fintastic water plants that may stand in the dry interior. */
     public static final List<String> FINTASTIC_PLANTS = List.of(

@@ -113,6 +113,10 @@ public class AquaristEntity extends PathfinderMob {
     @Nullable
     private UUID waterFor;
     private final List<ItemStack> carried = new ArrayList<>();
+    /** M84 (F3): the empty bags and buckets the carried young are in (they come back when the young are let out). */
+    private final List<ItemStack> usedContainers = new ArrayList<>();
+    /** M84 (F2): when he last looked whether a food round is due. */
+    private long lastFoodRound = Long.MIN_VALUE / 2;
     @Nullable
     private UUID carriedFrom;
     /** M66: the rearing tank the carried young are on their way to (null: the first). */
@@ -582,6 +586,19 @@ public class AquaristEntity extends PathfinderMob {
         return carried;
     }
 
+    /** M84 (F3): the empty containers of the carried young. */
+    public List<ItemStack> usedContainers() {
+        return usedContainers;
+    }
+
+    public long lastFoodRound() {
+        return lastFoodRound;
+    }
+
+    public void setLastFoodRound(long t) {
+        lastFoodRound = t;
+    }
+
     @Nullable
     public UUID carriedFrom() {
         return carriedFrom;
@@ -625,6 +642,9 @@ public class AquaristEntity extends PathfinderMob {
                     "{} {} a fish bag he could not empty at the workplace {}", logName(), dropped ? "dropped" : "stored", workplace);
         }
         if (!carried.isEmpty()) complain(level, "young_stored", null);
+        // M84 (F3): a fish bag he used is the filled bag now; a bucket comes back
+        for (ItemStack c : usedContainers) if (!(c.getItem() instanceof org.overengineer.bettacraft.entity.betta.FishBagItem)) putInBag(level, c);
+        usedContainers.clear();
         setCarried(List.of());
     }
 
@@ -757,7 +777,8 @@ public class AquaristEntity extends PathfinderMob {
         if (!job.atWorkplace()) {
             complainUnreachable(level, AquaristWork.tank(level, this, job.tank()), from);
         } else {
-            String kind = job.at() != null ? "unreachable_water" : "chest".equals(key) ? "unreachable_chest" : "unreachable_workplace";
+            String kind = job.kind() == AquaristWork.Kind.FOOD_WORK ? "unreachable_bench" : job.at() != null ? "unreachable_water"
+                    : "chest".equals(key) ? "unreachable_chest" : "unreachable_workplace";
             BlockPos where = target != null ? target : workplace != null ? workplace : from;
             complain(level, kind, kind, Component.translatable("message.bettacraft.aquarist.complaint." + kind + "_from",
                     org.overengineer.bettacraft.util.Places.of(where), org.overengineer.bettacraft.util.Places.of(from)), null);
@@ -778,6 +799,7 @@ public class AquaristEntity extends PathfinderMob {
     /** M80.3: the place a job goes to, as the key of {@link #unreachable}. */
     String placeKey(AquaristWork.Job job) {
         if (!job.atWorkplace()) return String.valueOf(job.tank());
+        if (job.kind() == AquaristWork.Kind.FOOD_WORK) return "bench"; // M84
         if (job.at() != null) return "water";
         return job.kind() != AquaristWork.Kind.FETCH_WATER && chest != null ? "chest" : "workplace";
     }
@@ -1215,7 +1237,8 @@ public class AquaristEntity extends PathfinderMob {
             case FETCH_WATER, CHANGE_WATER -> AquaristWork.inBottles(level, this, job)
                     ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
                     : new ItemStack(Items.WATER_BUCKET);
-            case TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG -> new ItemStack(ModItems.FISH_BAG.get());
+            case TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, FETCH_BAGS -> new ItemStack(ModItems.FISH_BAG.get());
+            case FETCH_FOOD_SUPPLIES, FOOD_WORK -> new ItemStack(Items.GLASS_BOTTLE); // M84: the food bench
             case DEPOSIT -> ItemStack.EMPTY;
         };
     }
@@ -1496,6 +1519,8 @@ public class AquaristEntity extends PathfinderMob {
         }
         for (ItemStack b : carried) spawnAtLocation(b.copy());
         carried.clear();
+        for (ItemStack b : usedContainers) spawnAtLocation(b.copy()); // M84
+        usedContainers.clear();
     }
 
     @Override
@@ -1559,6 +1584,11 @@ public class AquaristEntity extends PathfinderMob {
             a.putBoolean("tap_water", tapWater);
             if (waterValues != null) WaterValues.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, waterValues).result().ifPresent(v -> a.put("water_values", v));
             if (waterFor != null) a.putUUID("water_for", waterFor);
+        }
+        if (!usedContainers.isEmpty()) { // M84 (F3)
+            ListTag u = new ListTag();
+            for (ItemStack s : usedContainers) u.add(s.save(registryAccess()));
+            a.put("used_containers", u);
         }
         if (!carried.isEmpty()) {
             ListTag l = new ListTag();
@@ -1631,6 +1661,8 @@ public class AquaristEntity extends PathfinderMob {
         waterFor = a.hasUUID("water_for") ? a.getUUID("water_for") : null;
         carried.clear();
         for (Tag t : a.getList("carried", Tag.TAG_COMPOUND)) ItemStack.parse(registryAccess(), t).ifPresent(carried::add);
+        usedContainers.clear();
+        for (Tag t : a.getList("used_containers", Tag.TAG_COMPOUND)) ItemStack.parse(registryAccess(), t).ifPresent(usedContainers::add);
         carriedFrom = a.hasUUID("carried_from") ? a.getUUID("carried_from") : null;
         carriedTo = a.hasUUID("carried_to") ? a.getUUID("carried_to") : null;
         lastWageDay = a.contains("wage_day") ? a.getLong("wage_day") : Long.MIN_VALUE;
