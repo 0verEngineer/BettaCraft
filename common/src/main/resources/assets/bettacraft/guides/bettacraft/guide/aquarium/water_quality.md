@@ -50,5 +50,5 @@ blocks are still open.
 
 <RecipeFor id="bettacraft:tank_lid" />
 
-Water quality and evaporation can be switched off or made gentler in the server config (`waterQuality.*`,
-`evaporation.*`).
+Water quality and evaporation can be switched off or made gentler in the server config (<Setting key="waterQuality.*"/>,
+<Setting key="evaporation.*"/>).

@@ -17,7 +17,7 @@ Die Insektenfresser des Terrariums fressen lebende Insekten, zu Hause gezüchtet
 
 * <ItemLink id="bettacraft:crickets" />: für den [Hornfrosch](horned_frog.md), den [Leopardgecko](leopard_gecko.md) und
   den [Kronengecko](crested_gecko.md). Eine **Heimchenzucht** (Weizen, Gras und Papier ergeben drei) wird nach einem Tag
-  (`food.cultureDays`) zu Heimchen, im Inventar oder in einer Truhe.
+  (<Setting key="food.cultureDays"/>) zu Heimchen, im Inventar oder in einer Truhe.
 * <ItemLink id="bettacraft:fruit_flies" /> (flugunfähige Fruchtfliegen): für die [Pfeilgiftfrösche](dart_frog.md) und den
   Kronengecko. Ein **Fruchtfliegenansatz** (eine Glasflasche mit einem Apfel, Süßbeeren oder einer Melonenscheibe ergibt
   zwei) wird nach einem Tag zu Fruchtfliegen.

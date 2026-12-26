@@ -22,7 +22,7 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 
 * Each player gets his own aquarist. He comes when **you** own at least **3 tanks** and **bred something** (any breeding
   advancement: a betta spawn, a litter, young shrimp, a clutch ...), by day, while you are **near one of your tanks** (within
-  32 blocks, at most 16 blocks above or below it, `hiredAquarist.arrivalRadius`; not far away in a cave), 10 to 20 blocks from
+  32 blocks, at most 16 blocks above or below it, <Setting key="hiredAquarist.arrivalRadius"/>; not far away in a cave), 10 to 20 blocks from
   you; he walks up to you.
 * He offers his work in the chat with two buttons, **[Hire]** and **[No, thanks]**; right-click him for the same offer in
   his window. He waits one in-game day for the answer.
@@ -56,7 +56,7 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 
 ## His tasks
 
-Right-click him: his menu has five tabs (the tab Friend only at the one who recommends friends, see below). **Work** shows his basin, bed and chest (with the buttons to assign them), the wage and the six
+Right-click him: his menu has five tabs (the tab Friend only at the one who recommends friends, see below). **Work** shows his basin, bed and chest (with the buttons to assign them), the wage and the seven
 tasks: click a task's name to switch it on or off, the number to set its level 1 to 3. **Rearing tanks** and **Tanks** are described below.
 
 | Task | What he does | Level 1 / 2 / 3 |
@@ -65,7 +65,8 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 | Water change | carries water from the reservoir at the basin (or a water source nearby) and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad; in a small tank (less than a bucket) in whole **bottles** of 250 mB, at least one, never below the minimum fill | 15 / 25 / 35 % |
 | Algae | scrapes the algae off the glass | from 50 / 30 / 15 % algae |
 | Plants | thins out floating plants and trims grown aquarium plants; plants and cuttings go into the chest | from 90 / 75 / 60 % cover, full-grown / nearly / half-grown plants |
-| Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks) | 2 / 4 / 8 per trip |
+| Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks), in **empty fish bags** (or buckets) from his chests that he brings back empty; without any he tells you and the young stay (setting <Setting key="features.aquaristNpc.bags"/>) | 2 / 4 / 8 per trip |
+| Food | breeds live food at the [food benches](../food/food_bench.md) near his basin: harvests the jars, tubs and hatcheries, refills them, works the food makers, sets up new jars and tubs | harvest / also refill and food makers / also set up |
 | Warnings | tells you in the chat what is wrong (with a map mod also as a waypoint at the tank, when your waypoint switch is on there) | sick animals and too little water / also temperature, water, hunger, crowding / also the breeding warnings |
 
 He keeps quiet about what he puts right himself: hungry animals while his feeding is on for the tank and there is food in
@@ -112,7 +113,7 @@ them (full, wrong water) or into a chest as a filled fish bag when even that fai
 He only works at tanks he may touch; he checks it again right before every job:
 
 * **your own** tanks (the owner is who placed the tank; a tank without an owner goes to the next player who opens it);
-* with **FTB Teams** the tanks of the members of your party (server config `hiredAquarist.ftbTeams`);
+* with **FTB Teams** the tanks of the members of your party (server config <Setting key="hiredAquarist.ftbTeams"/>);
 * tanks of other players only when their owner **released** them: the **A** button in the [tank menu](../aquarium/menu.md)
   (owner or operator) switches between "the owner's aquarist" (A), "every player's aquarist" (A+, for friends who share
   their aquarist's work) and "no aquarist" (A-);
@@ -127,14 +128,14 @@ foreign, locked or unwanted.
   into the **first** rearing tank in the list that takes them (the species, the salt and room). Each rearing tank can be limited to species (the
   button at its row opens a list to tick; nothing ticked: all species). The ✕ takes a tank out of the list. The rearing tank of an
   older version stays his rearing tank.
-* **Per tank** (tab **Tanks**): click a tank in the list, then switch the six tasks on or off for that tank. By default he does everything
+* **Per tank** (tab **Tanks**): click a tank in the list, then switch the six tank tasks (all but Food) on or off for that tank. By default he does everything
   at every tank he may work at; a tank with some tasks off shows "4 of 6 tasks".
 
 ![The tank menu with the aquarist button](../images/hired_aquarist_tank_menu.png)
 
 ## A team of aquarists
 
-You can have **up to 3 aquarists** (server config `hiredAquarist.maxAquarists`, up to 10; 1 = only one). Only the first
+You can have **up to 3 aquarists** (server config <Setting key="hiredAquarist.maxAquarists"/>, up to 10; 1 = only one). Only the first
 comes by himself. Every further one is a **friend** whom your aquarist recommends: the one who has worked for you longest
 (marked ★). The tab **Friend** of his menu shows each condition with ✔ / ✘ and how far you are ("a friend in 3 days"):
 
@@ -168,11 +169,11 @@ friend after 5 to 10 days and another breeding. When the team is full the tab sa
 
 ## Settings
 
-Config `features.aquaristNpc.enabled` (on by default). Off: no aquarist comes, hired ones only wait (they work again when
-it is on), the tank menu hides the button. Server config `hiredAquarist.*`: tanks needed (`minOwnTanks`, 3), how near one of them (`arrivalRadius`, 32), the wait
+Config <Setting key="features.aquaristNpc.enabled"/> (on by default). Off: no aquarist comes, hired ones only wait (they work again when
+it is on), the tank menu hides the button. Server config <Setting key="hiredAquarist.*"/>: tanks needed (`minOwnTanks`, 3), how near one of them (`arrivalRadius`, 32), the wait
 after a refusal (`returnDaysMin` 5, `returnDaysMax` 10), how long he waits for an answer (`offerDays`, 1), tanks and radius
 (`maxTanksCared` 16, `workRadius` 32, `homeRadius` 32), the wage (`wage`, `wageEmeralds` 1, `wageFood` 3,
-`unpaidDaysUntilLeave` 3, `unpaidWorkSpeed` 0.5) and FTB Teams (`ftbTeams`); the team (`features.aquaristNpc.team`, on by
+`unpaidDaysUntilLeave` 3, `unpaidWorkSpeed` 0.5) and FTB Teams (`ftbTeams`); the team (<Setting key="features.aquaristNpc.team"/>, on by
 default; off: no friend is recommended, those hired stay): `maxAquarists` 3, `friendAfterDays` 7, `tanksPerAquarist` 3,
 `friendCalmDays` 3, `friendHomeGraceDays` 5. Operators: `/bettacraft aquarist arrive [player]` lets one come now,
 `/bettacraft aquarist friend [player]` makes the first recommend his friend now.

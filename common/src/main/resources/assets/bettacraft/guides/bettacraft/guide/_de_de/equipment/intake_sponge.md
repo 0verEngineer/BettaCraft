@@ -30,8 +30,8 @@ dem Filterplatz jedes geschützten Filters einen kleinen Schwamm.
 Der [Schwammfilter](sponge_filter.md) saugt nie etwas ein. Der Reiter **Technik** des Aquarium-Menüs listet die
 Motorfilter nach Art (Gruppe **Filter**) und wie viele davon einen Schwamm haben; die Warnung dort zeigt im Tooltip, wie man
 einen anbringt (Gegenstand in die Hand, Rechtsklick auf den Filter; bei einem Filter im Unterschrank Rechtsklick auf den
-Unterschrank). Der Reiter **Zucht** warnt ebenso, solange Eier oder Jungtiere da sind. Ein Server kann die Regel abschalten (`features.breeding.fryIntake`) oder ändern
-(`internalFilters.fryIntakePerDay`).
+Unterschrank). Der Reiter **Zucht** warnt ebenso, solange Eier oder Jungtiere da sind. Ein Server kann die Regel abschalten (<Setting key="features.breeding.fryIntake"/>) oder ändern
+(<Setting key="internalFilters.fryIntakePerDay"/>).
 
 ## Bezug
 

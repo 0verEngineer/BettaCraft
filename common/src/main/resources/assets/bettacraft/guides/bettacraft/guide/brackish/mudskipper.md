@@ -38,5 +38,5 @@ Two males display to each other: the dorsal fin up, the head raised, they hop at
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in mangrove swamps, alone (spawn weight 6) (config `features.brackish.mudskipper`).
-* <ItemLink id="bettacraft:mudskipper_box" />: **Wandering trader** (rare offers): 1 for 6 emeralds (config `features.brackish.mudskipper`).
+* <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in mangrove swamps, alone (spawn weight 6) (setting <Setting key="features.brackish.mudskipper"/>).
+* <ItemLink id="bettacraft:mudskipper_box" />: **Wandering trader** (rare offers): 1 for 6 emeralds (setting <Setting key="features.brackish.mudskipper"/>).

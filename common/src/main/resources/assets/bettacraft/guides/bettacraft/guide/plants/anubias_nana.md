@@ -22,7 +22,7 @@ item_ids:
 | Grows on | the top or a side of stone, wood and decoration, the sides of the substrate (not the glass, never buried in the substrate) |
 | Light | low |
 | Full size | after about 25 days |
-| Spreads | onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`) |
+| Spreads | onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Cuttings per trim | 1 |
 
 ## Care
@@ -34,8 +34,8 @@ item_ids:
 
 * **Fishing** in jungle water: 1 % per catch (about 1 in 97 catches), instead of the fish.
 * **Fishing** in rivers: 0.97 % per catch (about 1 in 103 catches), instead of the fish.
-* **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **[Aquarist villager](../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 12 in this offer (config `features.sources.aquaristVillager`).
-* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)).
+* **Shears** on a wild plant in jungle water: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 12 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
+* **Cuttings**: shears on a grown plant give 1 cutting per trim; breaking a rhizome piece divides it; it also spreads by itself (onto free sides of the same or neighbouring blocks (setting <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

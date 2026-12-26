@@ -40,7 +40,7 @@ breed. Small water animals that get into the aquarium without a bucket (spawn eg
   jar used on the world (the ground, a pond, the sea from the shore or a boat) first asks in a small screen: *Cancel*
   keeps the animals, *Empty* lets them go. Into an aquarium they go without asking (the net brings them back).
 * **Catch guard:** for half a second after you caught an animal its container does nothing, so a second click (a
-  bouncing mouse button, a held key) does not let it go again (switch `features.equipment.catchGuard`).
+  bouncing mouse button, a held key) does not let it go again (switch <Setting key="features.equipment.catchGuard"/>).
 * **Buckets:** the sea water bucket pours like a water bucket, also into the sea and other water surfaces, into a
   cauldron, from a dispenser and into other mods' tanks and pipes.
 * **Bottles** (salt water, swamp water, infusoria, artemia nauplii): sneak + right-click (or right-click into the air)
@@ -53,10 +53,10 @@ The stocking counts **fish**. Adults count fully, the young only a little (they 
 
 | Stage | counts as | Config |
 |---|---|---|
-| egg, larva (in the nest) | 0 | `stocking.eggStocking`, `larvaStocking` |
-| fry | 0.02 | `stocking.fryStocking` |
-| juvenile | 0.1 | `stocking.juvenileStocking` |
-| subadult | 0.3 | `stocking.subadultStocking` |
+| egg, larva (in the nest) | 0 | <Setting key="stocking.eggStocking"/>, `larvaStocking` |
+| fry | 0.02 | <Setting key="stocking.fryStocking"/> |
+| juvenile | 0.1 | <Setting key="stocking.juvenileStocking"/> |
+| subadult | 0.3 | <Setting key="stocking.subadultStocking"/> |
 | adult | 1 | |
 
 A clutch of 20 young bettas is therefore 0.4 fish as fry, 2 fish as juveniles and 6 as subadults: a big brood needs a
@@ -72,7 +72,7 @@ its stage).
   (see [Health](../bettas/health.md)). The menu shows "Overcrowded!".
 * At most **6 fish per water block** fit in at all (young in their fractions: no juvenile fits into a full aquarium).
   Only adults get stressed by overcrowding.
-* An aquarium holds at most 64 animals in total, young ones included (`tank.maxEntities`).
+* An aquarium holds at most 64 animals in total, young ones included (<Setting key="tank.maxEntities"/>).
 
 ## Predators
 

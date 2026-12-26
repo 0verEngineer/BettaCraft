@@ -242,6 +242,8 @@ QUESTS = [
     ("aquarist_hired", [adv("aquarist_hired")], ["spawned"], 11.00, 1.10, 150, None),
     # ------------------------------------------------------------ M69: the friend of the hired aquarist
     ("aquarist_team", [adv("aquarist_team")], ["aquarist_hired"], 12.25, 1.75, 150, None),
+    # ------------------------------------------------------------ M84: the aquarist breeds food at a food bench
+    ("aquarist_food", [adv("aquarist_food")], ["aquarist_hired"], 12.25, 0.45, 100, None),
     # ------------------------------------------------------------ M53: the users of a tank
     ("shared_tank", [adv("shared_tank")], ["first_tank"], 0.25, 1.75, 25, None),
     # ------------------------------------------------------------ M56: terrarium plants, the dart frog tadpoles in bromeliads
@@ -288,6 +290,7 @@ OWN_FEATURES = {
     "mudskipper": ["MUDSKIPPER"], "mangrove": ["MANGROVES"], "amano": ["AMANO_SHRIMP", "BREEDING"],
     "powered_trip": ["CREATE_TRAVEL_CARE"],
     "aquarist_hired": ["AQUARIST_NPC"], "aquarist_team": ["AQUARIST_TEAM"], "shared_tank": ["TANK_USERS"],
+    "aquarist_food": ["AQUARIST_FOOD"],  # M84
     "terrarium_plants": ["TERRARIUM_PLANTS"], "bromeliad_tadpoles": ["BROMELIAD_TADPOLES"],
     "killifish": ["KILLIFISH"], "animal_watcher": ["ANIMAL_BEHAVIOUR"],  # M81
 }
@@ -347,6 +350,7 @@ REWARDS = {
     "clown_larvae": [("rotifer_culture", 2)],
     "calcium_reactor": [("coral_rubble", 16)],
     "amano": [("fish_bag", 4)],
+    "aquarist_food": [("food_bench", 2)],  # M84
     "terrarium_plants": [("neoregelia", 1), ("cushion_moss", 1)],
 }
 

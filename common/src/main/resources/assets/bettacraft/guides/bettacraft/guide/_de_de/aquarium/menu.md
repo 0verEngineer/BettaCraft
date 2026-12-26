@@ -22,7 +22,7 @@ endet mit „...“ und steht vollständig da, wenn die Maus darauf liegt.
 
 * **Name** (bis 32 Zeichen) und **Namensschild**: an oder aus, seine Position (oben oder unten, links, Mitte oder
   rechts) und die **Vorderseite** des Aquariums, auf der es sitzt. Das Schild ist schwarz mit weißer Schrift und 0,12 Blöcke
-  hoch (jeder Spieler kann es mit der Client-Config `render.signScale` größer oder kleiner stellen, 0,5 bis 2); lange
+  hoch (jeder Spieler kann es mit der Client-Config <Setting key="render.signScale"/> größer oder kleiner stellen, 0,5 bis 2); lange
   Namen bekommen eine kleinere Schrift. Der Name steht auch bei ausgeschaltetem Schild im Menü und als Überschrift in Jade, The One Probe und WTHIT.
 * **Sperre**: Wer das Aquarium gesetzt hat, ist sein Besitzer. Ist es gesperrt, dürfen nur Besitzer, seine
   Pfleger (Nutzer-Tab, unten) und Operatoren es ändern (Wasser, Tiere, Einstellungen, Innenraum); ansehen dürfen es alle anderen.
@@ -30,12 +30,12 @@ endet mit „...“ und steht vollständig da, wenn die Maus darauf liegt.
   ist, kann **niemand das Aquarium abbauen**, auch der Besitzer nicht und auch nicht im Kreativmodus: das Glas, den
   Deckel, das Licht und die Futterautomaten darauf, den Klemm-Futterautomaten an der Scheibe und den Schrank darunter.
   Wer es versucht, bekommt den Hinweis „Bruchschutz ist an“. Explosionen und Kolben lassen es ebenfalls in Ruhe
-  (Server-Config `tank.protectFromExplosionsAndPistons`, standardmäßig an). Schalter für die ganze Funktion:
-  `features.equipment.breakProtection`.
+  (Server-Config <Setting key="tank.protectFromExplosionsAndPistons"/>, standardmäßig an). Schalter für die ganze Funktion:
+  <Setting key="features.equipment.breakProtection"/>.
 * **A** (rechts neben der Sperre; nur Besitzer und Operatoren): welche [angestellten Aquaristen](../getting_started/hired_aquarist.md)
   an diesem Aquarium arbeiten dürfen: **A** der des Besitzers (und seines Teams, mit FTB Teams), **A+** die aller Spieler
   (freigegeben für Freunde, die ihren Aquaristen teilen), **A-** keiner. Ein gesperrtes Aquarium fasst kein Aquarist an.
-  Unsichtbar, solange `features.aquaristNpc.enabled` aus ist.
+  Unsichtbar, solange <Setting key="features.aquaristNpc.enabled"/> aus ist.
 * Größe, Wassermenge, Wasser- und Umgebungstemperatur, die **Zieltemperatur** (– / +).
 * Heizstäbe (oder Kühler, wenn das Ziel unter der Umgebung liegt), Futterautomat, Licht und Filter (ein **-**, wo keins
   eingebaut ist), der gespeicherte [Strom](../equipment/power.md) und was die Geräte ziehen (nur wenn der Server Strom
@@ -46,7 +46,7 @@ endet mit „...“ und steht vollständig da, wenn die Maus darauf liegt.
   darauf alle zu kleinen Schwärme). Ein höheres Menü zeigt jede Warnung, eine pro Zeile.
 * Das **Zahnrad** rechts neben dem Innenraum-Knopf öffnet die **Client-Einstellungen** von Bettacraft (dieselben wie in
   der Config-Datei `bettacraft-client.toml` und in der Mod-Liste): darunter **Alarm-Wegpunkte aller Becken**
-  (`map.showAlarmWaypoints`) und welche Karten-Mods sie zeigen (`map.journeyMap`, `map.xaerosMinimap`, `map.ftbChunks`).
+  (<Setting key="map.showAlarmWaypoints"/>) und welche Karten-Mods sie zeigen (<Setting key="map.journeyMap"/>, <Setting key="map.xaerosMinimap"/>, <Setting key="map.ftbChunks"/>).
 
 ## Tiere
 
@@ -73,7 +73,7 @@ nimmt die Gelege der Apfelschnecken vom Glas.
 ### Zustandszeichen
 
 Kleine Zeichen direkt hinter einem Namen zeigen auf einen Blick, was ein Tier braucht (Schalter
-`features.visuals.statusMarks`); unter der Maus nennt der Tooltip das Zeichen:
+<Setting key="features.visuals.statusMarks"/>); unter der Maus nennt der Tooltip das Zeichen:
 
 | Zeichen | Bedeutung |
 |---|---|
@@ -153,7 +153,7 @@ Der Nutzer-Tab (er hat in 1.43.0 den Innenraum-Tab ersetzt) zeigt, wer an diesem
 Besitzer und Pfleger tippen den Namen eines Spielers, der online ist (**Tab** ergänzt ihn, Umschalt + Tab den davor), wählen **als Pfleger** oder **als Betrachter** und
 drücken **Eintragen**; ein ausgewählter Nutzer bekommt eine andere Rolle oder wird entfernt (jeder Nutzer kann sich selbst
 austragen). Spieler in der FTB-Teams-Gruppe des Besitzers zählen als Pfleger. Der Knopf **Andere** ist die Sperre.
-Operatoren dürfen immer alles. Config-Schalter: `features.equipment.tankUsers` (aus: die Liste wird ignoriert, nur
+Operatoren dürfen immer alles. Config-Schalter: <Setting key="features.equipment.tankUsers"/> (aus: die Liste wird ignoriert, nur
 Besitzer und Sperre zählen).
 
 **Alarm-Wegpunkte:** Löst ein [Monitor-Alarm](../equipment/monitor.md) aus (oder warnt der

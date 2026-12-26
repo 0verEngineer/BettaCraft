@@ -82,7 +82,7 @@ Jade, The One Probe und WTHIT zeigen die Aufgabe eines Rohrs und was seine Leitu
 
 **Rohre pumpen nicht.** Die <ItemLink id="bettacraft:water_pump" /> zieht Wasser aus dem Block hinter ihr und drückt es in
 den Block vor ihr, **200 mB pro Tick**. Beim Setzen dorthin schauen, wohin das Wasser soll. Rechtsklick oder Schleichen +
-Mausrad: [Leistungsregler](regulator.md). Redstone hält sie an. Mit Stromkosten (`power.costs` `EASY` oder `HARD`) braucht
+Mausrad: [Leistungsregler](regulator.md). Redstone hält sie an. Mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) braucht
 sie FE (`pumpFePerTick` 8). Eine Pumpe an einer Wasserquelle mit einem Rohr zum Frischwasser-Einlass einer
 Wasserwechsel-Steuerung gibt ihr unbegrenzt Leitungswasser.
 

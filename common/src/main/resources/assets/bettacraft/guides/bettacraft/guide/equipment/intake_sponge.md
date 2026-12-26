@@ -29,8 +29,8 @@ every protected filter.
 The [sponge filter](sponge_filter.md) never sucks anything in. The tab **Devices** of the tank menu lists the motor
 filters by kind (group **Filter**) and how many of them have a sponge; hover the warning there to see how to fit one (item in
 hand, right-click the filter; for a filter in a cabinet right-click the cabinet). The tab **Breeding** warns the same
-while there are eggs or young animals. A server can switch the rule off (`features.breeding.fryIntake`) or change it
-(`internalFilters.fryIntakePerDay`).
+while there are eggs or young animals. A server can switch the rule off (<Setting key="features.breeding.fryIntake"/>) or change it
+(<Setting key="internalFilters.fryIntakePerDay"/>).
 
 ## Obtaining
 

@@ -19,7 +19,7 @@ surface as far as the tank leaves room.
 * **Planting:** right-click the tank with a mangrove propagule (it takes root on the floor under the spot you look at), or
   place the propagule on the floor inside the interior. One mangrove per four floor blocks of the tank, not too close to
   another.
-* **Growth:** six stages, one every 1.5 days in light (`brackish.mangroveStageDays`), a third faster in **brackish
+* **Growth:** six stages, one every 1.5 days in light (<Setting key="brackish.mangroveStageDays"/>), a third faster in **brackish
   water**, slowly in the dark. It needs water in the tank. The blocks of the tree are the mangrove roots, logs and leaves of
   Minecraft; they only fill water and air, nothing in the way is replaced.
 * **Over the water:** the crown is land for the tank (a paludarium) and the place where insects gather for the

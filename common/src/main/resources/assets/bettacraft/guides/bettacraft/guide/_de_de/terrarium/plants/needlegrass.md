@@ -29,12 +29,12 @@ Ein Horstgras trockener Länder mit feinen Halmen und fedrigen Grannen. Landschi
 | Breitet sich aus | nein |
 | Schere | 1 Steckling(e) pro Schnitt |
 | Gibt Feuchte ab | wenig (sie hält ihr Wasser) |
-| Landschildkröten | fressen sie (Einstellung `features.terrariumPlants.tortoiseGrazing`) |
-| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung `features.terrariumPlants.hiding`) |
+| Landschildkröten | fressen sie (Einstellung <Setting key="features.terrariumPlants.tortoiseGrazing"/>) |
+| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand in Savannen und trockenem Buschland: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand in Savannen und trockenem Buschland: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

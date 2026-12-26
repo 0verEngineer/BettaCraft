@@ -41,7 +41,7 @@ Farbformen: Wildform, Double Red, Orange Flash. Die Wildform ist dominant, Zucht
 
 ## Zucht
 
-Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kokosnussschale](../interior/decor/tubes.md) und die Schieferhöhle, dann die Laichhöhlen, die die Harnischwelse frei lassen. Bei 24–28 °C laicht es dort mit dem Männchen 15–50 Eier, bewacht Eier und Junge allein und **vertreibt jeden anderen Fisch** (Config `tankmates.behaviour.broodDefence`). Ein Weibchen ohne Höhle wird von den Besitzerinnen gejagt; ein Männchen mit einem oder mehreren Weibchen und eine Höhle für jedes. Ohne die Mutter stirbt die Brut.
+Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kokosnussschale](../interior/decor/tubes.md) und die Schieferhöhle, dann die Laichhöhlen, die die Harnischwelse frei lassen. Bei 24–28 °C laicht es dort mit dem Männchen 15–50 Eier, bewacht Eier und Junge allein und **vertreibt jeden anderen Fisch** (Config <Setting key="tankmates.behaviour.broodDefence"/>). Ein Weibchen ohne Höhle wird von den Besitzerinnen gejagt; ein Männchen mit einem oder mehreren Weibchen und eine Höhle für jedes. Ohne die Mutter stirbt die Brut.
 
 ## Haltung
 
@@ -52,10 +52,10 @@ Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kok
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,14–0,16 % pro Schwung (etwa 1 von 617–731 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,21–0,25 % pro Schwung (etwa 1 von 395–468 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 1) (Config `features.tankmates.cichlids`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 3) (Config `features.tankmates.cichlids`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 1) (Einstellung <Setting key="features.tankmates.cichlids"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.cichlids`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **[Zucht](breeding.md)**: Höhlenbrüter: das Weibchen laicht in einer kleinen Höhle und bewacht die Brut.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

@@ -25,7 +25,7 @@ Weniger Leistung heißt:
   Ausströmer bringt halb so viel Sauerstoff; der Wasserstrahl ist kürzer;
 * **weniger Energie**, wenn der Server dafür Strom verlangt (siehe [Strom](power.md));
 * **leiser:** der Sound folgt der Leistung. Jeder Spieler kann außerdem die Lautstärke je Geräteart in der Client-Config
-  einstellen (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`).
+  einstellen (<Setting key="sound.filterVolume"/>, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`).
 
-Bei 0 % steht das Gerät still. Ein Server kann den Regler abschalten (`features.power.regulator`): dann läuft alles mit
+Bei 0 % steht das Gerät still. Ein Server kann den Regler abschalten (<Setting key="features.power.regulator"/>): dann läuft alles mit
 100 %.

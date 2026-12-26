@@ -57,13 +57,13 @@ carriers give a quarter pink (or blue, or red) young, and **pink x pink breeds t
 ## Apple snail clutches
 
 A female apple snail (with a male) climbs up the glass **above the water line** and lays a pink clutch there. That needs
-air above the water: the air gap under the glass (`tank.waterHeadroom` > 0) or a tank that is not full. After 3 days 5 to
+air above the water: the air gap under the glass (<Setting key="tank.waterHeadroom"/> > 0) or a tank that is not full. After 3 days 5 to
 10 young hatch, unless you take the clutch off: aim the [aquarium net](../plants/floating_plants.md) at it, or press
 **Clutches off** in the menu.
 
 ## Notes
 
-* No snail breeds fast; every breeding speed is a config option (`invertebrates.snailBreeding`).
+* No snail breeds fast; every breeding speed is a config option (<Setting key="invertebrates.snailBreeding"/>).
 * No snails come along with plants: there are no hitchhikers.
 * 50 snails count as one fish for the [stocking](stocking.md).
 

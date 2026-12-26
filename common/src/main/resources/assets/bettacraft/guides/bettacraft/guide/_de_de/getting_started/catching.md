@@ -42,7 +42,7 @@ frei, krabbelt es davon. Alle Korallen der Mod wachsen an den Riffen warmer Ozea
 Mangroven und warmen Ozeane sind dieselben Gewässer (siehe die [Biom-Tags](../settings.md)).
 
 Die meisten Wildtiere sind wildfarben, manche tragen eine Zuchtfarbe verdeckt, und etwa 3 von 100 zeigen eine offen
-(Config `wildlife.beautifulWildChance`). Was ein neues Tier verdeckt trägt, zeigt die [Lupe](../equipment/magnifier.md).
+(Config <Setting key="wildlife.beautifulWildChance"/>). Was ein neues Tier verdeckt trägt, zeigt die [Lupe](../equipment/magnifier.md).
 Alle Spawns mit Gewicht: [Was gibt es wo](sources.md).
 
 ## Im Eimer, in der Tüte und in der Wanne

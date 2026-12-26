@@ -12,7 +12,7 @@ Besides the bettas an aquarium can hold a whole community of small animals: **sh
 **snails** crawl over the floor, the decoration, the plants and up the glass, and **dwarf clawed frogs** paddle along the
 bottom. The snails and shrimp are your **cleaning crew**: they keep the glass free of [algae](aquarium/algae.md). In the wild the
 snails and shrimp that climb the glass in a tank climb walls under water too (a river bank, a stone) and graze there for a
-while (switch `features.visuals.worldClimbing`).
+while (switch <Setting key="features.visuals.worldClimbing"/>).
 
 The **big crayfish** ([Florida crayfish](invertebrates/florida_crayfish.md), [marbled crayfish](invertebrates/marbled_crayfish.md))
 are no clean-up crew: they eat plants and small animals and catch slow fish. The vanilla **[axolotl](invertebrates/axolotl.md)**
@@ -23,7 +23,7 @@ gets our care and breeding in a cool tank.
 ## In short
 
 * Shrimp, crayfish and snails live in the tank as data, not as single entities: up to 200 per tank (config
-  `invertebrates.maxCrittersPerTank`). You see each of them as a small model in the aquarium.
+  <Setting key="invertebrates.maxCrittersPerTank"/>). You see each of them as a small model in the aquarium.
 * They come in a [fish bag](bettas.md) (up to 16 of one species per bag). Right-click the tank with the bag to put them
   in; the [aquarium net](plants/floating_plants.md) or the button on the **Small animals** page of the animals tab
   takes one out again.

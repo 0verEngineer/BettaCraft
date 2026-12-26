@@ -49,5 +49,5 @@ Bei 18–24 °C laicht eine Gruppe im Frühsommer über Pflanzen (oder einem Lai
 
 ## Bezug
 
-* **Fahrender Händler** (seltene Angebote): 1 für 16 Smaragde (Config `features.ponds.pondFish`).
+* **Fahrender Händler** (seltene Angebote): 1 für 16 Smaragde (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).

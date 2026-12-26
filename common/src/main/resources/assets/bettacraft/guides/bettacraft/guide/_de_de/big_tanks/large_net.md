@@ -17,7 +17,7 @@ Der Kescher für **große Tiere** (Riesenwelse, Haie, Rochen, Delfine). Er brauc
 
 * **An einem wilden großen Tier:** Rechtsklick fängt es.
 * **Im offenen Wasser:** wie der Aquarienkescher geschwungen holt er ab und zu ein großes Tier dieses Gewässers heraus
-  (standardmäßig 4 % pro Schwung, `bigAnimalRules.largeNetChance`); siehe den Bezug jedes großen Tiers.
+  (standardmäßig 4 % pro Schwung, <Setting key="bigAnimalRules.largeNetChance"/>); siehe den Bezug jedes großen Tiers.
 * Kleine Fische kommen mit dem [Kescher](../equipment/tank_net.md) in einen Fischbeutel.
 
 ## Bezug

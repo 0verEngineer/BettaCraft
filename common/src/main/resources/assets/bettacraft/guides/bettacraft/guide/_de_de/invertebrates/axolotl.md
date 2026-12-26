@@ -13,14 +13,14 @@ feature: foreignAnimals.axolotlCare
 
 Der **Vanilla-Axolotl** kann in einem Bettacraft-Aquarium leben (mit seinem Eimer einsetzen). Er bleibt das Vanilla-Tier
 mit Modell und Eimer, andere Mods funktionieren also weiter mit ihm, aber im Becken bekommt er **unsere Pflege und Zucht**
-(Einstellung `features.foreignAnimals.axolotlCare`).
+(Einstellung <Setting key="features.foreignAnimals.axolotlCare"/>).
 
 ## Kühles Wasser
 
 * Axolotl stammen aus den kalten Seen Mexikos: **15 bis 20 °C** sind richtig. Die meisten Biome sind wärmer, das Becken
   braucht also einen [Kühler](../equipment/coolers.md) (oder ein kaltes Biom).
 * Ab **21 °C** sind sie gestresst und vermehren sich nicht (das Beckenprotokoll sagt es). Über **23 °C** verlieren sie
-  Gesundheit, umso mehr, je wärmer es ist (`invertebrates.axolotlHeatDamage`, 1 Lebenspunkt je Grad und Tag). Ein
+  Gesundheit, umso mehr, je wärmer es ist (<Setting key="invertebrates.axolotlHeatDamage"/>, 1 Lebenspunkt je Grad und Tag). Ein
   tropisches Betta-Becken (26 °C) ist nichts für sie.
 * Sie sind Räuber: Sie jagen kleine Fische und Brut, wie in Vanilla. Am besten unter sich halten.
 
@@ -28,9 +28,9 @@ mit Modell und Eimer, andere Mods funktionieren also weiter mit ihm, aber im Bec
 
 * Zwei erwachsene Axolotl in Wasser von 15–20 °C legen **Eier an die Pflanzen** des Beckens (fein- und breitblättrige
   Pflanzen, Moos); ohne Pflanzen gibt es keine Eier. Ein Gelege zur Zeit, danach ruhen die Eltern eine Weile.
-* Nach etwa 1,5 Tagen (`invertebrates.axolotlEggDays`) schlüpfen 3 bis 6 **Larven**: Baby-Axolotl, die wie in Vanilla
+* Nach etwa 1,5 Tagen (<Setting key="invertebrates.axolotlEggDays"/>) schlüpfen 3 bis 6 **Larven**: Baby-Axolotl, die wie in Vanilla
   heranwachsen. Der Kescher nimmt die Eier ab.
-* Die Zuchtgeschwindigkeit ist `invertebrates.axolotlBreeding`.
+* Die Zuchtgeschwindigkeit ist <Setting key="invertebrates.axolotlBreeding"/>.
 
 ## Farben
 

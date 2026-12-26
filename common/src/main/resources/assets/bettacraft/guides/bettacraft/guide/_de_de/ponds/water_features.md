@@ -54,7 +54,7 @@ rechtsklicken** (jeder Stein, Bretter, Ziegel, Stämme, auch aus anderen Mods). 
 Kreativmodus); die Form bleibt, gezeichnet mit den Texturen dieses Blocks. Ein anderer Block tauscht ihn und gibt den alten
 zurück; die **Rohrzange** oder ein **Schleich-Klick mit leerer Hand** nimmt ihn ab, und beim Abbauen fällt er heraus. Glas, Laub,
 Stufen, Blöcke mit Blockobjekt und Bettacrafts eigene Blöcke werden abgelehnt (sie werden wie üblich gesetzt; zum Setzen an ein
-Wasserspiel schleichen). Schalter: `features.ponds.waterFeatureDisguise`.
+Wasserspiel schleichen). Schalter: <Setting key="features.ponds.waterFeatureDisguise"/>.
 
 ![Eine Kaskade aus Andesit, Tiefenschieferziegeln und Eichenbrettern neben der einfachen, und ein getarnter Speier](../images/water_features_disguised.png)
 
@@ -62,13 +62,13 @@ Wasserspiel schleichen). Schalter: `features.ponds.waterFeatureDisguise`.
 
 * **Eine Pumpenseite mit der Rolle „Wasserspiel“:** eine Seite der Teichpumpe auf diese Rolle stellen (siehe
   [Teichpumpe](pond_pump.md)). Die Rohre an dieser Seite tragen das Wasser zu jedem Wasserspiel an ihnen. Sie **teilen sich die
-  Rate des Rohrs**, jedes mit höchstens `ponds.waterFeatureFlow` mB/t (standardmäßig 40).
+  Rate des Rohrs**, jedes mit höchstens <Setting key="ponds.waterFeatureFlow"/> mB/t (standardmäßig 40).
 * **Der Auslass eines Multiblock-Filters:** ein Wasserspiel an der Leitung des Auslasses wird vom Filter gespeist und läuft mit
   dem Durchfluss des Filters. Das zurückkehrende Wasser fällt durch das Wasserspiel in den Teich.
 
 ## Wirkung und Strom
 
-Jedes laufende Wasserspiel bringt dem Teich `ponds.waterFeatureOxygen` (standardmäßig 5) mal sein **Gewicht** mal seinen Anteil
+Jedes laufende Wasserspiel bringt dem Teich <Setting key="ponds.waterFeatureOxygen"/> (standardmäßig 5) mal sein **Gewicht** mal seinen Anteil
 am vollen Durchfluss (Durchfluss / 40 mB/t, höchstens 1) an Sauerstoff:
 
 | Wasserspiel | Gewicht |
@@ -77,7 +77,7 @@ am vollen Durchfluss (Durchfluss / 40 mB/t, höchstens 1) an Sauerstoff:
 | Springbrunnen | 1,5 |
 | Kaskade | 1 für den ersten Stein, +0,5 für jeden weiteren (höchstens 3) |
 
-Mit Stromkosten (`power.costs` `EASY` oder `HARD`) nimmt die Teichpumpe `ponds.waterFeatureFe` (standardmäßig 4) FE/t für jedes
+Mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) nimmt die Teichpumpe <Setting key="ponds.waterFeatureFe"/> (standardmäßig 4) FE/t für jedes
 Wasserspiel, das sie speist (die Pumpe hat dafür einen FE-Speicher). Von einem Filter gespeiste Wasserspiele kosten nichts
 extra.
 
@@ -90,7 +90,7 @@ Die Overlays (Jade, WTHIT, The One Probe) und der Reiter Technik des Teichmenüs
 * **Kein Wasser:** der Teich ist zu niedrig, oder der Filter pumpt nicht.
 * **Der Pumpe fehlt FE:** mit Stromkosten hat die Pumpe zu wenig Energie.
 * **Sein Wasser fällt nicht in den Teich:** der Bogen oder die letzte Stufe landet woanders.
-* **Ausgeschaltet:** `features.ponds.waterFeatures` ist aus.
+* **Ausgeschaltet:** <Setting key="features.ponds.waterFeatures"/> ist aus.
 
 Mit `features.ponds.waterFeatures = false` fehlen sie in den Rezepten, und gesetzte stehen trocken.
 

@@ -48,8 +48,8 @@ Bei 18–26 °C gräbt das Männchen eine Nestgrube im Grund; das Paar bewacht E
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,21–0,24 % pro Schwung (etwa 1 von 412–488 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,39–0,46 % pro Schwung (etwa 1 von 217–257 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
-* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 3) (Config `features.ponds.pondFish`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.ponds.pondFish"/>).
+* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut.
 

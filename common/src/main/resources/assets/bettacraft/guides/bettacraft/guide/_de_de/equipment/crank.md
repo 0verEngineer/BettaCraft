@@ -24,25 +24,25 @@ Die Kurbel an einem [Unterschrank](cabinet.md) unter einem Becken oder an einem 
 lädt den **einen Energiespeicher** des Beckens (siehe [Strom](power.md)), denselben Speicher, den FE-Kabel laden. Alle
 Geräte des Beckens laufen damit: Filter, Heizer und Kühler, Heizmatten, Lichter, Luftpumpen, Sprühanlagen.
 
-* Jeder Klick gibt **6.500 FE** in den Speicher (`power.crankFePerClick`). Etwa **100 Klicks, 20 Sekunden** Halten,
-  betreiben ein mittleres Becken (2 x 2 x 2 mit Filter, Licht und Heizer) **einen Spieltag** auf `power.costs` `EASY`; auf
+* Jeder Klick gibt **6.500 FE** in den Speicher (<Setting key="power.crankFePerClick"/>). Etwa **100 Klicks, 20 Sekunden** Halten,
+  betreiben ein mittleres Becken (2 x 2 x 2 mit Filter, Licht und Heizer) **einen Spieltag** auf <Setting key="power.costs"/> `EASY`; auf
   `HARD` dauert dasselbe dreimal so lange, und der Speicher reicht ein Drittel Tag.
 * Die Aktionsleiste zeigt den Speicher in Prozent, sein FE und wie viele Stunden er beim Verbrauch des Beckens reicht.
   Ist er voll, sagt sie es.
 * Ein Schrank, der unter keinem Becken steht (und an keine Schränke eines Beckens angebaut ist), und ein Filter, der an
   keinem Becken hängt, haben nichts zu laden.
-* Mit `power.costs` `OFF` braucht kein Gerät Strom, und die Kurbel hat dort nichts zu tun.
+* Mit <Setting key="power.costs"/> `OFF` braucht kein Gerät Strom, und die Kurbel hat dort nichts zu tun.
 
 ## Geräte mit eigener Feder
 
-**Mit `power.costs` `OFF`** brauchen sie nur zwei Maschinen: sie haben keinen anderen Antrieb.
+**Mit <Setting key="power.costs"/> `OFF`** brauchen sie nur zwei Maschinen: sie haben keinen anderen Antrieb.
 
 * [Futtermaschine](../food/food_maker.md) und [Düngermaschine](../plants/fertilizer_maker.md): eine volle Feder arbeitet
   einen Tag.
 * Jedes andere Gerät läuft einfach, ohne Strom und ohne Aufziehen.
 
-**Mit `power.costs` `EASY` oder `HARD`** lassen sich die Geräte ohne Becken statt mit FE aufziehen
-(`features.power.winding`):
+**Mit <Setting key="power.costs"/> `EASY` oder `HARD`** lassen sich die Geräte ohne Becken statt mit FE aufziehen
+(<Setting key="features.power.winding"/>):
 
 | Gerät | Feder |
 |---|---|
@@ -62,9 +62,9 @@ Eine Ladung ist ein Spieltag Arbeit eines Geräts und braucht etwa fünf Sekunde
 zu FE in seinem Speicher (10 FE für jeden Tick Arbeit eines Geräts, den sie hielten), auch über die Kapazität des
 Speichers hinaus: nichts geht verloren.
 
-Die Einstellungen stehen in der Server-Config: `power.crankFePerClick` (6500) für die Becken, und im Abschnitt `winding`
+Die Einstellungen stehen in der Server-Config: <Setting key="power.crankFePerClick"/> (6500) für die Becken, und im Abschnitt `winding`
 `ticksPerCharge` (24000), `clicksPerCharge` (25) und die Ladungen jedes Geräts (`multiblockFilterCharges` 6, ...). Der
-Schalter `features.power.tankCrank` schaltet die Kurbel an Becken ab (dann lädt sie nur FE).
+Schalter <Setting key="features.power.tankCrank"/> schaltet die Kurbel an Becken ab (dann lädt sie nur FE).
 
 ## Bezug
 

@@ -34,7 +34,7 @@ The red racer nerite (*Vittina waigiensis*, "Red Racer") from Indonesia: orange,
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 1.4–1.6 % per swing (about 1 in 64–70 swings).
-* **Wild** in mangrove swamps, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.wildSpawns`).
-* **Wandering trader** (rare offers): 2 for 4 emeralds; one of 2 in this offer (config `features.invertebrates.snailColors`).
+* **Wild** in mangrove swamps, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.wildSpawns"/>).
+* **Wandering trader** (rare offers): 2 for 4 emeralds; one of 2 in this offer (setting <Setting key="features.invertebrates.snailColors"/>).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

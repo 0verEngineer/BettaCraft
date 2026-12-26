@@ -34,13 +34,13 @@ Strom.
   Kanals mit **-** und **+** einstellen (Schleichen: um 10; 0 = aus). Das Fenster zeigt, was die Pumpe tut, und
   Kalzium, Alkalinität, Magnesium und Spurenelemente des Beckens.
 * Sie **dosiert nur in Meerwasser** (ab 20 ‰). Süß- und Brackwasserbecken bleiben unberührt.
-* Ein Kanister fasst 500 mL (`dosing.canisterMl`). Leer wird er zum leeren Kanister: im Werkbankraster nachfüllen.
+* Ein Kanister fasst 500 mL (<Setting key="dosing.canisterMl"/>). Leer wird er zum leeren Kanister: im Werkbankraster nachfüllen.
   Trichter setzen volle Kanister ein und holen leere heraus; ein Komparator liest, wie voll der leerste Kanister ist.
 
 ## Wie viel?
 
 Ein mL Lösung hebt einen Block Wasser um 2 mg/L Kalzium, 0,07 °dKH Alkalinität, 4 mg/L Magnesium oder 15 %
-Spurenelemente (`dosing.*PerMl`): Ein Becken mit 40 Wasserblöcken bekommt mit 10 mL Kalzium am Tag 0,5 mg/L am Tag.
+Spurenelemente (<Setting key="dosing.*"/>): Ein Becken mit 40 Wasserblöcken bekommt mit 10 mL Kalzium am Tag 0,5 mg/L am Tag.
 Ein paar Tage die Werte im Fenster oder im [Beckenmenü](../aquarium/menu.md) beobachten und nachstellen:
 
 * **Kalzium und Alkalinität** in etwa **gleichen mL**: Die Steinkorallen verbrauchen sie in diesem Verhältnis.

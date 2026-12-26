@@ -26,7 +26,7 @@ Stein setzen. Eine Koralle wächst über die Tage Stufe für Stufe, wenn die Bed
 Alle Korallen der Mod und die Blasenanemone wachsen auch **wild an den Riffen warmer Ozeane**, als große Kolonien
 zwischen den Vanilla-Korallen (neue Chunks; auch in warmen Ozeanen von Biome-Mods, `#bettacraft:coral_reef_biomes`). Rechtsklick mit der **Schere** auf eine Kolonie: Ein Ableger für dein
 Meerwasserbecken fällt ab, und die Kolonie wächst nach einer Weile nach. Abgebaut lässt eine Kolonie nichts fallen (mit
-Behutsamkeit: sich selbst, für ein eigenes Riff unter Wasser). Config-Schalter: `features.corals.wildCorals`.
+Behutsamkeit: sich selbst, für ein eigenes Riff unter Wasser). Config-Schalter: <Setting key="features.corals.wildCorals"/>.
 
 ## Arten
 
@@ -69,5 +69,5 @@ aus (und wächst nicht mehr). Die Farbe folgt über etwa zwei Tage.
   Lobophyllia, Blasenkoralle → Hammerkoralle, Feuerkoralle → Acropora, Hornkoralle → Lederkoralle.
 * Der **fahrende Händler** verkauft Krustenanemonen, Scheibenanemonen, Sternpolypen und die Anemone; der
   [Kescher](reef_animals.md) bringt auf einem warmen Riff manchmal einen Ableger hoch.
-* Vanilla-Korallenblöcke, -Korallen und -Fächer leben auch im Innenraum. Mit der Config `saltwater.vanillaCoralsNeedSalt`
+* Vanilla-Korallenblöcke, -Korallen und -Fächer leben auch im Innenraum. Mit der Config <Setting key="saltwater.vanillaCoralsNeedSalt"/>
   sterben sie im Süßwasser wie an Land (standardmäßig aus, damit dekorierte Süßwasserbecken bleiben, wie sie sind).

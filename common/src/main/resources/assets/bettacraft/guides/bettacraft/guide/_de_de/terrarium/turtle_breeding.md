@@ -23,7 +23,7 @@ wo der Boden Land ist (ein trockenes Terrarium). Stein, Kies, Holz oder Land unt
 Logbuch sagt es einmal am Tag).
 
 Dort legt es **2 bis 6 Eier** (je nach Art), halb vergraben: du siehst sie in der Miniatur und als Block im
-[Innenraum](../interior.md). Danach wartet es 4 Spieltage (`terrarium.clutchIntervalDays`).
+[Innenraum](../interior.md). Danach wartet es 4 Spieltage (<Setting key="terrarium.clutchIntervalDays"/>).
 
 Es legt nicht, solange seine Schlüpflinge das Becken **überfüllen** würden (der Besatz zählt Wasser und Land, die Eier mit).
 Beim Schlüpfen kommen nur so viele heraus, wie die harte Grenze des Beckens erlaubt; die anderen sterben im Ei.
@@ -47,7 +47,7 @@ Luft. Wärmer schlüpft auch schneller.
 Die Moschusschildkröte hat das Muster ihrer Gattung (*Sternotherus*): Weibchen an **beiden** Enden, Männchen in der Mitte.
 Bei den anderen gilt: kühl gibt Männchen, warm gibt Weibchen. Unter 18 °C entwickeln sich die Eier nicht (sie warten); über
 36 °C sterben die Embryonen; Wasser über dem Nest ertränkt sie. Wer die Eier im Innenraum abbaut, zerstört sie. Jedes Gelege
-hat einen festen Zufallswert: es gibt immer dieselben Jungen. Die Config `terrarium.incubationSpeed` beschleunigt die Brut.
+hat einen festen Zufallswert: es gibt immer dieselben Jungen. Die Config <Setting key="terrarium.incubationSpeed"/> beschleunigt die Brut.
 
 Jeder Schlüpfling bekommt die Varietät seiner Mutter oder seines Vaters (die Schmuckschildkröte: Rot- oder Gelbwange). Ein
 Schlüpfling ist klein (etwa ein Drittel eines ausgewachsenen Tiers) und wächst in 4 bis 8 Spieltagen heran; sein Geschlecht
@@ -65,5 +65,5 @@ Gras, Farn, Margerite).
 
 ## Einstellungen
 
-Common-Config `features.turtles.breeding` (aus: keine neuen Gelege; gelegte schlüpfen noch). Server-Config
-`terrarium.incubationSpeed`, `terrarium.clutchIntervalDays`, `terrarium.brumation`, `terrarium.brumationBelow`.
+Common-Config <Setting key="features.turtles.breeding"/> (aus: keine neuen Gelege; gelegte schlüpfen noch). Server-Config
+<Setting key="terrarium.incubationSpeed"/>, <Setting key="terrarium.clutchIntervalDays"/>, <Setting key="terrarium.brumation"/>, <Setting key="terrarium.brumationBelow"/>.

@@ -49,5 +49,5 @@ At 18–24 °C a group spawns over plants (or a spawning mop) in early summer; t
 
 ## Obtaining
 
-* **Wandering trader** (rare offers): 1 for 16 emeralds (config `features.ponds.pondFish`).
+* **Wandering trader** (rare offers): 1 for 16 emeralds (setting <Setting key="features.ponds.pondFish"/>).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).

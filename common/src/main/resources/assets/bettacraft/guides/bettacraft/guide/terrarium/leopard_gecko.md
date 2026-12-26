@@ -26,7 +26,7 @@ yellow, black-spotted ground gecko with a fat tail (its fat store) and eyelids. 
 | Food | [crickets](feeder_insects.md) |
 | Stocking | 2 bettas |
 
-* By day it hides under the decoration and among grown [terrarium plants](plants.md) (`features.terrariumPlants.hiding`).
+* By day it hides under the decoration and among grown [terrarium plants](plants.md) (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## Breeding
 
@@ -41,4 +41,4 @@ Every few days it sheds its skin: half a day pale and patchy, it hides more and 
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in deserts and badlands, alone (spawn weight 4) (config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in deserts and badlands, alone (spawn weight 4) (setting <Setting key="features.terrariums.wildHerps"/>).

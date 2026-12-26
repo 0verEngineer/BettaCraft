@@ -44,15 +44,15 @@ einem Wasserstrahl** aus dem Maul **von den Blättern über dem Wasser**.
   freigelassen (6 je Item, höchstens 24), und der Schützenfisch schießt sie eine nach der anderen ab, jede eine Mahlzeit.
 * **Insekten an den Pflanzen:** Tagsüber kommen Insekten zu Pflanzen über einem offenen Becken: Blätter, Blumen oder
   Setzlinge oben auf dem Becken, die Krone einer [Mangrove](mangroves.md) über dem Wasser, das Land eines Paludariums
-  (`brackish.archerfishInsectsPerDay`).
+  (<Setting key="brackish.archerfishInsectsPerDay"/>).
 * Ab und zu **spritzt er einen Spieler an**, dessen Kopf über seinem offenen Becken ist: harmlos, es löscht nur ein Feuer
-  (`brackish.archerfishSplashChance`).
+  (<Setting key="brackish.archerfishSplashChance"/>).
 * Er nimmt auch Pellets und Lebendfutter wie die anderen Fische.
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 3,3–4 % pro Schwung (etwa 1 von 25–30 Schwüngen), 1–4 auf einmal.
-* **Wild** in Mangrovensümpfen, in Gruppen von 3–3 (Spawn-Gewicht 3) (Config `features.brackish.archerfish`).
+* **Wild** in Mangrovensümpfen, in Gruppen von 3–3 (Spawn-Gewicht 3) (Einstellung <Setting key="features.brackish.archerfish"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 15 Smaragde; eins von 16 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

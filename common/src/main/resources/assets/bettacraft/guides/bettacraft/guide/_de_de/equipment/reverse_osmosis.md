@@ -26,7 +26,7 @@ gemischt ergibt es jede gewünschte Härte.
 
 * **Wasser hinein**: über Rohre an jeder Seite, einen Wassereimer (oder Meerwasser: Die Membran hält das Salz zurück)
   oder einen **Wasserquellblock daneben** (endlos, wie ein Wasserhahn).
-* **Sie läuft einfach**, ohne Strom und ohne Wasserdruck, langsam: 1 mB Osmosewasser pro Tick (`osmosis.roRate`).
+* **Sie läuft einfach**, ohne Strom und ohne Wasserdruck, langsam: 1 mB Osmosewasser pro Tick (<Setting key="osmosis.roRate"/>).
 * **Mit [Stromkosten](power.md) und FE** macht ihre Druckpumpe sie **viermal schneller** (`roPumpBoost`,
   `roPumpFe` 20 FE/t). Ohne FE läuft sie langsam weiter.
 * **Ausbeute**: Für jeden Teil Osmosewasser fließen drei Teile **Abwasser** ab (`roWastePerPart`). Es geht in ein Rohr
@@ -45,7 +45,7 @@ Die Rotation von Create treibt sie nicht an (keine feste Abhängigkeit von Creat
 Ein Wasserwechsel mit Osmosewasser mischt dessen Werte ins Aquarium (TDS und pH nach Volumen, siehe
 [Wasser als Flüssigkeit](../aquarium/water_fluids.md)).
 
-`features.osmosis.enabled` (Common-Config) schaltet die Anlage ab.
+<Setting key="features.osmosis.enabled"/> (Common-Config) schaltet die Anlage ab.
 
 ## Bezug
 

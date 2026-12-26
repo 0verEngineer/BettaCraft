@@ -40,7 +40,7 @@ The yellow tang (*Zebrasoma flavescens*) from the reefs of Hawaii: a bright yell
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 0.84–1 % per swing (about 1 in 99–119 swings).
-* **Wild** in warm oceans (coral reefs), alone (spawn weight 3) (config `features.saltwater.reefFish`).
+* **Wild** in warm oceans (coral reefs), alone (spawn weight 3) (setting <Setting key="features.saltwater.reefFish"/>).
 * **Wandering trader** (rare offers): 2 for 9 emeralds; one of 6 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

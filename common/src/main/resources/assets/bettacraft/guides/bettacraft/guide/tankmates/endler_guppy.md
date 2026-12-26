@@ -42,7 +42,7 @@ father to his sons only), swords, orange or yellow tails with coloured edges. St
 Bar, Japan Blue, Yellow Tail. They cross with guppies, the young are hybrids. Everything about it:
 [Guppy Genetics](guppy_genetics.md).
 
-With `features.tankmates.livebearerGenetics` off the old fixed varieties show: Wild type, Tiger, Black Bar.
+With <Setting key="features.tankmates.livebearerGenetics"/> off the old fixed varieties show: Wild type, Tiger, Black Bar.
 
 ## Breeding
 
@@ -52,8 +52,8 @@ At 24–29 °C a female with a male gets pregnant and gives birth to 4–12 youn
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.41–0.49 % per swing (about 1 in 206–244 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.17–0.2 % per swing (about 1 in 494–585 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–3 (spawn weight 3) (config `features.tankmates.wildSpawns`).
-* **Wild** in jungle water, in groups of 3–3 (spawn weight 2) (config `features.tankmates.wildSpawns`).
+* **Wild** in rivers, in groups of 3–3 (spawn weight 3) (setting <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in jungle water, in groups of 3–3 (spawn weight 2) (setting <Setting key="features.tankmates.wildSpawns"/>).
 * **Wandering trader** (usual offers): 6 for 3+ emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Bears live young.
 

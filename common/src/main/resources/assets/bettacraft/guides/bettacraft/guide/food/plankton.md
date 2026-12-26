@@ -17,7 +17,7 @@ item_ids:
 
 The food chain of the [clownfish larvae](../saltwater/reef_animals.md): **phytoplankton** (microalgae) feeds the
 **rotifers**, the rotifers feed the larvae; later the larvae also take [artemia nauplii](fry_food.md). Switch:
-`features.saltwater.larvaRearing`.
+<Setting key="features.saltwater.larvaRearing"/>.
 
 ## Phytoplankton
 
@@ -44,7 +44,7 @@ the reef line of the water tab.
 
 ## The clownfish larvae
 
-After hatching the clownfish larvae drift for **three days** (`reef.clownLarvaDays`) before they settle as young fish:
+After hatching the clownfish larvae drift for **three days** (<Setting key="saltwater.clownLarvaDays"/>) before they settle as young fish:
 
 | Larva days | Eats |
 |---|---|
@@ -52,7 +52,7 @@ After hatching the clownfish larvae drift for **three days** (`reef.clownLarvaDa
 | second half | rotifers or artemia nauplii |
 
 Each larva eats a twentieth of a portion a day (a bottle is 4 portions). Fed they mostly survive (about 80 %); without food only
-**5 %** (`reef.clownLarvaSurvival`), so a clutch of 30 gives one or two. When larvae raised on rotifers settle, the log says
+**5 %** (<Setting key="saltwater.clownLarvaSurvival"/>), so a clutch of 30 gives one or two. When larvae raised on rotifers settle, the log says
 so (advancement "Rotifer Rearing").
 
 **The routine:** start phytoplankton and a rotifer culture when the clownfish pair spawns (the eggs need a day and a half), dose
@@ -60,7 +60,7 @@ phytoplankton, then a bottle of rotifers every day, later artemia nauplii.
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:rotifer_culture" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 5 in this offer (config `features.sources.aquaristVillager`).
+* <ItemLink id="bettacraft:rotifer_culture" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 5 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 
 Crafting:
 

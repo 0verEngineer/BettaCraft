@@ -84,7 +84,7 @@ without a cable and adds what is missing (from 50 mB on, up to 1,000 mB a step).
 refused, so the salt of a [reef tank](../saltwater.md) stays where it was. Without a sensor it only changes water; without the
 controller a sensor only measures.
 
-With power costs (`power.costs` `EASY` or `HARD`) it needs FE (8 FE per 100 mB). Switches: `features.pipes.autoWaterChange`,
+With power costs (<Setting key="power.costs"/> `EASY` or `HARD`) it needs FE (8 FE per 100 mB). Switches: <Setting key="features.pipes.autoWaterChange"/>,
 `topOff`, `filterWater` (serving a multiblock filter).
 
 ## Obtaining

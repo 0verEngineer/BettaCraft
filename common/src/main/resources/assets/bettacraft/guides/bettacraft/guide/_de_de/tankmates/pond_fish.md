@@ -14,7 +14,7 @@ feature: ponds.pondFish
 Die Fische der Gartenteiche und des kühlen Wassers: **Koi** und **Goldfisch** mit ihren Farbschlägen, der **Shubunkin**, die
 heimischen **Moderlieschen**, **Bitterling**, **Dreistachliger Stichling** und **Goldorfe**, der **Gemeine Sonnenbarsch** und für
 kühles Salzwasser der **Garibaldi-Riffbarsch**. Es sind robuste Kaltwasserfische: kein Heizer, aber zu kühl für ein Betta-Becken.
-Sie leben in großen Becken und in Teichen (`features.ponds.pondFish`).
+Sie leben in großen Becken und in Teichen (<Setting key="features.ponds.pondFish"/>).
 
 * Der **Koi** ist ein großes Tier (0,8 m): er braucht ein großes Becken (10 × 5 × 3 Blöcke) oder einen Teich und kommt in der
   Transportwanne.

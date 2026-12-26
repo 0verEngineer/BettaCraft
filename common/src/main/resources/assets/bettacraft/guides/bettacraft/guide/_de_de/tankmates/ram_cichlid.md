@@ -44,7 +44,7 @@ blauen Glanzpunkten, **German Blue** ein kräftigeres Blau als die Wildform, ein
 
 ## Zucht
 
-Bei 27–30 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen einen **flachen Stein** (die ebene Oberseite eines Steins oder Schiefers in der unteren Wasserhälfte; sonst eine Grube im Bodengrund) und laichen dort 20–60 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config `tankmates.behaviour.broodDefence`). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
+Bei 27–30 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen einen **flachen Stein** (die ebene Oberseite eines Steins oder Schiefers in der unteren Wasserhälfte; sonst eine Grube im Bodengrund) und laichen dort 20–60 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config <Setting key="tankmates.behaviour.broodDefence"/>). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
 
 ## Haltung
 
@@ -59,10 +59,10 @@ Bei 27–30 °C findet sich ein Paar: Das Männchen und das nächste freie Weibc
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,41–0,49 % pro Schwung (etwa 1 von 206–244 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 659–780 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 3) (Config `features.tankmates.cichlids`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.cichlids`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.cichlids"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.cichlids`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **[Zucht](breeding.md)**: Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

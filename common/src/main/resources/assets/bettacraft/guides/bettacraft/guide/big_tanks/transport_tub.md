@@ -13,7 +13,7 @@ item_ids:
 <ItemImage id="bettacraft:transport_tub" scale="2" />
 
 Carries **one big animal** with all its data. It is heavy: while a full tub is in your inventory you walk 35 % slower
-(`bigAnimalRules.tubSlowness`).
+(<Setting key="bigAnimalRules.tubSlowness"/>).
 
 * **Fill it:** the [large net](large_net.md) or a [steel leader](steel_leader.md) catch into it; in the tank menu the
   take-out buttons put a big animal into it; a big animal you caught before (not a wild one) can be scooped up with it.

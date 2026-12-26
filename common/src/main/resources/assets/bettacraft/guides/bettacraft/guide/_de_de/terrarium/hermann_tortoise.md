@@ -43,14 +43,14 @@ Dreikielschildkröten fressen es auch.
 
 Sie **frisst** auch die essbaren [Terrarienpflanzen](plants_dry.md) ihres Beckens (Feigenkaktus, Mauerpfeffer, Moskitogras und
 Federgras), wenn sie einen halben Tag nichts gefressen hat: die Pflanze verliert eine Stufe und die Schildkröte ist satt. Ein gut
-bepflanztes Wüstenterrarium ernährt sie zum Teil selbst (`features.terrariumPlants.tortoiseGrazing`).
+bepflanztes Wüstenterrarium ernährt sie zum Teil selbst (<Setting key="features.terrariumPlants.tortoiseGrazing"/>).
 
 ## Winterstarre
 
 In der Natur verschläft die Landschildkröte den Winter. Im Becken tut sie dasselbe: Fällt die **Luft unter 12 °C**
-(`terrarium.brumationBelow`), geht sie in **Winterstarre**: Kopf und Beine in den Panzer gezogen, sie bewegt sich nicht,
+(<Setting key="terrarium.brumationBelow"/>), geht sie in **Winterstarre**: Kopf und Beine in den Panzer gezogen, sie bewegt sich nicht,
 frisst nicht und wird nicht hungriger, und die Kälte schadet ihr nicht. Sie erwacht, wenn die Luft wieder 2 K wärmer ist.
-Nur **Frost** (Luft unter 2 °C) schadet ihr trotzdem. Mit `terrarium.brumation` aus schadet ihr die Kälte wie jeder anderen
+Nur **Frost** (Luft unter 2 °C) schadet ihr trotzdem. Mit <Setting key="terrarium.brumation"/> aus schadet ihr die Kälte wie jeder anderen
 Schildkröte.
 
 Der Klima-Reiter zeigt „in Winterstarre“; das Logbuch notiert Anfang und Ende. Ein Weibchen in Winterstarre legt keine Eier.
@@ -66,7 +66,7 @@ Sie zieht Kopf und Beine ein, wenn sie verletzt wird, wenn du zu ihr läufst und
 
 ## Bezug
 
-* <ItemLink id="bettacraft:hermann_tortoise_box" />: **Wild** in Savannen und trockenem Buschland, einzeln (Spawn-Gewicht 4) (Config `features.turtles.wildSpawns`).
+* <ItemLink id="bettacraft:hermann_tortoise_box" />: **Wild** in Savannen und trockenem Buschland, einzeln (Spawn-Gewicht 4) (Einstellung <Setting key="features.turtles.wildSpawns"/>).
 
 Herstellung:
 

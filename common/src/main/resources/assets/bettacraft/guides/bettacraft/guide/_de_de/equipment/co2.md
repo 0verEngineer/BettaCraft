@@ -34,7 +34,7 @@ Eine CO2-Quelle steht **neben einem Aquarium oder darauf** (wie die [Luftpumpe](
 * **Der pH sinkt**: eine pH-Einheit je Verzehnfachung (30 mg/L: etwa -1). Siehe [Wasserchemie](../aquarium/water_chemistry.md).
 * **Zu viel ist gefährlich**: ab **35 mg/L** sind die Tiere gestresst, ab **50 mg/L** ist das Wasser schlecht für sie
   (krank, am Ende tot). Bettas und Guramis atmen Luft und vertragen etwas mehr, Garnelen und Krebse weniger
-  (`co2Dosing.co2StressFrom`, `co2LethalFrom`).
+  (<Setting key="co2Dosing.co2StressFrom"/>, `co2LethalFrom`).
 * **Oberfläche und Belüftung treiben es aus**: eine offene Oberfläche, [Ausströmersteine](air_stone.md),
   Schwammfilter und Filter senken das CO2. Starke Belüftung und CO2-Düngung arbeiten gegeneinander.
 * **Nachts** nehmen die Pflanzen keines auf: Das CO2 steigt. Dafür gibt es das Magnetventil.
@@ -51,7 +51,7 @@ Sekunde und wohin das CO2 strebt.
 2. dann mit bis zu **vier Zucker**,
 3. dann mit <ItemLink id="bettacraft:yeast" /> (braune Pilze und Zucker in einer Schüssel angesetzt).
 
-Sie gärt etwa **vier Tage** (weniger Zucker: kürzer, `co2Dosing.bioCo2Days`) und gibt etwa **eine Blase pro Sekunde**,
+Sie gärt etwa **vier Tage** (weniger Zucker: kürzer, <Setting key="co2Dosing.bioCo2Days"/>) und gibt etwa **eine Blase pro Sekunde**,
 schwach und ungleichmäßig: Sie startet langsam, schwankt und lässt am Ende nach. Sie läuft Tag und Nacht und braucht
 keinen Strom. Ist sie verbraucht, neu ansetzen. Schleichen + leere Hand gießt sie aus.
 
@@ -59,7 +59,7 @@ keinen Strom. Ist sie verbraucht, neu ansetzen. Schleichen + leere Hand gießt s
 
 <ItemLink id="bettacraft:co2_cylinder" /> ist stark und regelbar. Ihr **Druckminderer** stellt **0 bis 10 Blasen pro
 Sekunde** ein (Rechtsklick mit leerer Hand oder Schleichen + Mausrad); der **Blasenzähler** darauf zeigt sie.
-Größere Aquarien brauchen mehr Blasen (`co2Dosing.co2PerBubble`: eine Blase pro Sekunde gibt einem Wasserblock
+Größere Aquarien brauchen mehr Blasen (<Setting key="co2Dosing.co2PerBubble"/>: eine Blase pro Sekunde gibt einem Wasserblock
 150 mg/L am Tag). Eine volle Flasche reicht **60 Tage bei einer Blase pro Sekunde** (`cylinderBubbleDays`). Abgebaut
 behält die Flasche ihr Gas.
 
@@ -72,7 +72,7 @@ strömt das CO2 nachts weiter, wenn die Pflanzen keines aufnehmen – ein häufi
 <ItemLink id="bettacraft:co2_station" /> füllt leere Flaschen. Sie sitzt **auf, neben oder über einem brennenden Ofen,
 Räucherofen, Schmelzofen oder Lagerfeuer** (`#bettacraft:flue_gas_sources`) und sammelt das CO2 des Rauchgases,
 solange das Feuer brennt: etwa ein Tag Brennen für eine volle Flasche, mehr Feuer füllen schneller
-(`co2Dosing.stationTicksPerCylinder`).
+(<Setting key="co2Dosing.stationTicksPerCylinder"/>).
 
 * Rechtsklick mit einer Flasche setzt sie ein, die leere Hand nimmt sie heraus, Schleichen zeigt den Zustand.
 * Trichter setzen leere Flaschen ein und holen nur volle heraus; ein Komparator liest den Füllstand.
@@ -80,7 +80,7 @@ solange das Feuer brennt: etwa ein Tag Brennen für eine volle Flasche, mehr Feu
 * CO2-Gas anderer Mods (Fluid-Tag `#bettacraft:co2_gas`, mit `#c:carbon_dioxide`) kommt über Rohre: 1000 mB füllen
   eine Flasche (`foreignCo2Mb`).
 
-`features.co2.enabled` (Common-Config) schaltet die CO2-Düngung ab: Die Geräte geben kein CO2, das Wasser bleibt beim Wert der Luft.
+<Setting key="features.co2.enabled"/> (Common-Config) schaltet die CO2-Düngung ab: Die Geräte geben kein CO2, das Wasser bleibt beim Wert der Luft.
 
 ## Bezug
 

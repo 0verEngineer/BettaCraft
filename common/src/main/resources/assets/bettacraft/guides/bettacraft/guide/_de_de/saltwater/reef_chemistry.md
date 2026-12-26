@@ -24,12 +24,12 @@ Meerwasser bringt alles mit; ein Riffbecken mit wachsenden Steinkorallen verbrau
 
 ## Wohin es geht
 
-* Jede Wachstumsstufe einer Steinkoralle nimmt Kalzium (40 mg/L in einem Wasserblock, `saltwater.calciumPerStage`),
+* Jede Wachstumsstufe einer Steinkoralle nimmt Kalzium (40 mg/L in einem Wasserblock, <Setting key="saltwater.calciumPerStage"/>),
   **die passende Alkalinität** (im Spiel etwa 29 mg/L Kalzium pro °dKH, damit Kalzium und Alkalinität des
   Meerwassers etwa gleichzeitig knapp werden) und etwas Magnesium. In einem großen Becken verteilt es
   sich auf mehr Wasser.
-* **Magnesium** sinkt außerdem langsam in jedem Meerwasserbecken (`dosing.magnesiumDropPerDay`, 1 mg/L am Tag).
-* **Spurenelemente** sind in wenigen Tagen verbraucht (`dosing.traceUsePerDay`, 4 % am Tag).
+* **Magnesium** sinkt außerdem langsam in jedem Meerwasserbecken (<Setting key="dosing.magnesiumDropPerDay"/>, 1 mg/L am Tag).
+* **Spurenelemente** sind in wenigen Tagen verbraucht (<Setting key="dosing.traceUsePerDay"/>, 4 % am Tag).
 * Der **pH** des Meerwassers folgt der Alkalinität: 8 °dKH halten ihn bei 8,2, weniger Alkalinität lässt ihn sinken.
 * Die Verdunstung lässt Kalzium, Alkalinität und Magnesium zurück; Nachfüllen mit Süßwasser verdünnt sie wieder.
 
@@ -43,5 +43,5 @@ Meerwasser bringt alles mit; ein Riffbecken mit wachsenden Steinkorallen verbrau
 Der Reiter Wasser des [Beckenmenüs](../aquarium/menu.md) zeigt die Alkalinität neben dem Kalzium; mit der Maus über der
 Zeile stehen Magnesium und Spurenelemente.
 
-`features.corals.reefDosing` (Common-Config) schaltet das ab: Alkalinität und Magnesium bremsen die Korallen nicht mehr, die
+<Setting key="features.corals.reefDosing"/> (Common-Config) schaltet das ab: Alkalinität und Magnesium bremsen die Korallen nicht mehr, die
 Werte stehen still und die Pumpe dosiert nicht.

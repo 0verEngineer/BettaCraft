@@ -8,7 +8,7 @@ feature: bigTanks.enabled
 
 # Großbecken und große Tiere
 
-Becken können bis zu **32 × 16 × 32 Blöcke** groß werden (Config `bigTankRules.bigMaxSize*`). In ein solches Becken passen
+Becken können bis zu **32 × 16 × 32 Blöcke** groß werden (Config <Setting key="bigTankRules.*"/>). In ein solches Becken passen
 die **großen Tiere**: Riesenwelse, Haie, Rochen und sogar der Vanilla-**Delfin**. Kleine Fische kommen wie bisher in jedes
 Becken; ein großes Tier nur in ein Becken, das groß genug für es ist.
 
@@ -24,7 +24,7 @@ Ein Tier bekannter Länge braucht je Meter seiner Länge:
 Ein 1 m langer Pangasius oder Bambushai braucht also mindestens 12 × 6 Blöcke und 3 Blöcke Höhe (100 Wasserblöcke), ein
 2,6 m langer Delfin 32 × 16 Blöcke und 8 Blöcke Höhe (etwa 1760 Wasserblöcke; zwei Delfine passen in 32 × 16 × 8). Ist
 ein Becken zu klein, nennt die Meldung die Größe, die das Tier braucht. Die Faktoren stehen in der Config
-(`bigAnimalRules.*`).
+(<Setting key="bigAnimalRules.*"/>).
 
 Wale, Bosse und feindliche Mobs kommen nie in ein Becken; Tiere anderer Mods zählen als groß, wenn sie im Tag
 `#bettacraft:big_tank_animals` stehen (ihre Länge ergibt sich aus ihrer Größe).
@@ -32,7 +32,7 @@ Wale, Bosse und feindliche Mobs kommen nie in ein Becken; Tiere anderer Mods zä
 ## Der Innenraum eines Großbeckens
 
 Ein Becken, das länger als **16 Blöcke** ist, bekommt einen kleineren Innenraum-Maßstab: **8** statt 16 (und **4** ab 33
-Blöcken), damit sein Innenraum etwa 256 Blöcke lang bleibt (`bigTankRules.interiorScale8Above`, `interiorScale4Above`).
+Blöcken), damit sein Innenraum etwa 256 Blöcke lang bleibt (<Setting key="bigTankRules.interiorScale8Above"/>, `interiorScale4Above`).
 Becken bis 16 Blöcke behalten Maßstab 16.
 
 Wächst ein Becken mit eingerichtetem Innenraum **über 16 Blöcke hinaus**, wird sein Innenraum in den gröberen
@@ -47,7 +47,7 @@ Der Vanilla-Delfin lebt nur in einem **sehr großen Meerwasserbecken** (ab 32 ×
 atmet er an der Oberfläche und bleibt von selbst feucht. Füttere ihn mit **rohem Fisch** per Rechtsklick aufs Becken,
 oder leg rohen Fisch in einen [Futterautomaten](equipment/feeder.md) auf dem Becken: bei jeder Fütterung bekommt jeder
 Delfin, der eine Weile keinen Fisch hatte, einen. Ein Delfin, der einen Tag ohne Fisch war, **jagt die kleinen Fische**
-seines Beckens (Beifische, Bettas, Frösche; einen am Tag); nach zwei Tagen ohne Fisch (`bigAnimalRules.dolphinHungryDays`)
+seines Beckens (Beifische, Bettas, Frösche; einen am Tag); nach zwei Tagen ohne Fisch (<Setting key="bigAnimalRules.dolphinHungryDays"/>)
 verliert er Gesundheit, ebenso in zu süßem Wasser. Fang einen mit dem [großen Kescher](big_tanks/large_net.md) in eine
 [Transportwanne](big_tanks/transport_tub.md).
 

@@ -30,7 +30,7 @@ divider separates an aquarium into two along a plane, or joins two separated one
   and they stay two. Breaking a block of the wall and placing it again keeps the wall too.
 * The divider is not used up.
 
-Servers can switch it off (`features.equipment.separateTanks`): then it cannot be crafted and does nothing, and separated
+Servers can switch it off (<Setting key="features.equipment.separateTanks"/>): then it cannot be crafted and does nothing, and separated
 seams are ignored.
 
 ## Obtaining

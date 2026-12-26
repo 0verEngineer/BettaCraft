@@ -35,9 +35,9 @@ The "Himalaya" (*Tylomelania marwotoae*; the name comes from Lake Mahalona of th
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.49–0.99 % per swing (about 1 in 101–203 swings) (config `features.invertebrates.sulawesi`).
-* **Wild** in jungle water, in groups of 2–5 (spawn weight 1) (config `features.invertebrates.sulawesi`).
-* **Wandering trader** (rare offers): 2 for 9 emeralds; one of 3 in this offer (config `features.invertebrates.sulawesi`).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.49–0.99 % per swing (about 1 in 101–203 swings) (setting <Setting key="features.invertebrates.sulawesi"/>).
+* **Wild** in jungle water, in groups of 2–5 (spawn weight 1) (setting <Setting key="features.invertebrates.sulawesi"/>).
+* **Wandering trader** (rare offers): 2 for 9 emeralds; one of 3 in this offer (setting <Setting key="features.invertebrates.sulawesi"/>).
 * **Breeding** in the aquarium (male and female).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

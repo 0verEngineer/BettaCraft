@@ -23,9 +23,9 @@ input slots; after a batch (10 seconds) the food lies in the output slot.
   ingredients the inputs hold (fish, wheat, kelp and sugar give flakes, not pellets).
 * **Spring:** without power it runs on a spring. Right-click it with the [crank](../equipment/crank.md) to wind it (hold
   the button): the crank turns a quarter and the ratchet clicks at every click. About five seconds fill it, and a full
-  spring works for **one in-game day** (`foodMaking.springTicks`). The bar on the left shows how much is left.
-* **FE:** while power costs are on (`power.costs` `EASY` or `HARD`) it takes
-  `foodMaking.makerFePerTick` FE per tick while it works; the bar shows the stored FE. When the FE is short it runs on its
+  spring works for **one in-game day** (<Setting key="foodMaking.springTicks"/>). The bar on the left shows how much is left.
+* **FE:** while power costs are on (<Setting key="power.costs"/> `EASY` or `HARD`) it takes
+  <Setting key="foodMaking.makerFePerTick"/> FE per tick while it works; the bar shows the stored FE. When the FE is short it runs on its
   spring (the brass gauge beside it), so it also works without a generator.
 * A redstone signal pauses it. A comparator reads how full the output is.
 
@@ -33,7 +33,7 @@ input slots; after a batch (10 seconds) the food lies in the output slot.
 |---|---|---|
 | Betta pellets | 12 | raw fish, wheat, dried kelp |
 | [Fish flakes](food_variety.md) | 12 | raw fish, wheat, kelp, sugar |
-| [Food granules](food_variety.md) | 12 | spider eye, 2 wheat, dried kelp |
+| [Food granules](food_variety.md) | 12 | a protein (spider eye, raw fish, worms, mosquito larvae or artemia nauplii, `#bettacraft:granule_protein`), 2 wheat, dried kelp |
 | Algae wafers | 8 | 2 dried kelp, a vegetable (carrot, pumpkin, melon, beetroot), wheat |
 | [Shrimp food](food_variety.md) | 8 | kelp, a vegetable, bone meal |
 | [Fry powder](fry_food.md) | 8 | egg, wheat |
@@ -50,7 +50,7 @@ from your inventory into the inputs **in the recipe's amounts** (2 dried kelp fo
 **chooses that recipe** as its product, so it makes what you clicked even if another product was chosen. With **shift**
 it puts in as many batches as fit in a stack. Whatever lay in the inputs goes back to your inventory. A **red +** (the
 missing slots marked) means an ingredient is missing. **Fast Craft Book** fills the food maker the same way from its book.
-The **+** can be switched off (`features.compat.recipeTransfer`).
+The **+** can be switched off (<Setting key="features.compat.recipeTransfer"/>).
 
 ## Automation
 

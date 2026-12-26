@@ -29,13 +29,13 @@ A climbing vine with heart-shaped, golden marbled leaves; it climbs up towards t
 | Spreads | side shoots |
 | Shears | 3 cutting(s) per trim |
 | Humidity it gives | yes |
-| Hiding place | snakes and geckos hide in it when half grown (config `features.terrariumPlants.hiding`) |
+| Hiding place | snakes and geckos hide in it when half grown (setting <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Obtaining
 
-* **Shears** on a wild plant on the floor of jungles: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the floor of jungles: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (usual offers): 2 for 2 emeralds; one of 9 in this offer.
-* **[Aquarist villager](../../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 24 in this offer (config `features.sources.aquaristVillager`).
+* **[Aquarist villager](../../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 24 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * **Cuttings**: shears on a grown plant give 3 cutting(s) per trim; it also spreads by itself (side shoots).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

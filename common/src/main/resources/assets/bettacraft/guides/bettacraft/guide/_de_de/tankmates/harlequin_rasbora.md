@@ -41,7 +41,7 @@ Bei 26–28 °C streut ein Paar 15–40 Eier in breite Blätter (Cryptocorynen, 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 1,9–2,3 % pro Schwung (etwa 1 von 43–51 Schwüngen), 1–4 auf einmal.
-* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 13) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 13) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 4 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

@@ -46,7 +46,7 @@ the sky through an open top and the [basking lamp](basking_lamp.md).
 
 * Terrarium plants grow **wild**: in jungles, the lush caves, swamps and mangroves, deserts and badlands, savannas
   (biome tags `#bettacraft:*_plant_lands`, so the biomes of biome mods count too; config
-  `features.terrariumPlants.wildPlants`). Shears cut a cutting off (an offset, a piece of moss) and the plant grows back;
+  <Setting key="features.terrariumPlants.wildPlants"/>). Shears cut a cutting off (an offset, a piece of moss) and the plant grows back;
   silk touch takes the whole plant.
 * Any terrarium plant can be **planted in the world** as decoration (use it outside a tank on soil or sand). It does not
   grow there; broken, it gives its plant back.
@@ -56,10 +56,10 @@ the sky through an open top and the [basking lamp](basking_lamp.md).
 ## The animals
 
 * **Tortoises** graze the edible plants (prickly pear, stonecrop, the grasses) when they are hungry: a plant loses a stage
-  and the tortoise is fed (`features.terrariumPlants.tortoiseGrazing`).
+  and the tortoise is fed (<Setting key="features.terrariumPlants.tortoiseGrazing"/>).
 * **Dart frogs** carry their tadpoles into the cups of half-grown bromeliads, one per bromeliad: there they need no open
-  water and no food and leave as froglets (`features.terrariumPlants.bromeliadTadpoles`).
-* **Snakes and geckos** hide among the grown plants (`features.terrariumPlants.hiding`).
+  water and no food and leave as froglets (<Setting key="features.terrariumPlants.bromeliadTadpoles"/>).
+* **Snakes and geckos** hide among the grown plants (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## All terrarium plants
 

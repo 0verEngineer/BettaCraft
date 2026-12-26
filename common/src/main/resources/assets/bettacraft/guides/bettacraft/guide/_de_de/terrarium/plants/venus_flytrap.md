@@ -33,7 +33,7 @@ Die berühmte Falle: am Ende jedes Blatts zwei Lappen mit Zähnen, innen rot, di
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 6 in diesem Angebot.
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
 

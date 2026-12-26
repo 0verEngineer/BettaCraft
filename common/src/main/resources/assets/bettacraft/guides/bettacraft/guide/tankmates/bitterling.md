@@ -46,8 +46,8 @@ In nature the female lays her eggs with a long tube into a living pond mussel, w
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.39–0.46 % per swing (about 1 in 217–257 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–6 (spawn weight 2) (config `features.ponds.pondFish`).
-* **Wild** in swamps, in groups of 3–6 (spawn weight 3) (config `features.ponds.pondFish`).
+* **Wild** in rivers, in groups of 3–6 (spawn weight 2) (setting <Setting key="features.ponds.pondFish"/>).
+* **Wild** in swamps, in groups of 3–6 (spawn weight 3) (setting <Setting key="features.ponds.pondFish"/>).
 * **Wandering trader** (usual offers): 6 for 4 emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 

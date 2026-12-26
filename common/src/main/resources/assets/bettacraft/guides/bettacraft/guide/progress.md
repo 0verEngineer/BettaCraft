@@ -12,7 +12,7 @@ first tankmates, live food and a guppy collection, and since 1.36.0 also through
 big animals and the technology. Every advancement below also shows what it is for. They are also the tasks of the
 [quest chapter](settings/modpacks.md) for modpacks.
 
-* The handbook itself: crafted from a book and betta pellets, or given once (config `guide.giveBook`: on the first join,
+* The handbook itself: crafted from a book and betta pellets, or given once (config <Setting key="guide.giveBook"/>: on the first join,
   with the first caught betta or the first crafted Bettacraft item).
 * Every Bettacraft item explains itself in its tooltip when you hold **Shift**.
 * Hold the open-guide key (**G**) over an item, also in JEI or EMI, to open its page here.
@@ -42,6 +42,7 @@ big animals and the technology. Every advancement below also shows what it is fo
 | <ItemImage id="bettacraft:dwarf_frog_bucket" /> | ↳ **Tadpoles!** | The spawn of your dwarf clawed frogs hatches in a tank |
 | <ItemImage id="bettacraft:fish_bag" /> | ↳ **Moving In** | Put a betta into a tank |
 | <ItemImage id="minecraft:emerald" /> | ↳ **An Aquarist Comes By** | Hire the aquarist who comes to look after your tanks |
+| <ItemImage id="bettacraft:food_bench" /> | ↳ **Kitchen Help** | Let your aquarist breed live food at a food bench |
 | <ItemImage id="minecraft:red_bed" /> | ↳ **A Friend Joins** | Hire the friend your aquarist recommends |
 | <ItemImage id="bettacraft:breeding_basin" /> | ↳ **An Aquarist in the Village** | Trade with an aquarist villager |
 | <ItemImage id="bettacraft:feeder" /> | ↳ **Room Service** | Let an aquarium feeder feed your fish |

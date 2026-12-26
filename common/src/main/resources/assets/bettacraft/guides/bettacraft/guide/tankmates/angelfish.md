@@ -41,19 +41,19 @@ Varieties: Wild type (silver), Black, Marble, Koi, Platinum. The wild type is do
 
 ## Breeding
 
-At 26–29 °C a pair forms: the male and the nearest free female clean a **broad leaf** (sword plants, anubias) or else **the glass** and spawn 30–80 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config `tankmates.behaviour.broodDefence`). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
+At 26–29 °C a pair forms: the male and the nearest free female clean a **broad leaf** (sword plants, anubias) or else **the glass** and spawn 30–80 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config <Setting key="tankmates.behaviour.broodDefence"/>). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
 
 ## Keeping
 
-* **Eats small fish and shrimp**: neons, embers, mosquito rasboras and other tankmates up to 3 cm, and every shrimp (config `tankmates.behaviour.angelfishPreyPerDay`). Plants hide some of them.
+* **Eats small fish and shrimp**: neons, embers, mosquito rasboras and other tankmates up to 3 cm, and every shrimp (config <Setting key="tankmates.behaviour.angelfishPreyPerDay"/>). Plants hide some of them.
 * Not with bettas: it nips their fins and the betta nips back. Big (counts 2 fish) and tall: give it a high tank. One fits in a bucket or fish bag.
 
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.17–0.2 % per swing (about 1 in 494–585 swings).
-* **Wild** in jungle water, alone (spawn weight 2) (config `features.tankmates.cichlids`).
+* **Wild** in jungle water, alone (spawn weight 2) (setting <Setting key="features.tankmates.cichlids"/>).
 * **Wandering trader** (usual offers): 2 for 5 emeralds; one of 45 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.cichlids`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.tankmates.cichlids"/>).
 * **[Breeding](breeding.md)**: Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

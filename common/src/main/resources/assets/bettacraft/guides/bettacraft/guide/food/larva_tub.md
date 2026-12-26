@@ -16,15 +16,17 @@ The larva tub breeds [mosquito larvae](../food.md) under the **open sky**. It wo
 go in from the top or the sides, a hopper below takes the larvae out, a comparator reads how full it is.
 
 1. Fill it with a **water bucket** (holds 1000 mB, pipes can fill it as well).
-2. Add **organic matter**: leaves, wheat, rotten flesh or bone meal (`#bettacraft:larva_tub_food`). Sneak to put in a
+2. Add **organic matter**: leaves, wheat, rotten flesh, bone meal or the worms of other mods (`#bettacraft:larva_tub_food`). Sneak to put in a
    whole stack.
-3. Put in **empty glass bottles** (right-click, or a hopper or pipe): the larvae are filled into them, one bottle per
-   larva. Without bottles the tub waits.
-4. After about **2 in-game days** one batch yields 3 mosquito larvae and uses one organic item, 250 mB of water and
-   3 bottles. It is 1.5 times as fast **at night**, 1.3 times in a **swamp** and 1.3 times in the **rain**.
-5. Take the larvae with an **empty hand** (right-click) or let a hopper below take them.
+3. After about **2 in-game days** one batch yields 3 mosquito larvae and uses one organic item and 250 mB of water. It is
+   1.5 times as fast **at night**, 1.3 times in a **swamp** and 1.3 times in the **rain**. The tub keeps up to 16 larvae; it
+   needs no bottles to work.
+4. Take the larvae with a **glass bottle in hand**: each right-click fills one bottle. Or put **empty bottles** into the tub
+   (sneak + right-click with bottles, a hopper or a pipe): it fills them itself, and a hopper below takes the filled bottles.
 
-Right-clicking with an empty hand when nothing is ready shows the state; Jade, The One Probe and WTHIT show the same (`foodBreeding.*`).
+Filled bottles of an older world stay in the tub until you take them.
+
+Right-clicking with an empty hand when nothing is ready shows the state; Jade, The One Probe and WTHIT show the same (<Setting key="foodBreeding.*"/>).
 
 ## Obtaining
 
