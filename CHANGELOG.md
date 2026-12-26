@@ -46,7 +46,7 @@ version as release notes.
 - **Dark Mode Everywhere** (and similar mods that darken the GUI by its textured draws) now darkens our windows too: their
   panels, slot fields, frames, list backgrounds and separators are drawn as textures (procedural nine-slice sprites and a
   tinted white texture) instead of flat rectangles, so they no longer stay light while the text turns white. Without such a mod
-  every window looks exactly as before (compared pixel by pixel); gauges and coloured marks stay as they were.
+  every window looks exactly as before (compared pixel by pixel); gauges and coloured marks stay as they were. Dark Mode Everywhere itself has no 26.2 build (Modrinth and CurseForge checked): on this version the frames are textures all the same, the dark smoke runs on 1.21.1 and 26.1.2.
 
 ## [1.69.0] - 2026-12-26
 

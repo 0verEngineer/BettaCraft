@@ -23,6 +23,7 @@ public final class VersionGaps {
             "create", "sable", // create
             "ftbquests", "ftblibrary", "ftbteams", "kubejs", "rhino", "cable_facades", // quests, kubejs, facades
             "aether_ii", "productivebees", "thaumaturge", "mahoutsukai", "the_bumblezone", // zoo
+            "darkmodeeverywhere", // M84: Dark Mode Everywhere (1.21.1 and 26.1.2 only)
             "fintastic"); // M52-final: Better Fish Tanks has builds (CurseForge) // aquarium mods of the dev runtime
 
     /**
