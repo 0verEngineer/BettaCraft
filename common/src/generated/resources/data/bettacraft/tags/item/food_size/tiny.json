@@ -1,0 +1,13 @@
+{
+  "values": [
+    "bettacraft:infusoria",
+    "bettacraft:rotifers",
+    "bettacraft:artemia_nauplii",
+    "bettacraft:phytoplankton",
+    "bettacraft:fry_powder",
+    {
+      "id": "fintastic:copepod",
+      "required": false
+    }
+  ]
+}

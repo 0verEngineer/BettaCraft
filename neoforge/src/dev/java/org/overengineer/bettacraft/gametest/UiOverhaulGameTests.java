@@ -86,6 +86,7 @@ public final class UiOverhaulGameTests {
             BettaEntity young = HiredAquaristGameTests.betta(h, from, 6104);
             young.setBettaData(young.getBettaData().withStage(LifeStage.JUVENILE));
             AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            HiredAquaristGameTests.bags(npc); // M84
             check(npc.addRearingTank(a.getTank().id()) && npc.addRearingTank(b.getTank().id()) && !npc.addRearingTank(b.getTank().id()), "two rearing tanks, each once");
             check(npc.rearingTank().equals(a.getTank().id()) && npc.rearingTanks().size() == 2, "in order, the first is the old rearing tank");
             var trip = npc.planNow(h.getLevel()).stream().filter(j -> j.kind() == AquaristWork.Kind.TAKE_YOUNG).findFirst();

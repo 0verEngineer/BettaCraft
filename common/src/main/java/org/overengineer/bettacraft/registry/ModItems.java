@@ -223,6 +223,8 @@ public final class ModItems {
     /** Lid (M9) and the live food breeders (M9). */
     public static final DeferredItem<BlockItem> TANK_LID = ITEMS.registerSimpleBlockItem(ModBlocks.TANK_LID);
     public static final DeferredItem<BlockItem> LARVA_TUB = ITEMS.registerSimpleBlockItem(ModBlocks.LARVA_TUB);
+    /** M84 (F2): the food bench. */
+    public static final DeferredItem<BlockItem> FOOD_BENCH = ITEMS.registerSimpleBlockItem(ModBlocks.FOOD_BENCH);
     public static final DeferredItem<BlockItem> ARTEMIA_HATCHERY = ITEMS.registerSimpleBlockItem(ModBlocks.ARTEMIA_HATCHERY);
 
     /** Internal filter, placed into the tank interior (PLAN 6.2 / 7.3). */

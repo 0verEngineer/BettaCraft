@@ -123,6 +123,11 @@ public final class HiredAquaristGameTests {
         return npc;
     }
 
+    /** M84 (F3): empty fish bags in his bag (the tests that move young call TAKE_YOUNG without the fetch at the chest). */
+    static void bags(AquaristEntity npc) {
+        npc.bag().insertItem(npc.bag().getSlots() - 1, new ItemStack(ModItems.FISH_BAG.get(), 8), false);
+    }
+
     static IItemHandler chest(GameTestHelper h) {
         IItemHandler c = org.overengineer.bettacraft.platform.Platform.get().itemHandler(h.getLevel(), h.absolutePos(CHEST), null);
         if (c == null) throw new GameTestFailure("no chest");
@@ -132,6 +137,13 @@ public final class HiredAquaristGameTests {
     static int count(IItemHandler h, net.minecraft.world.item.Item item) {
         int n = 0;
         for (int i = 0; i < h.getSlots(); i++) if (h.getStackInSlot(i).is(item)) n += h.getStackInSlot(i).getCount();
+        return n;
+    }
+
+    /** M84: the filled fish bags of a chest (the empty ones are the aquarist's bags, back from a trip). */
+    static int filledBags(IItemHandler h) {
+        int n = 0;
+        for (int i = 0; i < h.getSlots(); i++) if (h.getStackInSlot(i).is(ModItems.FISH_BAG.get()) && org.overengineer.bettacraft.entity.betta.FishBagItem.isFilled(h.getStackInSlot(i))) n++;
         return n;
     }
 
@@ -431,9 +443,11 @@ public final class HiredAquaristGameTests {
             young.setBettaData(young.getBettaData().withStage(LifeStage.JUVENILE));
             String fishId = young.getBettaData().fishId().toString();
             AquaristEntity npc = npc(h, sp);
+            bags(npc); // M84
             check(npc.planNow(h.getLevel()).stream().noneMatch(j -> j.kind() == AquaristWork.Kind.TAKE_YOUNG), "no rearing tank: no trip");
             npc.setRearingTank(rear.getTank().id());
             check(npc.planNow(h.getLevel()).stream().anyMatch(j -> j.kind() == AquaristWork.Kind.TAKE_YOUNG && from.getTank().id().equals(j.tank())), "a trip with the young");
+
             run(h, npc, AquaristWork.Kind.TAKE_YOUNG, from);
             check(npc.carriedAnimals().size() == 1 && !young.isAlive(), "he carries the juvenile");
             check(adult.isAlive() && TankInhabitants.liveInhabitants(h.getLevel(), from.getTank()).size() == 1, "the adult stays");
@@ -763,6 +777,7 @@ public final class HiredAquaristGameTests {
             npc.setRearingTank(rear.getTank().id());
             put(chest(h), new ItemStack(ModItems.BETTA_PELLETS.get(), 12));
             run(h, npc, AquaristWork.Kind.FETCH_FOOD, null);
+            bags(npc); // M84
             run(h, npc, AquaristWork.Kind.TAKE_YOUNG, from);
             check(npc.carriedAnimals().size() == 1 && npc.hasFood(), "he carries food and a young betta");
             AquaristArrival.dismiss(sp, npc);
@@ -772,7 +787,7 @@ public final class HiredAquaristGameTests {
             check(TankInhabitants.liveInhabitants(h.getLevel(), from.getTank()).size() == 1, "the young betta is back in its tank");
             check(h.getLevel().getEntities(ModEntities.BETTA.get(), new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(40), e -> true).size() == 1,
                     "exactly one betta");
-            check(count(chest(h), ModItems.FISH_BAG.get()) == 0, "no fish bag made");
+            check(filledBags(chest(h)) == 0, "no fish bag made");
             h.succeed();
         } finally {
             cleanup(h, sp.getUUID());
@@ -795,6 +810,7 @@ public final class HiredAquaristGameTests {
         npc.setRearingTank(rear.getTank().id());
         put(chest(h), new ItemStack(ModItems.BETTA_PELLETS.get(), 6));
         run(h, npc, AquaristWork.Kind.FETCH_FOOD, null);
+        bags(npc); // M84
         run(h, npc, AquaristWork.Kind.TAKE_YOUNG, from);
         check(npc.carriedAnimals().size() == 1 && npc.hasFood(), "carries");
         int food = count(npc.bag(), ModItems.BETTA_PELLETS.get());

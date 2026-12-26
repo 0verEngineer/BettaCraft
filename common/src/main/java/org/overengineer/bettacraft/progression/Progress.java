@@ -141,6 +141,8 @@ public final class Progress {
     public static final String AQUARIST_HIRED = "aquarist_hired";
     /** M69: a player hired the friend his aquarist recommended. */
     public static final String AQUARIST_TEAM = "aquarist_team";
+    /** M84: the hired aquarist worked at a food bench (harvested, refilled, worked a food maker or set up jars). */
+    public static final String AQUARIST_FOOD = "aquarist_food";
     /** M71: a pond pump found a pond (its water became a working pond for the first time). */
     public static final String POND_FORMED = "pond_formed";
     /** M79.6: four culture jars set down on one block. */
