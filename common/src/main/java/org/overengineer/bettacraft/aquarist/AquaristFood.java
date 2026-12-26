@@ -118,6 +118,8 @@ public final class AquaristFood {
                     }
                     if (tub.artemia() && tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() < tub.batchYield()) bottles += tub.batchYield();
                 }
+            } else if (be instanceof org.overengineer.bettacraft.food.LiveCultureBlockEntity culture) {
+                if (culture.ready() > 0) harvest = true; // a tubifex dish or daphnia barrel beside the bench
             } else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) {
                 if (!maker.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty()) harvest = true;
                 if (maker.current(level) == null && inputsEmpty(maker)) {
@@ -218,6 +220,13 @@ public final class AquaristFood {
             if (be instanceof CultureJarsBlockEntity jars) done += harvestJars(level, npc, jars);
             else if (be instanceof CultureTubBlockEntity tub) done += tub(level, npc, tub, lvl);
             else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) done += maker(level, npc, maker);
+            else if (be instanceof org.overengineer.bettacraft.food.LiveCultureBlockEntity culture) {
+                ItemStack got = culture.automation().extractItem(org.overengineer.bettacraft.food.LiveCultureBlockEntity.OUTPUT, 64, false);
+                if (!got.isEmpty()) {
+                    npc.putInBag(level, got);
+                    done++;
+                }
+            }
         }
         if (lvl >= 3) for (BlockPos b : bench) if (freePlace(level, b)) done += place(level, npc, b);
         if (done > 0) {

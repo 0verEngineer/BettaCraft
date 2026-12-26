@@ -25,7 +25,7 @@ pro Minute, wenn etwas fällig ist:
 
 | Stufe | Was er tut |
 |---|---|
-| 1 | erntet: die reifen Kulturgläser (das Futter), die Larven der Larvenbottiche (in Glasflaschen aus seinen Kisten) und die vollen Flaschen der Bottiche und Brüter kommen in seine Kisten |
+| 1 | erntet: die reifen Kulturgläser (das Futter), die Larven der Larvenbottiche (in Glasflaschen aus seinen Kisten), die vollen Flaschen der Bottiche und Brüter und die fertigen Würmer und Daphnien einer [Tubifex-Zuchtschale](tubifex_dish.md) oder einem [Daphnien-Fass](daphnia_barrel.md) neben dem Tisch kommen in seine Kisten |
 | 2 | füllt außerdem nach: organisches Material und Wassereimer für die Larvenbottiche, Artemia-Zysten, Salzwasserflaschen und Glasflaschen für die Brüter; nimmt das Futter aus den Futtermaschinen und legt die Zutaten einer Ladung ein (das gewählte Rezept oder das erste, das seine Kisten hergeben) |
 | 3 | stellt außerdem auf: neue Kulturgläser (die Kulturen in seinen Kisten) und Larvenbottiche oder Brüter (als Items in seinen Kisten) kommen auf die freien Plätze des Tisches |
 
