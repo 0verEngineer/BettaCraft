@@ -98,6 +98,7 @@ final class LangEn {
         LangM796Cab.addAll(a); // M79.6: 2 heaters per external filter of the cabinet group
         LangM81.addAll(a); // M81: new species and the behaviour of the animals
         LangM821.addAll(a); // M82.1: the status marks of the animal lists
+        LangM84.addAll(a); // M84: larva tub, food sizes, the aquarist and food, the food bench, handbook settings
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
