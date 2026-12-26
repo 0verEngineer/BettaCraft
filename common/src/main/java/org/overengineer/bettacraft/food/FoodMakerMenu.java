@@ -20,8 +20,9 @@ import org.overengineer.bettacraft.registry.ModMenus;
  */
 public class FoodMakerMenu extends AbstractContainerMenu {
     public static final int PREV = 0, NEXT = 1;
-    public static final int[][] INPUT_XY = {{26, 32}, {44, 32}, {26, 50}, {44, 50}};
-    public static final int OUT_X = 112, OUT_Y = 41;
+    // M84 (F1): six pixels further right than before, so the energy bar and the spring gauge on the left (x 8 to 25) do not touch them
+    public static final int[][] INPUT_XY = {{32, 32}, {50, 32}, {32, 50}, {50, 50}};
+    public static final int OUT_X = 118, OUT_Y = 41;
     @Nullable
     private final FoodMakerBlockEntity be;
     private final ContainerData data;
