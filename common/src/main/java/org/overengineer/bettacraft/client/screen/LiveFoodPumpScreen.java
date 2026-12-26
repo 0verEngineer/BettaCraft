@@ -37,14 +37,14 @@ public class LiveFoodPumpScreen extends AbstractContainerScreen<LiveFoodPumpMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, titleLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         left(g, Component.translatable("gui.bettacraft.live_food_pump.doses"), 8, 22, TEXT, 100);
         left(g, Component.translatable("gui.bettacraft.live_food_pump.portions"), 8, 40, TEXT, 100);
@@ -71,7 +71,7 @@ public class LiveFoodPumpScreen extends AbstractContainerScreen<LiveFoodPumpMenu
         return Component.literal(b.toString());
     }
 
-    private void left(GuiGraphics g, Component c, int x, int y, int color, int max) {
+    private void left(GuiGraphicsExtractor g, Component c, int x, int y, int color, int max) {
         float s = 0.75F;
         int w = font.width(c);
         if (w * s > max) s = max / (float) w;
@@ -82,12 +82,12 @@ public class LiveFoodPumpScreen extends AbstractContainerScreen<LiveFoodPumpMenu
         g.pose().popMatrix();
     }
 
-    private void centre(GuiGraphics g, Component c, int cx, int y, int color) {
+    private void centre(GuiGraphicsExtractor g, Component c, int cx, int y, int color) {
         g.text(font, c, cx - font.width(c) / 2, y, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 }

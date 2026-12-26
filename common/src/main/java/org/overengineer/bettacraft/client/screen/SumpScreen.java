@@ -22,7 +22,7 @@ public class SumpScreen extends AbstractContainerScreen<SumpMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
@@ -40,7 +40,7 @@ public class SumpScreen extends AbstractContainerScreen<SumpMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, titleLabelY - 1, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         small(g, Component.translatable("gui.bettacraft.sump.heaters"), 34, 41, 50);
@@ -50,7 +50,7 @@ public class SumpScreen extends AbstractContainerScreen<SumpMenu> {
         small(g, Component.translatable("gui.bettacraft.sump.media"), 34, 72, 50);
     }
 
-    private void small(GuiGraphics g, Component c, int cx, int y, int max) {
+    private void small(GuiGraphicsExtractor g, Component c, int cx, int y, int max) {
         float s = 0.75F;
         int w = font.width(c);
         if (w * s > max) s = max / (float) w;
@@ -62,7 +62,7 @@ public class SumpScreen extends AbstractContainerScreen<SumpMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index < Sump.CHAMBERS && menu.getCarried().isEmpty()) {
             g.setTooltipForNextFrame(font, font.split(Component.translatable("gui.bettacraft.sump.slot." + TIPS[hoveredSlot.index]), 180), mouseX, mouseY);

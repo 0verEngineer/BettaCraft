@@ -125,12 +125,12 @@ public final class FilterLinkScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // no blur: the outlined tank in the world stays visible
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int left = (width - W) / 2, top = top();
         GuiSkin.fill(g, left, top, left + W, top + height(), 0xD0101820);
         g.outline(left, top, W, height(), 0xFF6A8CA8);
