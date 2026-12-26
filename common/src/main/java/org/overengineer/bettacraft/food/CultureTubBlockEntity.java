@@ -460,7 +460,7 @@ public class CultureTubBlockEntity extends BlockEntity {
             fillOneBottle();
             ItemStack filled = result().copyWithCount(1);
             if (!player.getAbilities().instabuild) player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
-            else if (!player.getInventory().add(filled)) player.drop(filled, false);
+            else if (!player.getInventory().add(filled)) player.drop(filled, false, net.minecraft.util.Prediction.SERVER_ONLY);
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
             org.overengineer.bettacraft.progression.Progress.award(player, org.overengineer.bettacraft.progression.Progress.FOOD_BRED, 1);
             return true;

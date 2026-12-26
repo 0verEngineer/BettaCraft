@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.food;
 
-import com.mojang.serialization.MapCodec;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -36,7 +35,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * outside the bench is touched. A right-click shows the bench: its size and what stands on and beside it.
  */
 public class FoodBenchBlock extends Block {
-    public static final MapCodec<FoodBenchBlock> CODEC = simpleCodec(FoodBenchBlock::new);
     public static final BooleanProperty NORTH = BooleanProperty.create("north"), EAST = BooleanProperty.create("east"),
             SOUTH = BooleanProperty.create("south"), WEST = BooleanProperty.create("west");
     /** Most blocks of one bench (a bigger group still works, as several benches). */
@@ -48,11 +46,6 @@ public class FoodBenchBlock extends Block {
     public FoodBenchBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
-    }
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
     }
 
     @Override

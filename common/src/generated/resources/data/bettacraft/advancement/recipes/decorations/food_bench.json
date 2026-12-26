@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:food_bench"
+        "recipes": "bettacraft:food_bench"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

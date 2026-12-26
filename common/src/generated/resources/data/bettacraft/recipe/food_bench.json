@@ -6,17 +6,10 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:glass_bottle"
-    },
-    "P": {
-      "tag": "minecraft:wooden_slabs"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "B": "minecraft:glass_bottle",
+    "P": "#minecraft:wooden_slabs",
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "PPP",
