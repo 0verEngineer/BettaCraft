@@ -61,7 +61,9 @@ final class ModAdvancements implements net.minecraft.data.advancements.Advanceme
             // M79.6
             "culture_jars",
             // M81
-            "animal_watcher"};
+            "animal_watcher",
+            // M84
+            "aquarist_food"};
 
     /** Generation a betta must reach for "Dynasty". */
     static final int DYNASTY_GENERATION = 5;
@@ -223,6 +225,7 @@ final class ModAdvancements implements net.minecraft.data.advancements.Advanceme
         // M51: the hired aquarist (he comes after the first breeding)
         AdvancementHolder hired = event(inserted, "aquarist_hired", Items.EMERALD, AdvancementType.GOAL, Progress.AQUARIST_HIRED);
         event(hired, "aquarist_team", Items.RED_BED, AdvancementType.GOAL, Progress.AQUARIST_TEAM); // M69: the friend of the first
+        event(hired, "aquarist_food", ModItems.FOOD_BENCH.get(), AdvancementType.TASK, Progress.AQUARIST_FOOD); // M84: the aquarist at a food bench
         // M53: another player added to the users of a tank
         event(tank, "shared_tank", Items.NAME_TAG, AdvancementType.TASK, Progress.SHARED_TANK);
         // M71: a pond pump at the edge of a dug water body

@@ -3,6 +3,7 @@
     "#minecraft:leaves",
     "minecraft:wheat",
     "minecraft:rotten_flesh",
-    "minecraft:bone_meal"
+    "minecraft:bone_meal",
+    "#bettacraft:worms"
   ]
 }

@@ -10,6 +10,7 @@ import critters
 import tankmates
 import cultures
 import culture_jars
+import food_bench
 import tank_divider
 import create_drive
 import decor
@@ -94,6 +95,7 @@ def main() -> int:
     written += sump_brackish.write_all()  # M49
     written += live_food.write_all()  # M26 part a
     written += culture_jars.write_all()  # M79.6: the culture jars on a block
+    written += food_bench.write_all()  # M84: the food bench
     written += tank_divider.write_all()  # M80: the tank divider
     written += food_maker.write_all()  # M26 part b
     written += monitor.write_all()  # M27

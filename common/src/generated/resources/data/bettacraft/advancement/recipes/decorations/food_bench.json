@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "aquaristNpc.food"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_larva_tub": {
+      "conditions": {
+        "items": [
+          {
+            "items": "bettacraft:larva_tub"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bettacraft:food_bench"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_larva_tub"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bettacraft:food_bench"
+    ]
+  }
+}

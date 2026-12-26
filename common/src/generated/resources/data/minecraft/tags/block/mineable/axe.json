@@ -7,6 +7,7 @@
       "id": "bettacraft:drive_adapter",
       "required": false
     },
-    "bettacraft:breeding_basin"
+    "bettacraft:breeding_basin",
+    "bettacraft:food_bench"
   ]
 }

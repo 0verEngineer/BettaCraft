@@ -33,6 +33,14 @@ public final class ModTags {
     public static final TagKey<Item> PLASTIC_SHEETS = TagKey.create(Registries.ITEM, BettaCraft.id("plastic_sheets"));
     /** Organic matter the larva tub turns into mosquito larvae (M9): leaves, wheat, rotten flesh, bone meal. */
     public static final TagKey<Item> LARVA_TUB_FOOD = TagKey.create(Registries.ITEM, BettaCraft.id("larva_tub_food"));
+    /** M84 (F4): worms and grubs of other mods (Aquaculture, Fish of Thieves, Actually Additions): large live food, food maker and larva tub ingredient. */
+    public static final TagKey<Item> WORMS = TagKey.create(Registries.ITEM, BettaCraft.id("worms"));
+    /** M84 (F4 b): food too big for small animals (worms): only big fish, terrarium animals and big animals of other mods eat it. */
+    public static final TagKey<Item> FOOD_SIZE_LARGE = TagKey.create(Registries.ITEM, BettaCraft.id("food_size/large"));
+    /** M84 (F4 b): food too small to feed a big fish or a terrarium animal (infusoria, rotifers, nauplii, fry powder): for fry, shrimp and small fish. */
+    public static final TagKey<Item> FOOD_SIZE_TINY = TagKey.create(Registries.ITEM, BettaCraft.id("food_size/tiny"));
+    /** M84 (F5): the protein of food granules (spider eye, raw fish, worms, mosquito larvae, artemia nauplii). */
+    public static final TagKey<Item> GRANULE_PROTEIN = TagKey.create(Registries.ITEM, BettaCraft.id("granule_protein"));
     /** M26: live food that conditions twice as well (tubifex). */
     public static final TagKey<Item> CONDITIONING_FOOD = TagKey.create(Registries.ITEM, BettaCraft.id("conditioning_food"));
     /** M26: what feeds a tubifex dish (mulm). */

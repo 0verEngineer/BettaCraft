@@ -18,7 +18,12 @@ public enum AquaristTask {
     /** Moves young animals into the rearing tank shown to him: level = 2, 4, 8 per trip. */
     YOUNG("young", 2),
     /** Reports warnings to the employer (chat, JourneyMap waypoint): level 1 serious ones, 2 also care, 3 also breeding. */
-    WARN("warn", 2);
+    WARN("warn", 2),
+    /**
+     * M84 (F2): live food at the food benches near his workplace: level 1 harvests, 2 also refills the tubs and works the food makers,
+     * 3 also puts new culture jars and tubs on the free places of the bench. Not per tank.
+     */
+    FOOD("food", 2);
 
     public static final AquaristTask[] ALL = values();
     public static final int MAX_LEVEL = 3;
@@ -37,6 +42,11 @@ public enum AquaristTask {
 
     public int defaultLevel() {
         return defaultLevel;
+    }
+
+    /** M84: whether the task is done at the tanks (and can be switched off per tank); the food task is done at the food benches. */
+    public boolean perTank() {
+        return this != FOOD;
     }
 
     public String translationKey() {
