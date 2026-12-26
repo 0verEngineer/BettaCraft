@@ -12,7 +12,7 @@ item_ids:
 # Filters
 
 Filters bring movement into the aquarium: a water jet, bubbles and a quiet bubbling sound (can be turned off in the
-client config, `sound.filterSound`). The flow itself has no effect on the fish, but filters **keep the water clean**:
+client config, <Setting key="sound.filterSound"/>). The flow itself has no effect on the fish, but filters **keep the water clean**:
 an external filter handles 32 water blocks, an internal filter under water 16 (see
 [Water quality](../aquarium/water_quality.md)).
 
@@ -56,7 +56,7 @@ tank" and so does a message when you place it.
 how far below it the filter stands. The tank under the mouse is **outlined** in the world (cyan, the wall block the hose
 goes up in yellow). Click one: the filter turns to it, and the hose runs the longer way up the cabinet and the glass. The
 same click also lets a filter between two tanks change its tank. Filters of older worlds right at their tank stay
-connected. The setting `features.equipment.filterBelowTank` allows only filters beside a tank again (a chosen tank below is
+connected. The setting <Setting key="features.equipment.filterBelowTank"/> allows only filters beside a tank again (a chosen tank below is
 kept for later).
 
 ## More internal filters, fry and the power regulator

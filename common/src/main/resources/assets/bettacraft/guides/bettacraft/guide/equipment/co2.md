@@ -33,7 +33,7 @@ A CO2 source stands **next to an aquarium or on it** (like the [air pump](air_pu
 * **The pH drops**: one pH unit for every tenfold CO2 (30 mg/L: about -1). See [water chemistry](../aquarium/water_chemistry.md).
 * **Too much is dangerous**: from **35 mg/L** the animals are stressed, from **50 mg/L** the water is bad for them
   (sick, in the end dead). Bettas and gouramis breathe air and bear a little more, shrimp and crayfish less
-  (`co2Dosing.co2StressFrom`, `co2LethalFrom`).
+  (<Setting key="co2Dosing.co2StressFrom"/>, `co2LethalFrom`).
 * **The surface and the aeration drive it out**: an open surface, [air stones](air_stone.md), sponge filters and
   filters lower the CO2. Strong aeration and CO2 dosing work against each other.
 * At **night** the plants take none up: the CO2 rises. Use a solenoid valve.
@@ -50,7 +50,7 @@ per second and where the CO2 is heading.
 2. then with up to **four sugar**,
 3. then with <ItemLink id="bettacraft:yeast" /> (brown mushrooms and sugar set up in a bowl).
 
-It ferments for about **four days** (less sugar: shorter, `co2Dosing.bioCo2Days`) and gives about **one bubble per
+It ferments for about **four days** (less sugar: shorter, <Setting key="co2Dosing.bioCo2Days"/>) and gives about **one bubble per
 second**, weak and uneven: it starts slowly, varies and fades at the end. It runs day and night and needs no power.
 When it is spent, set it up again. Sneak + empty hand pours it out.
 
@@ -58,7 +58,7 @@ When it is spent, set it up again. Sneak + empty hand pours it out.
 
 <ItemLink id="bettacraft:co2_cylinder" /> is strong and adjustable. Its **pressure regulator** sets **0 to 10 bubbles
 per second** (right-click with an empty hand, or sneak + mouse wheel); the **bubble counter** on it shows them.
-A bigger aquarium needs more bubbles (`co2Dosing.co2PerBubble`: one bubble per second gives a block of water 150 mg/L
+A bigger aquarium needs more bubbles (<Setting key="co2Dosing.co2PerBubble"/>: one bubble per second gives a block of water 150 mg/L
 a day). A full cylinder lasts **60 days at one bubble per second** (`cylinderBubbleDays`). Broken, the cylinder keeps
 its gas.
 
@@ -70,7 +70,7 @@ flowing at night, when the plants take none up – a common way to lose fish.
 
 <ItemLink id="bettacraft:co2_station" /> fills empty cylinders. It sits **on, beside or above a burning furnace,
 smoker, blast furnace or campfire** (`#bettacraft:flue_gas_sources`) and collects the CO2 of the flue gas while the
-fire burns: about a day of burning for a full cylinder, more fires fill faster (`co2Dosing.stationTicksPerCylinder`).
+fire burns: about a day of burning for a full cylinder, more fires fill faster (<Setting key="co2Dosing.stationTicksPerCylinder"/>).
 
 * Right-click with a cylinder puts it in, an empty hand takes it out, sneaking shows what it does.
 * Hoppers put empty cylinders in and take only full ones out; a comparator reads how full it is.
@@ -78,7 +78,7 @@ fire burns: about a day of burning for a full cylinder, more fires fill faster (
 * CO2 gas of other mods (fluid tag `#bettacraft:co2_gas`, with `#c:carbon_dioxide`) goes in through pipes:
   1000 mB fill a cylinder (`foreignCo2Mb`).
 
-`features.co2.enabled` (common config) switches CO2 dosing off: the devices give no CO2 and the water stays at the air's.
+<Setting key="features.co2.enabled"/> (common config) switches CO2 dosing off: the devices give no CO2 and the water stays at the air's.
 
 ## Obtaining
 

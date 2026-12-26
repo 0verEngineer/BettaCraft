@@ -58,7 +58,7 @@ missing, and a filter line at a side of the wrong role.
 **Old ponds** keep working: their roles are set from their lines, and the old rule (a filter touching the pump or its pipes)
 stays until you set a role on a side.
 
-The pump itself keeps `ponds.pumpFilterBlocks` water blocks clean (16 by default); for a bigger or busier pond build a
+The pump itself keeps <Setting key="ponds.pumpFilterBlocks"/> water blocks clean (16 by default); for a bigger or busier pond build a
 [multiblock filter](../equipment/multiblock_filter.md) on the pump or its pipes (an external filter does nothing for a pond).
 
 With `features.ponds.enabled = false` the pump does nothing.

@@ -40,8 +40,8 @@ The yellowtail damselfish (*Chrysiptera parasema*) from the western Pacific: a b
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 1.7–2 % per swing (about 1 in 50–59 swings).
 * **[Aquarium net](../equipment/tank_net.md)** in lukewarm oceans: 3.8–4.5 % per swing (about 1 in 22–26 swings).
-* **Wild** in warm oceans (coral reefs), alone (spawn weight 5) (config `features.saltwater.reefFish`).
-* **Wild** in lukewarm oceans, alone (spawn weight 6) (config `features.saltwater.reefFish`).
+* **Wild** in warm oceans (coral reefs), alone (spawn weight 5) (setting <Setting key="features.saltwater.reefFish"/>).
+* **Wild** in lukewarm oceans, alone (spawn weight 6) (setting <Setting key="features.saltwater.reefFish"/>).
 * **Wandering trader** (usual offers): 2 for 3 emeralds; one of 5 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

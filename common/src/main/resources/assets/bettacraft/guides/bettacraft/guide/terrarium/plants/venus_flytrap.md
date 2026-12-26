@@ -33,7 +33,7 @@ The famous trap: at the end of every leaf two lobes with teeth, red inside, that
 
 ## Obtaining
 
-* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (rare offers): 1 for 4 emeralds; one of 6 in this offer.
 * **Cuttings**: shears on a grown plant give 1 cutting(s) per trim.
 

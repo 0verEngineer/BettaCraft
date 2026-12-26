@@ -25,10 +25,10 @@ brauchen Schnecken oder hartes Futter für ihre Zähne und zupfen langflossigen 
 
 ## Schnecken und Zähne
 
-* Kugelfische fressen die Schnecken im Becken, zuerst Blasen- und Posthornschnecken (`tankmates.behaviour.pufferSnailsPerDay`):
+* Kugelfische fressen die Schnecken im Becken, zuerst Blasen- und Posthornschnecken (<Setting key="tankmates.behaviour.pufferSnailsPerDay"/>):
   das natürliche Mittel gegen eine Schneckenplage. Ein kleines Schneckenbecken neben dem Kugelfischbecken versorgt sie.
 * Ihre Zähne wachsen ständig. Ohne Schnecken oder **[Schalenfutter](../food/food_variety.md)** sind sie nach 8 Tagen
-  (`tankmates.behaviour.pufferTeethDays`) zugewachsen: Das Menü zeigt es, der Kugelfisch ist gestresst und verweigert jedes
+  (<Setting key="tankmates.behaviour.pufferTeethDays"/>) zugewachsen: Das Menü zeigt es, der Kugelfisch ist gestresst und verweigert jedes
   weiche Futter - er verhungert, wenn er keine Schnecke und kein Schalenfutter bekommt. Beides schleift die Zähne sofort ab.
 * Schalenfutter ist hartes Futter aus der [Futtermaschine](../food/food_maker.md); Kugelfische mögen es, Frost- und
   Lebendfutter und nehmen Flocken und Pellets schlecht.
@@ -36,7 +36,7 @@ brauchen Schnecken oder hartes Futter für ihre Zähne und zupfen langflossigen 
 ## Vergesellschaftung
 
 * **Flossenzupfer:** Sie zupfen die langen Flossen von Bettas, Skalaren, Guramis und Guppymännchen an
-  (`tankmates.behaviour.finNipping`). Allein oder als Artgruppe halten, **ohne Bettas**.
+  (<Setting key="tankmates.behaviour.finNipping"/>). Allein oder als Artgruppe halten, **ohne Bettas**.
 * Sie jagen Jungfische und Garnelenjunge; der Grüne Kugelfisch frisst auch Garnelen und kleine Fische.
 * Der **Grüne Kugelfisch** braucht Brackwasser (5–30 ppt, siehe [Meerwasser](../saltwater.md)).
 

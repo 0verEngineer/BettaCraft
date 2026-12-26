@@ -38,10 +38,10 @@ Der Mandarinfisch nimmt **gar kein gefüttertes Futter**: keine Pellets, keine F
 von den **Copepoden** des [Lebendgesteins](reef_rock.md):
 
 * Lebendgestein im Salzwasser hält Copepoden: etwa 24 Portionen je Beckenblock Lebendgestein (16 x 16 x 16 Innenraumblöcke bei
-  Maßstab 16; Config `reef.copepodsPerLiveRock`). Sie wachsen von selbst nach, am schnellsten beim halben Bestand, und ein paar
+  Maßstab 16; Config <Setting key="saltwater.copepodsPerLiveRock"/>). Sie wachsen von selbst nach, am schnellsten beim halben Bestand, und ein paar
   kommen immer aus dem Gestein. Ein neuer Gesteinsaufbau braucht etwa eine Woche, bis er voll ist: Das Becken erst einlaufen
   lassen, dann zieht der Mandarinfisch ein.
-* Ein erwachsener Mandarinfisch frisst eine Portion am Tag (`reef.mandarinCopepodsPerDay`), ein junger die Hälfte. Mit der Hälfte
+* Ein erwachsener Mandarinfisch frisst eine Portion am Tag (<Setting key="saltwater.mandarinCopepodsPerDay"/>), ein junger die Hälfte. Mit der Hälfte
   davon oder mehr bleibt er satt; mit weniger hungert er, wird krank und verhungert wie jeder Fisch.
 * Die anderen kleinen Rifffische picken auch Copepoden: Ein Mandarinfisch braucht ein **ruhiges Becken** mit wenigen
   Konkurrenten. Ein Mandarinfisch will etwa einen Viertel Beckenblock Lebendgestein (einen Boden aus Gestein in einem 2 x 2 Becken)
@@ -57,7 +57,7 @@ von den **Copepoden** des [Lebendgesteins](reef_rock.md):
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 0,51–0,6 % pro Schwung (etwa 1 von 166–198 Schwüngen).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Config `features.saltwater.moreReefAnimals`).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 6 Smaragde; eins von 6 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

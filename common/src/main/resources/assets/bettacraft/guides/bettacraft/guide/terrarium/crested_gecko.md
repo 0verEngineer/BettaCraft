@@ -26,7 +26,7 @@ glass** and the decoration.
 
 * It **climbs up the glass walls** and clings there, head up, for a while, then comes down again; it climbs straight up
   the faces of stones and wood and likes the high places of the land.
-* By day it hides among grown [terrarium plants](plants.md) and under the decoration (`features.terrariumPlants.hiding`).
+* By day it hides among grown [terrarium plants](plants.md) and under the decoration (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## Breeding
 
@@ -39,4 +39,4 @@ Every few days it sheds its skin (half a day pale and patchy); in air that is to
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** on the floor of jungles, alone (spawn weight 3) (config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** on the floor of jungles, alone (spawn weight 3) (setting <Setting key="features.terrariums.wildHerps"/>).

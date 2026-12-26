@@ -47,8 +47,8 @@ Practically never breeds in a tank.
 
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.23–0.28 % per swing (about 1 in 362–428 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.13–0.15 % per swing (about 1 in 659–780 swings), 1–4 at a time.
-* **Wild** in swamps, in groups of 3–5 (spawn weight 2) (config `features.tankmates.wildSpawns`).
-* **Wild** in jungle water, in groups of 3–5 (spawn weight 2) (config `features.tankmates.wildSpawns`).
+* **Wild** in swamps, in groups of 3–5 (spawn weight 2) (setting <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in jungle water, in groups of 3–5 (spawn weight 2) (setting <Setting key="features.tankmates.wildSpawns"/>).
 * **Wandering trader** (rare offers): 6 for 17 emeralds; one of 16 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

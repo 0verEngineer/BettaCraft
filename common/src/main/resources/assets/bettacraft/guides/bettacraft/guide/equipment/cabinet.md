@@ -78,14 +78,14 @@ Cabinets join **to the back** as well, so even a 10 x 5 tank stands on one conti
   **normal blocks in the middle** (cheaper): from outside it still looks like one piece.
 * A cabinet placed against the side, back or front of another one takes **its facing**, so you can build the area from
   any side. Placed on the ground it faces you as before.
-* The setting `features.equipment.cabinetArea` switches this off: cabinets then join only left and right and every one
+* The setting <Setting key="features.equipment.cabinetArea"/> switches this off: cabinets then join only left and right and every one
   shows its front.
 
 **A bigger energy store.** With power costs on (see [Power](power.md)) every cabinet block under a tank adds 20,000 FE to the
-tank's one energy store (`power.storePerCabinet`), and so does every cabinet joined to them that stands under no other
+tank's one energy store (<Setting key="power.storePerCabinet"/>), and so does every cabinet joined to them that stands under no other
 tank (a joined cabinet between two tanks belongs to the nearer one). The [crank](crank.md) at any of these cabinets
 charges that store. Springs that cabinets of older worlds had wound go into the store. The setting
-`features.power.cabinetSharedSpring` lets only the cabinets right under the tank count.
+<Setting key="features.power.cabinetSharedSpring"/> lets only the cabinets right under the tank count.
 
 ## Fronts
 
@@ -109,7 +109,7 @@ The button **"Front: Auto"** at the top right of the cabinet menu fixes the fron
 row, the default), **double door, left leaf**, **double door, right leaf**, **single door**, **drawers** or **two doors
 (old)**. Click for the next, sneak + click for the previous one. The small button next to it switches the thin **dark
 joints** between the doors and drawers (on by default; off: planks only). Broken and placed again, the cabinet keeps both
-(its item shows them). Cabinets of older worlds become Auto with joints. The setting `features.equipment.cabinetFronts`
+(its item shows them). Cabinets of older worlds become Auto with joints. The setting <Setting key="features.equipment.cabinetFronts"/>
 switches the fronts off: every cabinet then shows its two doors like before and the buttons are hidden (the settings are
 kept).
 
@@ -129,7 +129,7 @@ for the previous one.
   [Seahorses](../saltwater/seahorses.md) there are stressed by the flow sooner, so put the outlet on the other side of
   their hitching posts; corals in front of it get more flow (good for acropora, too much for mushroom corals).
 * Broken and placed again, the cabinet keeps the side (its item shows it). Cabinets of older worlds stay on the back
-  wall. The setting `features.equipment.cabinetOutletSide` switches the button off (every cabinet then uses the back wall and the
+  wall. The setting <Setting key="features.equipment.cabinetOutletSide"/> switches the button off (every cabinet then uses the back wall and the
   flow is even again).
 
 ## Create shaft
@@ -138,7 +138,7 @@ With **Create** a cabinet takes a turning shaft that powers the aquarium above i
 [drive adapter](drive_adapter.md): the button with the shaft icon left of the filter slot chooses the side (**none**,
 back, left, right, front or bottom; click for the next one, sneak + click for the previous one), a brass flange marks it.
 A shaft, cogwheel or gearbox there charges the tank's energy store and costs stress in Create's network. The cabinet keeps the side on its item. Servers can switch it off
-(`features.compat.create.cabinetDrive`) or allow only some sides (`createDrive.cabinetSides`).
+(<Setting key="features.compat.create.cabinetDrive"/>) or allow only some sides (<Setting key="createDrive.cabinetSides"/>).
 
 ## Stone cabinets
 
@@ -156,7 +156,7 @@ bricks do not.
 * It is mined like its stone: with a **pickaxe** (by hand it drops nothing but its contents), as hard and as blast
   resistant as the stone.
 * Modpacks can add stones with the item tag `#bettacraft:cabinet_stones` and rule some out with
-  `#bettacraft:cabinet_excluded`. The setting `features.equipment.stoneCabinets` switches the stone recipe off.
+  `#bettacraft:cabinet_excluded`. The setting <Setting key="features.equipment.stoneCabinets"/> switches the stone recipe off.
 
 ## Obtaining
 

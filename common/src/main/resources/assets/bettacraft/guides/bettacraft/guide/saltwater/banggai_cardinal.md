@@ -36,7 +36,7 @@ The Banggai cardinalfish (*Pterapogon kauderni*): silver with three black bars a
 ## Breeding
 
 A **mouthbrooder** whose **male** broods: at 25–28 °C the female passes her eggs to the male, who carries them in his mouth
-(the log says so). After half again the gestation of a livebearer (`tankmates.gestationDays` x 1.5) he releases 8–20 young that
+(the log says so). After half again the gestation of a livebearer (<Setting key="tankmates.breeding.gestationDays"/> x 1.5) he releases 8–20 young that
 come out **fully formed**: they are juveniles at once, need no fry food and no breeding box. Keep a pair; other fish rarely
 catch the young.
 
@@ -47,7 +47,7 @@ catch the young.
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 0.67–0.8 % per swing (about 1 in 124–148 swings).
-* **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (config `features.saltwater.moreReefAnimals`).
+* **Wild** in warm oceans (coral reefs), alone (spawn weight 2) (setting <Setting key="features.saltwater.moreReefAnimals"/>).
 * **Wandering trader** (usual offers): 2 for 3 emeralds; one of 5 in this offer.
 * **[Breeding](reef_animals.md)**: Mouthbrooder: the male carries the eggs in his mouth, the young come out fully formed.
 

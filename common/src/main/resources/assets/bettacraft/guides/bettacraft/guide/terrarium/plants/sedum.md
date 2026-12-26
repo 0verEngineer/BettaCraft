@@ -30,12 +30,12 @@ A low carpet of small, fleshy leaves that turn red in strong light, with tiny ye
 | Shears | 2 cutting(s) per trim |
 | Colour | redder in strong light |
 | Humidity it gives | little (it keeps its water) |
-| Tortoises | graze it (config `features.terrariumPlants.tortoiseGrazing`) |
+| Tortoises | graze it (setting <Setting key="features.terrariumPlants.tortoiseGrazing"/>) |
 
 ## Obtaining
 
-* **Shears** on a wild plant in deserts and badlands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
-* **Shears** on a wild plant in savannas and dry shrublands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant in deserts and badlands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
+* **Shears** on a wild plant in savannas and dry shrublands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Cuttings**: shears on a grown plant give 2 cutting(s) per trim; it also spreads by itself (runners).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

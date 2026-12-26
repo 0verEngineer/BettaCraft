@@ -27,15 +27,15 @@ item_ids:
 </Row>
 
 Every fish food belongs to a **food group**: pellets, flakes, granules, wafers, frozen food or live food. Every fish
-remembers which groups it ate in the last 3 days (`diet.varietyDays`).
+remembers which groups it ate in the last 3 days (<Setting key="diet.varietyDays"/>).
 
-* **Varied diet:** a fish that ate **3 different groups** in that time (`diet.varietyGroups`) recovers **one and a half
-  times as fast** from stress and sickness (`diet.varietyRecovery`), and a betta shows a little stronger colours. Hover
+* **Varied diet:** a fish that ate **3 different groups** in that time (<Setting key="diet.varietyGroups"/>) recovers **one and a half
+  times as fast** from stress and sickness (<Setting key="diet.varietyRecovery"/>), and a betta shows a little stronger colours. Hover
   the food bar of a fish in the tank menu to see how many kinds it had. Put several foods into the
   [feeder](../equipment/feeder.md): its slots take turns.
 * **Favourite food** of a species conditions an adult for breeding (like live food).
 * **Food that suits a species badly** fills only for a while: the fish is hungry again half a day sooner
-  (`diet.poorFoodFedDays`).
+  (<Setting key="diet.poorFoodFedDays"/>).
 
 | Eaters | Favourite | Suits badly |
 |---|---|---|
@@ -56,7 +56,7 @@ and `/poor` (`betta`, `omnivore`, `bottom`, `grazer`, `seahorse`, `puffer`).
 * **Frozen food** (mosquito larvae, artemia, daphnia frozen with ice): eaten like live food by juveniles and older,
   conditions for breeding and keeps. It cannot go through the [live food pump](live_food_pump.md).
 * **Shrimp food** sinks to the shrimp, crayfish and snails; the fish leave it. It gives them twice the food of a leftover
-  pellet (`diet.shrimpFoodFactor`).
+  pellet (<Setting key="diet.shrimpFoodFactor"/>).
 * **Shell food** is hard food with crushed shells (`#bettacraft:hard_food`): it sinks, the fish eat it like granules, and the
   [puffers](../tankmates/puffers.md) wear their teeth down on it like on snails.
 
@@ -64,7 +64,7 @@ All of them come from the [food maker](food_maker.md).
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:fish_flakes" />: **[Aquarist villager](../getting_started/aquarist.md)** (Novice): 8 for 1 emerald; one of about 4 in this offer (config `features.sources.aquaristVillager`).
+* <ItemLink id="bettacraft:fish_flakes" />: **[Aquarist villager](../getting_started/aquarist.md)** (Novice): 8 for 1 emerald; one of about 4 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * <ItemLink id="bettacraft:fish_flakes" />: **[Food maker](food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:kelp" /> + 1 × <ItemLink id="minecraft:sugar" /> → 12.
 * <ItemLink id="bettacraft:food_granules" />: **[Food maker](food_maker.md)**: 1 × <ItemLink id="minecraft:spider_eye" /> + 2 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 * <ItemLink id="bettacraft:shrimp_food" />: **[Food maker](food_maker.md)**: 1 × <ItemLink id="minecraft:kelp" /> + 1 × <ItemLink id="minecraft:carrot" /> + 1 × <ItemLink id="minecraft:bone_meal" /> → 8.

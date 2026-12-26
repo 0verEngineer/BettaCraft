@@ -15,8 +15,8 @@ Typ aber auch festlegen (siehe unten).
 * **Aquarium**: Wasser und wenig oder kein Land. Alles wie bisher.
 * **Paludarium**: Wasser und ein Landteil. Bau Erde, Sand, Steine oder Holz im Innenraum so, dass sie **über die
   Wasserlinie** ragen, und füll das Becken nur teilweise. Ab **15 %** Land (der Anteil des Bodens, dessen Oberkante über
-  dem Wasser liegt; `terrarium.paludariumLandShare`) ist das Becken ein Paludarium.
-* **Terrarium**: gar kein Wasser oder so viel Land (ab 90 %, `terrarium.terrariumLandShare`), dass das Wasser nur eine
+  dem Wasser liegt; <Setting key="terrarium.paludariumLandShare"/>) ist das Becken ein Paludarium.
+* **Terrarium**: gar kein Wasser oder so viel Land (ab 90 %, <Setting key="terrarium.terrariumLandShare"/>), dass das Wasser nur eine
   Schale ist.
 
 Das Logbuch des Beckens vermerkt, wenn sich die Art ändert. Ein Terrarium oder Paludarium bekommt im Beckenmenü einen
@@ -30,7 +30,7 @@ stellt der Knopf **Typ** (im Übersichts-Reiter neben der Zieltemperatur und obe
 * **Automatisch** (so startet jedes Becken, auch alte): Die Art folgt Wasser und Land wie oben beschrieben.
 * **Aquarium**: Das Becken bleibt ein Aquarium, egal wie viel Land es hat. Wasser, so viel hineinpasst.
 * **Paludarium**: Das Becken bleibt ein Paludarium. Wasser kommt nur bis zu der Höhe hinein, bei der der Landteil bei 15 %
-  bleibt (`terrarium.paludariumLandShare`); der Klima-Reiter zeigt, wie viel das ist. Bau höher Land, dann passt mehr Wasser.
+  bleibt (<Setting key="terrarium.paludariumLandShare"/>); der Klima-Reiter zeigt, wie viel das ist. Bau höher Land, dann passt mehr Wasser.
 * **Terrarium**: Das Becken bleibt ein Terrarium und nimmt **gar kein Wasser** an (für eine Wasserschale den Typ auf
   automatisch lassen).
 
@@ -43,7 +43,7 @@ Wassers kommt eine Meldung („Terrarium: kein Wasser“, „Paludarium: Wasser 
 Terrarium), bleibt das Wasser, das Menü sagt, dass es zu viel ist, und es kommt keins dazu; Ablassen mit Eimer oder Pumpe
 geht wie immer. Ein Klick schaltet weiter (Umschalt-Klick zurück); das Logbuch vermerkt, wer welchen Typ eingestellt hat.
 Gesperrte Becken, Claims und Spawn-Schutz gelten. Die Info-Anzeigen zeigen einen festen Typ als „(fest)“. Schalter:
-`features.terrariums.tankMode` (aus: jedes Becken ist wieder automatisch; der gewählte Typ bleibt gespeichert).
+<Setting key="features.terrariums.tankMode"/> (aus: jedes Becken ist wieder automatisch; der gewählte Typ bleibt gespeichert).
 
 ## Das Klima
 
@@ -65,7 +65,7 @@ Ein **Deckel** (oder alles, was einen oberen Block abdeckt: eine Lampe, der Futt
 und Feuchte drin; eine offene Oberseite lässt sie hinaus. Der Klima-Reiter zeigt, wie viele obere Blöcke abgedeckt sind.
 
 Zwei weitere Werte folgen aus der Luft: Der **Boden** über den Heizmatten ist wärmer als die Luft, der **Sonnenplatz**
-unter einem leuchtenden Wärmespot viel wärmer (12 K, `terrarium.baskingSpotLift`).
+unter einem leuchtenden Wärmespot viel wärmer (12 K, <Setting key="terrarium.baskingSpotLift"/>).
 
 ## Wo du die Werte siehst
 
@@ -100,7 +100,7 @@ Innenraums, klettert aus dem Wasser darauf, schwimmt oder läuft am Grund und ge
 aufzuwärmen (öfter, wenn die Luft kalt ist). Menü und Logbuch sagen, was ihm fehlt: falsche Art von Becken, zu kalt oder
 zu heiß (mit Sonnenplatz zählt die wärmste Stelle), zu trocken oder zu feucht, zu wenig UV, kein Sonnenplatz, zu wenig
 Land oder Wasser, Wasser zu kalt oder zu warm. Das falsche Becken, zu kalt oder zu heiß kostet nach einem Tag Leben
-(`terrarium.harmAfterDays`); der Rest stresst es nur. Es frisst, wenn das Becken gefüttert wird (von Hand oder mit dem
+(<Setting key="terrarium.harmAfterDays"/>); der Rest stresst es nur. Es frisst, wenn das Becken gefüttert wird (von Hand oder mit dem
 [Futterautomaten](equipment/feeder.md)).
 
 Die Schildkröten:
@@ -145,9 +145,9 @@ und das Menü sagt das. Ein Paludarium behält sie alle für sein Wasser.
 
 ## Einstellungen
 
-Server-Config `terrarium.*`: die Landanteile der Arten, die Stärke der Geräte, die Zeitkonstanten, das Wasser der
-Sprühanlage, die Tage bis zum Schaden; `power.*`: Heizmatten nutzen den Energie-Schalter der Heizer (`heatMatFePerTick`),
-Sprühanlagen ihren eigenen (`power.costs`). Common-Config: `features.terrariums.enabled` (aus: jedes Becken ist ein
-Aquarium), `features.terrariums.devices`, `features.terrariums.tankMode`, `features.turtles.enabled`, `features.turtles.breeding`, `features.turtles.wildSpawns`, `features.turtles.seaTurtles`, `features.foreignAnimals.terrarium`, `features.terrariums.herps`,
-`features.terrariums.herpBreeding`, `features.terrariums.wildHerps`, `features.mobsInGlass.enabled`. Schildkröten (und die Eierleger unter den Amphibien und Reptilien):
-`terrarium.incubationSpeed`, `terrarium.clutchIntervalDays`, `terrarium.brumation`, `terrarium.brumationBelow`. Landtiere anderer Mods ohne Profil für die Terrarienbox: `terrarium.boxAllow`.
+Server-Config <Setting key="terrarium.*"/>: die Landanteile der Arten, die Stärke der Geräte, die Zeitkonstanten, das Wasser der
+Sprühanlage, die Tage bis zum Schaden; <Setting key="power.*"/>: Heizmatten nutzen den Energie-Schalter der Heizer (`heatMatFePerTick`),
+Sprühanlagen ihren eigenen (<Setting key="power.costs"/>). Common-Config: <Setting key="features.terrariums.enabled"/> (aus: jedes Becken ist ein
+Aquarium), <Setting key="features.terrariums.devices"/>, <Setting key="features.terrariums.tankMode"/>, <Setting key="features.turtles.enabled"/>, <Setting key="features.turtles.breeding"/>, <Setting key="features.turtles.wildSpawns"/>, <Setting key="features.turtles.seaTurtles"/>, <Setting key="features.foreignAnimals.terrarium"/>, <Setting key="features.terrariums.herps"/>,
+<Setting key="features.terrariums.herpBreeding"/>, <Setting key="features.terrariums.wildHerps"/>, <Setting key="features.mobsInGlass.enabled"/>. Schildkröten (und die Eierleger unter den Amphibien und Reptilien):
+<Setting key="terrarium.incubationSpeed"/>, <Setting key="terrarium.clutchIntervalDays"/>, <Setting key="terrarium.brumation"/>, <Setting key="terrarium.brumationBelow"/>. Landtiere anderer Mods ohne Profil für die Terrarienbox: <Setting key="terrarium.boxAllow"/>.

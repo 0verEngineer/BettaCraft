@@ -41,7 +41,7 @@ off a colony. Biome mods count too: their swamps, rivers, mangroves and warm oce
 [biome tags](../settings.md)).
 
 Most wild animals are wild-coloured, some carry a bred colour hidden, and about 3 in 100 show one openly
-(config `wildlife.beautifulWildChance`). What a new animal carries hidden shows the [magnifier](../equipment/magnifier.md).
+(config <Setting key="wildlife.beautifulWildChance"/>). What a new animal carries hidden shows the [magnifier](../equipment/magnifier.md).
 All spawns with their weights: [Where to find what](sources.md).
 
 ## In the bucket, the bag and the tub

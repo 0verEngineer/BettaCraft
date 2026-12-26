@@ -31,4 +31,4 @@ Ei bis zum adulten Fisch.
 * Jungtiere zählen nicht zum [Besatz](../aquarium/inhabitants.md), nur Adulte.
 
 Das Aquarium-Menü zeigt für jeden Fisch die Stufe und ihren Fortschritt. Die Dauer der Stufen lässt sich in der
-[Server-Config](../settings.md) ändern (`stages.*Days`).
+[Server-Config](../settings.md) ändern (<Setting key="stages.*"/>).

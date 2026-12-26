@@ -8,8 +8,8 @@ navigation:
 
 # Verhalten der Tiere
 
-Die Tiere reagieren auf dich und leben durch ihren Tag. Alles hier lässt sich mit `features.visuals.animalBehaviour`
-abschalten (die Bewegung von M54 bleibt, `features.visuals.livelyMovement`). Wer zusieht, bekommt den Fortschritt und die
+Die Tiere reagieren auf dich und leben durch ihren Tag. Alles hier lässt sich mit <Setting key="features.visuals.animalBehaviour"/>
+abschalten (die Bewegung von M54 bleibt, <Setting key="features.visuals.livelyMovement"/>). Wer zusieht, bekommt den Fortschritt und die
 Quest **Tierbeobachter**.
 
 ## Schildkröten
@@ -58,5 +58,5 @@ Quest **Tierbeobachter**.
   fressen dann die alte Haut. Ein Kronengecko in zu trockener Luft häutet sich schlecht (eine Warnung im Beckenprotokoll).
 * **Geckos lecken sich** ab und zu **die Augen**.
 * **Frösche rufen** viel öfter, während ein [Nebler](../terrarium/mister.md) sprüht oder Regen ins offene Becken fällt. Mit
-  `features.terrariums.rainCourtship` balzen die Pfeilgiftfrösche dann: Einen Tag lang legen sie doppelt so oft Eier.
+  <Setting key="features.terrariums.rainCourtship"/> balzen die Pfeilgiftfrösche dann: Einen Tag lang legen sie doppelt so oft Eier.
 * Zwei männliche **Schlammspringer imponieren** einander: die Rückenflosse hoch, der Kopf erhoben, sie hüpfen aufeinander zu.

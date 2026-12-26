@@ -32,7 +32,7 @@ Two fat leaves that look like a pebble, with a yellow flower from the cleft. Gro
 
 ## Obtaining
 
-* **Shears** on a wild plant in deserts and badlands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant in deserts and badlands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (rare offers): 1 for 4 emeralds; one of 6 in this offer.
 * **Offsets**: shears on a grown plant take an offset (a small rooted plant); it also spreads by itself (offsets around it).
 

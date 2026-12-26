@@ -38,10 +38,10 @@ The ramshorn snail (*Planorbella* sp.) from the still waters of North America: a
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 6.8–8.2 % per swing (about 1 in 12–15 swings), 1–2 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 7.9–10 % per swing (about 1 in 10–13 swings), 1–2 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in lush caves: 6.8–11 % per swing (about 1 in 9–15 swings), 1–2 at a time.
-* **Wild** in rivers, in groups of 2–5 (spawn weight 2) (config `features.invertebrates.wildSpawns`).
-* **Wild** in swamps, in groups of 2–5 (spawn weight 2) (config `features.invertebrates.wildSpawns`).
+* **Wild** in rivers, in groups of 2–5 (spawn weight 2) (setting <Setting key="features.invertebrates.wildSpawns"/>).
+* **Wild** in swamps, in groups of 2–5 (spawn weight 2) (setting <Setting key="features.invertebrates.wildSpawns"/>).
 * **Wandering trader** (rare offers): 2 for 4 emeralds.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Journeyman): 2 for 3 emeralds; one of about 5 in this offer (config `features.sources.aquaristVillager`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Journeyman): 2 for 3 emeralds; one of about 5 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * **Breeding** in the aquarium (one animal is enough).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

@@ -6104,5 +6104,8 @@
   "advancements.bettacraft.aquarist_food.title": "Küchenhilfe",
   "advancements.bettacraft.aquarist_food.description": "Lass deinen Aquaristen an einem Futtertisch Lebendfutter züchten",
   "quest.bettacraft.aquarist_food.title": "Küchenhilfe",
-  "quest.bettacraft.aquarist_food.desc": "Stelle einen Futtertisch höchstens acht Blöcke vom Arbeitsplatz deines Aquaristen auf (Tische nebeneinander ergeben einen Tisch) und darauf Kulturgläser, einen Larvenbottich oder einen Brüter, daneben eine Futtermaschine. Mit seiner Aufgabe Futter erntet er sie in seine Kisten; auf Stufe 2 füllt er sie aus seinen Kisten nach und bedient die Futtermaschine, auf Stufe 3 stellt er selbst neue Gläser und Bottiche auf."
+  "quest.bettacraft.aquarist_food.desc": "Stelle einen Futtertisch höchstens acht Blöcke vom Arbeitsplatz deines Aquaristen auf (Tische nebeneinander ergeben einen Tisch) und darauf Kulturgläser, einen Larvenbottich oder einen Brüter, daneben eine Futtermaschine. Mit seiner Aufgabe Futter erntet er sie in seine Kisten; auf Stufe 2 füllt er sie aus seinen Kisten nach und bedient die Futtermaschine, auf Stufe 3 stellt er selbst neue Gläser und Bottiche auf.",
+  "bettacraft.configuration.handbook": "Handbuch",
+  "bettacraft.configuration.technicalDetails": "Technische Details im Handbuch",
+  "bettacraft.configuration.technicalDetails.tooltip": "Zeigt hinter dem Namen jeder Einstellung, die das Handbuch nennt, ihren Config-Schlüssel (aus: nur der Name, wie in diesem Config-Menü; die Seite Einstellungen nennt immer alle Schlüssel)"
 }

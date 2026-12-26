@@ -46,7 +46,7 @@ the net). For half a day after the moult the crayfish is **soft**: more sensitiv
   the young.
 * **15 to 26 °C**: cooler than a betta likes it. In a warm betta tank (26-28 °C) crayfish are at their limit.
 * Below 40 % water quality they suffer.
-* Stocking: 12 crayfish count as one fish (`stocking.crayfishPerFish`).
+* Stocking: 12 crayfish count as one fish (<Setting key="stocking.crayfishPerFish"/>).
 
 ## Behaviour
 
@@ -55,7 +55,7 @@ Two crayfish that meet raise their claws at each other. More: [Animal behaviour]
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 2.5–2.8 % per swing (about 1 in 35–41 swings).
-* **Wild** in jungle water, in groups of 2–5 (spawn weight 2) (config `features.invertebrates.wildSpawns`).
+* **Wild** in jungle water, in groups of 2–5 (spawn weight 2) (setting <Setting key="features.invertebrates.wildSpawns"/>).
 * **Wandering trader** (usual offers): 2 for 5 emeralds.
 * **Breeding** in the aquarium (male and female).
 

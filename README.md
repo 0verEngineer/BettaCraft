@@ -112,10 +112,10 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   (`power.costs` OFF / EASY / HARD; one energy store per tank, charged by FE, the crank or Create), tanks that travel on Create contraptions; **monitors** with dashboards and alarms, alarm
   waypoints in JourneyMap, Xaero's Minimap and FTB Chunks.
 - **Aquarists:** an aquarist villager trades plants, animals and food and buys your bred animals; a hired aquarist walks
-  to your tanks every day and feeds, changes water, scrapes algae and moves the young, and recommends friends as the work
+  to your tanks every day and feeds, changes water, scrapes algae, moves the young and breeds live food at a food bench, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
-- **For players and packs:** 411 handbook pages in English and German, 78 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 128 quests, 176 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+- **For players and packs:** 412 handbook pages in English and German, 79 advancements, JEI / REI / EMI pages, an FTB
+  Quests chapter of 129 quests, 179 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -261,7 +261,7 @@ switches it off (no request at all); a dedicated server never asks.
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 128 quests in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 129 quests in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
@@ -291,6 +291,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | always (the core of the mod) | Glass House, Water Works, The Basics, Travel Bag, Under the Tank, Cool Down, Swamp Soup |
 | `features.algae.enabled` | Clear View |
 | `features.aquaristNpc.enabled` | An Aquarist Comes By |
+| `features.aquaristNpc.food` | Kitchen Help |
 | `features.aquaristNpc.team` | A Friend Joins |
 | `features.aquaticPlants.enabled` | Green Thumb |
 | `features.bettas.enabled` | Labyrinth Fish, Moving In, Fish Flakes, Room Service, Tropical, Mirror, Mirror, Back on Fin, A Lesson Learned (optional) |

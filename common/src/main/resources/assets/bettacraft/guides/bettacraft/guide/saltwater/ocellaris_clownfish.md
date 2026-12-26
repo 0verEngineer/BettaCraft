@@ -41,7 +41,7 @@ The false percula clownfish (*Amphiprion ocellaris*) from the coral reefs of the
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 2–2.4 % per swing (about 1 in 41–49 swings).
-* **Wild** in warm oceans (coral reefs), alone (spawn weight 6) (config `features.saltwater.reefFish`).
+* **Wild** in warm oceans (coral reefs), alone (spawn weight 6) (setting <Setting key="features.saltwater.reefFish"/>).
 * **Wandering trader** (usual offers): 2 for 4 emeralds; one of 5 in this offer.
 * **[Breeding](reef_animals.md)**: Spawns at its anemone, the male guards.
 

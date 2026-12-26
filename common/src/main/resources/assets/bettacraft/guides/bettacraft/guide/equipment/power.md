@@ -10,9 +10,9 @@ feature: power.enabled
 # Power
 
 By default **no equipment needs power**. A server chooses how much the devices cost with **one setting**,
-`power.costs`:
+<Setting key="power.costs"/>:
 
-| `power.costs` | What the devices take |
+| <Setting key="power.costs"/> | What the devices take |
 |---|---|
 | `OFF` (default) | nothing: every device simply runs |
 | `EASY` | a third of the FE values below, for every device |
@@ -31,8 +31,8 @@ device of the tank draws from it:
   holding it for about **20 seconds** charges a day of a medium tank on `EASY`;
 * with Create a [drive adapter](drive_adapter.md) on the tank, or a shaft on the cabinet under it.
 
-The store **grows with the tank**: 80,000 FE per water block (`power.storePerWaterBlock`) and 20,000 FE per cabinet
-block under it (`power.storePerCabinet`; cabinets joined to them count too). A full store runs a 2 x 2 x 2 tank with a
+The store **grows with the tank**: 80,000 FE per water block (<Setting key="power.storePerWaterBlock"/>) and 20,000 FE per cabinet
+block under it (<Setting key="power.storePerCabinet"/>; cabinets joined to them count too). A full store runs a 2 x 2 x 2 tank with a
 filter, a light and a heater that heats for **one in-game day** on `EASY` (a third of a day on `HARD`); a bigger tank has a
 bigger store and needs more.
 
@@ -52,7 +52,7 @@ The values are the `HARD` ones; `EASY` takes a third of each.
 
 Devices without a tank (water pumps, the multiblock filter, the water change controller, the reverse osmosis unit, the
 food and fertilizer makers, the CO2 compressor, the crucible) have their own small buffer and follow the same
-`power.costs`; most of them have their own spring for the crank.
+<Setting key="power.costs"/>; most of them have their own spring for the crank.
 
 The **overview** of the tank menu shows the stored FE, the capacity and what the aquarium needs; its tooltip says how
 many hours the store lasts and which group is unpowered. The windows of the cabinet and the external filter show the

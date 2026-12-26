@@ -39,9 +39,9 @@ Das Zwergseepferdchen (*Hippocampus zosterae*) aus den Seegraswiesen Floridas, d
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 0,67–0,8 % pro Schwung (etwa 1 von 124–148 Schwüngen) (Config `features.saltwater.seahorses`).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Config `features.saltwater.seahorses`).
-* **Fahrender Händler** (seltene Angebote): 2 für 5 Smaragde; eins von 6 in diesem Angebot (Config `features.saltwater.seahorses`).
+* **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 0,67–0,8 % pro Schwung (etwa 1 von 124–148 Schwüngen) (Einstellung <Setting key="features.saltwater.seahorses"/>).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.saltwater.seahorses"/>).
+* **Fahrender Händler** (seltene Angebote): 2 für 5 Smaragde; eins von 6 in diesem Angebot (Einstellung <Setting key="features.saltwater.seahorses"/>).
 * **[Zucht](seahorses.md)**: Bruttasche: das Männchen trägt die Eier.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

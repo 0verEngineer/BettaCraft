@@ -35,7 +35,7 @@ Die Geweihschnecke (*Clithon corona*) aus den Brackwasserflüssen Südostasiens:
 
 * **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 5,7–6,7 % pro Schwung (etwa 1 von 15–18 Schwüngen), 1–2 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** an Stränden: 7,5–9 % pro Schwung (etwa 1 von 11–13 Schwüngen), 1–2 auf einmal.
-* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.invertebrates.wildSpawns`).
-* **Wild** an Stränden, in Gruppen von 2–5 (Spawn-Gewicht 2) (Config `features.invertebrates.wildSpawns`).
+* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.invertebrates.wildSpawns"/>).
+* **Wild** an Stränden, in Gruppen von 2–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.invertebrates.wildSpawns"/>).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

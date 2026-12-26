@@ -27,7 +27,7 @@ oder Magnesium für die Korallen und keinen Salzgehalt. Dafür wirken sie etwas 
 Die Blöcke einer Pflanze, die sich berühren, sind eine Pflanze: eine Kelpsäule, ein Seegras mit beiden Hälften, ein
 Teppich aus Algen, ein Riesenseerosenblatt aus vier Blöcken. Jede Pflanze wirkt wie eine **ausgewachsene Pflanze von
 Bettacraft derselben Wuchsform** (eine Stängelpflanze, eine Rosette, ein Bodendecker ...), mal
-`interiorPlants.foreignPlantFactor` (Standard 0,6). Höchstens `interiorPlants.maxPlantsPerTank` von ihnen zählen in einem
+<Setting key="interiorPlants.foreignPlantFactor"/> (Standard 0,6). Höchstens <Setting key="interiorPlants.maxPlantsPerTank"/> von ihnen zählen in einem
 Aquarium, wie bei unseren eigenen Pflanzen.
 
 ![Korallen und Seegurken von Minecraft auf Fintastics Lebendgestein in einem Meerwasseraquarium](../images/foreign_corals.png)
@@ -90,4 +90,4 @@ Was ein Block ist, steht in Datapack-Profilen, `data/<namespace>/bettacraft/fore
 eine ID, die in einer geladenen Mod fehlt (in einer neueren Version umbenannt), kommt ins Log, mit ähnlichen IDs dieser
 Mod. `/bettacraft foreign plants` (Operatoren) listet die Pflanzen anderer Mods im Aquarium, auf das man schaut, oder in
 allen Aquarien in der Nähe, mit ihrem Profil, und die Pflanzenblöcke anderer Mods darin, die keins haben. Schalter:
-`features.aquaticPlants.foreignPlants`.
+<Setting key="features.aquaticPlants.foreignPlants"/>.

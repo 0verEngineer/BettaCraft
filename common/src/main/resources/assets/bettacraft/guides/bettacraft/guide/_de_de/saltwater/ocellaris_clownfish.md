@@ -41,7 +41,7 @@ Der Falsche Clownfisch (*Amphiprion ocellaris*) von den Korallenriffen des östl
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 2–2,4 % pro Schwung (etwa 1 von 41–49 Schwüngen).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 6) (Config `features.saltwater.reefFish`).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 6) (Einstellung <Setting key="features.saltwater.reefFish"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 4 Smaragde; eins von 5 in diesem Angebot.
 * **[Zucht](reef_animals.md)**: Laicht an seiner Anemone, das Männchen bewacht.
 

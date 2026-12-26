@@ -25,7 +25,7 @@ Gestalt; die sich ausbreitenden Arten (Stängelpflanzen, Bodendecker, Vallisneri
 Pflanzen neben sich. Das Tempo bestimmt der Teich: sein Tageslicht, Wassertemperatur und Wasserqualität, und sein Salz:
 Süßwasserpflanzen nur in Süßwasserteichen, Korallen nur in Salzwasserteichen (25–42 ppt). Außerhalb eines Teichs wachsen sie nur
 im Innenraum; abgebaut gibt eine gepflanzte ihre Pflanze zurück. Die Pflanzen der Gartenteiche selbst sind die
-[Teichpflanzen](plants/pond_plants.md). Config: `features.ponds.aquaticPlants`.
+[Teichpflanzen](plants/pond_plants.md). Config: <Setting key="features.ponds.aquaticPlants"/>.
 
 ## Wild in der Welt
 
@@ -47,7 +47,7 @@ Die **Schere** schneidet einen Ableger von einer wilden Pflanze (bei Stängelpfl
 Spieltag lang nach. Von Hand abgebaut gibt sie nichts, wie Seegras; mit **Behutsamkeit** bekommt man die ganze Pflanze,
 halb ausgewachsen. Schwimmpflanzen liegen wie Seerosenblätter auf ruhigem Wasser: mit der Hand oder der Schere aufsammeln
 oder mit dem [Kescher](equipment/tank_net.md) abschöpfen. Starklicht-Pflanzen wachsen nur in flachem Wasser und sind, wie
-die Weichwasser-Pflanzen, selten. Config: `features.aquaticPlants.wildPlants`, `spawn.wildPlantFrequency`.
+die Weichwasser-Pflanzen, selten. Config: <Setting key="features.aquaticPlants.wildPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
 
 ![Wilde Bodendecker in einem Tümpel: feine Triebe von HC Cuba, Marsilea, Staurogyne und Nadelsimse, gewachsen und geschnitten](images/wild_carpets.png)
 

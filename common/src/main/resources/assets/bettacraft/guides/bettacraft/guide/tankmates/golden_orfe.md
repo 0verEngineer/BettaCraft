@@ -49,9 +49,9 @@ At 10–16 °C (early spring) a shoal spawns over plants and gravel.
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–5 (spawn weight 2) (config `features.ponds.pondFish`).
+* **Wild** in rivers, in groups of 3–5 (spawn weight 2) (setting <Setting key="features.ponds.pondFish"/>).
 * **Wandering trader** (usual offers): 6 for 14 emeralds; one of 45 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.ponds.pondFish`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.ponds.pondFish"/>).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

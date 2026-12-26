@@ -29,12 +29,12 @@ Eine Segge des Ufers: ein Büschel schmaler, überhängender Halme, das sich mit
 | Breitet sich aus | Ausläufer |
 | Schere | 1 Steckling(e) pro Schnitt |
 | Gibt Feuchte ab | ja |
-| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung `features.terrariumPlants.hiding`) |
+| Versteck | Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
-* **[Aquarianer](../../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.sources.aquaristVillager`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
+* **[Aquarianer](../../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt; sie breitet sich auch selbst aus (Ausläufer).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

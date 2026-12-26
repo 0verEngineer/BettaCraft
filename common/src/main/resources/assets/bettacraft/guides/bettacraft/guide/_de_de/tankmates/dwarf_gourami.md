@@ -45,14 +45,14 @@ Wie ein Betta: Bei 26–29 °C baut das Männchen ein Schaumnest an der Oberflä
 
 ## Haltung
 
-* Betta-Männchen jagen die Männchen dieser Art (Config `tankmates.behaviour.bettaAggression`).
+* Betta-Männchen jagen die Männchen dieser Art (Config <Setting key="tankmates.behaviour.bettaAggression"/>).
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,78–0,92 % pro Schwung (etwa 1 von 109–129 Schwüngen).
-* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 5) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 5) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 4 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.wildSpawns`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **[Zucht](breeding.md)**: baut ein Schaumnest.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

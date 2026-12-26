@@ -37,7 +37,7 @@ Dunkel mit weißen Punkten und orangen Brustflossen; einer der wenigen Panzerwel
 
 ## Farbformen
 
-Farbformen: Wildform, Albino. Der **Albino**-Sterbai ist cremeweiß mit blassen weißen Punkten, behält seine orangen Brustflossen und hat rote Augen. Die Wildform ist dominant, Zuchtformen sind rezessiv: Erst zwei gleiche Allele zeigen die Form (Träger sehen wild aus). Von zwei verschiedenen Zuchtformen zeigt sich die zuerst genannte. Wildfänge und die Wildform-Fische des Händlers tragen manchmal eine Form verdeckt; das Menü zeigt die Gene im Tooltip. Schalter: `features.tankmates.tetraCoryForms`.
+Farbformen: Wildform, Albino. Der **Albino**-Sterbai ist cremeweiß mit blassen weißen Punkten, behält seine orangen Brustflossen und hat rote Augen. Die Wildform ist dominant, Zuchtformen sind rezessiv: Erst zwei gleiche Allele zeigen die Form (Träger sehen wild aus). Von zwei verschiedenen Zuchtformen zeigt sich die zuerst genannte. Wildfänge und die Wildform-Fische des Händlers tragen manchmal eine Form verdeckt; das Menü zeigt die Gene im Tooltip. Schalter: <Setting key="features.tankmates.tetraCoryForms"/>.
 
 ## Zucht
 
@@ -51,9 +51,9 @@ Ein kühler Wasserwechsel löst das Laichen aus: mindestens ein Viertel des Wass
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,6–0,71 % pro Schwung (etwa 1 von 141–167 Schwüngen), 1–4 auf einmal.
-* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 7) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 7) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 5 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.wildSpawns`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **[Zucht](breeding.md)**: klebt Eier ans Glas (nach kühlem Wasserwechsel).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

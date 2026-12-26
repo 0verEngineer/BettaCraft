@@ -24,6 +24,6 @@ Gouramis (Osphronemidae) are labyrinth fish like the bettas: they breathe air at
 
 ## Getting along
 
-* **Male bettas** go for the males of the dwarf and the pearl gourami, and they fight back (`tankmates.behaviour.bettaAggression`); the honey gourami is usually left alone.
+* **Male bettas** go for the males of the dwarf and the pearl gourami, and they fight back (<Setting key="tankmates.behaviour.bettaAggression"/>); the honey gourami is usually left alone.
 * Two males of the territorial gouramis (dwarf, pearl) fight; honey and chocolate gouramis are peaceful.
 * Fin nippers (tiger barbs, puffers) go for their long fins and feelers.

@@ -26,15 +26,15 @@ Eine kleine, silbrige Luftpflanze, die ohne Erde auf Holz oder Stein sitzt und i
 | Luftfeuchte | 45–100 % |
 | Lufttemperatur | 20–30 °C |
 | Volle Größe | nach etwa 10 Tagen |
-| Breitet sich aus | Ableger auf freie Seiten in der Nähe (Einstellung `features.aquaticPlants.epiphyteSides`) |
+| Breitet sich aus | Ableger auf freie Seiten in der Nähe (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Schere | ein Ableger (eine kleine bewurzelte Pflanze) |
 | Farbe | röter bei viel Licht |
 | Gibt Feuchte ab | ja |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 2 Smaragde; eins von 9 in diesem Angebot.
-* **Ableger**: eine Schere an einer gewachsenen Pflanze nimmt einen Ableger ab (eine kleine bewurzelte Pflanze); sie breitet sich auch selbst aus (Ableger auf freie Seiten in der Nähe (Einstellung `features.aquaticPlants.epiphyteSides`)).
+* **Ableger**: eine Schere an einer gewachsenen Pflanze nimmt einen Ableger ab (eine kleine bewurzelte Pflanze); sie breitet sich auch selbst aus (Ableger auf freie Seiten in der Nähe (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

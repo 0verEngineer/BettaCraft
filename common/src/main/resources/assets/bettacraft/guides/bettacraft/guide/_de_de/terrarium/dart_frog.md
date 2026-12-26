@@ -39,12 +39,12 @@ Jungfischfutter und werden bei 40 % ihres Wachstums zu Fröschchen. Siehe [Amphi
 **Bromelien**: Ziehe [Bromelien](plants_tropical.md) auf dem Land, und die Frösche tragen in den Wasserkelch jeder halb
 gewachsenen Bromelie eine Kaulquappe, wie in der Natur. Dort braucht sie weder offenes Wasser noch Futter (die Mutter füttert sie)
 und kommt als Jungfrosch heraus; ein Paludarium ohne Wasser kann so viele Junge aufziehen, wie es Bromelien hat
-(`features.terrariumPlants.bromeliadTadpoles`).
+(<Setting key="features.terrariumPlants.bromeliadTadpoles"/>).
 
 ## Verhalten
 
-Sie rufen viel öfter, während der Nebler sprüht oder Regen ins offene Becken fällt; mit `features.terrariums.rainCourtship` balzen sie dann und legen einen Tag lang doppelt so oft. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
+Sie rufen viel öfter, während der Nebler sprüht oder Regen ins offene Becken fällt; mit <Setting key="features.terrariums.rainCourtship"/> balzen sie dann und legen einen Tag lang doppelt so oft. Mehr: [Verhalten der Tiere](../aquarium/animal_behaviour.md).
 
 ## Bezug
 
-* <ItemLink id="bettacraft:dart_frog_box" />: **Wild** auf dem Boden von Dschungeln, in Gruppen von 1–2 (Spawn-Gewicht 4) (Config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:dart_frog_box" />: **Wild** auf dem Boden von Dschungeln, in Gruppen von 1–2 (Spawn-Gewicht 4) (Einstellung <Setting key="features.terrariums.wildHerps"/>).

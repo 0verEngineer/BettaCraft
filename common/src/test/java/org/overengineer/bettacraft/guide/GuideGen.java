@@ -77,7 +77,7 @@ public final class GuideGen {
 
     private static final Map<String, String> TAG_ITEMS = Map.of("c:ingots/iron", "minecraft:iron_ingot", "minecraft:coals", "minecraft:coal",
             "c:gems/quartz", "minecraft:quartz", "bettacraft:pellet_fish", "minecraft:cod", "bettacraft:food_vegetables", "minecraft:carrot",
-            "bettacraft:freezing_ice", "minecraft:ice");
+            "bettacraft:freezing_ice", "minecraft:ice", "bettacraft:granule_protein", "minecraft:spider_eye"); // M84: a protein (or raw fish, worms, larvae)
 
     /** Recipes of one of the mod's machines (crucible, food maker) by result, read from the recipe files. */
     private static Map<String, List<String>> machineRecipes(String type) {
@@ -264,6 +264,7 @@ public final class GuideGen {
         foreignAnimalTables(out, "settings/foreign_animal_list.md"); // M39
         sourcesPage(out, "getting_started/sources.md");
         advancements(out, "progress.md");
+        settingsTables(out, "settings.md"); // M84 (F6)
         return out;
     }
 
@@ -449,8 +450,8 @@ public final class GuideGen {
         if (p.onlyOnHardscape()) tb.row(t("Floating", "Schwimmend"), t("yes: use it on a tank from outside", "ja: von außen auf ein Aquarium anwenden"));
         if (p.rolls()) {
             tb.row(t("Temperature", "Temperatur"), t("also cool water (from 5 °C)", "auch kühles Wasser (ab 5 °C)"));
-            tb.row(t("Rolls", "Rollt"), t("with the current of filters and outlets (config `features.aquaticPlants.marimoRolling`)",
-                    "mit der Strömung von Filtern und Auslässen (Einstellung `features.aquaticPlants.marimoRolling`)"));
+            tb.row(t("Rolls", "Rollt"), t("with the current of filters and outlets (setting <Setting key=\"features.aquaticPlants.marimoRolling\"/>)",
+                    "mit der Strömung von Filtern und Auslässen (Einstellung <Setting key=\"features.aquaticPlants.marimoRolling\"/>)"));
         }
         return tb.render();
     }
@@ -496,12 +497,12 @@ public final class GuideGen {
         });
         if (p.tinted()) tb.row(t("Colour", "Farbe"), t("redder in strong light", "röter bei viel Licht"));
         tb.row(t("Humidity it gives", "Gibt Feuchte ab"), p.transpiration() < 1 ? t("little (it keeps its water)", "wenig (sie hält ihr Wasser)") : t("yes", "ja"));
-        if (p.bromeliad()) tb.row(t("Water cup", "Wasserkelch"), t("takes a dart frog tadpole when half grown (config `features.terrariumPlants.bromeliadTadpoles`)",
-                "nimmt ab halber Größe eine Pfeilgiftfrosch-Kaulquappe auf (Einstellung `features.terrariumPlants.bromeliadTadpoles`)"));
-        if (p.edible()) tb.row(t("Tortoises", "Landschildkröten"), t("graze it (config `features.terrariumPlants.tortoiseGrazing`)",
-                "fressen sie (Einstellung `features.terrariumPlants.tortoiseGrazing`)"));
-        if (p.shelter()) tb.row(t("Hiding place", "Versteck"), t("snakes and geckos hide in it when half grown (config `features.terrariumPlants.hiding`)",
-                "Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung `features.terrariumPlants.hiding`)"));
+        if (p.bromeliad()) tb.row(t("Water cup", "Wasserkelch"), t("takes a dart frog tadpole when half grown (setting <Setting key=\"features.terrariumPlants.bromeliadTadpoles\"/>)",
+                "nimmt ab halber Größe eine Pfeilgiftfrosch-Kaulquappe auf (Einstellung <Setting key=\"features.terrariumPlants.bromeliadTadpoles\"/>)"));
+        if (p.edible()) tb.row(t("Tortoises", "Landschildkröten"), t("graze it (setting <Setting key=\"features.terrariumPlants.tortoiseGrazing\"/>)",
+                "fressen sie (Einstellung <Setting key=\"features.terrariumPlants.tortoiseGrazing\"/>)"));
+        if (p.shelter()) tb.row(t("Hiding place", "Versteck"), t("snakes and geckos hide in it when half grown (setting <Setting key=\"features.terrariumPlants.hiding\"/>)",
+                "Schlangen und Geckos verstecken sich ab halber Größe darin (Einstellung <Setting key=\"features.terrariumPlants.hiding\"/>)"));
         return tb.render();
     }
 
@@ -530,9 +531,9 @@ public final class GuideGen {
         // M79.6: epiphytes and mosses onto free sides nearby
         if (org.overengineer.bettacraft.plants.PlantAttach.attachable(p)) {
             return p.propagation() == PlantSpecies.Propagation.OFFSET
-                    ? t("offsets onto free sides nearby (config `features.aquaticPlants.epiphyteSides`)", "Ableger auf freie Seiten in der Nähe (Einstellung `features.aquaticPlants.epiphyteSides`)")
-                    : t("onto free sides of the same or neighbouring blocks (config `features.aquaticPlants.epiphyteSides`)",
-                    "auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)");
+                    ? t("offsets onto free sides nearby (setting <Setting key=\"features.aquaticPlants.epiphyteSides\"/>)", "Ableger auf freie Seiten in der Nähe (Einstellung <Setting key=\"features.aquaticPlants.epiphyteSides\"/>)")
+                    : t("onto free sides of the same or neighbouring blocks (setting <Setting key=\"features.aquaticPlants.epiphyteSides\"/>)",
+                    "auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key=\"features.aquaticPlants.epiphyteSides\"/>)");
         }
         if (!p.spreads()) return t("no", "nein");
         if (p.land()) { // M56
@@ -591,7 +592,7 @@ public final class GuideGen {
         List<String> lines = new ArrayList<>();
         for (Source s : sources) {
             if (!s.target().equals(target)) continue;
-            String cond = s.condition() == null ? "" : t(" (config `" + s.condition() + "`)", " (Config `" + s.condition() + "`)");
+            String cond = s.condition() == null ? "" : t(" (setting <Setting key=\"" + s.condition() + "\"/>)", " (Einstellung <Setting key=\"" + s.condition() + "\"/>)");
             switch (s.kind()) {
                 case NET -> lines.add(link(t("Aquarium net", "Kescher"), "equipment/tank_net.md", page) + " " + where(s.where()) + ": "
                         + chance(s.chance(), s.chanceMax()) + t(" per swing", " pro Schwung") + oneIn(s, t("swings", "Schwüngen")) + count(s) + cond);
@@ -1014,6 +1015,45 @@ public final class GuideGen {
             aq.row(level((int) s.chance()), link(name(s.target()), page(s.target()), page, false), String.valueOf(s.min()), String.valueOf(s.emeralds()));
         }
         m.put(t("## Aquarist villager", "## Aquarianer"), aq.render());
+    }
+
+    // ================================================================== M84 (F6): every option
+
+    /** The settings page: every option of the three configs by its name in the config screen, its key and its default. */
+    private void settingsTables(Map<String, Map<String, String>> out, String page) {
+        StringBuilder b = new StringBuilder();
+        b.append(t("Every option by its name in the config screen (Mods > Bettacraft > Config), its key in the file and its default. The other pages "
+                + "name the options only by their name; the client option *Technical details in the handbook* shows the key behind the name there too.\n\n",
+                "Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), ihrem Schlüssel in der Datei und ihrem Standardwert. Die anderen "
+                + "Seiten nennen die Einstellungen nur mit ihrem Namen; die Client-Einstellung *Technische Details im Handbuch* zeigt dort auch den Schlüssel hinter dem Namen.\n\n"));
+        for (org.overengineer.bettacraft.config.SettingNames.File f : org.overengineer.bettacraft.config.SettingNames.File.values()) {
+            String file = switch (f) {
+                case SERVER -> t("Server config (per world, `serverconfig/bettacraft-server.toml`)", "Server-Config (pro Welt, `serverconfig/bettacraft-server.toml`)");
+                case COMMON -> t("Common config (`config/bettacraft-common.toml`: feature switches, debug log)", "Allgemeine Config (`config/bettacraft-common.toml`: Funktionsschalter, Debug-Log)");
+                case CLIENT -> t("Client config (`config/bettacraft-client.toml`)", "Client-Config (`config/bettacraft-client.toml`)");
+            };
+            b.append("**").append(file).append("**\n\n");
+            Table tb = new Table(t("Option", "Einstellung"), t("Key", "Schlüssel"), t("Default", "Standard"));
+            var spec = org.overengineer.bettacraft.config.SettingNames.spec(f);
+            settingRows(tb, spec, spec.getSpec(), new ArrayList<>());
+            b.append(tb.render()).append("\n");
+        }
+        out.computeIfAbsent(page, k -> new LinkedHashMap<>()).put(t("## All settings", "## Alle Einstellungen"), b.toString());
+    }
+
+    private void settingRows(Table tb, net.neoforged.neoforge.common.ModConfigSpec spec, com.electronwill.nightconfig.core.UnmodifiableConfig level, List<String> path) {
+        for (var e : level.entrySet()) {
+            List<String> p = new ArrayList<>(path);
+            p.add(e.getKey());
+            if (e.getValue() instanceof com.electronwill.nightconfig.core.UnmodifiableConfig sub) {
+                settingRows(tb, spec, sub, p);
+            } else if (e.getValue() instanceof net.neoforged.neoforge.common.ModConfigSpec.ValueSpec v) {
+                String key = v.getTranslationKey() != null ? v.getTranslationKey() : "bettacraft.configuration." + e.getKey();
+                String def = String.valueOf(v.getDefault());
+                if (def.length() > 40) def = def.substring(0, 38) + "…";
+                tb.row(lang(key), "`" + String.join(".", p) + "`", def.isEmpty() ? t("(empty)", "(leer)") : def);
+            }
+        }
     }
 
     // ================================================================== advancements

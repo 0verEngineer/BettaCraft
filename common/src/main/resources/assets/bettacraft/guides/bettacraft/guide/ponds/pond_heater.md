@@ -39,8 +39,8 @@ pump head or another segment), wherever there is room: on top of the chambers, b
   nothing for a pond (neither in an external filter on the pump's lines nor anywhere else).
 * **Shared:** the segments work for every pond and every tank the filter runs for, shared by their water volume, and only
   while its pump runs (no redstone signal, power above 0 %, and with power costs its FE).
-* **Power:** with power costs (`power.costs` `EASY` or `HARD`) a pond's share takes its FE from the pump head's store
-  (`power.heaterFePerBlock` per heated water block, a third of it at `EASY`); a tank's share is paid by the tank's store like
+* **Power:** with power costs (<Setting key="power.costs"/> `EASY` or `HARD`) a pond's share takes its FE from the pump head's store
+  (<Setting key="power.heaterFePerBlock"/> per heated water block, a third of it at `EASY`); a tank's share is paid by the tank's store like
   any heater. Without enough FE the filter's screen and the overlays say so and the pond heaters stand still.
 * **Breaking:** a broken segment stops counting at once; so do all of them when the filter breaks (no pump head, a missing
   inlet or outlet). A segment drops itself.

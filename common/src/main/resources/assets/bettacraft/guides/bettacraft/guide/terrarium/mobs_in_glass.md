@@ -28,12 +28,12 @@ cube hops through a dry one.
 | Magma cube (small) | dry terrarium, at least 15 °C | yes, a new small one (magma cream) | magma cream |
 
 Not allowed: creepers (they explode), endermen (they teleport), witches, wither skeletons and every boss. A server can
-add more hostile mobs with the list `inhabitants.allow` and take mobs off with `inhabitants.deny`.
+add more hostile mobs with the list <Setting key="inhabitants.allow"/> and take mobs off with <Setting key="inhabitants.deny"/>.
 
 ## Catching
 
 * **Mob jar** <ItemLink id="bettacraft:mob_jar" />: weaken the mob below a quarter of its health
-  (`terrarium.mobCatchHealth`), then right-click it with an empty jar. The jar needs three seconds after every try. Then
+  (<Setting key="terrarium.mobCatchHealth"/>), then right-click it with an empty jar. The jar needs three seconds after every try. Then
   right-click the tank with the full jar; the mob shrinks inside. On any other block it comes out at full size.
 * **Bait**: right-click a tank with an **open top** (at least one top block without a lid, lamp or feeder) with a bait
   from the table. For a day, mobs of that kind within 12 blocks walk to the tank, and the first that reaches the open
@@ -50,7 +50,7 @@ the inventory.
 
 In the tank a mob attacks nothing, through the glass or otherwise: no targets, no arrows, slimes do not hurt on touch,
 zombies call no reinforcements, and nothing outside goes for it. The undead do not burn in daylight, the glass protects
-them (`terrarium.mobUndeadBurn`: they do under an open top). It does not drown and does not despawn, also not in
+them (<Setting key="terrarium.mobUndeadBurn"/>: they do under an open top). It does not drown and does not despawn, also not in
 peaceful. Its tank is chosen like for the terrarium animals: the wrong kind of tank costs health after a while.
 
 A **zombie** in an aquarium (or one that wanders under the water of a paludarium) becomes a **drowned** after 45
@@ -58,7 +58,7 @@ seconds, a husk a zombie, as in the open world. In a terrarium it stays a zombie
 
 **Breeding**: feed two grown mobs of one kind their food by hand (right-click the tank). Within a day they have a young
 one: a baby zombie, husk or drowned, a spiderling, a new small slime or magma cube. It grows up in two days. A mob that
-bred waits two days before it breeds again (`terrarium.mobBreeding` switches it off). The stocking of the tank limits
+bred waits two days before it breeds again (<Setting key="terrarium.mobBreeding"/> switches it off). The stocking of the tank limits
 them.
 
 ## No drops
@@ -69,9 +69,9 @@ A mob caught with items in its hands keeps them, but they are lost when it dies.
 
 ## Settings
 
-Common config `features.mobsInGlass.enabled` (off: no mob goes in; those in tanks stay). Server config
-`terrarium.mobCatchHealth`, `terrarium.mobUndeadBurn`, `terrarium.mobBreeding`, and the lists `inhabitants.allow` and
-`inhabitants.deny`.
+Common config <Setting key="features.mobsInGlass.enabled"/> (off: no mob goes in; those in tanks stay). Server config
+<Setting key="terrarium.mobCatchHealth"/>, <Setting key="terrarium.mobUndeadBurn"/>, <Setting key="terrarium.mobBreeding"/>, and the lists <Setting key="inhabitants.allow"/> and
+<Setting key="inhabitants.deny"/>.
 
 ## Obtaining
 

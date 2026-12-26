@@ -32,7 +32,7 @@ A small succulent with pointed, dark green leaves banded with white warts; conte
 
 ## Obtaining
 
-* **Shears** on a wild plant in deserts and badlands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant in deserts and badlands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (usual offers): 2 for 2 emeralds; one of 9 in this offer.
 * **Offsets**: shears on a grown plant take an offset (a small rooted plant); it also spreads by itself (offsets around it).
 

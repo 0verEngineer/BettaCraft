@@ -28,7 +28,7 @@ maker) keep their own shaft as before (see [Create](../settings/create.md)).
   tank. Placed next to a tank it turns towards it by itself (the tank above first).
 * Connect a Create **shaft, cogwheel, gearbox or motor** to its shaft. The adapter is part of Create's network: the
   shaft stub turns with it, and the engineer's goggles show its stress and what it gives the tank.
-* The aquarium needs power costs on the server (`power.costs` `EASY` or `HARD`): without them no device takes FE, and
+* The aquarium needs power costs on the server (<Setting key="power.costs"/> `EASY` or `HARD`): without them no device takes FE, and
   the adapter only idles.
 
 ## Power
@@ -59,14 +59,14 @@ on the cabinet and the tank what the shaft gives.
 
 ## Settings
 
-The switches `features.compat.create.drive` (the adapter and the cabinet shaft) and `features.compat.create.cabinetDrive`
+The switches <Setting key="features.compat.create.drive"/> (the adapter and the cabinet shaft) and <Setting key="features.compat.create.cabinetDrive"/>
 (only the cabinet shaft); the numbers in the server config section `createDrive`: full speed, FE per input, the limit
 per tank, the stress per FE and when idle and the sides a cabinet may use (`cabinetSides`).
 
 ## On the road
 
 Glued to a tank on a Create contraption, the adapter travels along. No Create network turns there, so it turns with the
-trip itself: the faster it moves (`createTravel.dynamoFullSpeed`, 8 blocks per second for the full power), the more it
+trip itself: the faster it moves (<Setting key="createTravel.dynamoFullSpeed"/>, 8 blocks per second for the full power), the more it
 charges the tank's buffer for the filters and heaters that travel along. On a bearing an adapter at the axis does not move
 and gives nothing. On a Create Aeronautics airship it works as on the ground, on a shaft a generator of the ship turns. See
 [Moving tanks with Create](../settings/create.md).

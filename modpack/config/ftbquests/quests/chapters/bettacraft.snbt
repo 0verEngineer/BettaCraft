@@ -1649,6 +1649,19 @@
 			y: 1.8d
 		},
 		{
+			dependencies: ["4B6906DE47FD1153"],
+			description: ["{\"translate\":\"quest.bettacraft.aquarist_food.desc\"}"],
+			id: "5D655AA970ACB631",
+			rewards: [{ id: "4247701E7F26A990", type: "xp", xp: 100 }, { count: 2, id: "0FFE84385889E44B", item: { count: 1, id: "bettacraft:food_bench" }, type: "item" }],
+			tags: ["bettacraft_feature:aquaristNpc.food", "bettacraft_feature:breeding.enabled", "bettacraft_feature:bettas.enabled"],
+			tasks: [
+				{ advancement: "bettacraft:aquarist_food", criterion: "", id: "66C0EE13CD63777D", type: "advancement" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.aquarist_food.title\"}",
+			x: 12.2d,
+			y: 0.5d
+		},
+		{
 			dependencies: ["5C6C5D793BB24640"],
 			description: ["{\"translate\":\"quest.bettacraft.shared_tank.desc\"}"],
 			id: "5B30791AA5DE43DC",

@@ -60,7 +60,7 @@ datapack of a modpack can change single values, e.g. `{"betta": {"base": 4}, "ta
 
 ## Settings
 
-Config `features.sources.aquaristVillager` (on by default). Off: no villager becomes an aquarist, aquarists lose their
+Config <Setting key="features.sources.aquaristVillager"/> (on by default). Off: no villager becomes an aquarist, aquarists lose their
 profession and their offers, the breeding basin cannot be crafted.
 
 ## Obtaining

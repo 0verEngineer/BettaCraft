@@ -24,6 +24,6 @@ Guramis (Osphronemidae) sind Labyrinthfische wie die Bettas: Sie atmen Luft an d
 
 ## Vergesellschaftung
 
-* **Betta-Männchen** gehen auf die Männchen von Zwerg- und Mosaikfadenfisch los, und die wehren sich (`tankmates.behaviour.bettaAggression`); den Honigfadenfisch lassen sie meist in Ruhe.
+* **Betta-Männchen** gehen auf die Männchen von Zwerg- und Mosaikfadenfisch los, und die wehren sich (<Setting key="tankmates.behaviour.bettaAggression"/>); den Honigfadenfisch lassen sie meist in Ruhe.
 * Zwei Männchen der revierbildenden Guramis (Zwerg-, Mosaikfadenfisch) kämpfen; Honigfadenfische und Schokoladenguramis sind friedlich.
 * Flossenzupfer (Sumatrabarben, Kugelfische) gehen an ihre langen Flossen und Fäden.

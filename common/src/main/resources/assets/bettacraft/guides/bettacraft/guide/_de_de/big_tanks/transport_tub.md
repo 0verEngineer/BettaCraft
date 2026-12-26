@@ -13,7 +13,7 @@ item_ids:
 <ItemImage id="bettacraft:transport_tub" scale="2" />
 
 Trägt **ein großes Tier** mit all seinen Daten. Sie ist schwer: solange eine volle Wanne im Inventar ist, läufst du 35 %
-langsamer (`bigAnimalRules.tubSlowness`).
+langsamer (<Setting key="bigAnimalRules.tubSlowness"/>).
 
 * **Füllen:** der [große Kescher](large_net.md) und das [Stahlvorfach](steel_leader.md) fangen hinein; im Beckenmenü
   legen die Herausnehmen-Knöpfe ein großes Tier hinein; ein großes Tier, das du schon einmal gefangen hast (kein wildes),

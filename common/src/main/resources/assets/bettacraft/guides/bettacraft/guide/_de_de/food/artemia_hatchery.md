@@ -20,7 +20,7 @@ Die Artemia-Brutanlage brütet [Artemia-Nauplien](fry_food.md) für Jungfische u
 3. Jede Flasche Nauplien braucht eine **Glasflasche**: Rechtsklick mit Glasflaschen oder ein Trichter füllt sie nach.
 4. Nach **1 Spieltag** ergibt eine Runde 2 Flaschen Nauplien. Mit leerer Hand oder einem Trichter darunter entnehmen.
 
-Rechtsklick mit leerer Hand zeigt den Zustand; Jade, The One Probe und WTHIT zeigen dasselbe (`foodBreeding.*`).
+Rechtsklick mit leerer Hand zeigt den Zustand; Jade, The One Probe und WTHIT zeigen dasselbe (<Setting key="foodBreeding.*"/>).
 
 ## Bezug
 

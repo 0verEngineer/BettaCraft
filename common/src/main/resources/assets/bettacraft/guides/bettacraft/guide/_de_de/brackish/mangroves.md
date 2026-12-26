@@ -19,7 +19,7 @@ Ein **Mangroven-Keimling** aus Minecraft wächst im Becken zu einer kleinen Mang
 * **Pflanzen:** Mit einem Mangroven-Keimling auf das Becken klicken (er schlägt am Boden unter der angesehenen Stelle Wurzeln)
   oder den Keimling im Innenraum auf den Boden setzen. Eine Mangrove je vier Bodenblöcke des Beckens, nicht zu nah an einer
   anderen.
-* **Wachstum:** sechs Stufen, eine alle 1,5 Tage im Licht (`brackish.mangroveStageDays`), ein Drittel schneller im
+* **Wachstum:** sechs Stufen, eine alle 1,5 Tage im Licht (<Setting key="brackish.mangroveStageDays"/>), ein Drittel schneller im
   **Brackwasser**, langsam im Dunkeln. Sie braucht Wasser im Becken. Die Blöcke des Baums sind die Mangrovenwurzeln,
   -stämme und -blätter von Minecraft; sie füllen nur Wasser und Luft, nichts im Weg wird ersetzt.
 * **Über dem Wasser:** Die Krone ist Land für das Becken (ein Paludarium) und der Ort, an dem sich Insekten für den

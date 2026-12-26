@@ -47,9 +47,9 @@ At 18–22 °C the fish scatter their eggs into fine plants, moss or a spawning 
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.34–0.4 % per swing (about 1 in 247–293 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–6 (spawn weight 3) (config `features.tankmates.communityFish`).
+* **Wild** in rivers, in groups of 3–6 (spawn weight 3) (setting <Setting key="features.tankmates.communityFish"/>).
 * **Wandering trader** (usual offers): 6 for 3 emeralds; one of 45 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.communityFish`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.tankmates.communityFish"/>).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

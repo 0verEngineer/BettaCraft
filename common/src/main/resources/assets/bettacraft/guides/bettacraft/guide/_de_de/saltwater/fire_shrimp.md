@@ -32,10 +32,10 @@ Die Feuergarnele oder Blutrote Putzergarnele (*Lysmata debelius*) aus dem Indopa
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 1,8–2,1 % pro Schwung (etwa 1 von 48–56 Schwüngen), 1–3 auf einmal (Config `features.saltwater.moreReefAnimals`).
-* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 0,73–0,86 % pro Schwung (etwa 1 von 117–136 Schwüngen), 1–3 auf einmal (Config `features.saltwater.moreReefAnimals`).
-* **Wild** in warmen Ozeanen (Korallenriffe), in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.saltwater.moreReefAnimals`).
-* **Wild** in lauwarmen Ozeanen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.saltwater.moreReefAnimals`).
+* **[Kescher](../equipment/tank_net.md)** in warmen Ozeanen (Korallenriffe): 1,8–2,1 % pro Schwung (etwa 1 von 48–56 Schwüngen), 1–3 auf einmal (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
+* **[Kescher](../equipment/tank_net.md)** in lauwarmen Ozeanen: 0,73–0,86 % pro Schwung (etwa 1 von 117–136 Schwüngen), 1–3 auf einmal (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
+* **Wild** in warmen Ozeanen (Korallenriffe), in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
+* **Wild** in lauwarmen Ozeanen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.saltwater.moreReefAnimals"/>).
 * **Fahrender Händler** (seltene Angebote): 1 für 8 Smaragde.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

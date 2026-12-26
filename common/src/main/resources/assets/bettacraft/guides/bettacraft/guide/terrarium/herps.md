@@ -29,7 +29,7 @@ and raw rabbit or chicken for the snake.
 
 ## How they move
 
-They live like the real animals, in the world as in the tank (switch `features.visuals.livelyMovement`):
+They live like the real animals, in the world as in the tank (switch <Setting key="features.visuals.livelyMovement"/>):
 
 * **Their own hours.** Outside them they rest more and longer, and the ones that hide go **under cover**: into a cave or
   under an overhang of the decoration in a tank, under leaves or a roof in the world.
@@ -56,13 +56,13 @@ In the world they also bask in the sun on bright days and the small and shy ones
 With the switch off they move as before (1.43). The same switch makes **fish** dart off now and then and rest more at night,
 and lets **crayfish** stay in their hides by day.
 
-**Climbing in the world** (switch `features.visuals.worldClimbing`): the turtles, the leopard gecko and the corn snake climb
+**Climbing in the world** (switch <Setting key="features.visuals.worldClimbing"/>): the turtles, the leopard gecko and the corn snake climb
 up a one-block step instead of jumping (a turtle scrambles up with its front raised, the lizards and the snake lie flat on the
 face), the **crested gecko** climbs whole walls (trunks, cliffs, house walls) to the top and over, now and then only part of
 the way to hold on there for a while and come down again, and the **mudskipper** climbs roots and trunks (logs, mangrove
 roots) the same way. The frogs still hop up.
 
-**Over the edge** (switch `features.visuals.snakeOnSteps`): a **corn snake** on a step or a rock lays its body over the edge:
+**Over the edge** (switch <Setting key="features.visuals.snakeOnSteps"/>): a **corn snake** on a step or a rock lays its body over the edge:
 the head and the front already lie flat on top, a piece hangs on the face and the rest still lies on the floor, and the bend moves
 along the body as it climbs (down the other way round), in the world and in a terrarium. Geckos and frogs tip over the top
 edge of a face instead of standing up into the air above it.
@@ -100,9 +100,9 @@ names it). Stocking limits count every young like the turtles' hatchlings.
 | Corn snake | forests and plains (`#bettacraft:snake_lands`) |
 
 They spawn on soil, sand or terracotta in daylight (also under the jungle's leaves, not in caves), at most two of a kind
-nearby; the wild ones are the wild type (the morphs are bred). Switch: `features.terrariums.wildHerps`.
+nearby; the wild ones are the wild type (the morphs are bred). Switch: <Setting key="features.terrariums.wildHerps"/>.
 
 ## Settings
 
-Common config: `features.terrariums.herps` (off: none go into tanks), `features.terrariums.herpBreeding`, `features.terrariums.wildHerps`. The
-incubation speed, the days between clutches and the brumation are the turtles' (`terrarium.*`).
+Common config: <Setting key="features.terrariums.herps"/> (off: none go into tanks), <Setting key="features.terrariums.herpBreeding"/>, <Setting key="features.terrariums.wildHerps"/>. The
+incubation speed, the days between clutches and the brumation are the turtles' (<Setting key="terrarium.*"/>).

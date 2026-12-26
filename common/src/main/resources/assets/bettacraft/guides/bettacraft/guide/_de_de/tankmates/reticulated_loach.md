@@ -40,7 +40,7 @@ Vermehrt sich im Becken praktisch nie.
 
 ## Haltung
 
-* Frisst Schnecken (keine großen Apfelschnecken; `tankmates.behaviour.clownLoachSnailsPerDay`).
+* Frisst Schnecken (keine großen Apfelschnecken; <Setting key="tankmates.behaviour.clownLoachSnailsPerDay"/>).
 * Bodenfisch: bekommt nur einen Teil des sinkenden Futters, solange schnellere Fische da sind - Futtertabletten gehen direkt zu ihm.
 * In der Gruppe ab 5; zählt 1,5 Fische.
 
@@ -48,8 +48,8 @@ Vermehrt sich im Becken praktisch nie.
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,16–0,18 % pro Schwung (etwa 1 von 543–643 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.tankmates.barbsAndLoaches`).
-* **Wild** in Sümpfen, in Gruppen von 3–5 (Spawn-Gewicht 1) (Config `features.tankmates.barbsAndLoaches`).
+* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.barbsAndLoaches"/>).
+* **Wild** in Sümpfen, in Gruppen von 3–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.tankmates.barbsAndLoaches"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 12 Smaragde; eins von 16 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

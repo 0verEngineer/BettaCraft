@@ -263,7 +263,8 @@ All features in detail: [FEATURES.md on GitHub](../FEATURES.md).
 Keep a few tanks and breed something, and an aquarist comes by to offer his work. Hire him, give him a bed and a breeding
 basin with a chest next to it, and he walks to your tanks every day: he feeds from the chest, changes the water from the
 reservoir, scrapes the algae, trims the plants, moves the young into a rearing tank and tells you what is wrong, for an
-emerald (or some bread) a day. Each of his six tasks has its own level in his menu. When the work grows, he recommends a
+emerald (or some bread) a day. At a food bench near his basin he also breeds live food: he harvests the culture jars and larva
+tubs, refills them, works the food maker and sets up new jars. Each of his seven tasks has its own level in his menu. When the work grows, he recommends a
 friend: a team of up to three aquarists per player, each tank looked after by exactly one of them, all shown in the Team tab
 of their menus. In multiplayer every player has his own, and they only work at their employer's tanks, those of the team
 (FTB Teams) and those released for them.
@@ -276,7 +277,7 @@ of their menus. In multiplayer every player has his own, and they only work at t
 
 An in-game handbook in English and German with a page for every animal, plant, coral and device and where to get it
 (GuideME on NeoForge; on Fabric a Patchouli book on 1.21.1 and a Modonomicon book on 1.21.11 and 26.x, made from the same
-pages), 78 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
+pages), 79 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
 item explains itself in its tooltip.
 
 ![The tank menu with the genes of a betta and the water values, and the handbook page on genetics](images/bettacraft-menus.png)
@@ -316,7 +317,7 @@ version; what is missing where is listed after them.
   the road (on airships the fish swim on live) and with sloshing water; rotation
   drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker, and the drive adapter powers a whole
   tank; Display Links show tank values. AE2 and Refined Storage autocrafting feeds the food maker and the crucible.
-- **For modpacks:** an FTB Quests chapter "Bettacraft" (128 quests, English and German; quests of switched-off features
+- **For modpacks:** an FTB Quests chapter "Bettacraft" (129 quests, English and German; quests of switched-off features
   hide themselves), KubeJS events (animal born, animal died, monitor alarm), waypoints at tanks with a monitor
   alarm (JourneyMap, Xaero's Minimap, FTB Chunks; for the owner and the listed users), FTB Teams for the hired aquarist, and `/bettacraft foreign list` to see which animals of other mods still need a
   profile.
@@ -367,7 +368,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-176 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+179 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 

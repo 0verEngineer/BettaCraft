@@ -432,13 +432,16 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   procedural looks) comes by and offers his work; refused, the next one comes days later after another breeding. Hired, he
   lives in a bed near a breeding basin, takes an emerald (or some bread) a day from a chest there and really walks to the
   tanks: feeding from the chest, water changes from the reservoir, algae, trimming plants (cuttings into the chest),
-  moving young into a rearing tank and warnings in the chat (map waypoints); six tasks with three levels each in his
-  menu. Multiplayer: each player has his own; he works only at his employer's tanks, those of the FTB Teams party and
+  moving young into a rearing tank (in empty fish bags from his chests) and warnings in the chat (map waypoints); seven tasks
+  with three levels each in his menu. Multiplayer: each player has his own; he works only at his employer's tanks, those of the FTB Teams party and
   those released for him in the tank menu, never at locked ones. Without wage he slows down and leaves after three days.
   He finds his way to a place to stand next to the basin or tank (the best one he can reach), opens and shuts wooden doors,
   fence gates and the trapdoor on top of a ladder, climbs ladders, vines and scaffolding (stairs where both lead there), fetches
   water from a source within 8 blocks of the basin when there is none at it, changes the water of small tanks in bottles and
   says at once, with where he stands, when he finds no way; `/bettacraft aquarist path` shows his way with particles.
+- **Food bench:** benches side by side join into one table near his basin; with his task Food he harvests the culture jars,
+  larva tubs and hatcheries on and beside it into his chests, refills them, works the food makers beside it and (level 3)
+  sets up new jars and tubs on its free places.
 - **A team of aquarists:** after a week of work without a break, enough tanks (three per aquarist), another breeding and no
   trouble, the first aquarist recommends a friend (tab Friend in his menu, and in the chat); up to three per player
   (configurable up to ten). Each has his own bed, basin, chests and wage, every tank is looked after by exactly one of them
@@ -452,12 +455,12 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
-- 411 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
+- 412 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
-  Modonomicon book (1.21.11 and 26.x), converted at build time. 78 advancements, information pages in JEI (and REI and
+  Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
-  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 128 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 176 feature switches in all): off, it loses its recipes,
+  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 129 quests for modpacks.
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 179 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

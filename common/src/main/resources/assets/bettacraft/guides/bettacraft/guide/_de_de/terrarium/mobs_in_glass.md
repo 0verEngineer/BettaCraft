@@ -28,12 +28,12 @@ Terrariums, ein kleiner Magmawürfel hüpft durch ein trockenes.
 | Magmawürfel (klein) | trockenes Terrarium, mindestens 15 °C | ja, ein neuer kleiner (Magmacreme) | Magmacreme |
 
 Nicht erlaubt: Creeper (sie explodieren), Endermen (sie teleportieren), Hexen, Witherskelette und alle Bosse. Ein Server
-kann mit der Liste `inhabitants.allow` weitere feindliche Mobs zulassen und mit `inhabitants.deny` Mobs ausschließen.
+kann mit der Liste <Setting key="inhabitants.allow"/> weitere feindliche Mobs zulassen und mit <Setting key="inhabitants.deny"/> Mobs ausschließen.
 
 ## Fangen
 
 * **Mobglas** <ItemLink id="bettacraft:mob_jar" />: den Mob unter ein Viertel seines Lebens schwächen
-  (`terrarium.mobCatchHealth`), dann mit einem leeren Glas rechtsklicken. Nach jedem Versuch braucht das Glas drei
+  (<Setting key="terrarium.mobCatchHealth"/>), dann mit einem leeren Glas rechtsklicken. Nach jedem Versuch braucht das Glas drei
   Sekunden. Dann mit dem vollen Glas aufs Becken rechtsklicken; der Mob schrumpft darin. Auf jedem anderen Block kommt er
   in voller Größe heraus.
 * **Köder**: ein Becken mit **offener Oberseite** (mindestens ein oberer Block ohne Deckel, Lampe oder Futterautomat) mit
@@ -52,7 +52,7 @@ leeren Glas im Inventar.
 
 Im Becken greift ein Mob nichts an, weder durchs Glas noch sonst: keine Ziele, keine Pfeile, Schleime verletzen bei
 Berührung nicht, Zombies rufen keine Verstärkung, und nichts draußen geht auf ihn los. Untote verbrennen nicht im
-Tageslicht, das Glas schützt sie (`terrarium.mobUndeadBurn`: unter einer offenen Oberseite doch). Er ertrinkt nicht und
+Tageslicht, das Glas schützt sie (<Setting key="terrarium.mobUndeadBurn"/>: unter einer offenen Oberseite doch). Er ertrinkt nicht und
 verschwindet nicht, auch nicht im Friedlich-Modus. Sein Becken wird wie bei den Terrarientieren gewählt: das falsche
 Becken kostet nach einer Weile Leben.
 
@@ -62,7 +62,7 @@ Ein **Zombie** in einem Aquarium (oder einer, der im Paludarium unter Wasser ger
 **Zucht**: zwei ausgewachsenen Mobs einer Art ihr Futter von Hand geben (Rechtsklick aufs Becken). Innerhalb eines Tages
 bekommen sie ein Junges: ein Zombie-, Wüstenzombie- oder Ertrunkenen-Baby, eine Jungspinne, einen neuen kleinen Schleim
 oder Magmawürfel. Es wächst in zwei Tagen heran. Ein Mob, der Junge bekommen hat, wartet zwei Tage, bevor er sich wieder
-vermehrt (`terrarium.mobBreeding` schaltet das ab). Der Besatz des Beckens begrenzt sie.
+vermehrt (<Setting key="terrarium.mobBreeding"/> schaltet das ab). Der Besatz des Beckens begrenzt sie.
 
 ## Keine Drops
 
@@ -72,9 +72,9 @@ keine Farm. Ein gefangener Mob mit Gegenständen in den Händen behält sie, sie
 
 ## Einstellungen
 
-Common-Config `features.mobsInGlass.enabled` (aus: kein Mob kommt hinein; die in Becken bleiben). Server-Config
-`terrarium.mobCatchHealth`, `terrarium.mobUndeadBurn`, `terrarium.mobBreeding` und die Listen `inhabitants.allow` und
-`inhabitants.deny`.
+Common-Config <Setting key="features.mobsInGlass.enabled"/> (aus: kein Mob kommt hinein; die in Becken bleiben). Server-Config
+<Setting key="terrarium.mobCatchHealth"/>, <Setting key="terrarium.mobUndeadBurn"/>, <Setting key="terrarium.mobBreeding"/> und die Listen <Setting key="inhabitants.allow"/> und
+<Setting key="inhabitants.deny"/>.
 
 ## Bezug
 

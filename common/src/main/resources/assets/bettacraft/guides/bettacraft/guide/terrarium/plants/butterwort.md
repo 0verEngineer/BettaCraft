@@ -32,7 +32,7 @@ A flat rosette of sticky, yellow-green leaves that catch tiny insects, with viol
 
 ## Obtaining
 
-* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Cuttings**: shears on a grown plant give 1 cutting(s) per trim.
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

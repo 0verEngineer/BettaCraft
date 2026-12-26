@@ -33,7 +33,7 @@ A small carnivorous plant: round leaves covered in red, glistening tentacles tha
 
 ## Obtaining
 
-* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (usual offers): 2 for 2 emeralds; one of 9 in this offer.
 * **Cuttings**: shears on a grown plant give 1 cutting(s) per trim.
 

@@ -29,11 +29,11 @@ A begonia with large, silvery leaves on long stalks, a dark heart and a band of 
 | Spreads | no |
 | Shears | 1 cutting(s) per trim |
 | Humidity it gives | yes |
-| Hiding place | snakes and geckos hide in it when half grown (config `features.terrariumPlants.hiding`) |
+| Hiding place | snakes and geckos hide in it when half grown (setting <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Obtaining
 
-* **Shears** on a wild plant on the floor of jungles: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the floor of jungles: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Wandering trader** (rare offers): 1 for 4 emeralds; one of 6 in this offer.
 * **Cuttings**: shears on a grown plant give 1 cutting(s) per trim.
 

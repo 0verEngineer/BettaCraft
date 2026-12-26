@@ -47,8 +47,8 @@ Vermehrt sich im Aquarium praktisch nie.
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,23–0,28 % pro Schwung (etwa 1 von 362–428 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 659–780 Schwüngen), 1–4 auf einmal.
-* **Wild** in Sümpfen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.tankmates.wildSpawns`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Sümpfen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 17 Smaragde; eins von 16 in diesem Angebot.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

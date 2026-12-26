@@ -33,14 +33,14 @@ The red tiger lotus (*Nymphaea zenkeri*) from West Africa: a bulb with mottled r
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.77–0.92 % per swing (about 1 in 108–130 swings) (config `features.aquaticPlants.netCatches`).
-* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.9–1.1 % per swing (about 1 in 92–111 swings) (config `features.aquaticPlants.netCatches`).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.77–0.92 % per swing (about 1 in 108–130 swings) (setting <Setting key="features.aquaticPlants.netCatches"/>).
+* **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.9–1.1 % per swing (about 1 in 92–111 swings) (setting <Setting key="features.aquaticPlants.netCatches"/>).
 * **Fishing** in jungle water: 0.17 % per catch (about 1 in 584 catches), instead of the fish.
 * **Fishing** in swamps: 0.16 % per catch (about 1 in 634 catches), instead of the fish.
-* **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
-* **Shears** on a wild plant in swamps: 100 % per cut (config `features.aquaticPlants.wildPlants`).
+* **Shears** on a wild plant in jungle water: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Shears** on a wild plant in swamps: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
 * **Wandering trader** (rare offers): 1 for 4 emeralds.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 7 in this offer (config `features.sources.aquaristVillager`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 7 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * **Cuttings**: shears on a grown plant give 1 cutting per trim.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

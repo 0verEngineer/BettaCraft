@@ -38,7 +38,7 @@ Wasserblöcke), weniger je schmutziger das Medium, mal Leistungsregler. Verstopf
 
 Rechtsklick auf den Pumpenkopf (oder mit leerer Hand auf eine Kammer): das Filter-Fenster mit Größe, Problemen, dem
 gereinigten Aquarium, Durchfluss und dem Medium jeder Kammer samt Schmutz. Schleichen + Mausrad:
-[Leistungsregler](regulator.md). Mit Stromkosten (`power.costs` `EASY` oder `HARD`) braucht der Pumpenkopf FE.
+[Leistungsregler](regulator.md). Mit Stromkosten (<Setting key="power.costs"/> `EASY` oder `HARD`) braucht der Pumpenkopf FE.
 
 **Unter dem Aquarium:** Der Filter kann auch direkt unter seinem Aquarium stehen, wie ein Schrankfilter: Kammern am
 Boden, Ein- und Auslass obendrauf mit dem Anschluss nach oben in den Aquariumboden (oder Kammern direkt unter dem Boden
@@ -64,7 +64,7 @@ für einen Teich tun sie nichts).
 Ein Multiblock-Filter ist der Filter eines [Teichs](../ponds.md): berührt irgendein Teil von ihm die
 [Teichpumpe](../ponds/pond_pump.md) oder ein Rohr ihrer Leitungen, arbeitet er für diesen Teich (ohne Schutzgitter). Zum Beispiel
 der Einlass direkt auf der Pumpe, die Kammern daneben und der Auslass ins Wasser des Teichs gerichtet. Im Teich reinigt er
-`ponds.multiblockFilterFactor`-mal (3) die Wasserblöcke seiner Medien, und seine Teichheizer- und Teichkühler-Segmente wärmen
+<Setting key="ponds.multiblockFilterFactor"/>-mal (3) die Wasserblöcke seiner Medien, und seine Teichheizer- und Teichkühler-Segmente wärmen
 oder kühlen den Teich. Sein Fenster listet die Teiche, für die er läuft. Außenfilter tun für einen Teich nichts.
 
 Der Filter muss nicht am Teich stehen: sind die Seiten der Pumpe auf **zum Filter** und **vom Filter** gestellt (oder ein Rohrbündel

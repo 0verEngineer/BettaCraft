@@ -50,10 +50,10 @@ feature: aquaticPlants.enabled
 
 Jede Pflanze hat **echte Blätter** statt Blattblöcken, im Inneren und in der Miniatur außen am Aquarium, und sie wiegen
 sich im Wasser. Die Blöcke sind weiter da (Schere und Abbauen funktionieren wie bisher), sie werden nur anders
-gezeichnet. Außen wiegen die Blätter der Miniatur bis 12 Blöcke Entfernung (`render.miniaturePlantSwayDistance`), bis 32
-Blöcke stehen sie still, weiter weg zeigt die Miniatur die Pflanzen wieder als Pixel (`render.miniaturePlantMeshDistance`;
-jede Pflanze so nah wiegt; die Bildzeit, die das Wiegen brauchen darf, steht auf der Einstellungsseite). In den Mod-Einstellungen (*Darstellung*, `render.plantMeshes`) kann jeder Spieler
-zu den Blöcken zurückschalten; `features.visuals.plantMeshes` schaltet es für das ganze Modpack ab.
+gezeichnet. Außen wiegen die Blätter der Miniatur bis 12 Blöcke Entfernung (<Setting key="render.miniaturePlantSwayDistance"/>), bis 32
+Blöcke stehen sie still, weiter weg zeigt die Miniatur die Pflanzen wieder als Pixel (<Setting key="render.miniaturePlantMeshDistance"/>;
+jede Pflanze so nah wiegt; die Bildzeit, die das Wiegen brauchen darf, steht auf der Einstellungsseite). In den Mod-Einstellungen (*Darstellung*, <Setting key="render.plantMeshes"/>) kann jeder Spieler
+zu den Blöcken zurückschalten; <Setting key="features.visuals.plantMeshes"/> schaltet es für das ganze Modpack ab.
 
 In der Miniatur wird jede **Vallisnerie** entlang der Bänder gezeichnet, die sie wirklich gebildet hat, Pflanze für Pflanze: Eine
 dichte Wand aus Ausläufern sieht nicht mehr wie viele Blätter ineinander aus, und kein Block fehlt. Moos-Blöcke mit Moos oder
@@ -64,4 +64,4 @@ sich ein größeres, und **Moos wiegt nicht mehr**: Ein bemoostes Hardscape kost
 
 ![Dieselben Pflanzen in der Miniatur außen am Aquarium](../images/plants_mesh_outside.png)
 
-Alle Werte lassen sich in der Server-Config ändern (`interiorPlants.*`).
+Alle Werte lassen sich in der Server-Config ändern (<Setting key="interiorPlants.*"/>).

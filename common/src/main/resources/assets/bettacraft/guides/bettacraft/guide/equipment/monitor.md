@@ -18,7 +18,7 @@ side, top or bottom of another one takes over its direction. A wall bigger than 
 
 ![A 3 x 2 monitor screen with a traffic light, a graph, an alarm, a value, the animals, the devices and the log](../images/monitor_dashboard.png)
 
-The screen finds **every tank within 32 blocks** by itself (`monitor.range`, measured to the nearest point of the tank)
+The screen finds **every tank within 32 blocks** by itself (<Setting key="monitor.range"/>, measured to the nearest point of the tank)
 and shows their values on tiles. Each tank is named after its [name sign](../aquarium/menu.md). Out of the box
 the screen arranges itself: two tiles per tank, the **temperature** with a small graph of the last day and the
 **water quality**. Right-click a monitor to arrange the tiles yourself (the editor, see below); sneak and
@@ -28,7 +28,7 @@ right-click to see its size and how many tanks it found.
 * The values only travel to players who can see the monitor (within their render distance); they come every second.
 * Every tank keeps a record of its values for the last 7 in-game days (one point per in-game hour), also while no
   monitor looks at it, so a new monitor shows the past right away.
-* With power costs on (see [Power](power.md)) a monitor needs **1 FE per tick and block** (`monitor.fePerBlock`);
+* With power costs on (see [Power](power.md)) a monitor needs **1 FE per tick and block** (<Setting key="monitor.fePerBlock"/>);
   without FE it shows "No power". Any block of the screen takes FE.
 
 ## Widgets
@@ -71,7 +71,7 @@ nobody looks. A tank that is not loaded never triggers an alarm.
 alarm goes off, the owner of the tank and its listed [users](../aquarium/menu.md#users) get a red waypoint "Tank alarm" at
 the tank (each one switches his own in the users tab; on by default only for the owner); it goes away when the last
 alarm of the tank clears.
-Server switch `features.compat.journeymap`, for yourself `map.showAlarmWaypoints` in the client config. Modpack scripts
+Server switch <Setting key="features.compat.journeymap"/>, for yourself <Setting key="map.showAlarmWaypoints"/> in the client config. Modpack scripts
 get the alarm as an event, see [Modpacks: quests and scripts](../settings/modpacks.md).
 
 ## Obtaining

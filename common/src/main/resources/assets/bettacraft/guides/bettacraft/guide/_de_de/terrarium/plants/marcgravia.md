@@ -26,13 +26,13 @@ Ein Kletterer, dessen kleine runde Blätter wie Schindeln auf Stein und Holz lie
 | Luftfeuchte | 65–100 % |
 | Lufttemperatur | 20–30 °C |
 | Volle Größe | nach etwa 18 Tagen |
-| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Schere | 1 Steckling(e) pro Schnitt |
 | Gibt Feuchte ab | ja |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
-* **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
+* **Schere** an einem wilden Pflanzenbestand auf dem Boden von Dschungeln: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
+* **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

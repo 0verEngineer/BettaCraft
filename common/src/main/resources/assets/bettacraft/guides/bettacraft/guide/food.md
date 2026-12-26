@@ -60,6 +60,51 @@ The [food maker](food/food_maker.md) makes pellets, flakes, granules, algae wafe
 from vanilla ingredients. Different foods suit different species differently, and a **varied diet** helps the fish
 recover faster (see [Food variety](food/food_variety.md)).
 
+## Food sizes
+
+Not every food fits every mouth (setting <Setting key="features.foodVariety.foodSizes"/>):
+
+* **Worms and grubs** (the worms of other mods, item tag `#bettacraft:food_size/large`) are too big for bettas, small fish,
+  dwarf clawed frogs, tadpoles and the small animals. Only the [big fish](big_tanks.md), the terrarium animals and the animals of
+  other mods eat them.
+* The **finest food** (infusoria, rotifers, artemia nauplii, phytoplankton and fry powder, `#bettacraft:food_size/tiny`) does
+  not feed a big fish or a terrarium animal; fry, shrimp and the small fish take it.
+
+## Food of other mods
+
+Fish food and worms of other mods count as our food when that mod is installed (all through item tags, no mod is needed):
+
+<IfMod id="fishofthieves">
+
+* **Fish of Thieves:** earthworms, grubs and leeches are live food (large); they also go into the [larva tub](food/larva_tub.md)
+  and, as protein, into food granules.
+
+</IfMod>
+
+<IfMod id="aquaculture">
+
+* **Aquaculture:** the worm is live food (large), larva tub matter and granule protein; its raw fish fillet makes pellets.
+
+</IfMod>
+
+<IfMod id="actuallyadditions">
+
+* **Actually Additions:** the worm is live food (large), larva tub matter and granule protein.
+
+</IfMod>
+
+<IfMod id="betterfishtanks">
+
+* **Better Fish Tanks:** the raw minishrimp is live food, the pellet mix is everyday food.
+
+</IfMod>
+
+<IfMod id="fintastic">
+
+* **Fintastic:** its fish feeds are everyday food; copepods are the finest food.
+
+</IfMod>
+
 ## Feeding
 
 * **By hand:** right-click the aquarium with the food. The food particles sink and the bettas swim to them. The
@@ -81,7 +126,7 @@ rots in the water unless the small animals eat it (see [Water quality](aquarium/
 
 * <ItemLink id="bettacraft:swamp_water_bottle" />: **Glass bottle** filled with water in swamps.
 * <ItemLink id="bettacraft:mosquito_larvae" />: **Breaking mud** in swamps: 4 % per block, with an empty glass bottle in your inventory.
-* <ItemLink id="bettacraft:betta_pellets" />: **[Aquarist villager](getting_started/aquarist.md)** (Novice): 8 for 1 emerald; one of about 4 in this offer (config `features.sources.aquaristVillager`).
+* <ItemLink id="bettacraft:betta_pellets" />: **[Aquarist villager](getting_started/aquarist.md)** (Novice): 8 for 1 emerald; one of about 4 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * <ItemLink id="bettacraft:betta_pellets" />: **[Food maker](food/food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 
 Crafting:

@@ -22,7 +22,7 @@ und das Aquarium zeigt es als **Miniatur** hinter dem Glas.
   `/bettacraft interior leave`. Du kehrst dorthin zurück, wo du standest. Schleichen allein zählt nicht, so kannst du
   schleichend Bodengrund setzen, ohne hinauszufliegen; Setzen oder Abbauen eines Blocks lässt die 3 Sekunden neu
   beginnen. Ein kleiner Hinweis unten links erinnert daran („Schleichen + nach oben schauen: verlassen“) und füllt beim
-  Halten einen Balken; die Client-Config `hud.interiorLeaveHint` schaltet den Hinweis ab (der Balken bleibt).
+  Halten einen Balken; die Client-Config <Setting key="hud.interiorLeaveHint"/> schaltet den Hinweis ab (der Balken bleibt).
 * Wer sich im Innenraum ausloggt, bleibt dort. Mehrere Spieler können gleichzeitig im selben Innenraum sein; jeder sieht,
   was die anderen bauen, und die Miniatur draußen folgt.
 * Solange jemand drin ist, lässt sich das Aquarium **nicht abbauen**: weder von Hand (keiner seiner Blöcke) noch durch
@@ -38,7 +38,7 @@ und das Aquarium zeigt es als **Miniatur** hinter dem Glas.
 
 Beim Standard-**Maßstab 16** wird ein Aquarium-Block zu 16x16x16 Innenraum-Blöcken, ein Innenraum-Block ist also ein
 Pixel des Aquariums. Ein 2x1x1-Aquarium hat einen Innenraum von 32x16x16 Blöcken. Server können für neue Aquarien
-Maßstab 8 oder 4 wählen (`interior.defaultScale`); ein Aquarium behält den Maßstab, mit dem es gebaut wurde. Bei einem Aquarium mit
+Maßstab 8 oder 4 wählen (<Setting key="interior.defaultScale"/>); ein Aquarium behält den Maßstab, mit dem es gebaut wurde. Bei einem Aquarium mit
 [freier Form](aquarium/shapes.md) umfasst der Innenraum den umschließenden Quader; die Teile außerhalb der Form sind
 abgetrennt.
 
@@ -59,7 +59,7 @@ abgetrennt.
 ## Die Miniatur
 
 Die Miniatur wird im Hintergrund gebaut und Block für Block aktualisiert. Block-Entities wie Truhen oder Schilder werden
-nicht gezeigt. Sehr große Bauten enden an einem Limit (`interior.maxRenderedBlocks`); der Tooltip des Innenraum-Knopfs im Menü meldet
+nicht gezeigt. Sehr große Bauten enden an einem Limit (<Setting key="interior.maxRenderedBlocks"/>); der Tooltip des Innenraum-Knopfs im Menü meldet
 dann „Render-Limit erreicht“. Miniatur und Wasser enden beide an der Innenseite des Glases (das Glas gilt als ein Viertelpixel dick, so breit wie die
 Kantenlinien): Bodengrund und Blöcke, die am Glas gebaut sind, reichen bündig mit dem Wasser bis ans Glas, ohne Streifen und ohne
 Wasser davor oder darunter; wo sie das Glas berühren, sieht man sie direkt, nicht durch das Wasser.
@@ -75,7 +75,7 @@ nächsten Start, und seine Nummer bekommt das nächste neue Becken. Leere Chunks
 gespeichert. Die Innenräume stehender, in ein Item eingepackter und auf einem Fahrzeug reisender Becken werden nie angefasst;
 ein alter Innenraum, dessen Wände noch stehen, bleibt erhalten. Operatoren sehen mit `/bettacraft interior cleanup`, wie viel
 die entfernten Innenräume belegen, und starten das Aufräumen mit `/bettacraft interior cleanup run` sofort. Schalter:
-`features.interior.cleanup` (aus: alles bleibt wie bisher auf der Platte).
+<Setting key="features.interior.cleanup"/> (aus: alles bleibt wie bisher auf der Platte).
 
 ## In diesem Kapitel
 
