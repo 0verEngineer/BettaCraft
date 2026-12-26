@@ -40,6 +40,11 @@ import org.overengineer.bettacraft.registry.ModTags;
  * betta biome and 1.3x in the rain) or {@code foodBreeding.hatcheryDays} (hatchery: needs light 9+). It uses one
  * ingredient (one jar of cysts) and {@link #WATER_PER_BATCH} mB and yields the configured amount of food. Time stands
  * still while unloaded unless {@code simulateUnloadedTime} is on.
+ * <p>
+ * M84 (F7): the larva tub works without bottles. It counts its finished larvae ({@link #larvae()}, up to {@link #OUTPUT_MAX}); they are
+ * filled into bottles when they are taken: a glass bottle in hand takes one bottle of larvae per click, glass bottles in the bottle slot
+ * are filled by the tub itself into the output slot (hoppers and pipes take them there). Filled bottles of an older world stay in the
+ * output slot. The artemia hatchery still fills its nauplii into the bottles of its slot.
  */
 public class CultureTubBlockEntity extends BlockEntity {
     public static final int INPUT = 0, BOTTLES = 1, OUTPUT = 2, SLOTS = 3;
@@ -83,6 +88,8 @@ public class CultureTubBlockEntity extends BlockEntity {
     private long lastTick = -1;
     /** M79.9: organic matter went into the larva tub once (its water is green from then on, also when it is empty again). */
     private boolean fouled;
+    /** M84 (F7): finished mosquito larvae of the larva tub not yet in a bottle. */
+    private int larvae;
 
     /** Automation view: ingredients and bottles in (salt water bottles become water), food out (slot 2 only). */
     private final IItemHandler automation = new IItemHandler() {
@@ -216,6 +223,23 @@ public class CultureTubBlockEntity extends BlockEntity {
         updateState();
     }
 
+    /** M84 (F7): the larvae of the larva tub not yet filled into a bottle (0 for the hatchery). */
+    public int larvae() {
+        return larvae;
+    }
+
+    /** M84 (F7): GameTests and the aquarist's harvest. */
+    public void setLarvae(int n) {
+        larvae = Math.max(0, Math.min(OUTPUT_MAX, n));
+        setChanged();
+        updateState();
+    }
+
+    /** M84: the food ready to take: the filled bottles of the output slot and (larva tub) the larvae not yet in a bottle. */
+    public int readyFood() {
+        return items.getStackInSlot(OUTPUT).getCount() + larvae;
+    }
+
     /** Progress of the current batch (0..1). */
     public double progress() {
         return progress;
@@ -257,9 +281,13 @@ public class CultureTubBlockEntity extends BlockEntity {
         ItemStack out = items.getStackInSlot(OUTPUT);
         // M17: a whole batch must fit (before, a batch near the full mark used its food and water for fewer items)
         int y = Math.min(batchYield(), OUTPUT_MAX);
-        if (!out.isEmpty() && out.getCount() + y > OUTPUT_MAX) return "full";
-        // M79.9: the larva tub fills its larvae into glass bottles like the hatchery its nauplii
-        if (items.getStackInSlot(BOTTLES).getCount() < y) return "bottles";
+        if (!artemia()) {
+            // M84 (F7): the larva tub counts its larvae itself (no bottles needed)
+            if (larvae + y > OUTPUT_MAX) return "full";
+        } else {
+            if (!out.isEmpty() && out.getCount() + y > OUTPUT_MAX) return "full";
+            if (items.getStackInSlot(BOTTLES).getCount() < y) return "bottles";
+        }
         if (artemia()) {
             if (level.getMaxLocalRawBrightness(worldPosition.above()) < MIN_LIGHT) return "dark";
         } else if (!level.canSeeSky(worldPosition.above())) {
@@ -289,6 +317,31 @@ public class CultureTubBlockEntity extends BlockEntity {
         if (state.getValue(CultureTubBlock.FOULED) != (be.fouled && !be.artemia())) be.updateState(); // M79.9: an old world's tub, loaded
         if (!org.overengineer.bettacraft.config.FeatureGate.item(state.getBlock().asItem())) return; // M33 part b: live food off: the batch rests
         be.advance(server, dt / 24000.0);
+        be.bottleLarvae();
+    }
+
+    /** M84 (F7): the larva tub fills its larvae into the glass bottles of its bottle slot, into the output slot (for hoppers and pipes). */
+    public int bottleLarvae() {
+        if (artemia() || larvae <= 0) return 0;
+        ItemStack out = items.getStackInSlot(OUTPUT);
+        if (!out.isEmpty() && !out.is(ModItems.MOSQUITO_LARVAE.get())) return 0;
+        int n = Math.min(larvae, Math.min(items.getStackInSlot(BOTTLES).getCount(), OUTPUT_MAX - out.getCount()));
+        if (n <= 0) return 0;
+        items.extractItem(BOTTLES, n, false);
+        larvae -= n;
+        items.setStackInSlot(OUTPUT, out.isEmpty() ? result().copyWithCount(n) : out.copyWithCount(out.getCount() + n));
+        setChanged();
+        updateState();
+        return n;
+    }
+
+    /** M84 (F7): one bottle of larvae for the bottle a player (or the aquarist) holds: true when there was a larva to fill. */
+    public boolean fillOneBottle() {
+        if (artemia() || larvae <= 0) return false;
+        larvae--;
+        setChanged();
+        updateState();
+        return true;
     }
 
     /** Advances the batch by {@code days} (also used by GameTests). Returns the number of batches finished. */
@@ -327,6 +380,10 @@ public class CultureTubBlockEntity extends BlockEntity {
         }
         water -= WATER_PER_BATCH;
         int n = batchYield();
+        if (!artemia()) {
+            larvae = Math.min(OUTPUT_MAX, larvae + n); // M84 (F7): counted, bottled when taken
+            return;
+        }
         ItemStack out = items.getStackInSlot(OUTPUT);
         int room = OUTPUT_MAX - out.getCount();
         n = Math.min(n, room);
@@ -351,14 +408,14 @@ public class CultureTubBlockEntity extends BlockEntity {
         BlockState s = getBlockState();
         if (!(s.getBlock() instanceof CultureTubBlock)) return;
         int w = water <= 0 ? 0 : Math.min(4, (water + WATER_PER_BATCH - 1) / WATER_PER_BATCH);
-        BlockState ns = s.setValue(CultureTubBlock.WATER, w).setValue(CultureTubBlock.READY, !items.getStackInSlot(OUTPUT).isEmpty())
+        BlockState ns = s.setValue(CultureTubBlock.WATER, w).setValue(CultureTubBlock.READY, readyFood() > 0)
                 .setValue(CultureTubBlock.FOULED, fouled && !artemia());
         if (ns != s) level.setBlock(worldPosition, ns, Block.UPDATE_ALL);
     }
 
     public int comparatorSignal() {
-        ItemStack out = items.getStackInSlot(OUTPUT);
-        return out.isEmpty() ? 0 : Math.max(1, Math.round(15F * out.getCount() / OUTPUT_MAX));
+        int n = Math.min(OUTPUT_MAX, readyFood());
+        return n <= 0 ? 0 : Math.max(1, Math.round(15F * n / OUTPUT_MAX));
     }
 
     // ------------------------------------------------------------------ interaction
@@ -395,6 +452,16 @@ public class CultureTubBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         }
+        if (stack.is(Items.GLASS_BOTTLE) && !artemia() && !player.isShiftKeyDown() && larvae > 0) {
+            // M84 (F7): a glass bottle in hand takes one bottle of larvae per click (sneaking puts the bottles into the slot)
+            fillOneBottle();
+            ItemStack filled = result().copyWithCount(1);
+            if (!player.getAbilities().instabuild) player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
+            else if (!player.getInventory().add(filled)) player.drop(filled, false);
+            level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
+            org.overengineer.bettacraft.progression.Progress.award(player, org.overengineer.bettacraft.progression.Progress.FOOD_BRED, 1);
+            return true;
+        }
         if (stack.is(Items.GLASS_BOTTLE)) {
             // M79.9: bottles go into the bottle slot of both kinds (the larva tub used the bottle in hand as a tool, and its
             // larvae came with a bottle of their own); the food is taken with an empty hand
@@ -422,6 +489,10 @@ public class CultureTubBlockEntity extends BlockEntity {
     /** Right-click with an empty hand: take the food (M79.9: of both kinds), or show the status. */
     public void takeOrShow(ServerLevel level, Player player) {
         if (take(level, player)) return;
+        if (larvae > 0) { // M84 (F7): the larvae wait for a bottle
+            player.displayClientMessage(Component.translatable("message.bettacraft.culture.larvae_bottle", larvae).withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
         showStatus(level, player);
     }
 
@@ -443,7 +514,7 @@ public class CultureTubBlockEntity extends BlockEntity {
     public MutableComponent status(Level level) {
         String b = blocker(level);
         MutableComponent c = Component.translatable("message.bettacraft.culture.status", water, WATER_CAPACITY, ingredientUses(),
-                Math.round(progress * 100), items.getStackInSlot(OUTPUT).getCount());
+                Math.round(progress * 100), readyFood());
         if (b != null) c.append(" ").append(Component.translatable("message.bettacraft.culture.blocked." + b).withStyle(ChatFormatting.GOLD));
         return c;
     }
@@ -470,6 +541,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         tag.putInt("water", water);
         tag.putDouble("progress", progress);
         tag.putBoolean("fouled", fouled);
+        tag.putInt("larvae", larvae); // M84 (F7)
         if (!opened.isEmpty()) tag.put("opened_jar", opened.save(registries));
     }
 
@@ -483,6 +555,7 @@ public class CultureTubBlockEntity extends BlockEntity {
         }
         water = Math.max(0, Math.min(WATER_CAPACITY, tag.getInt("water")));
         progress = Math.max(0, Math.min(1, tag.getDouble("progress")));
+        larvae = Math.max(0, Math.min(OUTPUT_MAX, tag.getInt("larvae"))); // M84 (F7): 0 in an older world (its filled bottles stay in the output)
         opened = tag.contains("opened_jar") ? ItemStack.parseOptional(registries, tag.getCompound("opened_jar")) : ItemStack.EMPTY;
         // M79.9: a tub of an older version counts as fouled when it has organic matter, a batch begun or larvae in it
         fouled = tag.contains("fouled") ? tag.getBoolean("fouled")

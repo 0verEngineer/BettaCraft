@@ -127,44 +127,66 @@ public final class FoodBottleGameTests {
     }
     // ------------------------------------------------------------------ M79.9 F4: no bottle from nowhere
 
-    /** The larva tub fills its larvae into glass bottles like the hatchery: none in it, no batch; bottles by hand and by hopper. */
+    /**
+     * M84 (F7, replaces the M79.9 test that the tub waited for bottles): the larva tub works without bottles and counts its larvae; a
+     * glass bottle in hand takes one bottle of larvae per click, sneaking puts the bottles into its slot, bottles in the slot (by hand
+     * or by hopper) are filled by the tub itself into the output; the filled bottles of an older world stay.
+     */
     @GameTest(template = EMPTY, batch = "bettacraft_m799_bottles", timeoutTicks = 100)
-    public static void larvaTubNeedsGlassBottles(GameTestHelper h) {
+    public static void larvaTubWorksWithoutBottles(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos rel = new BlockPos(4, 8, 4);
         h.setBlock(rel, ModBlocks.LARVA_TUB.get().defaultBlockState());
         if (!(level.getBlockEntity(h.absolutePos(rel)) instanceof CultureTubBlockEntity tub)) throw new GameTestAssertException("no larva tub");
         tub.setWater(1000);
         check(tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(Items.WHEAT, 2), false).isEmpty(), "wheat in");
-        check("bottles".equals(tub.blocker(level)), "without bottles it waits: " + tub.blocker(level));
-        check(tub.advance(level, 10.0) == 0 && tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).isEmpty(), "no larvae without bottles");
-        // a bottle by hand goes into the bottle slot (it was a tool before and the larvae came with a bottle of their own)
+        check(!"bottles".equals(tub.blocker(level)), "no bottles needed: " + tub.blocker(level));
         ServerPlayer sp = MockPlayers.serverPlayer(h);
         sp.getAbilities().instabuild = false; // survival: bottles are used
+        if ("sky".equals(tub.blocker(level))) {
+            com.mojang.logging.LogUtils.getLogger().info("larvaTubWorksWithoutBottles: no open sky at the test position, the batch is set by hand");
+            tub.setLarvae(3);
+        } else {
+            int yield = tub.batchYield();
+            check(tub.advance(level, tub.batchDays() * 1.01) == 1, "one batch without bottles: " + tub.blocker(level));
+            check(tub.larvae() == yield && tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).isEmpty(), "counted larvae: " + tub.larvae());
+        }
+        int before = tub.larvae();
+        check(tub.readyFood() == before && tub.comparatorSignal() > 0, "ready food and comparator count the larvae");
+        // an empty hand takes nothing (no bottle), a bottle in hand takes one bottle of larvae per click
+        tub.takeOrShow(level, sp);
+        check(count(sp, ModItems.MOSQUITO_LARVAE.get()) == 0 && tub.larvae() == before, "no larvae without a bottle");
         ItemStack hand = new ItemStack(Items.GLASS_BOTTLE, 2);
         sp.setItemInHand(InteractionHand.MAIN_HAND, hand);
-        check(tub.use(level, sp, InteractionHand.MAIN_HAND, hand), "the bottles go in");
-        check(hand.isEmpty() && tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() == 2, "two bottles in the tub: " + hand);
-        // and by hopper / pipe (the automation view)
-        check(tub.automation().isItemValid(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE)), "hoppers may put bottles in");
-        check(tub.automation().insertItem(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 2), false).isEmpty(), "two more by hopper");
-        if ("sky".equals(tub.blocker(level))) {
-            com.mojang.logging.LogUtils.getLogger().info("larvaTubNeedsGlassBottles: no open sky at the test position, the batch is not checked");
-            h.succeed();
-            return;
-        }
-        int yield = tub.batchYield();
-        check(tub.advance(level, tub.batchDays() * 1.01) == 1, "one batch: " + tub.blocker(level));
-        ItemStack out = tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT);
-        check(out.is(ModItems.MOSQUITO_LARVAE.get()) && out.getCount() == Math.min(yield, 4), "larvae: " + out);
-        check(tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() == 4 - out.getCount(), "one bottle per larva: "
-                + tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES));
-        // taken with an empty hand
-        tub.takeOrShow(level, sp);
-        int got = 0;
-        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(ModItems.MOSQUITO_LARVAE.get())) got += sp.getInventory().getItem(i).getCount();
-        check(got == out.getCount() || got == yield, "taken by hand: " + got);
+        check(tub.use(level, sp, InteractionHand.MAIN_HAND, sp.getMainHandItem()), "the bottle in hand is used");
+        check(tub.larvae() == before - 1 && count(sp, ModItems.MOSQUITO_LARVAE.get()) == 1 && sp.getMainHandItem().getCount() == 1,
+                "one bottle of larvae for one bottle: " + tub.larvae() + ", hand " + sp.getMainHandItem());
+        // sneaking puts the bottles into the slot; the tub fills them itself into the output (hoppers take them there)
+        sp.setShiftKeyDown(true);
+        check(tub.use(level, sp, InteractionHand.MAIN_HAND, sp.getMainHandItem()), "sneak: the bottle goes into the slot");
+        sp.setShiftKeyDown(false);
+        check(tub.automation().insertItem(CultureTubBlockEntity.BOTTLES, new ItemStack(Items.GLASS_BOTTLE, 5), false).isEmpty(), "bottles by hopper");
+        int left = tub.larvae();
+        check(tub.bottleLarvae() == left && tub.larvae() == 0, "the slot's bottles are filled: " + tub.larvae());
+        ItemStack out = tub.automation().extractItem(CultureTubBlockEntity.OUTPUT, 64, false);
+        check(out.is(ModItems.MOSQUITO_LARVAE.get()) && out.getCount() == left, "hoppers take the filled bottles: " + out);
+        check(tub.items().getStackInSlot(CultureTubBlockEntity.BOTTLES).getCount() == 6 - left, "one bottle per larva");
+        // an older world: filled bottles in the output, no larvae count
+        net.minecraft.nbt.CompoundTag old = tub.saveWithoutMetadata(level.registryAccess());
+        old.remove("larvae");
+        net.minecraft.nbt.CompoundTag items = old.getCompound("items");
+        tub.items().setStackInSlot(CultureTubBlockEntity.OUTPUT, new ItemStack(ModItems.MOSQUITO_LARVAE.get(), 5));
+        old.put("items", tub.items().serializeNBT(level.registryAccess()));
+        tub.loadWithComponents(old, level.registryAccess());
+        check(tub.larvae() == 0 && tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).getCount() == 5, "the old filled bottles stay");
+        check(items != null, "items saved");
         h.succeed();
+    }
+
+    private static int count(ServerPlayer sp, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < sp.getInventory().getContainerSize(); i++) if (sp.getInventory().getItem(i).is(item)) n += sp.getInventory().getItem(i).getCount();
+        return n;
     }
 
     /** The net fills daphnia into glass bottles: the barrel's first, then the player's; without any it takes none. */

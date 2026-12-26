@@ -110,7 +110,8 @@ final class DevSmokeM9 {
                 tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT), nauplii, hatch.items().getStackInSlot(CultureTubBlockEntity.OUTPUT),
                 tub.blocker(level), hatch.blocker(level));
         if (InfoLines.culture(InfoData.culture(level, tub), true).size() < 3) throw new IllegalStateException("M9: culture info");
-        if (tub.items().getStackInSlot(CultureTubBlockEntity.OUTPUT).isEmpty() && tub.blocker(level) == null) throw new IllegalStateException("M9: no larvae");
+        tub.bottleLarvae(); // M84 (F7): counted, then filled into the bottles of its slot
+        if (tub.readyFood() == 0 && tub.blocker(level) == null) throw new IllegalStateException("M9: no larvae");
         // the main tank of earlier runs: migrated to schema v5 with clean or used water
         TankBlockEntity main = TankMultiblock.getController(level, base);
         LOGGER.info("[smoketest] M9 main tank: water quality {}, power {}, last fresh water {}", main.getTank().waterQuality(),

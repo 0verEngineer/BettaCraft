@@ -98,6 +98,7 @@ final class LangEn {
         LangM796Cult.addAll(a); // M79.6: culture jars set down on a block
         LangM81.addAll(a); // M81: new species and the behaviour of the animals
         LangM821.addAll(a); // M82.1: the status marks of the animal lists
+        LangM84.addAll(a); // M84: larva tub, food sizes, the aquarist and food, the food bench, handbook settings
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");

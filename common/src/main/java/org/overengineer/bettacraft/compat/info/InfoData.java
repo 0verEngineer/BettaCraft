@@ -177,7 +177,7 @@ public final class InfoData {
         out.putInt("uses", tub.ingredientUses());
         out.putInt("bottles", tub.items().getStackInSlot(org.overengineer.bettacraft.food.CultureTubBlockEntity.BOTTLES).getCount());
         out.putFloat("progress", (float) tub.progress());
-        out.putInt("ready", tub.items().getStackInSlot(org.overengineer.bettacraft.food.CultureTubBlockEntity.OUTPUT).getCount());
+        out.putInt("ready", tub.readyFood()); // M84 (F7): with the larvae not yet in a bottle
         String b = tub.blocker(level);
         if (b != null) out.putString("blocked", b);
         return out;
