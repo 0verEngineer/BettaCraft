@@ -90,10 +90,10 @@ public final class M84GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m84_worms", timeoutTicks = 100)
     public static void wormsAreLargeFood(GameTestHelper h) {
         if (!TestGuards.needs(h, "fishofthieves")) return;
-        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fishofthieves", "earthworms"));
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "earthworms"));
         ItemStack worm = new ItemStack(item);
         check(worm.is(ModTags.WORMS) && worm.is(ModTags.FOOD_SIZE_LARGE) && worm.is(ModTags.GRANULE_PROTEIN) && worm.is(ModTags.LARVA_TUB_FOOD), "earthworms in the tags");
-        ItemStack grubs = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fishofthieves", "grubs")));
+        ItemStack grubs = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "grubs")));
         check(grubs.is(ModTags.LIVE_FOOD) && grubs.is(ModTags.WORMS), "grubs are live food and worms");
         h.succeed();
     }

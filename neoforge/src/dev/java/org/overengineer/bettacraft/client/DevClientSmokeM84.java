@@ -480,7 +480,7 @@ final class DevClientSmokeM84 {
     private void openGuide(String page) {
         try {
             Class<?> c = Class.forName("org.overengineer.bettacraft.compat.guideme.GuideMECompat");
-            c.getMethod("open", net.minecraft.world.entity.player.Player.class, net.minecraft.resources.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class)
+            c.getMethod("open", net.minecraft.world.entity.player.Player.class, net.minecraft.resources.Identifier.class, net.minecraft.resources.Identifier.class)
                     .invoke(null, mc.player, org.overengineer.bettacraft.progression.GuideBook.GUIDE_ID, org.overengineer.bettacraft.BettaCraft.id(page));
         } catch (ReflectiveOperationException | LinkageError e) {
             LOGGER.info("[smoketest] M84 handbook: no GuideME here ({})", e.toString());
