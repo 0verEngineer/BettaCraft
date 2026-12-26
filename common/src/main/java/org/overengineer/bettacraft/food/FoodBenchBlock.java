@@ -80,7 +80,8 @@ public class FoodBenchBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction dir,
+                                     BlockPos neighbourPos, BlockState neighbour, net.minecraft.util.RandomSource random) {
         if (dir.getAxis().isHorizontal()) return state.setValue(side(dir), neighbour.getBlock() instanceof FoodBenchBlock);
         return state;
     }
@@ -105,7 +106,7 @@ public class FoodBenchBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         List<BlockPos> group = group(level, pos);
         int devices = 0, free = 0;
         for (BlockPos p : area(level, group)) if (isDevice(level, p)) devices++;

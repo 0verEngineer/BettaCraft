@@ -2,14 +2,14 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
 import org.overengineer.bettacraft.aquarist.AquaristFood;
@@ -47,7 +47,7 @@ public final class M84GameTests {
     private M84GameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static void switchOff(GameTestHelper h, Feature f) {
@@ -90,10 +90,10 @@ public final class M84GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m84_worms", timeoutTicks = 100)
     public static void wormsAreLargeFood(GameTestHelper h) {
         if (!TestGuards.needs(h, "fishofthieves")) return;
-        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "earthworms"));
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "earthworms"));
         ItemStack worm = new ItemStack(item);
         check(worm.is(ModTags.WORMS) && worm.is(ModTags.FOOD_SIZE_LARGE) && worm.is(ModTags.GRANULE_PROTEIN) && worm.is(ModTags.LARVA_TUB_FOOD), "earthworms in the tags");
-        ItemStack grubs = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "grubs")));
+        ItemStack grubs = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("fishofthieves", "grubs")));
         check(grubs.is(ModTags.LIVE_FOOD) && grubs.is(ModTags.WORMS), "grubs are live food and worms");
         h.succeed();
     }
@@ -101,8 +101,8 @@ public final class M84GameTests {
     /** F5: the granules take any protein: a raw cod or mosquito larvae instead of the spider eye. */
     @GameTest(template = EMPTY, batch = "bettacraft_m84_granules", timeoutTicks = 100)
     public static void granulesTakeAnyProtein(GameTestHelper h) {
-        var rm = h.getLevel().getRecipeManager();
-        var r = rm.byKey(BettaCraft.id("food_maker/food_granules")).orElseThrow(() -> new GameTestAssertException("no granule recipe"));
+        var rm = h.getLevel().recipeAccess();
+        var r = rm.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, BettaCraft.id("food_maker/food_granules"))).orElseThrow(() -> new GameTestFailure("no granule recipe"));
         var recipe = (org.overengineer.bettacraft.food.FoodMakerRecipe) r.value();
         for (var protein : List.of(Items.SPIDER_EYE, Items.COD, ModItems.MOSQUITO_LARVAE.get())) {
             List<ItemStack> in = List.of(new ItemStack(protein), new ItemStack(Items.WHEAT, 2), new ItemStack(Items.DRIED_KELP), ItemStack.EMPTY);

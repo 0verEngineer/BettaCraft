@@ -1522,7 +1522,7 @@ public class AquaristEntity extends PathfinderMob {
         }
         for (ItemStack b : carried) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), b.copy());
         carried.clear();
-        for (ItemStack b : usedContainers) spawnAtLocation(b.copy()); // M84
+        for (ItemStack b : usedContainers) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), b.copy()); // M84
         usedContainers.clear();
     }
 
@@ -1591,7 +1591,7 @@ public class AquaristEntity extends PathfinderMob {
         }
         if (!usedContainers.isEmpty()) { // M84 (F3)
             ListTag u = new ListTag();
-            for (ItemStack s : usedContainers) u.add(s.save(registryAccess()));
+            for (ItemStack s : usedContainers) u.add(NbtCompat.saveStack(registryAccess(), s));
             a.put("used_containers", u);
         }
         if (!carried.isEmpty()) {

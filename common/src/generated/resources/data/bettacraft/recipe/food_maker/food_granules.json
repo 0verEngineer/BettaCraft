@@ -9,7 +9,7 @@
   "ingredients": [
     {
       "count": 1,
-      "ingredient": "minecraft:spider_eye"
+      "ingredient": "#bettacraft:granule_protein"
     },
     {
       "count": 2,
