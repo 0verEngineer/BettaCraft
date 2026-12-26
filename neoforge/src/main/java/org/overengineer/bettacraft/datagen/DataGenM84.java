@@ -11,10 +11,10 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+import org.overengineer.bettacraft.datagen.model.BlockModelBuilder;
+import org.overengineer.bettacraft.datagen.model.BlockStateProvider;
+import org.overengineer.bettacraft.datagen.model.ItemModelProvider;
+import org.overengineer.bettacraft.datagen.model.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.Tags;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.food.FoodBenchBlock;
@@ -35,7 +35,7 @@ final class DataGenM84 {
     private static BlockModelBuilder model(BlockStateProvider p, String name) {
         return p.models().getBuilder(name).parent(p.models().getExistingFile(p.mcLoc("block/block")))
                 .texture("top", p.modLoc("block/food_bench_top")).texture("side", p.modLoc("block/food_bench_side"))
-                .texture("particle", p.modLoc("block/food_bench_side")).renderType("cutout");
+                .texture("particle", p.modLoc("block/food_bench_side"));
     }
 
     private static void box(BlockModelBuilder m, float x0, float y0, float z0, float x1, float y1, float z1) {
@@ -95,13 +95,13 @@ final class DataGenM84 {
     }
 
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> has) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.FOOD_BENCH.get(), 2)
+        ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.DECORATIONS, ModItems.FOOD_BENCH.get(), 2)
                 .pattern("PPP").pattern("SBS").pattern("S S")
                 .define('P', ItemTags.WOODEN_SLABS).define('S', Tags.Items.RODS_WOODEN).define('B', Items.GLASS_BOTTLE)
-                .unlockedBy("has_larva_tub", has).save(out, BettaCraft.id("food_bench"));
+                .unlockedBy("has_larva_tub", has).save(out, RecipeCompat.key(BettaCraft.id("food_bench")));
     }
 
-    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block>> tag) {
+    static void blockTags(Function<TagKey<Block>, net.minecraft.data.tags.TagAppender<Block, Block>> tag) {
         tag.apply(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.FOOD_BENCH.get());
     }
 }

@@ -1778,10 +1778,10 @@ public final class ModDataGen {
                 tag(ModTags.BETTA_FOOD).add(net.minecraft.tags.TagEntry.optionalElement(f));
             }
             // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
-            for (var f : Compat.WORMS) tag(ModTags.WORMS).addOptional(f);
+            for (var f : Compat.WORMS) tag(ModTags.WORMS).add(net.minecraft.tags.TagEntry.optionalElement(f));
             tag(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
             tag(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
-                    ModItems.FRY_POWDER.get()).addOptional(Compat.rl(Compat.FINTASTIC, "copepod"));
+                    ModItems.FRY_POWDER.get()).add(net.minecraft.tags.TagEntry.optionalElement(Compat.rl(Compat.FINTASTIC, "copepod")));
             tag(ModTags.GRANULE_PROTEIN).add(Items.SPIDER_EYE, ModItems.MOSQUITO_LARVAE.get(), ModItems.ARTEMIA_NAUPLII.get()).addTag(ModTags.PELLET_FISH)
                     .addTag(ModTags.WORMS);
             tag(ModTags.LARVA_TUB_FOOD).addTag(ModTags.WORMS);

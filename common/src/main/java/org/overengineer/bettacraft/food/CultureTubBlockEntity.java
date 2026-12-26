@@ -493,7 +493,7 @@ public class CultureTubBlockEntity extends BlockEntity {
     public void takeOrShow(ServerLevel level, Player player) {
         if (take(level, player)) return;
         if (larvae > 0) { // M84 (F7): the larvae wait for a bottle
-            player.displayClientMessage(Component.translatable("message.bettacraft.culture.larvae_bottle", larvae).withStyle(ChatFormatting.GOLD), true);
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.culture.larvae_bottle", larvae).withStyle(ChatFormatting.GOLD));
             return;
         }
         showStatus(level, player);

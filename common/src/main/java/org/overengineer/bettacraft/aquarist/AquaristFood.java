@@ -173,7 +173,7 @@ public final class AquaristFood {
     /** The recipe he loads into the maker: the chosen one, or (automatic) the first whose ingredients his chests hold. */
     @Nullable
     static FoodMakerRecipe recipeFor(ServerLevel level, FoodMakerBlockEntity maker, List<IItemHandler> chests) {
-        List<RecipeHolder<FoodMakerRecipe>> all = FoodMakerBlockEntity.recipes(level.getRecipeManager());
+        List<RecipeHolder<FoodMakerRecipe>> all = FoodMakerBlockEntity.recipes(level.recipeAccess());
         for (RecipeHolder<FoodMakerRecipe> h : all) {
             if (maker.selected() != null && !h.id().equals(maker.selected())) continue;
             boolean ok = true;

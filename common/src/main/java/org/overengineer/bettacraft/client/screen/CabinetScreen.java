@@ -206,7 +206,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) { // M52b
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) { // M52b
             boolean on = menu.joints();
             if (shown == null || shown != on) {
                 shown = on;
@@ -255,7 +255,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) { // M52b
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) { // M52b
             extractDefaultSprite(g); // the picture instead of the label
             if (shown == null) return;
             net.minecraft.world.item.Item shaft = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
@@ -356,12 +356,12 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
 
     // ------------------------------------------------------------------ drawing
 
-    private static void slotFrame(GuiGraphics g, int x, int y) {
+    private static void slotFrame(GuiGraphicsExtractor g, int x, int y) {
         GuiSkin.slot(g, x, y, 18); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         TankScreen.panel(g, leftPos, topPos, imageWidth, imageHeight);
         // M79.5: the group strip: air pumps, sumps, heaters / coolers of the cabinets of the page
@@ -400,7 +400,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         // M44: the title leaves room for the front button (long names are cut)
         boolean room = frontButton != null && frontButton.visible;
         String t = room ? font.plainSubstrByWidth(title.getString(), FRONT_X - titleLabelX - 2) : title.getString();
@@ -427,7 +427,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
         if (hoveredSlot == null || !menu.getCarried().isEmpty()) return;
         int i = hoveredSlot.index;
@@ -460,7 +460,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // (ports: no ScrollBar.beginFrame here: since 1.21.6 the background with the bar is drawn before this method, the bar is
         // laid out there every frame)
         updateRows();

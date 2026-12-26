@@ -56,8 +56,8 @@ final class DevClientSmokeM84 {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.guiScale().set(2);
-            mc.resizeDisplay();
-            server(p -> p.serverLevel().setDayTime(6000));
+            mc.resizeGui();
+            server(p -> org.overengineer.bettacraft.gametest.framework.DevTime.set(p.level(), 6000));
             darkMode();
         });
         if (parts.contains("menus")) menus();
@@ -73,15 +73,15 @@ final class DevClientSmokeM84 {
         then(1, () -> server(p -> {
             // a fixed place (not the spawn, which differs from world to world), so the views of two runs are the same
             sceneAt = new BlockPos(4, p.blockPosition().getY() + 2, 12);
-            p.teleportTo(p.serverLevel(), 0.5, p.getY(), 0.5, 0F, 0F);
-            targets = DevOverlayScene.build(p.serverLevel(), sceneAt);
+            p.teleportTo(p.level(), 0.5, p.getY(), 0.5, java.util.Set.of(), 0F, 0F, false);
+            targets = DevOverlayScene.build(p.level(), sceneAt);
         }));
         then(120, () -> {
             if (targets == null) {
                 problem("the scene was not built");
                 return;
             }
-            server(p -> p.getServer().tickRateManager().setFrozen(true));
+            server(p -> p.level().getServer().tickRateManager().setFrozen(true));
             List<BlockPos> seen = new ArrayList<>();
             for (DevOverlayScene.Target t : targets) {
                 if (t.entity != null || seen.contains(t.pos)) continue;
@@ -94,7 +94,7 @@ final class DevClientSmokeM84 {
             }
             aquarist();
             clientWindows();
-            then(1, () -> server(p -> p.getServer().tickRateManager().setFrozen(false)));
+            then(1, () -> server(p -> p.level().getServer().tickRateManager().setFrozen(false)));
             then(1, () -> {
                 if (opened.size() < 15) problem("only " + opened.size() + " windows opened: " + opened);
             });
@@ -108,12 +108,12 @@ final class DevClientSmokeM84 {
             mc.setScreen(null);
             server(p -> {
                 Vec3 eye = Vec3.atCenterOf(t.pos).relative(from, 2.2);
-                p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, p.getYRot(), p.getXRot());
+                p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), p.getYRot(), p.getXRot(), false);
                 p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(t.pos));
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 p.setShiftKeyDown(false);
                 Vec3 hit = Vec3.atCenterOf(t.pos).relative(from, 0.5);
-                p.gameMode.useItemOn(p, p.serverLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(hit, from, t.pos, false));
+                p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(hit, from, t.pos, false));
             });
         });
         then(12, () -> {
@@ -143,7 +143,7 @@ final class DevClientSmokeM84 {
         for (int i = 1; i < tabs.size(); i++) {
             int k = i;
             stepsFront(List.of(new Step(1, () -> {
-                if (mc.screen == ts) tabs.get(k).onPress();
+                if (mc.screen == ts) tabs.get(k).onPress(new net.minecraft.client.input.MouseButtonInfo(0, 0));
             }), new Step(6, () -> {
                 mouseAway();
                 shot("menu_" + id + "_TankScreen_tab" + k);
@@ -157,15 +157,15 @@ final class DevClientSmokeM84 {
             mc.setScreen(null);
             server(p -> {
                 Entity aq = null;
-                for (DevOverlayScene.Target t : targets) if (t.id.equals("aquarist") && t.entity != null) aq = p.serverLevel().getEntity(t.entity);
+                for (DevOverlayScene.Target t : targets) if (t.id.equals("aquarist") && t.entity != null) aq = p.level().getEntity(t.entity);
                 if (!(aq instanceof org.overengineer.bettacraft.aquarist.AquaristEntity a)) {
                     problem("no aquarist in the scene");
                     return;
                 }
-                p.teleportTo(p.serverLevel(), a.getX(), a.getY(), a.getZ() - 2.0, 0F, 10F);
-                var tc = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.serverLevel(), pos("tank_unnamed"));
+                p.teleportTo(p.level(), a.getX(), a.getY(), a.getZ() - 2.0, java.util.Set.of(), 0F, 10F, false);
+                var tc = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.level(), pos("tank_unnamed"));
                 if (tc != null) tankId = tc.getTank().id();
-                p.interactOn(a, InteractionHand.MAIN_HAND);
+                p.interactOn(a, InteractionHand.MAIN_HAND, Vec3.ZERO);
             });
         });
         then(15, () -> {
@@ -209,7 +209,7 @@ final class DevClientSmokeM84 {
             mc.setScreen(null);
             server(p -> {
                 BlockPos c = pos("cabinet_front_0");
-                if (p.serverLevel().getBlockEntity(c) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
+                if (p.level().getBlockEntity(c) instanceof org.overengineer.bettacraft.equipment.CabinetBlockEntity cab) {
                     if (!cab.hasSump()) cab.setSumpItem(new ItemStack(org.overengineer.bettacraft.registry.ModItems.SUMP.get()));
                     org.overengineer.bettacraft.platform.Platform.get().openMenu(p, new net.minecraft.world.SimpleMenuProvider(
                             (cid, inv, pl) -> new org.overengineer.bettacraft.equipment.SumpMenu(cid, inv, cab),
@@ -242,7 +242,7 @@ final class DevClientSmokeM84 {
     /** The player two blocks north of {@code at}, looking at it (the windows close beyond eight blocks). */
     private void nearTo(BlockPos at) {
         server(p -> {
-            p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() - 1.5, 0F, 20F);
+            p.teleportTo(p.level(), at.getX() + 0.5, at.getY(), at.getZ() - 1.5, java.util.Set.of(), 0F, 20F, false);
         });
     }
 
@@ -286,7 +286,7 @@ final class DevClientSmokeM84 {
     /** The food maker's window with ingredients, without power (the spring) and with power (FE bar and spring gauge), en and de. */
     private void foodMaker() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             BlockPos at = new BlockPos(40, p.blockPosition().getY(), 40);
             for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 3, 3)))
                 level.setBlock(q, q.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
@@ -333,9 +333,9 @@ final class DevClientSmokeM84 {
     }
 
     private static void openAt(ServerPlayer p, BlockPos at) {
-        p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() - 1.6, 0F, 20F);
+        p.teleportTo(p.level(), at.getX() + 0.5, at.getY(), at.getZ() - 1.6, java.util.Set.of(), 0F, 20F, false);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        p.gameMode.useItemOn(p, p.serverLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+        p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at).relative(Direction.NORTH, 0.5), Direction.NORTH, at, false));
     }
 
@@ -344,7 +344,7 @@ final class DevClientSmokeM84 {
     /** The larva tub without bottles: larvae counted, one bottle in hand takes one, the slot's bottles are filled. */
     private void larvaTub() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             BlockPos at = new BlockPos(52, p.blockPosition().getY(), 40);
             for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 6, 3)))
                 level.setBlock(q, q.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
@@ -366,7 +366,7 @@ final class DevClientSmokeM84 {
             if (before > 0 && tub.larvae() != before - 1) problem("a bottle in hand did not take one bottle of larvae");
             p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
             LOGGER.info("[smoketest] M84 larva tub: {} batches, {} larvae left, hand {}", n, tub.larvae(), p.getMainHandItem());
-            p.teleportTo(level, at.getX() + 0.5, at.getY() + 0.4, at.getZ() - 2.2, 0F, 30F);
+            p.teleportTo(level, at.getX() + 0.5, at.getY() + 0.4, at.getZ() - 2.2, java.util.Set.of(), 0F, 30F, false);
         }));
         then(30, () -> {
             mc.options.hideGui = true;
@@ -388,8 +388,8 @@ final class DevClientSmokeM84 {
      */
     private void workspace() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
-            level.setDayTime(3000);
+            ServerLevel level = p.level();
+            org.overengineer.bettacraft.gametest.framework.DevTime.set(level, 3000);
             BlockPos base = new BlockPos(70, p.blockPosition().getY(), 40);
             for (BlockPos q : BlockPos.betweenClosed(base.offset(-8, -1, -8), base.offset(10, 5, 10)))
                 level.setBlock(q, q.getY() < base.getY() ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
@@ -425,19 +425,19 @@ final class DevClientSmokeM84 {
                 put(chest, new ItemStack(org.overengineer.bettacraft.registry.ModItems.ARTEMIA_CULTURE.get(), 4));
                 put(chest, new ItemStack(net.minecraft.world.item.Items.EMERALD, 8));
             }
-            var npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().getName(),
+            var npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().name(),
                     Vec3.atBottomCenterOf(basin.offset(1, 0, 2)));
             if (!npc.setHome(level, basin, basin.offset(0, 0, 5)) && npc.workplace() == null) problem("the aquarist has no home");
             npc.alwaysDay = true;
             npc.setTaskLevel(org.overengineer.bettacraft.aquarist.AquaristTask.FOOD, 3);
             aquaristId = npc.getUUID();
             benchAt = base;
-            p.teleportTo(level, base.getX() + 1.5, base.getY() + 2.6, base.getZ() - 4.5, 0F, 22F);
+            p.teleportTo(level, base.getX() + 1.5, base.getY() + 2.6, base.getZ() - 4.5, java.util.Set.of(), 0F, 22F, false);
         }));
         then(40, () -> mc.options.hideGui = true);
         for (int i = 0; i < 12; i++) then(40, () -> shot("workspace_frame" + (frames++)));
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             boolean harvested = !(level.getBlockEntity(benchAt.above()) instanceof org.overengineer.bettacraft.food.CultureJarsBlockEntity j)
                     || j.jars().stream().noneMatch(org.overengineer.bettacraft.food.CultureJarsBlockEntity.Jar::ripe);
             int larvae = level.getBlockEntity(benchAt.east().above()) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t ? t.larvae() : -1;
@@ -491,7 +491,7 @@ final class DevClientSmokeM84 {
         mc.options.languageCode = code;
         mc.getLanguageManager().setSelected(code);
         mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
-        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (mc.screen != null) mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     // ------------------------------------------------------------------ helpers
@@ -506,7 +506,7 @@ final class DevClientSmokeM84 {
     }
 
     private void mouseAway() {
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 0, 0);
+        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 0, 0);
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
@@ -533,7 +533,7 @@ final class DevClientSmokeM84 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -558,11 +558,11 @@ final class DevClientSmokeM84 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m84_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m84_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 
     @SuppressWarnings("unused")
     private static ServerLevel level(ServerPlayer p) {
-        return p.serverLevel();
+        return p.level();
     }
 }
