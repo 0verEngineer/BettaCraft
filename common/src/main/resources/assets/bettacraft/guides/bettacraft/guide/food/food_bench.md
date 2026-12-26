@@ -24,7 +24,7 @@ Put [culture jars](culture_jars.md), a [larva tub](larva_tub.md) or an [artemia 
 
 | Level | What he does |
 |---|---|
-| 1 | harvests: the ripe culture jars (the food), the larvae of the larva tubs (into glass bottles from his chests) and the filled bottles of the tubs and hatcheries go into his chests |
+| 1 | harvests: the ripe culture jars (the food), the larvae of the larva tubs (into glass bottles from his chests), the filled bottles of the tubs and hatcheries and the ready worms and daphnia of a [tubifex dish](tubifex_dish.md) or [daphnia barrel](daphnia_barrel.md) beside the bench go into his chests |
 | 2 | also refills: organic matter and water buckets for the larva tubs, artemia cysts, salt water bottles and glass bottles for the hatcheries; takes the food out of the food makers and puts the ingredients of one batch in (the chosen recipe, or the first his chests hold) |
 | 3 | also sets up: new culture jars (the cultures in his chests) and larva tubs or hatcheries (as items in his chests) go onto the free places of the bench |
 

@@ -28,7 +28,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * M84 (F2): the food bench, the hired aquarist's work place for live food. Benches standing side by side join into one table (the
+ * M84 (F2): the food bench, the hired aquarist's work place for live food (culture jars, larva tubs, hatcheries, tubifex dishes and
+ * daphnia barrels, food makers). Benches standing side by side join into one table (the
  * top runs through, legs only at the outer corners), up to {@link #MAX_BLOCKS} blocks. With his task Food the aquarist works at every
  * bench within {@code AquaristFood.BENCH_RADIUS} of his workplace: he harvests the culture jars, larva tubs and hatcheries that stand on
  * it or beside it, refills them, works the food makers beside it and (level 3) puts new jars and tubs on its free places. Nothing
@@ -96,6 +97,12 @@ public class FoodBenchBlock extends Block {
         return s;
     }
 
+    /** Mobs (and the aquarist) walk around the table, not through it (its legs leave gaps). */
+    @Override
+    protected boolean isPathfindable(BlockState state, net.minecraft.world.level.pathfinder.PathComputationType type) {
+        return type != net.minecraft.world.level.pathfinder.PathComputationType.LAND && super.isPathfindable(state, type);
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
@@ -143,6 +150,7 @@ public class FoodBenchBlock extends Block {
     /** A food device the aquarist looks after: culture jars, a larva tub or hatchery, a food maker. */
     public static boolean isDevice(BlockGetter level, BlockPos p) {
         var be = level.getBlockEntity(p);
-        return be instanceof CultureJarsBlockEntity || be instanceof CultureTubBlockEntity || be instanceof FoodMakerBlockEntity;
+        return be instanceof CultureJarsBlockEntity || be instanceof CultureTubBlockEntity || be instanceof FoodMakerBlockEntity
+                || be instanceof LiveCultureBlockEntity;
     }
 }
