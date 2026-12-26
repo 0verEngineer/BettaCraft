@@ -265,7 +265,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
             g.renderItem(new ItemStack(shaft), getX() + 1, getY() + 1);
             g.nextStratum(); // M52b: above the item (the GUI draws in strata since 1.21.6)
             if (shown == org.overengineer.bettacraft.equipment.DriveSide.NONE) {
-                g.fill(getX() + 1, getY() + 1, getX() + DRIVE_S - 1, getY() + DRIVE_S - 1, 0x99404040); // greyed: no shaft
+                GuiSkin.fill(g, getX() + 1, getY() + 1, getX() + DRIVE_S - 1, getY() + DRIVE_S - 1, 0x99404040); // greyed: no shaft
             } else {
                 String letter = Component.translatable(shown.translationKey() + ".short").getString();
                 g.drawString(font, letter, getX() + DRIVE_S - 1 - font.width(letter), getY() + DRIVE_S - 9, allowed ? 0xFFFFFFFF : 0xFFFF5555, true);
@@ -359,9 +359,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
     // ------------------------------------------------------------------ drawing
 
     private static void slotFrame(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+        GuiSkin.slot(g, x, y, 18); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
@@ -369,7 +367,7 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
         TankScreen.panel(g, leftPos, topPos, imageWidth, imageHeight);
         // M79.5: the group strip: air pumps, sumps, heaters / coolers of the cabinets of the page
         int gy = topPos + CabinetMenu.GROUP_Y, hy = topPos + CabinetMenu.HEATER_Y;
-        g.fill(leftPos + 6, gy - 3, leftPos + CabinetMenu.WIDTH - 6, gy - 2, 0xFF9A9A9A);
+        GuiSkin.fill(g, leftPos + 6, gy - 3, leftPos + CabinetMenu.WIDTH - 6, gy - 2, 0xFF9A9A9A);
         for (int k = 0; k < CabinetMenu.GROUP_PAGE; k++) {
             if (menu.pageCabinet(k) < 0) continue;
             int px = leftPos + CabinetMenu.PUMP_X + k * 18;
@@ -385,14 +383,14 @@ public class CabinetScreen extends AbstractContainerScreen<CabinetMenu> {
                 slotFrame(g, hx - 1, hy - 1);
                 if (!menu.getSlot(CabinetMenu.HEATER0 + k * 2 + h).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, hx, hy, 220, 18, 16, 16, 256, 256);
                 // M79.6: a place the group has no filter for (2 per external filter) is greyed out
-                if (!menu.heaterPlaceAllowed(k, h)) g.fill(hx, hy, hx + 16, hy + 16, 0xB0606060);
+                if (!menu.heaterPlaceAllowed(k, h)) GuiSkin.fill(g, hx, hy, hx + 16, hy + 16, 0xB0606060);
             }
         }
         // the list
         for (int r = 0; r < menu.visibleRows(); r++) {
             int i = menu.offset() + r;
             int y = topPos + CabinetMenu.LIST_Y + r * CabinetMenu.ROW_H;
-            if (i == menu.selected() && menu.size() > 1) g.fill(leftPos + 5, y, leftPos + CabinetMenu.SCROLL_X - 2, y + CabinetMenu.ROW_H, 0xFFE8D9A8); // the selected row
+            if (i == menu.selected() && menu.size() > 1) GuiSkin.fill(g, leftPos + 5, y, leftPos + CabinetMenu.SCROLL_X - 2, y + CabinetMenu.ROW_H, 0xFFE8D9A8); // the selected row
             slotFrame(g, leftPos + CabinetMenu.ROW_FILTER_X - 1, y);
             if (!menu.getSlot(CabinetMenu.ROW0 + r * CabinetMenu.PER_ROW).hasItem()) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos + CabinetMenu.ROW_FILTER_X, y + 1, 220, 34, 16, 16, 256, 256);
             for (int c = 0; c < 9; c++) slotFrame(g, leftPos + CabinetMenu.STORAGE_X - 1 + c * 18, y);

@@ -633,7 +633,7 @@ public class AquaristScreen extends Screen {
         fit(g, Component.translatable("gui.bettacraft.aquarist.tanks", view.getIntOr("cared", 0), view.getIntOr("max_tanks", 0), view.getIntOr("radius", 0))
                 .withStyle(ChatFormatting.AQUA), left + 8, top + 40, W - 16);
         var list = view.getListOrEmpty("tanks");
-        g.fill(left + 6, rowTop(0) - 1, left + W - 6, rowTop(TANK_ROWS), 0x30000000);
+        GuiSkin.fill(g, left + 6, rowTop(0) - 1, left + W - 6, rowTop(TANK_ROWS), 0x30000000);
         for (int i = scroll; i < Math.min(list.size(), scroll + TANK_ROWS); i++) {
             CompoundTag c = list.getCompoundOrEmpty(i);
             String v = c.getStringOr("verdict", "");
@@ -668,7 +668,7 @@ public class AquaristScreen extends Screen {
         fit(g, Component.translatable("gui.bettacraft.aquarist.team.title", view.getIntOr("team_hired", 0), view.getIntOr("team_max", 0)).withStyle(ChatFormatting.AQUA),
                 left + 8, top + 40, W - 16);
         int y = top + 56;
-        g.fill(left + 6, y - 2, left + W - 6, y + 12 * Math.max(1, Math.min(team.size(), 10)) + 1, 0x30000000);
+        GuiSkin.fill(g, left + 6, y - 2, left + W - 6, y + 12 * Math.max(1, Math.min(team.size(), 10)) + 1, 0x30000000);
         for (int i = 0; i < Math.min(team.size(), 10); i++) {
             CompoundTag c = team.getCompoundOrEmpty(i);
             int ry = y + i * 12;
@@ -791,15 +791,15 @@ public class AquaristScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
-        g.fill(left, top, left + W, top + H, 0xE0101418);
+        GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101418);
         g.renderOutline(left, top, W, H, 0xFF4FA3A0);
         if (!offering()) {
-            g.fill(left + 4, top + 35, left + W - 4, top + 36, 0x804FA3A0);
-            if (tab == Tab.WORK) g.fill(left + 4, top + 113, left + W - 4, top + 114, 0x804FA3A0);
-            if (tab == Tab.REARING) g.fill(left + 4, top + H - 78, left + W - 4, top + H - 77, 0x804FA3A0);
-            if (tab == Tab.TANKS) g.fill(left + 4, top + H - 90, left + W - 4, top + H - 89, 0x804FA3A0);
-            if (tab == Tab.FRIEND && view.getCompoundOrEmpty("friend").getBooleanOr("offered", false)) g.fill(left + 4, top + H - 52, left + W - 4, top + H - 51, 0x804FA3A0);
-            g.fill(left + 4, top + H - 24, left + W - 4, top + H - 23, 0x804FA3A0);
+            GuiSkin.fill(g, left + 4, top + 35, left + W - 4, top + 36, 0x804FA3A0);
+            if (tab == Tab.WORK) GuiSkin.fill(g, left + 4, top + 113, left + W - 4, top + 114, 0x804FA3A0);
+            if (tab == Tab.REARING) GuiSkin.fill(g, left + 4, top + H - 78, left + W - 4, top + H - 77, 0x804FA3A0);
+            if (tab == Tab.TANKS) GuiSkin.fill(g, left + 4, top + H - 90, left + W - 4, top + H - 89, 0x804FA3A0);
+            if (tab == Tab.FRIEND && view.getCompoundOrEmpty("friend").getBooleanOr("offered", false)) GuiSkin.fill(g, left + 4, top + H - 52, left + W - 4, top + H - 51, 0x804FA3A0);
+            GuiSkin.fill(g, left + 4, top + H - 24, left + W - 4, top + H - 23, 0x804FA3A0);
         }
     }
 

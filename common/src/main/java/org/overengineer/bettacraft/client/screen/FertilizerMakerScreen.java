@@ -34,11 +34,7 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         for (var s : menu.slots) slot(g, x + s.x - 1, y + s.y - 1, 18);
         // the drive: FE (red) or the spring (brass); with FE the spring stands beside it while it may be wound
         int bx = x + BAR_X, by = y + BAR_Y;
@@ -49,8 +45,8 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
         if (menu.powered()) SpringGauge.draw(g, bx + 9, by, BAR_H, menu.springPercent());
         // progress arrow
         int ax = x + 56, ay = y + 35;
-        g.fill(ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
-        for (int i = 0; i < 8; i++) g.fill(ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
+        GuiSkin.fill(g, ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
+        for (int i = 0; i < 8; i++) GuiSkin.fill(g, ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
         int w = (int) Math.ceil(24.0 * menu.progress() / menu.batchTicks());
         if (w > 0) g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BURN, 24, 16, 0, 0, ax, ay, Math.min(24, w), 16);
         tank(g, x + WATER_X, y + TANK_Y, menu.water(), 0xFF3A70C8);
@@ -66,11 +62,7 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
     }
 
     private static void slot(GuiGraphics g, int x, int y, int size) {
-        g.fill(x, y, x + size, y + size, SLOT);
-        g.fill(x, y, x + size - 1, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + size - 1, 0xFF373737);
-        g.fill(x + 1, y + size - 1, x + size, y + size, LIGHT);
-        g.fill(x + size - 1, y + 1, x + size, y + size, LIGHT);
+        GuiSkin.flatSlot(g, x, y, size); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override

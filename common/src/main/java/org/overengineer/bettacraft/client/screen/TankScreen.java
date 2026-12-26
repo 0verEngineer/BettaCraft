@@ -974,9 +974,9 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         int[] p = panelBounds();
         panel(g, p[0], p[1], p[2], p[3]);
         int cx = p[0] + CONTENT_X, cy = p[1] + CONTENT_Y;
-        g.fill(cx, cy, cx + cw, cy + ch, 0xFF373737);
-        g.fill(cx + 1, cy + 1, cx + cw, cy + ch, 0xFFFFFFFF);
-        g.fill(cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, 0xFF2E3339);
+        GuiSkin.fill(g, cx, cy, cx + cw, cy + ch, 0xFF373737);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + cw, cy + ch, 0xFFFFFFFF);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, 0xFF2E3339);
         for (int i = TankData.LEGACY_HEATER_SLOTS; i < menu.slots.size(); i++) slotFrame(g, leftPos + menu.getSlot(i).x - 1, topPos + menu.getSlot(i).y - 1);
         // old heater slots (M1-M3): a slot frame only while a heater is left in it (take-out only since M4)
         for (int i = 0; i < TankData.LEGACY_HEATER_SLOTS; i++) {
@@ -986,30 +986,12 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
 
     /** M62: a vanilla-style panel (black outline, white light edge, grey face, dark shadow edge). */
     static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y, x + w - 3, y + 1, 0xFF000000);
-        g.fill(x, y + 2, x + 1, y + h - 3, 0xFF000000);
-        g.fill(x + w - 1, y + 3, x + w, y + h - 2, 0xFF000000);
-        g.fill(x + 3, y + h - 1, x + w - 2, y + h, 0xFF000000);
-        g.fill(x + 1, y + 1, x + 2, y + 2, 0xFF000000);
-        g.fill(x + w - 3, y + 1, x + w - 2, y + 2, 0xFF000000);
-        g.fill(x + w - 2, y + 2, x + w - 1, y + 3, 0xFF000000);
-        g.fill(x + 1, y + h - 3, x + 2, y + h - 2, 0xFF000000);
-        g.fill(x + 2, y + h - 2, x + 3, y + h - 1, 0xFF000000);
-        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, 0xFF000000);
-        g.fill(x + 2, y + 1, x + w - 3, y + 3, 0xFFFFFFFF);
-        g.fill(x + 1, y + 2, x + 3, y + h - 3, 0xFFFFFFFF);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFFC6C6C6);
-        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 2, 0xFF555555);
-        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-        g.fill(x + w - 3, y + 2, x + w - 2, y + 3, 0xFFC6C6C6);
-        g.fill(x + 2, y + h - 3, x + 3, y + h - 2, 0xFFC6C6C6);
+        GuiSkin.panel(g, x, y, w, h); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     /** M62: the frame of a slot (18 x 18 at x, y). */
     private static void slotFrame(GuiGraphics g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+        GuiSkin.slot(g, x, y, 18); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
@@ -1455,7 +1437,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     /** M66: a thin line across the content, between two groups of lines. */
     private void separator(GuiGraphics g, int y) {
         drawBottom = Math.max(drawBottom, y + 1);
-        g.fill(9, y, cw + 5, y + 1, 0x55FFFFFF);
+        GuiSkin.fill(g, 9, y, cw + 5, y + 1, 0x55FFFFFF);
     }
 
     /** M66: a small caption with a line after it, over a group of lines (9 px high). */
@@ -1469,7 +1451,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         g.pose().scale(s, s);
         g.drawString(font, label, 0, 0, org.overengineer.bettacraft.client.ClientCompat.textColor(0x8FB8C8), false);
         g.pose().popMatrix();
-        g.fill(11 + w + 4, y + 4, cw + 5, y + 5, 0x55FFFFFF);
+        GuiSkin.fill(g, 11 + w + 4, y + 4, cw + 5, y + 5, 0x55FFFFFF);
     }
 
     /**
@@ -2504,7 +2486,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         int ly = USERS_LIST_Y, dw = cw - CONTENT_W;
         // M62: the columns share the extra width: the name half of it, the role and the waypoint a quarter each
         int nameW = 98 + dw / 2, roleX = 120 + dw / 2, roleW = 62 + dw / 4, wayX = 186 + dw / 2 + dw / 4, wayW = 50 + dw - dw / 2 - dw / 4;
-        g.fill(9, ly - 1, cw + 5, ly + userRows() * ROW_H, 0x30000000);
+        GuiSkin.fill(g, 9, ly - 1, cw + 5, ly + userRows() * ROW_H, 0x30000000);
         userScroll = Mth.clamp(userScroll, 0, Math.max(0, rows.size() - userRows()));
         listBar(g, userBar, cw + 2, ly, userRows() * ROW_H, rows.size(), userRows()); // M80: the list scrolls with a bar too
         for (int i = 0; i < userRows() && userScroll + i < rows.size(); i++) {
@@ -2617,7 +2599,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private void drawInhabitants(GuiGraphics g, TankView v, int mx, int my) {
         int lx = 10, ly = 20;
         int rows = listRows();
-        g.fill(lx - 1, ly - 1, lx + listW, ly + rows * ROW_H, 0x60000000);
+        GuiSkin.fill(g, lx - 1, ly - 1, lx + listW, ly + rows * ROW_H, 0x60000000);
         if (v.inhabitants.isEmpty()) {
             fitLine(g, Component.translatable("gui.bettacraft.fish.empty"), lx + 2, ly + 2, 0xA0A0A0, listW - 4);
         }
@@ -2883,7 +2865,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private void drawCritters(GuiGraphics g, TankView v, int mx, int my) {
         TankView.Critters c = v.critters;
         int lx = 10, ly = 20;
-        g.fill(lx - 1, ly - 1, lx + listW, ly + critterRowCount() * ROW_H, 0x60000000);
+        GuiSkin.fill(g, lx - 1, ly - 1, lx + listW, ly + critterRowCount() * ROW_H, 0x60000000);
         if (c.groups.isEmpty()) {
             fitLine(g, Component.translatable("gui.bettacraft.critters.empty"), lx + 2, ly + 2, 0xA0A0A0, listW - 4);
             fitLine(g, Component.translatable("gui.bettacraft.critters.empty_hint").withStyle(ChatFormatting.GRAY), lx + 2, ly + 13, 0xA0A0A0, listW - 4);
@@ -3123,7 +3105,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             int idx = breedScroll + r;
             if (idx >= rows.size()) break;
             BreedRow row = rows.get(idx);
-            if (row.text() == null) g.fill(9, y + r * 10 + 4, cw + 5, y + r * 10 + 5, 0x55FFFFFF);
+            if (row.text() == null) GuiSkin.fill(g, 9, y + r * 10 + 4, cw + 5, y + r * 10 + 5, 0x55FFFFFF);
             else {
                 g.drawString(font, row.text(), x + row.indent(), y + r * 10, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT_LIGHT), false);
                 // M66: tooltips of single lines (the care of the eggs, the filter without an intake sponge)

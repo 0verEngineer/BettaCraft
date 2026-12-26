@@ -26,21 +26,17 @@ public class SumpScreen extends AbstractContainerScreen<SumpMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         // the glass box of the sump with its water and the baffles between the chambers
-        g.fill(x + 8, y + 14, x + 168, y + 82, 0xFF7A8A90);
+        GuiSkin.fill(g, x + 8, y + 14, x + 168, y + 82, 0xFF7A8A90);
         g.fill(x + 9, y + 18, x + 167, y + 81, WATER);
-        g.fill(x + 61, y + 15, x + 63, y + 81, 0xFF6A7A80);
-        g.fill(x + 97, y + 15, x + 99, y + 81, 0xFF6A7A80);
+        GuiSkin.fill(g, x + 61, y + 15, x + 63, y + 81, 0xFF6A7A80);
+        GuiSkin.fill(g, x + 97, y + 15, x + 99, y + 81, 0xFF6A7A80);
         g.fill(x + 99, y + 18, x + 167, y + 81, 0xFFA6D4B4); // the refugium: greener water
         for (Slot s : menu.slots) {
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
         }
     }
 

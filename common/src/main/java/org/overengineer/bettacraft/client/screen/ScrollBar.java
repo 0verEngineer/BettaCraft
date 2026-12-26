@@ -181,13 +181,13 @@ public final class ScrollBar {
         int lx = x - originX, ly = y - originY;
         int ty = thumbTop(get.getAsInt()) - originY, th = thumbSize();
         if (look == Look.SLIDER) {
-            g.fill(lx, ly, lx + w, ly + h, trackColor);
-            g.fill(lx + 1, ty, lx + w - 1, ty + th, dragging ? activeColor : thumbColor);
-            g.fill(lx + 1, ty, lx + w - 2, ty + 1, 0xFFFFFFFF);
-            g.fill(lx + 1, ty + th - 1, lx + w - 1, ty + th, 0xFF555555);
+            GuiSkin.fill(g, lx, ly, lx + w, ly + h, trackColor);
+            GuiSkin.fill(g, lx + 1, ty, lx + w - 1, ty + th, dragging ? activeColor : thumbColor);
+            GuiSkin.fill(g, lx + 1, ty, lx + w - 2, ty + 1, 0xFFFFFFFF);
+            GuiSkin.fill(g, lx + 1, ty + th - 1, lx + w - 1, ty + th, 0xFF555555);
         } else {
-            g.fill(lx, ly, lx + w, ly + h, trackColor);
-            g.fill(lx, ty, lx + w, ty + th, dragging ? activeColor : thumbColor);
+            GuiSkin.fill(g, lx, ly, lx + w, ly + h, trackColor);
+            GuiSkin.fill(g, lx, ty, lx + w, ty + th, dragging ? activeColor : thumbColor);
         }
     }
 
