@@ -39,8 +39,13 @@ final class DataGenM84 {
     }
 
     private static void box(BlockModelBuilder m, float x0, float y0, float z0, float x1, float y1, float z1) {
+        box(m, x0, y0, z0, x1, y1, z1, false);
+    }
+
+    /** {@code wood}: every face in the side's wood (the shelf; the top's mat only on the table top). */
+    private static void box(BlockModelBuilder m, float x0, float y0, float z0, float x1, float y1, float z1, boolean wood) {
         m.element().from(x0, y0, z0).to(x1, y1, z1).allFaces((d, f) -> {
-            f.texture(d.getAxis() == Direction.Axis.Y ? "#top" : "#side");
+            f.texture(!wood && d.getAxis() == Direction.Axis.Y ? "#top" : "#side");
             // the faces cut out of the textures where the box is (so the wood grain lines up)
             switch (d) {
                 case UP, DOWN -> f.uvs(x0, z0, x1, z1);
@@ -60,7 +65,7 @@ final class DataGenM84 {
         BlockModelBuilder apron = model(p, "food_bench_apron");
         box(apron, 0, 10, 0, 16, 13, 1);
         BlockModelBuilder shelf = model(p, "food_bench_shelf");
-        box(shelf, 0, 3, 1, 16, 4, 15);
+        box(shelf, 0, 3, 1, 16, 4, 15, true);
         MultiPartBlockStateBuilder mp = p.getMultipartBuilder(ModBlocks.FOOD_BENCH.get());
         mp.part().modelFile(top).addModel().end();
         mp.part().modelFile(shelf).addModel().end();
@@ -74,7 +79,7 @@ final class DataGenM84 {
         // the inventory: the whole table alone
         BlockModelBuilder inv = model(p, "food_bench_inventory");
         box(inv, 0, 13, 0, 16, 16, 16);
-        box(inv, 0, 3, 1, 16, 4, 15);
+        box(inv, 0, 3, 1, 16, 4, 15, true);
         box(inv, 1, 0, 1, 3, 13, 3);
         box(inv, 13, 0, 1, 15, 13, 3);
         box(inv, 13, 0, 13, 15, 13, 15);
