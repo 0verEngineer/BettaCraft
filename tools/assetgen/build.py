@@ -41,6 +41,7 @@ import wild_plants
 import animal_icons
 import gui
 import status_marks
+import gui_skin
 import icons
 import buckets
 import lang_de
@@ -108,6 +109,7 @@ def main() -> int:
     written += hired_aquarist.write_all()  # M51
     written += gui.write_all()
     written += status_marks.write_all()  # M82.1: the status marks of the animal lists
+    written += gui_skin.write_all()  # M84: the textured window frames (Dark Mode Everywhere)
     written += md.write_generated(GEN, preview.sample_textures())
     written += preview.write_all()
     for p in written:

@@ -40,11 +40,7 @@ public class LiveFoodPumpScreen extends AbstractContainerScreen<LiveFoodPumpMenu
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override

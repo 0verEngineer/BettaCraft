@@ -263,9 +263,9 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         TankScreen.panel(g, leftPos, topPos, W, H);
         int cx = leftPos + CX, cy = topPos + CY;
-        g.fill(cx, cy, cx + CW, cy + CH, 0xFF373737);
-        g.fill(cx + 1, cy + 1, cx + CW, cy + CH, 0xFFFFFFFF);
-        g.fill(cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, 0xFF2E3339);
+        GuiSkin.fill(g, cx, cy, cx + CW, cy + CH, 0xFF373737);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + CW, cy + CH, 0xFFFFFFFF);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, 0xFF2E3339);
     }
 
     @Override
@@ -484,7 +484,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         listScroll = Mth.clamp(listScroll, 0, Math.max(0, v.inhabitants.size() - rows));
         PondMenuView.Animal sel = selectedAnimal();
         int x = CX + 3, y = CY + 3;
-        g.fill(CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
+        GuiSkin.fill(g, CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
         for (int i = 0; i < rows && i + listScroll < v.inhabitants.size(); i++) {
             PondMenuView.Animal a = v.inhabitants.get(i + listScroll);
             int ry = y + i * ROW;

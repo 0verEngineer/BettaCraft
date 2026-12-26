@@ -54,11 +54,7 @@ public class FoodMakerScreen extends AbstractContainerScreen<FoodMakerMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         for (var s : menu.slots) {
             if (s.index == FoodMakerBlockEntity.OUTPUT) continue;
             slot(g, x + s.x - 1, y + s.y - 1, 18);
@@ -74,18 +70,14 @@ public class FoodMakerScreen extends AbstractContainerScreen<FoodMakerMenu> {
         // progress
         int w = (int) Math.ceil(24.0 * menu.progress() / menu.batchTicks());
         // the empty arrow (shaft and head), then the progress over it
-        int ax = x + 76, ay = y + 46;
-        g.fill(ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
-        for (int i = 0; i < 8; i++) g.fill(ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
+        int ax = x + 82, ay = y + 46; // M84 (F1): moved right with the inputs and the output
+        GuiSkin.fill(g, ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
+        for (int i = 0; i < 8; i++) GuiSkin.fill(g, ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
         if (w > 0) g.blitSprite(BURN, 24, 16, 0, 0, ax, ay, Math.min(24, w), 16);
     }
 
     private static void slot(GuiGraphics g, int x, int y, int size) {
-        g.fill(x, y, x + size, y + size, SLOT);
-        g.fill(x, y, x + size - 1, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + size - 1, 0xFF373737);
-        g.fill(x + 1, y + size - 1, x + size, y + size, LIGHT);
-        g.fill(x + size - 1, y + 1, x + size, y + size, LIGHT);
+        GuiSkin.flatSlot(g, x, y, size); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override

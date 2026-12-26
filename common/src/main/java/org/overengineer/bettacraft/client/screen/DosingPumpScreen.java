@@ -47,17 +47,13 @@ public class DosingPumpScreen extends AbstractContainerScreen<DosingPumpMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         // the channel columns
-        for (int ch = 1; ch < DosingPumpBlockEntity.CHANNELS; ch++) g.fill(x + 3 + ch * 43 - 1, y + 17, x + 3 + ch * 43, y + 72, 0xFFA8A8A8);
+        for (int ch = 1; ch < DosingPumpBlockEntity.CHANNELS; ch++) GuiSkin.fill(g, x + 3 + ch * 43 - 1, y + 17, x + 3 + ch * 43, y + 72, 0xFFA8A8A8);
         for (Slot s : menu.slots) {
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
         }
     }
 

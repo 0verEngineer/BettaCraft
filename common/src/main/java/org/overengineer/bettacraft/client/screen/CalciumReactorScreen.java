@@ -22,18 +22,14 @@ public class CalciumReactorScreen extends AbstractContainerScreen<CalciumReactor
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         // the column with the rubble in it
-        g.fill(x + 70, y + 14, x + 106, y + 46, 0xFF6A7A80);
+        GuiSkin.fill(g, x + 70, y + 14, x + 106, y + 46, 0xFF6A7A80);
         g.fill(x + 71, y + 15, x + 105, y + 45, menu.status() == CalciumReactorBlockEntity.RUNNING ? 0xFFB8D8E4 : 0xFFA8B8C0);
         for (Slot s : menu.slots) {
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, SLOT);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y, DARK);
+            GuiSkin.fill(g, x + s.x - 1, y + s.y - 1, x + s.x, y + s.y + 17, DARK);
         }
     }
 

@@ -104,7 +104,7 @@ public class WaterChangerScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
-        g.fill(left, top, left + W, top + H, 0xE0101418);
+        GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101418);
         g.renderOutline(left, top, W, H, 0xFF6080A0);
     }
 

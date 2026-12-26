@@ -44,7 +44,7 @@ def devSkip = [
     // need Create (no Create for Fabric 1.21.1)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests',
 ] as Set
-def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795', 'DevClientSmokeM795Jei', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevClientSmokeM799', 'DevClientSmokeM80', 'DevClientSmokeM801', 'DevClientSmokeM804', 'DevClientSmokeM805', 'DevClientSmokeM81', 'DevClientSmokeM821', 'DevClientSmokeM83', 'DevClientSmokeM831', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook', 'DevClientSmokeM808', 'DevClientSmokeM809'] as Set
+def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM8', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795', 'DevClientSmokeM795Jei', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevClientSmokeM799', 'DevClientSmokeM80', 'DevClientSmokeM801', 'DevClientSmokeM804', 'DevClientSmokeM805', 'DevClientSmokeM81', 'DevClientSmokeM821', 'DevClientSmokeM83', 'DevClientSmokeM84', 'DevClientSmokeM831', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook', 'DevClientSmokeM808', 'DevClientSmokeM809'] as Set
 ext.fabricDevSkip = devSkip
 ext.fabricDevClient = devClient
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
@@ -205,6 +205,15 @@ loom {
                 property 'bettacraft.smoketest.fabric', 'true'
                 property 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) property 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
+            }
+            // M84: -Psmoketestm84: the windows, food maker, larva tub, work bench (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm84')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m84only', 'true'
+                ['m84parts', 'm84tag'].each { k ->
+                    if (project.hasProperty(k)) property "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
             }
             // M83: -Psmoketestm83: hidden tanks and Entity Culling, a measurement (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm83')) {
@@ -674,7 +683,7 @@ dependencies {
     // Complementary in run-fabric/shaderpacks), -Pperf (ImmediatelyFast, Entity Culling, ModernFix, FerriteCore, Distant
     // Horizons, More Culling ...), -Pvulkanmod (VulkanMod, where it exists)
     [overlays: 'overlay-mods', rei: 'rei-mods', emi: 'emi-mods', fabricintegration: 'integration-mods', quests: 'quest-mods',
-     maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods', fcb: 'fcb-mods', local: 'local-mods'].each { flag, dir ->
+     maps: 'map-mods', shaders: 'shader-mods', perf: 'perf-mods', vulkanmod: 'vulkan-mods', fcb: 'fcb-mods', darkmode: 'darkmode-mods', local: 'local-mods'].each { flag, dir ->
         if (project.hasProperty(flag)) {
             // M53: -PmodsExclude=iris,... leaves the jars starting with these names out (the render matrix: Sodium without Iris)
             def exclude = (project.findProperty('modsExclude') ?: '').toString().tokenize(',')
@@ -1141,6 +1150,12 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm81')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m81only=true']
+        }
+        if (project.hasProperty('smoketestm84')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m84only=true']
+            ['m84parts', 'm84tag'].each { k ->
+                if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${k}=${project.property(k)}".toString()]
+            }
         }
         if (project.hasProperty('smoketestm83')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m83only=true']

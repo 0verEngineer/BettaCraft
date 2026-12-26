@@ -248,6 +248,15 @@
     "sha256": "9c199157843bf953a47dff625fc5bb41c01a90538d35ad18e6996bbcb8a617c2"
    }
   ],
+  "darkmode-mods": [
+   {
+    "file": "darkmodeeverywhere-neoforge-1.21.1-1.4.0.jar",
+    "maven": "maven.modrinth:dark-mode-everywhere:PEHRE9ut",
+    "size": 39416,
+    "sha1": "bd9ec6b4cfac259a24748e02e0215b2e72a65968",
+    "sha256": "cbb814b1d7188ada37ec9236a38efabeba0c56a1a36ad750b6bc272049fabbb2"
+   }
+  ],
   "facade-mods": [
    {
     "file": "cable_facades-1.21.1-NeoForge-2.1.4.jar",
@@ -843,6 +852,15 @@
   ]
  },
  "fabric": {
+  "darkmode-mods": [
+   {
+    "file": "darkmodeeverywhere-fabric-1.21.1-1.4.0.jar",
+    "maven": "maven.modrinth:dark-mode-everywhere:NsHmCjSH",
+    "size": 36554,
+    "sha1": "fcbc226128a2633533e0ef3eb4b522ad49188989",
+    "sha256": "196783cc06a995fbe32775a750bc6e074809010121abe9209573b64538752886"
+   }
+  ],
   "emi-mods": [
    {
     "file": "emi-1.1.24+1.21.1+fabric.jar",
