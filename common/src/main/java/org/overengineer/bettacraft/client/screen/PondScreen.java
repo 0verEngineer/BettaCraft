@@ -264,17 +264,17 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     // ------------------------------------------------------------------ drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         TankScreen.panel(g, leftPos, topPos, W, H);
         int cx = leftPos + CX, cy = topPos + CY;
-        g.fill(cx, cy, cx + CW, cy + CH, 0xFF373737);
-        g.fill(cx + 1, cy + 1, cx + CW, cy + CH, 0xFFFFFFFF);
-        g.fill(cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, 0xFF2E3339);
+        GuiSkin.fill(g, cx, cy, cx + CW, cy + CH, 0xFF373737);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + CW, cy + CH, 0xFFFFFFFF);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + CW - 1, cy + CH - 1, 0xFF2E3339);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80
         StatusMarkIcons.beginFrame(); // M82.1
@@ -283,7 +283,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
         fitProblems.clear();
         int before = anchorY;
         anchorY = -1;
@@ -325,7 +325,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     /** M74: pixels at the bottom of the panel the rows leave free (the side buttons of the devices tab). */
     private int bottomReserve;
 
-    private void drawRows(GuiGraphicsExtractor g, List<Row> rows) {
+    private void drawRows(GuiGraphics g, List<Row> rows) {
         int width = CW - 12;
         List<FormattedCharSequence> wrapped = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -353,7 +353,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         scrollbar(g, wrapped.size(), visible);
     }
 
-    private void scrollbar(GuiGraphicsExtractor g, int total, int rows) {
+    private void scrollbar(GuiGraphics g, int total, int rows) {
         textBar.layoutAndDraw(g, leftPos, topPos, CX + CW - 4, CY + 2, 2, CH - 4, total, rows, false);
     }
 
@@ -475,7 +475,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         return out;
     }
 
-    private void drawAnimals(GuiGraphicsExtractor g, PondMenuView v, int mx, int my) {
+    private void drawAnimals(GuiGraphics g, PondMenuView v, int mx, int my) {
         if (v.status != PondStatus.POND) {
             drawRows(g, List.of(new Row(statusLine(v), TEXT), new Row(Component.translatable("gui.bettacraft.pond.no_care"), DIM)));
             return;
@@ -488,7 +488,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         listScroll = Mth.clamp(listScroll, 0, Math.max(0, v.inhabitants.size() - rows));
         PondMenuView.Animal sel = selectedAnimal();
         int x = CX + 3, y = CY + 3;
-        g.fill(CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
+        GuiSkin.fill(g, CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
         for (int i = 0; i < rows && i + listScroll < v.inhabitants.size(); i++) {
             PondMenuView.Animal a = v.inhabitants.get(i + listScroll);
             int ry = y + i * ROW;
@@ -531,7 +531,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         g.text(font, Component.translatable(k + "count", v.inhabitants.size()), dx, CY + CH - 30, org.overengineer.bettacraft.client.ClientCompat.textColor(DIM), false);
     }
 
-    private void fitLine(GuiGraphicsExtractor g, Component c, int x, int y, int color, int maxWidth) {
+    private void fitLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth) {
         int w = font.width(c);
         if (w <= maxWidth || w <= 0) {
             g.text(font, c, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);

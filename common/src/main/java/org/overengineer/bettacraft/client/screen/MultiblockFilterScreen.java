@@ -52,7 +52,7 @@ public class MultiblockFilterScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         linkTip = null;
         FilterPumpHeadBlockEntity h = be();
@@ -190,9 +190,9 @@ public class MultiblockFilterScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.fill(left, top, left + W, top + H, 0xE0101418);
+        GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101418);
         g.outline(left, top, W, H, 0xFF6080A0);
     }
 

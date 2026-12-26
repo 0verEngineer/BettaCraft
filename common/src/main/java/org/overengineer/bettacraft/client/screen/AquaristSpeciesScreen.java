@@ -139,7 +139,7 @@ public class AquaristSpeciesScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         ScrollBar.beginFrame(java.util.List.of(bar));
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.centeredText(font, Component.translatable("gui.bettacraft.aquarist.species.title", tankName()).withStyle(ChatFormatting.AQUA), left + W / 2, top + 6, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
@@ -168,9 +168,9 @@ public class AquaristSpeciesScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.fill(left, top, left + W, top + H, 0xE0101418);
+        GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101418);
         g.outline(left, top, W, H, 0xFF4FA3A0);
     }
 

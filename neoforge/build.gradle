@@ -806,6 +806,17 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm84')) {
+                // gradlew runClient -Psmoketestm84 [-Pm84parts=menus,foodmaker,larva,workspace,handbook] [-Pm84tag=before|after|dark]
+                // [-Pdarkmode]: M84 (every window of ours photographed with frozen ticks, the food maker with and without power, the larva
+                // tub, the work bench and the aquarist at it, handbook pages without config keys; run/screenshots/bettacraft_m84_<tag>_*.png,
+                // compared by tools/assetgen/compare_menus.py)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m84only', 'true'
+                ['m84parts', 'm84tag'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm83')) {
                 // gradlew runClient -Psmoketestm83 [-Pperf] [-Pshaders] [-Pm83parts=free,wall23,hidden,...] [-Pm83tag=<name>]
                 // [-Pm83seconds=6] [-Pm83pack=<pack.zip>|none] [-Pm83modes=on,off|on-ecOn,off-ecOn,off-ecOff]: M83, the occlusion culling of
@@ -1341,6 +1352,8 @@ def extraMods = [
         [dir: rootProject.file(runRoot + '/compare-mods'), on: project.hasProperty('compare'), tasks: ['runClient', 'runServer']],
         // M80.5: Fast Craft Book (CurseForge, the author's own mod): its book uses our JEI transfer handlers (client only)
         [dir: rootProject.file(runRoot + '/fcb-mods'), on: project.hasProperty('fcb'), tasks: ['runClient']],
+        // M84: Dark Mode Everywhere (of ATM10AA): it darkens textured GUI draws; the M84 smoke photographs our windows with it
+        [dir: rootProject.file(runRoot + '/darkmode-mods'), on: project.hasProperty('darkmode'), tasks: ['runClient']],
         [dir: rootProject.file(runRoot + '/integration-mods'), on: integration, tasks: ['runClient', 'runServer', 'runGameTestServer']],
         // the Aether stays out of the dev client: the mixin of Accessories (in its jar) finds no target there and the client crashes
         [dir: rootProject.file(runRoot + '/zoo-mods'), on: zoo, tasks: ['runClient', 'runServer', 'runGameTestServer'], notOnClient: ['aether-']],
@@ -1653,7 +1666,7 @@ tasks.register('runMultiplayerTest') {
         // Create, Create Aeronautics and Sable on the server and both clients (a tank turns on a bearing, DevSmokeMP)
         def mpCreate = project.hasProperty('create')
         // M52d: the groups of this branch's run root (run/<minecraft>/...; the list named the 1.21.1 folders under run/)
-        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'fcb-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
+        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'fcb-mods', 'darkmode-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
             (rootProject.file(d).listFiles() ?: []).findAll { it.name.endsWith('.jar') }.each { j ->
                 ['mods', 'client1/mods', 'client2/mods'].each { m ->
                     def dst = new File(runDir, "${m}/${j.name}")

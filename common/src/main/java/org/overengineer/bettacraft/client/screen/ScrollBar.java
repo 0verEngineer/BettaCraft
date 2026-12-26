@@ -64,7 +64,7 @@ public final class ScrollBar {
      * coordinates of {@code g}'s pose, which are offset by ({@code originX}, {@code originY}) from the screen's; {@code total}
      * units of which {@code shown} fit. Nothing is drawn (and nothing grabs the mouse) when everything fits.
      */
-    public void layoutAndDraw(GuiGraphicsExtractor g, int originX, int originY, int lx, int ly, int lw, int lh, int total, int shown, boolean fromBottom) {
+    public void layoutAndDraw(GuiGraphics g, int originX, int originY, int lx, int ly, int lw, int lh, int total, int shown, boolean fromBottom) {
         layout(originX, originY, lx, ly, lw, lh, total, shown, fromBottom);
         draw(g);
     }
@@ -176,18 +176,18 @@ public final class ScrollBar {
     // ------------------------------------------------------------------ drawing
 
     /** Draws the bar where {@link #layout} put it (nothing when everything fits). */
-    public void draw(GuiGraphicsExtractor g) {
+    public void draw(GuiGraphics g) {
         if (!active()) return;
         int lx = x - originX, ly = y - originY;
         int ty = thumbTop(get.getAsInt()) - originY, th = thumbSize();
         if (look == Look.SLIDER) {
-            g.fill(lx, ly, lx + w, ly + h, trackColor);
-            g.fill(lx + 1, ty, lx + w - 1, ty + th, dragging ? activeColor : thumbColor);
-            g.fill(lx + 1, ty, lx + w - 2, ty + 1, 0xFFFFFFFF);
-            g.fill(lx + 1, ty + th - 1, lx + w - 1, ty + th, 0xFF555555);
+            GuiSkin.fill(g, lx, ly, lx + w, ly + h, trackColor);
+            GuiSkin.fill(g, lx + 1, ty, lx + w - 1, ty + th, dragging ? activeColor : thumbColor);
+            GuiSkin.fill(g, lx + 1, ty, lx + w - 2, ty + 1, 0xFFFFFFFF);
+            GuiSkin.fill(g, lx + 1, ty + th - 1, lx + w - 1, ty + th, 0xFF555555);
         } else {
-            g.fill(lx, ly, lx + w, ly + h, trackColor);
-            g.fill(lx, ty, lx + w, ty + th, dragging ? activeColor : thumbColor);
+            GuiSkin.fill(g, lx, ly, lx + w, ly + h, trackColor);
+            GuiSkin.fill(g, lx, ty, lx + w, ty + th, dragging ? activeColor : thumbColor);
         }
     }
 
