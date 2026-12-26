@@ -25,8 +25,8 @@ echt.
 | Besatz | ein Schlüpfling 0,4 Bettas, wächst auf 4 |
 
 * Sie schlängelt sich in S-Kurven über das Land und ruht lange.
-* Sie versteckt sich unter der Deko und zwischen großen [Terrarienpflanzen](plants.md) (`features.terrariumPlants.hiding`).
-* **Winterstarre**: Wie die Griechische Landschildkröte ruht sie in der Kälte (Luft unter 12 °C, `terrarium.brumationBelow`):
+* Sie versteckt sich unter der Deko und zwischen großen [Terrarienpflanzen](plants.md) (<Setting key="features.terrariumPlants.hiding"/>).
+* **Winterstarre**: Wie die Griechische Landschildkröte ruht sie in der Kälte (Luft unter 12 °C, <Setting key="terrarium.brumationBelow"/>):
   kein Futter, kein Schaden (nur Frost).
 
 ## Zucht
@@ -36,4 +36,4 @@ Augen) und **anerythristisch** (ohne Rot: grau und schwarz) tauchen ab und zu au
 
 ## Bezug
 
-* <ItemLink id="bettacraft:corn_snake_box" />: **Wild** in Wäldern und Ebenen, einzeln (Spawn-Gewicht 3) (Config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:corn_snake_box" />: **Wild** in Wäldern und Ebenen, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.terrariums.wildHerps"/>).

@@ -26,7 +26,7 @@ Wild bettas spawn in water in swamp biomes (the biome tag `#bettacraft:betta_spa
 needs and do not fight.
 
 Most wild bettas are *Betta splendens*; some are its wild relatives [Betta imbellis](bettas/betta_imbellis.md) (about 15 %) and
-[Betta smaragdina](bettas/betta_smaragdina.md) (about 10 %, config `features.bettas.wildSpecies`). All of them cross with each other into
+[Betta smaragdina](bettas/betta_smaragdina.md) (about 10 %, config <Setting key="features.bettas.wildSpecies"/>). All of them cross with each other into
 fertile hybrids.
 
 ## Catching
@@ -47,7 +47,7 @@ breeding mood. The sex is shown with ♂ and ♀ in the tank menu and in Jade.
 
 ## Size
 
-Bettas come in two sizes, set by the server for everyone (server config `sizes.betta`): **Normal** (the default) or
+Bettas come in two sizes, set by the server for everyone (server config <Setting key="sizes.betta"/>): **Normal** (the default) or
 **Large**, the size of Bettacraft before 1.28 (Normal is 0.77 of it, an adult male with its tail about half a block
 long). The fish and their hitbox change together, every life stage in proportion, at once and without a restart. It is
 only the look: the stocking, the breeding and the fish's data stay the same, so you can switch back and forth.

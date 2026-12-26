@@ -31,7 +31,7 @@ Ein Becken, das nicht passt, sagt warum: die nötige Größe, das fehlende Wasse
 
 ## Eier am Strand
 
-Zwei ausgewachsene Meeresschildkröten in einem passenden Becken (mit `features.turtles.breeding`) werden ab und zu ein
+Zwei ausgewachsene Meeresschildkröten in einem passenden Becken (mit <Setting key="features.turtles.breeding"/>) werden ab und zu ein
 Paar: Das Weibchen legt **2 bis 4 Eier** in den Sand des Strandes (der Eier-Block zeigt sich in der Miniatur). Die Eier
 entwickeln sich nach der Nesttemperatur, der Temperatur des Bodens (die Luft oder [Heizmatten](heat_mat.md) unter dem
 Becken): bei 29 °C in etwa 3 Tagen, wärmer schneller; bei 18 °C und darunter warten sie, über 36 °C sterben sie. Wasser
@@ -39,4 +39,4 @@ Becken): bei 29 °C in etwa 3 Tagen, wärmer schneller; bei 18 °C und darunter 
 Vanilla-Meeresschildkröten haben keine Geschlechter, die Nesttemperatur bestimmt also nur das Tempo. Ihre eigene
 Vanilla-Zucht ist im Becken unterdrückt.
 
-Schalter: `features.turtles.seaTurtles` (aus: keine Meeresschildkröten kommen in Becken; die im Becken bleiben).
+Schalter: <Setting key="features.turtles.seaTurtles"/> (aus: keine Meeresschildkröten kommen in Becken; die im Becken bleiben).

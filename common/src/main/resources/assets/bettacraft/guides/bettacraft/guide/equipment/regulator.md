@@ -24,7 +24,7 @@ Less power means:
   half the oxygen; the water jet is shorter;
 * **less energy** if the server needs power for it (see [Power](power.md));
 * **quieter:** the sound follows the power. Each player can also set the volume per kind of device in the client
-  config (`sound.filterVolume`, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`).
+  config (<Setting key="sound.filterVolume"/>, `airPumpVolume`, `airStoneVolume`, `flowPumpVolume`, `feederVolume`).
 
-At 0 % the device stands still. A server can switch the regulator off (`features.power.regulator`): then everything
+At 0 % the device stands still. A server can switch the regulator off (<Setting key="features.power.regulator"/>): then everything
 runs at 100 %.

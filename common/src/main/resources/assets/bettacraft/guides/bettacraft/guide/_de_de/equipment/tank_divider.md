@@ -30,7 +30,7 @@ verbinden sich immer; der Beckenteiler trennt ein Aquarium entlang einer Ebene i
   entlang höher oder länger, sie bleiben zwei. Auch ein abgebauter und neu gesetzter Block der Wand hält die Trennung.
 * Der Teiler wird nicht verbraucht.
 
-Server können ihn ausschalten (`features.equipment.separateTanks`): dann lässt er sich nicht herstellen und tut nichts, und
+Server können ihn ausschalten (<Setting key="features.equipment.separateTanks"/>): dann lässt er sich nicht herstellen und tut nichts, und
 getrennte Nähte werden ignoriert.
 
 ## Bezug

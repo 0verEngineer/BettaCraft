@@ -15,7 +15,7 @@ item_ids:
 ## Meerwasser bekommen
 
 * **Meerwassereimer**: einen leeren Eimer im Ozean oder am Strand auf Wasser benutzen (Server-Config
-  `saltwater.oceanWaterIsSalty`). In der Welt gießt er wie normales Wasser; ins Aquarium gegossen bringt er 35 ‰ Salz.
+  <Setting key="saltwater.oceanWaterIsSalty"/>). In der Welt gießt er wie normales Wasser; ins Aquarium gegossen bringt er 35 ‰ Salz.
 * **Meersalz**: aus einem Meerwassereimer (Werkbank, der Eimer bleibt) oder vom fahrenden Händler. Ein Wassereimer und
   Meersalz ergeben einen Meerwassereimer.
 * Rechtsklick mit **Meersalz** auf ein Aquarium: eine Portion salzt einen Eimer (1000 mB) seines Wassers zu Meerwasser auf;
@@ -39,7 +39,7 @@ wieder süß wird.
 
 Ein Tier außerhalb seines Bereichs bekommt einen **Salzschock**: ein paar ‰ zu viel stressen es nur (wie schlechtes
 Wasser), ein Süßwasserfisch im Meerwasser stirbt binnen Stunden, ebenso ein Rifffisch im Süßwasser. Das Aquarium nimmt
-kein Tier, das sein Wasser töten würde (Config `saltwater.refuseDeadlyWater`). Wassertieren aus Vanilla und anderen Mods ist
+kein Tier, das sein Wasser töten würde (Config <Setting key="saltwater.refuseDeadlyWater"/>). Wassertieren aus Vanilla und anderen Mods ist
 das Salz standardmäßig egal (`saltwater.foreignAnimals = LENIENT`); mit `REALISTIC` brauchen Kabeljau, Tropenfisch,
 Kugelfisch und Tintenfisch Salzwasser, Axolotl und Kaulquappen Süßwasser.
 

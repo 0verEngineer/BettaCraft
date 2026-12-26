@@ -38,5 +38,5 @@ Zwei Männchen imponieren einander: die Rückenflosse hoch, der Kopf erhoben, si
 
 ## Bezug
 
-* <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in Mangrovensümpfen, einzeln (Spawn-Gewicht 6) (Config `features.brackish.mudskipper`).
-* <ItemLink id="bettacraft:mudskipper_box" />: **Fahrender Händler** (seltene Angebote): 1 für 6 Smaragde (Config `features.brackish.mudskipper`).
+* <ItemLink id="bettacraft:mudskipper_box" />: **Wild** in Mangrovensümpfen, einzeln (Spawn-Gewicht 6) (Einstellung <Setting key="features.brackish.mudskipper"/>).
+* <ItemLink id="bettacraft:mudskipper_box" />: **Fahrender Händler** (seltene Angebote): 1 für 6 Smaragde (Einstellung <Setting key="features.brackish.mudskipper"/>).

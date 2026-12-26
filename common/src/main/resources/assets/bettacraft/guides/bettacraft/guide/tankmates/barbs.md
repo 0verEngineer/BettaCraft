@@ -24,6 +24,6 @@ The **tiger barb** is a notorious fin nipper; the **odessa barb** and the **cher
 
 ## Getting along
 
-* **Tiger barbs** nip the long fins of bettas, angelfish, gouramis and male guppies (`tankmates.behaviour.finNipping`), in a
+* **Tiger barbs** nip the long fins of bettas, angelfish, gouramis and male guppies (<Setting key="tankmates.behaviour.finNipping"/>), in a
   shoal smaller than 6 twice as hard. Keep a big shoal, without bettas.
 * **Cherry barbs** suit a betta tank; **odessa barbs** like it cooler (up to 26 °C).

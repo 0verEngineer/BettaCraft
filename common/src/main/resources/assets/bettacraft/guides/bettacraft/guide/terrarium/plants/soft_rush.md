@@ -29,11 +29,11 @@ A rush of upright, round, dark green stems with brown flower tufts near their ti
 | Spreads | runners |
 | Shears | 1 cutting(s) per trim |
 | Humidity it gives | yes |
-| Hiding place | snakes and geckos hide in it when half grown (config `features.terrariumPlants.hiding`) |
+| Hiding place | snakes and geckos hide in it when half grown (setting <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Obtaining
 
-* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant on the land of swamps and mangroves: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Cuttings**: shears on a grown plant give 1 cutting(s) per trim; it also spreads by itself (runners).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

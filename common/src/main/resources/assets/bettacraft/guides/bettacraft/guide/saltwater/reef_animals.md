@@ -41,4 +41,4 @@ only about 5 % survive. Without an anemone clownfish live well but do not breed.
 The [Banggai cardinalfish](banggai_cardinal.md) is the easy reef fish to breed: the male carries the eggs in his mouth and the
 young come out fully formed. The [mandarinfish](mandarinfish.md) lives only on the copepods of the live rock, the
 [lyretail anthias](lyretail_anthias.md) wants a shoal and food three times a day. The other reef fish and the reef shrimp, crabs
-and snails do not breed in a tank. Switch: `features.saltwater.moreReefAnimals`.
+and snails do not breed in a tank. Switch: <Setting key="features.saltwater.moreReefAnimals"/>.

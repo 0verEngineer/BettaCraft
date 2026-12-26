@@ -27,7 +27,7 @@ gives any hardness you want.
 * **Water in**: through pipes on any side, a bucket of water (or sea water: the membrane holds the salt back) or a
   **water source block next to it** (endless, like a tap).
 * **It simply runs**, without power and without water pressure, slowly: 1 mB of RO water per tick
-  (`osmosis.roRate`).
+  (<Setting key="osmosis.roRate"/>).
 * **With [power costs](power.md) on and FE** its pressure pump makes it **four times faster** (`roPumpBoost`,
   `roPumpFe` 20 FE/t). Without FE it keeps running at the slow rate.
 * **Yield**: for each part of RO water three parts of **waste water** leave (`roWastePerPart`). It goes into a pipe or
@@ -46,7 +46,7 @@ Create's rotation does not drive it (no hard dependency on Create); it runs with
 A water change with RO water mixes its values into the aquarium (TDS and pH by volume, see
 [water fluids](../aquarium/water_fluids.md)).
 
-`features.osmosis.enabled` (common config) switches the unit off.
+<Setting key="features.osmosis.enabled"/> (common config) switches the unit off.
 
 ## Obtaining
 

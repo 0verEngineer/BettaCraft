@@ -25,8 +25,8 @@ shorter than in life.
 | Stocking | a hatchling 0.4 bettas, growing to 4 |
 
 * It slithers over the land in S-curves and rests long.
-* It hides under the decoration and among grown [terrarium plants](plants.md) (`features.terrariumPlants.hiding`).
-* **Brumation**: like Hermann's tortoise it rests through the cold (air below 12 °C, `terrarium.brumationBelow`): no food,
+* It hides under the decoration and among grown [terrarium plants](plants.md) (<Setting key="features.terrariumPlants.hiding"/>).
+* **Brumation**: like Hermann's tortoise it rests through the cold (air below 12 °C, <Setting key="terrarium.brumationBelow"/>): no food,
   no harm (only frost).
 
 ## Breeding
@@ -36,4 +36,4 @@ A pair lays 4-8 eggs into sand or soil; the sex is genetic. Morphs: **amelanisti
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:corn_snake_box" />: **Wild** in forests and plains, alone (spawn weight 3) (config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:corn_snake_box" />: **Wild** in forests and plains, alone (spawn weight 3) (setting <Setting key="features.terrariums.wildHerps"/>).

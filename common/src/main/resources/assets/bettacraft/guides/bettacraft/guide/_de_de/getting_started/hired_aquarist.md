@@ -24,7 +24,7 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 * Jeder Spieler bekommt seinen eigenen Aquaristen. Er kommt, wenn **du** mindestens **3 Becken** besitzt und **etwas
   gezüchtet** hast (ein Zucht-Fortschritt: ein Betta-Laichen, ein Wurf, junge Garnelen, ein Gelege ...), bei Tag, während du
   **in der Nähe eines deiner Becken** bist (höchstens 32 Blöcke, höchstens 16 Blöcke darüber oder darunter,
-  `hiredAquarist.arrivalRadius`; nicht weit weg in einer Höhle), 10 bis 20 Blöcke von dir entfernt; er läuft zu dir.
+  <Setting key="hiredAquarist.arrivalRadius"/>; nicht weit weg in einer Höhle), 10 bis 20 Blöcke von dir entfernt; er läuft zu dir.
 * Er bietet seine Arbeit im Chat an, mit zwei Knöpfen **[Einstellen]** und **[Nein, danke]**; ein Rechtsklick auf ihn
   zeigt dasselbe Angebot in seinem Fenster. Er wartet einen Spieltag auf die Antwort.
 * **Abgelehnt** (oder ohne Antwort) geht er. Der nächste kommt nach **5 bis 10 Spieltagen und einer weiteren Zucht**.
@@ -61,7 +61,7 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 ## Seine Aufgaben
 
 Rechtsklick auf ihn: Sein Menü hat fünf Reiter (den Reiter Freund nur bei dem, der Freunde empfiehlt, siehe unten). **Arbeit** zeigt sein Zuchtbecken, Bett und Kiste (mit den Knöpfen zum Zuweisen), den Lohn und die
-sechs Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus, die Zahl stellt ihre Stufe 1 bis 3. **Aufzuchtbecken** und
+sieben Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus, die Zahl stellt ihre Stufe 1 bis 3. **Aufzuchtbecken** und
 **Becken** stehen weiter unten:
 
 | Aufgabe | Was er tut | Stufe 1 / 2 / 3 |
@@ -70,7 +70,8 @@ sechs Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus, 
 | Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken (oder einer Wasserquelle in der Nähe) heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht; in einem kleinen Becken (weniger als ein Eimer) in ganzen **Flaschen** zu 250 mB, mindestens einer, nie unter die Mindestfüllung | 15 / 25 / 35 % |
 | Algen putzen | kratzt die Algen von der Scheibe | ab 50 / 30 / 15 % Algen |
 | Pflanzen schneiden | dünnt Schwimmpflanzen aus und schneidet ausgewachsene Aquarienpflanzen zurück; Pflanzen und Stecklinge kommen in die Kiste | ab 90 / 75 / 60 % Bedeckung, ausgewachsene / fast / halb gewachsene Pflanzen |
-| Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken) | 2 / 4 / 8 je Gang |
+| Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken)  2 / 4 / 8 je Gang |
+| Futter | züchtet Lebendfutter an den [Futtertischen](../food/food_bench.md) nahe seinem Zuchtbecken: erntet Gläser, Bottiche und Brüter, füllt sie nach, bedient die Futtermaschinen, stellt neue Gläser und Bottiche auf | ernten / auch nachfüllen und Futtermaschinen / auch aufstellen |
 | Warnungen | sagt dir im Chat, was nicht stimmt (mit einer Karten-Mod auch als Wegpunkt am Becken, wenn dein Wegpunkt-Schalter dort an ist) | kranke Tiere und zu wenig Wasser / auch Temperatur, Wasser, Hunger, Überbesatz / auch die Zuchtwarnungen |
 
 Was er selbst behebt, verschweigt er: hungrige Tiere, solange sein Füttern für das Becken an ist und Futter in seiner Tasche
@@ -121,7 +122,7 @@ Er arbeitet nur an Becken, die er anfassen darf; das prüft er vor jeder Arbeit 
 
 * an **deinen eigenen** Becken (Besitzer ist, wer das Becken gesetzt hat; ein Becken ohne Besitzer bekommt der nächste
   Spieler, der es öffnet);
-* mit **FTB Teams** an den Becken der Mitglieder deiner Gruppe (Server-Config `hiredAquarist.ftbTeams`);
+* mit **FTB Teams** an den Becken der Mitglieder deiner Gruppe (Server-Config <Setting key="hiredAquarist.ftbTeams"/>);
 * an Becken anderer Spieler nur, wenn ihr Besitzer sie **freigegeben** hat: der Knopf **A** im [Beckenmenü](../aquarium/menu.md)
   (Besitzer oder Operator) wechselt zwischen „der Aquarist des Besitzers“ (A), „die Aquaristen aller Spieler“ (A+, für
   Freunde, die die Arbeit ihres Aquaristen teilen) und „kein Aquarist“ (A-);
@@ -136,14 +137,14 @@ gesperrt oder unerwünscht sind.
   Jungtiere kommen in das **erste** Aufzuchtbecken der Liste, das sie nimmt (Art, Salzgehalt und Platz). Jedes Aufzuchtbecken lässt sich auf Arten
   beschränken (der Knopf in seiner Zeile öffnet eine Liste zum Anhaken; nichts angehakt: alle Arten). Das ✕ nimmt ein Becken aus der Liste.
   Das Aufzuchtbecken einer älteren Version bleibt sein Aufzuchtbecken.
-* **Je Becken** (Reiter **Becken**): ein Becken in der Liste anklicken und dann die sechs Aufgaben für dieses Becken an- oder ausschalten.
+* **Je Becken** (Reiter **Becken**): ein Becken in der Liste anklicken und dann die sechs Becken-Aufgaben (alle außer Futter) an- oder ausschalten.
   Standardmäßig tut er an jedem Becken, an dem er arbeiten darf, alles; ein Becken mit abgeschalteten Aufgaben zeigt „4 von 6 Aufgaben“.
 
 ![Das Beckenmenü mit dem Aquaristen-Knopf](../images/hired_aquarist_tank_menu.png)
 
 ## Ein Team aus Aquaristen
 
-Du kannst **bis zu 3 Aquaristen** haben (Server-Config `hiredAquarist.maxAquarists`, bis 10; 1 = nur einer). Nur der erste
+Du kannst **bis zu 3 Aquaristen** haben (Server-Config <Setting key="hiredAquarist.maxAquarists"/>, bis 10; 1 = nur einer). Nur der erste
 kommt von selbst. Jeder weitere ist ein **Freund**, den dein Aquarist empfiehlt: der, der am längsten für dich arbeitet
 (mit ★ markiert). Der Reiter **Freund** seines Menüs zeigt jede Bedingung mit ✔ / ✘ und wie weit du bist („ein Freund in 3 Tagen“):
 
@@ -178,12 +179,12 @@ Bett und ein freies Zuchtbecken in der Nähe. Ohne sie wartet er bei dem, der ih
 
 ## Einstellungen
 
-Config `features.aquaristNpc.enabled` (standardmäßig an). Aus: es kommt kein Aquarist, angestellte warten nur (sie arbeiten
-wieder, wenn es an ist), das Beckenmenü zeigt den Knopf nicht. Server-Config `hiredAquarist.*`: nötige Becken
+Config <Setting key="features.aquaristNpc.enabled"/> (standardmäßig an). Aus: es kommt kein Aquarist, angestellte warten nur (sie arbeiten
+wieder, wenn es an ist), das Beckenmenü zeigt den Knopf nicht. Server-Config <Setting key="hiredAquarist.*"/>: nötige Becken
 (`minOwnTanks`, 3), wie nah an einem davon (`arrivalRadius`, 32), die Wartezeit nach einer Ablehnung (`returnDaysMin` 5, `returnDaysMax` 10), wie lange er auf eine
 Antwort wartet (`offerDays`, 1), Becken und Umkreis (`maxTanksCared` 16, `workRadius` 32, `homeRadius` 32), der Lohn
 (`wage`, `wageEmeralds` 1, `wageFood` 3, `unpaidDaysUntilLeave` 3, `unpaidWorkSpeed` 0,5) und FTB Teams (`ftbTeams`); das
-Team (`features.aquaristNpc.team`, standardmäßig an; aus: kein Freund wird empfohlen, die angestellten bleiben):
+Team (<Setting key="features.aquaristNpc.team"/>, standardmäßig an; aus: kein Freund wird empfohlen, die angestellten bleiben):
 `maxAquarists` 3, `friendAfterDays` 7, `tanksPerAquarist` 3, `friendCalmDays` 3, `friendHomeGraceDays` 5. Operatoren:
 `/bettacraft aquarist arrive [Spieler]` lässt sofort einen kommen, `/bettacraft aquarist friend [Spieler]` lässt den
 ersten sofort seinen Freund empfehlen.

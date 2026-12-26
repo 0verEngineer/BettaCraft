@@ -25,5 +25,5 @@ Barben (Cyprinidae) sind lebhafte, hochrückige Schwarmfische aus Süd- und Süd
 ## Vergesellschaftung
 
 * **Sumatrabarben** zupfen die langen Flossen von Bettas, Skalaren, Guramis und Guppymännchen an
-  (`tankmates.behaviour.finNipping`), im Schwarm unter 6 doppelt so hart. Einen großen Schwarm halten, ohne Bettas.
+  (<Setting key="tankmates.behaviour.finNipping"/>), im Schwarm unter 6 doppelt so hart. Einen großen Schwarm halten, ohne Bettas.
 * **Kirschflecken-Barben** passen ins Betta-Becken; **Odessabarben** mögen es kühler (bis 26 °C).

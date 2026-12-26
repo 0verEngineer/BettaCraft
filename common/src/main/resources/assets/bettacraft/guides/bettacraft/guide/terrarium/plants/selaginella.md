@@ -32,7 +32,7 @@ A spikemoss: a low carpet of feathery, fern-like shoots for the floor of a humid
 
 ## Obtaining
 
-* **Shears** on a wild plant in lush caves: 100 % per cut (config `features.terrariumPlants.wildPlants`).
+* **Shears** on a wild plant in lush caves: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Division**: shears divide the clump (half of it as a plant); breaking a piece of it divides it too; it also spreads by itself (runners).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

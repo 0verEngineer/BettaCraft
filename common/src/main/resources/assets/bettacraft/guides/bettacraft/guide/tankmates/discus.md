@@ -41,7 +41,7 @@ Varieties: Wild type (brown), Red Turquoise, Pigeon Blood, Blue Diamond. The wil
 
 ## Breeding
 
-At 28–31 °C a pair forms: the male and the nearest free female clean a **broad leaf** or else **the glass** and spawn 20–60 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config `tankmates.behaviour.broodDefence`). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
+At 28–31 °C a pair forms: the male and the nearest free female clean a **broad leaf** or else **the glass** and spawn 20–60 eggs there. Both parents stay at the brood, fan the eggs and **drive every other fish away** (bettas too: the intruder flees and takes a bite, config <Setting key="tankmates.behaviour.broodDefence"/>). Guarded eggs are safe from the other fish; when both parents are gone, the brood dies.
 
 The young **feed on the skin secretion of their parents**: they stay with them more than two days longer than other cichlid young and die when the parents are taken out.
 
@@ -53,9 +53,9 @@ The young **feed on the skin secretion of their parents**: they stay with them m
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.09–0.1 % per swing (about 1 in 988–1170 swings), 1–4 at a time.
-* **Wild** in jungle water, in groups of 3–3 (spawn weight 1) (config `features.tankmates.cichlids`).
+* **Wild** in jungle water, in groups of 3–3 (spawn weight 1) (setting <Setting key="features.tankmates.cichlids"/>).
 * **Wandering trader** (rare offers): 6 for 17 emeralds; one of 16 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.cichlids`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.tankmates.cichlids"/>).
 * **[Breeding](breeding.md)**: Open brooder: the pair spawns on a stone, leaf or the glass and guards the brood.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

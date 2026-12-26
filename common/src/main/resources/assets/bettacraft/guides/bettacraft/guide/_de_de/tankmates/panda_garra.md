@@ -50,7 +50,7 @@ Laichstimmung.
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Config `features.tankmates.moreBottomFish`).
+* **Wild** in Flüssen, in Gruppen von 3–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.moreBottomFish"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 8 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

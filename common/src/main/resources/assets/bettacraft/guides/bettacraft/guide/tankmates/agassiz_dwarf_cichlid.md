@@ -41,7 +41,7 @@ Varieties: Wild type, Fire Red. The wild type is dominant, the bred varieties ar
 
 ## Breeding
 
-Every adult female claims a **small cave** of her own: the [coconut shell](../interior/decor/tubes.md) and the slate cave first, then the spawning caves the plecos leave free. At 26–29 °C she spawns 15–45 eggs in it with the male, guards eggs and young alone and **drives every other fish away** (config `tankmates.behaviour.broodDefence`). A female without a cave is chased by the owners; keep one male with one or more females and a cave for each. Without its mother the brood dies.
+Every adult female claims a **small cave** of her own: the [coconut shell](../interior/decor/tubes.md) and the slate cave first, then the spawning caves the plecos leave free. At 26–29 °C she spawns 15–45 eggs in it with the male, guards eggs and young alone and **drives every other fish away** (config <Setting key="tankmates.behaviour.broodDefence"/>). A female without a cave is chased by the owners; keep one male with one or more females and a cave for each. Without its mother the brood dies.
 
 ## Keeping
 
@@ -51,9 +51,9 @@ Every adult female claims a **small cave** of her own: the [coconut shell](../in
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.17–0.2 % per swing (about 1 in 494–585 swings).
-* **Wild** in jungle water, alone (spawn weight 2) (config `features.tankmates.cichlids`).
+* **Wild** in jungle water, alone (spawn weight 2) (setting <Setting key="features.tankmates.cichlids"/>).
 * **Wandering trader** (usual offers): 2 for 3 emeralds; one of 45 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.cichlids`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.tankmates.cichlids"/>).
 * **[Breeding](breeding.md)**: Cave brooder: the female spawns in a small cave and guards the brood.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

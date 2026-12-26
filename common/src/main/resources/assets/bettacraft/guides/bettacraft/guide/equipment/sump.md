@@ -16,7 +16,7 @@ A **sump** is a second, small tank in the [cabinet](cabinet.md) under the aquari
 overflow into it and a return pump brings it back up. Put the sump into the **sump slot** of a cabinet (in the group strip
 of the cabinet menu, right of the air pumps).
 
-* **More water:** each sump adds **0.5 blocks of water** to the tank (`sump.sumpWaterBlocks`): the waste, the nitrate and
+* **More water:** each sump adds **0.5 blocks of water** to the tank (<Setting key="sump.sumpWaterBlocks"/>): the waste, the nitrate and
   the dosed values spread over more water and change more slowly, and the tank has room for more animals.
 * **A filter:** its return pump runs like an [external filter](filters.md) (with FE where the tank needs power); the
   overflow takes in no fry.
@@ -39,7 +39,7 @@ of the cabinet menu, right of the air pumps).
 
 ![The tab Sump of the tank menu](../images/sump_tab.png)
 
-Old cabinets get the new slot empty; nothing changes for a tank without a sump. Switch: `features.sump.enabled`.
+Old cabinets get the new slot empty; nothing changes for a tank without a sump. Switch: <Setting key="features.sump.enabled"/>.
 
 ## Obtaining
 

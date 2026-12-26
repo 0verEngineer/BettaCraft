@@ -80,7 +80,7 @@ carries a second (50 mB per tick = 1,000 mB a second); a pipe stores no water.
 
 **Pipes do not pump.** The <ItemLink id="bettacraft:water_pump" /> pulls water from the block behind it and pushes it into
 the block in front of it, **200 mB per tick**. When you place it, look where the water should go. Right-click or sneak +
-mouse wheel: [power regulator](regulator.md). Redstone stops it. With power costs (`power.costs` `EASY` or `HARD`) it needs FE
+mouse wheel: [power regulator](regulator.md). Redstone stops it. With power costs (<Setting key="power.costs"/> `EASY` or `HARD`) it needs FE
 (`pumpFePerTick` 8). A pump at a water source with a pipe to the fresh water inlet of a water change controller gives it
 endless tap water.
 

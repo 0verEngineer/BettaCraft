@@ -24,7 +24,7 @@ nicht gibt; Bettacraft schmilzt ihn im <ItemLink id="bettacraft:crucible" /> aus
 Die Zutaten kommen in die vier Felder links (Reihenfolge egal), dazu braucht er Hitze:
 
 * **Lava** (eine Lavaquelle, ein Lavakessel oder ein Magmablock) **direkt darunter** heizt kostenlos;
-* **FE**, solange Stromkosten an sind (Strom-Mods; `crucible.fePerTick` 20 FE/t);
+* **FE**, solange Stromkosten an sind (Strom-Mods; <Setting key="crucible.fePerTick"/> 20 FE/t);
 * sonst **Brennstoff** im Brennstofffeld: ein Lavaeimer (100 s, der Eimer bleibt), eine Lohenrute (12 s) oder Lohenstaub (6 s).
 
 Er glüht und raucht, während er schmilzt. Trichter füllen ihn von oben und den Seiten (Lavaeimer, Lohenruten und Lohenstaub
@@ -37,7 +37,7 @@ Rezepten nicht.
 
 **Rezeptanzeige:** Bei offenem Schmelztiegel legt das **+** seines Rezepts in **JEI**, **REI** oder **EMI** (oder ein Klick in **Fast
 Craft Book**) 4 Eisenbarren, eine Kohle und einen Quarz aus deinem Inventar in die vier Eingänge (Umschalt: so viele
-Schmelzen, wie passen); das Brennstofffeld bleibt, wie es ist (`features.compat.recipeTransfer`).
+Schmelzen, wie passen); das Brennstofffeld bleibt, wie es ist (<Setting key="features.compat.recipeTransfer"/>).
 
 ## Bezug
 

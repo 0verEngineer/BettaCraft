@@ -28,7 +28,7 @@ Ein Becken wird mit etwas [Meersalz](saltwater.md) (oder Meerwasser, in Süßwas
   Rennschnecken (Süß- bis Brackwasser, siehe [Schnecken](invertebrates/snails.md)).
 * Ein Paludarium für den Schlammspringer: Land im [Innenraum](interior.md) über dem Wasser ([Terrarium-Kapitel](terrarium.md)).
 
-Alles lässt sich abschalten: `features.brackish.enabled` und seine Unterschalter (siehe [Einstellungen](settings.md)).
+Alles lässt sich abschalten: <Setting key="features.brackish.enabled"/> und seine Unterschalter (siehe [Einstellungen](settings.md)).
 
 ## In diesem Kapitel
 

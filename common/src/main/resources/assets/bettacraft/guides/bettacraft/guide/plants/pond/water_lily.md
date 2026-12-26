@@ -37,10 +37,10 @@ item_ids:
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:water_lily_white" />: **Breaking wild pond plants** in swamps: 100 % per block (config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_white" />: **Breaking wild pond plants** in swamps: 100 % per block (setting <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_white" />: **Wandering trader** (usual offers): 2 for 2 emeralds; one of 9 in this offer.
-* <ItemLink id="bettacraft:water_lily_pink" />: **Breaking wild pond plants** in jungle water: 100 % per block (config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_pink" />: **Breaking wild pond plants** in jungle water: 100 % per block (setting <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_pink" />: **Wandering trader** (rare offers): 1 for 4 emeralds; one of 7 in this offer.
-* <ItemLink id="bettacraft:water_lily_red" />: **Breaking wild pond plants** in jungle water: 100 % per block (config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_red" />: **Breaking wild pond plants** in jungle water: 100 % per block (setting <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_red" />: **Wandering trader** (rare offers): 1 for 4 emeralds; one of 7 in this offer.
 * <ItemLink id="bettacraft:water_lily_yellow" />: **Wandering trader** (rare offers): 1 for 4 emeralds; one of 7 in this offer.

@@ -19,7 +19,7 @@ item_ids:
 </Row>
 
 **Tubifex** sind Lebendfutter mit hohem **Konditionierungswert**: ein Zuchtfisch, der sie frisst, bleibt doppelt so lange
-in Stimmung wie mit Mückenlarven oder Daphnien (`liveFood.tubifexConditioning`). Die Zuchtschale hält sie in Schlamm und
+in Stimmung wie mit Mückenlarven oder Daphnien (<Setting key="liveFood.tubifexConditioning"/>). Die Zuchtschale hält sie in Schlamm und
 abgestandenem Wasser, so wie sie in der Natur leben.
 
 1. **Schlamm** hineingeben (Rechtsklick oder Trichter) und **Wasser** (Eimer oder Rohr; die Schale fasst 1000 mB und
@@ -29,8 +29,8 @@ abgestandenem Wasser, so wie sie in der Natur leben.
    Keramikröhrchen in einem Wasserkessel auswäschst (einen ab einem Viertel Schmutz, zwei ab drei Vierteln, siehe
    [Filtermedien](../equipment/filter_media.md)). Auch das **Abwasser** eines Beckens füttert sie: Wasser aus einem Rohr
    mit einer Qualität unter 80 % zählt als Futter.
-4. Gefüttert füllt sich die Schale in etwa **4 Spieltagen** (`liveFood.tubifexDays`) und hält dann 8 Portionen
-   (`liveFood.tubifexRoom`). Mit dem **Kescher** ernten (bis zu 4 Portionen) oder einen Trichter bzw. eine
+4. Gefüttert füllt sich die Schale in etwa **4 Spieltagen** (<Setting key="liveFood.tubifexDays"/>) und hält dann 8 Portionen
+   (<Setting key="liveFood.tubifexRoom"/>). Mit dem **Kescher** ernten (bis zu 4 Portionen) oder einen Trichter bzw. eine
    [Lebendfutter-Pumpe](live_food_pump.md) sie herausholen lassen; ein paar bleiben immer für die Kultur.
 
 ## Abgestandenes Wasser
@@ -38,7 +38,7 @@ abgestandenem Wasser, so wie sie in der Natur leben.
 Das Wasser der Schale verdunstet (100 mB am Tag) und steht langsam **ab**, schnell bei zu viel Mulm. Frisches Wasser
 spült sie durch: ein Eimer Wasser auf die volle Schale (er läuft durch) oder sauberes Wasser aus einem Rohr. Würmer aus
 einer Schale, die halb oder mehr abgestanden ist, sind von **schlechter Qualität**: jede Mahlzeit davon stresst einen Fisch
-ein wenig wie schlechtes Wasser (`liveFood.poorTubifexStress`), ein Fisch in schlechtem Wasser wird also früher krank.
+ein wenig wie schlechtes Wasser (<Setting key="liveFood.poorTubifexStress"/>), ein Fisch in schlechtem Wasser wird also früher krank.
 Eine völlig verdorbene Schale stirbt ab.
 
 Rechtsklick mit leerer Hand zeigt Wasser, Kultur, Futter, fertige Portionen und wie abgestanden sie ist; ein Komparator

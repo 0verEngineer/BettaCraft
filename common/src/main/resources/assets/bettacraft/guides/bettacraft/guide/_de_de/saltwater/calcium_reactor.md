@@ -22,15 +22,15 @@ sie verbrauchen.
   einem [Rohr](../equipment/pipes.md) zu den Becken (Rohre schließen an jeder Seite außer der Vorderseite an).
 * **CO2:** eine [CO2-Gasflasche](../equipment/co2.md) mit Gas daneben (jede Seite); er nimmt etwas Gas, solange er läuft.
 * **Korallenbruch:** von Hand oder per Trichter in seinen Platz. Ein toter Korallenblock gibt 4, ein Calcitblock 2.
-* Er fügt **40 mg/L Calcium am Tag** in einem Block Wasser hinzu (`sump.calciumReactorCalciumPerDay`; die Alkalinität folgt)
-  und verbraucht 2 Korallenbruch am Tag (`sump.calciumReactorRubblePerDay`). Er hält das Calcium bei etwa **440 mg/L**:
+* Er fügt **40 mg/L Calcium am Tag** in einem Block Wasser hinzu (<Setting key="sump.calciumReactorCalciumPerDay"/>; die Alkalinität folgt)
+  und verbraucht 2 Korallenbruch am Tag (<Setting key="sump.calciumReactorRubblePerDay"/>). Er hält das Calcium bei etwa **440 mg/L**:
   darüber schließt sein Ventil.
 * Rechtsklick: sein Fenster mit dem Korallenbruch, was er tut, und Calcium und KH des Beckens. Ein Komparator liest, wie voll
   die Säule ist.
 
 ![Das Fenster des Kalkreaktors](../images/calcium_reactor_menu.png)
 
-Schalter: `features.sump.calciumReactor` (braucht Korallen und CO2 eingeschaltet).
+Schalter: <Setting key="features.sump.calciumReactor"/> (braucht Korallen und CO2 eingeschaltet).
 
 ## Bezug
 

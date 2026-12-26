@@ -26,7 +26,7 @@ enthält). Sie tragen die Gene der Wildform: kurze Flossen, Rundschwanz und gede
 Bedürfnisse und kämpfen nicht.
 
 Die meisten wilden Bettas sind *Betta splendens*; manche sind seine wilden Verwandten [Betta imbellis](bettas/betta_imbellis.md)
-(etwa 15 %) und [Betta smaragdina](bettas/betta_smaragdina.md) (etwa 10 %, Config `features.bettas.wildSpecies`). Alle kreuzen sich
+(etwa 15 %) und [Betta smaragdina](bettas/betta_smaragdina.md) (etwa 10 %, Config <Setting key="features.bettas.wildSpecies"/>). Alle kreuzen sich
 untereinander zu fruchtbaren Hybriden.
 
 ## Fangen
@@ -49,7 +49,7 @@ senkrechte Querstreifen. Das Geschlecht steht als ♂ und ♀ im Aquarium-Menü 
 
 ## Größe
 
-Bettas gibt es in zwei Größen, die der Server für alle einstellt (Server-Config `sizes.betta`): **Normal** (Standard)
+Bettas gibt es in zwei Größen, die der Server für alle einstellt (Server-Config <Setting key="sizes.betta"/>): **Normal** (Standard)
 oder **Groß** (`LARGE`), die Größe von Bettacraft vor 1.28 (Normal ist 0,77 davon, ein erwachsenes Männchen mit
 Schwanz etwa einen halben Block lang). Fisch und Hitbox ändern sich zusammen, jedes Lebensstadium im Verhältnis, sofort
 und ohne Neustart. Es ist nur das Aussehen: Besatz, Zucht und die Daten der Fische bleiben gleich, man kann also beliebig

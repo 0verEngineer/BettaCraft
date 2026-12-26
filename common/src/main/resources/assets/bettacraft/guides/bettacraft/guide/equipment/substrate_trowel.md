@@ -20,7 +20,7 @@ right-click per block.
 
 * **Right-click** the interior floor: the area of the trowel gets the linked blocks. **Hold** the button to keep painting.
 * **Shift + mouse wheel** changes the area: **1x1**, **3x3**, **5x5**, **9x9** or **Fill** (every connected floor block
-  that looks like the clicked one, inside the fill area of the server, `interior.trowelFillArea`, 64x64 by default). An
+  that looks like the clicked one, inside the fill area of the server, <Setting key="interior.trowelFillArea"/>, 64x64 by default). An
   outline on the floor shows the area (orange when the trowel removes).
 * **Right-click into the air** opens its menu.
 
@@ -38,7 +38,7 @@ right-click per block.
 ## Material
 
 The blocks come from your **whole inventory** (the main inventory first, the hotbar last). **One block covers two floor
-blocks** (`interior.trowelFloorsPerBlock`): a 3x3 needs 4.5 blocks, so 5 are taken and half a block stays in the trowel
+blocks** (<Setting key="interior.trowelFloorsPerBlock"/>): a 3x3 needs 4.5 blocks, so 5 are taken and half a block stays in the trowel
 as **credit** of that block for the next click (the tooltip shows it). Floor blocks that already show their block are
 skipped and cost nothing.
 
@@ -47,10 +47,10 @@ how many it set. With several blocks linked, a block that ran out is replaced by
 
 Every floor block remembers what it cost. Replacing or removing it gives back exactly that: half a block for a trowel
 floor (two of them make a block, a single half waits in the credit), a whole block for a floor of the single click,
-nothing for a floor laid in creative mode or on a server where substrate is free (`interior.substrateCostsBlock`). So the
+nothing for a floor laid in creative mode or on a server where substrate is free (<Setting key="interior.substrateCostsBlock"/>). So the
 trowel never makes blocks out of nothing.
 
-Servers can switch the trowel off (`features.interior.substrateTrowel`).
+Servers can switch the trowel off (<Setting key="features.interior.substrateTrowel"/>).
 
 ## Obtaining
 

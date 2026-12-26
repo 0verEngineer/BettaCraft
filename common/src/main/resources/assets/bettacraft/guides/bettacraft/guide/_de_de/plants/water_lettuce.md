@@ -34,9 +34,9 @@ Die Muschelblume (*Pistia stratiotes*) aus den Tropen: Rosetten aus samtigen Bl�
 
 * **Angeln** in Sümpfen: 0,57 % pro Fang (etwa 1 von 175 Fängen), statt des Fischs.
 * **Angeln** in Mangrovensümpfen: 0,6 % pro Fang (etwa 1 von 167 Fängen), statt des Fischs.
-* **Wilde Schwimmpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Config `features.floatingPlants.wildPlants`).
-* **Wilde Schwimmpflanzen abbauen** in Mangrovensümpfen: 100 % pro Block (Config `features.floatingPlants.wildPlants`).
-* **[Aquarianer](../getting_started/aquarist.md)** (Neuling): 2 für 1 Smaragd; eins von etwa 8 in diesem Angebot (Config `features.sources.aquaristVillager`).
+* **Wilde Schwimmpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Einstellung <Setting key="features.floatingPlants.wildPlants"/>).
+* **Wilde Schwimmpflanzen abbauen** in Mangrovensümpfen: 100 % pro Block (Einstellung <Setting key="features.floatingPlants.wildPlants"/>).
+* **[Aquarianer](../getting_started/aquarist.md)** (Neuling): 2 für 1 Smaragd; eins von etwa 8 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 * **Ableger**: wächst auf einer beleuchteten Wasseroberfläche und bildet Ableger; mit dem Kescher herausnehmen.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

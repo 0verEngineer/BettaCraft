@@ -48,7 +48,7 @@ niedriger Schwanz. Er wird etwa 1 m lang.
 
 Der Bambushai legt **Eikapseln** („Nixentäschchen“): ein fittes Weibchen mit einem Männchen legt eine oder zwei auf einmal,
 unter einen Überhang oder in eine Höhle der Deko (sonst auf den Boden). Jede ledrige, dunkelbraune Kapsel enthält **ein
-Junges**, das etwa **zehn Tage** heranwächst (in der Natur vier Monate; `tankmates.clutchSpeed`). Die anderen Fische
+Junges**, das etwa **zehn Tage** heranwächst (in der Natur vier Monate; <Setting key="tankmates.breeding.clutchSpeed"/>). Die anderen Fische
 können sie nicht fressen.
 
 * Ein Weibchen legt nur, solange das Becken nach der [Größenregel](../big_tanks.md) Platz für die Jungen aller Kapseln hat.
@@ -61,12 +61,12 @@ können sie nicht fressen.
 
 ## Bezug
 
-* **[Großer Kescher](large_net.md)** in warmen Ozeanen (Korallenriffe): 1,1 % pro Schwung (etwa 1 von 88 Schwüngen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **[Stahlvorfach](steel_leader.md)** (Angeln) in warmen Ozeanen (Korallenriffe): 1,4 % pro Fang (etwa 1 von 70 Fängen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **[Großer Kescher](large_net.md)** in lauwarmen Ozeanen: 1,3 % pro Schwung (etwa 1 von 75 Schwüngen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **[Stahlvorfach](steel_leader.md)** (Angeln) in lauwarmen Ozeanen: 1,7 % pro Fang (etwa 1 von 60 Fängen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Config `features.bigTanks.bigAnimals`).
-* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 1) (Config `features.bigTanks.bigAnimals`).
+* **[Großer Kescher](large_net.md)** in warmen Ozeanen (Korallenriffe): 1,1 % pro Schwung (etwa 1 von 88 Schwüngen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Stahlvorfach](steel_leader.md)** (Angeln) in warmen Ozeanen (Korallenriffe): 1,4 % pro Fang (etwa 1 von 70 Fängen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Großer Kescher](large_net.md)** in lauwarmen Ozeanen: 1,3 % pro Schwung (etwa 1 von 75 Schwüngen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Stahlvorfach](steel_leader.md)** (Angeln) in lauwarmen Ozeanen: 1,7 % pro Fang (etwa 1 von 60 Fängen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **Wild** in warmen Ozeanen (Korallenriffe), einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **Wild** in lauwarmen Ozeanen, einzeln (Spawn-Gewicht 1) (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
 * **[Zucht](../big_tanks.md)**: legt Eikapseln.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

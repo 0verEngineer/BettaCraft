@@ -42,7 +42,7 @@ Vater an seine Söhne), Schwerter, orange oder gelbe Schwänze mit farbigen Rän
 Tiger, Black Bar, Japan Blue, Gelbschwanz. Sie kreuzen sich mit Guppys, die Jungen sind Hybride. Alles dazu:
 [Guppy-Genetik](guppy_genetics.md).
 
-Mit `features.tankmates.livebearerGenetics` aus zeigen sich die alten festen Farbformen: Wildform, Tiger, Black Bar.
+Mit <Setting key="features.tankmates.livebearerGenetics"/> aus zeigen sich die alten festen Farbformen: Wildform, Tiger, Black Bar.
 
 ## Zucht
 
@@ -52,8 +52,8 @@ Bei 24–29 °C wird ein Weibchen mit einem Männchen trächtig und bringt nach 
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,41–0,49 % pro Schwung (etwa 1 von 206–244 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,17–0,2 % pro Schwung (etwa 1 von 494–585 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–3 (Spawn-Gewicht 3) (Config `features.tankmates.wildSpawns`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–3 (Spawn-Gewicht 2) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Flüssen, in Gruppen von 3–3 (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–3 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 3+ Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: lebendgebärend.
 

@@ -32,7 +32,7 @@ Eine kleine Sukkulente mit spitzen, dunkelgrünen Blättern mit weißen Warzenb�
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 2 Smaragde; eins von 9 in diesem Angebot.
 * **Ableger**: eine Schere an einer gewachsenen Pflanze nimmt einen Ableger ab (eine kleine bewurzelte Pflanze); sie breitet sich auch selbst aus (Ableger rundherum).
 

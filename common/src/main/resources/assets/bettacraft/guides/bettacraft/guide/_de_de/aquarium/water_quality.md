@@ -50,5 +50,5 @@ Wasser zeigt, wie viele obere Blöcke noch offen sind.
 
 <RecipeFor id="bettacraft:tank_lid" />
 
-Wasserqualität und Verdunstung lassen sich in der Server-Config abschalten oder abmildern (`waterQuality.*`,
-`evaporation.*`).
+Wasserqualität und Verdunstung lassen sich in der Server-Config abschalten oder abmildern (<Setting key="waterQuality.*"/>,
+<Setting key="evaporation.*"/>).

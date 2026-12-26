@@ -23,10 +23,10 @@ ihre vier Eingänge; nach einer Portion (10 Sekunden) liegt das Futter in der Au
   Zutaten, die in den Eingängen liegen (Fisch, Weizen, Seetang und Zucker geben Flocken, keine Pellets).
 * **Feder:** Ohne Strom läuft sie mit einer Feder. Ein Rechtsklick mit der [Kurbel](../equipment/crank.md) zieht sie auf
   (Taste halten): bei jedem Klick dreht sich die Kurbel um eine Vierteldrehung und die Ratsche klickt. Etwa fünf Sekunden
-  füllen sie, und eine volle Feder arbeitet **einen Spieltag** lang (`foodMaking.springTicks`). Der Balken links zeigt, wie
+  füllen sie, und eine volle Feder arbeitet **einen Spieltag** lang (<Setting key="foodMaking.springTicks"/>). Der Balken links zeigt, wie
   viel noch übrig ist.
-* **FE:** Solange Stromkosten an sind (`power.costs` `EASY` oder `HARD`),
-  braucht sie beim Arbeiten `foodMaking.makerFePerTick` FE pro Tick; der Balken zeigt die gespeicherte FE. Fehlt FE, läuft
+* **FE:** Solange Stromkosten an sind (<Setting key="power.costs"/> `EASY` oder `HARD`),
+  braucht sie beim Arbeiten <Setting key="foodMaking.makerFePerTick"/> FE pro Tick; der Balken zeigt die gespeicherte FE. Fehlt FE, läuft
   sie mit ihrer Feder (die Messinganzeige daneben), also auch ohne Stromerzeuger.
 * Ein Redstone-Signal pausiert sie. Ein Komparator liest, wie voll die Ausgabe ist.
 
@@ -34,7 +34,7 @@ ihre vier Eingänge; nach einer Portion (10 Sekunden) liegt das Futter in der Au
 |---|---|---|
 | Betta-Pellets | 12 | roher Fisch, Weizen, getrockneter Seetang |
 | [Flockenfutter](food_variety.md) | 12 | roher Fisch, Weizen, Seetang, Zucker |
-| [Granulatfutter](food_variety.md) | 12 | Spinnenauge, 2 Weizen, getrockneter Seetang |
+| [Granulatfutter](food_variety.md) | 12 | ein Eiweiß (Spinnenauge, roher Fisch, Würmer, Mückenlarven oder Artemia-Nauplien, `#bettacraft:granule_protein`), 2 Weizen, getrockneter Seetang |
 | Futtertabletten | 8 | 2 getrockneter Seetang, ein Gemüse (Karotte, Kürbis, Melone, Rote Bete), Weizen |
 | [Garnelenfutter](food_variety.md) | 8 | Seetang, ein Gemüse, Knochenmehl |
 | [Staubfutter](fry_food.md) | 8 | Ei, Weizen |
@@ -51,7 +51,7 @@ gehen aus deinem Inventar **in der Menge des Rezepts** in die Eingänge (2 getro
 die Futtermaschine **wählt dieses Rezept** als Produkt, macht also das Angeklickte, auch wenn vorher ein anderes Produkt
 gewählt war. Mit **Umschalt** legt es so viele Portionen hinein, wie in einen Stapel passen. Was in den Eingängen lag, geht
 zurück in dein Inventar. Ein **rotes +** (die fehlenden Felder markiert) heißt: Eine Zutat fehlt. **Fast Craft Book** füllt
-die Futtermaschine genauso aus seinem Buch. Das **+** lässt sich abschalten (`features.compat.recipeTransfer`).
+die Futtermaschine genauso aus seinem Buch. Das **+** lässt sich abschalten (<Setting key="features.compat.recipeTransfer"/>).
 
 ## Automatisierung
 

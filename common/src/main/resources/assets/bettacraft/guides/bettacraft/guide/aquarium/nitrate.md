@@ -12,7 +12,7 @@ The filters turn the waste of the animals into **nitrate**. It is harmless at fi
 plants remove it**: even a well filtered aquarium needs fresh water now and then. The tab **Water** of the tank menu
 shows it (hover over the line for an explanation): mg/L, how it stands and how much it rises per day.
 
-| Difficulty (`waterchange.difficulty`) | 25 % fresh water about every |
+| Difficulty (<Setting key="waterchange.difficulty"/>) | 25 % fresh water about every |
 |---|---|
 | OFF | never (no nitrate) |
 | EASY | 20 days |

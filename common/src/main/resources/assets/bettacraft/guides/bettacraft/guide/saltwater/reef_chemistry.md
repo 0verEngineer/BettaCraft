@@ -23,11 +23,11 @@ back. This is the classic three-part method of reef keeping (after Hans-Werner B
 
 ## Where it goes
 
-* Every growth stage of a stony coral takes calcium (40 mg/L in one water block, `saltwater.calciumPerStage`), **the
+* Every growth stage of a stony coral takes calcium (40 mg/L in one water block, <Setting key="saltwater.calciumPerStage"/>), **the
   matching alkalinity** (in the game about 29 mg/L calcium per dKH, so that calcium and alkalinity of sea water run low
   about together) and a little magnesium. In a big tank it is shared by more water.
-* **Magnesium** also falls slowly in every salt water tank (`dosing.magnesiumDropPerDay`, 1 mg/L a day).
-* **Trace elements** are used up within days (`dosing.traceUsePerDay`, 4 % a day).
+* **Magnesium** also falls slowly in every salt water tank (<Setting key="dosing.magnesiumDropPerDay"/>, 1 mg/L a day).
+* **Trace elements** are used up within days (<Setting key="dosing.traceUsePerDay"/>, 4 % a day).
 * The **pH** of salt water follows the alkalinity: 8 dKH hold it at 8.2, lower alkalinity lets it sink.
 * Evaporation leaves calcium, alkalinity and magnesium behind; topping off with fresh water dilutes them back.
 
@@ -41,5 +41,5 @@ back. This is the classic three-part method of reef keeping (after Hans-Werner B
 The water tab of the [tank menu](../aquarium/menu.md) shows the alkalinity next to the calcium; hover over the line for
 the magnesium and trace elements.
 
-`features.corals.reefDosing` (common config) switches it off: alkalinity and magnesium no longer slow the corals, the values
+<Setting key="features.corals.reefDosing"/> (common config) switches it off: alkalinity and magnesium no longer slow the corals, the values
 stand still and the pump does not dose.

@@ -35,7 +35,7 @@ Futtermaschine, Düngermaschine) behalten wie bisher ihre eigene Welle (siehe [C
 * Eine Create-**Welle, ein Zahnrad, ein Getriebe oder einen Motor** an seine Welle anschließen. Der Adapter gehört zum
   Netz von Create: der Wellenstummel dreht sich mit, und die Ingenieursbrille zeigt seinen Stress und was er dem Becken
   gibt.
-* Das Aquarium braucht Stromkosten auf dem Server (`power.costs` `EASY` oder `HARD`): ohne sie nimmt kein Gerät FE,
+* Das Aquarium braucht Stromkosten auf dem Server (<Setting key="power.costs"/> `EASY` oder `HARD`): ohne sie nimmt kein Gerät FE,
   und der Adapter läuft nur leer.
 
 ## Leistung
@@ -68,14 +68,14 @@ The One Probe, WTHIT) zeigen am Schrank und am Becken, was die Welle gibt.
 
 ## Einstellungen
 
-Die Schalter `features.compat.create.drive` (Adapter und Schrank-Welle) und `features.compat.create.cabinetDrive` (nur
+Die Schalter <Setting key="features.compat.create.drive"/> (Adapter und Schrank-Welle) und <Setting key="features.compat.create.cabinetDrive"/> (nur
 die Schrank-Welle); die Zahlen im Server-Config-Abschnitt `createDrive`: volle Drehzahl, FE je Anschluss, Obergrenze je
 Becken, Stress pro FE und im Leerlauf und die Seiten, die ein Schrank nutzen darf (`cabinetSides`).
 
 ## Unterwegs
 
 An ein Becken auf einer Create-Contraption geklebt, fährt der Adapter mit. Dort dreht sich kein Create-Netz, also dreht
-er sich mit der Fahrt selbst: je schneller er sich bewegt (`createTravel.dynamoFullSpeed`, 8 Blöcke pro Sekunde für die volle
+er sich mit der Fahrt selbst: je schneller er sich bewegt (<Setting key="createTravel.dynamoFullSpeed"/>, 8 Blöcke pro Sekunde für die volle
 Leistung), desto mehr lädt er den Puffer des Beckens für die mitfahrenden Filter und Heizer. Auf einem Lager bewegt sich ein
 Adapter an der Achse nicht und gibt nichts. Auf einem Luftschiff von Create Aeronautics arbeitet er wie am Boden, an einer
 Welle, die ein Generator des Schiffs dreht. Siehe [Becken mit Create bewegen](../settings/create.md).

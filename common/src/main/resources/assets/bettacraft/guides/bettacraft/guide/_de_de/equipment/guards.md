@@ -47,7 +47,7 @@ schützt die Zulaufleitung daneben nicht.
   (Jungfische, Junggarnelen und Kaulquappen; keine Schnecken, keine erwachsenen Tiere), so viele, wie es dem abgelassenen
   Anteil entspricht: ein Wechsel von 25 % nimmt etwa ein Viertel der Jungtiere. Ihr Fenster, das Aquariummenü (Reiter Technik
   und Zucht) und die Overlays warnen "saugt Jungtiere ein"; das Logbuch notiert jedes verlorene Tier. Das passiert nur mit
-  `features.breeding.fryIntake` an und in einem Pflegemodus, in dem Tiere sterben können.
+  <Setting key="features.breeding.fryIntake"/> an und in einem Pflegemodus, in dem Tiere sterben können.
 
 Wer auf seinem Server keine Schutzaufsätze für Filter will, schaltet die Filterleitungen ab: `features.pipes.filterLines =
 false` in der Common-Config. Dann versorgt ein Filter wie früher ein Aquarium, ohne Schutzaufsätze, und seine Rohre sind

@@ -9,7 +9,7 @@ navigation:
 # Animal behaviour
 
 The animals react to you and live through their day. Everything here can be switched off with
-`features.visuals.animalBehaviour` (the movement of M54 stays, `features.visuals.livelyMovement`). Watching it earns the
+<Setting key="features.visuals.animalBehaviour"/> (the movement of M54 stays, <Setting key="features.visuals.livelyMovement"/>). Watching it earns the
 advancement and quest **Animal Watcher**.
 
 ## Turtles
@@ -54,5 +54,5 @@ advancement and quest **Animal Watcher**.
   the old skin. A crested gecko in air that is too dry sheds badly (a warning in the tank log).
 * **Geckos lick their eyes** now and then.
 * **Frogs call** much more while a [mister](../terrarium/mister.md) sprays or rain falls into the open tank. With
-  `features.terrariums.rainCourtship` the dart frogs then court: for a day they lay their eggs twice as often.
+  <Setting key="features.terrariums.rainCourtship"/> the dart frogs then court: for a day they lay their eggs twice as often.
 * Two male **mudskippers display** to each other: the dorsal fin up, the head raised, hops at each other.

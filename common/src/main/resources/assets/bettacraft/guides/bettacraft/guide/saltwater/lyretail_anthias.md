@@ -43,8 +43,8 @@ The lyretail anthias or sea goldie (*Pseudanthias squamipinnis*), a fairy bassle
 
 * **[Aquarium net](../equipment/tank_net.md)** in warm oceans (coral reefs): 1–1.2 % per swing (about 1 in 83–99 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in lukewarm oceans: 0.63–0.76 % per swing (about 1 in 132–158 swings), 1–4 at a time.
-* **Wild** in warm oceans (coral reefs), in groups of 3–5 (spawn weight 3) (config `features.saltwater.moreReefAnimals`).
-* **Wild** in lukewarm oceans, in groups of 3–5 (spawn weight 1) (config `features.saltwater.moreReefAnimals`).
+* **Wild** in warm oceans (coral reefs), in groups of 3–5 (spawn weight 3) (setting <Setting key="features.saltwater.moreReefAnimals"/>).
+* **Wild** in lukewarm oceans, in groups of 3–5 (spawn weight 1) (setting <Setting key="features.saltwater.moreReefAnimals"/>).
 * **Wandering trader** (rare offers): 6 for 8 emeralds; one of 6 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

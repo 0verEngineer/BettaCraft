@@ -58,7 +58,7 @@ beiden Wege fehlt, und eine Filterleitung an einer Seite mit der falschen Rolle.
 **Alte Teiche** arbeiten weiter: ihre Rollen werden aus ihren Leitungen gesetzt, und die alte Regel (ein Filter, der die Pumpe
 oder ihre Rohre berührt) gilt, bis du an einer Seite eine Rolle einstellst.
 
-Die Pumpe selbst hält `ponds.pumpFilterBlocks` Wasserblöcke sauber (Vorgabe 16); für einen größeren oder dichter besetzten Teich
+Die Pumpe selbst hält <Setting key="ponds.pumpFilterBlocks"/> Wasserblöcke sauber (Vorgabe 16); für einen größeren oder dichter besetzten Teich
 kommt ein [Multiblock-Filter](../equipment/multiblock_filter.md) an die Pumpe oder ihre Rohre (ein Außenfilter tut für einen Teich
 nichts).
 

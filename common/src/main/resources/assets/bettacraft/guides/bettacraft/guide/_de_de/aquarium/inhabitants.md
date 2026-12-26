@@ -44,7 +44,7 @@ ebenfalls übernommen.
   Teich, das Meer vom Ufer oder Boot aus): *Abbrechen* behält die Tiere, *Ausleeren* lässt sie frei. Ins Aquarium kommen
   sie ohne Nachfrage (der Kescher holt sie wieder).
 * **Fang-Schutz:** Eine halbe Sekunde nach einem Fang tut der Behälter nichts, damit ein zweiter Klick (eine prellende
-  Maustaste, eine gehaltene Taste) das Tier nicht gleich wieder freilässt (Schalter `features.equipment.catchGuard`).
+  Maustaste, eine gehaltene Taste) das Tier nicht gleich wieder freilässt (Schalter <Setting key="features.equipment.catchGuard"/>).
 * **Eimer:** Der Meerwasser-Eimer leert sich wie ein Wassereimer, auch ins Meer und in andere Wasserflächen, in einen
   Kessel, aus einem Werfer und in Tanks und Rohre anderer Mods.
 * **Flaschen** (Salzwasser, Sumpfwasser, Infusorien, Artemia-Nauplien): Schleichen + Rechtsklick (oder Rechtsklick in
@@ -58,10 +58,10 @@ Der Besatz zählt **Fische**. Adulte zählen voll, Jungtiere nur wenig (sie sind
 
 | Stufe | zählt als | Config |
 |---|---|---|
-| Ei, Larve (im Nest) | 0 | `stocking.eggStocking`, `larvaStocking` |
-| Jungfisch | 0,02 | `stocking.fryStocking` |
-| Juvenil | 0,1 | `stocking.juvenileStocking` |
-| Subadult | 0,3 | `stocking.subadultStocking` |
+| Ei, Larve (im Nest) | 0 | <Setting key="stocking.eggStocking"/>, `larvaStocking` |
+| Jungfisch | 0,02 | <Setting key="stocking.fryStocking"/> |
+| Juvenil | 0,1 | <Setting key="stocking.juvenileStocking"/> |
+| Subadult | 0,3 | <Setting key="stocking.subadultStocking"/> |
 | Adult | 1 | |
 
 Ein Gelege von 20 jungen Bettas sind als Jungfische also 0,4 Fische, als Juvenile 2 und als Subadulte 6: Eine große
@@ -77,7 +77,7 @@ viel er zählt (über seine Stufe fahren).
   (siehe [Gesundheit](../bettas/health.md)). Das Menü zeigt „Überbesetzt!“.
 * Höchstens **6 Fische pro Wasserblock** passen überhaupt hinein (Jungtiere anteilig: in ein volles Aquarium passt kein
   Juveniler mehr). Unter Überbesatz leiden nur die Adulten.
-* Ein Aquarium fasst insgesamt höchstens 64 Tiere, Jungtiere eingerechnet (`tank.maxEntities`).
+* Ein Aquarium fasst insgesamt höchstens 64 Tiere, Jungtiere eingerechnet (<Setting key="tank.maxEntities"/>).
 
 ## Raubfische
 

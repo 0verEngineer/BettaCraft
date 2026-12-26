@@ -37,7 +37,7 @@ Ein kleiner, scheuer Gurami: schokoladenbraun mit cremefarbenen Binden und gelb 
 
 ## Zucht
 
-Ein **Maulbrüter**: Bei 27–29 °C laicht ein Weibchen mit einem Männchen und nimmt die Eier ins Maul; nach 3 Tagen (wie bei den Lebendgebärenden, `tankmates.gestationDays`) spuckt sie 10–25 freischwimmende Junge aus. Kein Ablaichkasten nötig, aber die anderen Fische fressen die Jungen: Pflanzen verstecken sie.
+Ein **Maulbrüter**: Bei 27–29 °C laicht ein Weibchen mit einem Männchen und nimmt die Eier ins Maul; nach 3 Tagen (wie bei den Lebendgebärenden, <Setting key="tankmates.breeding.gestationDays"/>) spuckt sie 10–25 freischwimmende Junge aus. Kein Ablaichkasten nötig, aber die anderen Fische fressen die Jungen: Pflanzen verstecken sie.
 
 ## Haltung
 
@@ -49,8 +49,8 @@ Ein **Maulbrüter**: Bei 27–29 °C laicht ein Weibchen mit einem Männchen und
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,23–0,28 % pro Schwung (etwa 1 von 362–428 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 659–780 Schwüngen), 1–4 auf einmal.
-* **Wild** in Sümpfen, in Gruppen von 3–4 (Spawn-Gewicht 2) (Config `features.tankmates.gouramis`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–4 (Spawn-Gewicht 2) (Config `features.tankmates.gouramis`).
+* **Wild** in Sümpfen, in Gruppen von 3–4 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.gouramis"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–4 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.gouramis"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 7 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: maulbrütend.
 

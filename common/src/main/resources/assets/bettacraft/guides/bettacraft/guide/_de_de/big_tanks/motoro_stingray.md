@@ -60,9 +60,9 @@ Beim Ruhen gräbt er sich in den Boden ein, wenn der größtenteils Bodengrund h
 
 ## Bezug
 
-* **[Großer Kescher](large_net.md)** in Dschungelgewässern: 1,1 % pro Schwung (etwa 1 von 88 Schwüngen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **[Stahlvorfach](steel_leader.md)** (Angeln) in Dschungelgewässern: 1,4 % pro Fang (etwa 1 von 70 Fängen), in eine leere Transportwanne (Config `features.bigTanks.bigAnimals`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.bigTanks.bigAnimals`).
+* **[Großer Kescher](large_net.md)** in Dschungelgewässern: 1,1 % pro Schwung (etwa 1 von 88 Schwüngen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **[Stahlvorfach](steel_leader.md)** (Angeln) in Dschungelgewässern: 1,4 % pro Fang (etwa 1 von 70 Fängen), in eine leere Transportwanne (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.bigTanks.bigAnimals"/>).
 * **[Zucht](../tankmates/breeding.md)**: lebendgebärend.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

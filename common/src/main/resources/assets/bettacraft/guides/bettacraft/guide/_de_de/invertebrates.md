@@ -12,7 +12,7 @@ Neben den Bettas kann ein Aquarium eine ganze Gemeinschaft kleiner Tiere halten:
 **Schnecken** krabbeln über den Boden, die Deko, die Pflanzen und das Glas hinauf, und **Zwergkrallenfrösche** paddeln am
 Grund. Schnecken und Garnelen sind deine **Putzkolonne**: Sie halten das Glas frei von [Algen](aquarium/algae.md). In der
 Wildnis klettern die Schnecken und Garnelen, die im Becken am Glas klettern, auch unter Wasser Wände hoch (ein Ufer, ein Stein)
-und weiden dort eine Weile (Schalter `features.visuals.worldClimbing`).
+und weiden dort eine Weile (Schalter <Setting key="features.visuals.worldClimbing"/>).
 
 Die **großen Krebse** ([Floridakrebs](invertebrates/florida_crayfish.md), [Marmorkrebs](invertebrates/marbled_crayfish.md))
 sind keine Putzkolonne: Sie fressen Pflanzen und Kleintiere und fangen langsame Fische. Der Vanilla-**[Axolotl](invertebrates/axolotl.md)**
@@ -23,7 +23,7 @@ bekommt in einem kühlen Becken unsere Pflege und Zucht.
 ## Kurz gesagt
 
 * Garnelen, Krebse und Schnecken leben als Daten im Aquarium, nicht als einzelne Entities: bis zu 200 pro Aquarium
-  (Config `invertebrates.maxCrittersPerTank`). Jedes siehst du als kleines Modell im Becken.
+  (Config <Setting key="invertebrates.maxCrittersPerTank"/>). Jedes siehst du als kleines Modell im Becken.
 * Sie kommen in einer [Fischtüte](bettas.md) (bis zu 16 einer Art pro Tüte). Rechtsklick mit der Tüte auf das Aquarium
   setzt sie ein; der [Kescher](plants/floating_plants.md) oder der Knopf auf der Seite **Kleintiere** des Tiere-Tabs
   holt eines wieder heraus.

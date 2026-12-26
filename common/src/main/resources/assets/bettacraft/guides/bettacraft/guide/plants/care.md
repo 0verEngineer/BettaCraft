@@ -50,10 +50,10 @@ feature: aquaticPlants.enabled
 
 Every plant has **real leaves** instead of leaf blocks, inside the interior and in the miniature outside the aquarium,
 and they sway in the water. The blocks are still there (shears and breaking work as before), they are only drawn
-differently. Outside, the leaves of the miniature sway up to 12 blocks away (`render.miniaturePlantSwayDistance`), stand still
-up to 32 blocks and further away the miniature shows the plants as pixels again (`render.miniaturePlantMeshDistance`; the
-every plant that close sways; the settings page has the frame time the sway may take). In the Mod settings (*Rendering*, `render.plantMeshes`) every player can switch
-back to the blocks; `features.visuals.plantMeshes` switches it off for the whole pack.
+differently. Outside, the leaves of the miniature sway up to 12 blocks away (<Setting key="render.miniaturePlantSwayDistance"/>), stand still
+up to 32 blocks and further away the miniature shows the plants as pixels again (<Setting key="render.miniaturePlantMeshDistance"/>; the
+every plant that close sways; the settings page has the frame time the sway may take). In the Mod settings (*Rendering*, <Setting key="render.plantMeshes"/>) every player can switch
+back to the blocks; <Setting key="features.visuals.plantMeshes"/> switches it off for the whole pack.
 
 In the miniature every **Vallisneria** is drawn along the ribbons it really grew, plant by plant: a dense wall of runners no
 longer looks like many leaves inside each other, and no block is left out. Moss blocks with moss or rock on all sides get no
@@ -64,4 +64,4 @@ an overgrown hardscape costs far less frame time.
 
 ![The same plants in the miniature outside the aquarium](../images/plants_mesh_outside.png)
 
-All values can be changed in the server config (`interiorPlants.*`).
+All values can be changed in the server config (<Setting key="interiorPlants.*"/>).

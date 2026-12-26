@@ -43,15 +43,15 @@ above the water with a jet of water** from its mouth.
 * **Fruit flies:** right-click the tank with [fruit flies](../terrarium/feeder_insects.md): they are let out above the
   water (6 per item, at most 24) and the archerfish shoots them down one by one, a meal each.
 * **Insects at the plants:** by day insects come to plants above an open tank: leaves, flowers or saplings on top of the
-  tank, the crown of a [mangrove](mangroves.md) over the water, the land of a paludarium (`brackish.archerfishInsectsPerDay`).
+  tank, the crown of a [mangrove](mangroves.md) over the water, the land of a paludarium (<Setting key="brackish.archerfishInsectsPerDay"/>).
 * Now and then it **splashes a player** whose head is over its open tank: harmless, it only puts out a fire
-  (`brackish.archerfishSplashChance`).
+  (<Setting key="brackish.archerfishSplashChance"/>).
 * It also takes pellets and live food like the other fish.
 
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in mangrove swamps: 3.3–4 % per swing (about 1 in 25–30 swings), 1–4 at a time.
-* **Wild** in mangrove swamps, in groups of 3–3 (spawn weight 3) (config `features.brackish.archerfish`).
+* **Wild** in mangrove swamps, in groups of 3–3 (spawn weight 3) (setting <Setting key="features.brackish.archerfish"/>).
 * **Wandering trader** (rare offers): 6 for 15 emeralds; one of 16 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

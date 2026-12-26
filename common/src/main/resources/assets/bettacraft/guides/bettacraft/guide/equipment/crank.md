@@ -24,23 +24,23 @@ The crank at a [cabinet](cabinet.md) under a tank or at an [external filter](fil
 **one energy store** (see [Power](power.md)), the same store that FE cables charge. Every device of the tank runs on it:
 filters, heaters and coolers, heat mats, lights, air pumps, misters.
 
-* Every click puts **6,500 FE** into the store (`power.crankFePerClick`). About **100 clicks, 20 seconds** of holding,
-  run a medium tank (2 x 2 x 2 with a filter, a light and a heater) for **one in-game day** on `power.costs` `EASY`; on
+* Every click puts **6,500 FE** into the store (<Setting key="power.crankFePerClick"/>). About **100 clicks, 20 seconds** of holding,
+  run a medium tank (2 x 2 x 2 with a filter, a light and a heater) for **one in-game day** on <Setting key="power.costs"/> `EASY`; on
   `HARD` the same takes three times as long and the store holds a third of a day.
 * The action bar shows the store in percent, its FE and how many hours it lasts at the tank's demand. When it is full,
   it says so.
 * A cabinet that is not under a tank (or joined to the cabinets of one) and a filter that hangs on no tank have nothing
   to charge.
-* With `power.costs` `OFF` no device needs power, and the crank has nothing to do there.
+* With <Setting key="power.costs"/> `OFF` no device needs power, and the crank has nothing to do there.
 
 ## Devices with their own spring
 
-**With `power.costs` `OFF`** only two machines need it: they have no other drive.
+**With <Setting key="power.costs"/> `OFF`** only two machines need it: they have no other drive.
 
 * [Food maker](../food/food_maker.md) and [fertilizer maker](../plants/fertilizer_maker.md): a full spring works for a day.
 * Every other device simply runs, without power and without winding.
 
-**With `power.costs` `EASY` or `HARD`** the devices without a tank can be wound instead of FE (`features.power.winding`):
+**With <Setting key="power.costs"/> `EASY` or `HARD`** the devices without a tank can be wound instead of FE (<Setting key="features.power.winding"/>):
 
 | Device | Spring |
 |---|---|
@@ -59,9 +59,9 @@ One charge is one in-game day of one device's work and takes about five seconds 
 **Older worlds:** springs that cabinets and external filters had wound before turn into FE in the tank's store the first
 time the tank runs (10 FE for every tick of a device's work they held), also beyond the store's capacity: nothing is lost.
 
-The settings are in the server config: `power.crankFePerClick` (6500) for the tanks, and in the section `winding`
+The settings are in the server config: <Setting key="power.crankFePerClick"/> (6500) for the tanks, and in the section `winding`
 `ticksPerCharge` (24000), `clicksPerCharge` (25) and the charges of each device (`multiblockFilterCharges` 6, ...). The
-switch `features.power.tankCrank` turns the crank at tanks off (then only FE charges them).
+switch <Setting key="features.power.tankCrank"/> turns the crank at tanks off (then only FE charges them).
 
 ## Obtaining
 

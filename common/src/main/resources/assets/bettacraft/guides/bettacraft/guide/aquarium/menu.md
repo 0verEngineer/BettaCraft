@@ -22,18 +22,18 @@ when you hold the mouse over it.
 
 * **Name** (up to 32 characters) and the **name sign**: on or off, its position (top or bottom, left, centre or
   right) and the **front** of the aquarium it is drawn on. The sign is black with white text, 0.12 blocks high (each player
-  can make it bigger or smaller with the client config `render.signScale`, 0.5 to 2); long names get a smaller font. The name also shows in the menu and as the title in Jade, The One Probe and WTHIT when the sign is off.
+  can make it bigger or smaller with the client config <Setting key="render.signScale"/>, 0.5 to 2); long names get a smaller font. The name also shows in the menu and as the title in Jade, The One Probe and WTHIT when the sign is off.
 * **Lock**: the player who placed the aquarium is its owner. When it is locked, only the owner, its
   caretakers (users tab, below) and operators can change it (water, animals, settings, interior); everyone else can still look.
 * **Break protection** (the button between the name and the lock; owner and operators only, off for a new aquarium):
   while it is on **nobody can break the aquarium**, not even the owner and not in creative mode: the glass, the lid, the
   light and the feeders on it, the clip-on feeder on its glass and the cabinet under it. Trying it shows "Break
-  protection is on". Explosions and pistons leave it alone too (server config `tank.protectFromExplosionsAndPistons`,
-  on by default). Config switch of the whole feature: `features.equipment.breakProtection`.
+  protection is on". Explosions and pistons leave it alone too (server config <Setting key="tank.protectFromExplosionsAndPistons"/>,
+  on by default). Config switch of the whole feature: <Setting key="features.equipment.breakProtection"/>.
 * **A** (right of the lock; owner and operators only): which [hired aquarists](../getting_started/hired_aquarist.md) may
   work at this aquarium: **A** the owner's (and his team's, with FTB Teams), **A+** every player's (released for friends
   who share their aquarist), **A-** none. A locked aquarium is never touched by an aquarist. Hidden while
-  `features.aquaristNpc.enabled` is off.
+  <Setting key="features.aquaristNpc.enabled"/> is off.
 * Size, water volume, water and surrounding temperature, the **target temperature** (– / +).
 * Heaters (or coolers, when the target is below the surroundings), feeder, light and filters (a **-** where none is
   installed), the stored [power](../equipment/power.md) and what the equipment draws (only when the server needs power; hold
@@ -43,8 +43,8 @@ when you hold the mouse over it.
   small**: "Shoal too small: Neon Tetra: 3 of 6" names the fish and how many it should be (hold the mouse over it for every
   shoal that is too small). A taller menu shows every warning, one per line.
 * The **gear** right of the interior button opens Bettacraft's **client settings** (the same as in the config file
-  `bettacraft-client.toml` and in the mod list): among them **Alarm waypoints of all tanks** (`map.showAlarmWaypoints`) and
-  which map mods show them (`map.journeyMap`, `map.xaerosMinimap`, `map.ftbChunks`).
+  `bettacraft-client.toml` and in the mod list): among them **Alarm waypoints of all tanks** (<Setting key="map.showAlarmWaypoints"/>) and
+  which map mods show them (<Setting key="map.journeyMap"/>, <Setting key="map.xaerosMinimap"/>, <Setting key="map.ftbChunks"/>).
 
 ## Animals
 
@@ -69,7 +69,7 @@ fish bag or a bucket (the second button). **Clutches off** takes the apple snail
 
 ### Status marks
 
-Small marks right behind a name tell at a glance what an animal needs (switch `features.visuals.statusMarks`); hold the
+Small marks right behind a name tell at a glance what an animal needs (switch <Setting key="features.visuals.statusMarks"/>); hold the
 mouse over a mark for its name:
 
 | Mark | Meaning |
@@ -149,7 +149,7 @@ The users tab (it replaced the interior tab in 1.43.0) lists who may do what at 
 The owner and the caretakers type the name of an online player (**Tab** completes it, Shift + Tab the one before), choose **as Caretaker** or **as Viewer** and press
 **Add**; a selected user gets another role or is removed (every user may take himself off the list). Players in the
 owner's FTB Teams party count as caretakers. The button **Others** is the lock. Operators may always do everything.
-Config switch: `features.equipment.tankUsers` (off: the list is ignored, only the owner and the lock count).
+Config switch: <Setting key="features.equipment.tankUsers"/> (off: the list is ignored, only the owner and the lock count).
 
 **Alarm waypoints:** when a [monitor alarm](../equipment/monitor.md) goes off (or the
 [hired aquarist](../getting_started/hired_aquarist.md) warns), the owner and the listed users get a red waypoint at the

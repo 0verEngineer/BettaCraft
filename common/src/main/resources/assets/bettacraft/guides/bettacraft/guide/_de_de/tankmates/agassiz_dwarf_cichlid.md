@@ -41,7 +41,7 @@ Farbformen: Wildform, Fire Red. Die Wildform ist dominant, Zuchtformen sind reze
 
 ## Zucht
 
-Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kokosnussschale](../interior/decor/tubes.md) und die Schieferhöhle, dann die Laichhöhlen, die die Harnischwelse frei lassen. Bei 26–29 °C laicht es dort mit dem Männchen 15–45 Eier, bewacht Eier und Junge allein und **vertreibt jeden anderen Fisch** (Config `tankmates.behaviour.broodDefence`). Ein Weibchen ohne Höhle wird von den Besitzerinnen gejagt; ein Männchen mit einem oder mehreren Weibchen und eine Höhle für jedes. Ohne die Mutter stirbt die Brut.
+Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kokosnussschale](../interior/decor/tubes.md) und die Schieferhöhle, dann die Laichhöhlen, die die Harnischwelse frei lassen. Bei 26–29 °C laicht es dort mit dem Männchen 15–45 Eier, bewacht Eier und Junge allein und **vertreibt jeden anderen Fisch** (Config <Setting key="tankmates.behaviour.broodDefence"/>). Ein Weibchen ohne Höhle wird von den Besitzerinnen gejagt; ein Männchen mit einem oder mehreren Weibchen und eine Höhle für jedes. Ohne die Mutter stirbt die Brut.
 
 ## Haltung
 
@@ -51,9 +51,9 @@ Jedes erwachsene Weibchen besetzt eine eigene **kleine Höhle**: zuerst die [Kok
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,17–0,2 % pro Schwung (etwa 1 von 494–585 Schwüngen).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.cichlids`).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.cichlids`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **[Zucht](breeding.md)**: Höhlenbrüter: das Weibchen laicht in einer kleinen Höhle und bewacht die Brut.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

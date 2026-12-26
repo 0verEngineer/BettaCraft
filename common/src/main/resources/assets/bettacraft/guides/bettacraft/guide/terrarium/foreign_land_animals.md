@@ -42,7 +42,7 @@ With a profile an animal gets:
 * **The terrarium box:** an empty <ItemLink id="bettacraft:terrarium_box" /> catches it (right-click the animal), a full one
   puts it into a tank or lets it go. Animals too big for a box (the alligator) go with the [large net](../big_tanks/large_net.md)
   into a [transport tub](../big_tanks/transport_tub.md). Animals without a profile are refused, unless the server lists them
-  in `terrarium.boxAllow` (they then live in terraria and paludaria without our care). A tame animal goes into the box
+  in <Setting key="terrarium.boxAllow"/> (they then live in terraria and paludaria without our care). A tame animal goes into the box
   only for its owner.
 
 ## The other animals
@@ -120,4 +120,4 @@ water.
 A mother that leaves her tank (box, tub, menu) takes her laid clutch along: the eggs vanish from the nest and she lays them
 again, as far as they were, in her next tank (it needs sand or soil). A mother that dies in her tank loses her eggs.
 
-Switch: `features.foreignAnimals.terrarium` (off: none of them go into tanks and the box takes none; those in tanks stay).
+Switch: <Setting key="features.foreignAnimals.terrarium"/> (off: none of them go into tanks and the box takes none; those in tanks stay).

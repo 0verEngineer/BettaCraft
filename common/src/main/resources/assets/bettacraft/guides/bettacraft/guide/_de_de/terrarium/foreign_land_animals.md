@@ -43,7 +43,7 @@ Mit einem Profil bekommt ein Tier:
 * **Die Terrarienbox:** Eine leere <ItemLink id="bettacraft:terrarium_box" /> fängt es (Rechtsklick aufs Tier), eine volle
   setzt es in ein Becken oder lässt es frei. Tiere, die zu groß für eine Box sind (der Alligator), kommen mit dem
   [großen Kescher](../big_tanks/large_net.md) in eine [Transportwanne](../big_tanks/transport_tub.md). Tiere ohne Profil lehnt
-  die Box ab, außer der Server nennt sie in `terrarium.boxAllow` (sie leben dann ohne unsere Pflege in Terrarien und
+  die Box ab, außer der Server nennt sie in <Setting key="terrarium.boxAllow"/> (sie leben dann ohne unsere Pflege in Terrarien und
   Paludarien). Ein zahmes Tier kommt nur für seinen Besitzer in die Box.
 
 ## Die anderen Tiere
@@ -124,4 +124,4 @@ Verlässt eine Mutter ihr Becken (Box, Wanne, Menü), nimmt sie ihr gelegtes Gel
 sie legt sie im nächsten Becken wieder (es braucht Sand oder Erde), so weit, wie sie waren. Stirbt eine Mutter im Becken, sind
 ihre Eier verloren.
 
-Schalter: `features.foreignAnimals.terrarium` (aus: keins davon kommt in Becken, die Box nimmt keins; die im Becken bleiben).
+Schalter: <Setting key="features.foreignAnimals.terrarium"/> (aus: keins davon kommt in Becken, die Box nimmt keins; die im Becken bleiben).

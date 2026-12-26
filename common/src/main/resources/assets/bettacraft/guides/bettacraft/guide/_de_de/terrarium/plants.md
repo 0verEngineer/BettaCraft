@@ -46,7 +46,7 @@ vom Himmel durch einen offenen Deckel und von der [Wärmelampe](basking_lamp.md)
 
 * Terrarienpflanzen wachsen **wild**: in Dschungeln, den üppigen Höhlen, Sümpfen und Mangroven, Wüsten und Badlands, Savannen
   (Biom-Tags `#bettacraft:*_plant_lands`, also zählen auch die Biome von Biom-Mods; Einstellung
-  `features.terrariumPlants.wildPlants`). Die Schere schneidet einen Steckling ab (einen Ableger, ein Stück Moos), und die Pflanze
+  <Setting key="features.terrariumPlants.wildPlants"/>). Die Schere schneidet einen Steckling ab (einen Ableger, ein Stück Moos), und die Pflanze
   wächst nach; Behutsamkeit nimmt die ganze Pflanze.
 * Jede Terrarienpflanze lässt sich als Deko **in der Welt pflanzen** (außerhalb eines Beckens auf Erde oder Sand benutzen). Dort
   wächst sie nicht; abgebaut gibt sie ihre Pflanze zurück.
@@ -56,10 +56,10 @@ vom Himmel durch einen offenen Deckel und von der [Wärmelampe](basking_lamp.md)
 ## Die Tiere
 
 * **Landschildkröten** fressen die essbaren Pflanzen (Feigenkaktus, Mauerpfeffer, die Gräser), wenn sie Hunger haben: eine
-  Pflanze verliert eine Stufe und die Schildkröte ist satt (`features.terrariumPlants.tortoiseGrazing`).
+  Pflanze verliert eine Stufe und die Schildkröte ist satt (<Setting key="features.terrariumPlants.tortoiseGrazing"/>).
 * **Pfeilgiftfrösche** tragen ihre Kaulquappen in die Kelche halb gewachsener Bromelien, eine je Bromelie: dort brauchen sie weder
-  offenes Wasser noch Futter und kommen als Jungfrösche heraus (`features.terrariumPlants.bromeliadTadpoles`).
-* **Schlangen und Geckos** verstecken sich zwischen den großen Pflanzen (`features.terrariumPlants.hiding`).
+  offenes Wasser noch Futter und kommen als Jungfrösche heraus (<Setting key="features.terrariumPlants.bromeliadTadpoles"/>).
+* **Schlangen und Geckos** verstecken sich zwischen den großen Pflanzen (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## Alle Terrarienpflanzen
 

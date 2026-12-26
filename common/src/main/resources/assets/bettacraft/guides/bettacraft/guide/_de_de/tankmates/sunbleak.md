@@ -46,8 +46,8 @@ Bei 16–22 °C legt das Weibchen seine Eier in Ringen um Pflanzenstängel (fein
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,62–0,74 % pro Schwung (etwa 1 von 136–161 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Config `features.ponds.pondFish`).
-* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Config `features.ponds.pondFish`).
+* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Einstellung <Setting key="features.ponds.pondFish"/>).
+* **Wild** in Sümpfen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **Fahrender Händler** (übliche Angebote): 8 für 5 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

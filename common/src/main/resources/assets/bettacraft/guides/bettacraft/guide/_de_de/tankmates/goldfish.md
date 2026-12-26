@@ -49,5 +49,5 @@ Bei 18–24 °C streut eine Gruppe viele Eier über feine Pflanzen oder einen La
 ## Bezug
 
 * **Fahrender Händler** (übliche Angebote): 6 für 12 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.ponds.pondFish`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.ponds.pondFish"/>).
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).

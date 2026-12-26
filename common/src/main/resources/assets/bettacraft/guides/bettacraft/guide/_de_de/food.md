@@ -61,6 +61,51 @@ Die [Futtermaschine](food/food_maker.md) stellt Pellets, Flocken, Granulat, Futt
 und Frostfutter aus Vanilla-Zutaten her. Verschiedene Futter passen unterschiedlich gut zu den Arten, und
 **abwechslungsreiches Futter** hilft den Fischen, sich schneller zu erholen (siehe [Futtervielfalt](food/food_variety.md)).
 
+## Futtergrößen
+
+Nicht jedes Futter passt in jedes Maul (Einstellung <Setting key="features.foodVariety.foodSizes"/>):
+
+* **Würmer und Maden** (die Würmer anderer Mods, Item-Tag `#bettacraft:food_size/large`) sind zu groß für Bettas, kleine Fische,
+  Zwergkrallenfrösche, Kaulquappen und die Kleintiere. Nur die [großen Fische](big_tanks.md), die Terrarientiere und die Tiere
+  anderer Mods fressen sie.
+* Das **feinste Futter** (Infusorien, Rädertierchen, Artemia-Nauplien, Phytoplankton und Aufzuchtpulver, `#bettacraft:food_size/tiny`)
+  macht einen großen Fisch oder ein Terrarientier nicht satt; Jungfische, Garnelen und die kleinen Fische nehmen es.
+
+## Futter anderer Mods
+
+Fischfutter und Würmer anderer Mods zählen als unser Futter, wenn die Mod installiert ist (alles über Item-Tags, keine Mod ist nötig):
+
+<IfMod id="fishofthieves">
+
+* **Fish of Thieves:** Regenwürmer, Maden und Egel sind Lebendfutter (groß); sie gehen auch in den [Larvenbottich](food/larva_tub.md)
+  und als Eiweiß in Futtergranulat.
+
+</IfMod>
+
+<IfMod id="aquaculture">
+
+* **Aquaculture:** der Wurm ist Lebendfutter (groß), Larvenbottich-Material und Granulat-Eiweiß; sein rohes Fischfilet ergibt Pellets.
+
+</IfMod>
+
+<IfMod id="actuallyadditions">
+
+* **Actually Additions:** der Wurm ist Lebendfutter (groß), Larvenbottich-Material und Granulat-Eiweiß.
+
+</IfMod>
+
+<IfMod id="betterfishtanks">
+
+* **Better Fish Tanks:** die rohe Minigarnele ist Lebendfutter, die Pelletmischung Alltagsfutter.
+
+</IfMod>
+
+<IfMod id="fintastic">
+
+* **Fintastic:** seine Fischfutter sind Alltagsfutter; Ruderfußkrebse sind feinstes Futter.
+
+</IfMod>
+
 ## Füttern
 
 * **Von Hand:** Rechtsklicke das Aquarium mit dem Futter. Die Futterteilchen sinken ab und die Bettas schwimmen hin. Die
@@ -82,7 +127,7 @@ hungrig: Seine Portion verrottet im Wasser, wenn die Kleintiere sie nicht fresse
 
 * <ItemLink id="bettacraft:swamp_water_bottle" />: **Glasflasche** mit Wasser gefüllt in Sümpfen.
 * <ItemLink id="bettacraft:mosquito_larvae" />: **Schlamm abbauen** in Sümpfen: 4 % pro Block, mit einer leeren Glasflasche im Inventar.
-* <ItemLink id="bettacraft:betta_pellets" />: **[Aquarianer](getting_started/aquarist.md)** (Neuling): 8 für 1 Smaragd; eins von etwa 4 in diesem Angebot (Config `features.sources.aquaristVillager`).
+* <ItemLink id="bettacraft:betta_pellets" />: **[Aquarianer](getting_started/aquarist.md)** (Neuling): 8 für 1 Smaragd; eins von etwa 4 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 * <ItemLink id="bettacraft:betta_pellets" />: **[Futtermaschine](food/food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 
 Herstellung:
