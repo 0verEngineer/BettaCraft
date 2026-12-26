@@ -112,7 +112,7 @@ public final class ConfirmEmptyScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         int H = boxHeight();
         int left = (width - W) / 2, top = (height - H) / 2;

@@ -66,7 +66,7 @@ public class WaterChangerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         WaterChangerBlockEntity w = be();
         if (w != null && toggle != null) toggle.setMessage(Component.translatable(w.enabled() ? "gui.bettacraft.water_changer.on" : "gui.bettacraft.water_changer.off"));
         super.extractRenderState(g, mouseX, mouseY, partialTick);
@@ -88,7 +88,7 @@ public class WaterChangerScreen extends Screen {
     }
 
     /** Draws {@code c} at 0.75 scale wrapped to {@code width} (the screen must fit a small window); returns the y below it. */
-    private int text(GuiGraphics g, Component c, int x, int y, int width) {
+    private int text(GuiGraphicsExtractor g, Component c, int x, int y, int width) {
         float k = 0.75F;
         for (FormattedCharSequence l : font.split(c, (int) (width / k))) {
             g.pose().pushMatrix();
@@ -102,7 +102,7 @@ public class WaterChangerScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         GuiSkin.fill(g, left, top, left + W, top + H, 0xE0101418);
         g.outline(left, top, W, H, 0xFF6080A0);

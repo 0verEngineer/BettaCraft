@@ -50,7 +50,7 @@ public class FoodMakerScreen extends AbstractContainerScreen<FoodMakerMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
@@ -75,12 +75,12 @@ public class FoodMakerScreen extends AbstractContainerScreen<FoodMakerMenu> {
         if (w > 0) g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BURN, 24, 16, 0, 0, ax, ay, Math.min(24, w), 16);
     }
 
-    private static void slot(GuiGraphics g, int x, int y, int size) {
+    private static void slot(GuiGraphicsExtractor g, int x, int y, int size) {
         GuiSkin.flatSlot(g, x, y, size); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, 5, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
 
         ItemStack p = product();
@@ -107,7 +107,7 @@ public class FoodMakerScreen extends AbstractContainerScreen<FoodMakerMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         int bx = leftPos + 8, by = topPos + 31;
         if (mouseX >= bx && mouseX < bx + 8 && mouseY >= by && mouseY < by + 38) {

@@ -18,7 +18,7 @@ public class CalciumReactorScreen extends AbstractContainerScreen<CalciumReactor
     }
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
         GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
@@ -33,7 +33,7 @@ public class CalciumReactorScreen extends AbstractContainerScreen<CalciumReactor
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, titleLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         Component st = CalciumReactorBlockEntity.statusText(menu.status(), menu.tanks());
@@ -45,7 +45,7 @@ public class CalciumReactorScreen extends AbstractContainerScreen<CalciumReactor
         }
     }
 
-    private void small(GuiGraphics g, Component c, int cx, int y, int color, int max) {
+    private void small(GuiGraphicsExtractor g, Component c, int cx, int y, int color, int max) {
         float s = 0.75F;
         int w = font.width(c);
         if (w * s > max) s = max / (float) w;
@@ -57,7 +57,7 @@ public class CalciumReactorScreen extends AbstractContainerScreen<CalciumReactor
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
 }

@@ -264,7 +264,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     // ------------------------------------------------------------------ drawing
 
     @Override
-    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         TankScreen.panel(g, leftPos, topPos, W, H);
         int cx = leftPos + CX, cy = topPos + CY;
@@ -274,7 +274,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80
         StatusMarkIcons.beginFrame(); // M82.1
@@ -283,7 +283,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         fitProblems.clear();
         int before = anchorY;
         anchorY = -1;
@@ -325,7 +325,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     /** M74: pixels at the bottom of the panel the rows leave free (the side buttons of the devices tab). */
     private int bottomReserve;
 
-    private void drawRows(GuiGraphics g, List<Row> rows) {
+    private void drawRows(GuiGraphicsExtractor g, List<Row> rows) {
         int width = CW - 12;
         List<FormattedCharSequence> wrapped = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -353,7 +353,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         scrollbar(g, wrapped.size(), visible);
     }
 
-    private void scrollbar(GuiGraphics g, int total, int rows) {
+    private void scrollbar(GuiGraphicsExtractor g, int total, int rows) {
         textBar.layoutAndDraw(g, leftPos, topPos, CX + CW - 4, CY + 2, 2, CH - 4, total, rows, false);
     }
 
@@ -475,7 +475,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         return out;
     }
 
-    private void drawAnimals(GuiGraphics g, PondMenuView v, int mx, int my) {
+    private void drawAnimals(GuiGraphicsExtractor g, PondMenuView v, int mx, int my) {
         if (v.status != PondStatus.POND) {
             drawRows(g, List.of(new Row(statusLine(v), TEXT), new Row(Component.translatable("gui.bettacraft.pond.no_care"), DIM)));
             return;
@@ -531,7 +531,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
         g.text(font, Component.translatable(k + "count", v.inhabitants.size()), dx, CY + CH - 30, org.overengineer.bettacraft.client.ClientCompat.textColor(DIM), false);
     }
 
-    private void fitLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth) {
+    private void fitLine(GuiGraphicsExtractor g, Component c, int x, int y, int color, int maxWidth) {
         int w = font.width(c);
         if (w <= maxWidth || w <= 0) {
             g.text(font, c, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
