@@ -7,6 +7,9 @@ final class LangM84 {
     private LangM84() {}
 
     static void addAll(BiConsumer<String, String> a) {
+        a.accept("bettacraft.configuration.handbook", "Handbook");
+        a.accept("bettacraft.configuration.technicalDetails", "Technical details in the handbook");
+        a.accept("bettacraft.configuration.technicalDetails.tooltip", "Show the config key behind the name of every option the handbook mentions (off: only the name, as in this config screen; the settings page always lists every key)");
         a.accept("block.bettacraft.food_bench", "Food Bench");
         a.accept("message.bettacraft.food_bench.status", "Food bench: %s blocks, %s food devices on and beside it, %s free places");
         a.accept("gui.bettacraft.aquarist.task.food", "Food");

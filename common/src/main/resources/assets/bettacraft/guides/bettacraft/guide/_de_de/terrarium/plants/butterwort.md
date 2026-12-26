@@ -32,7 +32,7 @@ Eine flache Rosette aus klebrigen, gelbgrünen Blättern, die winzige Insekten f
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

@@ -41,4 +41,4 @@ ohne sie überleben nur etwa 5 %. Ohne Anemone leben Clownfische gut, laichen ab
 Der [Banggai-Kardinalbarsch](banggai_cardinal.md) ist der einfache Riff-Zuchtfisch: Das Männchen trägt die Eier im Maul, die
 Jungen kommen fertig entwickelt heraus. Der [Mandarinfisch](mandarinfish.md) lebt nur von den Copepoden des Lebendgesteins, der
 [Juwelen-Fahnenbarsch](lyretail_anthias.md) will einen Schwarm und dreimal am Tag Futter. Die anderen Rifffische und die
-Garnelen, Krebse und Schnecken des Riffs vermehren sich nicht im Aquarium. Schalter: `features.saltwater.moreReefAnimals`.
+Garnelen, Krebse und Schnecken des Riffs vermehren sich nicht im Aquarium. Schalter: <Setting key="features.saltwater.moreReefAnimals"/>.

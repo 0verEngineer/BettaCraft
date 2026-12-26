@@ -33,7 +33,7 @@ Eine kleine fleischfressende Pflanze: runde Blätter voller roter, glitzernder T
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand auf dem Land von Sümpfen und Mangroven: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 2 Smaragde; eins von 9 in diesem Angebot.
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 1 Steckling(e) pro Schnitt.
 

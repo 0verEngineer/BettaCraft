@@ -29,11 +29,11 @@ and sponge filters).
 * One pump drives **4 air stones or sponge filters** at full strength. With more, they share the air and bubble less
   (a second pump helps).
 * It runs while something in the aquarium needs air and stands still otherwise. Its quiet hum is off by default
-  (client config `sound.airPumpSound`).
+  (client config <Setting key="sound.airPumpSound"/>).
 * **Power regulator:** right-click it (or sneak + mouse wheel while looking at it) to set 0 to 100 %. Less power gives
   less air, needs less energy and is quieter (see [Power regulator](regulator.md)).
 * **Energy:** without power mods it simply runs. A server can make it need FE
-  (`power.costs`): 2 FE/t per air stone, delivered like for the other equipment (see
+  (<Setting key="power.costs"/>): 2 FE/t per air stone, delivered like for the other equipment (see
   [Power](power.md)).
 
 The <ItemLink id="bettacraft:air_hose" /> is only a crafting part (dried kelp or slime balls).

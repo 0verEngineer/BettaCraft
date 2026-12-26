@@ -38,7 +38,7 @@ Was die Pumpe finden kann:
 |---|---|
 | **Teich** | ein arbeitender Teich: seine Pflege läuft |
 | **Offenes Gewässer** | das Wasser erreicht ein Biom des Meeres, eines Flusses oder eines Strandes (`#bettacraft:open_waters`): kein Teich, die Pflege ruht. Trennst du es ab, ist es wieder ein Teich; seine Werte bleiben erhalten. |
-| **Zu groß** | mehr als `ponds.maxWaterBlocks` Wasserblöcke (Vorgabe 1024): die Pflege ruht, bis er kleiner ist |
+| **Zu groß** | mehr als <Setting key="ponds.maxWaterBlocks"/> Wasserblöcke (Vorgabe 1024): die Pflege ruht, bis er kleiner ist |
 | **Kein Wasser** | die Pumpe berührt kein Wasser |
 | **Zweite Pumpe** | eine andere Teichpumpe am selben Wasser steuert ihn (die unterste); diese Pumpe tut nichts |
 
@@ -47,13 +47,13 @@ Was die Pumpe finden kann:
 ## Das Wasser eines Teichs
 
 * Die **Temperatur** folgt der Luft: dem Biom, der Tageszeit und mit Serene Seasons der Jahreszeit. Viel Wasser ändert seine
-  Temperatur langsam (`ponds.temperatureTauDays`). Tropische Fische wie Bettas brauchen in einem kalten Teich einen **Heizer**:
+  Temperatur langsam (<Setting key="ponds.temperatureTauDays"/>). Tropische Fische wie Bettas brauchen in einem kalten Teich einen **Heizer**:
   die [Teichheizer und Teichkühler](ponds/pond_heater.md) (je 256 Wasserblöcke), Segmente eines **Multiblock-Filters** an der
   Pumpe, heizen oder kühlen den Teich auf seine Zieltemperatur (höchstens sechs je Filter; die kleinen, mittleren und großen
   Heizstäbe tun für einen Teich nichts).
 * **Regen und Sonne:** Regen auf die offene Oberfläche füllt den **Wasserstand** auf und verdünnt Salz, Abfall und Nitrat; Sonne
   und Wärme lassen ihn verdunsten (was gelöst ist, bleibt zurück). Der Wasserstand ist ein Anteil des gegrabenen Wassers; es
-  kommen keine Wasserblöcke dazu und keine weg. Unter `ponds.lowLevelBelow` % ist das Wasser schlecht für die Tiere.
+  kommen keine Wasserblöcke dazu und keine weg. Unter <Setting key="ponds.lowLevelBelow"/> % ist das Wasser schlecht für die Tiere.
 * **Frost:** unter 0 °C **friert** die offene Oberfläche **zu** (echtes Eis auf dem Wasser); unter dem Eis bleibt das Wasser
   flüssig, aber es kommt kein Sauerstoff hinein. Ein beheizter Teich taut wieder auf.
 * **Wasserqualität und Nitrat:** die Tiere verschmutzen das Wasser; die Pumpe selbst, ein Multiblock-Filter, die offene
@@ -66,7 +66,7 @@ Was die Pumpe finden kann:
   ergibt einen Salzwasserteich. Regen verdünnt ihn, Verdunstung macht ihn salziger. Süßwasserfische bekommen darin einen
   Salzschock, Meeresfische brauchen ihn.
 
-Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält `ponds.mildTemperature` und seinen Wasserstand.
+Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält <Setting key="ponds.mildTemperature"/> und seinen Wasserstand.
 
 ![Zwei Winterteiche: der ohne Heizer ist zugefroren, der beheizte bleibt offen](images/pond_winter.png)
 
@@ -78,20 +78,20 @@ Mit `features.ponds.nature = false` gibt es kein Wetter: jeder Teich behält `po
 
 Bettas, Beifische, Zwergkrallenfrösche, Axolotl und die Fische von Minecraft und anderen Mods im Wasser des Teichs sind seine
 Bewohner. Sie bleiben in der Welt (sie verschwinden nicht) und haben ihre Bedürfnisse wie im Becken: Futter, Temperatur, Wasser,
-Sauerstoff, Salz und Platz (`ponds.blocksPerFish` Wasserblöcke je erwachsenem Fisch). Tiere eines Beckens bleiben die des Beckens.
+Sauerstoff, Salz und Platz (<Setting key="ponds.blocksPerFish"/> Wasserblöcke je erwachsenem Fisch). Tiere eines Beckens bleiben die des Beckens.
 Im Wasser eines laufenden Teichs und auf seiner Oberfläche spawnt nichts von selbst (kein wilder Kabeljau, Tintenfisch,
 Ertrunkener oder Räuber anderer Mods; Spawn-Eier, Eimer, Wannen, Beutel, Zucht und Spawner wirken weiter;
-`ponds.blockNaturalSpawns`).
+<Setting key="ponds.blockNaturalSpawns"/>).
 
 * **Füttern:** wirf Futter ins Wasser: die Fische, die es fressen, nehmen es, die hungrigsten zuerst. Ein Futterautomat auf
   einem Block direkt über dem offenen Wasser füttert den Teich zu seinen Futterzeiten.
-* **Zucht** (`features.ponds.breeding`): ein fittes Paar bei seiner Zuchttemperatur wird über die Tage bereit (schneller
+* **Zucht** (<Setting key="features.ponds.breeding"/>): ein fittes Paar bei seiner Zuchttemperatur wird über die Tage bereit (schneller
   zwischen Pflanzen), und die Jungen schlüpfen sofort zwischen den Pflanzen; die Genetik ist die der Beckenzucht.
 * Die Ansaugung der Pumpe saugt ab und zu Jungfische an; ein **Ansaugschutz** (Rechtsklick mit ihm auf die Pumpe) schützt sie.
 
 ## Aquarienpflanzen und Korallen im Teich
 
-Mit `features.ponds.aquaticPlants` wachsen die Aquarienpflanzen und Korallen von Bettacraft auch in einem Teich, nicht nur im
+Mit <Setting key="features.ponds.aquaticPlants"/> wachsen die Aquarienpflanzen und Korallen von Bettacraft auch in einem Teich, nicht nur im
 [Innenraum](interior.md) eines Beckens.
 
 * **Pflanzen:** Rechtsklick auf den **Boden eines laufenden Teichs** (einen Teich, den die [Teichpumpe](ponds/pond_pump.md)
@@ -118,7 +118,7 @@ der Aquarienpflanzen ist [Pflanzen](plants.md).
 
 ## Technik über Rohre
 
-Mit `features.ponds.devices` arbeiten die Geräte an den Rohren der Pumpe für den Teich (ein Gerät, das die Pumpe oder ein Rohr
+Mit <Setting key="features.ponds.devices"/> arbeiten die Geräte an den Rohren der Pumpe für den Teich (ein Gerät, das die Pumpe oder ein Rohr
 ihrer Leitungen berührt): ein **[Multiblock-Filter](equipment/multiblock_filter.md)** (seine Reinigung und seine
 Teichheizer- und Teichkühler-Segmente; Zulauf **und** Rücklauf müssen beide zum Teich gehören, siehe die
 [Teichpumpe](ponds/pond_pump.md)), **Luftpumpen**, Wasserquellen am Ende einer
@@ -135,7 +135,7 @@ Die Seiten der Pumpe haben **Rollen** (einfache Leitung, zum Filter, vom Filter,
 Teichmenüs und die Overlays der Pumpe und des Filters sagen es ebenfalls; ein so gebauter Filter von früher (Bettacraft 1.60)
 bleibt stehen.
 
-* Ein Multiblock-Filter reinigt in einem Teich `ponds.multiblockFilterFactor`-mal (Vorgabe 3) die Wasserblöcke seiner Medien
+* Ein Multiblock-Filter reinigt in einem Teich <Setting key="ponds.multiblockFilterFactor"/>-mal (Vorgabe 3) die Wasserblöcke seiner Medien
   (ein Teich ist dünner besetzt als ein Becken, seine Oberfläche und Pflanzen helfen mit): zwei Keramikkammern halten 144
   Wasserblöcke sauber, ein voller Filter mit 16 Keramikkammern 1152, genug für den größten Teich. Ein Filter kann zugleich Becken
   versorgen: seine Reinigung und seine Teichheizer werden nach dem Wasser geteilt.

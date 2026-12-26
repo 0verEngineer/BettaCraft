@@ -31,4 +31,4 @@ from the egg to the adult fish.
 * Young fish do not count for the [stocking limit](../aquarium/inhabitants.md); only adults do.
 
 The tank menu shows the stage and its progress for every fish. The stage durations can be changed in the
-[server config](../settings.md) (`stages.*Days`).
+[server config](../settings.md) (<Setting key="stages.*"/>).

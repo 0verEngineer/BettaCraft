@@ -43,7 +43,7 @@ beside it.
 * **Water change:** the controller still changes the water, but its waste water line **sucks in young animals** (fry, young
   shrimp and tadpoles; not snails, not adults), as many as the share it drains: a 25 % change takes about a quarter of the
   young. Its screen, the aquarium menu (devices and breeding tabs) and the overlays warn "sucks in young animals"; the tank
-  log notes every animal lost. This only happens with `features.breeding.fryIntake` on and in a care mode in which animals
+  log notes every animal lost. This only happens with <Setting key="features.breeding.fryIntake"/> on and in a care mode in which animals
   can die.
 
 Server owners who do not want guards for filters switch the filter lines off: `features.pipes.filterLines = false` in the

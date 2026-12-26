@@ -29,12 +29,12 @@ A succulent with thick, grey-green leaves with soft teeth on their rims.
 | Spreads | offsets around it |
 | Shears | an offset (a small rooted plant) |
 | Humidity it gives | little (it keeps its water) |
-| Hiding place | snakes and geckos hide in it when half grown (config `features.terrariumPlants.hiding`) |
+| Hiding place | snakes and geckos hide in it when half grown (setting <Setting key="features.terrariumPlants.hiding"/>) |
 
 ## Obtaining
 
-* **Shears** on a wild plant in savannas and dry shrublands: 100 % per cut (config `features.terrariumPlants.wildPlants`).
-* **[Aquarist villager](../../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 24 in this offer (config `features.sources.aquaristVillager`).
+* **Shears** on a wild plant in savannas and dry shrublands: 100 % per cut (setting <Setting key="features.terrariumPlants.wildPlants"/>).
+* **[Aquarist villager](../../getting_started/aquarist.md)** (Apprentice): 2 for 2 emeralds; one of about 24 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * **Offsets**: shears on a grown plant take an offset (a small rooted plant); it also spreads by itself (offsets around it).
 
 The biomes of biome mods count too ([biome tags](../../settings.md)).

@@ -48,8 +48,8 @@ Ein kühler Wasserwechsel löst das Laichen aus: mindestens ein Viertel des Wass
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,41–0,49 % pro Schwung (etwa 1 von 206–244 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,34–0,4 % pro Schwung (etwa 1 von 247–293 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.tankmates.wildSpawns`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 4) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 4) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (seltene Angebote): 6 für 8 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: klebt Eier ans Glas (nach kühlem Wasserwechsel).
 

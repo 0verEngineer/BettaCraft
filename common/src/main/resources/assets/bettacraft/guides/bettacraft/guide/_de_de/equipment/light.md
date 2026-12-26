@@ -22,7 +22,7 @@ Das <ItemLink id="bettacraft:tank_light" /> leuchtet mit Lichtstufe 15.
 * Setze es oben auf das Aquarium, auf den Glasrand oder **hängend** unter einen Block über dem Aquarium.
 * Es kann auch **auf einer [Abdeckung](tank_lid.md)** liegen: auf die Oberseite der Abdeckung setzen (oder eine Abdeckung
   unter eine Leiste schieben, die auf dem Aquarium steht). Abdeckung und Leiste teilen sich den Block, der obere Block bleibt
-  abgedeckt; abbauen gibt beides zurück (`features.equipment.lightOnLid`).
+  abgedeckt; abbauen gibt beides zurück (<Setting key="features.equipment.lightOnLid"/>).
 * Es ist standardmäßig an. Ein **Redstone-Signal** an irgendeinem Teil der Leiste schaltet die ganze Leiste aus, zum
   Beispiel mit einem Tageslichtsensor.
 * Das Aquarium-Menü zeigt, wie viele Lichter an sind („Licht: 4/4 an“).
@@ -46,7 +46,7 @@ Im Reiter **Technik** des Aquarium-Menüs:
 * **Tageslicht-Timer:** an zur An-Zeit, aus zur Aus-Zeit (Standard 08:00 bis 20:00), jeweils über eine Stunde wie ein
   Sonnenauf- und -untergang. +/- verschiebt eine Zeit um 30 Minuten (Schleichen: eine Stunde).
 
-Ein Server kann beides abschalten (`features.equipment.lightTimer`) und die stärkeren Stufen (`features.equipment.ledTiers`).
+Ein Server kann beides abschalten (<Setting key="features.equipment.lightTimer"/>) und die stärkeren Stufen (<Setting key="features.equipment.ledTiers"/>).
 
 ## Farben
 
@@ -61,7 +61,7 @@ Das Licht gibt es in den **16 Farbstoff-Farben**. Weiß ist das Licht wie bisher
   blasser), und das Leuchtfeld der Lampe strahlt in ihr. Schwarz gibt ein violettes „Schwarzlicht“.
 * Die Farbe ist **nur Optik**: Die Lichtstufe bleibt 15, Pflanzen, die Rote Wurzelflosse und die Algen bekommen genau
   so viel Licht wie unter einer weißen Lampe.
-* Wie stark das Wasser getönt wird, ist eine Client-Einstellung (`render.lightTint`, 0 bis 1, Standard 0,6).
+* Wie stark das Wasser getönt wird, ist eine Client-Einstellung (<Setting key="render.lightTint"/>, 0 bis 1, Standard 0,6).
 * Mit einem **Shaderpack** (Iris) bleibt das Wasser getönt. Packs mit farbigem Blocklicht (Complementary: Option
   „Colored Lighting“) geben auch dem Licht der Lampe ihre Farbe; die Lampe nimmt dafür die Lichtfarbe der brennenden
   Kerze gleicher Farbe.

@@ -32,6 +32,8 @@ public final class GuideMEClientCompat {
                 .itemSettings(new GuideItemSettings(Optional.of(Component.translatable("item.bettacraft.guide")),
                         List.of(Component.translatable("item.bettacraft.guide.tooltip").withStyle(ChatFormatting.GRAY)), Optional.empty()))
                 .extension(TagCompiler.EXTENSION_POINT, new SmallTag())
+                .extension(TagCompiler.EXTENSION_POINT, new SettingTag()) // M84 (F6)
+                .extension(TagCompiler.EXTENSION_POINT, new IfModTag()) // M84 (F4 d)
                 .build();
     }
 
@@ -51,6 +53,79 @@ public final class GuideMEClientCompat {
             span.setStyle(TextStyle.builder().fontScale(SCALE).color(new ConstantColor(GREY)).bold(false).build());
             parent.append(span);
             compiler.compileFlowContext(el.children(), span);
+        }
+    }
+
+    /**
+     * M84 (F6): {@code <Setting key="tank.maxEntities"/>}: the option by the name the config screen shows it under (italic, in the
+     * reader's language); with the client option {@code handbook.technicalDetails} the key follows in grey. An unknown key shows as
+     * written (GuidePagesTest checks every key of the pages).
+     */
+    static final class SettingTag extends FlowTagCompiler {
+        @Override
+        public Set<String> getTagNames() {
+            return Set.of("Setting");
+        }
+
+        @Override
+        protected void compile(PageCompiler compiler, LytFlowParent parent, MdxJsxElementFields el) {
+            String key = el.getAttributeString("key", "");
+            var setting = org.overengineer.bettacraft.config.SettingNames.find(key);
+            var span = new LytFlowSpan();
+            span.setStyle(TextStyle.builder().italic(true).build());
+            span.append(guideme.document.flow.LytFlowText.of(setting != null ? Component.translatable(setting.translationKey()).getString() : key));
+            parent.append(span);
+            if (technical()) {
+                var keySpan = new LytFlowSpan();
+                keySpan.setStyle(TextStyle.builder().fontScale(SmallTag.SCALE).color(new ConstantColor(SmallTag.GREY)).italic(false).build());
+                keySpan.append(guideme.document.flow.LytFlowText.of(" [" + key + "]"));
+                parent.append(keySpan);
+            }
+        }
+
+        @Override
+        public void index(guideme.compiler.IndexingContext indexer, MdxJsxElementFields el, guideme.compiler.IndexingSink sink) {
+            var setting = org.overengineer.bettacraft.config.SettingNames.find(el.getAttributeString("key", ""));
+            if (setting != null) sink.appendText(el, Component.translatable(setting.translationKey()).getString());
+        }
+
+        static boolean technical() {
+            try {
+                return org.overengineer.bettacraft.config.ClientConfig.HANDBOOK_TECHNICAL.get();
+            } catch (IllegalStateException e) {
+                return false; // the client config is not loaded yet
+            }
+        }
+    }
+
+    /**
+     * M84 (F4 d): {@code <IfMod id="fishofthieves">...</IfMod>}: its content (paragraphs, list items, tables, or words inside a sentence)
+     * is shown and found by the search only while that mod is installed.
+     */
+    static final class IfModTag implements TagCompiler {
+        @Override
+        public Set<String> getTagNames() {
+            return Set.of("IfMod");
+        }
+
+        static boolean shown(MdxJsxElementFields el) {
+            String id = el.getAttributeString("id", "");
+            return !id.isEmpty() && org.overengineer.bettacraft.platform.Platform.get().isModLoaded(id);
+        }
+
+        @Override
+        public void compileBlockContext(PageCompiler compiler, guideme.document.block.LytBlockContainer parent, guideme.libs.mdast.mdx.model.MdxJsxFlowElement el) {
+            if (shown(el)) compiler.compileBlockContext(el.children(), parent);
+        }
+
+        @Override
+        public void compileFlowContext(PageCompiler compiler, LytFlowParent parent, guideme.libs.mdast.mdx.model.MdxJsxTextElement el) {
+            if (shown(el)) compiler.compileFlowContext(el.children(), parent);
+        }
+
+        @Override
+        public void index(guideme.compiler.IndexingContext indexer, MdxJsxElementFields el, guideme.compiler.IndexingSink sink) {
+            if (shown(el)) indexer.indexContent(el.children(), sink);
         }
     }
 }

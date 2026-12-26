@@ -24,7 +24,7 @@ plant on the bottom of the pond and it grows there as a block of the world, a cu
 spreading species (stem plants, carpets, Vallisneria, the crypts, polyps) put out young plants next to themselves. The pond sets
 the pace: its daylight, water temperature and water quality, and its salt: fresh-water plants only in fresh ponds, corals only in
 salt water ponds (25–42 ppt). Outside a pond they grow only in the interior; broken, a planted one gives its plant back. The
-plants of garden ponds themselves are the [pond plants](plants/pond_plants.md). Config: `features.ponds.aquaticPlants`.
+plants of garden ponds themselves are the [pond plants](plants/pond_plants.md). Config: <Setting key="features.ponds.aquaticPlants"/>.
 
 ## Wild in the world
 
@@ -46,7 +46,7 @@ chunks):
 hand it gives nothing, like seagrass; with **silk touch** you get the whole plant, half grown. Floating plants lie on
 calm water like lily pads: pick them up by hand, with shears or scoop them with the [aquarium net](equipment/tank_net.md).
 Strong-light plants grow only in shallow water and, like the soft-water plants, are rare. Config:
-`features.aquaticPlants.wildPlants`, `spawn.wildPlantFrequency`.
+<Setting key="features.aquaticPlants.wildPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
 
 ![Wild carpets in a pool: fine sprigs of HC Cuba, Marsilea, Staurogyne and hairgrass, grown and trimmed](images/wild_carpets.png)
 

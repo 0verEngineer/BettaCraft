@@ -32,11 +32,11 @@ Vallisnerie (*Vallisneria spiralis*), Wasserschraube aus warmen Gewässern weltw
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Flüssen: 1,8–2,2 % pro Schwung (etwa 1 von 46–56 Schwüngen) (Config `features.aquaticPlants.netCatches`).
+* **[Kescher](../equipment/tank_net.md)** in Flüssen: 1,8–2,2 % pro Schwung (etwa 1 von 46–56 Schwüngen) (Einstellung <Setting key="features.aquaticPlants.netCatches"/>).
 * **Angeln** in Flüssen: 0,32 % pro Fang (etwa 1 von 310 Fängen), statt des Fischs.
-* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand in Flüssen: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 1 Smaragd.
-* **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Config `features.sources.aquaristVillager`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Lehrling): 2 für 2 Smaragde; eins von etwa 12 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 * **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 2 Ableger pro Schnitt; sie breitet sich auch selbst aus (Ausläufer).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

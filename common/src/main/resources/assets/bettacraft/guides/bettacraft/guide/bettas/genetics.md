@@ -28,7 +28,7 @@ the full genotype of every fish (the first allele is the visible one) and the to
 
 For each locus a baby gets one random allele of the mother and one of the father (classic Mendel genetics). The sex is
 50 % male, 50 % female. Each allele also has a small chance to **mutate** into a random other allele
-(`breeding.mutationChance`, 1 %).
+(<Setting key="breeding.mutationChance"/>, 1 %).
 
 Example: two halfmoons that both carry a hidden veiltail (veiltail / halfmoon) give about 75 % veiltails and 25 %
 halfmoons, because veiltail is dominant over halfmoon.

@@ -120,6 +120,9 @@ public final class PatchouliConverter {
         return out;
     }
 
+    /** M84 (F4 d): the pages of one other mod's content (frontmatter {@code mod: <id>}): their entries get the flag {@code mod:<id>}. */
+    static final Map<String, String> PAGE_MODS = new java.util.concurrent.ConcurrentHashMap<>();
+
     static Page parse(String rel, String text) {
         text = text.replace("\r\n", "\n");
         String title = rel, icon = "minecraft:book", parent = null, body = text;
@@ -133,6 +136,7 @@ public final class PatchouliConverter {
             for (String line : fm.split("\n")) {
                 if (!line.startsWith(" ") && line.endsWith(":")) section = line.substring(0, line.length() - 1).trim();
                 String t = line.trim();
+                if (line.startsWith("mod:")) PAGE_MODS.put(rel, unquote(line.substring(4))); // M84 (F4 d)
                 if (section.equals("navigation")) {
                     if (t.startsWith("title:")) title = unquote(t.substring(6));
                     else if (t.startsWith("icon:")) icon = unquote(t.substring(5));
@@ -237,6 +241,7 @@ public final class PatchouliConverter {
             e.addProperty("name", p.title());
             e.addProperty("icon", icon(p.icon()));
             e.addProperty("category", NS + ":" + categoryOf(p.path()));
+            if (PAGE_MODS.containsKey(p.path())) e.addProperty("flag", "mod:" + PAGE_MODS.get(p.path())); // M84 (F4 d)
             // the category's own entry first
             e.addProperty("sortnum", isCategory(p.path()) ? -1 : p.position());
             if (isCategory(p.path())) e.addProperty("priority", true);
@@ -373,6 +378,13 @@ public final class PatchouliConverter {
 
     String inline(String s, Map<String, String> lang, String from) {
         s = s.replace("$", "＄");
+        // M84 (F6): an option by its name in the config screen; (F4 d) words for one mod only: Patchouli has no condition inside a text
+        Matcher st = SETTING.matcher(s);
+        StringBuilder ss = new StringBuilder();
+        while (st.find()) st.appendReplacement(ss, Matcher.quoteReplacement("$(o)" + settingName(st.group(1), lang) + "$()"));
+        st.appendTail(ss);
+        s = ss.toString().replace("＄(o)", "$(o)");
+        s = s.replaceAll("</?IfMod\\b[^>]*>", "");
         Matcher m = ITEM_LINK.matcher(s);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
@@ -413,6 +425,20 @@ public final class PatchouliConverter {
     }
 
     private static final Pattern CODE_SPAN = Pattern.compile("`[^`]+`");
+    private static final Pattern SETTING = Pattern.compile("<Setting\\s+key=\"([^\"]+)\"\\s*/>");
+
+    /**
+     * M84 (F6): the name of an option as the config screen shows it: {@code bettacraft.configuration.features.<path>} for the feature
+     * switches, else {@code bettacraft.configuration.<last part>} (a section {@code x.*}: its own name); the key when there is none.
+     */
+    static String settingName(String key, Map<String, String> lang) {
+        String path = key.endsWith(".*") ? key.substring(0, key.length() - 2) : key;
+        String leaf = path.substring(path.lastIndexOf('.') + 1);
+        for (String k : new String[]{path.startsWith("features.") ? "bettacraft.configuration." + path : null, "bettacraft.configuration." + leaf}) {
+            if (k != null && lang.containsKey(k)) return lang.get(k);
+        }
+        return key;
+    }
 
     /** {@code fn} applied to the text outside the code spans ({@code `...`}) of {@code s}. */
     static String outsideCode(String s, java.util.function.UnaryOperator<String> fn) {
@@ -446,6 +472,8 @@ public final class PatchouliConverter {
         int visible;
         /** M76.7: a long image caption that opens the next text (it does not fit under its picture). */
         String caption;
+        /** M84 (F4 d): inside a block {@code <IfMod id="x">}: the pages get the Patchouli flag {@code mod:x}. */
+        String flag;
 
         PageBuilder(Page page, Map<String, String> lang, Path out) {
             this.page = page;
@@ -505,6 +533,7 @@ public final class PatchouliConverter {
             JsonObject t = new JsonObject();
             t.addProperty("type", "patchouli:text");
             t.addProperty("text", closeLinks(text.toString()));
+            if (flag != null) t.addProperty("flag", flag);
             pages.add(t);
             text.setLength(0);
             visible = 0;
@@ -535,6 +564,7 @@ public final class PatchouliConverter {
 
         void special(JsonObject p) {
             flush();
+            if (flag != null) p.addProperty("flag", flag);
             pages.add(p);
         }
 
@@ -547,6 +577,19 @@ public final class PatchouliConverter {
                 if (t.startsWith("# ") && i < 3) continue; // the title is the entry's name
                 if (t.isEmpty()) {
                     paragraph(para);
+                    continue;
+                }
+                Matcher ifMod = Pattern.compile("^<IfMod\\s+id=\"([^\"]+)\"\\s*>$").matcher(t);
+                if (ifMod.find()) { // M84 (F4 d): the block for one mod: its own pages, shown only with the mod
+                    paragraph(para);
+                    flush();
+                    flag = "mod:" + ifMod.group(1);
+                    continue;
+                }
+                if (t.equals("</IfMod>")) {
+                    paragraph(para);
+                    flush();
+                    flag = null;
                     continue;
                 }
                 if (t.startsWith("<GameScene")) {

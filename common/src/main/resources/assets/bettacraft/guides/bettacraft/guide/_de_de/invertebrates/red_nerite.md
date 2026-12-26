@@ -34,7 +34,7 @@ Die Rote Rennschnecke (*Vittina waigiensis*, „Red Racer“) aus Indonesien: or
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 1,4–1,6 % pro Schwung (etwa 1 von 64–70 Schwüngen).
-* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.invertebrates.wildSpawns`).
-* **Fahrender Händler** (seltene Angebote): 2 für 4 Smaragde; eins von 2 in diesem Angebot (Config `features.invertebrates.snailColors`).
+* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.invertebrates.wildSpawns"/>).
+* **Fahrender Händler** (seltene Angebote): 2 für 4 Smaragde; eins von 2 in diesem Angebot (Einstellung <Setting key="features.invertebrates.snailColors"/>).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

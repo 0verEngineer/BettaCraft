@@ -22,7 +22,7 @@ item_ids:
 | Wächst auf | der Oberseite oder einer Seite von Stein, Holz und Deko, den Seiten des Bodengrunds (nicht am Glas, nie im Bodengrund vergraben) |
 | Licht | wenig |
 | Volle Größe | nach etwa 20 Tagen |
-| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`) |
+| Breitet sich aus | auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>) |
 | Ableger pro Schnitt | 1 |
 
 ## Haltung
@@ -33,7 +33,7 @@ item_ids:
 
 * **Angeln** in Dschungelgewässern: 0,45 % pro Fang (etwa 1 von 225 Fängen), statt des Fischs.
 * **Angeln** in Flüssen: 0,42 % pro Fang (etwa 1 von 238 Fängen), statt des Fischs.
-* **Schere** an einem wilden Pflanzenbestand in Dschungelgewässern: 100 % pro Schnitt (Config `features.aquaticPlants.wildPlants`).
-* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung `features.aquaticPlants.epiphyteSides`)).
+* **Schere** an einem wilden Pflanzenbestand in Dschungelgewässern: 100 % pro Schnitt (Einstellung <Setting key="features.aquaticPlants.wildPlants"/>).
+* **Ableger**: eine Schere an einer gewachsenen Pflanze gibt 1 Ableger pro Schnitt; ein abgebautes Rhizomstück teilt sie; sie breitet sich auch selbst aus (auf freie Seiten desselben oder benachbarter Blöcke (Einstellung <Setting key="features.aquaticPlants.epiphyteSides"/>)).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

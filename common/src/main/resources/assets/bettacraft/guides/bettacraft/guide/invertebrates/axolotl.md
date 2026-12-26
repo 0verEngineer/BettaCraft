@@ -13,14 +13,14 @@ feature: foreignAnimals.axolotlCare
 
 The **vanilla axolotl** can live in a Bettacraft aquarium (put it in with its bucket). It stays the vanilla animal with
 its model and its bucket, so other mods keep working with it, but in a tank it gets **our care and breeding**
-(config `features.foreignAnimals.axolotlCare`).
+(config <Setting key="features.foreignAnimals.axolotlCare"/>).
 
 ## Cool water
 
 * Axolotls come from the cold lakes of Mexico: **15 to 20 °C** is right. Most biomes are warmer, so the tank needs a
   [cooler](../equipment/coolers.md) (or a cold biome).
 * From **21 °C** they are stressed and do not breed (the tank log says it). Above **23 °C** they lose health, more the
-  warmer it gets (`invertebrates.axolotlHeatDamage`, 1 hit point per degree and day). A tropical betta tank (26 °C) is
+  warmer it gets (<Setting key="invertebrates.axolotlHeatDamage"/>, 1 hit point per degree and day). A tropical betta tank (26 °C) is
   no place for them.
 * They are predators: they hunt small fish and fry, as in vanilla. Keep them on their own.
 
@@ -28,9 +28,9 @@ its model and its bucket, so other mods keep working with it, but in a tank it g
 
 * Two adult axolotls in water of 15–20 °C lay **eggs on the plants** of the tank (fine-leaved and broad-leaved plants,
   moss); without plants there are no eggs. One clutch at a time, then the parents rest for a while.
-* After about 1.5 days (`invertebrates.axolotlEggDays`) 3 to 6 **larvae** hatch: baby axolotls, which grow up like in
+* After about 1.5 days (<Setting key="invertebrates.axolotlEggDays"/>) 3 to 6 **larvae** hatch: baby axolotls, which grow up like in
   vanilla. The aquarium net takes the eggs off.
-* The breeding speed is `invertebrates.axolotlBreeding`.
+* The breeding speed is <Setting key="invertebrates.axolotlBreeding"/>.
 
 ## Colours
 

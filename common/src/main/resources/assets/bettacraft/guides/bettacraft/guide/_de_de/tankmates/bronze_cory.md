@@ -43,7 +43,7 @@ Farbformen: Wildform, Albino, Gold Laser. Der **Albino** ist rosaweiß mit roten
 Bronzefarben und trägt einen leuchtend orange-goldenen Streifen den Rücken entlang. Beide sind rezessiv: Erst zwei gleiche Allele
 zeigen die Form (Träger sehen wild aus). Von einem Albino- und einem Gold-Laser-Allel zeigt sich der Albino. Wildfänge und die
 Wildform-Fische des Händlers tragen manchmal eine Form verdeckt; das Menü zeigt die Gene im Tooltip. Schalter:
-`features.tankmates.tetraCoryForms`.
+<Setting key="features.tankmates.tetraCoryForms"/>.
 
 ## Zucht
 
@@ -61,10 +61,10 @@ nehmen und in einem Becken ohne erwachsene Tiere aufziehen.
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,55–0,65 % pro Schwung (etwa 1 von 154–183 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,26–0,3 % pro Schwung (etwa 1 von 329–390 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Config `features.tankmates.moreBottomFish`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.tankmates.moreBottomFish`).
+* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 4) (Einstellung <Setting key="features.tankmates.moreBottomFish"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.moreBottomFish"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 5 Smaragde; eins von 45 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.moreBottomFish`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.moreBottomFish"/>).
 * **[Zucht](breeding.md)**: klebt Eier ans Glas (nach kühlem Wasserwechsel).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

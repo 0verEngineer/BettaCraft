@@ -5,6 +5,7 @@ navigation:
   parent: terrarium/foreign_land_animals.md
   position: 20
 feature: foreignAnimals.terrarium
+mod: naturalist
 ---
 
 # Alligator (Naturalist)

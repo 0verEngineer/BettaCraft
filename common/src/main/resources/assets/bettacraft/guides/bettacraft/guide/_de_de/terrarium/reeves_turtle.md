@@ -37,4 +37,4 @@ Auf dem Land springt sie ins Wasser, wenn du herangerannt kommst; verletzt oder 
 
 ## Bezug
 
-* <ItemLink id="bettacraft:reeves_turtle_bucket" />: **Wild** in Flüssen, in Gruppen von 1–2 (Spawn-Gewicht 3) (Config `features.turtles.wildSpawns`).
+* <ItemLink id="bettacraft:reeves_turtle_bucket" />: **Wild** in Flüssen, in Gruppen von 1–2 (Spawn-Gewicht 3) (Einstellung <Setting key="features.turtles.wildSpawns"/>).

@@ -33,11 +33,11 @@ item_ids:
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.19–0.23 % per swing (about 1 in 433–520 swings) (config `features.aquaticPlants.netCatches`).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.19–0.23 % per swing (about 1 in 433–520 swings) (setting <Setting key="features.aquaticPlants.netCatches"/>).
 * **Fishing** in swamps: 0.06 % per catch (about 1 in 1585 catches), instead of the fish.
-* **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
+* **Shears** on a wild plant in jungle water: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
 * **Wandering trader** (rare offers): 1 for 5 emeralds.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 7 in this offer (config `features.sources.aquaristVillager`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 5 emeralds; one of about 7 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 * **Cuttings**: shears on a grown plant give 1 cutting per trim.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

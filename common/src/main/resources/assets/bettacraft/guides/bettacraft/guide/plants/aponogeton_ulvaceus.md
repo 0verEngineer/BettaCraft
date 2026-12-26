@@ -32,9 +32,9 @@ item_ids:
 
 ## Obtaining
 
-* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.12–0.14 % per swing (about 1 in 722–867 swings) (config `features.aquaticPlants.netCatches`).
+* **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.12–0.14 % per swing (about 1 in 722–867 swings) (setting <Setting key="features.aquaticPlants.netCatches"/>).
 * **Fishing** in rivers: 0.1 % per catch (about 1 in 1033 catches), instead of the fish.
-* **Shears** on a wild plant in jungle water: 100 % per cut (config `features.aquaticPlants.wildPlants`).
+* **Shears** on a wild plant in jungle water: 100 % per cut (setting <Setting key="features.aquaticPlants.wildPlants"/>).
 * **Cuttings**: shears on a grown plant give 1 cutting per trim.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

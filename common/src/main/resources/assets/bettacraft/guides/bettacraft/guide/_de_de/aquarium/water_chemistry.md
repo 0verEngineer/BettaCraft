@@ -17,7 +17,7 @@ das Wasser nicht passt); der [TDS-Messstift und der pH-Tropfentest](../equipment
 
 * **TDS** (gelöste Stoffe, ppm): die Mineralien im Wasser. **Normales Wasser hat etwa 250 ppm** (jedes Wasser der
   Welt: Wassereimer, Wasserquelle, Regen; alles außer [Osmosewasser](../equipment/reverse_osmosis.md) mit 0 und
-  [Meerwasser](water_fluids.md)). Futter und Abfall der Tiere heben ihn langsam (`chemistry.tdsPerDay`, 0,6 ppm am Tag
+  [Meerwasser](water_fluids.md)). Futter und Abfall der Tiere heben ihn langsam (<Setting key="chemistry.tdsPerDay"/>, 0,6 ppm am Tag
   in einem normal besetzten Becken); die Verdunstung lässt die Mineralien zurück, jedes Nachfüllen mit normalem Wasser
   bringt also neue (in hartem Wasser setzt sich ein Teil als Kalk ab); Wasserwechsel bringen ihn zurück.
   <ItemLink id="bettacraft:remineralising_salt" /> hebt ihn gezielt: eine Portion bringt 400 ppm in einen Eimer
@@ -43,7 +43,7 @@ das Wasser nicht passt); der [TDS-Messstift und der pH-Tropfentest](../equipment
 * Weichwassertiere: mit Osmosewasser nachfüllen (es bringt keine Mineralien) oder [Aktivboden](../interior/active_soil.md) nutzen.
 
 Seemandelbaumblätter färben das Wasser mit Gerbstoffen (ein Blatt je Wasserblock färbt es ganz); sie verblassen in
-etwa einer Woche (`chemistry.leafHalfLifeDays`). Dschungellaub im Räucherofen, Ofen oder auf dem Lagerfeuer trocknen.
+etwa einer Woche (<Setting key="chemistry.leafHalfLifeDays"/>). Dschungellaub im Räucherofen, Ofen oder auf dem Lagerfeuer trocknen.
 Als [Laub](../interior/decor/leaf_litter.md) im Innenraum auf den Boden gelegt geben Blätter und Erlenzapfen dauerhaft
 Gerbstoffe ab.
 
@@ -74,7 +74,7 @@ Die Artenseiten nennen den Bereich jedes Tiers. Salzwasser ist durch seine Karbo
 bei etwa 8,2, und der Bodengrund bewegt ihn kaum; verbrauchen die Steinkorallen die Karbonathärte, sinkt er (siehe
 [Riffchemie](../saltwater/reef_chemistry.md)).
 
-`features.waterChemistry.enabled` (Common-Config) schaltet alles ab: die Werte stehen still und kein Tier stört sich daran.
+<Setting key="features.waterChemistry.enabled"/> (Common-Config) schaltet alles ab: die Werte stehen still und kein Tier stört sich daran.
 
 ## Bezug
 

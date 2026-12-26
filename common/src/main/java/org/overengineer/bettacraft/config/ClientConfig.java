@@ -42,6 +42,8 @@ public final class ClientConfig {
      */
     public static final ModConfigSpec.BooleanValue OCCLUSION_CULLING;
     public static final ModConfigSpec.BooleanValue FILTER_SOUND;
+    /** M84 (F6): the handbook shows the config key behind the name of every option it mentions (off: only the name). */
+    public static final ModConfigSpec.BooleanValue HANDBOOK_TECHNICAL;
     public static final ModConfigSpec.BooleanValue WATER_SURFACE_ANIMATION;
     public static final ModConfigSpec.IntValue MINIATURE_RENDER_DISTANCE;
     public static final ModConfigSpec.IntValue TANK_DETAIL_DISTANCE;
@@ -187,6 +189,10 @@ public final class ClientConfig {
         MAP_JOURNEYMAP = b.comment("Put the alarm waypoints into JourneyMap (when it is installed)").define("journeyMap", true);
         MAP_XAERO = b.comment("Put the alarm waypoints into Xaero's Minimap / World Map (when it is installed)").define("xaerosMinimap", true);
         MAP_FTB_CHUNKS = b.comment("Put the alarm waypoints into FTB Chunks (when it is installed)").define("ftbChunks", true);
+        b.pop();
+        b.comment("The handbook (GuideME)").push("handbook");
+        HANDBOOK_TECHNICAL = b.comment("Technical details in the handbook: the config key behind the name of every option the handbook mentions",
+                "(off: only the name, as in this config screen; the settings page always lists every key)").define("technicalDetails", false);
         b.pop();
         SPEC = b.build();
     }

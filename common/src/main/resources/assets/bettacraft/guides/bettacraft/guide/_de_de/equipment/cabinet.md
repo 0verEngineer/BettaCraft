@@ -82,14 +82,14 @@ Schränke verbinden sich auch **nach hinten**, so steht selbst ein 10 × 5 Becke
   mit **normalen Blöcken in der Mitte** (billiger): von außen sieht es trotzdem aus wie aus einem Stück.
 * Ein Schrank, den du an die Seite, Rückseite oder Front eines anderen setzt, übernimmt **dessen Ausrichtung**, so kannst
   du die Fläche von jeder Seite aus bauen. Auf den Boden gesetzt schaut er wie bisher zu dir.
-* Die Einstellung `features.equipment.cabinetArea` schaltet das ab: Schränke verbinden sich dann nur links und rechts,
+* Die Einstellung <Setting key="features.equipment.cabinetArea"/> schaltet das ab: Schränke verbinden sich dann nur links und rechts,
   und jeder zeigt seine Front.
 
 **Ein größerer Energiespeicher.** Mit Stromkosten (siehe [Strom](power.md)) fügt jeder Schrankblock unter einem Becken
-dem einen Energiespeicher des Beckens 20.000 FE hinzu (`power.storePerCabinet`), ebenso jeder daran angebaute Schrank,
+dem einen Energiespeicher des Beckens 20.000 FE hinzu (<Setting key="power.storePerCabinet"/>), ebenso jeder daran angebaute Schrank,
 der unter keinem anderen Becken steht (ein angebauter Schrank zwischen zwei Becken gehört zum näheren). Die
 [Kurbel](crank.md) an jedem dieser Schränke lädt diesen Speicher. Federn, die Schränke älterer Welten aufgezogen hatten,
-gehen in den Speicher. Die Einstellung `features.power.cabinetSharedSpring` lässt nur die Schränke direkt unter dem
+gehen in den Speicher. Die Einstellung <Setting key="features.power.cabinetSharedSpring"/> lässt nur die Schränke direkt unter dem
 Becken zählen.
 
 ## Fronten
@@ -117,7 +117,7 @@ Der Knopf **„Schrankfront: Automatisch“** oben rechts im Schrank-Menü legt 
 **Schubladen** oder **zwei Türen (alt)**. Klick: nächste, Schleichen + Klick: vorige. Der kleine Knopf daneben schaltet
 die dünnen **dunklen Fugen** zwischen Türen und Schubladen (standardmäßig an; aus: nur Bretter). Abgebaut und neu gesetzt
 behält der Schrank beides (sein Item zeigt es an). Schränke aus älteren Welten werden zu Auto mit Fugen. Die Einstellung
-`features.equipment.cabinetFronts` schaltet die Fronten ab: Dann zeigt jeder Schrank wie bisher seine zwei Türen, und die
+<Setting key="features.equipment.cabinetFronts"/> schaltet die Fronten ab: Dann zeigt jeder Schrank wie bisher seine zwei Türen, und die
 Knöpfe sind ausgeblendet (die Einstellungen bleiben erhalten).
 
 ## Auslass-Seite
@@ -136,7 +136,7 @@ später eingesetztes Gerät gespeichert). Klick: nächste Seite, Schleichen + Kl
   [Seepferdchen](../saltwater/seahorses.md) dort leiden früher unter der Strömung, also den Auslass auf die andere Seite
   ihrer Haltepunkte legen; Korallen vor ihm bekommen mehr Strömung (gut für Acropora, zu viel für Scheibenanemonen).
 * Abgebaut und neu gesetzt behält der Schrank die Seite (sein Item zeigt sie an). Schränke aus älteren Welten bleiben an
-  der Rückwand. Die Einstellung `features.equipment.cabinetOutletSide` schaltet den Knopf ab (dann nutzt jeder Schrank die Rückwand,
+  der Rückwand. Die Einstellung <Setting key="features.equipment.cabinetOutletSide"/> schaltet den Knopf ab (dann nutzt jeder Schrank die Rückwand,
   und die Strömung ist wieder gleichmäßig).
 
 ## Create-Welle
@@ -145,7 +145,7 @@ Mit **Create** nimmt ein Schrank eine drehende Welle, die das Aquarium darüber 
 [Antriebsadapter](drive_adapter.md): der Knopf mit dem Wellen-Symbol links vom Filterplatz wählt die Seite (**keine**,
 hinten, links, rechts, vorne oder unten; Klick: nächste, Schleichen + Klick: vorige), ein Messingflansch markiert sie.
 Eine Welle, ein Zahnrad oder Getriebe dort lädt den Energiespeicher des Beckens und kostet Stress im Netz von Create. Der Schrank behält die Seite auf seinem Item. Server können das
-abschalten (`features.compat.create.cabinetDrive`) oder nur einige Seiten erlauben (`createDrive.cabinetSides`).
+abschalten (<Setting key="features.compat.create.cabinetDrive"/>) oder nur einige Seiten erlauben (<Setting key="createDrive.cabinetSides"/>).
 
 ## Steinschränke
 
@@ -164,7 +164,7 @@ Beton und Schlammziegel gehen nicht.
 * Er wird abgebaut wie sein Stein: mit der **Spitzhacke** (mit der Hand droppt nur sein Inhalt), so hart und so
   explosionsfest wie der Stein.
 * Modpacks können mit dem Item-Tag `#bettacraft:cabinet_stones` Steine hinzufügen und mit `#bettacraft:cabinet_excluded`
-  welche ausschließen. Die Einstellung `features.equipment.stoneCabinets` schaltet das Steinrezept ab.
+  welche ausschließen. Die Einstellung <Setting key="features.equipment.stoneCabinets"/> schaltet das Steinrezept ab.
 
 ## Bezug
 

@@ -27,7 +27,7 @@ A tank becomes brackish with a little [sea salt](saltwater.md) (or sea water mix
   nerite snails (fresh to brackish, see [snails](invertebrates/snails.md)).
 * A paludarium for the mudskipper: land in the [interior](interior.md) above the water ([terrarium chapter](terrarium.md)).
 
-All of it can be switched off: `features.brackish.enabled` and its sub-switches (see [Settings](settings.md)).
+All of it can be switched off: <Setting key="features.brackish.enabled"/> and its sub-switches (see [Settings](settings.md)).
 
 ## In this chapter
 

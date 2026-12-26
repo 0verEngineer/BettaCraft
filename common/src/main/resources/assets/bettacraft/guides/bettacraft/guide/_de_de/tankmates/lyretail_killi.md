@@ -42,16 +42,16 @@ Bei 22–25 °C legt ein Paar seine Eier in Moos oder einen Laichmopp, ein paar 
 ## Haltung
 
 * Ein Paar oder ein Trio (ein Männchen, zwei Weibchen) nahe der Oberfläche; weiches, leicht saures Wasser bei 21–27 °C.
-* Schalter: `features.tankmates.killifish`.
+* Schalter: <Setting key="features.tankmates.killifish"/>.
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,31–0,37 % pro Schwung (etwa 1 von 271–321 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,13–0,15 % pro Schwung (etwa 1 von 659–780 Schwüngen).
-* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.killifish`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.killifish`).
+* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.killifish"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.killifish"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 6 Smaragde; eins von 16 in diesem Angebot.
-* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Config `features.tankmates.killifish`).
+* **[Aquarianer](../getting_started/aquarist.md)** (Meister): 2 für 14 Smaragde; eins von etwa 24 in diesem Angebot (Einstellung <Setting key="features.tankmates.killifish"/>).
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../settings.md)).

@@ -62,7 +62,7 @@ Ein Datapack eines Modpacks kann einzelne Werte ändern, z. B. `{"betta": {"base
 
 ## Einstellungen
 
-Config `features.sources.aquaristVillager` (standardmäßig an). Aus: kein Dorfbewohner wird Aquarianer, Aquarianer
+Config <Setting key="features.sources.aquaristVillager"/> (standardmäßig an). Aus: kein Dorfbewohner wird Aquarianer, Aquarianer
 verlieren Beruf und Angebote, das Zuchtbecken lässt sich nicht herstellen.
 
 ## Bezug

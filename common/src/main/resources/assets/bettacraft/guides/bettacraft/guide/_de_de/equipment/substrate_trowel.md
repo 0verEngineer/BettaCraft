@@ -21,7 +21,7 @@ Schleichen + Rechtsklicks pro Block.
 * **Rechtsklick** auf den Innenraum-Boden: Die Fläche der Kelle bekommt die verlinkten Blöcke. **Gedrückt halten** malt
   weiter.
 * **Shift + Mausrad** wechselt die Fläche: **1x1**, **3x3**, **5x5**, **9x9** oder **Füllen** (jeder zusammenhängende
-  Bodenblock, der aussieht wie der geklickte, innerhalb der Füllfläche des Servers, `interior.trowelFillArea`, Vorgabe
+  Bodenblock, der aussieht wie der geklickte, innerhalb der Füllfläche des Servers, <Setting key="interior.trowelFillArea"/>, Vorgabe
   64x64). Ein Umriss auf dem Boden zeigt die Fläche (orange, wenn die Kelle entfernt).
 * **Rechtsklick in die Luft** öffnet ihr Menü.
 
@@ -39,7 +39,7 @@ Schleichen + Rechtsklicks pro Block.
 ## Material
 
 Die Blöcke kommen aus deinem **ganzen Inventar** (erst das Hauptinventar, die Schnellleiste zuletzt). **Ein Block reicht
-für zwei Bodenblöcke** (`interior.trowelFloorsPerBlock`): Eine 3x3-Fläche braucht 4,5 Blöcke, also werden 5 genommen,
+für zwei Bodenblöcke** (<Setting key="interior.trowelFloorsPerBlock"/>): Eine 3x3-Fläche braucht 4,5 Blöcke, also werden 5 genommen,
 und ein halber Block bleibt als **Guthaben** dieses Blocks für den nächsten Klick in der Kelle (der Tooltip zeigt es).
 Bodenblöcke, die ihren Block schon zeigen, werden übersprungen und kosten nichts.
 
@@ -49,9 +49,9 @@ von wie vielen sie gesetzt hat. Sind mehrere Blöcke verlinkt, ersetzen die ande
 Jeder Bodenblock merkt sich, was er gekostet hat. Ersetzen oder Entfernen gibt genau das zurück: einen halben Block für
 einen Kellen-Boden (zwei davon ergeben einen Block, eine einzelne Hälfte wartet im Guthaben), einen ganzen Block für einen
 Boden vom Einzelklick, nichts für einen im Kreativmodus oder auf einem Server mit kostenlosem Bodengrund
-(`interior.substrateCostsBlock`) gelegten Boden. So macht die Kelle nie Blöcke aus dem Nichts.
+(<Setting key="interior.substrateCostsBlock"/>) gelegten Boden. So macht die Kelle nie Blöcke aus dem Nichts.
 
-Server können die Kelle ausschalten (`features.interior.substrateTrowel`).
+Server können die Kelle ausschalten (<Setting key="features.interior.substrateTrowel"/>).
 
 ## Bezug
 

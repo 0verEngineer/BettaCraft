@@ -17,7 +17,7 @@ item_ids:
 
 Die Futterkette der [Clownfisch-Larven](../saltwater/reef_animals.md): **Phytoplankton** (Mikroalgen) ernährt die
 **Rotatorien** (Rädertierchen), die Rotatorien ernähren die Larven; später nehmen die Larven auch
-[Artemia-Nauplien](fry_food.md). Schalter: `features.saltwater.larvaRearing`.
+[Artemia-Nauplien](fry_food.md). Schalter: <Setting key="features.saltwater.larvaRearing"/>.
 
 ## Phytoplankton
 
@@ -45,7 +45,7 @@ Tagen. Das Menü zeigt Rotatorien und Phytoplankton in der Riff-Zeile des Wasser
 
 ## Die Clownfisch-Larven
 
-Nach dem Schlupf treiben die Clownfisch-Larven **drei Tage** (`reef.clownLarvaDays`), bevor sie sich als Jungfische
+Nach dem Schlupf treiben die Clownfisch-Larven **drei Tage** (<Setting key="saltwater.clownLarvaDays"/>), bevor sie sich als Jungfische
 niederlassen:
 
 | Larventage | Frisst |
@@ -54,7 +54,7 @@ niederlassen:
 | zweite Hälfte | Rotatorien oder Artemia-Nauplien |
 
 Jede Larve frisst ein Zwanzigstel Portion am Tag (eine Flasche sind 4 Portionen). Gefüttert überleben die meisten (etwa 80 %),
-ohne Futter nur **5 %** (`reef.clownLarvaSurvival`), ein Gelege von 30 bringt also ein, zwei Junge. Wenn mit Rotatorien
+ohne Futter nur **5 %** (<Setting key="saltwater.clownLarvaSurvival"/>), ein Gelege von 30 bringt also ein, zwei Junge. Wenn mit Rotatorien
 aufgezogene Larven sich niederlassen, meldet es das Protokoll (Fortschritt „Rotatorien-Aufzucht“).
 
 **Der Ablauf:** Phytoplankton und eine Rotatorien-Kultur ansetzen, sobald das Clownfisch-Paar laicht (die Eier brauchen
@@ -62,7 +62,7 @@ anderthalb Tage), Phytoplankton dosieren, dann jeden Tag eine Flasche Rotatorien
 
 ## Bezug
 
-* <ItemLink id="bettacraft:rotifer_culture" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 1 für 5 Smaragde; eins von etwa 5 in diesem Angebot (Config `features.sources.aquaristVillager`).
+* <ItemLink id="bettacraft:rotifer_culture" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 1 für 5 Smaragde; eins von etwa 5 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 
 Herstellung:
 

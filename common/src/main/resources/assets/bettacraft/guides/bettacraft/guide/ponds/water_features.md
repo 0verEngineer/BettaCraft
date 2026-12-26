@@ -53,7 +53,7 @@ A water spout or waterfall stone can take the look of a block: **right-click it 
 bricks, logs, also of other mods). One block is used up (not in creative); its shape stays, drawn with that block's textures.
 Another block swaps it and gives the old one back; the **pipe wrench** or a **sneak-click with an empty hand** takes it off,
 and breaking the feature drops it. Glass, leaves, slabs, blocks with a block entity and Bettacraft's own blocks are refused
-(they are placed as usual; sneak to place a block against a feature). Switch: `features.ponds.waterFeatureDisguise`.
+(they are placed as usual; sneak to place a block against a feature). Switch: <Setting key="features.ponds.waterFeatureDisguise"/>.
 
 ![A cascade in andesite, deepslate bricks and oak planks next to the plain one, and a disguised spout](../images/water_features_disguised.png)
 
@@ -61,13 +61,13 @@ and breaking the feature drops it. Glass, leaves, slabs, blocks with a block ent
 
 * **A pump side with the role "water feature":** set one side of the pond pump to this role (see the [pond pump](pond_pump.md)).
   The pipes at that side carry the water to every water feature on them. They **share the rate of the pipe**, each with at most
-  `ponds.waterFeatureFlow` mB/t (40 by default).
+  <Setting key="ponds.waterFeatureFlow"/> mB/t (40 by default).
 * **The outlet of a multiblock filter:** a water feature on the outlet's line is fed by the filter and runs on the filter's
   flow. The returning water falls through the feature into the pond.
 
 ## Effect and power
 
-Each running feature adds `ponds.waterFeatureOxygen` (5 by default) times its **weight** times its share of the full flow
+Each running feature adds <Setting key="ponds.waterFeatureOxygen"/> (5 by default) times its **weight** times its share of the full flow
 (flow / 40 mB/t, at most 1) to the pond's oxygen:
 
 | Feature | Weight |
@@ -76,7 +76,7 @@ Each running feature adds `ponds.waterFeatureOxygen` (5 by default) times its **
 | garden fountain | 1.5 |
 | cascade | 1 for the first stone, +0.5 for every further stone (at most 3) |
 
-With power costs (`power.costs` `EASY` or `HARD`) the pond pump takes `ponds.waterFeatureFe` (4 by default) FE/t for every
+With power costs (<Setting key="power.costs"/> `EASY` or `HARD`) the pond pump takes <Setting key="ponds.waterFeatureFe"/> (4 by default) FE/t for every
 feature it feeds (the pump has an FE store for it). Features fed by a filter cost nothing extra.
 
 ## States
@@ -88,7 +88,7 @@ The overlays (Jade, WTHIT, The One Probe) and the devices tab of the pond menu s
 * **No water:** the pond is too low, or the filter does not pump.
 * **The pump lacks FE:** with power costs the pump has too little energy.
 * **Its water does not fall into the pond:** the arc or the last step lands somewhere else.
-* **Switched off:** `features.ponds.waterFeatures` is off.
+* **Switched off:** <Setting key="features.ponds.waterFeatures"/> is off.
 
 With `features.ponds.waterFeatures = false` they are gone from the recipes and placed ones stand dry.
 

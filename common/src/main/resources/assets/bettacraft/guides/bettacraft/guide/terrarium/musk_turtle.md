@@ -43,6 +43,6 @@ On the land it slips into the water when you come running; hurt or after a bucke
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (config `features.turtles.wildSpawns`).
-* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in rivers, in groups of 1–2 (spawn weight 2) (config `features.turtles.wildSpawns`).
-* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wandering trader** (rare offers): 1 for 7 emeralds (config `features.turtles.enabled`).
+* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (setting <Setting key="features.turtles.wildSpawns"/>).
+* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wild** in rivers, in groups of 1–2 (spawn weight 2) (setting <Setting key="features.turtles.wildSpawns"/>).
+* <ItemLink id="bettacraft:musk_turtle_bucket" />: **Wandering trader** (rare offers): 1 for 7 emeralds (setting <Setting key="features.turtles.enabled"/>).

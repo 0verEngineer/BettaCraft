@@ -26,7 +26,7 @@ Stachelige Kämme laufen über seine Augen und den Rücken hinab; seine breiten 
 
 * Er **klettert die Glaswände hinauf** und hängt dort eine Weile kopfüber nach oben, dann kommt er wieder herunter; Steine und
   Holz klettert er senkrecht hinauf und mag die hohen Stellen des Landes.
-* Tagsüber versteckt er sich zwischen großen [Terrarienpflanzen](plants.md) und unter der Deko (`features.terrariumPlants.hiding`).
+* Tagsüber versteckt er sich zwischen großen [Terrarienpflanzen](plants.md) und unter der Deko (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## Zucht
 
@@ -39,4 +39,4 @@ Alle paar Tage häutet er sich (einen halben Tag blass und fleckig); in zu trock
 
 ## Bezug
 
-* <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** auf dem Boden von Dschungeln, einzeln (Spawn-Gewicht 3) (Config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:crested_gecko_box" />: **Wild** auf dem Boden von Dschungeln, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.terrariums.wildHerps"/>).

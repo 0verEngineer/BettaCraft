@@ -17,7 +17,7 @@ water does not suit); the [TDS meter and the pH drop test](../equipment/water_te
 
 * **TDS** (total dissolved solids, ppm): the minerals in the water. **Normal water has about 250 ppm** (any water of
   the world: a water bucket, a water source, rain; everything but [reverse osmosis water](../equipment/reverse_osmosis.md)
-  with 0 and [sea water](water_fluids.md)). Food and waste of the animals raise it slowly (`chemistry.tdsPerDay`,
+  with 0 and [sea water](water_fluids.md)). Food and waste of the animals raise it slowly (<Setting key="chemistry.tdsPerDay"/>,
   0.6 ppm a day in a normally stocked tank); evaporation leaves the minerals behind, so every top-off with normal
   water brings new ones (in hard water part of them settles as lime scale); water changes bring it back.
   <ItemLink id="bettacraft:remineralising_salt" /> raises it on purpose: one portion adds 400 ppm to a bucket of
@@ -43,7 +43,7 @@ water does not suit); the [TDS meter and the pH drop test](../equipment/water_te
 * Soft-water animals: top off with reverse osmosis water (it brings no minerals) or use [active soil](../interior/active_soil.md).
 
 Almond leaves colour the water with tannins (one leaf per water block colours it fully); they fade within about a
-week (`chemistry.leafHalfLifeDays`). Dry jungle leaves in a smoker, furnace or on a campfire to get them.
+week (<Setting key="chemistry.leafHalfLifeDays"/>). Dry jungle leaves in a smoker, furnace or on a campfire to get them.
 Laid on the floor of the interior as [leaf litter](../interior/decor/leaf_litter.md), leaves and alder cones keep giving
 off tannins.
 
@@ -73,7 +73,7 @@ The species pages list the range of every animal. Salt water is buffered by its 
 and the substrate hardly moves it; when the stony corals use the alkalinity up, it sinks (see
 [reef chemistry](../saltwater/reef_chemistry.md)).
 
-`features.waterChemistry.enabled` (common config) switches it all off: the values stand still and no animal minds them.
+<Setting key="features.waterChemistry.enabled"/> (common config) switches it all off: the values stand still and no animal minds them.
 
 ## Obtaining
 

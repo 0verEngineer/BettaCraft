@@ -48,7 +48,7 @@ Braucht eine **Laichhöhle** (Deko) und 27–30 °C. Jedes Männchen besetzt ein
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,21–0,25 % pro Schwung (etwa 1 von 395–468 Schwüngen).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 3) (Config `features.tankmates.wildSpawns`).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.wildSpawns"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: laicht in Höhlen, das Männchen bewacht.
 

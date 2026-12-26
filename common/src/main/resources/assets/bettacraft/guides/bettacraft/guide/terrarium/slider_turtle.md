@@ -51,5 +51,5 @@ On the land it slips into the water when you come running; hurt or after a bucke
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (config `features.turtles.wildSpawns`).
-* <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in rivers, in groups of 1–2 (spawn weight 3) (config `features.turtles.wildSpawns`).
+* <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in swamps, in groups of 1–2 (spawn weight 4) (setting <Setting key="features.turtles.wildSpawns"/>).
+* <ItemLink id="bettacraft:slider_turtle_bucket" />: **Wild** in rivers, in groups of 1–2 (spawn weight 3) (setting <Setting key="features.turtles.wildSpawns"/>).

@@ -48,7 +48,7 @@ Bettas gehen auf ihn los.
   erwachsen. Bettas jagen die Jungen.
 * **15 bis 26 °C**: kühler, als es ein Betta mag. In einem warmen Betta-Becken (26-28 °C) sind Krebse an ihrer Grenze.
 * Unter 40 % Wasserqualität leiden sie.
-* Besatz: 12 Krebse zählen wie ein Fisch (`stocking.crayfishPerFish`).
+* Besatz: 12 Krebse zählen wie ein Fisch (<Setting key="stocking.crayfishPerFish"/>).
 
 ## Verhalten
 
@@ -57,7 +57,7 @@ Zwei Krebse, die sich begegnen, heben die Scheren gegeneinander. Mehr: [Verhalte
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 2,5–2,8 % pro Schwung (etwa 1 von 35–41 Schwüngen).
-* **Wild** in Dschungelgewässern, in Gruppen von 2–5 (Spawn-Gewicht 2) (Config `features.invertebrates.wildSpawns`).
+* **Wild** in Dschungelgewässern, in Gruppen von 2–5 (Spawn-Gewicht 2) (Einstellung <Setting key="features.invertebrates.wildSpawns"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 5 Smaragde.
 * **Vermehrung** im Aquarium (Männchen und Weibchen).
 

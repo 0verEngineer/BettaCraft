@@ -49,8 +49,8 @@ Like a betta: at 26–29 °C the male builds a small foam nest under a leaf or f
 
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.47–0.55 % per swing (about 1 in 181–214 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.09–0.1 % per swing (about 1 in 988–1170 swings), 1–4 at a time.
-* **Wild** in swamps, in groups of 3–4 (spawn weight 3) (config `features.tankmates.gouramis`).
-* **Wild** in jungle water, in groups of 3–4 (spawn weight 1) (config `features.tankmates.gouramis`).
+* **Wild** in swamps, in groups of 3–4 (spawn weight 3) (setting <Setting key="features.tankmates.gouramis"/>).
+* **Wild** in jungle water, in groups of 3–4 (spawn weight 1) (setting <Setting key="features.tankmates.gouramis"/>).
 * **Wandering trader** (usual offers): 6 for 3 emeralds; one of 45 in this offer.
 * **[Breeding](breeding.md)**: Builds a foam nest.
 

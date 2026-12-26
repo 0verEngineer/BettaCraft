@@ -22,7 +22,7 @@ Was in die Kammern des [Multiblock-Filters](multiblock_filter.md) kommt:
 | <ItemLink id="bettacraft:activated_carbon" /> | 16 Wasserblöcke (chemisch) | verbraucht sich, dann ersetzen |
 | <ItemLink id="bettacraft:filter_peat" /> | 6 Wasserblöcke; macht das Wasser weich und senkt den [pH](../aquarium/water_chemistry.md) | verbraucht sich langsam |
 
-Medien verschmutzen, während der Filter läuft, schneller mit mehr Fischen (`multiblockFilter.dirtPerDay`). Tooltip und
+Medien verschmutzen, während der Filter läuft, schneller mit mehr Fischen (<Setting key="multiblockFilter.dirtPerDay"/>). Tooltip und
 Filter-Fenster zeigen den Schmutz; ein verstopfter Schwamm oder verstopfte Keramik reinigt noch ein Fünftel.
 
 **Reinigen:** Mit einem schmutzigen Schwamm oder Keramikröhrchen einen **Wasserkessel** rechtsklicken: das Medium ist
@@ -32,7 +32,7 @@ die [Tubifex-Zuchtschale](../food/tubifex_dish.md).
 
 **Automatik:** Trichter, Rohre und die Busse von ME und RS setzen ein frisches Medium in eine leere Kammer und nehmen ein
 Medium heraus, sobald es verbraucht ist (ganz verstopft bzw. aufgebraucht); ein Medium, das noch arbeitet, bleibt drin, so
-zieht ein Import-Bus das neue nicht gleich wieder heraus. Config-Schalter: `features.equipment.filterMediaAutomation`.
+zieht ein Import-Bus das neue nicht gleich wieder heraus. Config-Schalter: <Setting key="features.equipment.filterMediaAutomation"/>.
 
 ## Bezug
 

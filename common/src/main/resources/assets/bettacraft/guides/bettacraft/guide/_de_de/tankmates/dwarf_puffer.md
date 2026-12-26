@@ -41,17 +41,17 @@ Bei 25–28 °C streut ein Paar 5–15 Eier in feinfiedrige Pflanzen, Javamoos o
 
 ## Haltung
 
-* **Frisst Schnecken:** etwa eine Schnecke am Tag (`tankmates.behaviour.pufferSnailsPerDay`), zuerst Blasen- und Posthornschnecken; keine großen Apfelschnecken, Rennschnecken selten. Ein Kugelfisch ist das Mittel gegen eine Schneckenplage, und ein kleines Schneckenbecken ernährt ihn.
-* **Zähne:** Die schnabelartigen Zähne eines Kugelfischs wachsen ständig nach. Schnecken und [Schalenfutter](../food/food_variety.md) schleifen sie ab; nach 8 Tagen ohne beides (Config `tankmates.behaviour.pufferTeethDays`) sind sie zugewachsen: Der Kugelfisch ist gestresst und verweigert jedes weiche Futter, bis er wieder eine Schnecke oder Schalenfutter bekommt.
-* **Flossenzupfer:** geht an die langen Flossen von Bettas, Skalaren, Guramis und Guppymännchen: Sie fliehen, sind gestresst und verlieren Lebenspunkte (`tankmates.behaviour.finNipping`). Nicht mit Bettas.
+* **Frisst Schnecken:** etwa eine Schnecke am Tag (<Setting key="tankmates.behaviour.pufferSnailsPerDay"/>), zuerst Blasen- und Posthornschnecken; keine großen Apfelschnecken, Rennschnecken selten. Ein Kugelfisch ist das Mittel gegen eine Schneckenplage, und ein kleines Schneckenbecken ernährt ihn.
+* **Zähne:** Die schnabelartigen Zähne eines Kugelfischs wachsen ständig nach. Schnecken und [Schalenfutter](../food/food_variety.md) schleifen sie ab; nach 8 Tagen ohne beides (Config <Setting key="tankmates.behaviour.pufferTeethDays"/>) sind sie zugewachsen: Der Kugelfisch ist gestresst und verweigert jedes weiche Futter, bis er wieder eine Schnecke oder Schalenfutter bekommt.
+* **Flossenzupfer:** geht an die langen Flossen von Bettas, Skalaren, Guramis und Guppymännchen: Sie fliehen, sind gestresst und verlieren Lebenspunkte (<Setting key="tankmates.behaviour.finNipping"/>). Nicht mit Bettas.
 * Allein oder als kleine Artgruppe im bepflanzten Becken; es jagt die Jungfische und Garnelenjungen.
 
 ## Bezug
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,34–0,4 % pro Schwung (etwa 1 von 247–293 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Sümpfen: 0,23–0,28 % pro Schwung (etwa 1 von 362–428 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 3) (Config `features.tankmates.puffers`).
-* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.puffers`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.puffers"/>).
+* **Wild** in Sümpfen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.puffers"/>).
 * **Fahrender Händler** (übliche Angebote): 2 für 3 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

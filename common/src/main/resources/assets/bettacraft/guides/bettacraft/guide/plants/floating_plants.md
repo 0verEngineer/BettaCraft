@@ -65,5 +65,5 @@ give the male a good place for his bubble nest. Hornwort has no roots: its shoot
 
 ![The floating plants page of the tank menu](../images/menu_plants.png)
 
-All values can be changed in the server config (`floatingPlants.*`): growth speed (0 = no growth), most cover, dense
+All values can be changed in the server config (<Setting key="floatingPlants.*"/>): growth speed (0 = no growth), most cover, dense
 cover, waste uptake, breeding bonus, food on the leaves, the chances of the bottle and of fishing.

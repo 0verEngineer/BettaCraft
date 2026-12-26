@@ -47,8 +47,8 @@ Bei 25–27 °C streut ein Paar 10–30 Eier in feinfiedrige Pflanzen, Javamoos 
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,21–0,24 % pro Schwung (etwa 1 von 412–488 Schwüngen), 1–4 auf einmal.
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,26–0,3 % pro Schwung (etwa 1 von 329–390 Schwüngen), 1–4 auf einmal.
-* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Config `features.tankmates.communityFish`).
-* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 3) (Config `features.tankmates.communityFish`).
+* **Wild** in Flüssen, in Gruppen von 3–6 (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.communityFish"/>).
+* **Wild** in Dschungelgewässern, in Gruppen von 3–6 (Spawn-Gewicht 3) (Einstellung <Setting key="features.tankmates.communityFish"/>).
 * **Fahrender Händler** (übliche Angebote): 6 für 4 Smaragde; eins von 45 in diesem Angebot.
 * **[Zucht](breeding.md)**: Freilaicher (feinblättrige Pflanzen, Laichmop).
 

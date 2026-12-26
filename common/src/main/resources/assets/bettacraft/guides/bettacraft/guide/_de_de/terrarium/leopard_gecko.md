@@ -26,7 +26,7 @@ gelber, schwarz gefleckter Bodengecko mit dickem Schwanz (sein Fettspeicher) und
 | Futter | [Heimchen](feeder_insects.md) |
 | Besatz | 2 Bettas |
 
-* Tagsüber versteckt er sich unter der Deko und zwischen großen [Terrarienpflanzen](plants.md) (`features.terrariumPlants.hiding`).
+* Tagsüber versteckt er sich unter der Deko und zwischen großen [Terrarienpflanzen](plants.md) (<Setting key="features.terrariumPlants.hiding"/>).
 
 ## Zucht
 
@@ -41,4 +41,4 @@ Alle paar Tage häutet er sich: einen halben Tag blass und fleckig, er versteckt
 
 ## Bezug
 
-* <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in Wüsten und Tafelbergen, einzeln (Spawn-Gewicht 4) (Config `features.terrariums.wildHerps`).
+* <ItemLink id="bettacraft:leopard_gecko_box" />: **Wild** in Wüsten und Tafelbergen, einzeln (Spawn-Gewicht 4) (Einstellung <Setting key="features.terrariums.wildHerps"/>).

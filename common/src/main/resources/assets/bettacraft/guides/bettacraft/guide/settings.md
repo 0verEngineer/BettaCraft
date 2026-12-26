@@ -423,6 +423,657 @@ features to the tags of the waters above, so the biomes of biome mods count; whi
 * Operators: `/bettacraft algae <0..1> [radius]` sets the algae on the glass of every tank within the radius (in chunks,
   16) to that level, `0` cleans them (for trying how algae look and what they cost).
 
+## All settings
+
+Every option by its name in the config screen (Mods > Bettacraft > Config), its key in the file and its default. The other pages name the options only by their name; the client option *Technical details in the handbook* shows the key behind the name there too.
+
+**Server config (per world, `serverconfig/bettacraft-server.toml`)**
+
+| Option | Key | Default |
+|---|---|---|
+| Maximum size X | `tank.maxSizeX` | 16 |
+| Maximum size Y | `tank.maxSizeY` | 16 |
+| Maximum size Z | `tank.maxSizeZ` | 16 |
+| Free tank shapes | `tank.freeShapes` | true |
+| Maximum animals | `tank.maxEntities` | 64 |
+| Hard limit per water block | `tank.hardCapPerWaterBlock` | 6 |
+| Overcrowded per water block | `tank.overcrowdedPerWaterBlock` | 2 |
+| Minimum fill to insert | `tank.minFillToInsert` | 0.25 |
+| Air gap at the top | `tank.waterHeadroom` | 1 |
+| Protection against explosions and pistons | `tank.protectFromExplosionsAndPistons` | true |
+| Always allowed | `inhabitants.allow` | [] |
+| Never allowed | `inhabitants.deny` | [] |
+| Largest animal | `inhabitants.maxHitbox` | 0.8 |
+| No hostile mobs | `inhabitants.refuseHostile` | true |
+| Tadpoles growing up | `inhabitants.tadpoles` | LEAVE_AS_FROG |
+| Animals that grew too big | `inhabitants.outgrown` | BAG_IN_FRONT |
+| Care mode | `care.mode` | NORMAL |
+| Days until sick | `health.daysUntilSick` | 7.0 |
+| Sick days until death | `health.daysSickUntilDeath` | 14.0 |
+| Hungry after (days) | `health.hungryAfterDays` | 1.0 |
+| Multiplier for several problems | `health.bothBadMultiplier` | 2.0 |
+| Recovery per day | `health.recoveryPerDay` | 2.0 |
+| Enabled | `health.oldAge.enabled` | false |
+| Lifespan (years) | `health.oldAge.years` | 2.0 |
+| Days per year | `health.oldAge.daysPerYear` | 96 |
+| Time constant (days) | `temperature.tauDays` | 0.1 |
+| Lowest tolerated temperature | `temperature.toleratedMin` | 24.0 |
+| Highest tolerated temperature | `temperature.toleratedMax` | 30.0 |
+| Minimum temperature | `breeding.minTemp` | 26.0 |
+| Maximum temperature | `breeding.maxTemp` | 28.0 |
+| Conditioning by live food (days) | `breeding.conditioningDays` | 2.0 |
+| Days until ready | `breeding.readyDays` | 0.25 |
+| Nest building days | `breeding.nestBuildDays` | 0.25 |
+| Minimum eggs | `breeding.minEggs` | 8 |
+| Maximum eggs | `breeding.maxEggs` | 20 |
+| Minimum survival | `breeding.minSurvival` | 0.6 |
+| Maximum survival | `breeding.maxSurvival` | 0.9 |
+| Female cooldown (days) | `breeding.femaleCooldownDays` | 3.0 |
+| Female damage per day | `breeding.femaleDamagePerDay` | 2.0 |
+| Male eats fry per day | `breeding.maleEatsFryPerDay` | 0.3 |
+| Mutation chance | `breeding.mutationChance` | 0.01 |
+| Mirror training bonus | `breeding.mirrorReadinessBonus` | 1.25 |
+| Males fight | `combat.malesFight` | true |
+| Fight duration (days) | `combat.fightDays` | 1.0 |
+| Predator attacks per day | `combat.predatorAttacksPerDay` | 4.0 |
+| Healing per day | `combat.healPerDay` | 2.0 |
+| Fry per portion | `food.fryPerItem` | 20 |
+| Culture days | `food.cultureDays` | 1.0 |
+| Egg (days) | `stages.eggDays` | 0.5 |
+| Larva (days) | `stages.larvaDays` | 0.5 |
+| Fry (days) | `stages.fryDays` | 2.0 |
+| Juvenile (days) | `stages.juvenileDays` | 2.5 |
+| Subadult (days) | `stages.subadultDays` | 3.5 |
+| Default scale | `interior.defaultScale` | 16 |
+| Substrate costs a block | `interior.substrateCostsBlock` | true |
+| Trowel: floor blocks per block | `interior.trowelFloorsPerBlock` | 2 |
+| Trowel: fill area | `interior.trowelFillArea` | 64x64 |
+| Maximum rendered blocks | `interior.maxRenderedBlocks` | 262144 |
+| Sneak ticks to leave | `interior.leaveSneakTicks` | 60 |
+| Look up to leave (degrees) | `interior.leaveLookUpDegrees` | 60 |
+| Sync range | `interior.syncRange` | 96 |
+| Interior building per tick (ms) | `interior.preparationBudgetMs` | 8 |
+| Artemia cysts from sand | `drops.artemiaFromSandChance` | 0.04 |
+| Water quality on | `waterQuality.qualityEnabled` | true |
+| Loss per day | `waterQuality.baseDeclinePerDay` | 0.01 |
+| Loss per animal | `waterQuality.declinePerAnimalPerDay` | 0.04 |
+| Loss per overfed portion | `waterQuality.declinePerOverfedPortion` | 0.01 |
+| Filter efficiency | `waterQuality.filterEfficiency` | 0.8 |
+| External filter capacity | `waterQuality.externalFilterBlocks` | 32 |
+| Internal filter capacity | `waterQuality.internalFilterBlocks` | 16 |
+| Bad below | `waterQuality.badBelow` | 0.35 |
+| Growth speed | `floatingPlants.growthSpeed` | 1.0 |
+| Most cover | `floatingPlants.maxCoverage` | 0.6 |
+| Dense cover from | `floatingPlants.denseCoverFrom` | 0.5 |
+| Waste uptake | `floatingPlants.wasteUptake` | 0.04 |
+| Breeding bonus of plants | `floatingPlants.breedingBonus` | 1.15 |
+| Food on the leaves | `floatingPlants.pelletsOnLeaves` | 0.25 |
+| Most plants per tank | `floatingPlants.maxPerTank` | 256 |
+| Duckweed from swamp water | `floatingPlants.bottleDuckweedChance` | 0.15 |
+| Floating plants from fishing | `floatingPlants.fishingChance` | 0.06 |
+| Growth speed | `interiorPlants.plantGrowthSpeed` | 1.0 |
+| Waste uptake | `interiorPlants.plantWasteUptake` | 0.5 |
+| Breeding bonus of plants | `interiorPlants.plantBreedingBonus` | 1.1 |
+| Hiding spots | `interiorPlants.hidingSpots` | 0.6 |
+| Most plants per tank | `interiorPlants.maxPlantsPerTank` | 48 |
+| Plants of other mods | `interiorPlants.foreignPlantFactor` | 0.6 |
+| Side shoots and runners | `interiorPlants.plantsSpread` | true |
+| Aquarium plants from fishing | `interiorPlants.plantFishingChance` | 0.05 |
+| Cuttings from swamp water | `interiorPlants.bottleCuttingChance` | 0.05 |
+| Java moss from moss blocks | `interiorPlants.mossChance` | 0.5 |
+| Plants in the net | `interiorPlants.netPlantShare` | 0.2 |
+| Net plants in rivers | `interiorPlants.netPlantsRiver` | [vallisneria=45, monte_carlo=20, java_… |
+| Net plants in jungle water | `interiorPlants.netPlantsJungle` | [amazon_sword=45, alternanthera_reinec… |
+| Net plants in swamps | `interiorPlants.netPlantsSwamp` | [monte_carlo=25, alternanthera_reineck… |
+| Fishing plants in jungles | `interiorPlants.fishingPlantsJungle` | [java_fern=30, anubias_nana=30, buceph… |
+| Fishing plants in rivers | `interiorPlants.fishingPlantsRiver` | [java_fern=30, anubias_nana=30, buceph… |
+| Fishing plants in swamps | `interiorPlants.fishingPlantsSwamp` | [cryptocoryne_wendtii_green=35, crypto… |
+| Fishing plants in mangrove swamps | `interiorPlants.fishingPlantsMangrove` | [cryptocoryne_wendtii_green=35, crypto… |
+| Evaporation on | `evaporation.evaporationEnabled` | true |
+| mB per block and day | `evaporation.mbPerBlockPerDay` | 20.0 |
+| Power costs | `power.costs` | OFF |
+| Heater FE per water block | `power.heaterFePerBlock` | 8.0 |
+| Cooler FE per water block | `power.coolerFePerBlock` | 8.0 |
+| Filter FE per tick | `power.filterFePerTick` | 10 |
+| Light FE per tick | `power.lightFePerTick` | 4 |
+| Store per water block | `power.storePerWaterBlock` | 80000 |
+| Store per cabinet | `power.storePerCabinet` | 20000 |
+| FE per crank click | `power.crankFePerClick` | 6500 |
+| Air pump FE per air stone | `aeration.airPumpFePerOutlet` | 2.0 |
+| Air stones per pump | `aeration.outletsPerPump` | 4 |
+| Air stone exchange | `aeration.airStoneExchange` | 30.0 |
+| Sponge filter exchange | `aeration.spongeFilterExchange` | 15.0 |
+| Filter exchange | `aeration.filterExchange` | 6.0 |
+| Flow pump exchange | `aeration.flowPumpExchange` | 8.0 |
+| Surface exchange | `aeration.surfaceExchange` | 2.0 |
+| Oxygen use per fish | `aeration.oxygenPerAnimal` | 6.0 |
+| Oxygen from plants | `aeration.plantOxygen` | 8.0 |
+| Oxygen stress below | `aeration.oxygenStressBelow` | 3.5 |
+| Labyrinth fish stress below | `aeration.labyrinthStressBelow` | 1.0 |
+| Sponge filter cleans | `internalFilters.spongeFilterBlocks` | 12 |
+| Corner filter cleans | `internalFilters.cornerFilterBlocks` | 20 |
+| Young animals sucked in per day | `internalFilters.fryIntakePerDay` | 0.15 |
+| LED panel boost | `lights.panelBoost` | 2.5 |
+| High-power LED boost | `lights.highPowerBoost` | 5.0 |
+| Water change difficulty | `waterchange.difficulty` | NORMAL |
+| Nitrate stress from | `waterchange.nitrateStressFrom` | 50.0 |
+| Nitrate dangerous from | `waterchange.nitrateLethalFrom` | 120.0 |
+| Nitrate uptake of plants | `waterchange.plantUptake` | 1.2 |
+| Normal stocking | `waterchange.referenceFishPerBlock` | 0.5 |
+| TDS per day | `chemistry.tdsPerDay` | 0.6 |
+| Remineralising salt | `chemistry.remineraliserPpm` | 400.0 |
+| Almond leaf strength | `chemistry.leafBlocks` | 1.0 |
+| Almond leaf half-life | `chemistry.leafHalfLifeDays` | 7.0 |
+| CO2 per bubble | `co2Dosing.co2PerBubble` | 150.0 |
+| CO2 stress from | `co2Dosing.co2StressFrom` | 35.0 |
+| CO2 lethal from | `co2Dosing.co2LethalFrom` | 50.0 |
+| CO2 breath | `co2Dosing.co2Breath` | 2.0 |
+| CO2 plant uptake | `co2Dosing.co2PlantUptake` | 30.0 |
+| Bio CO2 bubbles | `co2Dosing.bioCo2Bubbles` | 1.0 |
+| Bio CO2 days | `co2Dosing.bioCo2Days` | 4.0 |
+| Cylinder size | `co2Dosing.cylinderBubbleDays` | 60.0 |
+| Filling time | `co2Dosing.stationTicksPerCylinder` | 24000 |
+| Compressor FE | `co2Dosing.stationFe` | 20 |
+| Foreign CO2 per cylinder | `co2Dosing.foreignCo2Mb` | 1000 |
+| RO water per tick | `osmosis.roRate` | 1.0 |
+| Pressure pump boost | `osmosis.roPumpBoost` | 4.0 |
+| Pressure pump FE | `osmosis.roPumpFe` | 20 |
+| Waste water | `osmosis.roWastePerPart` | 3.0 |
+| Membrane life | `osmosis.roMembraneBuckets` | 128.0 |
+| Prefilter life | `osmosis.roPrefilterBuckets` | 32.0 |
+| Calcium per mL | `dosing.calciumPerMl` | 2.0 |
+| Alkalinity per mL | `dosing.alkalinityPerMl` | 0.07 |
+| Magnesium per mL | `dosing.magnesiumPerMl` | 4.0 |
+| Trace elements per mL | `dosing.tracePerMl` | 0.15 |
+| Magnesium loss | `dosing.magnesiumDropPerDay` | 1.0 |
+| Trace element use | `dosing.traceUsePerDay` | 0.04 |
+| Canister size | `dosing.canisterMl` | 500 |
+| Most mL per day | `dosing.maxMlPerDay` | 100 |
+| Glass pipe throughput | `pipes.glassPipeRate` | 50 |
+| Stainless steel pipe throughput | `pipes.steelPipeRate` | 250 |
+| Water pump rate | `pipes.pumpRate` | 200 |
+| Water pump FE | `pipes.pumpFePerTick` | 8 |
+| Melt time | `crucible.meltTicks` | 200 |
+| Crucible FE | `crucible.fePerTick` | 20 |
+| Filter sponge cleans | `multiblockFilter.spongeBlocks` | 12 |
+| Ceramic rings clean | `multiblockFilter.ceramicBlocks` | 24 |
+| Activated carbon cleans | `multiblockFilter.carbonBlocks` | 16 |
+| Filter peat cleans | `multiblockFilter.peatBlocks` | 6 |
+| Media clog per day | `multiblockFilter.dirtPerDay` | 0.04 |
+| Most filter chambers | `multiblockFilter.maxChambers` | 16 |
+| Larva tub days | `foodBreeding.larvaTubDays` | 2.0 |
+| Larvae per batch | `foodBreeding.larvaTubYield` | 3 |
+| Hatchery days | `foodBreeding.hatcheryDays` | 1.0 |
+| Nauplii per batch | `foodBreeding.hatcheryYield` | 2 |
+| Tubifex growth days | `liveFood.tubifexDays` | 4.0 |
+| Tubifex dish room | `liveFood.tubifexRoom` | 8 |
+| Daphnia growth days | `liveFood.daphniaDays` | 3.0 |
+| Daphnia barrel room | `liveFood.daphniaRoom` | 16 |
+| Days until a crowded culture collapses | `liveFood.crowdedDays` | 1.0 |
+| Tubifex conditioning | `liveFood.tubifexConditioning` | 2.0 |
+| Stress of poor tubifex | `liveFood.poorTubifexStress` | 0.5 |
+| Daphnia in swamp water | `liveFood.bottleDaphniaChance` | 0.08 |
+| Live food pump FE per portion | `liveFood.pumpFePerPortion` | 200 |
+| Ticks per batch | `foodMaking.ticksPerBatch` | 200 |
+| Spring ticks | `foodMaking.springTicks` | 24000 |
+| Winds to a full spring | `foodMaking.windsToFull` | 25 |
+| Food maker FE per tick | `foodMaking.makerFePerTick` | 10 |
+| Ticks per charge | `winding.ticksPerCharge` | 24000 |
+| Crank clicks per charge | `winding.clicksPerCharge` | 25 |
+| Multiblock filter charges | `winding.multiblockFilterCharges` | 6.0 |
+| Reverse osmosis charges | `winding.osmosisCharges` | 1.0 |
+| Water change controller charges | `winding.waterChangerCharges` | 1.0 |
+| Water pump charges | `winding.waterPumpCharges` | 1.0 |
+| Fertilizer maker charges | `winding.fertilizerMakerCharges` | 1.0 |
+| Full speed (RPM) | `createDrive.fullSpeedRpm` | 64 |
+| FE per tick per input | `createDrive.fePerTickPerInput` | 256 |
+| Limit per tank (FE/t) | `createDrive.maxFePerTickPerTank` | 1024 |
+| Stress per FE/t | `createDrive.stressPerFe` | 2.0 |
+| Idle stress per RPM | `createDrive.idleStressPerRpm` | 0.5 |
+| Cabinet sides for the shaft | `createDrive.cabinetSides` | [back, left, right, front, bottom] |
+| Drive adapter on the road: full speed (blocks/s) | `createTravel.dynamoFullSpeed` | 8.0 |
+| FE per battery on the road | `createTravel.batteryFePerTick` | 256 |
+| Water blocks per portion | `fertilizer.portionWaterBlocks` | 4.0 |
+| Fertilizer loss per day | `fertilizer.fertilizerDecayPerDay` | 0.05 |
+| Plant use per day | `fertilizer.plantUsePerDay` | 0.5 |
+| Growth boost | `fertilizer.growthBoost` | 0.5 |
+| Overdosed from | `fertilizer.overdoseAt` | 1.5 |
+| Algae when overdosed | `fertilizer.overdoseAlgae` | 3.0 |
+| Piped fertilizer up to | `fertilizer.pipeUpTo` | 1.0 |
+| Fertilizer maker ticks per batch | `fertilizer.fertilizerTicksPerBatch` | 200 |
+| Fertilizer maker FE per tick | `fertilizer.fertilizerFePerTick` | 10 |
+| Days a fish remembers its food | `diet.varietyDays` | 3.0 |
+| Food kinds for a varied diet | `diet.varietyGroups` | 3 |
+| Recovery with a varied diet | `diet.varietyRecovery` | 1.5 |
+| Poor food: hungry sooner | `diet.poorFoodFedDays` | 0.5 |
+| Shrimp food strength | `diet.shrimpFoodFactor` | 2.0 |
+| Monitor range | `monitor.range` | 32 |
+| Monitor FE per block | `monitor.fePerBlock` | 1 |
+| Small animals per tank | `invertebrates.maxCrittersPerTank` | 200 |
+| Shrimp breeding | `invertebrates.shrimpBreeding` | 1.0 |
+| Crayfish breeding | `invertebrates.crayfishBreeding` | 1.0 |
+| Snail breeding | `invertebrates.snailBreeding` | 1.0 |
+| Bettas hunt shrimp | `invertebrates.bettasHuntShrimp` | true |
+| Small animals a big crayfish catches | `invertebrates.bigCrayfishPreyPerDay` | 0.4 |
+| Fish a big crayfish goes for | `invertebrates.bigCrayfishFishPerDay` | 0.15 |
+| Plants a big crayfish damages | `invertebrates.bigCrayfishPlantsPerDay` | 0.3 |
+| Axolotl breeding | `invertebrates.axolotlBreeding` | 1.0 |
+| Axolotl egg days | `invertebrates.axolotlEggDays` | 1.5 |
+| Axolotl heat damage | `invertebrates.axolotlHeatDamage` | 1.0 |
+| Biofilm per water block | `invertebrates.biofilmPerWaterBlock` | 0.03 |
+| Net catch chance | `invertebrates.netCatchChance` | 0.3 |
+| Net cooldown | `invertebrates.netCooldownTicks` | 40 |
+| Snails in mud | `invertebrates.mudSnailChance` | 0.08 |
+| Frog food with bettas | `frogs.frogFoodShareWithBettas` | 0.4 |
+| Frog air (minutes) | `frogs.frogAirMinutes` | 2.0 |
+| Frogs starve after (days) | `frogs.frogStarveDays` | 4.0 |
+| Frog breeding speed | `frogs.frogBreedingSpeed` | 1.0 |
+| Frog spawn: days to hatch | `frogs.frogSpawnHatchDays` | 2.0 |
+| Tadpole days | `frogs.tadpoleDays` | 6.0 |
+| Froglet days | `frogs.frogletDays` | 4.0 |
+| Most tadpoles per tank | `frogs.maxTadpoles` | 40 |
+| Snails per fish | `stocking.snailsPerFish` | 50 |
+| Shrimp per fish | `stocking.shrimpPerFish` | 25 |
+| Crayfish per fish | `stocking.crayfishPerFish` | 12 |
+| Frogs per fish | `stocking.frogsPerFish` | 1.0 |
+| Egg (share of a fish) | `stocking.eggStocking` | 0.0 |
+| Larva (share of a fish) | `stocking.larvaStocking` | 0.0 |
+| Fry (share of a fish) | `stocking.fryStocking` | 0.02 |
+| Juvenile (share of a fish) | `stocking.juvenileStocking` | 0.1 |
+| Subadult (share of a fish) | `stocking.subadultStocking` | 0.3 |
+| Algae growth | `algae.algaeGrowthSpeed` | 0.25 |
+| Cleaning crew | `algae.cleanerStrength` | 1.0 |
+| Breeding speed | `tankmates.breeding.tankmateBreedingSpeed` | 1.0 |
+| Egg development speed | `tankmates.breeding.clutchSpeed` | 1.0 |
+| Gestation (days) | `tankmates.breeding.gestationDays` | 3.0 |
+| Most fry per clutch | `tankmates.breeding.maxFryPerClutch` | 20 |
+| Breeding box capacity | `tankmates.breeding.breedingBoxCapacity` | 20 |
+| Water changes cool the tank | `tankmates.breeding.waterChangeCools` | true |
+| Cool water change: share | `tankmates.breeding.coolChangeShare` | 0.25 |
+| Cool water change: degrees | `tankmates.breeding.coolChangeDrop` | 1.5 |
+| Fry hunted per day | `tankmates.behaviour.fryEatenPerDay` | 0.5 |
+| Eggs eaten per day | `tankmates.behaviour.eggsEatenPerDay` | 1.5 |
+| Stress in small shoals | `tankmates.behaviour.shoalStress` | true |
+| Betta aggression | `tankmates.behaviour.bettaAggression` | 1.0 |
+| Snails a loach eats | `tankmates.behaviour.clownLoachSnailsPerDay` | 0.5 |
+| Small fish an angelfish eats | `tankmates.behaviour.angelfishPreyPerDay` | 0.3 |
+| Cichlid brood defence | `tankmates.behaviour.broodDefence` | 1.0 |
+| Snails a puffer eats | `tankmates.behaviour.pufferSnailsPerDay` | 1.0 |
+| Days until a puffer's teeth overgrow | `tankmates.behaviour.pufferTeethDays` | 8.0 |
+| Fin nipping | `tankmates.behaviour.finNipping` | 0.6 |
+| Food for the bottom fish | `tankmates.behaviour.bottomFoodShare` | 0.6 |
+| Stocking factor | `tankmates.behaviour.tankmateStockingFactor` | 1.0 |
+| Fish in the net | `tankmates.behaviour.netFishShare` | 0.4 |
+| Salt shock | `saltwater.salinityShock` | 1.0 |
+| Refuse deadly water | `saltwater.refuseDeadlyWater` | true |
+| Sea water from the ocean | `saltwater.oceanWaterIsSalty` | true |
+| Salt and foreign animals | `saltwater.foreignAnimals` | LENIENT |
+| Vanilla corals need salt | `saltwater.vanillaCoralsNeedSalt` | false |
+| Protein skimmer capacity | `saltwater.skimmerBlocks` | 48 |
+| Live rock capacity | `saltwater.liveRockBlocks` | 24.0 |
+| Flow pump capacity | `saltwater.pumpFlowBlocks` | 24 |
+| Coral growth speed | `saltwater.coralGrowthSpeed` | 1.0 |
+| Calcium per growth stage | `saltwater.calciumPerStage` | 40.0 |
+| Calcium per dose | `saltwater.calciumPerDose` | 200.0 |
+| Reef fish in the net | `saltwater.reefNetFishShare` | 0.4 |
+| Copepods per live rock | `saltwater.copepodsPerLiveRock` | 24.0 |
+| Copepods of a mandarin per day | `saltwater.mandarinCopepodsPerDay` | 1.0 |
+| Clownfish larva days | `saltwater.clownLarvaDays` | 3.0 |
+| Clownfish larvae surviving without food | `saltwater.clownLarvaSurvival` | 0.05 |
+| Highest flow for seahorses | `seahorses.maxFlow` | 0.6 |
+| Seahorses need hitching posts | `seahorses.needHitchingPosts` | true |
+| Seahorse feedings per day | `seahorses.feedingsPerDay` | 2.0 |
+| Seahorse food share next to fast fish | `seahorses.foodShareWithFastFish` | 0.35 |
+| Fast fish harass seahorses | `seahorses.harassedByFastFish` | true |
+| Days in the brood pouch | `seahorses.pouchDays` | 4.0 |
+| Beautiful wild animals | `wildlife.beautifulWildChance` | 0.03 |
+| Mutations of the other animals | `wildlife.otherMutationChance` | 0.003 |
+| Genes always visible | `wildlife.genesAlwaysVisible` | false |
+| Wild fish nearby at most | `wildlife.wildFishNearby` | 6 |
+| Wild small animals nearby at most | `wildlife.wildCrittersNearby` | 8 |
+| Spawn pass interval | `wildlife.spawnPassInterval` | 200 |
+| Wild fish per player at most | `wildlife.spawnPassPerPlayer` | 10 |
+| Wild small animals per player at most | `wildlife.spawnPassCrittersPerPlayer` | 12 |
+| Big tank: maximum size X | `bigTankRules.bigMaxSizeX` | 32 |
+| Big tank: maximum size Y | `bigTankRules.bigMaxSizeY` | 16 |
+| Big tank: maximum size Z | `bigTankRules.bigMaxSizeZ` | 32 |
+| Interior scale 8 above | `bigTankRules.interiorScale8Above` | 16 |
+| Interior scale 4 above | `bigTankRules.interiorScale4Above` | 32 |
+| Longer side per metre | `bigAnimalRules.longSidePerMetre` | 12.0 |
+| Shorter side per metre | `bigAnimalRules.shortSidePerMetre` | 6.0 |
+| Height per metre | `bigAnimalRules.heightPerMetre` | 3.0 |
+| Water per cubic metre | `bigAnimalRules.waterPerCubicMetre` | 100.0 |
+| Dolphin hungry after | `bigAnimalRules.dolphinHungryDays` | 2.0 |
+| Wild big animals nearby | `bigAnimalRules.bigWildNearby` | 1 |
+| Big animal spawn chance | `bigAnimalRules.bigSpawnChance` | 0.25 |
+| Transport tub slowness | `bigAnimalRules.tubSlowness` | 0.35 |
+| Large net chance | `bigAnimalRules.largeNetChance` | 0.04 |
+| Steel leader chance | `bigAnimalRules.steelLeaderChance` | 0.05 |
+| Paludarium from land share | `terrarium.paludariumLandShare` | 0.15 |
+| Terrarium from land share | `terrarium.terrariumLandShare` | 0.9 |
+| Heat mat lift | `terrarium.heatMatLift` | 8.0 |
+| Basking lamp: air warming | `terrarium.baskingLampAir` | 4.0 |
+| Basking spot warmer by | `terrarium.baskingSpotLift` | 12.0 |
+| Basking lamp UV | `terrarium.baskingLampUv` | 5.0 |
+| Sunlight UV | `terrarium.sunUv` | 3.0 |
+| Mister humidity | `terrarium.misterHumidity` | 40.0 |
+| Humidity from water | `terrarium.waterHumidity` | 35.0 |
+| Humidity from plants | `terrarium.plantHumidity` | 15.0 |
+| Air temperature time constant | `terrarium.airTauDays` | 0.05 |
+| Humidity time constant | `terrarium.humidityTauDays` | 0.03 |
+| Mister water use | `terrarium.misterMbPerSecond` | 2.0 |
+| Harm after | `terrarium.harmAfterDays` | 1.0 |
+| Brumation | `terrarium.brumation` | true |
+| Brumation below | `terrarium.brumationBelow` | 12.0 |
+| Incubation speed | `terrarium.incubationSpeed` | 1.0 |
+| Days between clutches | `terrarium.clutchIntervalDays` | 4.0 |
+| Mob jar: health at most | `terrarium.mobCatchHealth` | 0.25 |
+| Undead burn without a lid | `terrarium.mobUndeadBurn` | false |
+| Mobs in glass breed | `terrarium.mobBreeding` | true |
+| Terrarium box: more animals | `terrarium.boxAllow` | [] |
+| Heat mat FE per tick | `terrarium.heatMatFePerTick` | 4.0 |
+| Mister FE per tick | `terrarium.misterFePerTick` | 6.0 |
+| Breeding speed | `foreign.foreignBreedingSpeed` | 1.0 |
+| Health timer speed | `foreign.foreignHealthSpeed` | 1.0 |
+| Betta size | `sizes.betta` | NORMAL |
+| Water per sump | `sump.sumpWaterBlocks` | 0.5 |
+| Nitrate per Chaetomorpha | `sump.refugiumNitratePerAlgae` | 0.6 |
+| Chaetomorpha doubling (days) | `sump.chaetoDoublingDays` | 4.0 |
+| Calcium of the calcium reactor per day | `sump.calciumReactorCalciumPerDay` | 40.0 |
+| Coral rubble of the calcium reactor per day | `sump.calciumReactorRubblePerDay` | 2.0 |
+| Insects for the archerfish per day | `brackish.archerfishInsectsPerDay` | 6.0 |
+| Archerfish splashes players | `brackish.archerfishSplashChance` | 0.02 |
+| Larva days of the Amano shrimp | `brackish.amanoLarvaDays` | 3.0 |
+| Amano larvae in fresh water (days) | `brackish.amanoFreshLarvaDays` | 1.0 |
+| Survival of the Amano larvae | `brackish.amanoLarvaSurvival` | 0.35 |
+| Days per mangrove growth stage | `brackish.mangroveStageDays` | 1.5 |
+| Own tanks before he comes | `hiredAquarist.minOwnTanks` | 3 |
+| Arrival near own tanks | `hiredAquarist.arrivalRadius` | 32 |
+| Return after at least (days) | `hiredAquarist.returnDaysMin` | 5 |
+| Return after at most (days) | `hiredAquarist.returnDaysMax` | 10 |
+| Waits for an answer (days) | `hiredAquarist.offerDays` | 1.0 |
+| Tanks per aquarist | `hiredAquarist.maxTanksCared` | 16 |
+| Work radius | `hiredAquarist.workRadius` | 32 |
+| Home radius | `hiredAquarist.homeRadius` | 32 |
+| Wage | `hiredAquarist.wage` | true |
+| Wage in emeralds | `hiredAquarist.wageEmeralds` | 1 |
+| Wage in food | `hiredAquarist.wageFood` | 3 |
+| Leaves after (days without wage) | `hiredAquarist.unpaidDaysUntilLeave` | 3 |
+| Work speed without wage | `hiredAquarist.unpaidWorkSpeed` | 0.5 |
+| FTB Teams: team tanks | `hiredAquarist.ftbTeams` | true |
+| Aquarists per player | `hiredAquarist.maxAquarists` | 3 |
+| Days before a friend | `hiredAquarist.friendAfterDays` | 7 |
+| Tanks per aquarist | `hiredAquarist.tanksPerAquarist` | 3 |
+| Days without trouble | `hiredAquarist.friendCalmDays` | 3 |
+| Days a friend waits for a home | `hiredAquarist.friendHomeGraceDays` | 5 |
+| Give the handbook | `guide.giveBook` | ON_FIRST_CATCH_OR_CRAFT |
+| Largest pond | `ponds.maxWaterBlocks` | 1024 |
+| Scan interval | `ponds.rescanTicks` | 100 |
+| Thermal inertia of ponds | `ponds.temperatureTauDays` | 1.0 |
+| Temperature without weather | `ponds.mildTemperature` | 18.0 |
+| Rain | `ponds.rainPerDay` | 30.0 |
+| Evaporation | `ponds.evaporationPerDay` | 4.0 |
+| Low level | `ponds.lowLevelBelow` | 40 |
+| Pump filter | `ponds.pumpFilterBlocks` | 16 |
+| Multiblock filter in a pond | `ponds.multiblockFilterFactor` | 3.0 |
+| Water feature oxygen | `ponds.waterFeatureOxygen` | 5.0 |
+| Water feature flow | `ponds.waterFeatureFlow` | 40 |
+| Water feature FE | `ponds.waterFeatureFe` | 4 |
+| No natural spawns in ponds | `ponds.blockNaturalSpawns` | true |
+| Self-cleaning | `ponds.naturalCleaning` | 0.25 |
+| Cleaning by plants | `ponds.plantCleaning` | 2.0 |
+| Water per fish | `ponds.blocksPerFish` | 4.0 |
+| Most animals per pond | `ponds.maxAnimals` | 96 |
+| Interior snapshots on disk | `performance.interiorSnapshots` | true |
+| Calmer fish AI far from players | `performance.throttleFarFishAi` | true |
+| Time in unloaded chunks | `simulateUnloadedTime` | false |
+
+**Common config (`config/bettacraft-common.toml`: feature switches, debug log)**
+
+| Option | Key | Default |
+|---|---|---|
+| Preset | `preset` | CUSTOM |
+| Keep despite the preset | `presetKeep` | [] |
+| Spawn weight | `spawn.weight` | 8 |
+| Minimum group size | `spawn.minGroupSize` | 1 |
+| Maximum group size | `spawn.maxGroupSize` | 2 |
+| Spawn weight of wild fish | `spawn.wildFishWeight` | 5 |
+| Spawn weight of wild small animals | `spawn.wildCritterWeight` | 6 |
+| Wild plant frequency | `spawn.wildPlantFrequency` | 1.0 |
+| Big animal spawn weight | `spawn.bigAnimalWeight` | 1 |
+| Fish bag recipe | `recipes.fishBag` | AUTO |
+| Overlay mod | `compat.overlayProvider` | AUTO |
+| Bettas | `features.bettas.enabled` | true |
+| Wild bettas spawn | `features.bettas.wildSpawns` | true |
+| Wild betta species | `features.bettas.wildSpecies` | true |
+| Breeding | `features.breeding.enabled` | true |
+| Mutations of every animal | `features.breeding.mutations` | true |
+| Beautiful wild colours | `features.breeding.wildColors` | true |
+| Magnifier | `features.breeding.magnifier` | true |
+| Filters suck in young animals | `features.breeding.fryIntake` | true |
+| Tank interior | `features.interior.enabled` | true |
+| Path finding in the interior | `features.interior.pathfinding` | true |
+| Clean up removed interiors | `features.interior.cleanup` | true |
+| Substrate trowel | `features.interior.substrateTrowel` | true |
+| Floating plants | `features.floatingPlants.enabled` | true |
+| Wild floating plants | `features.floatingPlants.wildPlants` | true |
+| Aquarium plants | `features.aquaticPlants.enabled` | true |
+| Wild aquarium plants | `features.aquaticPlants.wildPlants` | true |
+| Plants with the net | `features.aquaticPlants.netCatches` | true |
+| Rolling Marimo balls | `features.aquaticPlants.marimoRolling` | true |
+| Epiphytes and mosses on block sides | `features.aquaticPlants.epiphyteSides` | true |
+| Plants of Minecraft and other mods work | `features.aquaticPlants.foreignPlants` | true |
+| Algae | `features.algae.enabled` | true |
+| Shrimp, snails and crayfish | `features.invertebrates.enabled` | true |
+| Wild small animals in the world | `features.invertebrates.wildSpawns` | true |
+| Caridina bee shrimp | `features.invertebrates.caridina` | true |
+| Sulawesi animals | `features.invertebrates.sulawesi` | true |
+| Big crayfish | `features.invertebrates.bigCrayfish` | true |
+| Snail colours | `features.invertebrates.snailColors` | true |
+| List of single small animals | `features.invertebrates.animalList` | true |
+| Dwarf clawed frogs | `features.frogs.enabled` | true |
+| Wild frogs spawn | `features.frogs.wildSpawns` | true |
+| Frog breeding | `features.frogs.breeding` | true |
+| Tankmate fish | `features.tankmates.enabled` | true |
+| Wild tankmates spawn | `features.tankmates.wildSpawns` | true |
+| Schools in the wild | `features.tankmates.wildSchools` | true |
+| Guppy and endler genetics | `features.tankmates.livebearerGenetics` | true |
+| Green neon tetra | `features.tankmates.greenNeonTetra` | true |
+| Cichlids | `features.tankmates.cichlids` | true |
+| Puffers | `features.tankmates.puffers` | true |
+| Barbs and loaches | `features.tankmates.barbsAndLoaches` | true |
+| More community fish | `features.tankmates.communityFish` | true |
+| Gouramis | `features.tankmates.gouramis` | true |
+| Bred forms of tetras and corydoras | `features.tankmates.tetraCoryForms` | true |
+| Killifish | `features.tankmates.killifish` | true |
+| More bottom fish | `features.tankmates.moreBottomFish` | true |
+| Salt water | `features.saltwater.enabled` | true |
+| Reef fish | `features.saltwater.reefFish` | true |
+| Seahorses | `features.saltwater.seahorses` | true |
+| More reef animals | `features.saltwater.moreReefAnimals` | true |
+| Clownfish larvae and their food chain | `features.saltwater.larvaRearing` | true |
+| Corals | `features.corals.enabled` | true |
+| Wild corals on the reefs | `features.corals.wildCorals` | true |
+| Reef dosing | `features.corals.reefDosing` | true |
+| Vanilla and mod animals | `features.foreignAnimals.enabled` | true |
+| Care for animals of other mods | `features.foreignAnimals.care` | true |
+| Breeding of animals of other mods | `features.foreignAnimals.breeding` | true |
+| Suppress their own breeding | `features.foreignAnimals.suppressOwnBreeding` | true |
+| Axolotl care | `features.foreignAnimals.axolotlCare` | true |
+| Land and marsh animals of other mods | `features.foreignAnimals.terrarium` | true |
+| Minecraft animals as terrarium pets | `features.foreignAnimals.vanillaPets` | true |
+| Power (FE) | `features.power.enabled` | true |
+| Power regulator | `features.power.regulator` | true |
+| Winding with the crank | `features.power.winding` | true |
+| Joined cabinets add to the tank's store | `features.power.cabinetSharedSpring` | true |
+| Crank charges the tank's store | `features.power.tankCrank` | true |
+| Catch guard | `features.equipment.catchGuard` | true |
+| Break protection | `features.equipment.breakProtection` | true |
+| Tank users | `features.equipment.tankUsers` | true |
+| Clip-on feeder | `features.equipment.clipOnFeeder` | true |
+| Stone cabinets | `features.equipment.stoneCabinets` | true |
+| Outlet side of the cabinet filter | `features.equipment.cabinetOutletSide` | true |
+| Cabinet fronts | `features.equipment.cabinetFronts` | true |
+| Several animals per bucket and bag | `features.equipment.bigContainers` | true |
+| Aeration | `features.equipment.aeration` | true |
+| More internal filters | `features.equipment.moreInternalFilters` | true |
+| Cabinets under the whole tank | `features.equipment.cabinetArea` | true |
+| External filter below the tank | `features.equipment.filterBelowTank` | true |
+| Multiblock external filter | `features.equipment.multiblockFilter` | true |
+| Filter media by automation | `features.equipment.filterMediaAutomation` | true |
+| LED tiers | `features.equipment.ledTiers` | true |
+| Dimmer and daylight timer | `features.equipment.lightTimer` | true |
+| Light bar on a lid | `features.equipment.lightOnLid` | true |
+| Tanks side by side | `features.equipment.separateTanks` | true |
+| Stainless steel | `features.equipment.stainlessSteel` | true |
+| Pipes | `features.pipes.enabled` | true |
+| Interior pipes | `features.pipes.interiorPipes` | true |
+| Automatic water change | `features.pipes.autoWaterChange` | true |
+| Top-off | `features.pipes.topOff` | true |
+| Drain | `features.pipes.drain` | true |
+| Filter lines and guards | `features.pipes.filterLines` | true |
+| Water change at the filter | `features.pipes.filterWater` | true |
+| Pipe covers | `features.pipes.pipeCovers` | true |
+| Pipe pliers | `features.pipes.pipeWrench` | true |
+| Water chemistry | `features.waterChemistry.enabled` | true |
+| Oxygen | `features.waterChemistry.oxygen` | true |
+| CO2 dosing | `features.co2.enabled` | true |
+| Reverse osmosis | `features.osmosis.enabled` | true |
+| Live food | `features.liveFood.enabled` | true |
+| Live food cultures | `features.liveFood.cultures` | true |
+| Live food pump | `features.liveFood.pump` | true |
+| Culture jars on blocks | `features.liveFood.cultureJars` | true |
+| Food maker | `features.foodMachine.enabled` | true |
+| Food variety | `features.foodVariety.enabled` | true |
+| Food sizes | `features.foodVariety.foodSizes` | true |
+| Liquid fertilizer | `features.fertilizer.enabled` | true |
+| Fertilizer in the dosing pump | `features.fertilizer.dosing` | true |
+| Monitors | `features.monitors.enabled` | true |
+| Big tanks | `features.bigTanks.enabled` | true |
+| Big animals | `features.bigTanks.bigAnimals` | true |
+| Terrarium and paludarium | `features.terrariums.enabled` | true |
+| Terrarium devices | `features.terrariums.devices` | true |
+| Tank type switch | `features.terrariums.tankMode` | true |
+| Amphibians and reptiles | `features.terrariums.herps` | true |
+| Breeding of amphibians and reptiles | `features.terrariums.herpBreeding` | true |
+| Rain starts the courtship | `features.terrariums.rainCourtship` | true |
+| Wild amphibians and reptiles | `features.terrariums.wildHerps` | true |
+| Turtles | `features.turtles.enabled` | true |
+| Turtle breeding | `features.turtles.breeding` | true |
+| Wild turtles | `features.turtles.wildSpawns` | true |
+| Sea turtles | `features.turtles.seaTurtles` | true |
+| Terrarium plants | `features.terrariumPlants.enabled` | true |
+| Wild terrarium plants | `features.terrariumPlants.wildPlants` | true |
+| Tortoises graze | `features.terrariumPlants.tortoiseGrazing` | true |
+| Dart frog tadpoles in bromeliads | `features.terrariumPlants.bromeliadTadpoles` | true |
+| Snakes and geckos hide in plants | `features.terrariumPlants.hiding` | true |
+| Mobs in glass | `features.mobsInGlass.enabled` | true |
+| Sump | `features.sump.enabled` | true |
+| Refugium | `features.sump.refugium` | true |
+| Calcium reactor | `features.sump.calciumReactor` | true |
+| Brackish water | `features.brackish.enabled` | true |
+| Archerfish | `features.brackish.archerfish` | true |
+| Mudskipper | `features.brackish.mudskipper` | true |
+| Mangroves | `features.brackish.mangroves` | true |
+| Amano shrimp | `features.brackish.amanoShrimp` | true |
+| Decoration | `features.decor.enabled` | true |
+| Detailed skull and shipwreck | `features.decor.detailed` | true |
+| Leaf litter and shelter | `features.decor.effects` | true |
+| New plant look | `features.visuals.plantMeshes` | true |
+| Swaying water plants (Minecraft, other mods) | `features.visuals.swayingForeignPlants` | true |
+| Smooth swimming | `features.visuals.smoothSwimming` | true |
+| Lively animal movement | `features.visuals.livelyMovement` | true |
+| Fish keep their distance | `features.visuals.fishSpacing` | true |
+| Status marks in the animal lists | `features.visuals.statusMarks` | true |
+| Animal behaviour | `features.visuals.animalBehaviour` | true |
+| Climbing animals in the world | `features.visuals.worldClimbing` | true |
+| Snakes lie over steps | `features.visuals.snakeOnSteps` | true |
+| Device sounds | `features.sounds.enabled` | true |
+| Own spawn pass for wild animals | `features.wildSpawnPass.enabled` | true |
+| Aquarist villager | `features.sources.aquaristVillager` | true |
+| Hired aquarist | `features.aquaristNpc.enabled` | true |
+| Several aquarists | `features.aquaristNpc.team` | true |
+| Aquarist breeds food | `features.aquaristNpc.food` | true |
+| Aquarist needs fish bags | `features.aquaristNpc.bags` | true |
+| Ponds | `features.ponds.enabled` | true |
+| Weather and seasons | `features.ponds.nature` | true |
+| Pond technology through pipes | `features.ponds.devices` | true |
+| Pond heaters and coolers | `features.ponds.pondHeaters` | true |
+| Water features | `features.ponds.waterFeatures` | true |
+| Disguising water features | `features.ponds.waterFeatureDisguise` | true |
+| Breeding in ponds | `features.ponds.breeding` | true |
+| Pond fish | `features.ponds.pondFish` | true |
+| Pond plants | `features.ponds.pondPlants` | true |
+| Aquarium plants and corals in ponds | `features.ponds.aquaticPlants` | true |
+| Create | `features.compat.create.enabled` | true |
+| Tanks on Create contraptions | `features.compat.create.contraptions` | true |
+| Care on the road | `features.compat.create.travelCare` | true |
+| Create rotation for devices | `features.compat.create.rotation` | true |
+| Create Display Links | `features.compat.create.displayLinks` | true |
+| Create drive for tanks | `features.compat.create.drive` | true |
+| Create shaft on the cabinet | `features.compat.create.cabinetDrive` | true |
+| Mekanism | `features.compat.mekanism` | true |
+| EnderIO | `features.compat.enderio` | true |
+| Thermal | `features.compat.thermal` | true |
+| JEI | `features.compat.jei` | true |
+| Recipe transfer (+ button) | `features.compat.recipeTransfer` | true |
+| Jade, The One Probe, WTHIT | `features.compat.overlays` | true |
+| GuideME handbook | `features.compat.guideme` | true |
+| Better Fish Tanks | `features.compat.betterFishTanks` | true |
+| Waypoints for alarms (map mods) | `features.compat.journeymap` | true |
+| Events for modpack scripts | `features.compat.modpackEvents` | true |
+| Minecraft sounds | `sounds.useVanilla` | false |
+| Find other water plants by themselves | `swaying.autoDetect` | true |
+| Never sway | `swaying.exclude` | [] |
+| Debug log level | `debug.logLevel` | INFO |
+| Debug log areas | `debug.areas` | [all] |
+
+**Client config (`config/bettacraft-client.toml`)**
+
+| Option | Key | Default |
+|---|---|---|
+| Check for updates | `checkForUpdates` | true |
+| Animation distance | `render.animationDistance` | 48 |
+| Small animals visible up to | `render.smallAnimalRenderDistance` | 8 |
+| Critter detail distance | `render.critterDetailDistance` | 12 |
+| Critters drawn up to | `render.critterRenderDistance` | 48 |
+| Critter shadows with shaders | `render.critterShadows` | NONE |
+| Critters as one mesh | `render.critterMesh` | ON |
+| Critter mesh rebuilds per second | `render.critterMeshRate` | 20 |
+| Skip hidden tanks and animals | `render.occlusionCulling` | true |
+| Water surface animation | `render.waterSurfaceAnimation` | true |
+| Miniature render distance | `render.miniatureRenderDistance` | 64 |
+| Real plant leaves in miniatures up to | `render.miniaturePlantMeshDistance` | 32 |
+| Swaying plant leaves in miniatures up to | `render.miniaturePlantSwayDistance` | 12 |
+| Frame time for swaying plants (ms) | `render.miniaturePlantSwayTimeBudget` | 2.0 |
+| Flush before miniatures with shaders | `render.miniatureShaderFlush` | true |
+| Miniature shadows with shaders | `render.miniatureShadows` | false |
+| Plant shadows with shaders | `render.miniaturePlantShadows` | true |
+| New plant look | `render.plantMeshes` | true |
+| Swaying water plants in miniatures | `render.swayingPlants` | true |
+| Tank detail distance | `render.tankDetailDistance` | 48 |
+| Connected glass | `render.connectedGlass` | true |
+| Tank edge width | `render.tankEdgeWidth` | 0.25 |
+| Name sign size | `render.signScale` | 1.0 |
+| Water tint of coloured lights | `render.lightTint` | 0.6 |
+| Sloshing water on the road | `render.travelSloshing` | 1.0 |
+| Walk animation in tanks | `render.walkAnimationBoost` | auto |
+| Log miniature statistics | `render.logMiniatureStats` | false |
+| Leave hint in the interior | `hud.interiorLeaveHint` | true |
+| Filter sound | `sound.filterSound` | true |
+| Filter volume | `sound.filterVolume` | 1.0 |
+| Air pump volume | `sound.airPumpVolume` | 1.0 |
+| Air stone volume | `sound.airStoneVolume` | 1.0 |
+| Flow pump volume | `sound.flowPumpVolume` | 1.0 |
+| Feeder volume | `sound.feederVolume` | 1.0 |
+| Air pump sound | `sound.airPumpSound` | false |
+| Flow pump sound | `sound.flowPumpSound` | false |
+| Alarm waypoints of all tanks | `map.showAlarmWaypoints` | true |
+| JourneyMap | `map.journeyMap` | true |
+| Xaero's Minimap / World Map | `map.xaerosMinimap` | true |
+| FTB Chunks | `map.ftbChunks` | true |
+| Technical details in the handbook | `handbook.technicalDetails` | false |
+
 ## In this chapter
 
 <SubPages icons={true} />

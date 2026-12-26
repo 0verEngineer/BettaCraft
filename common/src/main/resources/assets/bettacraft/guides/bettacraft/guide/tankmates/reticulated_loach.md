@@ -40,7 +40,7 @@ Practically never breeds in a tank.
 
 ## Keeping
 
-* Eats snails (not the big apple snails; `tankmates.behaviour.clownLoachSnailsPerDay`).
+* Eats snails (not the big apple snails; <Setting key="tankmates.behaviour.clownLoachSnailsPerDay"/>).
 * Bottom fish: gets only part of the sinking food while faster fish are around - algae wafers go straight to it.
 * In a group of 5 or more; counts 1.5 fish.
 
@@ -48,8 +48,8 @@ Practically never breeds in a tank.
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.27–0.32 % per swing (about 1 in 309–366 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.16–0.18 % per swing (about 1 in 543–643 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–5 (spawn weight 2) (config `features.tankmates.barbsAndLoaches`).
-* **Wild** in swamps, in groups of 3–5 (spawn weight 1) (config `features.tankmates.barbsAndLoaches`).
+* **Wild** in rivers, in groups of 3–5 (spawn weight 2) (setting <Setting key="features.tankmates.barbsAndLoaches"/>).
+* **Wild** in swamps, in groups of 3–5 (spawn weight 1) (setting <Setting key="features.tankmates.barbsAndLoaches"/>).
 * **Wandering trader** (rare offers): 6 for 12 emeralds; one of 16 in this offer.
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

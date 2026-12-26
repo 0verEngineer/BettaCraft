@@ -52,10 +52,10 @@ At 24–27 °C a pair scatters 30–80 eggs into fine-leaved plants, java moss o
 
 * **[Aquarium net](../equipment/tank_net.md)** in rivers: 0.68–0.81 % per swing (about 1 in 123–146 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.39–0.46 % per swing (about 1 in 217–257 swings), 1–4 at a time.
-* **Wild** in rivers, in groups of 3–6 (spawn weight 5) (config `features.tankmates.communityFish`).
-* **Wild** in swamps, in groups of 3–6 (spawn weight 3) (config `features.tankmates.communityFish`).
+* **Wild** in rivers, in groups of 3–6 (spawn weight 5) (setting <Setting key="features.tankmates.communityFish"/>).
+* **Wild** in swamps, in groups of 3–6 (spawn weight 3) (setting <Setting key="features.tankmates.communityFish"/>).
 * **Wandering trader** (usual offers): 6 for 4 emeralds; one of 45 in this offer.
-* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (config `features.tankmates.communityFish`).
+* **[Aquarist villager](../getting_started/aquarist.md)** (Master): 2 for 14 emeralds; one of about 24 in this offer (setting <Setting key="features.tankmates.communityFish"/>).
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 
 The biomes of biome mods count too ([biome tags](../settings.md)).

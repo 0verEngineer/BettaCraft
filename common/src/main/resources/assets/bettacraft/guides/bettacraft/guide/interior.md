@@ -20,7 +20,7 @@ aquarium shows it as a **miniature** behind the glass.
 * **Leave:** **sneak and look steeply up** (at the ceiling) for **3 seconds**, or use `/bettacraft interior leave`. You
   return to where you stood. Sneaking alone does not count, so you can sneak to set substrate without being thrown out;
   placing or breaking a block starts the 3 seconds over. A small hint at the bottom left of the screen reminds you
-  ("Sneak + look up: leave") and fills a bar while you hold it; the client config `hud.interiorLeaveHint` turns the
+  ("Sneak + look up: leave") and fills a bar while you hold it; the client config <Setting key="hud.interiorLeaveHint"/> turns the
   hint off (the bar still shows).
 * If you log out inside, you stay inside. Several players can be in the same interior at the same time; each sees what
   the others build, and the miniature outside follows.
@@ -37,7 +37,7 @@ aquarium shows it as a **miniature** behind the glass.
 
 At the default **scale 16** one tank block becomes 16x16x16 interior blocks, so one interior block is one pixel of
 the aquarium. A 2x1x1 aquarium has an interior of 32x16x16 blocks. Servers can choose scale 8 or 4 for new aquariums
-(`interior.defaultScale`); an aquarium keeps the scale it was built with. For an aquarium with a
+(<Setting key="interior.defaultScale"/>); an aquarium keeps the scale it was built with. For an aquarium with a
 [free shape](aquarium/shapes.md) the interior covers its bounding box; the parts outside the shape are walled off.
 
 ## Building
@@ -57,7 +57,7 @@ the aquarium. A 2x1x1 aquarium has an interior of 32x16x16 blocks. Servers can c
 ## The miniature
 
 The miniature is built in the background and updated block by block. Block entities like chests or signs are not
-shown. Very large builds stop at a limit (`interior.maxRenderedBlocks`); the tooltip of the interior button in the menu then says
+shown. Very large builds stop at a limit (<Setting key="interior.maxRenderedBlocks"/>); the tooltip of the interior button in the menu then says
 "Render limit reached". The miniature and the water both end at the inner face of the glass (the glass counts as a quarter pixel thick, the width of the
 edge lines): the substrate and the blocks built against the glass reach right up to the glass, flush with the water, with no strip
 and no water in front of or under them; where they touch the glass you see them directly, not through the water. Snails and
@@ -72,7 +72,7 @@ inside the region files is used again), its region files at the next start, and 
 chunks of the interior (nothing but air) are not stored at all. The interiors of standing tanks, of tanks packed into an item
 and of tanks travelling on a contraption are never touched; an old interior whose walls are still there is kept. Operators see
 with `/bettacraft interior cleanup` how much the removed interiors take and start the clean-up at once with
-`/bettacraft interior cleanup run`. Switch: `features.interior.cleanup` (off: everything stays on the disk as before).
+`/bettacraft interior cleanup run`. Switch: <Setting key="features.interior.cleanup"/> (off: everything stays on the disk as before).
 
 ## In this chapter
 

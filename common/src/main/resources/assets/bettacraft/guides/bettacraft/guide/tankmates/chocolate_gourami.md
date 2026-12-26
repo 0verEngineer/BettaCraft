@@ -37,7 +37,7 @@ A small, shy gourami: chocolate brown with cream bands and yellow-edged fins; on
 
 ## Breeding
 
-A **mouthbrooder**: at 27–29 °C a female spawns with a male and takes the eggs into her mouth; after 3 days (like the livebearers, `tankmates.gestationDays`) she spits out 10–25 free-swimming young. No breeding box needed, but the other fish eat the young: plants hide them.
+A **mouthbrooder**: at 27–29 °C a female spawns with a male and takes the eggs into her mouth; after 3 days (like the livebearers, <Setting key="tankmates.breeding.gestationDays"/>) she spits out 10–25 free-swimming young. No breeding box needed, but the other fish eat the young: plants hide them.
 
 ## Keeping
 
@@ -49,8 +49,8 @@ A **mouthbrooder**: at 27–29 °C a female spawns with a male and takes the egg
 
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.23–0.28 % per swing (about 1 in 362–428 swings), 1–4 at a time.
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.13–0.15 % per swing (about 1 in 659–780 swings), 1–4 at a time.
-* **Wild** in swamps, in groups of 3–4 (spawn weight 2) (config `features.tankmates.gouramis`).
-* **Wild** in jungle water, in groups of 3–4 (spawn weight 2) (config `features.tankmates.gouramis`).
+* **Wild** in swamps, in groups of 3–4 (spawn weight 2) (setting <Setting key="features.tankmates.gouramis"/>).
+* **Wild** in jungle water, in groups of 3–4 (spawn weight 2) (setting <Setting key="features.tankmates.gouramis"/>).
 * **Wandering trader** (rare offers): 6 for 7 emeralds; one of 16 in this offer.
 * **[Breeding](breeding.md)**: Mouthbrooder.
 

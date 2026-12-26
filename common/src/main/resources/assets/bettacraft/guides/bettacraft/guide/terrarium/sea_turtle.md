@@ -30,11 +30,11 @@ A tank that does not fit says why: the size it needs, the water it lacks, the sa
 
 ## Eggs on the beach
 
-Two grown sea turtles in a fitting tank (with `features.turtles.breeding`) now and then become a pair: the female lays
+Two grown sea turtles in a fitting tank (with <Setting key="features.turtles.breeding"/>) now and then become a pair: the female lays
 **2 to 4 eggs** into the sand of the beach (the egg block shows in the miniature). The eggs develop by the nest
 temperature, the temperature of the ground (the air, or [heat mats](heat_mat.md) under the tank): at 29 °C in about 3
 days, warmer faster; at 18 °C and below they wait, above 36 °C they die. Water over the nest drowns them; breaking the
 egg block in the interior destroys them. The hatchlings come out at the nest. Vanilla sea turtles have no sexes, so the
 nest temperature only sets the speed. Their own vanilla breeding is suppressed in the tank.
 
-Switch: `features.turtles.seaTurtles` (off: no sea turtles go into tanks; those in tanks stay).
+Switch: <Setting key="features.turtles.seaTurtles"/> (off: no sea turtles go into tanks; those in tanks stay).

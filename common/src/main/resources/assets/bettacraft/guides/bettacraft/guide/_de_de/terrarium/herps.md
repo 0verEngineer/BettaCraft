@@ -29,7 +29,7 @@ und rohes Kaninchen oder Huhn für die Schlange.
 
 ## Wie sie sich bewegen
 
-Sie leben wie die echten Tiere, in der Welt wie im Becken (Schalter `features.visuals.livelyMovement`):
+Sie leben wie die echten Tiere, in der Welt wie im Becken (Schalter <Setting key="features.visuals.livelyMovement"/>):
 
 * **Ihre eigenen Zeiten.** Außerhalb davon ruhen sie mehr und länger, und die, die sich verstecken, gehen **in Deckung**: im
   Becken in eine Höhle oder unter einen Überhang der Deko, in der Welt unter Blätter oder ein Dach.
@@ -57,13 +57,13 @@ In der Welt sonnen sie sich außerdem an hellen Tagen, und die kleinen, scheuen 
 kommt. Mit dem Schalter aus bewegen sie sich wie vorher (1.43). Derselbe Schalter lässt **Fische** ab und zu davonflitzen und
 nachts mehr ruhen und **Krebse** tagsüber in ihren Verstecken bleiben.
 
-**Klettern in der Welt** (Schalter `features.visuals.worldClimbing`): Schildkröten, der Leopardgecko und die Kornnatter steigen
+**Klettern in der Welt** (Schalter <Setting key="features.visuals.worldClimbing"/>): Schildkröten, der Leopardgecko und die Kornnatter steigen
 eine 1 Block hohe Stufe hoch, statt zu springen (eine Schildkröte krabbelt mit erhobenem Vorderkörper hinauf, Echsen und
 Schlange liegen flach an der Wand), der **Kronengecko** klettert ganze Wände hoch (Stämme, Felsen, Hauswände) bis oben und
 darüber, ab und zu nur ein Stück, hält sich dort eine Weile fest und kommt wieder herunter, und der **Schlammspringer** klettert
 genauso an Wurzeln und Stämmen (Holz, Mangrovenwurzeln). Die Frösche hüpfen weiter hinauf.
 
-**Über die Kante** (Schalter `features.visuals.snakeOnSteps`): eine **Kornnatter** auf einer Stufe oder einem Felsen legt den
+**Über die Kante** (Schalter <Setting key="features.visuals.snakeOnSteps"/>): eine **Kornnatter** auf einer Stufe oder einem Felsen legt den
 Körper über die Kante: Kopf und Vorderkörper liegen schon flach oben, ein Stück hängt an der Wand, der Rest liegt noch am Boden,
 und der Knick wandert beim Klettern am Körper entlang (hinunter umgekehrt), in der Welt wie im Terrarium. Geckos und Frösche
 kippen an der Oberkante einer Wand über die Kante, statt über sie hinaus in die Luft zu ragen.
@@ -101,9 +101,9 @@ Die Besatzgrenzen zählen jedes Jungtier wie die Schlüpflinge der Schildkröten
 | Kornnatter | Wälder und Ebenen (`#bettacraft:snake_lands`) |
 
 Sie spawnen auf Erde, Sand oder Terrakotta bei Tageslicht (auch unter dem Laub des Dschungels, nicht in Höhlen), höchstens
-zwei einer Art in der Nähe; die wilden sind die Wildform (die Morphe sind gezüchtet). Schalter: `features.terrariums.wildHerps`.
+zwei einer Art in der Nähe; die wilden sind die Wildform (die Morphe sind gezüchtet). Schalter: <Setting key="features.terrariums.wildHerps"/>.
 
 ## Einstellungen
 
-Common-Config: `features.terrariums.herps` (aus: keine kommen ins Becken), `features.terrariums.herpBreeding`, `features.terrariums.wildHerps`. Brutgeschwindigkeit,
-Tage zwischen den Gelegen und Winterstarre sind die der Schildkröten (`terrarium.*`).
+Common-Config: <Setting key="features.terrariums.herps"/> (aus: keine kommen ins Becken), <Setting key="features.terrariums.herpBreeding"/>, <Setting key="features.terrariums.wildHerps"/>. Brutgeschwindigkeit,
+Tage zwischen den Gelegen und Winterstarre sind die der Schildkröten (<Setting key="terrarium.*"/>).

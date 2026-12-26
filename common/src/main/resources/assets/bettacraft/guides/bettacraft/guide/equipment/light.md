@@ -22,7 +22,7 @@ The <ItemLink id="bettacraft:tank_light" /> gives light level 15.
 * Place it on top of the aquarium, on the glass rim or **hanging** under a block above the aquarium.
 * It can also lie **on a [lid](tank_lid.md)**: put it onto the top of the lid (or slide a lid under a bar standing on the
   aquarium). Lid and bar share the block, the top stays covered; breaking it gives back both
-  (`features.equipment.lightOnLid`).
+  (<Setting key="features.equipment.lightOnLid"/>).
 * It is on by default. A **redstone signal** at any part of the bar switches the whole bar off, for example with a
   daylight sensor.
 * The tank menu shows how many lights are on ("Light: 4/4 on").
@@ -45,7 +45,7 @@ In the tab **Devices** of the tank menu:
 * **Daylight timer:** on at the on time, off at the off time (default 08:00 to 20:00), each over an hour like a sunrise
   and a sunset. +/- moves a time by 30 minutes (sneak: an hour).
 
-A server can switch both off (`features.equipment.lightTimer`) and the stronger tiers (`features.equipment.ledTiers`).
+A server can switch both off (<Setting key="features.equipment.lightTimer"/>) and the stronger tiers (<Setting key="features.equipment.ledTiers"/>).
 
 ## Colours
 
@@ -59,7 +59,7 @@ The light comes in the **16 dye colours**. White is the light it always was (lig
   paler) and the panel of the lamp glows in it. Black gives a violet "black light".
 * The colour is **only for looks**: the light level stays 15, and plants, the red root floater and algae get exactly the
   same light as under a white lamp.
-* How strongly the water is tinted is a client option (`render.lightTint`, 0 to 1, default 0.6).
+* How strongly the water is tinted is a client option (<Setting key="render.lightTint"/>, 0 to 1, default 0.6).
 * With a **shader pack** (Iris) the water keeps its tint. Packs with coloured block light (Complementary: the "Colored
   Lighting" option) also give the light of the lamp its colour; the lamp uses the light colour of the lit candle of
   the same colour.

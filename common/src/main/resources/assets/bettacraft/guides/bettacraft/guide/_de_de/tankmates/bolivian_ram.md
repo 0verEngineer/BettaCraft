@@ -37,7 +37,7 @@ Größer, ruhiger und robuster als der Schmetterlingsbuntbarsch: beige mit gelbe
 
 ## Zucht
 
-Bei 25–28 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen einen **flachen Stein** (sonst eine Grube im Bodengrund) und laichen dort 20–60 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config `tankmates.behaviour.broodDefence`). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
+Bei 25–28 °C findet sich ein Paar: Das Männchen und das nächste freie Weibchen putzen einen **flachen Stein** (sonst eine Grube im Bodengrund) und laichen dort 20–60 Eier. Beide Eltern bleiben an der Brut, fächeln den Eiern Wasser zu und **vertreiben jeden anderen Fisch** (auch Bettas: der Eindringling flieht und wird gebissen, Config <Setting key="tankmates.behaviour.broodDefence"/>). Bewachte Eier sind vor den anderen Fischen sicher; sind beide Eltern weg, stirbt die Brut.
 
 ## Haltung
 
@@ -48,8 +48,8 @@ Bei 25–28 °C findet sich ein Paar: Das Männchen und das nächste freie Weibc
 
 * **[Kescher](../equipment/tank_net.md)** in Flüssen: 0,27–0,32 % pro Schwung (etwa 1 von 309–366 Schwüngen).
 * **[Kescher](../equipment/tank_net.md)** in Dschungelgewässern: 0,09–0,1 % pro Schwung (etwa 1 von 988–1170 Schwüngen).
-* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Config `features.tankmates.cichlids`).
-* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 1) (Config `features.tankmates.cichlids`).
+* **Wild** in Flüssen, einzeln (Spawn-Gewicht 2) (Einstellung <Setting key="features.tankmates.cichlids"/>).
+* **Wild** in Dschungelgewässern, einzeln (Spawn-Gewicht 1) (Einstellung <Setting key="features.tankmates.cichlids"/>).
 * **Fahrender Händler** (seltene Angebote): 2 für 7 Smaragde; eins von 16 in diesem Angebot.
 * **[Zucht](breeding.md)**: Offenbrüter: das Paar laicht auf Stein, Blatt oder Scheibe und bewacht die Brut.
 

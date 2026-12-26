@@ -12,7 +12,7 @@ Dynastie, zu den ersten Beifischen, zum Lebendfutter und zur Guppy-Sammlung, sei
 Schildkröten, die großen Tiere und die Technik. Jeder Fortschritt unten zeigt auch, wofür er steht. Sie sind auch die
 Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 
-* Das Handbuch selbst: aus einem Buch und Betta-Pellets hergestellt oder einmal geschenkt (Config `guide.giveBook`: beim
+* Das Handbuch selbst: aus einem Buch und Betta-Pellets hergestellt oder einmal geschenkt (Config <Setting key="guide.giveBook"/>: beim
   ersten Betreten, mit dem ersten gefangenen Betta oder dem ersten hergestellten Bettacraft-Item).
 * Jedes Bettacraft-Item erklärt sich im Tooltip, wenn du **Shift** hältst.
 * Halte die Handbuch-Taste (**G**) über ein Item, auch in JEI oder EMI, um hier seine Seite zu öffnen.
@@ -42,6 +42,7 @@ Aufgaben des [Quest-Kapitels](settings/modpacks.md) für Modpacks.
 | <ItemImage id="bettacraft:dwarf_frog_bucket" /> | ↳ **Kaulquappen!** | Der Laich deiner Zwergkrallenfrösche schlüpft in einem Becken |
 | <ItemImage id="bettacraft:fish_bag" /> | ↳ **Einzug** | Setze einen Betta in ein Aquarium |
 | <ItemImage id="minecraft:emerald" /> | ↳ **Ein Aquarist kommt vorbei** | Stelle den Aquaristen ein, der deine Becken pflegen will |
+| <ItemImage id="bettacraft:food_bench" /> | ↳ **Küchenhilfe** | Lass deinen Aquaristen an einem Futtertisch Lebendfutter züchten |
 | <ItemImage id="minecraft:red_bed" /> | ↳ **Ein Freund kommt dazu** | Stelle den Freund ein, den dein Aquarist empfiehlt |
 | <ItemImage id="bettacraft:breeding_basin" /> | ↳ **Ein Aquarianer im Dorf** | Handle mit einem Aquarianer |
 | <ItemImage id="bettacraft:feeder" /> | ↳ **Zimmerservice** | Lass einen Futterautomaten deine Fische füttern |

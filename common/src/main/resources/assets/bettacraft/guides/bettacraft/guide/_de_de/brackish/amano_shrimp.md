@@ -34,17 +34,17 @@ In der Natur paaren sich die Amanos in den Flüssen, und ihre Larven treiben ins
 
 1. Die Garnelen paaren sich im **Süßwasser** (nicht im Brackwasser); das Weibchen trägt seine Eier 3 Tage.
 2. Dann lässt es eine **Larvenwolke** frei (8–18; winzige helle Pünktchen im Wasser). Im Süßwasser sterben sie nach einem Tag
-   (`brackish.amanoFreshLarvaDays`).
+   (<Setting key="brackish.amanoFreshLarvaDays"/>).
 3. Mit dem [Kescher](../equipment/tank_net.md) auf die Wolke zielen, eine **leere Fischtüte** im Inventar: Die Larven kommen in
    die Tüte. Mit der Tüte auf ein **Brackwasserbecken** klicken (2 ‰ oder mehr, Meerwasser geht auch), um sie freizulassen.
-4. Nach **3 Tagen** (`brackish.amanoLarvaDays`) lässt sich ein Teil als junge Garnelen nieder: 35 % von allein
-   (`brackish.amanoLarvaSurvival`), doppelt so viele mit [Phytoplankton](../food/plankton.md) im Wasser (höchstens 80 %).
+4. Nach **3 Tagen** (<Setting key="brackish.amanoLarvaDays"/>) lässt sich ein Teil als junge Garnelen nieder: 35 % von allein
+   (<Setting key="brackish.amanoLarvaSurvival"/>), doppelt so viele mit [Phytoplankton](../food/plankton.md) im Wasser (höchstens 80 %).
 5. Die Jungen zurück ins Süßwasser setzen: Dort wachsen sie auf und vermehren sich wieder.
 
 ## Bezug
 
-* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 2,8–4,7 % pro Schwung (etwa 1 von 21–35 Schwüngen), 1–3 auf einmal (Config `features.brackish.amanoShrimp`).
-* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Config `features.brackish.amanoShrimp`).
+* **[Kescher](../equipment/tank_net.md)** in Mangrovensümpfen: 2,8–4,7 % pro Schwung (etwa 1 von 21–35 Schwüngen), 1–3 auf einmal (Einstellung <Setting key="features.brackish.amanoShrimp"/>).
+* **Wild** in Mangrovensümpfen, in Gruppen von 2–5 (Spawn-Gewicht 1) (Einstellung <Setting key="features.brackish.amanoShrimp"/>).
 * **Fahrender Händler** (übliche Angebote): 3 für 5 Smaragde.
 * **Vermehrung** im Aquarium (Männchen und Weibchen).
 

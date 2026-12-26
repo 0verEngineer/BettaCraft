@@ -37,10 +37,10 @@ item_ids:
 
 ## Bezug
 
-* <ItemLink id="bettacraft:water_lily_white" />: **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_white" />: **Wilde Teichpflanzen abbauen** in Sümpfen: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_white" />: **Fahrender Händler** (übliche Angebote): 2 für 2 Smaragde; eins von 9 in diesem Angebot.
-* <ItemLink id="bettacraft:water_lily_pink" />: **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_pink" />: **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_pink" />: **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 7 in diesem Angebot.
-* <ItemLink id="bettacraft:water_lily_red" />: **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Config `features.ponds.pondPlants`).
+* <ItemLink id="bettacraft:water_lily_red" />: **Wilde Teichpflanzen abbauen** in Dschungelgewässern: 100 % pro Block (Einstellung <Setting key="features.ponds.pondPlants"/>).
 * <ItemLink id="bettacraft:water_lily_red" />: **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 7 in diesem Angebot.
 * <ItemLink id="bettacraft:water_lily_yellow" />: **Fahrender Händler** (seltene Angebote): 1 für 4 Smaragde; eins von 7 in diesem Angebot.

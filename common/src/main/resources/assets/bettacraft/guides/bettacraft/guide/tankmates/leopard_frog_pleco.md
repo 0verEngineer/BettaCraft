@@ -48,7 +48,7 @@ Needs a **spawning cave** (decoration) and 27–30 °C. Every male claims a cave
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.21–0.25 % per swing (about 1 in 395–468 swings).
-* **Wild** in jungle water, alone (spawn weight 3) (config `features.tankmates.wildSpawns`).
+* **Wild** in jungle water, alone (spawn weight 3) (setting <Setting key="features.tankmates.wildSpawns"/>).
 * **Wandering trader** (rare offers): 2 for 7 emeralds; one of 16 in this offer.
 * **[Breeding](breeding.md)**: Spawns in a cave, the male guards.
 

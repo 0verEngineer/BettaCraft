@@ -41,17 +41,17 @@ At 25–28 °C a pair scatters 5–12 eggs into fine-leaved plants, java moss or
 
 ## Keeping
 
-* **Eats snails:** about one snail a day (`tankmates.behaviour.pufferSnailsPerDay`), the bladder and ramshorn snails first; not the big apple snails, nerites seldom. A puffer is the cure for a snail plague, and a small snail tank feeds it.
-* **Teeth:** a puffer's beak-like teeth never stop growing. Cracking snails or [shell food](../food/food_variety.md) wears them down; after 8 days without either (config `tankmates.behaviour.pufferTeethDays`) they have overgrown: the puffer is stressed and refuses all soft food until it gets a snail or shell food again.
-* **Fin nipper:** goes for the long fins of bettas, angelfish, gouramis and male guppies: they flee, are stressed and lose hit points (`tankmates.behaviour.finNipping`). Not with bettas.
+* **Eats snails:** about one snail a day (<Setting key="tankmates.behaviour.pufferSnailsPerDay"/>), the bladder and ramshorn snails first; not the big apple snails, nerites seldom. A puffer is the cure for a snail plague, and a small snail tank feeds it.
+* **Teeth:** a puffer's beak-like teeth never stop growing. Cracking snails or [shell food](../food/food_variety.md) wears them down; after 8 days without either (config <Setting key="tankmates.behaviour.pufferTeethDays"/>) they have overgrown: the puffer is stressed and refuses all soft food until it gets a snail or shell food again.
+* **Fin nipper:** goes for the long fins of bettas, angelfish, gouramis and male guppies: they flee, are stressed and lose hit points (<Setting key="tankmates.behaviour.finNipping"/>). Not with bettas.
 * Soft, acidic water; males are quarrelsome - one male with several females.
 
 ## Obtaining
 
 * **[Aquarium net](../equipment/tank_net.md)** in swamps: 0.23–0.28 % per swing (about 1 in 362–428 swings).
 * **[Aquarium net](../equipment/tank_net.md)** in jungle water: 0.09–0.1 % per swing (about 1 in 988–1170 swings).
-* **Wild** in swamps, alone (spawn weight 2) (config `features.tankmates.puffers`).
-* **Wild** in jungle water, alone (spawn weight 1) (config `features.tankmates.puffers`).
+* **Wild** in swamps, alone (spawn weight 2) (setting <Setting key="features.tankmates.puffers"/>).
+* **Wild** in jungle water, alone (spawn weight 1) (setting <Setting key="features.tankmates.puffers"/>).
 * **Wandering trader** (rare offers): 2 for 6 emeralds; one of 16 in this offer.
 * **[Breeding](breeding.md)**: Scatters its eggs (fine plants, spawning mop).
 

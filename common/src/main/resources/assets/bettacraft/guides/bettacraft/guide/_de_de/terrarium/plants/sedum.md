@@ -30,12 +30,12 @@ Ein niedriger Teppich aus kleinen, fleischigen Blättern, die in starkem Licht r
 | Schere | 2 Steckling(e) pro Schnitt |
 | Farbe | röter bei viel Licht |
 | Gibt Feuchte ab | wenig (sie hält ihr Wasser) |
-| Landschildkröten | fressen sie (Einstellung `features.terrariumPlants.tortoiseGrazing`) |
+| Landschildkröten | fressen sie (Einstellung <Setting key="features.terrariumPlants.tortoiseGrazing"/>) |
 
 ## Bezug
 
-* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
-* **Schere** an einem wilden Pflanzenbestand in Savannen und trockenem Buschland: 100 % pro Schnitt (Config `features.terrariumPlants.wildPlants`).
+* **Schere** an einem wilden Pflanzenbestand in Wüsten und Tafelbergen: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
+* **Schere** an einem wilden Pflanzenbestand in Savannen und trockenem Buschland: 100 % pro Schnitt (Einstellung <Setting key="features.terrariumPlants.wildPlants"/>).
 * **Stecklinge**: eine Schere an einer gewachsenen Pflanze gibt 2 Steckling(e) pro Schnitt; sie breitet sich auch selbst aus (Ausläufer).
 
 Die Biome von Biome-Mods zählen mit ([Biom-Tags](../../settings.md)).

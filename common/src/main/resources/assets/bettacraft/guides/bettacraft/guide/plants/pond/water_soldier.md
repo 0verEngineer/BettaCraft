@@ -32,5 +32,5 @@ item_ids:
 
 ## Obtaining
 
-* **Breaking wild pond plants** in swamps: 100 % per block (config `features.ponds.pondPlants`).
+* **Breaking wild pond plants** in swamps: 100 % per block (setting <Setting key="features.ponds.pondPlants"/>).
 * **Wandering trader** (usual offers): 2 for 2 emeralds; one of 9 in this offer.
