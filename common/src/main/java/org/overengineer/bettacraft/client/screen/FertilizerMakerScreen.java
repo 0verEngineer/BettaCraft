@@ -30,14 +30,10 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, BG);
-        g.fill(x, y, x + imageWidth, y + 1, LIGHT);
-        g.fill(x, y, x + 1, y + imageHeight, LIGHT);
-        g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, DARK);
-        g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, DARK);
+        GuiSkin.flatPanel(g, x, y, imageWidth, imageHeight); // M84: a texture (Dark Mode Everywhere darkens it)
         for (var s : menu.slots) slot(g, x + s.x - 1, y + s.y - 1, 18);
         // the drive: FE (red) or the spring (brass); with FE the spring stands beside it while it may be wound
         int bx = x + BAR_X, by = y + BAR_Y;
@@ -48,15 +44,15 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
         if (menu.powered()) SpringGauge.draw(g, bx + 9, by, BAR_H, menu.springPercent());
         // progress arrow
         int ax = x + 56, ay = y + 35;
-        g.fill(ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
-        for (int i = 0; i < 8; i++) g.fill(ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
+        GuiSkin.fill(g, ax + 1, ay + 6, ax + 16, ay + 10, SLOT);
+        for (int i = 0; i < 8; i++) GuiSkin.fill(g, ax + 15 + i, ay + 1 + i, ax + 16 + i, ay + 15 - i, SLOT);
         int w = (int) Math.ceil(24.0 * menu.progress() / menu.batchTicks());
         if (w > 0) g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, BURN, 24, 16, 0, 0, ax, ay, Math.min(24, w), 16);
         tank(g, x + WATER_X, y + TANK_Y, menu.water(), 0xFF3A70C8);
         tank(g, x + FERT_X, y + TANK_Y, menu.fertilizer(), 0xFF7A9A2A);
     }
 
-    private static void tank(GuiGraphicsExtractor g, int x, int y, int mb, int colour) {
+    private static void tank(GuiGraphics g, int x, int y, int mb, int colour) {
         g.fill(x - 1, y - 1, x + TANK_W + 1, y + TANK_H + 1, DARK);
         g.fill(x, y, x + TANK_W, y + TANK_H, 0xFF2A2A2A);
         int h = (int) Math.round((double) TANK_H * Math.min(mb, FertilizerMakerBlockEntity.TANK_MB) / FertilizerMakerBlockEntity.TANK_MB);
@@ -64,16 +60,12 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
         for (int i = 1; i < 4; i++) g.fill(x, y + i * TANK_H / 4, x + 3, y + i * TANK_H / 4 + 1, 0xFF8B8B8B);
     }
 
-    private static void slot(GuiGraphicsExtractor g, int x, int y, int size) {
-        g.fill(x, y, x + size, y + size, SLOT);
-        g.fill(x, y, x + size - 1, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + size - 1, 0xFF373737);
-        g.fill(x + 1, y + size - 1, x + size, y + size, LIGHT);
-        g.fill(x + size - 1, y + 1, x + size, y + size, LIGHT);
+    private static void slot(GuiGraphics g, int x, int y, int size) {
+        GuiSkin.flatSlot(g, x, y, size); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.text(font, title, titleLabelX, 5, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT), false);
         Component st = FertilizerMakerBlockEntity.statusText(menu.status());
         float s = Math.min(0.75F, (imageWidth - 16) / (float) Math.max(1, font.width(st)));
@@ -86,7 +78,7 @@ public class FertilizerMakerScreen extends AbstractContainerScreen<FertilizerMak
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         int bx = leftPos + BAR_X, by = topPos + BAR_Y;
         if (mouseX >= bx - 1 && mouseX < bx + 7 && mouseY >= by - 1 && mouseY < by + BAR_H + 1) {

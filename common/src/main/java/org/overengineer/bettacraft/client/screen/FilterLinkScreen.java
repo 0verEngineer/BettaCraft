@@ -125,14 +125,14 @@ public final class FilterLinkScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // no blur: the outlined tank in the world stays visible
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         int left = (width - W) / 2, top = top();
-        g.fill(left, top, left + W, top + height(), 0xD0101820);
+        GuiSkin.fill(g, left, top, left + W, top + height(), 0xD0101820);
         g.outline(left, top, W, height(), 0xFF6A8CA8);
         g.centeredText(font, title, width / 2, top + 8, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         g.centeredText(font, Component.translatable("gui.bettacraft.filter_link.help"), width / 2, top + 21, org.overengineer.bettacraft.client.ClientCompat.textColor(0xA0B0C0));

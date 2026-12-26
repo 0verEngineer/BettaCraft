@@ -229,6 +229,8 @@ final class DevClientSmokeTest {
     private static DevClientSmokeM81 m81;
     private static final boolean M821_ONLY = Boolean.getBoolean("bettacraft.smoketest.m821only"); // M82.1: the status marks of the animal lists
     private static DevClientSmokeM821 m821;
+    private static final boolean M84_ONLY = Boolean.getBoolean("bettacraft.smoketest.m84only"); // M84: windows, food maker, larva tub, work bench
+    private static DevClientSmokeM84 m84;
     private static final boolean M83_ONLY = Boolean.getBoolean("bettacraft.smoketest.m83only"); // M83: hidden tanks and Entity Culling (measurement)
     private static DevClientSmokeM83 m83;
     private static DevClientSmokeM804 m804;
@@ -626,6 +628,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M80.5 only)");
                     LOGGER.info(m805.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.5 (" + m805.problems() + " problems)");
                     m805 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M84_ONLY) {
+                if (ticks == 60) m84 = new DevClientSmokeM84();
+                if (m84 != null && m84.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M84 only)");
+                    LOGGER.info(m84.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M84 (" + m84.problems() + " problems)");
+                    m84 = null;
                     mc.stop();
                 }
                 return;

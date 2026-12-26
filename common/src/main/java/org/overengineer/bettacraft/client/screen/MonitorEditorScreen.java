@@ -409,16 +409,16 @@ public class MonitorEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         MonitorBlockEntity c = controller();
         if (c == null || layout == null) return;
         g.text(font, title, 12, 8, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF), false);
         g.text(font, Component.translatable("gui.bettacraft.monitor.info", bw, bh, c.clientTanks.size()).withStyle(ChatFormatting.GRAY), 12, 18, org.overengineer.bettacraft.client.ClientCompat.textColor(0xA0A0A0), false);
         // the grid
-        g.fill(gx - 2, gy - 2, gx + gw * cell + 2, gy + gh * cell + 2, 0xFF05090B);
-        for (int x = 0; x <= gw; x++) g.fill(gx + x * cell, gy, gx + x * cell + 1, gy + gh * cell, x % DashboardLayout.CELLS == 0 ? 0x60FFFFFF : 0x20FFFFFF);
-        for (int y = 0; y <= gh; y++) g.fill(gx, gy + y * cell, gx + gw * cell, gy + y * cell + 1, y % DashboardLayout.CELLS == 0 ? 0x60FFFFFF : 0x20FFFFFF);
+        GuiSkin.fill(g, gx - 2, gy - 2, gx + gw * cell + 2, gy + gh * cell + 2, 0xFF05090B);
+        for (int x = 0; x <= gw; x++) GuiSkin.fill(g, gx + x * cell, gy, gx + x * cell + 1, gy + gh * cell, x % DashboardLayout.CELLS == 0 ? 0x60FFFFFF : 0x20FFFFFF);
+        for (int y = 0; y <= gh; y++) GuiSkin.fill(g, gx, gy + y * cell, gx + gw * cell, gy + y * cell + 1, y % DashboardLayout.CELLS == 0 ? 0x60FFFFFF : 0x20FFFFFF);
         for (DashboardTile t : layout.tiles) {
             int x0 = gx + t.x * cell + 1, y0 = gy + t.y * cell + 1, x1 = gx + (t.x + t.w) * cell, y1 = gy + (t.y + t.h) * cell;
             g.fill(x0, y0, x1, y1, t.background != 0 ? t.background : TILE);
@@ -444,7 +444,7 @@ public class MonitorEditorScreen extends Screen {
     }
 
     /** The type, tank and value of a tile in the grid, small. */
-    private void label(GuiGraphicsExtractor g, DashboardTile t, int x, int y, int w, int h) {
+    private void label(GuiGraphics g, DashboardTile t, int x, int y, int w, int h) {
         if (w < 4 || h < 3) return;
         List<String> lines = new ArrayList<>();
         lines.add(typeName(t.kind()));
@@ -472,9 +472,9 @@ public class MonitorEditorScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
-        g.fill(4, 4, width - 4, height - 4, 0xE0101418);
+        GuiSkin.fill(g, 4, 4, width - 4, height - 4, 0xE0101418);
         g.outline(4, 4, width - 8, height - 8, 0xFF6080A0);
     }
 

@@ -698,11 +698,13 @@
   "neoforge": {
    "compare-mods": "the size comparison with DragN's Just Bettas (M36) is set up on 1.21.1 only",
    "create-mods": "Create and Sable have no 26.2 build (VersionGaps)",
+   "darkmode-mods": "Dark Mode Everywhere has no 26.2 build (Modrinth dark-mode-everywhere k3lrwGqk, CurseForge 574123 checked 2026-12-26: 1.21.1 and 26.1.2 only); the M84 dark smoke runs on those",
    "facade-mods": "Cable Facades has no 26.2 build (VersionGaps)",
    "kubejs-mods": "KubeJS and Rhino have no 26.2 build (VersionGaps)",
    "quest-mods": "FTB Quests, Library and Teams have no 26.2 build (VersionGaps)"
   },
   "fabric": {
+   "darkmode-mods": "Dark Mode Everywhere has no 26.2 build (Modrinth dark-mode-everywhere k3lrwGqk, CurseForge 574123 checked 2026-12-26: 1.21.1 and 26.1.2 only); the M84 dark smoke runs on those",
    "emi-mods": "EMI has no build after Minecraft 1.21.1 (Modrinth emi, CurseForge 580555, maven.terraformersmc.com checked 2026-11-22)",
    "quest-mods": "FTB Quests, Library and Teams have no 26.2 build (VersionGaps)",
    "vulkan-mods": "VulkanMod has no 26.2 build (VersionGaps.RENDER_NO_BUILD)"

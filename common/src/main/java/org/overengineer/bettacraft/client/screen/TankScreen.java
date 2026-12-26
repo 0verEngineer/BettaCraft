@@ -535,7 +535,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
 
         // M52b: buttons draw their contents themselves since 1.21.11 (sprite + label)
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             extractDefaultSprite(g);
             net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
             int color = net.minecraft.util.ARGB.color(net.minecraft.util.Mth.ceil(alpha * 255F), active ? 0xFFFFFF : 0xA0A0A0);
@@ -563,7 +563,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
 
         // M52b: buttons draw their contents themselves since 1.21.11 (sprite + label)
         @Override
-        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
             extractDefaultSprite(g);
             net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
             int color = net.minecraft.util.ARGB.color(net.minecraft.util.Mth.ceil(alpha * 255F), active ? 0xFFFFFF : 0xA0A0A0);
@@ -967,15 +967,15 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     // ------------------------------------------------------------------ drawing
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         // M62: the panel is drawn in code (it grows with the screen): a vanilla frame, the dark content area, the inventory slots
         int[] p = panelBounds();
         panel(g, p[0], p[1], p[2], p[3]);
         int cx = p[0] + CONTENT_X, cy = p[1] + CONTENT_Y;
-        g.fill(cx, cy, cx + cw, cy + ch, 0xFF373737);
-        g.fill(cx + 1, cy + 1, cx + cw, cy + ch, 0xFFFFFFFF);
-        g.fill(cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, 0xFF2E3339);
+        GuiSkin.fill(g, cx, cy, cx + cw, cy + ch, 0xFF373737);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + cw, cy + ch, 0xFFFFFFFF);
+        GuiSkin.fill(g, cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, 0xFF2E3339);
         for (int i = TankData.LEGACY_HEATER_SLOTS; i < menu.slots.size(); i++) slotFrame(g, leftPos + menu.getSlot(i).x - 1, topPos + menu.getSlot(i).y - 1);
         // old heater slots (M1-M3): a slot frame only while a heater is left in it (take-out only since M4)
         for (int i = 0; i < TankData.LEGACY_HEATER_SLOTS; i++) {
@@ -984,35 +984,17 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M62: a vanilla-style panel (black outline, white light edge, grey face, dark shadow edge). */
-    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x + 2, y, x + w - 3, y + 1, 0xFF000000);
-        g.fill(x, y + 2, x + 1, y + h - 3, 0xFF000000);
-        g.fill(x + w - 1, y + 3, x + w, y + h - 2, 0xFF000000);
-        g.fill(x + 3, y + h - 1, x + w - 2, y + h, 0xFF000000);
-        g.fill(x + 1, y + 1, x + 2, y + 2, 0xFF000000);
-        g.fill(x + w - 3, y + 1, x + w - 2, y + 2, 0xFF000000);
-        g.fill(x + w - 2, y + 2, x + w - 1, y + 3, 0xFF000000);
-        g.fill(x + 1, y + h - 3, x + 2, y + h - 2, 0xFF000000);
-        g.fill(x + 2, y + h - 2, x + 3, y + h - 1, 0xFF000000);
-        g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, 0xFF000000);
-        g.fill(x + 2, y + 1, x + w - 3, y + 3, 0xFFFFFFFF);
-        g.fill(x + 1, y + 2, x + 3, y + h - 3, 0xFFFFFFFF);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFFC6C6C6);
-        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 2, 0xFF555555);
-        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-        g.fill(x + w - 3, y + 2, x + w - 2, y + 3, 0xFFC6C6C6);
-        g.fill(x + 2, y + h - 3, x + 3, y + h - 2, 0xFFC6C6C6);
+    static void panel(GuiGraphics g, int x, int y, int w, int h) {
+        GuiSkin.panel(g, x, y, w, h); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     /** M62: the frame of a slot (18 x 18 at x, y). */
-    private static void slotFrame(GuiGraphicsExtractor g, int x, int y) {
-        g.fill(x, y, x + 18, y + 18, 0xFF373737);
-        g.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+    private static void slotFrame(GuiGraphics g, int x, int y) {
+        GuiSkin.slot(g, x, y, 18); // M84: a texture (Dark Mode Everywhere darkens it)
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         pendingTooltip = null;
         ScrollBar.beginFrame(bars); // M80: only the bars this frame draws take the mouse
         StatusMarkIcons.beginFrame(); // M82.1
@@ -1082,7 +1064,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphics g, int mouseX, int mouseY) {
         // M62: everything below is placed from the corner of the panel (the slots hang at leftPos / topPos)
         g.pose().pushMatrix();
         g.pose().translate((float) (ox), (float) (oy));
@@ -1110,7 +1092,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return Math.max(0, drawBottom + 2 - viewBottom());
     }
 
-    private void drawTab(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    private void drawTab(GuiGraphics g, int mouseX, int mouseY) {
         TankView v = view();
         if (v == null) {
             g.text(font, Component.translatable("gui.bettacraft.loading"), 12, 24, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT_LIGHT), false);
@@ -1143,7 +1125,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (v.locked && tab == Tab.OVERVIEW) g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE, enterButton.getX() - leftPos - ox - 12, 125 + ch - CONTENT_H, 16, 232, 10, 10, 256, 256);
     }
 
-    private void drawTabBody(GuiGraphicsExtractor g, TankView v, int mouseX, int mouseY) {
+    private void drawTabBody(GuiGraphics g, TankView v, int mouseX, int mouseY) {
         drawTabSwitch(g, v, mouseX, mouseY);
         int tmx = mouseX - leftPos, tmy = mouseY - topPos;
         for (Object[] t : lineTips) {
@@ -1189,7 +1171,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         plantListOpen = open;
     }
 
-    private void drawTabSwitch(GuiGraphicsExtractor g, TankView v, int mouseX, int mouseY) {
+    private void drawTabSwitch(GuiGraphics g, TankView v, int mouseX, int mouseY) {
         switch (tab) {
             case OVERVIEW -> drawOverview(g, v, mouseX - leftPos, mouseY - topPos);
             case INHABITANTS -> {
@@ -1223,7 +1205,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** A line of text that ends inside the content area (a longer translation is drawn a little smaller). */
-    private void line(GuiGraphicsExtractor g, Component c, int x, int y, int color) {
+    private void line(GuiGraphics g, Component c, int x, int y, int color) {
         fitLine(g, c, x, y, color, CONTENT_X + cw - 3 - x);
     }
 
@@ -1261,7 +1243,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
      * M62: text at (x, y) cut to {@code maxWidth} with "..." (instead of a tiny font); the whole text is the tooltip while the
      * mouse is on it.
      */
-    private void clipLine(GuiGraphicsExtractor g, Component c, int x, int y, int color, int maxWidth, int mx, int my) {
+    private void clipLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth, int mx, int my) {
         if (font.width(c) <= maxWidth) {
             g.text(font, c, x, y, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
             return;
@@ -1271,7 +1253,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (mx >= x && mx < x + maxWidth && my >= y - 1 && my < y + 9) pendingTooltip = List.of(c);
     }
 
-    private void fitLine(GuiGraphicsExtractor g, Component c, int x, int y, int color, int maxWidth) {
+    private void fitLine(GuiGraphics g, Component c, int x, int y, int color, int maxWidth) {
         drawBottom = Math.max(drawBottom, y + 10);
         int w = font.width(c);
         if (w <= maxWidth || w <= 0) {
@@ -1287,7 +1269,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         g.pose().popMatrix();
     }
 
-    private void drawOverview(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawOverview(GuiGraphics g, TankView v, int mx, int my) {
         int x = 11, dw = cw - CONTENT_W, dh = ch - CONTENT_H;
         int pct = v.capacityMb <= 0 ? 0 : (int) (v.waterMb * 100 / v.capacityMb);
         line(g, Component.translatable("gui.bettacraft.tank.size_water", v.sizeX, v.sizeY, v.sizeZ, v.waterMb, v.capacityMb, pct), x, overviewY(0), TEXT_LIGHT);
@@ -1451,13 +1433,13 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M66: a thin line across the content, between two groups of lines. */
-    private void separator(GuiGraphicsExtractor g, int y) {
+    private void separator(GuiGraphics g, int y) {
         drawBottom = Math.max(drawBottom, y + 1);
-        g.fill(9, y, cw + 5, y + 1, 0x55FFFFFF);
+        GuiSkin.fill(g, 9, y, cw + 5, y + 1, 0x55FFFFFF);
     }
 
     /** M66: a small caption with a line after it, over a group of lines (9 px high). */
-    private void section(GuiGraphicsExtractor g, String key, int y) {
+    private void section(GuiGraphics g, String key, int y) {
         drawBottom = Math.max(drawBottom, y + 10);
         Component label = Component.translatable(key);
         float s = 0.75F;
@@ -1467,7 +1449,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         g.pose().scale(s, s);
         g.text(font, label, 0, 0, org.overengineer.bettacraft.client.ClientCompat.textColor(0x8FB8C8), false);
         g.pose().popMatrix();
-        g.fill(11 + w + 4, y + 4, cw + 5, y + 5, 0x55FFFFFF);
+        GuiSkin.fill(g, 11 + w + 4, y + 4, cw + 5, y + 5, 0x55FFFFFF);
     }
 
     /**
@@ -1475,7 +1457,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
      * what keeps it good (quality, nitrate, filters, heaters and coolers); the power moved to the overview, the oxygen came
      * from the tab Devices, the lines about the glass and "power not needed" are gone.
      */
-    private void drawWater(GuiGraphicsExtractor g, TankView v) {
+    private void drawWater(GuiGraphics g, TankView v) {
         TankView.Water w = v.water;
         int x = 11, y = 20;
         oxygenTip = null;
@@ -1779,7 +1761,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
      * daylight timer. M66: four groups with a caption each (aeration, filter, temperature, light); the oxygen is a water value now
      * and shows in the tab Water.
      */
-    private void drawDevices(GuiGraphicsExtractor g, TankView v) {
+    private void drawDevices(GuiGraphics g, TankView v) {
         TankView.Tech t = v.tech;
         int x = 11;
         int[] lay = devicesLayout(v);
@@ -1856,7 +1838,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
 
     /** M31: the climate tab of a terrarium or paludarium. */
     /** M49: the sump tab: the water it adds, its chambers, the refugium and the devices beside its cabinet. */
-    private void drawSump(GuiGraphicsExtractor g, TankView v) {
+    private void drawSump(GuiGraphics g, TankView v) {
         net.minecraft.nbt.CompoundTag s = v.sump;
         int x = 11, y = 20, w = tw();
         int n = s.getIntOr("count", 0);
@@ -1897,7 +1879,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         fitLine(g, Component.translatable("gui.bettacraft.sump.hint").withStyle(ChatFormatting.DARK_GRAY), x, y, TEXT_LIGHT, w);
     }
 
-    private void drawClimate(GuiGraphicsExtractor g, TankView v) {
+    private void drawClimate(GuiGraphics g, TankView v) {
         TankView.Climate c = v.climate;
         int x = 11, y = 20, w = tw();
         Component mode = Component.translatable(c.mode().translationKey()).withStyle(ChatFormatting.GREEN);
@@ -1976,7 +1958,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** A value bar on the right of a climate line (0..1), with an optional white mark (the target). */
-    private void bar(GuiGraphicsExtractor g, int y, float f, int color, float mark) {
+    private void bar(GuiGraphics g, int y, float f, int color, float mark) {
         int bx = barX();
         g.fill(bx, y + 1, bx + BAR_W, y + 7, 0xFF202020);
         g.fill(bx, y + 1, bx + Math.round(BAR_W * Mth.clamp(f, 0, 1)), y + 7, color);
@@ -2050,7 +2032,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private boolean scrollToInterior;
 
     /** Light class line "Light: 12 (good)". */
-    private void lightLine(GuiGraphicsExtractor g, int light, int x, int y) {
+    private void lightLine(GuiGraphics g, int light, int x, int y) {
         int lc = org.overengineer.bettacraft.tank.plants.TankPlants.lightClass(light);
         String[] lk = {"dark", "weak", "good", "strong"};
         ChatFormatting[] lcol = {ChatFormatting.RED, ChatFormatting.GOLD, ChatFormatting.GREEN, ChatFormatting.AQUA};
@@ -2058,7 +2040,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M66: what a group of plants does for the water now: only what is not zero; returns the next y. */
-    private int effectLines(GuiGraphicsExtractor g, TankView v, int group, int x, int y) {
+    private int effectLines(GuiGraphics g, TankView v, int group, int x, int y) {
         double[] fx = v.aquatic.effects;
         int o = group * org.overengineer.bettacraft.tank.plants.PlantEffects.VALUES;
         boolean any = false;
@@ -2094,7 +2076,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
      * interior, the corals (salt water), the terrarium plants (terrarium, paludarium); each with its count, the state and what it does
      * for the water; at the end a list of the plants of the interior (species and count) that folds out.
      */
-    private void drawPlants(GuiGraphicsExtractor g, TankView v) {
+    private void drawPlants(GuiGraphics g, TankView v) {
         TankView.Plants p = v.plants;
         TankView.Aquatic a = v.aquatic;
         int x = 11, y = 20;
@@ -2262,7 +2244,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M66: the light, the growth, the hiding spots and the warnings of the interior plants (shared by the groups); returns the next y. */
-    private int interiorState(GuiGraphicsExtractor g, TankView v, int x, int y, int right, boolean withGrowth) {
+    private int interiorState(GuiGraphics g, TankView v, int x, int y, int right, boolean withGrowth) {
         TankView.Aquatic a = v.aquatic;
         lightLine(g, a.light, x, y);
         y += 11;
@@ -2485,7 +2467,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         othersButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.users.others_tooltip")));
     }
 
-    private void drawUsers(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawUsers(GuiGraphics g, TankView v, int mx, int my) {
         TankView.Users u = v.users;
         int x = 11, y = 20;
         Component me = Component.translatable(u.myRole.translationKey()).withStyle(ChatFormatting.AQUA);
@@ -2502,7 +2484,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         int ly = USERS_LIST_Y, dw = cw - CONTENT_W;
         // M62: the columns share the extra width: the name half of it, the role and the waypoint a quarter each
         int nameW = 98 + dw / 2, roleX = 120 + dw / 2, roleW = 62 + dw / 4, wayX = 186 + dw / 2 + dw / 4, wayW = 50 + dw - dw / 2 - dw / 4;
-        g.fill(9, ly - 1, cw + 5, ly + userRows() * ROW_H, 0x30000000);
+        GuiSkin.fill(g, 9, ly - 1, cw + 5, ly + userRows() * ROW_H, 0x30000000);
         userScroll = Mth.clamp(userScroll, 0, Math.max(0, rows.size() - userRows()));
         listBar(g, userBar, cw + 2, ly, userRows() * ROW_H, rows.size(), userRows()); // M80: the list scrolls with a bar too
         for (int i = 0; i < userRows() && userScroll + i < rows.size(); i++) {
@@ -2612,10 +2594,10 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return i.betta() ? BettaTooltip.type(i.genome()) : Component.translatable(i.typeKey());
     }
 
-    private void drawInhabitants(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawInhabitants(GuiGraphics g, TankView v, int mx, int my) {
         int lx = 10, ly = 20;
         int rows = listRows();
-        g.fill(lx - 1, ly - 1, lx + listW, ly + rows * ROW_H, 0x60000000);
+        GuiSkin.fill(g, lx - 1, ly - 1, lx + listW, ly + rows * ROW_H, 0x60000000);
         if (v.inhabitants.isEmpty()) {
             fitLine(g, Component.translatable("gui.bettacraft.fish.empty"), lx + 2, ly + 2, 0xA0A0A0, listW - 4);
         }
@@ -2738,7 +2720,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         pendingTooltip = l;
     }
 
-    private void drawTankmate(GuiGraphicsExtractor g, TankView.Inhabitant sel, int x, int y, int mx, int my) {
+    private void drawTankmate(GuiGraphics g, TankView.Inhabitant sel, int x, int y, int mx, int my) {
         CompoundTag d = sel.tankmate();
         var s = org.overengineer.bettacraft.tankmates.TankmateSpecies.byId(d.getStringOr("species", ""));
         if (s == null) return;
@@ -2878,10 +2860,10 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M14: shrimp, crayfish and snails (second page of the animals tab): the kinds on the left, details and the tank on the right. */
-    private void drawCritters(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawCritters(GuiGraphics g, TankView v, int mx, int my) {
         TankView.Critters c = v.critters;
         int lx = 10, ly = 20;
-        g.fill(lx - 1, ly - 1, lx + listW, ly + critterRowCount() * ROW_H, 0x60000000);
+        GuiSkin.fill(g, lx - 1, ly - 1, lx + listW, ly + critterRowCount() * ROW_H, 0x60000000);
         if (c.groups.isEmpty()) {
             fitLine(g, Component.translatable("gui.bettacraft.critters.empty"), lx + 2, ly + 2, 0xA0A0A0, listW - 4);
             fitLine(g, Component.translatable("gui.bettacraft.critters.empty_hint").withStyle(ChatFormatting.GRAY), lx + 2, ly + 13, 0xA0A0A0, listW - 4);
@@ -3029,7 +3011,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return CONTENT_X + cw - 3 - detailX();
     }
 
-    private void bar(GuiGraphicsExtractor g, int x, int y, Component label, float value, int color) {
+    private void bar(GuiGraphics g, int x, int y, Component label, float value, int color) {
         fitLine(g, label, x, y, TEXT_LIGHT, 60);
         int bx = x + 62, bw = detailW() - 64;
         g.fill(bx, y + 1, bx + bw, y + 7, 0xFF202020);
@@ -3043,7 +3025,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return out;
     }
 
-    private void drawLog(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawLog(GuiGraphics g, TankView v, int mx, int my) {
         int x = 11, y = 21;
         List<TankView.LogLine> lines = filteredLog(v);
         if (lines.isEmpty()) {
@@ -3112,7 +3094,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return rows;
     }
 
-    private void drawBreeding(GuiGraphicsExtractor g, TankView v, int mx, int my) {
+    private void drawBreeding(GuiGraphics g, TankView v, int mx, int my) {
         int x = 11, y = breedTop();
         List<BreedRow> rows = breedRows(v);
         int shown = breedRowCount();
@@ -3121,7 +3103,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             int idx = breedScroll + r;
             if (idx >= rows.size()) break;
             BreedRow row = rows.get(idx);
-            if (row.text() == null) g.fill(9, y + r * 10 + 4, cw + 5, y + r * 10 + 5, 0x55FFFFFF);
+            if (row.text() == null) GuiSkin.fill(g, 9, y + r * 10 + 4, cw + 5, y + r * 10 + 5, 0x55FFFFFF);
             else {
                 g.text(font, row.text(), x + row.indent(), y + r * 10, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT_LIGHT), false);
                 // M66: tooltips of single lines (the care of the eggs, the filter without an intake sponge)
@@ -3154,12 +3136,12 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** Thin scroll bar at the right edge of the content area (M80: dragged like every bar, {@link ScrollBar}). */
-    private void scrollbar(GuiGraphicsExtractor g, ScrollBar bar, int total, int rows, boolean fromBottom) {
+    private void scrollbar(GuiGraphics g, ScrollBar bar, int total, int rows, boolean fromBottom) {
         bar.layoutAndDraw(g, leftPos + ox, topPos + oy, CONTENT_X + cw - 4, CONTENT_Y + 2, 2, ch - 4, total, rows, fromBottom);
     }
 
     /** M62: a thin scroll bar inside a list (at x, from y, h high) when it has more rows than it shows (M80: dragged too). */
-    private void listBar(GuiGraphicsExtractor g, ScrollBar bar, int x, int y, int h, int total, int rows) {
+    private void listBar(GuiGraphics g, ScrollBar bar, int x, int y, int h, int total, int rows) {
         bar.layoutAndDraw(g, leftPos + ox, topPos + oy, x, y, 2, h, total, rows, false);
     }
 
