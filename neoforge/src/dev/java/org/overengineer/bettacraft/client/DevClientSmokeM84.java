@@ -58,6 +58,7 @@ final class DevClientSmokeM84 {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
             server(p -> p.serverLevel().setDayTime(6000));
+            darkMode();
         });
         if (parts.contains("menus")) menus();
     }
@@ -255,6 +256,22 @@ final class DevClientSmokeM84 {
         for (DevOverlayScene.Target t : targets) if (t.id.equals(id)) return t.pos;
         problem("no target " + id);
         return sceneAt;
+    }
+
+    /**
+     * With {@code -Pdarkmode} in the run: switches Dark Mode Everywhere to its first dark shader ("Perfect Dark"), as its inventory
+     * button would (dev code only, by reflection; the mod itself never looks for it).
+     */
+    private void darkMode() {
+        try {
+            Class<?> c = Class.forName("com.buuz135.darkmodeeverywhere.ClientProxy");
+            List<?> values = (List<?>) c.getField("SHADER_VALUES").get(null);
+            Object dark = values.stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            c.getField("SELECTED_SHADER_VALUE").set(null, dark);
+            LOGGER.info("[smoketest] M84 Dark Mode Everywhere: shader {} of {}", values.indexOf(dark), values.size());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            if (tag.contains("dark")) problem("Dark Mode Everywhere could not be switched on: " + e);
+        }
     }
 
     // ------------------------------------------------------------------ helpers

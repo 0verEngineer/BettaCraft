@@ -88,6 +88,11 @@ public final class ModBlocks {
             () -> new org.overengineer.bettacraft.food.CultureTubBlock(org.overengineer.bettacraft.food.CultureTubBlock.Kind.LARVAE, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
 
+    /** M84 (F2): the food bench, the hired aquarist's work place for live food (benches side by side join into one table). */
+    public static final DeferredBlock<org.overengineer.bettacraft.food.FoodBenchBlock> FOOD_BENCH = BLOCKS.register("food_bench",
+            () -> new org.overengineer.bettacraft.food.FoodBenchBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+
     /** Artemia hatchery (M9): hatches artemia nauplii in salt water with light. */
     public static final DeferredBlock<org.overengineer.bettacraft.food.CultureTubBlock> ARTEMIA_HATCHERY = BLOCKS.register("artemia_hatchery",
             () -> new org.overengineer.bettacraft.food.CultureTubBlock(org.overengineer.bettacraft.food.CultureTubBlock.Kind.ARTEMIA, BlockBehaviour.Properties.of()

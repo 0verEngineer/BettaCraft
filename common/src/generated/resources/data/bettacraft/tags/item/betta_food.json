@@ -69,6 +69,18 @@
     {
       "id": "betterfishtanks:raw_minishrimp",
       "required": false
+    },
+    {
+      "id": "fishofthieves:grubs",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:leeches",
+      "required": false
+    },
+    {
+      "id": "actuallyadditions:worm",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "parent": "bettacraft:aquarist_hired",
+  "criteria": {
+    "event": {
+      "conditions": {
+        "event": "aquarist_food"
+      },
+      "trigger": "bettacraft:event"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.bettacraft.aquarist_food.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "bettacraft:food_bench"
+    },
+    "title": {
+      "translate": "advancements.bettacraft.aquarist_food.title"
+    }
+  },
+  "requirements": [
+    [
+      "event"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

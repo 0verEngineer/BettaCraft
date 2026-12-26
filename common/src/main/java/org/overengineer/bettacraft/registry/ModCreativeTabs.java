@@ -160,6 +160,7 @@ public final class ModCreativeTabs {
                 out.accept(ModItems.ROTIFER_CULTURE.get());
                 out.accept(ModItems.ROTIFERS.get());
                 out.accept(ModItems.LARVA_TUB.get());
+                out.accept(ModItems.FOOD_BENCH.get()); // M84
                 out.accept(ModItems.ARTEMIA_HATCHERY.get());
                 // M26: live food cultures and the live food pump
                 for (var it : java.util.List.of(ModItems.TUBIFEX, ModItems.MULM, ModItems.TUBIFEX_DISH, ModItems.DAPHNIA, ModItems.GREEN_WATER_CULTURE,
