@@ -1502,6 +1502,29 @@ def save(im: Image.Image, path: Path) -> None:
     print("wrote", path)
 
 
+# M84 (DevClientSmokeM84, -Psmoketestm84 -Pm84parts=foodmaker,workspace): the food maker's window with power (the inputs right of the
+# bars, en and de) and the aquarist at the food bench (the last frame after his work)
+M84_MAKER = ("bettacraft_m84_after_menu_foodmaker_power_FoodMakerScreen", "bettacraft_m84_after_menu_foodmaker_power_de_FoodMakerScreen", (464, 314, 816, 646))
+M84_BENCH = ("bettacraft_m84_after_workspace_done", (160, 120, 1120, 840))
+
+
+def m84(out_en: Path, out_de: Path) -> None:
+    en, de, box = M84_MAKER
+    for shot, out in ((en, out_en), (de, out_de)):
+        src = SHOTS / f"{shot}.png"
+        if src.exists():
+            save(Image.open(src).convert("RGB").crop(box), out / "food_maker_menu.png")
+        else:
+            print("missing", src)
+    shot, box = M84_BENCH
+    src = SHOTS / f"{shot}.png"
+    if src.exists():
+        for out in (out_en, out_de):
+            save(Image.open(src).convert("RGB").crop(box), out / "food_bench.png")
+    else:
+        print("missing", src)
+
+
 def main() -> int:
     if not SHOTS.is_dir():
         print("no screenshots in", SHOTS, "- run gradlew runClient -Psmoketestworld first")
@@ -1510,6 +1533,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m84"]:
+        m84(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m80.5"]:
         m80_5(out_en)
         return 0

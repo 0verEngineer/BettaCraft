@@ -4,7 +4,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top"
+          "texture": "#side"
         },
         "east": {
           "texture": "#side"
@@ -16,7 +16,7 @@
           "texture": "#side"
         },
         "up": {
-          "texture": "#top"
+          "texture": "#side"
         },
         "west": {
           "texture": "#side"

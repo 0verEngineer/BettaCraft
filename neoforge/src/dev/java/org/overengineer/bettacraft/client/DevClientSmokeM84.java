@@ -61,6 +61,10 @@ final class DevClientSmokeM84 {
             darkMode();
         });
         if (parts.contains("menus")) menus();
+        if (parts.contains("foodmaker")) foodMaker();
+        if (parts.contains("larva")) larvaTub();
+        if (parts.contains("workspace")) workspace();
+        if (parts.contains("handbook")) handbook();
     }
 
     // ------------------------------------------------------------------ part menus
@@ -272,6 +276,222 @@ final class DevClientSmokeM84 {
         } catch (ReflectiveOperationException | RuntimeException e) {
             if (tag.contains("dark")) problem("Dark Mode Everywhere could not be switched on: " + e);
         }
+    }
+
+
+    // ------------------------------------------------------------------ part foodmaker (F1)
+
+    private volatile BlockPos makerAt;
+
+    /** The food maker's window with ingredients, without power (the spring) and with power (FE bar and spring gauge), en and de. */
+    private void foodMaker() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            BlockPos at = new BlockPos(40, p.blockPosition().getY(), 40);
+            for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 3, 3)))
+                level.setBlock(q, q.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            level.setBlockAndUpdate(at, org.overengineer.bettacraft.registry.ModBlocks.FOOD_MAKER.get().defaultBlockState());
+            if (level.getBlockEntity(at) instanceof org.overengineer.bettacraft.food.FoodMakerBlockEntity m) {
+                m.items().setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.COD, 4));
+                m.items().setStackInSlot(1, new ItemStack(net.minecraft.world.item.Items.WHEAT, 4));
+                m.items().setStackInSlot(2, new ItemStack(net.minecraft.world.item.Items.KELP, 4));
+                m.items().setStackInSlot(3, new ItemStack(net.minecraft.world.item.Items.SUGAR, 4));
+                m.setSpring(org.overengineer.bettacraft.food.FoodMakerBlockEntity.springMax() / 2);
+            }
+            makerAt = at;
+        }));
+        for (String mode : new String[]{"spring", "power"}) {
+            then(5, () -> server(p -> {
+                org.overengineer.bettacraft.config.ServerConfig.POWER_COSTS.set(mode.equals("power")
+                        ? org.overengineer.bettacraft.config.ServerConfig.PowerCosts.EASY : org.overengineer.bettacraft.config.ServerConfig.PowerCosts.OFF);
+                openAt(p, makerAt);
+            }));
+            then(15, () -> photograph("foodmaker_" + mode));
+            then(1, () -> {
+                if (mode.equals("power")) checkMakerGap();
+                quickLanguage("de_de");
+            });
+            then(15, () -> photograph("foodmaker_" + mode + "_de"));
+            then(1, () -> {
+                quickLanguage("en_us");
+                if (mc.player != null) mc.player.closeContainer();
+                mc.setScreen(null);
+            });
+        }
+        then(1, () -> server(p -> org.overengineer.bettacraft.config.ServerConfig.POWER_COSTS.set(org.overengineer.bettacraft.config.ServerConfig.PowerCosts.OFF)));
+    }
+
+    /** F1: with power the spring gauge ends at x 25 of the window; the first input field (its frame at slot x - 1) must start right of it. */
+    private void checkMakerGap() {
+        if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> s)) {
+            problem("no food maker window");
+            return;
+        }
+        int firstInput = s.getMenu().slots.get(0).x - 1;
+        if (firstInput - 25 < 4) problem("the food maker's inputs touch the gauges: frame at x " + firstInput);
+        else LOGGER.info("[smoketest] M84 food maker: the inputs start at x {} ({} px right of the spring gauge)", firstInput, firstInput - 25);
+    }
+
+    private static void openAt(ServerPlayer p, BlockPos at) {
+        p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() - 1.6, 0F, 20F);
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.gameMode.useItemOn(p, p.serverLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(at).relative(Direction.NORTH, 0.5), Direction.NORTH, at, false));
+    }
+
+    // ------------------------------------------------------------------ part larva (F7)
+
+    /** The larva tub without bottles: larvae counted, one bottle in hand takes one, the slot's bottles are filled. */
+    private void larvaTub() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            BlockPos at = new BlockPos(52, p.blockPosition().getY(), 40);
+            for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 6, 3)))
+                level.setBlock(q, q.getY() < at.getY() ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            level.setBlockAndUpdate(at, org.overengineer.bettacraft.registry.ModBlocks.LARVA_TUB.get().defaultBlockState());
+            if (!(level.getBlockEntity(at) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity tub)) {
+                problem("no larva tub");
+                return;
+            }
+            tub.setWater(1000);
+            tub.items().insertItem(org.overengineer.bettacraft.food.CultureTubBlockEntity.INPUT, new ItemStack(net.minecraft.world.item.Items.WHEAT, 4), false);
+            int n = tub.advance(level, tub.batchDays() * 2.05);
+            if (n < 1 && !"sky".equals(tub.blocker(level))) problem("the larva tub made no batch without bottles: " + tub.blocker(level));
+            if (tub.larvae() <= 0 && n > 0) problem("no larvae counted");
+            int before = tub.larvae();
+            p.getInventory().clearContent();
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE, 2));
+            tub.use(level, p, InteractionHand.MAIN_HAND, p.getMainHandItem());
+            if (before > 0 && tub.larvae() != before - 1) problem("a bottle in hand did not take one bottle of larvae");
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            LOGGER.info("[smoketest] M84 larva tub: {} batches, {} larvae left, hand {}", n, tub.larvae(), p.getMainHandItem());
+            p.teleportTo(level, at.getX() + 0.5, at.getY() + 0.4, at.getZ() - 2.2, 0F, 30F);
+        }));
+        then(30, () -> {
+            mc.options.hideGui = true;
+            shot("larva_tub");
+            mc.options.hideGui = false;
+        });
+    }
+
+    // ------------------------------------------------------------------ part workspace (F2)
+
+    private volatile BlockPos benchAt;
+    private volatile java.util.UUID aquaristId;
+    private int frames;
+
+    /**
+     * The food bench: three benches as one table with a ripe infusoria jar, a larva tub with larvae, a free place, a food maker beside
+     * it, the aquarist's home with supplies in the chest; the aquarist (level 3) walks there and works it. Frames every two
+     * seconds; afterwards the jar is harvested, the larvae bottled and a new jar stands on the free place.
+     */
+    private void workspace() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(3000);
+            BlockPos base = new BlockPos(70, p.blockPosition().getY(), 40);
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-8, -1, -8), base.offset(10, 5, 10)))
+                level.setBlock(q, q.getY() < base.getY() ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            for (int i = 0; i < 3; i++) level.setBlockAndUpdate(base.east(i), org.overengineer.bettacraft.registry.ModBlocks.FOOD_BENCH.get().defaultBlockState());
+            for (int i = 0; i < 3; i++) level.setBlockAndUpdate(base.east(i), level.getBlockState(base.east(i)).getBlock().defaultBlockState()
+                    .setValue(org.overengineer.bettacraft.food.FoodBenchBlock.WEST, i > 0).setValue(org.overengineer.bettacraft.food.FoodBenchBlock.EAST, i < 2));
+            level.setBlockAndUpdate(base.above(), org.overengineer.bettacraft.registry.ModBlocks.CULTURE_JARS.get().defaultBlockState());
+            if (level.getBlockEntity(base.above()) instanceof org.overengineer.bettacraft.food.CultureJarsBlockEntity jars) {
+                ItemStack ripe = new ItemStack(org.overengineer.bettacraft.registry.ModItems.INFUSORIA_CULTURE.get());
+                ripe.set(org.overengineer.bettacraft.registry.ModDataComponents.CULTURE_START.get(), level.getGameTime() - 10_000_000L);
+                jars.add(ripe, level.getGameTime());
+                jars.add(new ItemStack(org.overengineer.bettacraft.registry.ModItems.ROTIFER_CULTURE.get()), level.getGameTime());
+                jars.ripen(level);
+            }
+            level.setBlockAndUpdate(base.east().above(), org.overengineer.bettacraft.registry.ModBlocks.LARVA_TUB.get().defaultBlockState());
+            if (level.getBlockEntity(base.east().above()) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity tub) {
+                tub.setWater(1000);
+                tub.setLarvae(3);
+            }
+            level.setBlockAndUpdate(base.south(), org.overengineer.bettacraft.registry.ModBlocks.FOOD_MAKER.get().defaultBlockState());
+            // the home: a breeding basin with a chest, a bed
+            BlockPos basin = base.offset(-4, 0, 2);
+            level.setBlockAndUpdate(basin, org.overengineer.bettacraft.registry.ModBlocks.BREEDING_BASIN.get().defaultBlockState());
+            level.setBlockAndUpdate(basin.east(), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+            var foot = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
+                    .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
+            level.setBlockAndUpdate(basin.offset(0, 0, 4), foot);
+            level.setBlockAndUpdate(basin.offset(0, 0, 5), foot.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+            var chest = org.overengineer.bettacraft.platform.Platform.get().itemHandler(level, basin.east(), null);
+            if (chest != null) {
+                put(chest, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE, 16));
+                put(chest, new ItemStack(net.minecraft.world.item.Items.WHEAT, 16));
+                put(chest, new ItemStack(org.overengineer.bettacraft.registry.ModItems.ARTEMIA_CULTURE.get(), 4));
+                put(chest, new ItemStack(net.minecraft.world.item.Items.EMERALD, 8));
+            }
+            var npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().getName(),
+                    Vec3.atBottomCenterOf(basin.offset(1, 0, 2)));
+            if (!npc.setHome(level, basin, basin.offset(0, 0, 5)) && npc.workplace() == null) problem("the aquarist has no home");
+            npc.alwaysDay = true;
+            npc.setTaskLevel(org.overengineer.bettacraft.aquarist.AquaristTask.FOOD, 3);
+            aquaristId = npc.getUUID();
+            benchAt = base;
+            p.teleportTo(level, base.getX() + 1.5, base.getY() + 2.6, base.getZ() - 4.5, 0F, 22F);
+        }));
+        then(40, () -> mc.options.hideGui = true);
+        for (int i = 0; i < 12; i++) then(40, () -> shot("workspace_frame" + (frames++)));
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            boolean harvested = !(level.getBlockEntity(benchAt.above()) instanceof org.overengineer.bettacraft.food.CultureJarsBlockEntity j)
+                    || j.jars().stream().noneMatch(org.overengineer.bettacraft.food.CultureJarsBlockEntity.Jar::ripe);
+            int larvae = level.getBlockEntity(benchAt.east().above()) instanceof org.overengineer.bettacraft.food.CultureTubBlockEntity t ? t.larvae() : -1;
+            boolean placed = level.getBlockEntity(benchAt.east(2).above()) instanceof org.overengineer.bettacraft.food.CultureJarsBlockEntity;
+            LOGGER.info("[smoketest] M84 workspace: jar harvested {}, larvae left {}, jars on the free place {}", harvested, larvae, placed);
+            if (!harvested || larvae != 0 || !placed) problem("the aquarist did not work the food bench (harvested " + harvested + ", larvae " + larvae + ", placed " + placed + ")");
+        }));
+        then(5, () -> shot("workspace_done"));
+        then(1, () -> mc.options.hideGui = false);
+    }
+
+    private static void put(org.overengineer.bettacraft.platform.item.IItemHandler h, ItemStack s) {
+        ItemStack rest = s;
+        for (int i = 0; i < h.getSlots() && !rest.isEmpty(); i++) rest = h.insertItem(i, rest, false);
+    }
+
+    // ------------------------------------------------------------------ part handbook (F6, NeoForge: GuideME)
+
+    /** Handbook pages with options (names, no keys), en and de; the settings table; NeoForge only (GuideME). */
+    private void handbook() {
+        for (String lang : new String[]{"en_us", "de_de"}) {
+            String l = lang.equals("en_us") ? "en" : "de";
+            then(1, () -> quickLanguage(lang));
+            for (String page : new String[]{"food/larva_tub.md", "food.md", "food/food_bench.md", "settings.md"}) {
+                then(10, () -> openGuide(page));
+                then(30, () -> {
+                    if (mc.screen == null) {
+                        if (System.getProperty("bettacraft.smoketest.fabric") == null) problem("the handbook did not open at " + page);
+                        return;
+                    }
+                    mouseAway();
+                    shot("handbook_" + l + "_" + page.replace('/', '_').replace(".md", ""));
+                });
+                then(1, () -> mc.setScreen(null));
+            }
+        }
+        then(1, () -> quickLanguage("en_us"));
+    }
+
+    private void openGuide(String page) {
+        try {
+            Class<?> c = Class.forName("org.overengineer.bettacraft.compat.guideme.GuideMECompat");
+            c.getMethod("open", net.minecraft.world.entity.player.Player.class, net.minecraft.resources.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class)
+                    .invoke(null, mc.player, org.overengineer.bettacraft.progression.GuideBook.GUIDE_ID, org.overengineer.bettacraft.BettaCraft.id(page));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            LOGGER.info("[smoketest] M84 handbook: no GuideME here ({})", e.toString());
+        }
+    }
+
+    private void quickLanguage(String code) {
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+        if (mc.screen != null) mc.screen.resize(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
     }
 
     // ------------------------------------------------------------------ helpers
