@@ -127,7 +127,7 @@ public final class M841GameTests {
         check(ripe != null && ripe.is(ModItems.INFUSORIA.get()), "ripe: infusoria");
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(water, new ItemStack(Items.WHEAT))), level);
-        check(r.isPresent() && r.get().value().assemble(null, level.registryAccess()).is(hay), "water bottle + wheat = hay infusion");
+        check(r.isPresent() && r.get().value().assemble(null).is(hay), "water bottle + wheat = hay infusion");
         switchOff(h, Feature.HAY_INFUSION);
         check(hay.ripenAt(s, level, h.absolutePos(new BlockPos(1, 2, 1))) == null, "off: the hay infusion rests");
         h.succeed();
@@ -139,12 +139,12 @@ public final class M841GameTests {
         var level = h.getLevel();
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(water, new ItemStack(ModItems.SEA_SALT.get()))), level);
-        check(r.isPresent() && r.get().value().assemble(null, level.registryAccess()).is(ModItems.SALT_WATER_BOTTLE.get()), "water bottle + sea salt = salt water bottle");
+        check(r.isPresent() && r.get().value().assemble(null).is(ModItems.SALT_WATER_BOTTLE.get()), "water bottle + sea salt = salt water bottle");
         var b = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(new ItemStack(Items.WATER_BUCKET), new ItemStack(ModItems.SEA_SALT.get()))), level);
-        check(b.isPresent() && b.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_WATER_BUCKET.get()), "water bucket + salt = sea water");
+        check(b.isPresent() && b.get().value().assemble(null).is(ModItems.SEA_WATER_BUCKET.get()), "water bucket + salt = sea water");
         for (var block : List.of(Items.CALCITE, Items.DRIPSTONE_BLOCK)) {
             var s = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(block)), level);
-            check(s.isPresent() && s.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_SALT.get()), block + " in a furnace = sea salt");
+            check(s.isPresent() && s.get().value().assemble(null).is(ModItems.SEA_SALT.get()), block + " in a furnace = sea salt");
         }
         check(FeatureContent.ofRecipe("sea_salt_from_calcite", "sea_salt", "minecraft:smelting").contains(Feature.MINERAL_SALT), "the furnace salt has its switch");
         switchOff(h, Feature.MINERAL_SALT);
@@ -161,7 +161,7 @@ public final class M841GameTests {
         check(new ItemStack(salt).is(ModTags.SALT), "mekanism:salt is salt");
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(water, new ItemStack(salt))), level);
-        check(r.isPresent() && r.get().value().assemble(null, level.registryAccess()).is(ModItems.SALT_WATER_BOTTLE.get()), "water bottle + Mekanism salt = salt water bottle");
+        check(r.isPresent() && r.get().value().assemble(null).is(ModItems.SALT_WATER_BOTTLE.get()), "water bottle + Mekanism salt = salt water bottle");
         h.succeed();
     }
 
@@ -234,7 +234,7 @@ public final class M841GameTests {
         if (in.isEmpty()) return;
         var r = h.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(in), h.getLevel());
         check(r.isPresent(), "a recipe for " + in);
-        f.setItem(2, r.get().value().assemble(null, h.getLevel().registryAccess()).copyWithCount(in.getCount()));
+        f.setItem(2, r.get().value().assemble(null).copyWithCount(in.getCount()));
         f.setItem(0, ItemStack.EMPTY);
     }
 

@@ -142,7 +142,7 @@ public class FoodBenchBlock extends Block {
         // M84.1 (point 5): the aquarist who works here and what his food making lacks
         if (level instanceof net.minecraft.server.level.ServerLevel sl) {
             Component who = org.overengineer.bettacraft.aquarist.AquaristFood.benchStatus(sl, group);
-            if (who != null) player.displayClientMessage(who, false);
+            if (who != null && player instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendSystemMessage(who);
         }
         return InteractionResult.CONSUME;
     }

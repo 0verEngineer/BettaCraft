@@ -41,7 +41,7 @@ public final class CookRecipes {
             if (!id.getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID)) continue;
             ItemStack result;
             try {
-                result = h.value().assemble(CraftingInput.EMPTY, level.registryAccess());
+                result = h.value().assemble(CraftingInput.EMPTY);
             } catch (RuntimeException e) {
                 continue; // a special recipe that needs its input
             }
@@ -63,7 +63,7 @@ public final class CookRecipes {
 
     private static <T extends AbstractCookingRecipe> void add(List<Cook> out, ServerLevel level, List<RecipeHolder<T>> all, boolean smoker) {
         for (RecipeHolder<T> h : all) {
-            ItemStack result = h.value().assemble(new SingleRecipeInput(ItemStack.EMPTY), level.registryAccess());
+            ItemStack result = h.value().assemble(new SingleRecipeInput(ItemStack.EMPTY));
             if (result.isEmpty()) continue;
             out.add(new Cook(h.id().identifier(), h.value().input(), result.copy(), h.value().cookingTime(), smoker));
         }
