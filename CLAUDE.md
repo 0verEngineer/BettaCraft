@@ -28,7 +28,6 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 | `docs/modrinth-gallery.json` | M74: the Modrinth gallery (files of `docs/images`, titles, captions, order, featured), synced by the release |
 | `FEATURES.md` | every feature in detail with its pictures (the README has the short, folded list and links to it); same on every branch |
 | `docs/ideas.md` | the backlog of ideas not implemented yet (numbered entries, open / performance / rejected); same on every branch |
-| `docs/manual-testing.md` | the checklist of everything that cannot be tested automatically (`- [ ] **Mxx - Title:** ... (Why manual: ...)`); same on every branch |
 | `docs/images` | README / CurseForge / Modrinth media (made by `tools/assetgen/readme_media.py`; banner by `preview.py`) |
 | `.github/workflows` | `build.yml` (push to a release branch, PRs; manual *full* run), `release.yml` (tag `v<mod_version>+<loader>-<mc>`), `integration.yml` (manual only); M69: the same files on every branch, the branch facts come from `gradle.properties` (`java_version`, `fabric_game_versions`, `release_make_latest`) and `tools/ci` (`branch.sh`, `release_tag.sh`, `curseforge-<loader>.txt`) |
 
@@ -376,11 +375,11 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   rebuild while a dev client you started is still running.
 - **No third-party assets or code** (other mods are ARR): textures, models and sounds are procedural from
   `tools/assetgen`; foreign mod jars are only read or loaded in the dev runtime and never committed.
-- Things that cannot be tested automatically go into `docs/manual-testing.md` (English, in the repo, same on every branch);
+- Things that cannot be tested automatically go into `docs/manual-testing.md` (local, not in git);
   ideas that are not planned yet go into `docs/ideas.md` (keep the entry numbers, remove an entry when it ships).
 
 ## Local planning files (not in git, may be missing)
 
-`meilensteine/` (`AGENT-RULES.md`, one report per milestone, `README.md` overview) and `RELEASING.md`.
+`meilensteine/` (`AGENT-RULES.md`, one report per milestone, `README.md` overview), `RELEASING.md` and `docs/manual-testing.md`.
 The test modpack is a local PolyMC/Prism instance of ATM10 (read only, never move or edit it); its mods are no longer copied:
 the dev mod groups come from `gradle/dev-mods.json` (M59).
