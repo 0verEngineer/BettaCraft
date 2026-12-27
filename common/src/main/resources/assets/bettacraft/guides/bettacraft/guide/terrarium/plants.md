@@ -45,7 +45,7 @@ the sky through an open top and the [basking lamp](basking_lamp.md).
 ## In the world
 
 * Terrarium plants grow **wild**: in jungles, the lush caves, swamps and mangroves, deserts and badlands, savannas
-  (biome tags `#bettacraft:*_plant_lands`, so the biomes of biome mods count too; config
+  (biome<Tech> tags `#bettacraft:*_plant_lands`</Tech>, so the biomes of biome mods count too; config
   <Setting key="features.terrariumPlants.wildPlants"/>). Shears cut a cutting off (an offset, a piece of moss) and the plant grows back;
   silk touch takes the whole plant.
 * Any terrarium plant can be **planted in the world** as decoration (use it outside a tank on soil or sand). It does not

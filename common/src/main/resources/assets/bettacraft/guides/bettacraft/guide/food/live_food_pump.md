@@ -17,7 +17,7 @@ item_ids:
 The live food pump feeds your tanks with live food on its own. Place it **next to a breeder** (daphnia barrel, artemia
 hatchery, larva tub or tubifex dish) and join it to the [pipes](../equipment/pipes.md) that lead to the tanks, or place it
 right next to a tank. It takes the food out of the breeder and pumps each portion as 250 mB of **live food suspension**
-(the fluid `bettacraft:live_food`) into the tanks. There it counts as live food: the hungriest animals eat first, live
+<Tech>(the fluid `bettacraft:live_food`)</Tech> into the tanks. There it counts as live food: the hungriest animals eat first, live
 food conditions the breeding fish, what nobody needs sinks to the shrimp and snails.
 
 Right-click opens its window:

@@ -24,7 +24,7 @@ and stale water, like they live in the wild.
 
 1. Put in **mud** (right-click, or a hopper) and **water** (a bucket or a pipe; the dish holds 1000 mB and needs 250).
 2. Start the culture with a few **tubifex**: mining mud in a swamp sometimes drops them.
-3. Feed **mulm** (`#bettacraft:tubifex_food`). You get mulm when you wash dirty filter sponges or ceramic rings in a water
+3. Feed **mulm**<Tech> (`#bettacraft:tubifex_food`)</Tech>. You get mulm when you wash dirty filter sponges or ceramic rings in a water
    cauldron (one from a quarter dirty, two from three quarters, see [filter media](../equipment/filter_media.md)).
    The **waste water** of a tank feeds them too: water through a pipe with a quality below 80 % counts as food.
 4. A fed dish fills up in about **4 in-game days** (<Setting key="liveFood.tubifexDays"/>) and then holds 8 portions

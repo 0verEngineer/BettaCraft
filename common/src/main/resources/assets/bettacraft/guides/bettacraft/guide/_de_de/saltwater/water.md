@@ -16,8 +16,11 @@ item_ids:
 
 * **Meerwassereimer**: einen leeren Eimer im Ozean oder am Strand auf Wasser benutzen (Server-Config
   <Setting key="saltwater.oceanWaterIsSalty"/>). In der Welt gießt er wie normales Wasser; ins Aquarium gegossen bringt er 35 ‰ Salz.
-* **Meersalz**: aus einem Meerwassereimer (Werkbank, der Eimer bleibt) oder vom fahrenden Händler. Ein Wassereimer und
-  Meersalz ergeben einen Meerwassereimer.
+* **Meersalz**: aus einem Meerwassereimer (Werkbank, der Eimer bleibt) oder vom fahrenden Händler; ohne Ozean **Kalzit oder
+  einen Tropfsteinblock** im Ofen brennen (Einstellung <Setting key="features.saltwater.mineralSalt"/>). Ein Wassereimer und Salz
+  ergeben einen Meerwassereimer, eine Wasserflasche und Salz eine Salzwasserflasche; das Salz anderer Mods geht auch (Mekanism,
+  AllTheOres, Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: der Item-Tag
+  `#bettacraft:salt`</Tech>).
 * Rechtsklick mit **Meersalz** auf ein Aquarium: eine Portion salzt einen Eimer (1000 mB) seines Wassers zu Meerwasser auf;
   **Schleichen** gibt so viel hinein, wie bis 35 ‰ fehlt.
 

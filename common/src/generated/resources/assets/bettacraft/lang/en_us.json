@@ -5348,7 +5348,7 @@
   "quest.bettacraft.animal_watcher.title": "Animal Watcher",
   "quest.bettacraft.aquarist.desc": "Place a breeding basin in a village: an unemployed villager becomes an aquarist. He sells plants, food and small animals and buys your bettas: the rarer the genes, the more emeralds.",
   "quest.bettacraft.aquarist.title": "An Aquarist in the Village",
-  "quest.bettacraft.aquarist_food.desc": "Put a food bench within eight blocks of your aquarist's workplace (benches side by side make one table) and put culture jars, a larva tub or a hatchery on it, a food maker beside it. With his task Food he harvests them into his chests; on level 2 he refills them from his chests and works the food maker, on level 3 he sets up new jars and tubs himself.",
+  "quest.bettacraft.aquarist_food.desc": "Put a food bench within eight blocks of your aquarist's workplace (benches side by side make one table) and put culture jars, a larva tub or a hatchery on it, a food maker beside it. With his task Food he harvests them into his chests; on level 2 he refills them and works the food maker; on level 3 (the default) he sets up new jars and tubs and makes every food his tanks need himself from the raw materials in his chests: bottles, wheat, kelp, salt, cysts and fuel, water near the bench and a furnace within 16 blocks.",
   "quest.bettacraft.aquarist_food.title": "Kitchen Help",
   "quest.bettacraft.aquarist_hired.desc": "Build a few tanks and breed something: an aquarist comes and offers to work for you. Hire him, give him a bed and a breeding basin with a chest of food next to it, and he feeds, changes water, cleans and reports. He wants an emerald (or some bread) a day.",
   "quest.bettacraft.aquarist_hired.title": "An Aquarist Comes By",

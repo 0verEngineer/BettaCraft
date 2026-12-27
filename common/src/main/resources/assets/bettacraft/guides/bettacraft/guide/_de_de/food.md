@@ -65,10 +65,10 @@ und Frostfutter aus Vanilla-Zutaten her. Verschiedene Futter passen unterschiedl
 
 Nicht jedes Futter passt in jedes Maul (Einstellung <Setting key="features.foodVariety.foodSizes"/>):
 
-* **Würmer und Maden** (die Würmer anderer Mods, Item-Tag `#bettacraft:food_size/large`) sind zu groß für Bettas, kleine Fische,
+* **Würmer und Maden** (die Würmer anderer Mods,<Tech> Item-Tag `#bettacraft:food_size/large`</Tech>) sind zu groß für Bettas, kleine Fische,
   Zwergkrallenfrösche, Kaulquappen und die Kleintiere. Nur die [großen Fische](big_tanks.md), die Terrarientiere und die Tiere
   anderer Mods fressen sie.
-* Das **feinste Futter** (Infusorien, Rädertierchen, Artemia-Nauplien, Phytoplankton und Aufzuchtpulver, `#bettacraft:food_size/tiny`)
+* Das **feinste Futter** (Infusorien, Rädertierchen, Artemia-Nauplien, Phytoplankton und Aufzuchtpulver<Tech>, `#bettacraft:food_size/tiny`</Tech>)
   macht einen großen Fisch oder ein Terrarientier nicht satt; Jungfische, Garnelen und die kleinen Fische nehmen es.
 
 ## Futter anderer Mods

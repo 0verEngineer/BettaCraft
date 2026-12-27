@@ -37,7 +37,7 @@ What the pump can find:
 | Status | Meaning |
 |---|---|
 | **Pond** | a working pond: its care runs |
-| **Open water** | the water reaches a biome of the sea, a river or a beach (`#bettacraft:open_waters`): no pond, the care rests. Wall it off and it is a pond again; its values are kept. |
+| **Open water** | the water reaches a biome of the sea, a river or a beach<Tech> (`#bettacraft:open_waters`)</Tech>: no pond, the care rests. Wall it off and it is a pond again; its values are kept. |
 | **Too big** | more than <Setting key="ponds.maxWaterBlocks"/> water blocks (1024 by default): the care rests until it is smaller |
 | **No water** | the pump touches no water |
 | **Secondary** | another pond pump at the same water controls it (the lowest one); this pump does nothing |

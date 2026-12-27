@@ -43,6 +43,6 @@ and bought fish are generation 0, their babies generation 1 and so on.
 
 ## Datapacks
 
-Colours, genes and named varieties are data-driven: `data/<namespace>/bettacraft/colors/*.json`,
-`.../genes/<locus>.json` (rank and frequency per allele) and `.../varieties/*.json`. Datapacks can add colours and
+Colours, genes and named varieties are data-driven<Tech>: `data/<namespace>/bettacraft/colors/*.json`,
+`.../genes/<locus>.json` (rank and frequency per allele) and `.../varieties/*.json`</Tech>. Datapacks can add colours and
 change dominance or frequencies; new tail models or pattern masks need a resource pack and code.

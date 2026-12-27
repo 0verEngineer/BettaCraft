@@ -46,7 +46,7 @@ Lebendfutter. Jeder Fisch merkt sich, welche Gruppen er in den letzten 3 Tagen g
 | Seepferdchen | Frostfutter | |
 | Kugelfische | Schalenfutter, Frost- und Lebendfutter | Flocken, Pellets |
 
-Datapacks ändern das mit den Item-Tags `#bettacraft:food_groups/<gruppe>` und `#bettacraft:diet/<fresser>/favourite`
+Datapacks ändern das mit den Item-Tags <Tech>`#bettacraft:food_groups/<gruppe>`</Tech> und <Tech>`#bettacraft:diet/<fresser>/favourite`</Tech>
 und `/poor` (`betta`, `omnivore`, `bottom`, `grazer`, `seahorse`, `puffer`).
 
 ## Die Futter
@@ -57,7 +57,7 @@ und `/poor` (`betta`, `omnivore`, `bottom`, `grazer`, `seahorse`, `puffer`).
   konditioniert für die Zucht und hält sich. Es geht nicht durch die [Lebendfutter-Pumpe](live_food_pump.md).
 * **Garnelenfutter** sinkt zu den Garnelen, Krebsen und Schnecken; die Fische lassen es liegen. Es gibt ihnen doppelt so
   viel Futter wie ein übriges Pellet (<Setting key="diet.shrimpFoodFactor"/>).
-* **Schalenfutter** ist hartes Futter mit zerstoßenen Schalen (`#bettacraft:hard_food`): Es sinkt, die Fische fressen es wie
+* **Schalenfutter** ist hartes Futter mit zerstoßenen Schalen<Tech> (`#bettacraft:hard_food`)</Tech>: Es sinkt, die Fische fressen es wie
   Granulat, und die [Kugelfische](../tankmates/puffers.md) schleifen sich daran die Zähne ab wie an Schnecken.
 
 Alle kommen aus der [Futtermaschine](food_maker.md).

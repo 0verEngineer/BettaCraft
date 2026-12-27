@@ -25,8 +25,8 @@ So a 1 m pangasius or bamboo shark needs at least 12 × 6 blocks and 3 blocks of
 32 × 16 blocks and 8 blocks of height (about 1760 water blocks; two dolphins fit into 32 × 16 × 8). When a tank is too
 small, the message names the size the animal needs. The factors are in the config (<Setting key="bigAnimalRules.*"/>).
 
-Whales, bosses and hostile mobs never go into a tank; animals of other mods count as big when they are in the tag
-`#bettacraft:big_tank_animals` (their length comes from their size).
+Whales, bosses and hostile mobs never go into a tank; animals of other mods count as big when their profile
+or a modpack says so<Tech> (the tag `#bettacraft:big_tank_animals`)</Tech>; their length comes from their size.
 
 ## The interior of a big tank
 

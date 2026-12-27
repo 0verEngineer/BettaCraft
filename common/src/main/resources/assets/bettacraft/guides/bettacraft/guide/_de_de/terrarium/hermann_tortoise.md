@@ -36,8 +36,8 @@ im **trockenen Terrarium**.
 
 ## Grünfutter
 
-Echte Griechische Landschildkröten fressen Wildkräuter, Löwenzahn und Klee. Minecraft hat keinen Klee, darum steht der
-Futter-Tag `#bettacraft:turtle_greens` dafür: **Löwenzahn**, **Blütenteppich** (für den Klee), **Gras** und **Farn** (für
+Echte Griechische Landschildkröten fressen Wildkräuter, Löwenzahn und Klee. Minecraft hat keinen Klee, darum steht dieses
+Grünzeug<Tech> (der Futter-Tag `#bettacraft:turtle_greens`)</Tech> dafür: **Löwenzahn**, **Blütenteppich** (für den Klee), **Gras** und **Farn** (für
 die Kräuter) und die **Margerite**. Modpacks können eigenes Grünzeug in den Tag aufnehmen. Schmuck- und
 Dreikielschildkröten fressen es auch.
 

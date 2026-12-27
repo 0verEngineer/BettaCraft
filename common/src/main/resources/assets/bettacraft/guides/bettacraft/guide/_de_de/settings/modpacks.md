@@ -59,10 +59,10 @@ schon hat, erfüllen die Fortschritts-Aufgaben neuer Quests von selbst (FTB Ques
 Quest beginnen darf).
 
 **Abgeschaltete Features:** Jede Quest trägt FTB-Quests-Tags für die [Feature-Schalter](../settings.md), die sie braucht
-(`bettacraft_feature_<Pfad>`, auch die der Quests davor), `bettacraft_mod_create` und `bettacraft_needs_power`.
-FTB Quests 26.1 behält nur Tags aus Kleinbuchstaben, Ziffern und `_`, daher steht der Pfad klein und mit `__` für `.`
-(`bettacraft_feature_tankmates__livebearergenetics`); auf 1.21.x heißen die Tags `bettacraft_feature:<Pfad>`,
-`bettacraft_mod:create` und `bettacraft_needs:power`. Das
+(auch die der Quests davor), für die Mods und für Strom<Tech>: (`bettacraft_feature_<Pfad>`, auch die der Quests davor), `bettacraft_mod_create` und `bettacraft_needs_power`. 
+FTB Quests 26.1 behält nur Tags aus Kleinbuchstaben, Ziffern und `_`, daher steht der Pfad klein und mit `__` für `.` 
+(`bettacraft_feature_tankmates__livebearergenetics`); auf 1.21.x heißen die Tags `bettacraft_feature:<Pfad>`, 
+`bettacraft_mod:create` und `bettacraft_needs:power`.</Tech> Das
 Skript `kubejs/server_scripts/bettacraft_quests.js` (KubeJS) blendet Quests aus, deren Schalter aus sind: Sie werden
 unsichtbar und optional, blockieren das Kapitel also nie, und kommen zurück, wenn der Schalter wieder an ist (es läuft beim
 Serverstart, beim Einloggen eines Spielers und beim Neuladen der Configs; in die Quest-Datei schreibt es nichts). Ohne
