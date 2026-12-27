@@ -32,8 +32,8 @@ algae, a giant lily pad of four blocks. Each plant works like a **full-grown pla
 
 The **live rock** of Fintastic is a small biological filter in a salt water aquarium (0.6 times our
 [live rock](../saltwater/reef_rock.md)); its dry rock (dead live rock) is decoration. Corals and epiphytes grow on both.
-Driftwood: logs of every mod (`#minecraft:logs`) and mangrove roots lower the pH like our driftwood decoration
-(`#bettacraft:driftwood`); the driftwood of Aquaculture is an item, not a block, and cannot be placed.
+Driftwood: logs of every mod<Tech> (`#minecraft:logs`)</Tech> and mangrove roots lower the pH like our driftwood decoration
+<Tech>(`#bettacraft:driftwood`)</Tech>; the driftwood of Aquaculture is an item, not a block, and cannot be placed.
 
 The plants tab of the aquarium shows how many plants of other mods count and their plant mass.
 
@@ -41,45 +41,49 @@ The plants tab of the aquarium shows how many plants of other mods count and the
 
 | Mod | Blocks | Counts as | Effect |
 |---|---|---|---|
-| Minecraft | `#minecraft:coral_blocks` | coral | 190 blocks of plant mass per plant |
-| Minecraft | `#minecraft:corals`, `#minecraft:wall_corals` | coral | 190 blocks of plant mass per plant |
-| Minecraft | `minecraft:kelp`, `minecraft:kelp_plant` | stem plant | 117 blocks of plant mass per plant |
-| Minecraft | `minecraft:lily_pad` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Minecraft | `minecraft:mangrove_leaves`, `minecraft:mangrove_propagule` | stem plant | 117 blocks of plant mass per plant |
-| Minecraft | `minecraft:sea_pickle` | coral | 190 blocks of plant mass per plant |
-| Minecraft | `minecraft:seagrass`, `minecraft:tall_seagrass` | ribbon plant | 83 blocks of plant mass per plant |
-| Alex's Caves | `alexscaves:ping_pong_sponge` | coral | 190 blocks of plant mass per plant |
-| Fintastic | `fintastic:amazon_sword`, `fintastic:tall_amazon_sword` | rosette | 81 blocks of plant mass per plant |
-| Fintastic | `fintastic:anubias` | epiphyte | 64 blocks of plant mass per plant |
-| Fintastic | `fintastic:aquatic_moss_block`, `fintastic:aquatic_moss_carpet`, `fintastic:aquatic_moss_phyllid` | moss | 78 blocks of plant mass per plant |
-| Fintastic | `fintastic:blue_hypnea` | moss | 78 blocks of plant mass per plant |
-| Fintastic | `fintastic:caulerpa` | ribbon plant | 83 blocks of plant mass per plant |
-| Fintastic | `fintastic:dragons_breath_algae` | moss | 78 blocks of plant mass per plant |
-| Fintastic | `fintastic:duckweed` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Fintastic | `fintastic:green_algae_block`, `fintastic:green_algae_carpet` | carpet | 44 blocks of plant mass per plant |
-| Fintastic | `fintastic:hornwort` | stem plant | 117 blocks of plant mass per plant |
-| Fintastic | `fintastic:live_rock`, `fintastic:porous_live_rock`, `fintastic:green_algae_live_rock`, `fintastic:red_algae_live_rock` | live rock | biological filter in salt water, 60 % of our live rock |
-| Fintastic | `fintastic:lotus`, `fintastic:lotus_flower` | bulb | 100 blocks of plant mass per plant |
-| Fintastic | `fintastic:lotus_pad` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Fintastic | `fintastic:mermaid_fan` | moss | 78 blocks of plant mass per plant |
-| Fintastic | `fintastic:red_algae`, `fintastic:red_algae_fan`, `fintastic:red_algae_wall_fan` | moss | 78 blocks of plant mass per plant |
-| Fintastic | `fintastic:red_algae_block`, `fintastic:red_algae_carpet` | carpet | 44 blocks of plant mass per plant |
-| Fintastic | `fintastic:sea_grapes`, `fintastic:sea_grapes_plant` | stem plant | 117 blocks of plant mass per plant |
-| Fintastic | `fintastic:stromatolite_growths` | carpet | 44 blocks of plant mass per plant |
-| Regions Unexplored | `regions_unexplored:cattail` | ribbon plant | 83 blocks of plant mass per plant |
-| Regions Unexplored | `regions_unexplored:duckweed` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Regions Unexplored | `regions_unexplored:flowering_lily_pad` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Regions Unexplored | `regions_unexplored:giant_lily_pad` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Twilight Forest | `twilightforest:huge_lily_pad` | floating leaves | 44 blocks of plant mass per plant, shade |
-| Twilight Forest | `twilightforest:huge_water_lily` | floating leaves | 44 blocks of plant mass per plant, shade |
+| Minecraft | coral blocks<Tech> (`#minecraft:coral_blocks`)</Tech> | coral | 190 blocks of plant mass per plant |
+| Minecraft | corals<Tech> (`#minecraft:corals`)</Tech>, wall corals<Tech> (`#minecraft:wall_corals`)</Tech> | coral | 190 blocks of plant mass per plant |
+| Minecraft | <Name id="minecraft:kelp"/>, <Name id="minecraft:kelp_plant"/> | stem plant | 117 blocks of plant mass per plant |
+| Minecraft | <Name id="minecraft:lily_pad"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Minecraft | <Name id="minecraft:mangrove_leaves"/>, <Name id="minecraft:mangrove_propagule"/> | stem plant | 117 blocks of plant mass per plant |
+| Minecraft | <Name id="minecraft:sea_pickle"/> | coral | 190 blocks of plant mass per plant |
+| Minecraft | <Name id="minecraft:seagrass"/>, <Name id="minecraft:tall_seagrass"/> | ribbon plant | 83 blocks of plant mass per plant |
+| Alex's Caves | <Name id="alexscaves:ping_pong_sponge"/> | coral | 190 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:amazon_sword"/>, <Name id="fintastic:tall_amazon_sword"/> | rosette | 81 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:anubias"/> | epiphyte | 64 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:aquatic_moss_block"/>, <Name id="fintastic:aquatic_moss_carpet"/>, <Name id="fintastic:aquatic_moss_phyllid"/> | moss | 78 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:blue_hypnea"/> | moss | 78 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:caulerpa"/> | ribbon plant | 83 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:dragons_breath_algae"/> | moss | 78 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:duckweed"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Fintastic | <Name id="fintastic:green_algae_block"/>, <Name id="fintastic:green_algae_carpet"/> | carpet | 44 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:hornwort"/> | stem plant | 117 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:live_rock"/>, <Name id="fintastic:porous_live_rock"/>, <Name id="fintastic:green_algae_live_rock"/>, <Name id="fintastic:red_algae_live_rock"/> | live rock | biological filter in salt water, 60 % of our live rock |
+| Fintastic | <Name id="fintastic:lotus"/>, <Name id="fintastic:lotus_flower"/> | bulb | 100 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:lotus_pad"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Fintastic | <Name id="fintastic:mermaid_fan"/> | moss | 78 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:red_algae"/>, <Name id="fintastic:red_algae_fan"/>, <Name id="fintastic:red_algae_wall_fan"/> | moss | 78 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:red_algae_block"/>, <Name id="fintastic:red_algae_carpet"/> | carpet | 44 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:sea_grapes"/>, <Name id="fintastic:sea_grapes_plant"/> | stem plant | 117 blocks of plant mass per plant |
+| Fintastic | <Name id="fintastic:stromatolite_growths"/> | carpet | 44 blocks of plant mass per plant |
+| Regions Unexplored | <Name id="regions_unexplored:cattail"/> | ribbon plant | 83 blocks of plant mass per plant |
+| Regions Unexplored | <Name id="regions_unexplored:duckweed"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Regions Unexplored | <Name id="regions_unexplored:flowering_lily_pad"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Regions Unexplored | <Name id="regions_unexplored:giant_lily_pad"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Twilight Forest | <Name id="twilightforest:huge_lily_pad"/> | floating leaves | 44 blocks of plant mass per plant, shade |
+| Twilight Forest | <Name id="twilightforest:huge_water_lily"/> | floating leaves | 44 blocks of plant mass per plant, shade |
 
 ## For modpacks
 
-What a block counts as is in data pack profiles, `data/<namespace>/bettacraft/foreign_plants/<name>.json`:
+What a block counts as is in data pack profiles<Tech>, `data/<namespace>/bettacraft/foreign_plants/<name>.json`</Tech>:
+
+<Tech>
 
 ```json
 { "blocks": ["fintastic:hornwort"], "role": "stem", "factor": 1.0, "required": false }
 ```
+
+</Tech>
 
 `blocks` takes block ids and `#tags`; `role` is one of `stem`, `rosette`, `epiphyte`, `moss`, `carpet`, `ribbon`,
 `bulb`, `floating`, `coral`, `live_rock` or `none` (a later file with `none` takes a default out again); `factor` works on

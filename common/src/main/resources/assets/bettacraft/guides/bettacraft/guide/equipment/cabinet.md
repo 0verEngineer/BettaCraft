@@ -155,8 +155,8 @@ bricks do not.
 * The stone cabinet looks like its stone and can do the same as a wooden one (filter, heaters, storage, joined counters).
 * It is mined like its stone: with a **pickaxe** (by hand it drops nothing but its contents), as hard and as blast
   resistant as the stone.
-* Modpacks can add stones with the item tag `#bettacraft:cabinet_stones` and rule some out with
-  `#bettacraft:cabinet_excluded`. The setting <Setting key="features.equipment.stoneCabinets"/> switches the stone recipe off.
+* Modpacks can add stones and rule some out<Tech> (the item tags `#bettacraft:cabinet_stones` and
+  `#bettacraft:cabinet_excluded`)</Tech>. The setting <Setting key="features.equipment.stoneCabinets"/> switches the stone recipe off.
 
 ## Obtaining
 

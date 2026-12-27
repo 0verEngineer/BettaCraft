@@ -34,13 +34,13 @@ ihre vier Eingänge; nach einer Portion (10 Sekunden) liegt das Futter in der Au
 |---|---|---|
 | Betta-Pellets | 12 | roher Fisch, Weizen, getrockneter Seetang |
 | [Flockenfutter](food_variety.md) | 12 | roher Fisch, Weizen, Seetang, Zucker |
-| [Granulatfutter](food_variety.md) | 12 | ein Eiweiß (Spinnenauge, roher Fisch, Würmer, Mückenlarven oder Artemia-Nauplien, `#bettacraft:granule_protein`), 2 Weizen, getrockneter Seetang |
+| [Granulatfutter](food_variety.md) | 12 | ein Eiweiß (Spinnenauge, roher Fisch, Würmer, Mückenlarven oder Artemia-Nauplien<Tech>, `#bettacraft:granule_protein`</Tech>), 2 Weizen, getrockneter Seetang |
 | Futtertabletten | 8 | 2 getrockneter Seetang, ein Gemüse (Karotte, Kürbis, Melone, Rote Bete), Weizen |
 | [Garnelenfutter](food_variety.md) | 8 | Seetang, ein Gemüse, Knochenmehl |
 | [Staubfutter](fry_food.md) | 8 | Ei, Weizen |
 | [Frostfutter](food_variety.md) | 4 | 4 Mückenlarven, Artemia-Nauplien oder Daphnien und Eis (auch Packeis, Blaueis, Schnee) |
 
-Die Rezepte sind Daten (`bettacraft:food_maker`), Modpacks können eigene hinzufügen; JEI, REI und EMI zeigen sie.
+Die Rezepte sind Daten<Tech> (`bettacraft:food_maker`)</Tech>, Modpacks können eigene hinzufügen; JEI, REI und EMI zeigen sie.
 
 ## Rezeptanzeige
 

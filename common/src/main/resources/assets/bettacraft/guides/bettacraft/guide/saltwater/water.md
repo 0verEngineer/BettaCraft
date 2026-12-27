@@ -16,8 +16,11 @@ item_ids:
 
 * **Bucket of sea water**: use an empty bucket on water in an ocean or at a beach (server config
   <Setting key="saltwater.oceanWaterIsSalty"/>). In the world it pours like plain water; poured into a tank it brings 35 ‰ of salt.
-* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader. A water bucket and sea
-  salt make a bucket of sea water.
+* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader; without an ocean, smelt
+  **calcite or a dripstone block** in a furnace (setting <Setting key="features.saltwater.mineralSalt"/>). A water bucket and salt make
+  a bucket of sea water, a water bottle and salt a salt water bottle; the salt of other mods works too (Mekanism, AllTheOres,
+  Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: the item tag
+  `#bettacraft:salt`</Tech>).
 * Right-click a tank with **sea salt**: one portion salts one bucket (1000 mB) of its water to sea water; **sneak** to put
   in as much as it takes to reach 35 ‰.
 

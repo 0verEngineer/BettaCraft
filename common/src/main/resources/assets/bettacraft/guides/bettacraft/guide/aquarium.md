@@ -13,7 +13,7 @@ The <ItemLink id="bettacraft:tank" /> is the heart of Bettacraft: a glass block 
 aquarium of real water.
 
 All six glass blocks of the recipe must be the same; the aquarium uses that glass. **Any glass works**, including
-stained glass, tinted glass and the glass of other mods (`#c:glass_blocks`).
+stained glass, tinted glass and the glass of other mods<Tech> (`#c:glass_blocks`)</Tech>.
 
 ## Two styles
 

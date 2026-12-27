@@ -18,7 +18,7 @@ Alle Schildkröten der Mod vermehren sich im Becken: die [Moschusschildkröte](m
 Ein ausgewachsenes **Weibchen** legt, wenn ein ausgewachsenes **Männchen** seiner Art im selben Becken lebt, es in den
 letzten zwei Tagen gefressen hat, nicht in Winterstarre ist und nichts ihm schadet oder es stark stresst. Es läuft zu einem
 **Nistplatz**: einer Stelle auf dem **Land**, deren Oberseite **Sand oder Erde** ist (Sand, roter Sand, Erde, Gras, Podsol,
-Schlamm, grobe Erde, Moos …; der Block-Tag `#bettacraft:turtle_nest_ground`), mit Platz darüber. Ein Sand-Bodengrund zählt,
+Schlamm, grobe Erde, Moos …<Tech>; der Block-Tag `#bettacraft:turtle_nest_ground`</Tech>), mit Platz darüber. Ein Sand-Bodengrund zählt,
 wo der Boden Land ist (ein trockenes Terrarium). Stein, Kies, Holz oder Land unter Wasser: kein Nistplatz, keine Eier (das
 Logbuch sagt es einmal am Tag).
 
@@ -60,7 +60,7 @@ Meerwasser-Paludarium mit Sandstrand, wo ein Paar seine Eier legt ([Meeresschild
 
 ## Grünfutter
 
-Siehe [Griechische Landschildkröte](hermann_tortoise.md#grünfutter): `#bettacraft:turtle_greens` (Löwenzahn, Blütenteppich,
+Siehe [Griechische Landschildkröte](hermann_tortoise.md#grünfutter): Grünzeug<Tech> (`#bettacraft:turtle_greens`)</Tech> (Löwenzahn, Blütenteppich,
 Gras, Farn, Margerite).
 
 ## Einstellungen

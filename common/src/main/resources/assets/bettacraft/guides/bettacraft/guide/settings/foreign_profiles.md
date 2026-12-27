@@ -54,9 +54,11 @@ the aquarium nothing changes: the animal lives by its own mod there.
 
 ## Writing a profile
 
-Profiles are data: `data/<namespace>/bettacraft/foreign_animals/<name>.json` in a data pack (or a KubeJS data folder),
+Profiles are data files<Tech> (`data/<namespace>/bettacraft/foreign_animals/<name>.json`)</Tech> in a data pack (or a KubeJS data folder),
 read again with `/reload`. A file for the same entity in a later pack replaces the earlier one. Entities whose mod is not
 installed are skipped quietly (unless `"required": true`). Example:
+
+<Tech>
 
 ```json
 {
@@ -73,6 +75,8 @@ installed are skipped quietly (unless `"required": true`). Example:
   "suppress_own_breeding": true
 }
 ```
+
+</Tech>
 
 | Key | Meaning |
 |---|---|
@@ -101,7 +105,7 @@ installed are skipped quietly (unless `"required": true`). Example:
 | `terrarium.glows` | it glows in the dark of its tank (the glow of its mod, kept going; the daylight does not drive it away) |
 | `terrarium.needs` | what the interior must offer: `flowers` (three on the land), `grass` (a tenth of the land), `hive` (a beehive or bee nest); a missing one is a problem in the menu and stops the breeding |
 | `terrarium.grazes` | it lives from the grass or flowers of its needs: fed while they are there (rabbits, sheep, bees) |
-| `breeding.nest`, `nest_temperature` | eggs into a nest on the land whose top is of this block tag (`#bettacraft:turtle_nest_ground`: sand and soil), hatching in `days` at that nest temperature (°C; warmer faster, at 18 °C and below they wait, above 36 °C they die) |
+| `breeding.nest`, `nest_temperature` | eggs into a nest on the land whose top is of this block tag (<Tech>`#bettacraft:turtle_nest_ground`: </Tech>sand and soil), hatching in `days` at that nest temperature (°C; warmer faster, at 18 °C and below they wait, above 36 °C they die) |
 | `length` | a big water animal of an aquarium: its length in metres for the [size rule](../big_tanks.md) of the big animals (the water of the tank counts); left out: its hitbox decides |
 | `breeding.sex` | `none` (default: any two breed), `random` (half female, half male) or `temperature` (with a `nest`: warm nests give females, cool ones males, half and half at `nest_temperature`, like our turtles); then only a female and a male breed |
 | `breeding.sterile` | NBT keys (true or false) that keep an animal from breeding when they are true (the trophies of Fish of Thieves: `["Trophy"]`); the young never get them |
@@ -115,6 +119,8 @@ be given a profile. The server log lists the profiles it loaded and every mistak
 
 A land animal with a terrarium profile (example: the tortoise):
 
+<Tech>
+
 ```json
 {
   "entity": "naturalist:tortoise",
@@ -125,6 +131,8 @@ A land animal with a terrarium profile (example: the tortoise):
                 "length": 1.0, "volume": "land", "movement": {"style": "walk", "walk": 0.012}}
 }
 ```
+
+</Tech>
 
 The server option `terrarium.boxAllow` lists land animals without a profile that the terrarium box catches all the same
 (small ones only; they live in terraria and paludaria without our care).

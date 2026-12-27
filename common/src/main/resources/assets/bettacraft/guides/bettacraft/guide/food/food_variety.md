@@ -46,7 +46,7 @@ remembers which groups it ate in the last 3 days (<Setting key="diet.varietyDays
 | Seahorses | frozen food | |
 | Puffers | shell food, frozen and live food | flakes, pellets |
 
-Datapacks change these with the item tags `#bettacraft:food_groups/<group>` and `#bettacraft:diet/<eaters>/favourite`
+Datapacks change these with the item tags <Tech>`#bettacraft:food_groups/<group>`</Tech> and <Tech>`#bettacraft:diet/<eaters>/favourite`</Tech>
 and `/poor` (`betta`, `omnivore`, `bottom`, `grazer`, `seahorse`, `puffer`).
 
 ## The foods
@@ -57,7 +57,7 @@ and `/poor` (`betta`, `omnivore`, `bottom`, `grazer`, `seahorse`, `puffer`).
   conditions for breeding and keeps. It cannot go through the [live food pump](live_food_pump.md).
 * **Shrimp food** sinks to the shrimp, crayfish and snails; the fish leave it. It gives them twice the food of a leftover
   pellet (<Setting key="diet.shrimpFoodFactor"/>).
-* **Shell food** is hard food with crushed shells (`#bettacraft:hard_food`): it sinks, the fish eat it like granules, and the
+* **Shell food** is hard food with crushed shells<Tech> (`#bettacraft:hard_food`)</Tech>: it sinks, the fish eat it like granules, and the
   [puffers](../tankmates/puffers.md) wear their teeth down on it like on snails.
 
 All of them come from the [food maker](food_maker.md).

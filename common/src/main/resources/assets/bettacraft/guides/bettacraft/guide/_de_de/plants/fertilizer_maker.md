@@ -24,7 +24,7 @@ und 250 mB Wasser** zu **250 mB [Flüssigdünger](fertilizer.md)** (eine Flasche
   Wassertank (4000 mB, die blaue Anzeige).
 * **Flaschen:** leere Glasflaschen im Flaschenplatz werden aus dem Düngertank (die grüne Anzeige) gefüllt.
 * **Rohre:** solange keine Flasche wartet, geht der Dünger von selbst in ein Rohr oder ein Aquarium daneben; ein Aquarium
-  nimmt ihn nur bis 100 %. Rohre und Tanks anderer Mods können ihn auch abpumpen (Flüssigkeit `bettacraft:fertilizer`).
+  nimmt ihn nur bis 100 %. Rohre und Tanks anderer Mods können ihn auch abpumpen<Tech> (Flüssigkeit `bettacraft:fertilizer`)</Tech>.
 * **Antrieb:** ohne Strom läuft sie mit einer Feder: mit der [Kurbel](../equipment/crank.md) aufziehen (fünf Sekunden für
   einen Tag). Mit Stromkosten braucht sie beim Arbeiten <Setting key="fertilizer.fertilizerFePerTick"/> FE pro Tick und, wenn das
   FE fehlt, ihre Feder. Auch eine Welle von **Create**, die auf sie zeigt, treibt sie an (64 U/min für volle Arbeit).

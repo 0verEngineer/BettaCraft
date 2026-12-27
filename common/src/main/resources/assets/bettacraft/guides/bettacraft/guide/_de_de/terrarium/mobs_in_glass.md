@@ -43,7 +43,7 @@ kann mit der Liste <Setting key="inhabitants.allow"/> weitere feindliche Mobs zu
   klettern an jedem Becken hoch. Ein Köder, ein Mob; ein Neustart löscht den Köder.
 * **Andere Mods**: die **Seelenphiole** (Soul Vial) von EnderIO und das **Mob Imprisonment Tool** von Industrial Foregoing
   mit einem Mob aus der Tabelle gehen auch: mit dem vollen Item aufs Becken rechtsklicken, es kommt leer zurück. Modpacks
-  können andere Fang-Items über den Tag `#bettacraft:mob_capture_items` ergänzen.
+  können andere Fang-Items ergänzen<Tech> (der Tag `#bettacraft:mob_capture_items`)</Tech>.
 
 Ein Mob im Becken kommt mit jedem Leben heraus: mit einem leeren Mobglas rechtsklicken, oder über das Beckenmenü mit einem
 leeren Glas im Inventar.

@@ -70,14 +70,14 @@ strömt das CO2 nachts weiter, wenn die Pflanzen keines aufnehmen – ein häufi
 ## CO2-Abfüllstation
 
 <ItemLink id="bettacraft:co2_station" /> füllt leere Flaschen. Sie sitzt **auf, neben oder über einem brennenden Ofen,
-Räucherofen, Schmelzofen oder Lagerfeuer** (`#bettacraft:flue_gas_sources`) und sammelt das CO2 des Rauchgases,
+Räucherofen, Schmelzofen oder Lagerfeuer**<Tech> (`#bettacraft:flue_gas_sources`)</Tech> und sammelt das CO2 des Rauchgases,
 solange das Feuer brennt: etwa ein Tag Brennen für eine volle Flasche, mehr Feuer füllen schneller
 (<Setting key="co2Dosing.stationTicksPerCylinder"/>).
 
 * Rechtsklick mit einer Flasche setzt sie ein, die leere Hand nimmt sie heraus, Schleichen zeigt den Zustand.
 * Trichter setzen leere Flaschen ein und holen nur volle heraus; ein Komparator liest den Füllstand.
 * Mit [Stromkosten](power.md) braucht ihr **Kompressor FE** (`stationFe`, 20 FE/t beim Füllen).
-* CO2-Gas anderer Mods (Fluid-Tag `#bettacraft:co2_gas`, mit `#c:carbon_dioxide`) kommt über Rohre: 1000 mB füllen
+* CO2-Gas anderer Mods<Tech> (Fluid-Tag `#bettacraft:co2_gas`, mit `#c:carbon_dioxide`)</Tech> kommt über Rohre: 1000 mB füllen
   eine Flasche (`foreignCo2Mb`).
 
 <Setting key="features.co2.enabled"/> (Common-Config) schaltet die CO2-Düngung ab: Die Geräte geben kein CO2, das Wasser bleibt beim Wert der Luft.

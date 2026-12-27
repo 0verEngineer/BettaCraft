@@ -17,7 +17,7 @@ Zutaten kommen von oben oder von der Seite hinein, ein Trichter darunter nimmt d
 den Füllstand.
 
 1. Mit einem **Wassereimer** füllen (fasst 1000 mB, Rohre können ihn auch füllen).
-2. **Organisches** hineingeben: Laub, Weizen, verrottetes Fleisch, Knochenmehl oder die Würmer anderer Mods (`#bettacraft:larva_tub_food`). Im
+2. **Organisches** hineingeben: Laub, Weizen, verrottetes Fleisch, Knochenmehl oder die Würmer anderer Mods<Tech> (`#bettacraft:larva_tub_food`)</Tech>. Im
    Schleichen kommt ein ganzer Stapel hinein.
 3. Nach etwa **2 Spieltagen** ergibt eine Ladung 3 Mückenlarven und verbraucht ein organisches Teil und 250 mB Wasser. Er ist
    **nachts** 1,5-mal so schnell, im **Sumpf** 1,3-mal und im **Regen** 1,3-mal. Der Bottich hält bis zu 16 Larven; zum Arbeiten

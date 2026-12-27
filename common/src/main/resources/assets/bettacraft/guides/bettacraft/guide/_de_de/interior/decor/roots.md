@@ -12,7 +12,7 @@ item_ids:
 
 # Wurzeln
 
-Wurzeln aus Holz. Stämme und Mangrovenwurzeln zählen als Treibholz (`#bettacraft:driftwood`): Sie **senken den
+Wurzeln aus Holz. Stämme und Mangrovenwurzeln zählen als Treibholz<Tech> (`#bettacraft:driftwood`)</Tech>: Sie **senken den
 pH etwas** ([Wasserchemie](../../aquarium/water_chemistry.md)).
 
 * **Mangrovenwurzel:** ein kurzer Stamm auf gebogenen Stelzwurzeln; Fische schwimmen darunter durch.

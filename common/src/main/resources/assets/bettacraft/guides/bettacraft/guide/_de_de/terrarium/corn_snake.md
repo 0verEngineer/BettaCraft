@@ -21,7 +21,7 @@ echt.
 |---|---|
 | Becken | ein trockenes [Terrarium](../terrarium.md) (90 % Land oder mehr) mit **8 Blöcken** oder mehr für ein ausgewachsenes Tier |
 | Luft | 21 bis 31 °C mit einem [Wärmespot](basking_lamp.md) als warmem Platz; Luftfeuchte 35 bis 70 % |
-| Futter | **etwa einmal pro Woche ein Beutetier**: rohes Kaninchen oder rohes Huhn (`#bettacraft:snake_prey`, für die Frostmäuse der Halter). Eine satte Schlange lehnt fünf Tage lang Futter ab |
+| Futter | **etwa einmal pro Woche ein Beutetier**: rohes Kaninchen oder rohes Huhn (<Tech>`#bettacraft:snake_prey`, </Tech>für die Frostmäuse der Halter). Eine satte Schlange lehnt fünf Tage lang Futter ab |
 | Besatz | ein Schlüpfling 0,4 Bettas, wächst auf 4 |
 
 * Sie schlängelt sich in S-Kurven über das Land und ruht lange.

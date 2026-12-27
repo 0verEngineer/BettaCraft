@@ -12,7 +12,7 @@ item_ids:
 
 # Roots
 
-Roots of wood. Logs and mangrove roots count as driftwood (`#bettacraft:driftwood`): they **lower the pH a
+Roots of wood. Logs and mangrove roots count as driftwood<Tech> (`#bettacraft:driftwood`)</Tech>: they **lower the pH a
 little** ([water chemistry](../../aquarium/water_chemistry.md)).
 
 * **Mangrove root:** a short trunk raised on arching prop roots; fish swim underneath.

@@ -26,8 +26,8 @@ Beide Ansätze lassen sich auch [auf einen Block stellen](../food/culture_jars.m
 Oberseite), bis zu vier pro Block; ein Trichter darunter nimmt die reifen heraus.
 
 Mit ihnen auf das Becken rechtsklicken: Das hungrigste Tier, das sie frisst, nimmt eins. Ein
-[Futterautomat](../equipment/feeder.md) füttert sie auch. Mit den Tags `#bettacraft:feeder_insects` und
-`#bettacraft:small_feeder_insects` können Modpacks eigene hinzufügen.
+[Futterautomat](../equipment/feeder.md) füttert sie auch. Modpacks können
+eigene hinzufügen<Tech> (die Tags `#bettacraft:feeder_insects` und `#bettacraft:small_feeder_insects`)</Tech>.
 
 ## Bezug
 

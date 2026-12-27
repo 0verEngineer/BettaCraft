@@ -39,7 +39,8 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
   Blöcken um die Stelle, an der er beim Einstellen steht. Er nimmt sie für sich (kein Dorfbewohner benutzt sie dann).
 * **Zuchtbecken, Bett und Kiste zuweisen** (Reiter **Arbeit** seines Menüs): **Zuweisen...** neben Becken, Bett oder Kiste, dann das freie Zuchtbecken
   (ein belegtes wird abgelehnt), das Bett oder die Kiste (auch Fässer und Speicher anderer Mods) rechtsklicken, höchstens 32 Blöcke von seinem Zuchtbecken; **Auto** gibt es zurück, und er sucht wieder
-  selbst. Ohne zugewiesene Kiste:
+  selbst. Eine zweite Kiste, die **Pflanzenkiste**, nimmt die Pflanzen, die er schneidet und auslichtet; ohne sie oder wenn sie voll ist,
+  kommen sie in seine Kiste (Einstellung <Setting key="features.aquaristNpc.plantChest"/>). Ohne zugewiesene Kiste:
 * **Kisten neben dem Zuchtbecken** (an jeder Seite, auch schräg; auch Fässer und Speicher anderer Mods) halten, was er
   braucht: das **Futter** für die Becken, die **Stecklinge**, die er zurückbringt, und seinen **Lohn**.
 * Das Wasser für den Wasserwechsel kommt aus einem **Reservoir**, einem Rohr, einem Tank einer anderen Mod oder einer
@@ -71,7 +72,7 @@ sieben Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus,
 | Algen putzen | kratzt die Algen von der Scheibe | ab 50 / 30 / 15 % Algen |
 | Pflanzen schneiden | dünnt Schwimmpflanzen aus und schneidet ausgewachsene Aquarienpflanzen zurück; Pflanzen und Stecklinge kommen in die Kiste | ab 90 / 75 / 60 % Bedeckung, ausgewachsene / fast / halb gewachsene Pflanzen |
 | Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken)  2 / 4 / 8 je Gang |
-| Futter | züchtet Lebendfutter an den [Futtertischen](../food/food_bench.md) nahe seinem Zuchtbecken: erntet Gläser, Bottiche und Brüter, füllt sie nach, bedient die Futtermaschinen, stellt neue Gläser und Bottiche auf | ernten / auch nachfüllen und Futtermaschinen / auch aufstellen |
+| Futter | züchtet Lebendfutter an den [Futtertischen](../food/food_bench.md) nahe seinem Zuchtbecken: erntet Gläser, Bottiche und Brüter, füllt sie nach, bedient die Futtermaschinen, stellt neue Gläser und Bottiche auf und stellt (Stufe 3, Standard) jedes Futter, das seine Becken brauchen, selbst her, bis zum **Futtervorrat** seines Menüs (16 von jedem) | ernten / auch nachfüllen und Futtermaschinen / auch aufstellen und Futter herstellen |
 | Warnungen | sagt dir im Chat, was nicht stimmt (mit einer Karten-Mod auch als Wegpunkt am Becken, wenn dein Wegpunkt-Schalter dort an ist) | kranke Tiere und zu wenig Wasser / auch Temperatur, Wasser, Hunger, Überbesatz / auch die Zuchtwarnungen |
 
 Was er selbst behebt, verschweigt er: hungrige Tiere, solange sein Füttern für das Becken an ist und Futter in seiner Tasche

@@ -17,7 +17,7 @@ navigation:
 | `tank.hardCapPerWaterBlock` | 6 | höchstens so viele Adulte pro Wasserblock |
 | `tank.overcrowdedPerWaterBlock` | 2 | ab so vielen Adulten pro Wasserblock gibt es Stress |
 | `tank.minFillToInsert` | 0.25 | Füllung, ab der Tiere eingesetzt werden dürfen |
-| `inhabitants.allow`, `inhabitants.deny` | leer | Tiere, die immer / nie in Aquarien dürfen (`modid:name`, `modid:*`) |
+| `inhabitants.allow`, `inhabitants.deny` | leer | Tiere, die immer / nie in Aquarien dürfen<Tech> (`modid:name`, `modid:*`)</Tech> |
 | `inhabitants.maxHitbox` | 0.8 | größtes Tier (Hitbox-Breite und -Höhe in Blöcken) |
 | `inhabitants.refuseHostile` | true | keine feindlichen Mobs im Aquarium |
 | `inhabitants.tadpoles` | LEAVE_AS_FROG | eine große Kaulquappe hüpft als Frosch hinaus; STAY_TADPOLE = sie bleibt Kaulquappe |
@@ -321,7 +321,7 @@ betrittst.
   oben, nicht von unten), ein Import-Bus oder Importer an der Maschine holt das Erzeugnis zurück.
 * **Mekanism:** seine Tanks, Rohre und Maschinen nehmen und geben die Bettacraft-Flüssigkeiten (Osmosewasser,
   Meerwasser, Lebendfutter) wie jede Flüssigkeit. Mekanism hat kein Kohlendioxid-Gas, seine Chemikalien versorgen die
-  CO2-Füllstation also nicht; die CO2-Flüssigkeit anderer Mods (`#c:carbon_dioxide`, etwa aus Create: The Factory Must
+  CO2-Füllstation also nicht; die CO2-Flüssigkeit anderer Mods (<Tech>`#c:carbon_dioxide`, </Tech>etwa aus Create: The Factory Must
   Grow) schon.
 * **FTB Quests:** ein Quest-Kapitel „Bettacraft“ für Modpacks, **KubeJS:** Events, wenn Tiere geboren werden oder
   sterben und wenn ein Monitor-Alarm auslöst, siehe [Modpacks: Quests und Skripte](settings/modpacks.md).
@@ -333,7 +333,9 @@ betrittst.
 * **Biome-Mods** (Regions Unexplored, Oh The Biomes We've Gone, Biomes O' Plenty, Terralith, Twilight Forest …): Die
   Wildtiere, der Kescher, das Angeln und die wilden Korallen richten sich nach Biom-Tags von Bettacraft, daher zählen
   Sümpfe, Flüsse, Mangroven, Riffe und üppige Höhlen von Biome-Mods mit. Wildbettas erscheinen in
-  `#bettacraft:betta_spawn_biomes` (`#c:is_swamp`).
+  Sumpf-Biomen<Tech> (`#bettacraft:betta_spawn_biomes` mit `#c:is_swamp`)</Tech>.
+
+<Tech>
 
 ### Biom-Tags für Modpacks
 
@@ -342,20 +344,22 @@ Reihenfolge; der erste passende Tag entscheidet.
 
 | Tag | Gewässer | Standard |
 |---|---|---|
-| `#bettacraft:mangrove_waters` | Mangrovensumpf | `minecraft:mangrove_swamp`, die White Mangrove Marshes von Oh The Biomes We've Gone |
-| `#bettacraft:swamp_waters` | Sumpf | `minecraft:swamp`, `#c:is_swamp`, der Sumpf des Twilight Forest |
-| `#bettacraft:lush_cave_waters` | Üppige Höhlen (Kescher) | `minecraft:lush_caves`; außerdem jedes Biom, das in `#c:is_lush` und in `#c:is_cave` ist |
-| `#bettacraft:cold_waters` | Kalte Seen (wilde Marimo, Nadelsimse, Hornkraut) | `minecraft:frozen_river`, die Taigas und verschneiten Ebenen; außerdem jedes Landbiom in `#c:is_cold/overworld` |
+| `#bettacraft:mangrove_waters` | Mangrovensumpf | <Name id="minecraft:mangrove_swamp"/>, die White Mangrove Marshes von Oh The Biomes We've Gone |
+| `#bettacraft:swamp_waters` | Sumpf | <Name id="minecraft:swamp"/>, `#c:is_swamp`, der Sumpf des Twilight Forest |
+| `#bettacraft:lush_cave_waters` | Üppige Höhlen (Kescher) | <Name id="minecraft:lush_caves"/>; außerdem jedes Biom, das in `#c:is_lush` und in `#c:is_cave` ist |
+| `#bettacraft:cold_waters` | Kalte Seen (wilde Marimo, Nadelsimse, Hornkraut) | <Name id="minecraft:frozen_river"/>, die Taigas und verschneiten Ebenen; außerdem jedes Landbiom in `#c:is_cold/overworld` |
 | `#bettacraft:river_waters` | Fluss | `#minecraft:is_river`, der Bach des Twilight Forest |
 | `#bettacraft:beach_waters` | Strand | `#minecraft:is_beach` |
-| `#bettacraft:warm_ocean_waters` | Warmer Ozean (Riff) | `minecraft:warm_ocean`, das Rocky Reef von Regions Unexplored; außerdem jedes Biom, das in `#c:is_ocean` und in `#c:is_hot` ist |
-| `#bettacraft:lukewarm_ocean_waters` | Lauwarmer Ozean | `minecraft:lukewarm_ocean`, `minecraft:deep_lukewarm_ocean` |
+| `#bettacraft:warm_ocean_waters` | Warmer Ozean (Riff) | <Name id="minecraft:warm_ocean"/>, das Rocky Reef von Regions Unexplored; außerdem jedes Biom, das in `#c:is_ocean` und in `#c:is_hot` ist |
+| `#bettacraft:lukewarm_ocean_waters` | Lauwarmer Ozean | <Name id="minecraft:lukewarm_ocean"/>, <Name id="minecraft:deep_lukewarm_ocean"/> |
 | `#bettacraft:jungle_waters` | Dschungelgewässer | `#minecraft:is_jungle`, die Tropics von Regions Unexplored und Biomes O' Plenty |
 | `#bettacraft:coral_reef_biomes` | Wilde Korallen (neue Chunks) | `#bettacraft:warm_ocean_waters`; außerdem `#c:is_ocean` und `#c:is_hot` |
 
 Pflanzen werden in `#bettacraft:swamp_waters` und `#bettacraft:betta_spawn_biomes` geangelt. Spawns und Korallen
 werden beim Laden der Welt festgelegt, ein geänderter Tag braucht einen Neustart. Einträge anderer Mods sind optional:
 Ohne die Mod werden sie übersprungen.
+
+</Tech>
 
 ### Wildtiere in der Welt
 
@@ -374,16 +378,16 @@ Regeln bleiben: wenige pro 32 Blöcke (`wildlife.wildFishNearby` 6, `wildCritter
 verschwinden sie wieder wie Vanilla-Fische. Die Gewichte sind `spawn.wildFishWeight` und `spawn.wildCritterWeight`
 (Common-Config).
 
-Alle Tiere der Mod stehen im Entity-Tag `#bettacraft:all_animals`, die von selbst spawnenden in
-`#bettacraft:wild_animals`, zum Beispiel `/effect give @e[type=#bettacraft:all_animals,distance=..64] minecraft:glowing 30`.
+<Tech>Alle Tiere der Mod stehen im Entity-Tag `#bettacraft:all_animals`, die von selbst spawnenden in
+`#bettacraft:wild_animals`</Tech>. Die Tiere in deiner Nähe leuchten mit `/effect give @e[type=#bettacraft:all_animals,distance=..64] minecraft:glowing 30`.
 
 ### Wilde Pflanzen in der Welt
 
 Jede Aquarien- und Schwimmpflanze wächst in neuen Chunks wild (Common-Config `features.aquaticPlants.wildPlants`, an): höchstens ein
 Versuch pro Chunk (drei in den üppigen Höhlen), eine Gruppe einer Art am Grund oder ein Fleck Schwimmpflanzen auf ruhigem
 Wasser. Die Chance pro Versuch ist 50 % in Dschungelgewässern, 40 % in Sümpfen und Mangroven, 35 % in Flüssen und den
-üppigen Höhlen, 15 % in kalten Gewässern, mal `spawn.wildPlantFrequency` (1.0; 0 = keine, bis 10). Der Biom-Modifier
-`bettacraft:wild_plants` hängt die Features an die Tags der Gewässer oben, damit die Biome von Biom-Mods mitzählen; welche
+üppigen Höhlen, 15 % in kalten Gewässern, mal `spawn.wildPlantFrequency` (1.0; 0 = keine, bis 10). Ein Biom-Modifier<Tech>
+(`bettacraft:wild_plants`)</Tech> hängt die Features an die Tags der Gewässer oben, damit die Biome von Biom-Mods mitzählen; welche
 Pflanze wo wächst, steht unter [Pflanzen](plants.md).
 
 ## Befehle
@@ -882,6 +886,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Killifische | `features.tankmates.killifish` | true |
 | Mehr Bodenfische | `features.tankmates.moreBottomFish` | true |
 | Meerwasser | `features.saltwater.enabled` | true |
+| Salz aus dem Ofen | `features.saltwater.mineralSalt` | true |
 | Rifffische | `features.saltwater.reefFish` | true |
 | Seepferdchen | `features.saltwater.seahorses` | true |
 | Mehr Meerestiere | `features.saltwater.moreReefAnimals` | true |
@@ -937,6 +942,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Lebendfutter-Kulturen | `features.liveFood.cultures` | true |
 | Lebendfutter-Pumpe | `features.liveFood.pump` | true |
 | Kulturgläser auf Blöcken | `features.liveFood.cultureJars` | true |
+| Heu-Aufguss | `features.liveFood.hayInfusion` | true |
 | Futtermaschine | `features.foodMachine.enabled` | true |
 | Futtervielfalt | `features.foodVariety.enabled` | true |
 | Futtergrößen | `features.foodVariety.foodSizes` | true |
@@ -988,6 +994,8 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Angestellter Aquarist | `features.aquaristNpc.enabled` | true |
 | Mehrere Aquaristen | `features.aquaristNpc.team` | true |
 | Aquarist züchtet Futter | `features.aquaristNpc.food` | true |
+| Aquarist stellt Futter selbst her | `features.aquaristNpc.foodMaking` | true |
+| Pflanzenkiste des Aquaristen | `features.aquaristNpc.plantChest` | true |
 | Aquarist braucht Fischbeutel | `features.aquaristNpc.bags` | true |
 | Teiche | `features.ponds.enabled` | true |
 | Wetter und Jahreszeiten | `features.ponds.nature` | true |

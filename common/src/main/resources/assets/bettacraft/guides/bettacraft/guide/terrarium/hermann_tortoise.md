@@ -35,8 +35,8 @@ Mediterranean: a high domed shell of ochre scutes with black blotches. It never 
 
 ## Greens
 
-Real Hermann's tortoises eat wild herbs, dandelion and clover. Minecraft has no clover, so the food tag
-`#bettacraft:turtle_greens` stands in: **dandelion**, **pink petals** (for the clover), **short grass** and **fern** (for
+Real Hermann's tortoises eat wild herbs, dandelion and clover. Minecraft has no clover, so these greens<Tech> (the
+food tag `#bettacraft:turtle_greens`)</Tech> stand in: **dandelion**, **pink petals** (for the clover), **short grass** and **fern** (for
 the herbs) and the **oxeye daisy**. Modpacks can add their own greens to the tag. Sliders and Reeves' turtles eat them too.
 
 It also **grazes** the edible [terrarium plants](plants_dry.md) of its tank (prickly pear, stonecrop, blue grama and

@@ -16,8 +16,8 @@ All turtles of the mod breed in the tank: the [musk turtle](musk_turtle.md), the
 
 A grown **female** lays when a grown **male** of her species lives in the same tank, she ate within the last two days,
 she is not in brumation and nothing harms or stresses her much. She walks to a **nest**: a spot on the **land** whose top
-is **sand or soil** (sand, red sand, dirt, grass, podzol, mud, coarse dirt, moss ...; the block tag
-`#bettacraft:turtle_nest_ground`), with room above it. A sand substrate on the floor counts where the floor is land (a dry
+is **sand or soil** (sand, red sand, dirt, grass, podzol, mud, coarse dirt, moss ...<Tech>; the block tag
+`#bettacraft:turtle_nest_ground`</Tech>), with room above it. A sand substrate on the floor counts where the floor is land (a dry
 terrarium). Stone, gravel, wood or land under water: no nest, no eggs (the log says so once a day).
 
 There she lays **2 to 6 eggs** (by species), half buried: you see them in the miniature, and as a block in the
@@ -58,7 +58,7 @@ beach, where a pair lays its eggs ([sea turtle](sea_turtle.md)).
 
 ## Greens
 
-See [Hermann's tortoise](hermann_tortoise.md#greens): `#bettacraft:turtle_greens` (dandelion, pink petals, short grass,
+See [Hermann's tortoise](hermann_tortoise.md#greens): greens<Tech> (`#bettacraft:turtle_greens`)</Tech> (dandelion, pink petals, short grass,
 fern, oxeye daisy).
 
 ## Settings

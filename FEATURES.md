@@ -439,9 +439,12 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   fence gates and the trapdoor on top of a ladder, climbs ladders, vines and scaffolding (stairs where both lead there), fetches
   water from a source within 8 blocks of the basin when there is none at it, changes the water of small tanks in bottles and
   says at once, with where he stands, when he finds no way; `/bettacraft aquarist path` shows his way with particles.
-- **Food bench:** benches side by side join into one table near his basin; with his task Food he harvests the culture jars,
-  larva tubs and hatcheries on and beside it into his chests, refills them, works the food makers beside it and (level 3)
-  sets up new jars and tubs on its free places.
+- **Food bench:** benches side by side join into one table in any shape near his basin; with his task Food he harvests the
+  culture jars, larva tubs and hatcheries on and beside it into his chests, refills them, works the food makers beside it and
+  (level 3, the default) sets up new jars and tubs on its free places and **makes every food his tanks need himself** from the
+  raw materials in his chests: cultures and salt water crafted at the bench, bottles filled at water nearby, dried kelp and sea
+  salt from empty furnaces within 16 blocks (your own loads stay untouched), the food makers loaded, a stock of 16 of each food
+  (4 to 64 in his menu); his menu and the bench say what he lacks. A second chest takes the plants he trims.
 - **A team of aquarists:** after a week of work without a break, enough tanks (three per aquarist), another breeding and no
   trouble, the first aquarist recommends a friend (tab Friend in his menu, and in the chat); up to three per player
   (configurable up to ten). Each has his own bed, basin, chests and wage, every tank is looked after by exactly one of them
@@ -460,7 +463,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
   inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 129 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 179 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 183 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

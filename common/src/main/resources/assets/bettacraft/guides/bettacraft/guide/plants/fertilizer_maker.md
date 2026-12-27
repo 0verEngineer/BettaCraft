@@ -24,7 +24,7 @@ and 250 mB of water** into **250 mB of [liquid fertilizer](fertilizer.md)** (a b
   (4000 mB, the blue gauge).
 * **Bottles:** empty glass bottles in the bottle slot are filled from the fertilizer tank (the green gauge).
 * **Pipes:** while no bottle waits, the fertilizer goes by itself into a pipe or a tank next to it; a tank takes it only up
-  to 100 %. Pipes and tanks of other mods may also drain it (fluid `bettacraft:fertilizer`).
+  to 100 %. Pipes and tanks of other mods may also drain it<Tech> (fluid `bettacraft:fertilizer`)</Tech>.
 * **Drive:** without power it runs on a spring: wind it with the [crank](../equipment/crank.md) (five seconds for a day).
   With power costs on it takes <Setting key="fertilizer.fertilizerFePerTick"/> FE per tick while it works, and its spring when the FE
   is short. A shaft of **Create** pointing at it drives it too (64 RPM for full work).

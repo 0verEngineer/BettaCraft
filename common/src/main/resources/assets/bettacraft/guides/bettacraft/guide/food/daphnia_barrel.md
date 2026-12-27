@@ -25,7 +25,7 @@ culture of them, with no fish in it.
 1. Fill it with **water**: at least 2 buckets (2000 mB), it holds 4000; pipes fill it too.
 2. Start the culture with a few **daphnia**: a bottle of swamp water sometimes brings some up with it
    (<Setting key="liveFood.bottleDaphniaChance"/>); they go into a second empty glass bottle you carry, without one they swim away.
-3. Feed **yeast** or **green water** (`#bettacraft:daphnia_food`; green water feeds more). Green water: swamp water with
+3. Feed **yeast** or **green water** (<Tech>`#bettacraft:daphnia_food`; </Tech>green water feeds more). Green water: swamp water with
    bone meal gives a green water culture, which turns green in the light after a day (also
    [set down on a block](culture_jars.md)). By hand you keep the empty bottle,
    from a hopper it stays in the barrel for the harvest.

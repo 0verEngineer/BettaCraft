@@ -55,7 +55,7 @@ nothing to him.
   species (discus and zebra pleco +5, seahorses +3 / +4, angelfish +2); at most 16 per fish.
 * Fry and juveniles are not bought.
 
-The table is a data file: `data/<namespace>/bettacraft/aquarist_prices.json` (ours in the `bettacraft` namespace). A
+The table is a data file<Tech>: `data/<namespace>/bettacraft/aquarist_prices.json` (ours in the `bettacraft` namespace)</Tech>. A
 datapack of a modpack can change single values, e.g. `{"betta": {"base": 4}, "tankmate": {"only_bred": false}}`.
 
 ## Settings
