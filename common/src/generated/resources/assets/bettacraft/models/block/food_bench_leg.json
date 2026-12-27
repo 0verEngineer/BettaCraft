@@ -4,7 +4,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             1.0,
             1.0,
@@ -53,8 +53,9 @@
     }
   ],
   "textures": {
+    "board": "bettacraft:block/food_bench_board",
     "particle": "bettacraft:block/food_bench_side",
     "side": "bettacraft:block/food_bench_side",
-    "top": "bettacraft:block/food_bench_top"
+    "top": "bettacraft:block/food_bench_top_0000_0000"
   }
 }
