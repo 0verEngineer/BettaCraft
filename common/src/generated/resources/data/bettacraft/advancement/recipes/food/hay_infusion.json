@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:hay_infusion"
+        "recipes": "bettacraft:hay_infusion"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

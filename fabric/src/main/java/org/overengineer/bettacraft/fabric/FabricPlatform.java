@@ -293,8 +293,7 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public int burnTime(ItemStack stack) {
-        var server = currentServer();
-        return stack.isEmpty() || server == null ? 0 : server.fuelValues().burnDuration(stack);
+        return org.overengineer.bettacraft.aquarist.CookRecipes.fuelTicks(stack);
     }
 
     @Override

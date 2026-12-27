@@ -80,6 +80,23 @@ public final class CookRecipes {
         return out;
     }
 
+    /**
+     * The ticks an item burns in a furnace (0: no fuel). This branch: fuel is the data component {@code cooking_fuel} whose burn time
+     * is a number resolved by the furnace; estimated from the vanilla values (coal and charcoal 1600, a coal block 16000, a blaze rod
+     * 2400, wood 300, sticks and saplings 100, any other fuel 200).
+     */
+    public static int fuelTicks(ItemStack s) {
+        if (s.isEmpty() || !s.has(net.minecraft.core.component.DataComponents.COOKING_FUEL)) return 0;
+        if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) return 1600;
+        if (s.is(Items.COAL_BLOCK)) return 16000;
+        if (s.is(Items.BLAZE_ROD)) return 2400;
+        if (s.is(Items.DRIED_KELP_BLOCK)) return 4000;
+        if (s.is(Items.LAVA_BUCKET)) return 20000;
+        if (s.is(net.minecraft.tags.ItemTags.LOGS) || s.is(net.minecraft.tags.ItemTags.PLANKS)) return 300;
+        if (s.is(Items.STICK) || s.is(net.minecraft.tags.ItemTags.SAPLINGS)) return 100;
+        return 200;
+    }
+
     static String id(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }

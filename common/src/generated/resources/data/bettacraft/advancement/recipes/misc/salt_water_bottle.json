@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:salt_water_bottle"
+        "recipes": "bettacraft:salt_water_bottle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

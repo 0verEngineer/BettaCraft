@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:sea_salt_from_calcite"
+        "recipes": "bettacraft:sea_salt_from_calcite"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
