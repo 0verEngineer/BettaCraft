@@ -294,6 +294,13 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public int burnTime(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        Integer t = net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.get(stack.getItem());
+        return t == null ? 0 : t;
+    }
+
+    @Override
     public ItemStack craftingRemainder(ItemStack stack) {
         return stack.getRecipeRemainder();
     }

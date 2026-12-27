@@ -174,6 +174,9 @@ public final class ModItems {
             () -> new org.overengineer.bettacraft.containers.PourableBottleItem(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)));
     public static final DeferredItem<CultureItem> INFUSORIA_CULTURE = ITEMS.register("infusoria_culture",
             () -> new CultureItem(INFUSORIA, false, new Item.Properties().stacksTo(16)));
+    /** M84.1 (F2): infusoria without a swamp: a water bottle with hay, leaves or wheat; ripens 1.5 times as long. */
+    public static final DeferredItem<CultureItem> HAY_INFUSION = ITEMS.register("hay_infusion",
+            () -> new CultureItem(INFUSORIA, false, 1.5, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<CultureItem> ARTEMIA_CULTURE = ITEMS.register("artemia_culture",
             () -> new CultureItem(ARTEMIA_NAUPLII, true, new Item.Properties().stacksTo(16)));
     // M48 part b: the food chain of the clownfish larvae (phytoplankton feeds the rotifers, the rotifers feed the larvae)

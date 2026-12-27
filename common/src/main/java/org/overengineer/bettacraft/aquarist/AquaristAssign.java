@@ -23,7 +23,7 @@ import org.overengineer.bettacraft.tank.TankBlockEntity;
  */
 public final class AquaristAssign {
     /** What a player is about to assign. */
-    public enum Kind { CHEST, BED, BASIN }
+    public enum Kind { CHEST, BED, BASIN, PLANT_CHEST }
 
     public record Pending(int entity, Kind kind, long until) {}
 
@@ -102,8 +102,13 @@ public final class AquaristAssign {
                     || org.overengineer.bettacraft.platform.Platform.get().itemHandler(level, pos, null) == null) {
                 return Component.translatable("message.bettacraft.aquarist.assign_no_chest");
             }
-            npc.setChest(pos);
-            p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_chest").withStyle(ChatFormatting.GREEN), true);
+            if (kind == Kind.PLANT_CHEST) { // M84.1 (F4)
+                npc.setPlantChest(pos);
+                p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_plant_chest").withStyle(ChatFormatting.GREEN), true);
+            } else {
+                npc.setChest(pos);
+                p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_chest").withStyle(ChatFormatting.GREEN), true);
+            }
         }
         AquaristMenu.open(p, npc);
         return null;
