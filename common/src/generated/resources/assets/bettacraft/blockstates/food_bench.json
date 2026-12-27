@@ -2,7 +2,623 @@
   "multipart": [
     {
       "apply": {
-        "model": "bettacraft:block/food_bench_top"
+        "model": "bettacraft:block/food_bench_top_0000_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1000_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0100_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1100_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1100_1000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0010_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1010_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0110_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0110_0100"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1110_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "south": "true",
+        "south_east": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1110_1000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "south": "true",
+        "south_east": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1110_0100"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "south": "true",
+        "south_east": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1110_1100"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "south": "true",
+        "south_east": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0001_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1001_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1001_0001"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "true",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0101_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1101_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1101_1000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1101_0001"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1101_1001"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0011_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0011_0010"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1011_0000"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1011_0010"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1011_0001"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1011_0011"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0111_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0111_0100"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0111_0010"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_0111_0110"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1000"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0100"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1100"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0010"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1010"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0110"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1110"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0001"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1001"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0101"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1101"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0011"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1011"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_0111"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_top_1111_1111"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
       }
     },
     {
@@ -29,6 +645,23 @@
     },
     {
       "apply": {
+        "model": "bettacraft:block/food_bench_shelf_side"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_shelf_corner"
+      },
+      "when": {
+        "east": "true",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "bettacraft:block/food_bench_leg",
         "y": 90
       },
@@ -48,6 +681,25 @@
     },
     {
       "apply": {
+        "model": "bettacraft:block/food_bench_shelf_side",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_shelf_corner",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "bettacraft:block/food_bench_leg",
         "y": 180
       },
@@ -67,6 +719,25 @@
     },
     {
       "apply": {
+        "model": "bettacraft:block/food_bench_shelf_side",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_shelf_corner",
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "bettacraft:block/food_bench_leg",
         "y": 270
       },
@@ -82,6 +753,25 @@
       },
       "when": {
         "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_shelf_side",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bettacraft:block/food_bench_shelf_corner",
+        "y": 270
+      },
+      "when": {
+        "north": "true",
+        "west": "true"
       }
     }
   ]

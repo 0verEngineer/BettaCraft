@@ -4,7 +4,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top"
+          "texture": "#board"
         },
         "east": {
           "texture": "#side"
@@ -55,20 +55,20 @@
         }
       },
       "from": [
-        0,
+        1.5,
         3,
-        1
+        1.5
       ],
       "to": [
-        16,
+        14.5,
         4,
-        15
+        14.5
       ]
     },
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             1.0,
             1.0,
@@ -118,7 +118,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             13.0,
             1.0,
@@ -168,7 +168,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             13.0,
             13.0,
@@ -218,7 +218,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             1.0,
             13.0,
@@ -268,7 +268,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             0.0,
             0.0,
@@ -312,7 +312,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top",
+          "texture": "#board",
           "uv": [
             0.0,
             15.0,
@@ -356,7 +356,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top"
+          "texture": "#board"
         },
         "east": {
           "texture": "#side"
@@ -394,7 +394,7 @@
     {
       "faces": {
         "down": {
-          "texture": "#top"
+          "texture": "#board"
         },
         "east": {
           "texture": "#side"
@@ -431,8 +431,9 @@
     }
   ],
   "textures": {
+    "board": "bettacraft:block/food_bench_board",
     "particle": "bettacraft:block/food_bench_side",
     "side": "bettacraft:block/food_bench_side",
-    "top": "bettacraft:block/food_bench_top"
+    "top": "bettacraft:block/food_bench_top_0000_0000"
   }
 }
