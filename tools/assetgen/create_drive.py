@@ -108,23 +108,48 @@ def shaft():
     return _img(px)
 
 
+IRON = "#5e6266"
+
+
 def coupling():
-    """The flange of the Create shaft on a cabinet: dark iron with a brass hub face and six bolts."""
+    """M84.1 (point 8): the flange of the Create shaft on a cabinet, drawn where it is on the block face (pixels 3..12): a square iron
+    plate with a light top-left and a dark bottom-right edge, a brushed face and four bolts at its corners; columns 0..1 are its thin
+    sides (the renderer maps the 1 px sides there). The middle (5..10) is under the collar."""
     r = _rng(4107)
+    brush = r.random(16) * 0.06
 
     def px(x, y):
-        d2 = (x - 7.5) ** 2 + (y - 7.5) ** 2
-        if x in (0, 15) or y in (0, 15):
-            return _rgb("#3c3e40")
-        if d2 <= 9:
-            return _rgb("#2a2826")  # the shaft hole
-        if d2 <= 20:
-            return _rgb(BRASS) * (1.1 if x + y < 15 else 0.85)
-        v = _rgb("#6a6e72") * (0.9 + 0.1 * r.random())
-        for bx, by in ((2, 2), (13, 2), (2, 13), (13, 13), (7, 1), (8, 14)):
-            if abs(x - bx) + abs(y - by) <= 0:
-                return _rgb("#c8ccd0")
+        if x <= 1:
+            return _rgb(IRON) * 0.72  # the sides of the plate
+        if not (3 <= x <= 12 and 3 <= y <= 12):
+            return _rgb(IRON) * 0.8
+        if x == 3 or y == 3:
+            return _rgb(IRON) * 1.28  # the lit edge
+        if x == 12 or y == 12:
+            return _rgb(IRON) * 0.62  # the shaded edge
+        for bx, by in ((4, 4), (11, 4), (4, 11), (11, 11)):
+            if (x, y) == (bx, by):
+                return _rgb("#c4c8cc")
+        v = _rgb(IRON) * (0.94 + brush[y] + 0.03 * r.random())
         return v
+    return _img(px)
+
+
+def coupling_hub():
+    """M84.1 (point 8): the brass collar of the flange (pixels 5..10) with the square socket the 4 px Create shaft goes into
+    (pixels 6..9): a dark hole with a shaded rim; columns 0..1 are the collar's sides."""
+    def px(x, y):
+        if x <= 1:
+            return _rgb(BRASS_DARK)
+        if not (5 <= x <= 10 and 5 <= y <= 10):
+            return _rgb(BRASS)
+        if 6 <= x <= 9 and 6 <= y <= 9:
+            return _rgb("#1e1c19") if (x, y) != (6, 6) else _rgb("#2e2b26")
+        if x == 5 or y == 5:
+            return _rgb(BRASS_LIGHT)
+        if x == 10 or y == 10:
+            return _rgb(BRASS_DARK)
+        return _rgb(BRASS)
     return _img(px)
 
 
@@ -132,7 +157,7 @@ def write_all():
     out = []
     blocks = {"drive_adapter_casing": casing(), "drive_adapter_front": front(), "drive_adapter_plate": plate(),
               "drive_adapter_ring": ring(), "drive_adapter_shaft": shaft(),
-              "drive_coupling": coupling()}
+              "drive_coupling": coupling(), "drive_coupling_hub": coupling_hub()}
     for name, img in blocks.items():
         out.append(save_png(img, BLOCK_TEX / f"{name}.png"))
     return out
