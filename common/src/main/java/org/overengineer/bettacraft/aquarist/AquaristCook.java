@@ -273,7 +273,8 @@ public final class AquaristCook {
         for (ItemStack s : supplies) for (int i = 0; i < s.getCount(); i++) if (!makeNow(ctx, s.copyWithCount(1), 1)) break;
         // the foods his tanks need, the most needed first
         int stock = npc.foodStock();
-        for (ItemStack food : targets(level, npc, ctx)) {
+        List<ItemStack> foods = targets(level, npc, ctx);
+        for (ItemStack food : foods) {
             int have = inv.count(s -> ItemStack.isSameItem(s, food)) + inPipeline(level, npc, bench, food);
             int need = stock - have;
             if (need <= 0) continue;
@@ -292,6 +293,8 @@ public final class AquaristCook {
             }
             if (made <= 0) for (String m : ctx.misses) if (!ctx.plan.missing.contains(m)) ctx.plan.missing.add(m);
         }
+        // a food his tanks need is no missing ingredient of another food: its own entry says what it lacks
+        for (ItemStack food : foods) ctx.plan.missing.remove("item:" + CookRecipes.id(food.getItem()));
         while (ctx.plan.missing.size() > 4) ctx.plan.missing.removeLast();
         ctx.plan.fetch.addAll(ctx.inv.fetch());
         if (org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug("aquarist {} food plan {}", npc.getUUID(), ctx.plan);
