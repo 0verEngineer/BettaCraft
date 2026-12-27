@@ -495,6 +495,10 @@
   "quest.7CFB54DF6FD6896E.quest_desc": [
     "{\"translate\":\"quest.bettacraft.aquarist_team.desc\"}"
   ],
+  "quest.5D655AA970ACB631.title": "{\"translate\":\"quest.bettacraft.aquarist_food.title\"}",
+  "quest.5D655AA970ACB631.quest_desc": [
+    "{\"translate\":\"quest.bettacraft.aquarist_food.desc\"}"
+  ],
   "quest.5B30791AA5DE43DC.title": "{\"translate\":\"quest.bettacraft.shared_tank.title\"}",
   "quest.5B30791AA5DE43DC.quest_desc": [
     "{\"translate\":\"quest.bettacraft.shared_tank.desc\"}"
