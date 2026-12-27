@@ -125,7 +125,7 @@ final class DevClientSmokeM841 {
             if (!ok) problem("the bench states are wrong (L corner " + lc + ")");
             p.level().getServer().tickRateManager().setFrozen(false);
         }));
-        then(20, () -> mc.options.hideGui = true);
+        then(20, () -> hideHud(true));
         // the L as in the user's picture: from the outer side, a little above, looking down at the corner
         view("bench_L", 8 + 4.6, 2.4, -2.2, 8 + 1.6, 0.6, 1.2);
         view("bench_L_below", 8 + 4.8, 0.9, -1.6, 8 + 2.2, 0.25, 1.0);
@@ -135,7 +135,7 @@ final class DevClientSmokeM841 {
         view("bench_cross", 25.5, 4.2, -2.0, 25.5, 0.8, 1.5);
         view("bench_2x2", 33.0, 3.0, -2.4, 33.0, 0.8, 1.0);
         view("bench_U", 1.5 + 0.5, 3.6, 4.0, 1.5 + 0.5, 0.8, 8.0);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
     }
 
     /** A picture from {@code eye} towards {@code at}, both relative to {@link #base} (block coordinates). */
@@ -160,7 +160,7 @@ final class DevClientSmokeM841 {
             BlockPos basin = base.offset(-4, 0, 3);
             level.setBlockAndUpdate(basin, ModBlocks.BREEDING_BASIN.get().defaultBlockState());
             level.setBlockAndUpdate(basin.east(), Blocks.CHEST.defaultBlockState());
-            var foot = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
+            var foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
                     .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
             level.setBlockAndUpdate(basin.offset(0, 0, 4), foot);
             level.setBlockAndUpdate(basin.offset(0, 0, 5), foot.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
@@ -195,7 +195,7 @@ final class DevClientSmokeM841 {
             npc.alwaysDay = true;
             aquarist = npc.getUUID();
         }));
-        then(60, () -> mc.options.hideGui = true); // he finds his home a moment after he came
+        then(60, () -> hideHud(true)); // he finds his home a moment after he came
         view("aquarist_setup", 1.0, 5.5, -7.5, 1.5, 0.5, 1.5);
         for (int r = 1; r <= 3; r++) {
             int round = r;
@@ -246,12 +246,12 @@ final class DevClientSmokeM841 {
             p.sendSystemMessage(status == null ? net.minecraft.network.chat.Component.literal("-") : status);
             org.overengineer.bettacraft.aquarist.AquaristMenu.open(p, npc);
         }));
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
         then(30, () -> {
-            if (mc.screen == null) problem("the aquarist menu did not open");
+            if (mc.gui.screen() == null) problem("the aquarist menu did not open");
             shot("aquarist_menu");
         });
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     private static void put(org.overengineer.bettacraft.platform.item.IItemHandler h, ItemStack s) {
@@ -271,14 +271,14 @@ final class DevClientSmokeM841 {
             for (String page : new String[]{"terrarium/minecraft_pets.md", "plants/foreign_plants.md", "food/food_bench.md", "settings/foreign_animal_list.md"}) {
                 then(10, () -> openGuide(page));
                 then(30, () -> {
-                    if (mc.screen == null) {
+                    if (mc.gui.screen() == null) {
                         problem("the handbook did not open at " + page);
                         return;
                     }
                     org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 0, 0);
                     shot("handbook_" + (tech ? "tech" : "plain") + "_" + page.replace('/', '_').replace(".md", ""));
                 });
-                then(1, () -> mc.setScreen(null));
+                then(1, () -> mc.gui.setScreen(null));
             }
         }
         then(1, () -> org.overengineer.bettacraft.config.ClientConfig.HANDBOOK_TECHNICAL.set(false));
@@ -321,14 +321,14 @@ final class DevClientSmokeM841 {
             level.setBlockAndUpdate(cab.offset(4, 0, -1), axisZ);
             level.setBlockAndUpdate(cab.offset(4, 0, -2), axisZ);
         }));
-        then(20, () -> mc.options.hideGui = true);
+        then(20, () -> hideHud(true));
         view("shaft_back_left", -1.6, 1.8, -2.6, 0.5, 0.5, 0.0);
         view("shaft_back_right", 2.6, 1.6, -2.4, 0.5, 0.5, 0.0);
         view("shaft_above", 0.5, 3.0, -1.4, 0.5, 0.5, -0.2);
         view("shaft_close", -0.4, 1.0, -1.2, 0.5, 0.5, -0.1);
         view("shaft_bare_flange", 3.4, 1.2, 0.5, 2.0, 0.5, 0.5);
         view("shaft_compare", 2.5, 2.0, -4.5, 2.5, 0.5, -1.0);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
     }
 
     // ------------------------------------------------------------------ the queue
@@ -351,8 +351,8 @@ final class DevClientSmokeM841 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -371,7 +371,12 @@ final class DevClientSmokeM841 {
         server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
     }
 
+    /** Ports (26.2+): the HUD is hidden through the gui's hud. */
+    private void hideHud(boolean hide) {
+        if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
+    }
+
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m841_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m841_" + tag + "_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
     }
 }

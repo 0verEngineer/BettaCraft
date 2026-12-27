@@ -36,7 +36,7 @@ final class DataGenM841 {
         return DataComponentIngredient.of(false, DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER), Items.POTION);
     }
 
-    static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasBottle) {
+    static void recipes(RecipeOutput out, net.minecraft.advancements.triggers.Criterion<?> hasBottle) {
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
                 .requires(waterBottle()).requires(Ingredient.of(Items.WHEAT, Items.HAY_BLOCK))
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("hay_infusion")));

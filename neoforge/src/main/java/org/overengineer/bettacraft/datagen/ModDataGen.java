@@ -1859,35 +1859,35 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            obj(ModTags.BETTA_SPAWN_BIOMES).addTag(Tags.Biomes.IS_SWAMP);
+            tag(ModTags.BETTA_SPAWN_BIOMES).addTag(Tags.Biomes.IS_SWAMP);
             // M25.1: the waters by biome (BiomeWaters): vanilla, the common tags and known biome mods (optional)
-            var warm = obj(ModTags.WARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+            var warm = tag(ModTags.WARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
             Compat.WARM_OCEAN_BIOMES.forEach(id -> warm.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            obj(ModTags.LUKEWARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
-            var mangrove = obj(ModTags.MANGROVE_WATERS).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP);
+            tag(ModTags.LUKEWARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
+            var mangrove = tag(ModTags.MANGROVE_WATERS).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP);
             Compat.MANGROVE_BIOMES.forEach(id -> mangrove.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            obj(ModTags.LUSH_CAVE_WATERS).add(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
-            var swamp = obj(ModTags.SWAMP_WATERS).add(net.minecraft.world.level.biome.Biomes.SWAMP).addTag(Tags.Biomes.IS_SWAMP);
+            tag(ModTags.LUSH_CAVE_WATERS).add(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
+            var swamp = tag(ModTags.SWAMP_WATERS).add(net.minecraft.world.level.biome.Biomes.SWAMP).addTag(Tags.Biomes.IS_SWAMP);
             Compat.SWAMP_BIOMES.forEach(id -> swamp.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            var river = obj(ModTags.RIVER_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_RIVER);
+            var river = tag(ModTags.RIVER_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_RIVER);
             Compat.RIVER_BIOMES.forEach(id -> river.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            obj(ModTags.BEACH_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_BEACH);
-            var jungle = obj(ModTags.JUNGLE_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_JUNGLE);
+            tag(ModTags.BEACH_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_BEACH);
+            var jungle = tag(ModTags.JUNGLE_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_JUNGLE);
             Compat.JUNGLE_BIOMES.forEach(id -> jungle.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            obj(ModTags.CORAL_REEF_BIOMES).addTag(ModTags.WARM_OCEAN_WATERS);
+            tag(ModTags.CORAL_REEF_BIOMES).addTag(ModTags.WARM_OCEAN_WATERS);
             // M28.1: cold fresh water (the wild Marimo): frozen rivers and the lakes of taigas and snowy plains
-            obj(ModTags.COLD_WATERS).add(net.minecraft.world.level.biome.Biomes.FROZEN_RIVER, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
+            tag(ModTags.COLD_WATERS).add(net.minecraft.world.level.biome.Biomes.FROZEN_RIVER, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
                     net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA, net.minecraft.world.level.biome.Biomes.TAIGA,
                     net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA);
-            obj(ModTags.SALT_WATER_BIOMES).addTag(Tags.Biomes.IS_OCEAN).addTag(Tags.Biomes.IS_BEACH); // M20: beaches too
+            tag(ModTags.SALT_WATER_BIOMES).addTag(Tags.Biomes.IS_OCEAN).addTag(Tags.Biomes.IS_BEACH); // M20: beaches too
             // M31 part b: Hermann's tortoise: savannas and the dry shrublands of biome mods (its home is Mediterranean scrub)
             DataGenM56.biomeTags(this::tag); // M56: the land of the wild terrarium plants
             DataGenM71.biomeTags(this::tag); // M71: open water (no pond)
-            var tortoise = obj(ModTags.TORTOISE_LANDS).addTag(Tags.Biomes.IS_SAVANNA);
+            var tortoise = tag(ModTags.TORTOISE_LANDS).addTag(Tags.Biomes.IS_SAVANNA);
             Compat.TORTOISE_BIOMES.forEach(id -> tortoise.add(net.minecraft.tags.TagEntry.optionalElement(id)));
             // M31 part c: the leopard gecko (rocky semi-desert) and the corn snake (fields and woods of temperate lands)
-            obj(ModTags.ARID_LANDS).addTag(Tags.Biomes.IS_DESERT).addTag(net.minecraft.tags.BiomeTags.IS_BADLANDS);
-            obj(ModTags.SNAKE_LANDS).add(net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST,
+            tag(ModTags.ARID_LANDS).addTag(Tags.Biomes.IS_DESERT).addTag(net.minecraft.tags.BiomeTags.IS_BADLANDS);
+            tag(ModTags.SNAKE_LANDS).add(net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST,
                     net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST,
                     net.minecraft.world.level.biome.Biomes.DARK_FOREST, net.minecraft.world.level.biome.Biomes.PLAINS,
                     net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS);
