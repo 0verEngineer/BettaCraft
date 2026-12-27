@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "components": {
         "minecraft:potion_contents": {
           "potion": "minecraft:water"
@@ -17,9 +17,7 @@
       },
       "items": "minecraft:potion"
     },
-    {
-      "tag": "minecraft:leaves"
-    }
+    "#minecraft:leaves"
   ],
   "result": {
     "count": 1,

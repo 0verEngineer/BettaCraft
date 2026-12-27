@@ -138,12 +138,12 @@ public final class GuideMEClientCompat {
         }
 
         static String name(String id) {
-            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
             if (rl == null) return id;
             var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
-            if (items.containsKey(rl)) return new net.minecraft.world.item.ItemStack(items.get(rl)).getHoverName().getString();
+            if (items.containsKey(rl)) return new net.minecraft.world.item.ItemStack(items.getValue(rl)).getHoverName().getString();
             var entities = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
-            if (entities.containsKey(rl)) return entities.get(rl).getDescription().getString();
+            if (entities.containsKey(rl)) return entities.getValue(rl).getDescription().getString();
             String biome = "biome." + rl.getNamespace() + "." + rl.getPath();
             if (net.minecraft.locale.Language.getInstance().has(biome)) return Component.translatable(biome).getString();
             var fluids = net.minecraft.core.registries.BuiltInRegistries.FLUID;

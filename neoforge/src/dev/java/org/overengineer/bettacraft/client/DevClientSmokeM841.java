@@ -61,9 +61,8 @@ final class DevClientSmokeM841 {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
             server(p -> {
-                p.serverLevel().setDayTime(6000);
-                p.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.getServer());
-                p.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, p.getServer());
+                p.level().setDayTime(6000);
+                p.level().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, p.level().getServer());
             });
         });
         if (parts.contains("bench")) bench();
@@ -86,7 +85,7 @@ final class DevClientSmokeM841 {
 
     private void look(Vec3 eye, Vec3 at) {
         server(p -> {
-            p.teleportTo(p.serverLevel(), eye.x, eye.y - p.getEyeHeight(), eye.z, p.getYRot(), p.getXRot());
+            p.teleportTo(p.level(), eye.x, eye.y - p.getEyeHeight(), eye.z, java.util.Set.of(), p.getYRot(), p.getXRot(), false);
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
         });
     }
@@ -95,7 +94,7 @@ final class DevClientSmokeM841 {
 
     private void bench() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             base = new BlockPos(40, p.blockPosition().getY(), 40);
             clear(level, base.offset(-4, -1, -4), base.offset(40, 6, 12), base.getY());
             BlockPos row = base, l = base.offset(8, 0, 0), t = base.offset(16, 0, 0), x = base.offset(25, 0, 1), sq = base.offset(32, 0, 0), u = base.offset(0, 0, 7);
@@ -124,7 +123,7 @@ final class DevClientSmokeM841 {
                 ok &= s.getValue(FoodBenchBlock.NORTH_EAST) || s.getValue(FoodBenchBlock.SOUTH_EAST) || s.getValue(FoodBenchBlock.SOUTH_WEST) || s.getValue(FoodBenchBlock.NORTH_WEST);
             }
             if (!ok) problem("the bench states are wrong (L corner " + lc + ")");
-            p.getServer().tickRateManager().setFrozen(false);
+            p.level().getServer().tickRateManager().setFrozen(false);
         }));
         then(20, () -> mc.options.hideGui = true);
         // the L as in the user's picture: from the outer side, a little above, looking down at the corner
@@ -149,7 +148,7 @@ final class DevClientSmokeM841 {
 
     private void aquarist() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             base = new BlockPos(110, p.blockPosition().getY(), 40);
             clear(level, base.offset(-10, -1, -6), base.offset(18, 6, 14), base.getY());
             for (BlockPos q : BlockPos.betweenClosed(base.offset(-10, -1, -6), base.offset(18, -1, 14))) level.setBlock(q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
@@ -190,7 +189,7 @@ final class DevClientSmokeM841 {
                         new ItemStack(Items.COD, 8), new ItemStack(ModItems.ARTEMIA_CYSTS.get(), 4), new ItemStack(Items.CALCITE, 4),
                         new ItemStack(ModItems.SEA_SALT.get(), 2), new ItemStack(Items.COAL, 8), new ItemStack(Items.EMERALD, 8))) put(chest, s);
             }
-            AquaristEntity npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().getName(),
+            AquaristEntity npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().name(),
                     Vec3.atBottomCenterOf(basin.offset(1, 0, 2)));
             npc.setHome(level, basin, basin.offset(0, 0, 5));
             npc.alwaysDay = true;
@@ -201,7 +200,7 @@ final class DevClientSmokeM841 {
         for (int r = 1; r <= 3; r++) {
             int round = r;
             then(1, () -> server(p -> {
-                ServerLevel level = p.serverLevel();
+                ServerLevel level = p.level();
                 if (!(level.getEntity(aquarist) instanceof AquaristEntity npc)) {
                     problem("no aquarist");
                     return;
@@ -226,10 +225,10 @@ final class DevClientSmokeM841 {
                 // the furnace finishes at once (the smoke does not wait ten seconds per item)
                 BlockPos furnace = npc.workplace().offset(12, 0, -2);
                 if (level.getBlockEntity(furnace) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity fb && !fb.getItem(0).isEmpty()) {
-                    var rec = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                    var rec = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
                             new net.minecraft.world.item.crafting.SingleRecipeInput(fb.getItem(0)), level);
                     if (rec.isPresent()) {
-                        fb.setItem(2, rec.get().value().getResultItem(level.registryAccess()).copyWithCount(fb.getItem(0).getCount()));
+                        fb.setItem(2, rec.get().value().assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(fb.getItem(0)), level.registryAccess()).copyWithCount(fb.getItem(0).getCount()));
                         fb.setItem(0, ItemStack.EMPTY);
                     }
                 }
@@ -240,8 +239,8 @@ final class DevClientSmokeM841 {
         // the handbook picture: the bench with its jars, the food maker, the water, the chest and the furnace
         view("handbook_food_bench_setup", -2.0, 4.6, -5.0, 2.5, 0.2, 1.8);
         then(1, () -> server(p -> {
-            if (!(p.serverLevel().getEntity(aquarist) instanceof AquaristEntity npc)) return;
-            var status = AquaristFood.benchStatus(p.serverLevel(), FoodBenchBlock.group(p.serverLevel(), base));
+            if (!(p.level().getEntity(aquarist) instanceof AquaristEntity npc)) return;
+            var status = AquaristFood.benchStatus(p.level(), FoodBenchBlock.group(p.level(), base));
             LOGGER.info("[smoketest] M84.1 bench status: {}", status == null ? "none" : status.getString());
             if (status == null) problem("the bench does not name the aquarist");
             p.displayClientMessage(status == null ? net.minecraft.network.chat.Component.literal("-") : status, false);
@@ -276,7 +275,7 @@ final class DevClientSmokeM841 {
                         problem("the handbook did not open at " + page);
                         return;
                     }
-                    org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 0, 0);
+                    org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), 0, 0);
                     shot("handbook_" + (tech ? "tech" : "plain") + "_" + page.replace('/', '_').replace(".md", ""));
                 });
                 then(1, () -> mc.setScreen(null));
@@ -288,7 +287,7 @@ final class DevClientSmokeM841 {
     private void openGuide(String page) {
         try {
             Class<?> c = Class.forName("org.overengineer.bettacraft.compat.guideme.GuideMECompat");
-            c.getMethod("open", net.minecraft.world.entity.player.Player.class, net.minecraft.resources.ResourceLocation.class, net.minecraft.resources.ResourceLocation.class)
+            c.getMethod("open", net.minecraft.world.entity.player.Player.class, net.minecraft.resources.Identifier.class, net.minecraft.resources.Identifier.class)
                     .invoke(null, mc.player, org.overengineer.bettacraft.progression.GuideBook.GUIDE_ID, org.overengineer.bettacraft.BettaCraft.id(page));
         } catch (ReflectiveOperationException | LinkageError e) {
             LOGGER.info("[smoketest] M84.1 handbook: no GuideME here ({})", e.toString());
@@ -303,10 +302,10 @@ final class DevClientSmokeM841 {
             return;
         }
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             base = new BlockPos(160, p.blockPosition().getY(), 40);
             clear(level, base.offset(-6, -1, -6), base.offset(10, 6, 10), base.getY());
-            var shaftBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "shaft"));
+            var shaftBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("create", "shaft"));
             // a tank on two cabinets; the left cabinet takes the shaft at its back (north), a Create shaft runs into it from the north
             BlockPos cab = base;
             for (int i = 0; i < 2; i++) level.setBlockAndUpdate(cab.east(i), ModBlocks.CABINET.get().defaultBlockState()
@@ -353,7 +352,7 @@ final class DevClientSmokeM841 {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToasts().clear();
+        mc.getToastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -373,6 +372,6 @@ final class DevClientSmokeM841 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m841_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m841_" + tag + "_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
     }
 }
