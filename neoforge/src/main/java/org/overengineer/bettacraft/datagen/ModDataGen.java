@@ -793,6 +793,7 @@ public final class ModDataGen {
             basicItem(ModItems.MOSQUITO_LARVAE.get());
             basicItem(ModItems.SALT_WATER_BOTTLE.get());
             basicItem(ModItems.INFUSORIA_CULTURE.get());
+            basicItem(ModItems.HAY_INFUSION.get()); // M84.1
             basicItem(ModItems.INFUSORIA.get());
             basicItem(ModItems.ARTEMIA_CULTURE.get());
             basicItem(ModItems.ARTEMIA_NAUPLII.get());
@@ -1240,6 +1241,7 @@ public final class ModDataGen {
             DataGenM71.recipes(output, hasIt(ModItems.WATER_PUMP.get())); // M71: the pond pump
             DataGenM74.recipes(output, hasIt(ModItems.POND_PUMP.get())); // M74: the water features
             DataGenM84.recipes(output, hasIt(ModItems.LARVA_TUB.get())); // M84: the food bench
+            DataGenM841.recipes(output, hasIt(Items.GLASS_BOTTLE)); // M84.1: hay infusion, salt water bottle, sea salt from the furnace
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1309,7 +1311,7 @@ public final class ModDataGen {
                 .requires(ModItems.SEA_WATER_BUCKET.get())
                 .unlockedBy("has_sea_water", hasIt(ModItems.SEA_WATER_BUCKET.get())).save(output, BettaCraft.id("sea_salt"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SEA_WATER_BUCKET.get())
-                .requires(Items.WATER_BUCKET).requires(ModItems.SEA_SALT.get())
+                .requires(Items.WATER_BUCKET).requires(ModTags.SALT) // M84.1 (F3 d): any salt
                 .unlockedBy("has_sea_salt", hasIt(ModItems.SEA_SALT.get())).save(output, BettaCraft.id("sea_water_bucket"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CALCIUM_ADDITIVE.get(), 4)
                 .requires(Items.CALCITE).requires(ModItems.SEA_SALT.get())
@@ -1729,6 +1731,9 @@ public final class ModDataGen {
             }
             // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
             for (var f : Compat.WORMS) tag(ModTags.WORMS).addOptional(f);
+            tag(ModTags.SALT).add(ModItems.SEA_SALT.get()); // M84.1 (F3 d)
+            for (var f : DataGenM841.SALT_TAGS) tag(ModTags.SALT).addOptionalTag(f);
+            for (var f : DataGenM841.SALT_ITEMS) tag(ModTags.SALT).addOptional(f);
             tag(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
             tag(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
                     ModItems.FRY_POWDER.get()).addOptional(Compat.rl(Compat.FINTASTIC, "copepod"));

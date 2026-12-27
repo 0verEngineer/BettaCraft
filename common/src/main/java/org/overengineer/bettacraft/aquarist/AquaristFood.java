@@ -72,25 +72,66 @@ public final class AquaristFood {
         return out;
     }
 
-    /** What a round at one bench needs: the bench, whether there is something to harvest, the supplies to fetch. */
-    public record Need(List<BlockPos> bench, boolean harvest, List<Want> fetch) {
-        public boolean any() {
-            return harvest || !fetch.isEmpty();
+    /**
+     * What a round at one bench needs: the bench, whether there is something to harvest, the supplies to fetch; M84.1: the food he
+     * makes himself this round ({@link AquaristCook}, null: not level 3 or its feature off).
+     */
+    public record Need(List<BlockPos> bench, boolean harvest, List<Want> fetch, @Nullable AquaristCook.Plan plan) {
+        public Need(List<BlockPos> bench, boolean harvest, List<Want> fetch) {
+            this(bench, harvest, fetch, null);
         }
+
+        public boolean any() {
+            return harvest || !fetch.isEmpty() || (plan != null && plan.any());
+        }
+    }
+
+    /**
+     * M84.1 (point 5): for a right-click on the bench: the aquarist who works at it (his workplace within {@link #BENCH_RADIUS}) and
+     * what his food making lacks, or that his level makes nothing himself; null: no aquarist works here.
+     */
+    @Nullable
+    public static net.minecraft.network.chat.Component benchStatus(ServerLevel level, List<BlockPos> bench) {
+        if (bench.isEmpty()) return null;
+        BlockPos at = bench.getFirst();
+        for (AquaristEntity npc : level.getEntitiesOfClass(AquaristEntity.class, new net.minecraft.world.phys.AABB(at).inflate(64))) {
+            BlockPos wp = npc.workplace();
+            if (wp == null || npc.phase() != AquaristEntity.Phase.HIRED) continue;
+            boolean his = false;
+            for (List<BlockPos> b : benches(level, wp)) if (b.contains(at)) his = true;
+            if (!his) continue;
+            var name = npc.getName();
+            int lvl = npc.taskLevel(AquaristTask.FOOD);
+            if (!on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_off", name).withStyle(net.minecraft.ChatFormatting.GRAY);
+            if (!AquaristCook.on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_level", name, lvl).withStyle(net.minecraft.ChatFormatting.GRAY);
+            if (npc.foodMissing().isEmpty()) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_ok", name, npc.foodStock()).withStyle(net.minecraft.ChatFormatting.GREEN);
+            return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_missing", name, AquaristCook.missingText(npc.foodMissing()))
+                    .withStyle(net.minecraft.ChatFormatting.GOLD);
+        }
+        return null;
     }
 
     /** Items of a kind the round needs from the chests: what, how many. */
     public record Want(String what, Predicate<ItemStack> test, int count) {}
 
-    /** The first bench that needs something (null: nothing due). */
+    /** The first bench that needs something (null: nothing due). M84.1: also remembers what his food making lacks. */
     @Nullable
     public static Need due(ServerLevel level, AquaristEntity npc) {
         if (!on(npc) || npc.workplace() == null || npc.employer() == null) return null;
+        List<String> missing = new ArrayList<>();
+        Need found = null;
         for (List<BlockPos> bench : benches(level, npc.workplace())) {
             Need n = need(level, npc, bench);
-            if (n.any()) return n;
+            if (n.plan() != null) for (String m : n.plan().missing) if (!missing.contains(m)) missing.add(m);
+            if (n.any()) {
+                found = n;
+                break;
+            }
         }
-        return null;
+        npc.setFoodMissing(missing);
+        if (!missing.isEmpty()) npc.complain(level, "food_missing", "food_missing",
+                net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_missing", AquaristCook.missingText(missing)), null);
+        return found;
     }
 
     /** What the bench needs now (pure about the world: nothing is moved). */
@@ -122,28 +163,36 @@ public final class AquaristFood {
                 if (culture.ready() > 0) harvest = true; // a tubifex dish or daphnia barrel beside the bench
             } else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) {
                 if (!maker.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty()) harvest = true;
-                if (maker.current(level) == null && inputsEmpty(maker)) {
+                if (!AquaristCook.on(npc) && maker.current(level) == null && inputsEmpty(maker)) { // M84.1: else the food making chooses
                     FoodMakerRecipe r = recipeFor(level, maker, chests);
                     if (r != null) for (SizedIngredient si : r.ingredients()) fetch.add(new Want("ingredient", si.ingredient(), si.count()));
                 }
             }
         }
+        // M84.1: what the refills need and his chests lack he makes himself (salt water bottles, water buckets)
+        List<ItemStack> supplies = new ArrayList<>();
+        boolean cook = AquaristCook.on(npc);
+        if (cook && salt > 0 && count(chests, s -> s.is(ModItems.SALT_WATER_BOTTLE.get())) < salt) supplies.add(new ItemStack(ModItems.SALT_WATER_BOTTLE.get(), salt));
+        if (cook && waterBuckets > 0 && count(chests, s -> s.is(Items.WATER_BUCKET)) < waterBuckets) supplies.add(new ItemStack(Items.WATER_BUCKET, waterBuckets));
         if (bottles > 0) addIf(fetch, chests, "bottles", s -> s.is(Items.GLASS_BOTTLE), bottles);
         if (organic > 0) addIf(fetch, chests, "organic", s -> s.is(ModTags.LARVA_TUB_FOOD), organic);
         if (cysts > 0) addIf(fetch, chests, "cysts", s -> s.is(ModItems.ARTEMIA_CYSTS.get()), cysts);
         if (waterBuckets > 0) addIf(fetch, chests, "water", s -> s.is(Items.WATER_BUCKET), waterBuckets);
         if (salt > 0) addIf(fetch, chests, "salt_water", s -> s.is(ModItems.SALT_WATER_BOTTLE.get()), salt);
-        if ((organic > 0 || cysts > 0 || waterBuckets > 0 || salt > 0) && fetch.stream().noneMatch(w -> !w.what().equals("bottles") && !w.what().equals("ingredient")))
+        if (!cook && (organic > 0 || cysts > 0 || waterBuckets > 0 || salt > 0) && fetch.stream().noneMatch(w -> !w.what().equals("bottles") && !w.what().equals("ingredient")))
             npc.complain(level, "no_food_supplies", null);
+        AquaristCook.Plan plan = null;
         if (lvl >= 3) {
             int free = 0;
             for (BlockPos b : bench) if (freePlace(level, b)) free++;
-            if (free > 0) {
-                addIf(fetch, chests, "tubs", AquaristFood::isTub, free);
-                addIf(fetch, chests, "cultures", s -> s.getItem() instanceof CultureItem, free * CULTURES_PER_PLACE);
-            }
+            if (free > 0) addIf(fetch, chests, "tubs", AquaristFood::isTub, free);
+            if (cook) {
+                // M84.1 (point 5): the cultures he puts down are the ones the food making chooses
+                plan = AquaristCook.plan(level, npc, bench, supplies);
+                fetch.addAll(plan.fetch);
+            } else if (free > 0) addIf(fetch, chests, "cultures", s -> s.getItem() instanceof CultureItem, free * CULTURES_PER_PLACE);
         }
-        return new Need(bench, harvest, fetch);
+        return new Need(bench, harvest, fetch, plan);
     }
 
     private static void addIf(List<Want> fetch, List<IItemHandler> chests, String what, Predicate<ItemStack> p, int n) {
@@ -212,14 +261,20 @@ public final class AquaristFood {
 
     /** At the bench: harvest, refill, the food makers, new jars and tubs. Returns how many things he did. */
     public static int work(ServerLevel level, AquaristEntity npc, List<BlockPos> bench) {
+        return work(level, npc, bench, null);
+    }
+
+    /** M84.1: with the food making of the round: first the crafting at the bench, then the rest. */
+    public static int work(ServerLevel level, AquaristEntity npc, List<BlockPos> bench, @Nullable AquaristCook.Plan plan) {
         int lvl = npc.taskLevel(AquaristTask.FOOD), done = 0;
         if (bench.isEmpty() || !(level.getBlockState(bench.getFirst()).getBlock() instanceof FoodBenchBlock)) return 0;
         bench = FoodBenchBlock.group(level, bench.getFirst());
+        if (plan != null && AquaristCook.on(npc)) done += AquaristCook.craft(level, npc, plan);
         for (BlockPos p : FoodBenchBlock.area(level, bench)) {
             var be = level.getBlockEntity(p);
             if (be instanceof CultureJarsBlockEntity jars) done += harvestJars(level, npc, jars);
             else if (be instanceof CultureTubBlockEntity tub) done += tub(level, npc, tub, lvl);
-            else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) done += maker(level, npc, maker);
+            else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) done += maker(level, npc, maker, plan == null ? null : plan.makers.get(p));
             else if (be instanceof org.overengineer.bettacraft.food.LiveCultureBlockEntity culture) {
                 ItemStack got = culture.automation().extractItem(org.overengineer.bettacraft.food.LiveCultureBlockEntity.OUTPUT, 64, false);
                 if (!got.isEmpty()) {
@@ -282,7 +337,7 @@ public final class AquaristFood {
         return n;
     }
 
-    private static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
+    private static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker, @Nullable FoodMakerRecipe chosen) {
         int n = 0;
         ItemStack out = maker.items().extractItem(FoodMakerBlockEntity.OUTPUT, 64, false);
         if (!out.isEmpty()) {
@@ -290,7 +345,7 @@ public final class AquaristFood {
             n++;
         }
         if (maker.current(level) == null && inputsEmpty(maker)) {
-            FoodMakerRecipe r = recipeFor(level, maker, List.of(npc.bag()));
+            FoodMakerRecipe r = chosen != null ? chosen : recipeFor(level, maker, List.of(npc.bag()));
             if (r != null) {
                 int slot = 0;
                 for (SizedIngredient si : r.ingredients()) {

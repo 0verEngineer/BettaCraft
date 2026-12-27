@@ -12,7 +12,7 @@
       "item": "minecraft:water_bucket"
     },
     {
-      "item": "bettacraft:sea_salt"
+      "tag": "bettacraft:salt"
     }
   ],
   "result": {

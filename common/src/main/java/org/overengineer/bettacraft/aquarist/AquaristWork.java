@@ -58,7 +58,9 @@ import org.overengineer.bettacraft.tank.plants.TankPlants;
  */
 public final class AquaristWork {
     /** M84: FETCH_BAGS (empty fish bags for the young), FETCH_FOOD_SUPPLIES and FOOD_WORK (the task Food at a food bench, {@link AquaristFood}). */
-    public enum Kind { FETCH_FOOD, TEND, FETCH_WATER, CHANGE_WATER, TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, DEPOSIT, FETCH_BAGS, FETCH_FOOD_SUPPLIES, FOOD_WORK }
+    /** M84.1: FOOD_FILL (bottles and buckets at the water near the bench), FOOD_FURNACE (a furnace near the workplace, {@link AquaristCook}). */
+    public enum Kind { FETCH_FOOD, TEND, FETCH_WATER, CHANGE_WATER, TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, DEPOSIT, FETCH_BAGS, FETCH_FOOD_SUPPLIES, FOOD_WORK,
+        FOOD_FILL, FOOD_FURNACE }
 
     /**
      * One job: what, at which tank (null: at the workplace); M66: {@code to} = the rearing tank the young of a TAKE_YOUNG go to;
@@ -75,7 +77,7 @@ public final class AquaristWork {
 
         public boolean atWorkplace() {
             return kind == Kind.FETCH_FOOD || kind == Kind.FETCH_WATER || kind == Kind.DEPOSIT || kind == Kind.FETCH_BAGS || kind == Kind.FETCH_FOOD_SUPPLIES
-                    || kind == Kind.FOOD_WORK; // M84: the food bench is a place near the workplace (its block is at)
+                    || kind == Kind.FOOD_WORK || kind == Kind.FOOD_FILL || kind == Kind.FOOD_FURNACE; // M84: the food bench is a place near the workplace (its block is at)
         }
     }
 
@@ -402,9 +404,13 @@ public final class AquaristWork {
         if (now - npc.lastFoodRound() < AquaristFood.EVERY && now >= npc.lastFoodRound()) return out;
         npc.setLastFoodRound(now);
         AquaristFood.Need n = AquaristFood.due(level, npc);
+        npc.setFoodRound(n);
         if (n == null) return out;
         if (!n.fetch().isEmpty()) out.add(new Job(Kind.FETCH_FOOD_SUPPLIES, null));
+        // M84.1: the water near the bench, the bench, the furnaces
+        if (n.plan() != null && !n.plan().fills.isEmpty() && n.plan().water != null) out.add(new Job(Kind.FOOD_FILL, null, null, n.plan().water));
         out.add(new Job(Kind.FOOD_WORK, null, null, n.bench().getFirst()));
+        if (n.plan() != null) for (BlockPos f : n.plan().furnaces()) out.add(new Job(Kind.FOOD_FURNACE, null, null, f));
         return out;
     }
 
@@ -448,11 +454,20 @@ public final class AquaristWork {
             case DEPOSIT -> deposit(level, npc);
             case FETCH_BAGS -> fetchBags(level, npc);
             case FETCH_FOOD_SUPPLIES -> {
-                AquaristFood.Need n = AquaristFood.due(level, npc);
+                AquaristFood.Need n = npc.foodRound() != null ? npc.foodRound() : AquaristFood.due(level, npc);
                 if (n != null) AquaristFood.fetch(level, npc, n);
             }
             case FOOD_WORK -> {
-                if (job.at() != null) AquaristFood.work(level, npc, List.of(job.at()));
+                AquaristFood.Need n = npc.foodRound();
+                if (job.at() != null) AquaristFood.work(level, npc, List.of(job.at()), n == null ? null : n.plan());
+            }
+            case FOOD_FILL -> {
+                AquaristFood.Need n = npc.foodRound();
+                if (n != null && n.plan() != null) AquaristCook.fill(level, npc, n.plan());
+            }
+            case FOOD_FURNACE -> {
+                AquaristFood.Need n = npc.foodRound();
+                if (job.at() != null) AquaristCook.furnace(level, npc, n == null || n.plan() == null ? new AquaristCook.Plan() : n.plan(), job.at());
             }
         }
         return next;
@@ -585,10 +600,13 @@ public final class AquaristWork {
     /** Puts what he carries (cuttings, the food he did not use) into the chests at the workplace. */
     static void deposit(ServerLevel level, AquaristEntity npc) {
         boolean full = false;
+        IItemHandler plants = plantChest(level, npc);
         for (int i = 0; i < npc.bag().getSlots(); i++) {
             ItemStack s = npc.bag().getStackInSlot(i);
             if (s.isEmpty()) continue;
             ItemStack rest = s.copy();
+            // M84.1 (F4): the plants he trimmed go into his plant chest first (full: into his normal chest)
+            if (plants != null && isCutting(rest)) rest = ItemHandlerHelper.insertItemStacked(plants, rest, false);
             for (IItemHandler h : chests(level, npc)) {
                 rest = ItemHandlerHelper.insertItemStacked(h, rest, false);
                 if (rest.isEmpty()) break;
@@ -963,6 +981,23 @@ public final class AquaristWork {
             if (h != null) return new ArrayList<>(List.of(h));
         }
         return chests(level, npc.workplace());
+    }
+
+    /** M84.1 (F4): his plant chest (null: none assigned, not a container any more, or its feature off). */
+    @Nullable
+    public static IItemHandler plantChest(ServerLevel level, AquaristEntity npc) {
+        BlockPos c = npc.plantChest();
+        if (c == null || !level.isLoaded(c) || !Features.enabled(org.overengineer.bettacraft.config.Feature.AQUARIST_PLANT_CHEST)) return null;
+        return org.overengineer.bettacraft.platform.Platform.get().itemHandler(level, c, null);
+    }
+
+    /** M84.1 (F4): an aquarium plant, a cutting or a floating plant (what his task Plants brings). */
+    public static boolean isCutting(ItemStack s) {
+        if (s.isEmpty()) return false;
+        if (s.is(net.minecraft.world.item.Items.LILY_PAD)) return true;
+        for (var h : org.overengineer.bettacraft.registry.ModItems.AQUATIC_PLANTS.values()) if (s.is(h.get())) return true;
+        for (var h : org.overengineer.bettacraft.registry.ModItems.FLOATING_PLANTS.values()) if (s.is(h.get())) return true;
+        return false;
     }
 
     /** Whether his chests hold food for the tanks. */

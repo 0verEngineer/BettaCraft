@@ -58,7 +58,7 @@ public class AquaristScreen extends Screen {
     private final Button[] taskButtons = new Button[AquaristTask.ALL.length];
     private final Button[] levelButtons = new Button[AquaristTask.ALL.length];
     private final Button[] tankTaskButtons = new Button[AquaristTask.ALL.length];
-    private Button addButton, prevButton, nextButton, autoChest;
+    private Button addButton, prevButton, nextButton, autoChest, autoPlantChest, stockButton;
     /** M69: the friend's offer, and who looks after the selected tank. */
     private final List<Button> friendButtons = new ArrayList<>();
     private Button whoButton;
@@ -166,9 +166,11 @@ public class AquaristScreen extends Screen {
 
         // ---- work tab: the home rows (basin, bed, chest) and the six tasks
         int bx = left + W - 126;
-        homeButton(bx, top + 38, "basin", AquaristMenu.ASSIGN_BASIN, AquaristMenu.AUTO_BASIN);
-        homeButton(bx, top + 54, "bed", AquaristMenu.ASSIGN_BED, AquaristMenu.AUTO_BED);
-        homeButton(bx, top + 70, "chest", AquaristMenu.ASSIGN_CHEST, AquaristMenu.AUTO_CHEST);
+        // M84.1 (F4): four rows (basin, bed, chest, plant chest), 15 px apart
+        homeButton(bx, top + 35, "basin", AquaristMenu.ASSIGN_BASIN, AquaristMenu.AUTO_BASIN);
+        homeButton(bx, top + 50, "bed", AquaristMenu.ASSIGN_BED, AquaristMenu.AUTO_BED);
+        homeButton(bx, top + 65, "chest", AquaristMenu.ASSIGN_CHEST, AquaristMenu.AUTO_CHEST);
+        homeButton(bx, top + 80, "plant_chest", AquaristMenu.ASSIGN_PLANT_CHEST, AquaristMenu.AUTO_PLANT_CHEST);
         int taskRows = (AquaristTask.ALL.length + 1) / 2; // M84: seven tasks in two columns of four
         for (AquaristTask t : AquaristTask.ALL) {
             int i = t.ordinal(), col = i / taskRows, row = i % taskRows;
@@ -185,6 +187,19 @@ public class AquaristScreen extends Screen {
             }).bounds(x + taskW + 2, y, 24, 15).build());
             workButtons.add(taskButtons[i]);
             workButtons.add(levelButtons[i]);
+        }
+        // M84.1 (F6): the stock of each food he keeps, in the free place after the tasks (click: more, shift-click: less)
+        {
+            int i = AquaristTask.ALL.length, col = i / taskRows, row = i % taskRows;
+            int step = Math.min(168, (W - 8) / 2);
+            stockButton = addRenderableWidget(new TankScreen.FitButton(left + 8 + col * step, top + 128 + row * 17, step - 12, 15, Component.empty(), b -> {
+                int[] steps = {4, 8, 16, 32, 64};
+                int cur = view.getInt("food_stock"), at = 2;
+                for (int k = 0; k < steps.length; k++) if (steps[k] == cur) at = k;
+                at = hasShiftDown() ? (at + steps.length - 1) % steps.length : (at + 1) % steps.length;
+                send(AquaristMenu.SET_FOOD_STOCK, steps[at], "");
+            }));
+            workButtons.add(stockButton);
         }
 
         // ---- rearing tab: the rows (species, remove) and the choice of the next tank
@@ -261,6 +276,7 @@ public class AquaristScreen extends Screen {
         workButtons.add(a);
         workButtons.add(u);
         if (what.equals("chest")) autoChest = u;
+        if (what.equals("plant_chest")) autoPlantChest = u;
     }
 
     private int[] levels() {
@@ -318,6 +334,9 @@ public class AquaristScreen extends Screen {
             whoButton.setMessage(w);
         }
         autoChest.active = boss && view.contains("chest");
+        autoPlantChest.active = boss && view.contains("plant_chest");
+        stockButton.setMessage(Component.translatable("gui.bettacraft.aquarist.food_stock", view.getInt("food_stock")));
+        stockButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.food_stock.tooltip")));
         int[] lv = levels();
         for (AquaristTask t : AquaristTask.ALL) {
             int i = t.ordinal();
@@ -586,19 +605,36 @@ public class AquaristScreen extends Screen {
                 : Component.translatable("gui.bettacraft.aquarist.no_bed").withStyle(ChatFormatting.RED);
         Component chest = view.contains("chest") ? Component.translatable("gui.bettacraft.aquarist.chest_assigned", pos(view.getLong("chest")))
                 : Component.translatable("gui.bettacraft.aquarist.chest_auto");
-        fit(g, wp, left + 8, top + 41, room);
-        fit(g, bed, left + 8, top + 57, room);
-        fit(g, chest, left + 8, top + 73, room);
+        // M84.1 (F4): the plant chest
+        Component plants = !view.getBoolean("plant_chest_on") ? Component.translatable("gui.bettacraft.aquarist.plant_chest_off").withStyle(ChatFormatting.GRAY)
+                : view.contains("plant_chest") ? Component.translatable("gui.bettacraft.aquarist.plant_chest_assigned", pos(view.getLong("plant_chest")))
+                : Component.translatable("gui.bettacraft.aquarist.plant_chest_none").withStyle(ChatFormatting.GRAY);
+        fit(g, wp, left + 8, top + 38, room);
+        fit(g, bed, left + 8, top + 53, room);
+        fit(g, chest, left + 8, top + 68, room);
+        fit(g, plants, left + 8, top + 83, room);
         Component stock = view.getInt("chests") == 0 ? Component.translatable("gui.bettacraft.aquarist.no_chest").withStyle(ChatFormatting.GOLD)
                 : view.getBoolean("food") ? Component.translatable("gui.bettacraft.aquarist.chest_food").withStyle(ChatFormatting.GRAY)
                 : Component.translatable("gui.bettacraft.aquarist.chest_no_food").withStyle(ChatFormatting.GOLD);
-        fit(g, stock, left + 8, top + 89, W - 16);
+        fit(g, stock, left + 8, top + 96, W - 16);
         Component wage;
         if (!view.getBoolean("wage")) wage = Component.translatable("gui.bettacraft.aquarist.wage_off").withStyle(ChatFormatting.GRAY);
         else if (view.getInt("unpaid") > 0) wage = Component.translatable("gui.bettacraft.aquarist.unpaid", view.getInt("unpaid"), view.getInt("leave_days")).withStyle(ChatFormatting.RED);
         else wage = Component.translatable("gui.bettacraft.aquarist.wage", view.getInt("wage_emeralds"), view.getInt("wage_food")).withStyle(ChatFormatting.GOLD);
-        fit(g, wage, left + 8, top + 101, W - 16);
-        g.drawString(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 116, 0xFFFFFF);
+        fit(g, wage, left + 8, top + 106, W - 16);
+        g.drawString(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 117, 0xFFFFFF);
+        // M84.1: what his food making lacks (or that level 1 and 2 make nothing themselves)
+        var missing = view.getList("food_missing", Tag.TAG_STRING);
+        int food = levels()[AquaristTask.FOOD.ordinal()];
+        Component line = null;
+        if (food > 0 && !missing.isEmpty()) {
+            List<String> keys = new java.util.ArrayList<>();
+            for (int i = 0; i < missing.size(); i++) keys.add(missing.getString(i));
+            line = Component.translatable("gui.bettacraft.aquarist.food_missing", org.overengineer.bettacraft.aquarist.AquaristCook.missingText(keys)).withStyle(ChatFormatting.GOLD);
+        } else if (food > 0 && !view.getBoolean("food_making")) {
+            line = Component.translatable("gui.bettacraft.aquarist.food_no_making", food).withStyle(ChatFormatting.GRAY);
+        }
+        if (line != null) fit(g, line, left + 8, top + 199, W - 16);
     }
 
     private void renderRearing(GuiGraphics g) {

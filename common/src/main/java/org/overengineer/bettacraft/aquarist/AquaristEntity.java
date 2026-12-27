@@ -117,6 +117,16 @@ public class AquaristEntity extends PathfinderMob {
     private final List<ItemStack> usedContainers = new ArrayList<>();
     /** M84 (F2): when he last looked whether a food round is due. */
     private long lastFoodRound = Long.MIN_VALUE / 2;
+    /** M84.1 (F4): the assigned chest for the plants he trims (null: his normal chest). */
+    @Nullable private BlockPos plantChest;
+    /** M84.1 (F6): how many of each food his tanks need he keeps in his chests. */
+    private int foodStock = AquaristCook.STOCK_DEFAULT;
+    /** M84.1 (F11): his own furnace loads: the furnace and the result he waits for. */
+    private final Map<BlockPos, ItemStack> furnaceLoads = new HashMap<>();
+    /** M84.1: what his food making lacks at the moment (keys of {@link AquaristCook#missingText}); not saved. */
+    private List<String> foodMissing = List.of();
+    /** M84.1: the food round under way (fetch, fill, bench, furnaces); not saved: after a reload the round goes on without it. */
+    @Nullable private AquaristFood.Need foodRound;
     @Nullable
     private UUID carriedFrom;
     /** M66: the rearing tank the carried young are on their way to (null: the first). */
@@ -375,6 +385,46 @@ public class AquaristEntity extends PathfinderMob {
 
     public void setChest(@Nullable BlockPos pos) {
         chest = pos == null ? null : pos.immutable();
+    }
+
+    /** M84.1 (F4): the assigned plant chest (null: none). */
+    @Nullable
+    public BlockPos plantChest() {
+        return plantChest;
+    }
+
+    public void setPlantChest(@Nullable BlockPos pos) {
+        plantChest = pos == null ? null : pos.immutable();
+    }
+
+    /** M84.1 (F6): the stock of each food he keeps (4 to 64). */
+    public int foodStock() {
+        return foodStock;
+    }
+
+    public void setFoodStock(int n) {
+        foodStock = Math.max(AquaristCook.STOCK_MIN, Math.min(AquaristCook.STOCK_MAX, n));
+    }
+
+    public Map<BlockPos, ItemStack> furnaceLoads() {
+        return furnaceLoads;
+    }
+
+    public List<String> foodMissing() {
+        return foodMissing;
+    }
+
+    public void setFoodMissing(List<String> m) {
+        foodMissing = List.copyOf(m);
+    }
+
+    @Nullable
+    public AquaristFood.Need foodRound() {
+        return foodRound;
+    }
+
+    public void setFoodRound(@Nullable AquaristFood.Need n) {
+        foodRound = n;
     }
 
     /**
@@ -777,7 +827,8 @@ public class AquaristEntity extends PathfinderMob {
         if (!job.atWorkplace()) {
             complainUnreachable(level, AquaristWork.tank(level, this, job.tank()), from);
         } else {
-            String kind = job.kind() == AquaristWork.Kind.FOOD_WORK ? "unreachable_bench" : job.at() != null ? "unreachable_water"
+            String kind = job.kind() == AquaristWork.Kind.FOOD_WORK ? "unreachable_bench" : job.kind() == AquaristWork.Kind.FOOD_FURNACE ? "unreachable_furnace"
+                    : job.at() != null ? "unreachable_water"
                     : "chest".equals(key) ? "unreachable_chest" : "unreachable_workplace";
             BlockPos where = target != null ? target : workplace != null ? workplace : from;
             complain(level, kind, kind, Component.translatable("message.bettacraft.aquarist.complaint." + kind + "_from",
@@ -800,6 +851,7 @@ public class AquaristEntity extends PathfinderMob {
     String placeKey(AquaristWork.Job job) {
         if (!job.atWorkplace()) return String.valueOf(job.tank());
         if (job.kind() == AquaristWork.Kind.FOOD_WORK) return "bench"; // M84
+        if (job.kind() == AquaristWork.Kind.FOOD_FURNACE) return "furnace"; // M84.1
         if (job.at() != null) return "water";
         return job.kind() != AquaristWork.Kind.FETCH_WATER && chest != null ? "chest" : "workplace";
     }
@@ -1238,7 +1290,8 @@ public class AquaristEntity extends PathfinderMob {
                     ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
                     : new ItemStack(Items.WATER_BUCKET);
             case TAKE_YOUNG, RELEASE_YOUNG, RETURN_YOUNG, FETCH_BAGS -> new ItemStack(ModItems.FISH_BAG.get());
-            case FETCH_FOOD_SUPPLIES, FOOD_WORK -> new ItemStack(Items.GLASS_BOTTLE); // M84: the food bench
+            case FETCH_FOOD_SUPPLIES, FOOD_WORK, FOOD_FILL -> new ItemStack(Items.GLASS_BOTTLE); // M84: the food bench
+            case FOOD_FURNACE -> new ItemStack(Items.COAL); // M84.1
             case DEPOSIT -> ItemStack.EMPTY;
         };
     }
@@ -1578,6 +1631,18 @@ public class AquaristEntity extends PathfinderMob {
         }
         if (!off.isEmpty()) a.put("tank_off", off);
         if (chest != null) a.put("chest", NbtUtils.writeBlockPos(chest));
+        if (plantChest != null) a.put("plant_chest", NbtUtils.writeBlockPos(plantChest)); // M84.1
+        if (foodStock != AquaristCook.STOCK_DEFAULT) a.putInt("food_stock", foodStock);
+        if (!furnaceLoads.isEmpty()) {
+            ListTag fl = new ListTag();
+            for (var e : furnaceLoads.entrySet()) {
+                CompoundTag c = new CompoundTag();
+                c.put("pos", NbtUtils.writeBlockPos(e.getKey()));
+                c.put("result", e.getValue().save(registryAccess()));
+                fl.add(c);
+            }
+            a.put("furnace_loads", fl);
+        }
         a.put("bag", bag.serializeNBT(registryAccess()));
         if (waterMb > 0) {
             a.putInt("water_mb", waterMb);
@@ -1654,6 +1719,15 @@ public class AquaristEntity extends PathfinderMob {
             if (e.hasUUID("id") && e.getInt("off") != 0) tankOff.put(e.getUUID("id"), e.getInt("off"));
         }
         chest = NbtUtils.readBlockPos(a, "chest").orElse(null);
+        plantChest = NbtUtils.readBlockPos(a, "plant_chest").orElse(null); // M84.1
+        foodStock = a.contains("food_stock") ? Math.max(AquaristCook.STOCK_MIN, Math.min(AquaristCook.STOCK_MAX, a.getInt("food_stock"))) : AquaristCook.STOCK_DEFAULT;
+        furnaceLoads.clear();
+        for (Tag t : a.getList("furnace_loads", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            var pos = NbtUtils.readBlockPos(c, "pos");
+            var res = ItemStack.parse(registryAccess(), c.getCompound("result"));
+            if (pos.isPresent() && res.isPresent()) furnaceLoads.put(pos.get(), res.get());
+        }
         if (a.contains("bag")) bag.deserializeNBT(registryAccess(), a.getCompound("bag"));
         waterMb = Math.max(0, a.getInt("water_mb"));
         tapWater = a.getBoolean("tap_water");

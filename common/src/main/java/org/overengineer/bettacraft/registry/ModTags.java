@@ -34,6 +34,8 @@ public final class ModTags {
     /** Organic matter the larva tub turns into mosquito larvae (M9): leaves, wheat, rotten flesh, bone meal. */
     public static final TagKey<Item> LARVA_TUB_FOOD = TagKey.create(Registries.ITEM, BettaCraft.id("larva_tub_food"));
     /** M84 (F4): worms and grubs of other mods (Aquaculture, Fish of Thieves, Actually Additions): large live food, food maker and larva tub ingredient. */
+    /** M84.1 (F3 d): salt for a salt water bottle and a bucket of sea water: our sea salt and the salt of other mods (optional entries). */
+    public static final TagKey<Item> SALT = TagKey.create(Registries.ITEM, BettaCraft.id("salt"));
     public static final TagKey<Item> WORMS = TagKey.create(Registries.ITEM, BettaCraft.id("worms"));
     /** M84 (F4 b): food too big for small animals (worms): only big fish, terrarium animals and big animals of other mods eat it. */
     public static final TagKey<Item> FOOD_SIZE_LARGE = TagKey.create(Registries.ITEM, BettaCraft.id("food_size/large"));

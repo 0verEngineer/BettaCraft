@@ -28,11 +28,28 @@ public class CultureItem extends Item {
     public static final int MIN_LIGHT = 9;
     private final Supplier<? extends Item> result;
     private final boolean needsLight;
+    /** M84.1 (F2): how many times {@code food.cultureDays} this culture needs (the hay infusion: 1.5). */
+    private final double slowness;
 
     public CultureItem(Supplier<? extends Item> result, boolean needsLight, Properties properties) {
+        this(result, needsLight, 1.0, properties);
+    }
+
+    public CultureItem(Supplier<? extends Item> result, boolean needsLight, double slowness, Properties properties) {
         super(properties);
         this.result = result;
         this.needsLight = needsLight;
+        this.slowness = slowness;
+    }
+
+    /** M84.1: the days this culture needs ({@code food.cultureDays} times its slowness). */
+    public double days() {
+        return ServerConfig.getOr(ServerConfig.FOOD_CULTURE_DAYS, 1.0) * slowness;
+    }
+
+    /** M84.1: the game ticks this culture needs. */
+    public long duration() {
+        return Math.round(days() * 24000.0);
     }
 
     public boolean needsLight() {
@@ -69,7 +86,7 @@ public class CultureItem extends Item {
             stack.set(ModDataComponents.CULTURE_START.get(), now);
             return null;
         }
-        if (now - start < durationTicks()) return null;
+        if (now - start < duration()) return null;
         if (needsLight && level.getMaxLocalRawBrightness(pos) < MIN_LIGHT) return null;
         return new ItemStack(result.get(), stack.getCount());
     }
@@ -77,8 +94,9 @@ public class CultureItem extends Item {
     /** M79.6: game ticks until the culture of {@code stack} is ready at game time {@code now} (the whole time when it has not started). */
     public static long remainingTicks(ItemStack stack, long now) {
         Long start = stack.get(ModDataComponents.CULTURE_START.get());
-        if (start == null) return durationTicks();
-        return Math.max(0, start + durationTicks() - now);
+        long d = stack.getItem() instanceof CultureItem c ? c.duration() : durationTicks();
+        if (start == null) return d;
+        return Math.max(0, start + d - now);
     }
 
     /** M79.6: the kind of the culture for its jar model and texts ({@code infusoria} of {@code infusoria_culture}). */
@@ -127,7 +145,7 @@ public class CultureItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        double days = ServerConfig.getOr(ServerConfig.FOOD_CULTURE_DAYS, 1.0);
+        double days = days();
         tooltip.add(Component.translatable(needsLight ? "tooltip.bettacraft.culture.light" : "tooltip.bettacraft.culture",
                 String.format(java.util.Locale.ROOT, "%.1f", days)).withStyle(ChatFormatting.GRAY));
         // M79.6: the time left of a started culture, and how to put it down

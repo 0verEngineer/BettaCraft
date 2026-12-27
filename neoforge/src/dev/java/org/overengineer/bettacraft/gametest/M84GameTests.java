@@ -238,6 +238,7 @@ public final class M84GameTests {
             AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.DEPOSIT, null));
             check(HiredAquaristGameTests.count(chest, ModItems.MOSQUITO_LARVAE.get()) == 3, "the larvae in the chest");
             // level 3: the food maker's output, organic matter into the tub, jars onto the free places
+            switchOff(h, Feature.AQUARIST_FOOD_MAKING); // M84.1: level 3 as in M84 (he makes nothing himself)
             npc.setTaskLevel(AquaristTask.FOOD, 3);
             AquaristFood.Need n3 = AquaristFood.due(h.getLevel(), npc);
             check(n3 != null, "level 3: work due");
