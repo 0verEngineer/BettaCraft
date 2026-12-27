@@ -39,6 +39,12 @@ public class FoodBenchBlock extends Block {
     public static final MapCodec<FoodBenchBlock> CODEC = simpleCodec(FoodBenchBlock::new);
     public static final BooleanProperty NORTH = BooleanProperty.create("north"), EAST = BooleanProperty.create("east"),
             SOUTH = BooleanProperty.create("south"), WEST = BooleanProperty.create("west");
+    /**
+     * M84.1 (F1): the inner corners: true when both sides of the corner and the bench diagonally there are benches, so the green mat of
+     * the top runs through the corner (in an L the corner keeps the mat's rim). Only set together with both sides.
+     */
+    public static final BooleanProperty NORTH_EAST = BooleanProperty.create("north_east"), SOUTH_EAST = BooleanProperty.create("south_east"),
+            SOUTH_WEST = BooleanProperty.create("south_west"), NORTH_WEST = BooleanProperty.create("north_west");
     /** Most blocks of one bench (a bigger group still works, as several benches). */
     public static final int MAX_BLOCKS = 16;
     private static final VoxelShape TOP = Block.box(0, 13, 0, 16, 16, 16);
@@ -47,7 +53,8 @@ public class FoodBenchBlock extends Block {
 
     public FoodBenchBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
+        registerDefaultState(stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false)
+                .setValue(NORTH_EAST, false).setValue(SOUTH_EAST, false).setValue(SOUTH_WEST, false).setValue(NORTH_WEST, false));
     }
 
     @Override
@@ -57,7 +64,7 @@ public class FoodBenchBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(NORTH, EAST, SOUTH, WEST);
+        b.add(NORTH, EAST, SOUTH, WEST, NORTH_EAST, SOUTH_EAST, SOUTH_WEST, NORTH_WEST);
     }
 
     public static BooleanProperty side(Direction d) {
@@ -69,8 +76,27 @@ public class FoodBenchBlock extends Block {
         };
     }
 
-    private BlockState connected(BlockGetter level, BlockPos pos, BlockState s) {
-        for (Direction d : Direction.Plane.HORIZONTAL) s = s.setValue(side(d), level.getBlockState(pos.relative(d)).getBlock() instanceof FoodBenchBlock);
+    /** M84.1: the corner property between a side and the side clockwise after it (north -> north-east ...). */
+    public static BooleanProperty corner(Direction d) {
+        return switch (d) {
+            case NORTH -> NORTH_EAST;
+            case EAST -> SOUTH_EAST;
+            case SOUTH -> SOUTH_WEST;
+            default -> NORTH_WEST;
+        };
+    }
+
+    private static boolean bench(BlockGetter level, BlockPos p) {
+        return level.getBlockState(p).getBlock() instanceof FoodBenchBlock;
+    }
+
+    /** The state with its four sides and (M84.1) its four inner corners as the benches around it are. */
+    public static BlockState connected(BlockGetter level, BlockPos pos, BlockState s) {
+        for (Direction d : Direction.Plane.HORIZONTAL) s = s.setValue(side(d), bench(level, pos.relative(d)));
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            Direction cw = d.getClockWise();
+            s = s.setValue(corner(d), s.getValue(side(d)) && s.getValue(side(cw)) && bench(level, pos.relative(d).relative(cw)));
+        }
         return s;
     }
 
@@ -81,7 +107,8 @@ public class FoodBenchBlock extends Block {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
-        if (dir.getAxis().isHorizontal()) return state.setValue(side(dir), neighbour.getBlock() instanceof FoodBenchBlock);
+        // M84.1: a bench placed or broken diagonally changes the side of a neighbour bench, whose new state updates this one
+        if (dir.getAxis().isHorizontal()) return connected(level, pos, state);
         return state;
     }
 
@@ -111,6 +138,11 @@ public class FoodBenchBlock extends Block {
         for (BlockPos p : area(level, group)) if (isDevice(level, p)) devices++;
         for (BlockPos b : group) if (level.getBlockState(b.above()).isAir()) free++;
         player.displayClientMessage(Component.translatable("message.bettacraft.food_bench.status", group.size(), devices, free).withStyle(ChatFormatting.GRAY), true);
+        // M84.1 (point 5): the aquarist who works here and what his food making lacks
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            Component who = org.overengineer.bettacraft.aquarist.AquaristFood.benchStatus(sl, group);
+            if (who != null) player.sendSystemMessage(who);
+        }
         return InteractionResult.CONSUME;
     }
 
