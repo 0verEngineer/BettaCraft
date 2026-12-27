@@ -47,6 +47,10 @@ public final class AquaristMenu {
     public static final int FRIEND_HIRE = 17, FRIEND_DECLINE = 18;
     /** M69: text = "tank id|aquarist id" gives the tank to that aquarist of the team, "tank id|" back to the nearest workplace. */
     public static final int SET_RESPONSIBLE = 19;
+    /** M84.1 (F4): wait for the next right-click on a chest for his plants / back to none. */
+    public static final int ASSIGN_PLANT_CHEST = 20, AUTO_PLANT_CHEST = 21;
+    /** M84.1 (F6): value = the stock of each food he keeps (4 to 64). */
+    public static final int SET_FOOD_STOCK = 22;
     /** Rows of the tank list. */
     public static final int MAX_TANK_ROWS = 24;
 
@@ -86,6 +90,13 @@ public final class AquaristMenu {
         v.putBoolean("food", AquaristWork.chestsHaveFood(level, npc));
         v.putInt("chests", AquaristWork.chests(level, npc).size());
         if (npc.chest() != null) v.putLong("chest", npc.chest().asLong()); // M66: assigned (else automatic)
+        if (npc.plantChest() != null) v.putLong("plant_chest", npc.plantChest().asLong()); // M84.1 (F4)
+        v.putBoolean("plant_chest_on", Features.enabled(Feature.AQUARIST_PLANT_CHEST));
+        v.putInt("food_stock", npc.foodStock()); // M84.1 (F6)
+        v.putBoolean("food_making", AquaristCook.on(npc));
+        ListTag missing = new ListTag();
+        for (String m : npc.foodMissing()) missing.add(net.minecraft.nbt.StringTag.valueOf(m));
+        v.put("food_missing", missing);
         v.putInt("home_radius", ServerConfig.getOr(ServerConfig.AQUARIST_HOME_RADIUS, 32));
         if (npc.offerUntil() != Long.MAX_VALUE) v.putLong("offer_left", Math.max(0, npc.offerUntil() - level.getServer().overworld().getGameTime()));
         if (npc.rearingTank() != null) org.overengineer.bettacraft.util.NbtCompat.putUUID(v, "rearing", npc.rearingTank());
@@ -262,10 +273,11 @@ public final class AquaristMenu {
                 if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
                 else if (id != null && task >= 0 && task < AquaristTask.ALL.length) npc.setMayDo(id, AquaristTask.ALL[task], a.value() % 2 == 1);
             }
-            case ASSIGN_CHEST, ASSIGN_BED, ASSIGN_BASIN -> {
+            case ASSIGN_CHEST, ASSIGN_BED, ASSIGN_BASIN, ASSIGN_PLANT_CHEST -> {
                 if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
                 else {
-                    AquaristAssign.start(p, npc, a.action() == ASSIGN_BED ? AquaristAssign.Kind.BED : a.action() == ASSIGN_BASIN ? AquaristAssign.Kind.BASIN : AquaristAssign.Kind.CHEST);
+                    AquaristAssign.start(p, npc, a.action() == ASSIGN_BED ? AquaristAssign.Kind.BED : a.action() == ASSIGN_BASIN ? AquaristAssign.Kind.BASIN
+                            : a.action() == ASSIGN_PLANT_CHEST ? AquaristAssign.Kind.PLANT_CHEST : AquaristAssign.Kind.CHEST);
                     return; // the menu closed itself; it opens again when the block is clicked
                 }
             }
@@ -276,6 +288,14 @@ public final class AquaristMenu {
             case AUTO_CHEST -> {
                 if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
                 else npc.setChest(null);
+            }
+            case AUTO_PLANT_CHEST -> {
+                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                else npc.setPlantChest(null);
+            }
+            case SET_FOOD_STOCK -> {
+                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                else npc.setFoodStock(a.value());
             }
             case AUTO_BED -> {
                 if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");

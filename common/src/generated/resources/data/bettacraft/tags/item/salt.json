@@ -1,0 +1,25 @@
+{
+  "values": [
+    "bettacraft:sea_salt",
+    {
+      "id": "#c:dusts/salt",
+      "required": false
+    },
+    {
+      "id": "#c:salt",
+      "required": false
+    },
+    {
+      "id": "herbsandharvest:salt",
+      "required": false
+    },
+    {
+      "id": "refurbished_furniture:sea_salt",
+      "required": false
+    },
+    {
+      "id": "petrochem:salt_dust",
+      "required": false
+    }
+  ]
+}

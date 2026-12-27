@@ -177,6 +177,9 @@ public interface Platform {
     /** What stays in the crafting grid when this stack is used (a bucket, a bottle). */
     ItemStack craftingRemainder(ItemStack stack);
 
+    /** M84.1 (F9): the ticks an item burns in a furnace (0: no fuel). */
+    int burnTime(ItemStack stack);
+
     /** The food of a stack for this eater, or null. */
     @Nullable
     net.minecraft.world.food.FoodProperties foodProperties(ItemStack stack, @Nullable net.minecraft.world.entity.LivingEntity eater);

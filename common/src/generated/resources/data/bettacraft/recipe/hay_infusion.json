@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "liveFood.hayInfusion"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water"
+        }
+      },
+      "items": "minecraft:potion"
+    },
+    [
+      {
+        "item": "minecraft:wheat"
+      },
+      {
+        "item": "minecraft:hay_block"
+      }
+    ]
+  ],
+  "result": {
+    "count": 1,
+    "id": "bettacraft:hay_infusion"
+  }
+}
