@@ -200,7 +200,8 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public int burnTime(ItemStack stack) {
-        return stack.isEmpty() ? 0 : stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+        var server = currentServer();
+        return stack.isEmpty() || server == null ? 0 : stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING, server.fuelValues());
     }
 
     @Override

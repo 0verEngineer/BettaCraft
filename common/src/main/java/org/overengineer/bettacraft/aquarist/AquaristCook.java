@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -223,7 +223,7 @@ public final class AquaristCook {
             this.inv = inv;
             this.crafts = CookRecipes.crafts(level, AquaristCook::madeAtBench);
             this.cooks = CookRecipes.cooks(level);
-            this.makerRecipes = FoodMakerBlockEntity.recipes(level.getRecipeManager());
+            this.makerRecipes = FoodMakerBlockEntity.recipes(level.recipeAccess());
             this.ovens = ovens;
             this.idleMakers = idleMakers;
             this.water = water;
@@ -638,7 +638,7 @@ public final class AquaristCook {
             if (i > 0) out.append(", ");
             String m = missing.get(i);
             if (m.startsWith("item:")) {
-                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(m.substring(5)));
+                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(m.substring(5)));
                 out.append(new ItemStack(item).getHoverName());
             } else out.append(Component.translatable("gui.bettacraft.aquarist.food_missing." + m.substring(4)));
         }

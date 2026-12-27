@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:water_bucket",
-    "bettacraft:sea_salt"
+    "#bettacraft:salt"
   ],
   "result": {
     "id": "bettacraft:sea_water_bucket"
