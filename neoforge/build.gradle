@@ -806,6 +806,16 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm841')) {
+                // gradlew runClient -Psmoketestm841 [-Pm841parts=bench,aquarist,handbook,shaft] [-Pm841tag=before|after] [-Pcreate]: M84.1
+                // (the food bench in every shape, the aquarist making food over three rounds, handbook pages without and with technical
+                // details, the Create flange of a cabinet next to a Create shaft; run/screenshots/bettacraft_m841_<tag>_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m841only', 'true'
+                ['m841parts', 'm841tag'].each { k ->
+                    if (project.hasProperty(k)) systemProperty "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             if (project.hasProperty('smoketestm84')) {
                 // gradlew runClient -Psmoketestm84 [-Pm84parts=menus,foodmaker,larva,workspace,handbook] [-Pm84tag=before|after|dark]
                 // [-Pdarkmode]: M84 (every window of ours photographed with frozen ticks, the food maker with and without power, the larva
