@@ -6,7 +6,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -26,9 +26,9 @@ final class DataGenM841 {
     private DataGenM841() {}
 
     /** Salt of other mods (optional tag entries; checked in the mods of ATM10AA). */
-    static final List<ResourceLocation> SALT_TAGS = List.of(ResourceLocation.fromNamespaceAndPath("c", "dusts/salt"),
-            ResourceLocation.fromNamespaceAndPath("c", "salt"));
-    static final List<ResourceLocation> SALT_ITEMS = List.of(Compat.rl("herbsandharvest", "salt"), Compat.rl("refurbished_furniture", "sea_salt"),
+    static final List<Identifier> SALT_TAGS = List.of(Identifier.fromNamespaceAndPath("c", "dusts/salt"),
+            Identifier.fromNamespaceAndPath("c", "salt"));
+    static final List<Identifier> SALT_ITEMS = List.of(Compat.rl("herbsandharvest", "salt"), Compat.rl("refurbished_furniture", "sea_salt"),
             Compat.rl("petrochem", "salt_dust"));
 
     /** A bottle of plain water (the potion item with the water potion). */
@@ -37,18 +37,18 @@ final class DataGenM841 {
     }
 
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasBottle) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
                 .requires(waterBottle()).requires(Ingredient.of(Items.WHEAT, Items.HAY_BLOCK))
-                .unlockedBy("has_bottle", hasBottle).save(out, BettaCraft.id("hay_infusion"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
+                .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("hay_infusion")));
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
                 .requires(waterBottle()).requires(ItemTags.LEAVES)
-                .unlockedBy("has_bottle", hasBottle).save(out, BettaCraft.id("hay_infusion_leaves"));
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SALT_WATER_BOTTLE.get())
+                .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("hay_infusion_leaves")));
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.SALT_WATER_BOTTLE.get())
                 .requires(waterBottle()).requires(ModTags.SALT)
-                .unlockedBy("has_bottle", hasBottle).save(out, BettaCraft.id("salt_water_bottle"));
+                .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("salt_water_bottle")));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CALCITE), RecipeCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
-                .unlockedBy("has_bottle", hasBottle).save(out, BettaCraft.id("sea_salt_from_calcite"));
+                .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_calcite")));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIPSTONE_BLOCK), RecipeCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
-                .unlockedBy("has_bottle", hasBottle).save(out, BettaCraft.id("sea_salt_from_dripstone"));
+                .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_dripstone")));
     }
 }

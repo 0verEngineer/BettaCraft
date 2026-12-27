@@ -34,7 +34,6 @@
       ]
     }
   ],
-  "render_type": "minecraft:cutout",
   "textures": {
     "board": "bettacraft:block/food_bench_board",
     "particle": "bettacraft:block/food_bench_side",
