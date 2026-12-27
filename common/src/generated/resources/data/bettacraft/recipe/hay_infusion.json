@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "components": {
         "minecraft:potion_contents": {
           "potion": "minecraft:water"
@@ -18,12 +18,8 @@
       "items": "minecraft:potion"
     },
     [
-      {
-        "item": "minecraft:wheat"
-      },
-      {
-        "item": "minecraft:hay_block"
-      }
+      "minecraft:wheat",
+      "minecraft:hay_block"
     ]
   ],
   "result": {

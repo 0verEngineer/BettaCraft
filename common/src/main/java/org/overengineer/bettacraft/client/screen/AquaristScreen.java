@@ -195,9 +195,9 @@ public class AquaristScreen extends Screen {
             int step = Math.min(168, (W - 8) / 2);
             stockButton = addRenderableWidget(new TankScreen.FitButton(left + 8 + col * step, top + 128 + row * 17, step - 12, 15, Component.empty(), b -> {
                 int[] steps = {4, 8, 16, 32, 64};
-                int cur = view.getInt("food_stock"), at = 2;
+                int cur = view.getIntOr("food_stock", 16), at = 2;
                 for (int k = 0; k < steps.length; k++) if (steps[k] == cur) at = k;
-                at = hasShiftDown() ? (at + steps.length - 1) % steps.length : (at + 1) % steps.length;
+                at = Minecraft.getInstance().hasShiftDown() ? (at + steps.length - 1) % steps.length : (at + 1) % steps.length;
                 send(AquaristMenu.SET_FOOD_STOCK, steps[at], "");
             }));
             workButtons.add(stockButton);
@@ -336,7 +336,7 @@ public class AquaristScreen extends Screen {
         }
         autoChest.active = boss && view.contains("chest");
         autoPlantChest.active = boss && view.contains("plant_chest");
-        stockButton.setMessage(Component.translatable("gui.bettacraft.aquarist.food_stock", view.getInt("food_stock")));
+        stockButton.setMessage(Component.translatable("gui.bettacraft.aquarist.food_stock", view.getIntOr("food_stock", 16)));
         stockButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.food_stock.tooltip")));
         int[] lv = levels();
         for (AquaristTask t : AquaristTask.ALL) {
