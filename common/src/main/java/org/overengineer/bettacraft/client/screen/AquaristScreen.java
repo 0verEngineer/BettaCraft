@@ -629,7 +629,7 @@ public class AquaristScreen extends Screen {
         else if (view.getIntOr("unpaid", 0) > 0) wage = Component.translatable("gui.bettacraft.aquarist.unpaid", view.getIntOr("unpaid", 0), view.getIntOr("leave_days", 0)).withStyle(ChatFormatting.RED);
         else wage = Component.translatable("gui.bettacraft.aquarist.wage", view.getIntOr("wage_emeralds", 0), view.getIntOr("wage_food", 0)).withStyle(ChatFormatting.GOLD);
         fit(g, wage, left + 8, top + 106, W - 16);
-        g.text(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 117, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+        g.text(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 118, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         // M84.1: what his food making lacks (or that level 1 and 2 make nothing themselves)
         var missing = view.getListOrEmpty("food_missing");
         int food = levels()[AquaristTask.FOOD.ordinal()];
@@ -834,7 +834,7 @@ public class AquaristScreen extends Screen {
         g.outline(left, top, W, H, 0xFF4FA3A0);
         if (!offering()) {
             GuiSkin.fill(g, left + 4, top + 35, left + W - 4, top + 36, 0x804FA3A0);
-            if (tab == Tab.WORK) GuiSkin.fill(g, left + 4, top + 113, left + W - 4, top + 114, 0x804FA3A0);
+            if (tab == Tab.WORK) GuiSkin.fill(g, left + 4, top + 115, left + W - 4, top + 116, 0x804FA3A0); // M84.1: below the wage line
             if (tab == Tab.REARING) GuiSkin.fill(g, left + 4, top + H - 78, left + W - 4, top + H - 77, 0x804FA3A0);
             if (tab == Tab.TANKS) GuiSkin.fill(g, left + 4, top + H - 90, left + W - 4, top + H - 89, 0x804FA3A0);
             if (tab == Tab.FRIEND && view.getCompoundOrEmpty("friend").getBooleanOr("offered", false)) GuiSkin.fill(g, left + 4, top + H - 52, left + W - 4, top + H - 51, 0x804FA3A0);
