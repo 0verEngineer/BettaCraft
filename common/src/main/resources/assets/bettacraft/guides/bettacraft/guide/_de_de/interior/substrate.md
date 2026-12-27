@@ -33,8 +33,8 @@ Kellen-Boden, einen ganzen für einen vom Einzelklick).
 Der Bodengrund bestimmt auch die [Wasserchemie](../aquarium/water_chemistry.md): [Aktivboden](active_soil.md) hält das
 Wasser weich und sauer, einfache Erde ein wenig, Kalkstein (Kalzit, Tropfstein) macht es hart.
 
-Nur volle Blöcke mit normalem Modell und ohne Block-Entity gehen (und der Aktivboden der Mod). Der Block-Tag `#bettacraft:substrate_blacklist`
-schließt weitere Blöcke aus.
+Nur volle Blöcke mit normalem Modell und ohne Block-Entity gehen (und der Aktivboden der Mod). Modpacks können
+weitere Blöcke ausschließen<Tech> (der Block-Tag `#bettacraft:substrate_blacklist`)</Tech>.
 
 Im Aquarium erscheint der Bodengrund als dünne Schicht ganz unten. Der Tooltip des Innenraum-Knopfs im Menü zählt die belegten
 Bodenblöcke.

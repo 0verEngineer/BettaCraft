@@ -16,8 +16,8 @@ von Better Fish Tanks (+100 mB) und ein volles *Fischnetz* von Fintastic (ohne W
 
 Angenommen wird jedes **kleine Wassertier** (Hitbox bis 0,8 x 0,8), auch aus anderen Mods: Fische, Axolotl, Kaulquappen,
 Tintenfische (mit der Fischtüte, sie haben keinen Eimer) und mehr. Abgelehnt werden zu große Tiere, Bosse, feindliche
-Mobs, Landtiere und die Tiere in `#bettacraft:tank_blacklist` (Riesenfische anderer Mods); die Meldung nennt den Grund.
-Die Tiere in `#bettacraft:tank_inhabitants` (z. B. der Fintastic-Pleco) sind immer willkommen. Einzelheiten und
+Mobs, Landtiere und Riesenfische anderer Mods<Tech> (`#bettacraft:tank_blacklist`)</Tech>; die Meldung nennt den Grund.
+Manche Tiere anderer Mods (z. B. der Fintastic-Pleco<Tech>, `#bettacraft:tank_inhabitants`</Tech>) sind immer willkommen. Einzelheiten und
 Einstellungen: [Tiere anderer Mods](../settings/other_animals.md).
 
 Andere Tiere behalten ihr eigenes Verhalten und haben im Aquarium **keine Bedürfnisse**; nur Bettas werden hungrig,
@@ -86,5 +86,5 @@ Kugelfische, Axolotl und die Raubfische anderer Mods fressen kleine Fische. Sieh
 
 ## Lebende Beute
 
-Kleine Beutetiere anderer Mods (`#bettacraft:betta_prey`: Feenkrebse, Daphnien und Ruderfußkrebse von Fintastic) sind
+Kleine Beutetiere anderer Mods (<Tech>`#bettacraft:betta_prey`: </Tech>Feenkrebse, Daphnien und Ruderfußkrebse von Fintastic) sind
 Lebendfutter: Ein hungriger Betta frisst eines und gilt als mit Lebendfutter gefüttert, was auch die Zucht fördert.

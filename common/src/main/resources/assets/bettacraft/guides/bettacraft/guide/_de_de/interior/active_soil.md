@@ -25,9 +25,9 @@ Was er tut, je nach Anteil des Bodens, den er bedeckt:
 * Er **wirkt dauerhaft**: Anders als im echten Hobby lässt er nicht nach und muss nie ersetzt werden.
 
 Damit ist er der Bodengrund für [Bienengarnelen](../invertebrates/caridina.md) und andere Weichwassertiere. Einfache
-Erde (Erde, Schlamm, Podsol, Moos ... der Tag `#bettacraft:acid_substrate`) senkt den pH weiter, aber nur **halb so
-stark**, und macht normales Wasser nicht weich. Datapacks können weitere Blöcke in den Tag `#bettacraft:active_soil`
-aufnehmen. Mehr unter [Wasserchemie](../aquarium/water_chemistry.md).
+Erde (Erde, Schlamm, Podsol, Moos ... der<Tech> Tag `#bettacraft:acid_substrate`</Tech>) senkt den pH weiter, aber nur **halb so
+stark**, und macht normales Wasser nicht weich. Datapacks können weitere Blöcke
+aufnehmen<Tech> (der Tag `#bettacraft:active_soil`)</Tech>. Mehr unter [Wasserchemie](../aquarium/water_chemistry.md).
 
 Nur für Süßwasser: Im Meerwasser puffert die Karbonathärte des Meersalzes den pH, der Bodengrund bewegt ihn kaum.
 

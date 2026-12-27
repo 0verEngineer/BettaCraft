@@ -25,7 +25,7 @@ hält eine Kultur davon, ohne Fische darin.
 1. Mit **Wasser** füllen: mindestens 2 Eimer (2000 mB), es fasst 4000; Rohre füllen es auch.
 2. Die Kultur mit ein paar **Daphnien** starten: eine Flasche Sumpfwasser bringt manchmal welche mit
    (<Setting key="liveFood.bottleDaphniaChance"/>); sie kommen in eine zweite leere Glasflasche, die du dabeihast, ohne eine schwimmen sie davon.
-3. Mit **Hefe** oder **Grünwasser** füttern (`#bettacraft:daphnia_food`; Grünwasser nährt mehr). Grünwasser: Sumpfwasser
+3. Mit **Hefe** oder **Grünwasser** füttern (<Tech>`#bettacraft:daphnia_food`; </Tech>Grünwasser nährt mehr). Grünwasser: Sumpfwasser
    mit Knochenmehl ergibt einen Grünwasser-Ansatz, der nach einem Tag im Licht grün wird (auch
    [auf einem Block hingestellt](culture_jars.md)). Von Hand behältst du die leere
    Flasche, aus einem Trichter bleibt sie für die Ernte im Fass.

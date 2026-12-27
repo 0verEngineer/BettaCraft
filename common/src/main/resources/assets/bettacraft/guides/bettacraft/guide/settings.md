@@ -17,7 +17,7 @@ navigation:
 | `tank.hardCapPerWaterBlock` | 6 | adults per water block at most |
 | `tank.overcrowdedPerWaterBlock` | 2 | adults per water block from which the fish get stressed |
 | `tank.minFillToInsert` | 0.25 | fill needed to put animals in |
-| `inhabitants.allow`, `inhabitants.deny` | empty | animals always / never allowed in aquariums (`modid:name`, `modid:*`) |
+| `inhabitants.allow`, `inhabitants.deny` | empty | animals always / never allowed in aquariums<Tech> (`modid:name`, `modid:*`)</Tech> |
 | `inhabitants.maxHitbox` | 0.8 | largest animal (hitbox width and height in blocks) |
 | `inhabitants.refuseHostile` | true | no hostile mobs in aquariums |
 | `inhabitants.tadpoles` | LEAVE_AS_FROG | a grown tadpole hops out as a frog; STAY_TADPOLE = it stays a tadpole |
@@ -308,7 +308,7 @@ Without GuideME every Bettacraft item explains itself in its tooltip (hold Shift
   below), and an import bus or importer on the machine brings the product back.
 * **Mekanism:** its tanks, pipes and machines take and give the Bettacraft fluids (reverse osmosis water, sea water, live
   food) like any fluid. Mekanism has no carbon dioxide gas, so its chemicals do not feed the CO2 station; the CO2 fluid
-  of other mods (`#c:carbon_dioxide`, for example from Create: The Factory Must Grow) does.
+  of other mods (<Tech>`#c:carbon_dioxide`, </Tech>for example from Create: The Factory Must Grow) does.
 * **FTB Quests:** a quest chapter "Bettacraft" for modpacks, **KubeJS:** events when animals are born or die and when a
   monitor alarm goes off, see [Modpacks: quests and scripts](settings/modpacks.md).
 * **JourneyMap, Xaero's Minimap / World Map, FTB Chunks:** a waypoint at a tank whose [monitor alarm](equipment/monitor.md) went off, until it clears (owner and listed users only).
@@ -317,7 +317,9 @@ Without GuideME every Bettacraft item explains itself in its tooltip (hold Shift
   and hostile ones are refused. See [Animals of other mods](settings/other_animals.md).
 * **Biome mods** (Regions Unexplored, Oh The Biomes We've Gone, Biomes O' Plenty, Terralith, Twilight Forest, ...): the
   wild animals, the net, fishing and the wild corals go by biome tags of Bettacraft, so the swamps, rivers, mangroves,
-  reefs and lush caves of biome mods count too. Wild bettas spawn in `#bettacraft:betta_spawn_biomes` (`#c:is_swamp`).
+  reefs and lush caves of biome mods count too. Wild bettas spawn in swamp biomes<Tech> (`#bettacraft:betta_spawn_biomes` with `#c:is_swamp`)</Tech>.
+
+<Tech>
 
 ### Biome tags for modpacks
 
@@ -326,19 +328,21 @@ the first that fits decides.
 
 | Tag | Water | Default |
 |---|---|---|
-| `#bettacraft:mangrove_waters` | Mangrove swamp | `minecraft:mangrove_swamp`, Oh The Biomes We've Gone white mangrove marshes |
-| `#bettacraft:swamp_waters` | Swamp | `minecraft:swamp`, `#c:is_swamp`, the Twilight Forest swamp |
-| `#bettacraft:lush_cave_waters` | Lush caves (net) | `minecraft:lush_caves`; also every biome in both `#c:is_lush` and `#c:is_cave` |
-| `#bettacraft:cold_waters` | Cold lakes (wild Marimo, hairgrass, hornwort) | `minecraft:frozen_river`, the taigas and snowy plains; also every land biome in `#c:is_cold/overworld` |
+| `#bettacraft:mangrove_waters` | Mangrove swamp | <Name id="minecraft:mangrove_swamp"/>, Oh The Biomes We've Gone white mangrove marshes |
+| `#bettacraft:swamp_waters` | Swamp | <Name id="minecraft:swamp"/>, `#c:is_swamp`, the Twilight Forest swamp |
+| `#bettacraft:lush_cave_waters` | Lush caves (net) | <Name id="minecraft:lush_caves"/>; also every biome in both `#c:is_lush` and `#c:is_cave` |
+| `#bettacraft:cold_waters` | Cold lakes (wild Marimo, hairgrass, hornwort) | <Name id="minecraft:frozen_river"/>, the taigas and snowy plains; also every land biome in `#c:is_cold/overworld` |
 | `#bettacraft:river_waters` | River | `#minecraft:is_river`, the Twilight Forest stream |
 | `#bettacraft:beach_waters` | Beach | `#minecraft:is_beach` |
-| `#bettacraft:warm_ocean_waters` | Warm ocean (reef) | `minecraft:warm_ocean`, the Regions Unexplored rocky reef; also every biome in both `#c:is_ocean` and `#c:is_hot` |
-| `#bettacraft:lukewarm_ocean_waters` | Lukewarm ocean | `minecraft:lukewarm_ocean`, `minecraft:deep_lukewarm_ocean` |
+| `#bettacraft:warm_ocean_waters` | Warm ocean (reef) | <Name id="minecraft:warm_ocean"/>, the Regions Unexplored rocky reef; also every biome in both `#c:is_ocean` and `#c:is_hot` |
+| `#bettacraft:lukewarm_ocean_waters` | Lukewarm ocean | <Name id="minecraft:lukewarm_ocean"/>, <Name id="minecraft:deep_lukewarm_ocean"/> |
 | `#bettacraft:jungle_waters` | Jungle water | `#minecraft:is_jungle`, the tropics of Regions Unexplored and Biomes O' Plenty |
 | `#bettacraft:coral_reef_biomes` | Wild corals (new chunks) | `#bettacraft:warm_ocean_waters`; also `#c:is_ocean` and `#c:is_hot` |
 
-Plants are fished in `#bettacraft:swamp_waters` and `#bettacraft:betta_spawn_biomes`. Spawns and corals are set when
+Plants are fished in swamp water (`#bettacraft:swamp_waters` and `#bettacraft:betta_spawn_biomes`). Spawns and corals are set when
 the world loads, a changed tag needs a restart. Entries of other mods are optional: without the mod they are skipped.
+
+</Tech>
 
 ### Wild animals in the world
 
@@ -354,15 +358,15 @@ be seen from the bank; deep ground stays possible. When they spawn the apple sna
 catches it, so the other animals of the jungle show up too. The usual rules stay: a few per 32 blocks (`wildlife.wildFishNearby` 6, `wildCrittersNearby` 8), never in an aquarium, and far from the player
 they vanish again like vanilla fish. The weights are `spawn.wildFishWeight` and `spawn.wildCritterWeight` (common config).
 
-All animals of the mod are in the entity tag `#bettacraft:all_animals`, the ones that spawn by themselves in
-`#bettacraft:wild_animals`, for example `/effect give @e[type=#bettacraft:all_animals,distance=..64] minecraft:glowing 30`.
+<Tech>All animals of the mod are in the entity tag `#bettacraft:all_animals`, the ones that spawn by themselves in
+`#bettacraft:wild_animals`</Tech>. The animals near you light up with `/effect give @e[type=#bettacraft:all_animals,distance=..64] minecraft:glowing 30`.
 
 ### Wild plants in the world
 
 Every aquarium and floating plant grows wild in new chunks (common config `features.aquaticPlants.wildPlants`, on): at most one try per
 chunk (three in the lush caves), a group of one species on the bottom or a patch of floating plants on calm water. The
 chance per try is 50 % in jungle water, 40 % in swamps and mangroves, 35 % in rivers and the lush caves, 15 % in cold
-waters, times `spawn.wildPlantFrequency` (1.0; 0 = none, up to 10). The biome modifier `bettacraft:wild_plants` adds the
+waters, times `spawn.wildPlantFrequency` (1.0; 0 = none, up to 10). A biome modifier<Tech> (`bettacraft:wild_plants`)</Tech> adds the
 features to the tags of the waters above, so the biomes of biome mods count; which plants grow where is listed in
 [Plants](plants.md).
 
@@ -863,6 +867,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Killifish | `features.tankmates.killifish` | true |
 | More bottom fish | `features.tankmates.moreBottomFish` | true |
 | Salt water | `features.saltwater.enabled` | true |
+| Salt from the furnace | `features.saltwater.mineralSalt` | true |
 | Reef fish | `features.saltwater.reefFish` | true |
 | Seahorses | `features.saltwater.seahorses` | true |
 | More reef animals | `features.saltwater.moreReefAnimals` | true |
@@ -918,6 +923,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Live food cultures | `features.liveFood.cultures` | true |
 | Live food pump | `features.liveFood.pump` | true |
 | Culture jars on blocks | `features.liveFood.cultureJars` | true |
+| Hay infusion | `features.liveFood.hayInfusion` | true |
 | Food maker | `features.foodMachine.enabled` | true |
 | Food variety | `features.foodVariety.enabled` | true |
 | Food sizes | `features.foodVariety.foodSizes` | true |
@@ -969,6 +975,8 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Hired aquarist | `features.aquaristNpc.enabled` | true |
 | Several aquarists | `features.aquaristNpc.team` | true |
 | Aquarist breeds food | `features.aquaristNpc.food` | true |
+| Aquarist makes food himself | `features.aquaristNpc.foodMaking` | true |
+| Aquarist plant chest | `features.aquaristNpc.plantChest` | true |
 | Aquarist needs fish bags | `features.aquaristNpc.bags` | true |
 | Ponds | `features.ponds.enabled` | true |
 | Weather and seasons | `features.ponds.nature` | true |

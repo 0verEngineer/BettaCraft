@@ -16,8 +16,8 @@ Tanks (+100 mB) and a full *Fishnet* of Fintastic (no water) work as well.
 
 Accepted is every **small water animal** (hitbox up to 0.8 x 0.8), also of other mods: fish, axolotls, tadpoles,
 squids (with a fish bag, they have no bucket) and more. Refused are animals that are too big, bosses, hostile mobs, land
-animals and the animals in `#bettacraft:tank_blacklist` (giant fish of other mods); the message says why. The animals in
-`#bettacraft:tank_inhabitants` (e.g. the Fintastic pleco) are always welcome. Details and settings:
+animals and giant fish of other mods<Tech> (`#bettacraft:tank_blacklist`)</Tech>; the message says why. Some animals of other mods
+(e.g. the Fintastic pleco<Tech>, `#bettacraft:tank_inhabitants`</Tech>) are always welcome. Details and settings:
 [Animals of other mods](../settings/other_animals.md).
 
 Other animals keep their own behaviour and have **no needs** in the aquarium; only bettas get hungry, need warmth and
@@ -80,5 +80,5 @@ Pufferfish, axolotls and the predator fish of other mods eat small fish. See [Fi
 
 ## Live prey
 
-Small prey animals of other mods (`#bettacraft:betta_prey`: Fintastic fairy shrimp, daphnia and copepods) are live
+Small prey animals of other mods (<Tech>`#bettacraft:betta_prey`: </Tech>Fintastic fairy shrimp, daphnia and copepods) are live
 food: a hungry betta eats one and counts as fed with live food, which also helps breeding.

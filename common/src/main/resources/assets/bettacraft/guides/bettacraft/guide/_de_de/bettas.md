@@ -21,8 +21,8 @@ sie echte Tiere mit Genen, Geschlecht, sechs Lebensstufen und Bedürfnissen.
 
 ## Wilde Bettas
 
-Wilde Bettas erscheinen im Wasser von Sumpf-Biomen (Biom-Tag `#bettacraft:betta_spawn_biomes`, der `#c:is_swamp`
-enthält). Sie tragen die Gene der Wildform: kurze Flossen, Rundschwanz und gedeckte Farben. In der Natur haben sie keine
+Wilde Bettas erscheinen im Wasser von Sumpf-Biomen<Tech> (Biom-Tag `#bettacraft:betta_spawn_biomes`, der `#c:is_swamp`
+enthält)</Tech>. Sie tragen die Gene der Wildform: kurze Flossen, Rundschwanz und gedeckte Farben. In der Natur haben sie keine
 Bedürfnisse und kämpfen nicht.
 
 Die meisten wilden Bettas sind *Betta splendens*; manche sind seine wilden Verwandten [Betta imbellis](bettas/betta_imbellis.md)

@@ -23,7 +23,6 @@ final class LangM84 {
         a.accept("advancements.bettacraft.aquarist_food.title", "Kitchen Help");
         a.accept("advancements.bettacraft.aquarist_food.description", "Let your aquarist breed live food at a food bench");
         a.accept("quest.bettacraft.aquarist_food.title", "Kitchen Help");
-        a.accept("quest.bettacraft.aquarist_food.desc", "Put a food bench within eight blocks of your aquarist's workplace (benches side by side make one table) and put culture jars, a larva tub or a hatchery on it, a food maker beside it. With his task Food he harvests them into his chests; on level 2 he refills them from his chests and works the food maker, on level 3 he sets up new jars and tubs himself.");
         a.accept("message.bettacraft.culture.larvae_bottle", "%s bottles of larvae ready: take them with a glass bottle in hand (or put bottles into the tub)");
     }
 }

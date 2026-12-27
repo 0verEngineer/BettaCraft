@@ -34,6 +34,8 @@ public final class GuideMEClientCompat {
                 .extension(TagCompiler.EXTENSION_POINT, new SmallTag())
                 .extension(TagCompiler.EXTENSION_POINT, new SettingTag()) // M84 (F6)
                 .extension(TagCompiler.EXTENSION_POINT, new IfModTag()) // M84 (F4 d)
+                .extension(TagCompiler.EXTENSION_POINT, new TechTag()) // M84.1 (point 6)
+                .extension(TagCompiler.EXTENSION_POINT, new NameTag())
                 .build();
     }
 
@@ -95,6 +97,85 @@ public final class GuideMEClientCompat {
             } catch (IllegalStateException e) {
                 return false; // the client config is not loaded yet
             }
+        }
+    }
+
+    /**
+     * M84.1 (point 6): {@code <Tech>...</Tech>}: technical details (item ids, tags, data pack paths) shown and found only with the client
+     * option {@code handbook.technicalDetails}; paragraphs, list items or words inside a sentence.
+     */
+    static final class TechTag implements TagCompiler {
+        @Override
+        public Set<String> getTagNames() {
+            return Set.of("Tech");
+        }
+
+        @Override
+        public void compileBlockContext(PageCompiler compiler, guideme.document.block.LytBlockContainer parent, guideme.libs.mdast.mdx.model.MdxJsxFlowElement el) {
+            if (SettingTag.technical()) compiler.compileBlockContext(el.children(), parent);
+        }
+
+        @Override
+        public void compileFlowContext(PageCompiler compiler, LytFlowParent parent, guideme.libs.mdast.mdx.model.MdxJsxTextElement el) {
+            if (SettingTag.technical()) compiler.compileFlowContext(el.children(), parent);
+        }
+
+        @Override
+        public void index(guideme.compiler.IndexingContext indexer, MdxJsxElementFields el, guideme.compiler.IndexingSink sink) {
+            if (SettingTag.technical()) indexer.indexContent(el.children(), sink);
+        }
+    }
+
+    /**
+     * M84.1 (point 6): {@code <Name id="fishofthieves:earthworms"/>}: a thing of the game by its name in the reader's language (an item or
+     * block, else an animal, a biome or a fluid; a thing of a mod that is not installed: its name made from the id and the mod); with the
+     * client option {@code handbook.technicalDetails} the id follows in grey.
+     */
+    static final class NameTag extends FlowTagCompiler {
+        @Override
+        public Set<String> getTagNames() {
+            return Set.of("Name");
+        }
+
+        static String name(String id) {
+            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            if (rl == null) return id;
+            var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            if (items.containsKey(rl)) return new net.minecraft.world.item.ItemStack(items.get(rl)).getHoverName().getString();
+            var entities = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
+            if (entities.containsKey(rl)) return entities.get(rl).getDescription().getString();
+            String biome = "biome." + rl.getNamespace() + "." + rl.getPath();
+            if (net.minecraft.locale.Language.getInstance().has(biome)) return Component.translatable(biome).getString();
+            var fluids = net.minecraft.core.registries.BuiltInRegistries.FLUID;
+            if (fluids.containsKey(rl)) {
+                String key = "fluid_type." + rl.getNamespace() + "." + rl.getPath();
+                if (net.minecraft.locale.Language.getInstance().has(key)) return Component.translatable(key).getString();
+            }
+            StringBuilder b = new StringBuilder();
+            for (String w : rl.getPath().replace('/', '_').split("_")) {
+                if (w.isEmpty()) continue;
+                if (b.length() > 0) b.append(' ');
+                b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+            }
+            String mod = org.overengineer.bettacraft.platform.Platform.get().isModLoaded(rl.getNamespace()) ? null : rl.getNamespace();
+            return mod == null || rl.getNamespace().equals("minecraft") ? b.toString() : b + " (" + mod + ")";
+        }
+
+        @Override
+        protected void compile(PageCompiler compiler, LytFlowParent parent, MdxJsxElementFields el) {
+            String id = el.getAttributeString("id", "");
+            parent.append(guideme.document.flow.LytFlowText.of(name(id)));
+            if (SettingTag.technical()) {
+                var keySpan = new LytFlowSpan();
+                keySpan.setStyle(TextStyle.builder().fontScale(SmallTag.SCALE).color(new ConstantColor(SmallTag.GREY)).build());
+                keySpan.append(guideme.document.flow.LytFlowText.of(" [" + id + "]"));
+                parent.append(keySpan);
+            }
+        }
+
+        @Override
+        public void index(guideme.compiler.IndexingContext indexer, MdxJsxElementFields el, guideme.compiler.IndexingSink sink) {
+            sink.appendText(el, name(el.getAttributeString("id", "")));
         }
     }
 

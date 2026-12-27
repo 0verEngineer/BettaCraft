@@ -31,8 +31,8 @@ Er glüht und raucht, während er schmilzt. Trichter füllen ihn von oben und de
 nur ins Brennstofffeld) und holen den Stahl unten heraus.
 
 **Andere Mods:** Mit Mekanism (metallurgischer Infusor: angereichertes Eisen + Redstone), EnderIO (Legierungsofen),
-Create (beheiztes Mischen) oder Thermal (Induktionsschmelzer) machen auch deren Maschinen Edelstahl. Der Barren trägt
-den Tag `#c:ingots/stainless_steel`. **Stahl anderer Mods** (`#c:ingots/steel`) ist kein Edelstahl und gilt in den
+Create (beheiztes Mischen) oder Thermal (Induktionsschmelzer) machen auch deren Maschinen Edelstahl. <Tech>Der Barren trägt
+den Tag `#c:ingots/stainless_steel`.</Tech> **Stahl anderer Mods**<Tech> (`#c:ingots/steel`)</Tech> ist kein Edelstahl und gilt in den
 Rezepten nicht.
 
 **Rezeptanzeige:** Bei offenem Schmelztiegel legt das **+** seines Rezepts in **JEI**, **REI** oder **EMI** (oder ein Klick in **Fast

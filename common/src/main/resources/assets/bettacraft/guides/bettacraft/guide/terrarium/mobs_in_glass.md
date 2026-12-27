@@ -41,7 +41,7 @@ add more hostile mobs with the list <Setting key="inhabitants.allow"/> and take 
   sunk into the ground); spiders climb any tank. One bait, one mob; a restart clears the bait.
 * **Other mods**: the EnderIO **soul vial** and the Industrial Foregoing **mob imprisonment tool** with a mob of the table
   go in too: right-click the tank with the full item, you get it back empty. Modpacks can add other capture items with
-  the tag `#bettacraft:mob_capture_items`.
+ <Tech> the tag `#bettacraft:mob_capture_items`</Tech>.
 
 A mob in a tank comes out at any health: right-click it with an empty mob jar, or use the tank menu with an empty jar in
 the inventory.

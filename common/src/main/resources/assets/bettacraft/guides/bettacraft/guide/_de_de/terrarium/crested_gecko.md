@@ -21,7 +21,7 @@ Stachelige Kämme laufen über seine Augen und den Rücken hinab; seine breiten 
 |---|---|
 | Becken | ein [Terrarium](../terrarium.md) (90 % Land oder mehr); Höhe und Deko zum Klettern |
 | Luft | **19 bis 27 °C** (er mag keine Hitze: über 27 °C schadet ihm); Luftfeuchte 55 bis 95 % |
-| Futter | weiches Obst (Süßbeeren, Leuchtbeeren, Melone; `#bettacraft:gecko_fruit`), [Heimchen und Fruchtfliegen](feeder_insects.md) |
+| Futter | weiches Obst (Süßbeeren, Leuchtbeeren, Melone<Tech>; `#bettacraft:gecko_fruit`</Tech>), [Heimchen und Fruchtfliegen](feeder_insects.md) |
 | Besatz | 2 Bettas |
 
 * Er **klettert die Glaswände hinauf** und hängt dort eine Weile kopfüber nach oben, dann kommt er wieder herunter; Steine und

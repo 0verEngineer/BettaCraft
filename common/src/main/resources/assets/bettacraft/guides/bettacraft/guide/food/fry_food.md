@@ -8,6 +8,7 @@ item_ids:
   - bettacraft:salt_water_bottle
   - bettacraft:artemia_cysts
   - bettacraft:infusoria_culture
+  - bettacraft:hay_infusion
   - bettacraft:infusoria
   - bettacraft:artemia_culture
   - bettacraft:artemia_nauplii
@@ -36,6 +37,14 @@ Infusoria are tiny single-celled animals that grow in water with plant matter.
    [set down on a block](culture_jars.md) (sneak + right-click on the top of a block).
 3. It turns into a <ItemLink id="bettacraft:infusoria" />.
 
+**Without a swamp:** a bottle of plain water with **wheat, a hay bale or any leaves** makes a
+<ItemLink id="bettacraft:hay_infusion" />. It ripens the same way into infusoria, but takes **one and a half days** (setting
+<Setting key="features.liveFood.hayInfusion"/>).
+
+**Salt water without the sea:** a bottle of plain water with **salt** makes a <ItemLink id="bettacraft:salt_water_bottle" />: our
+sea salt (also from calcite or a dripstone block in a furnace, see [salt water](../saltwater/water.md)) or the salt of other mods
+(Mekanism, AllTheOres, Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem).
+
 ## Artemia nauplii
 
 Artemia are brine shrimp; their dried eggs (cysts) hatch in salt water.
@@ -57,5 +66,7 @@ Artemia are brine shrimp; their dried eggs (cysts) hatch in salt water.
 
 Crafting:
 
+<RecipesFor id="bettacraft:salt_water_bottle" />
 <RecipesFor id="bettacraft:infusoria_culture" />
+<RecipesFor id="bettacraft:hay_infusion" />
 <RecipesFor id="bettacraft:artemia_culture" />

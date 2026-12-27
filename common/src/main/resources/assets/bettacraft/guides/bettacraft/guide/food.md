@@ -64,10 +64,10 @@ recover faster (see [Food variety](food/food_variety.md)).
 
 Not every food fits every mouth (setting <Setting key="features.foodVariety.foodSizes"/>):
 
-* **Worms and grubs** (the worms of other mods, item tag `#bettacraft:food_size/large`) are too big for bettas, small fish,
+* **Worms and grubs** (the worms of other mods,<Tech> item tag `#bettacraft:food_size/large`</Tech>) are too big for bettas, small fish,
   dwarf clawed frogs, tadpoles and the small animals. Only the [big fish](big_tanks.md), the terrarium animals and the animals of
   other mods eat them.
-* The **finest food** (infusoria, rotifers, artemia nauplii, phytoplankton and fry powder, `#bettacraft:food_size/tiny`) does
+* The **finest food** (infusoria, rotifers, artemia nauplii, phytoplankton and fry powder<Tech>, `#bettacraft:food_size/tiny`</Tech>) does
   not feed a big fish or a terrarium animal; fry, shrimp and the small fish take it.
 
 ## Food of other mods

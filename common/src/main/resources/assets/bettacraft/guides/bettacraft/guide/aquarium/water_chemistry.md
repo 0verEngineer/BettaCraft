@@ -24,11 +24,10 @@ water does not suit); the [TDS meter and the pH drop test](../equipment/water_te
   water; sneaking adds as much as brings the aquarium to 150 ppm.
 * **pH** (5 to 9): normal water has 7.5. The pH drifts within about a day to what the aquarium holds:
   * [active soil](../interior/active_soil.md) on the floor pulls it towards 6.2; plain soil (dirt, mud, podzol,
-    moss ... `#bettacraft:acid_substrate`) only half as strongly;
-  * limestone (calcite, dripstone, dead coral, Create's limestone ... `#bettacraft:limestone`) pulls it towards 8.2,
+    moss<Tech> ... `#bettacraft:acid_substrate`</Tech>) only half as strongly;
+  * limestone (calcite, dripstone, dead coral, Create's limestone<Tech> ... `#bettacraft:limestone`</Tech>) pulls it towards 8.2,
     as substrate fully, as rocks in the aquarium half;
-  * peat in the [multiblock filter](../equipment/filter_media.md), driftwood (logs and roots in the aquarium,
-    `#bettacraft:driftwood`), <ItemLink id="bettacraft:almond_leaf" /> and [CO2](../equipment/co2.md) lower it;
+  * peat in the [multiblock filter](../equipment/filter_media.md), driftwood (logs and roots in the aquarium<Tech>, `#bettacraft:driftwood`</Tech>), <ItemLink id="bettacraft:almond_leaf" /> and [CO2](../equipment/co2.md) lower it;
   * soft water (low TDS) is barely buffered and turns slightly acidic on its own.
 * **Hardness** is no value of its own: **soft, medium hard or hard** from the TDS and the substrate (soil softens,
   active soil the most, limestone hardens). Normal water is medium hard (hard from about 400 ppm).
