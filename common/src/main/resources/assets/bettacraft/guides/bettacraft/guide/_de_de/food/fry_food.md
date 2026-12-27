@@ -8,6 +8,7 @@ item_ids:
   - bettacraft:salt_water_bottle
   - bettacraft:artemia_cysts
   - bettacraft:infusoria_culture
+  - bettacraft:hay_infusion
   - bettacraft:infusoria
   - bettacraft:artemia_culture
   - bettacraft:artemia_nauplii
@@ -37,6 +38,14 @@ Infusorien sind winzige Einzeller, die in Wasser mit Pflanzenresten wachsen.
    [auf einem Block hingestellt](culture_jars.md) (Schleichen + Rechtsklick auf die Oberseite eines Blocks).
 3. Er wird zu einer <ItemLink id="bettacraft:infusoria" />.
 
+**Ohne Sumpf:** eine Flasche normales Wasser mit **Weizen, einem Heuballen oder beliebigem Laub** ergibt einen
+<ItemLink id="bettacraft:hay_infusion" />. Er reift genauso zu Infusorien, braucht aber **anderthalb Tage** (Einstellung
+<Setting key="features.liveFood.hayInfusion"/>).
+
+**Salzwasser ohne Meer:** eine Flasche normales Wasser mit **Salz** ergibt eine <ItemLink id="bettacraft:salt_water_bottle" />:
+unser Meersalz (auch aus Kalzit oder einem Tropfsteinblock im Ofen, siehe [Salzwasser](../saltwater/water.md)) oder das Salz anderer
+Mods (Mekanism, AllTheOres, Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem).
+
 ## Artemia-Nauplien
 
 Artemia sind Salinenkrebse; ihre getrockneten Eier (Zysten) schlüpfen in Salzwasser.
@@ -60,5 +69,7 @@ Artemia sind Salinenkrebse; ihre getrockneten Eier (Zysten) schlüpfen in Salzwa
 
 Herstellung:
 
+<RecipesFor id="bettacraft:salt_water_bottle" />
 <RecipesFor id="bettacraft:infusoria_culture" />
+<RecipesFor id="bettacraft:hay_infusion" />
 <RecipesFor id="bettacraft:artemia_culture" />

@@ -33,13 +33,13 @@ input slots; after a batch (10 seconds) the food lies in the output slot.
 |---|---|---|
 | Betta pellets | 12 | raw fish, wheat, dried kelp |
 | [Fish flakes](food_variety.md) | 12 | raw fish, wheat, kelp, sugar |
-| [Food granules](food_variety.md) | 12 | a protein (spider eye, raw fish, worms, mosquito larvae or artemia nauplii, `#bettacraft:granule_protein`), 2 wheat, dried kelp |
+| [Food granules](food_variety.md) | 12 | a protein (spider eye, raw fish, worms, mosquito larvae or artemia nauplii<Tech>, `#bettacraft:granule_protein`</Tech>), 2 wheat, dried kelp |
 | Algae wafers | 8 | 2 dried kelp, a vegetable (carrot, pumpkin, melon, beetroot), wheat |
 | [Shrimp food](food_variety.md) | 8 | kelp, a vegetable, bone meal |
 | [Fry powder](fry_food.md) | 8 | egg, wheat |
 | [Frozen food](food_variety.md) | 4 | 4 mosquito larvae, artemia nauplii or daphnia, and ice (also packed or blue ice, snow) |
 
-The recipes are data (`bettacraft:food_maker`), so modpacks can add their own; JEI, REI and EMI list them.
+The recipes are data<Tech> (`bettacraft:food_maker`)</Tech>, so modpacks can add their own; JEI, REI and EMI list them.
 
 ## Recipe viewers
 

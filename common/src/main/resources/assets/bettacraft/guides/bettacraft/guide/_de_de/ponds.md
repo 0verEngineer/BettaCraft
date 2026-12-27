@@ -37,7 +37,7 @@ Was die Pumpe finden kann:
 | Status | Bedeutung |
 |---|---|
 | **Teich** | ein arbeitender Teich: seine Pflege läuft |
-| **Offenes Gewässer** | das Wasser erreicht ein Biom des Meeres, eines Flusses oder eines Strandes (`#bettacraft:open_waters`): kein Teich, die Pflege ruht. Trennst du es ab, ist es wieder ein Teich; seine Werte bleiben erhalten. |
+| **Offenes Gewässer** | das Wasser erreicht ein Biom des Meeres, eines Flusses oder eines Strandes<Tech> (`#bettacraft:open_waters`)</Tech>: kein Teich, die Pflege ruht. Trennst du es ab, ist es wieder ein Teich; seine Werte bleiben erhalten. |
 | **Zu groß** | mehr als <Setting key="ponds.maxWaterBlocks"/> Wasserblöcke (Vorgabe 1024): die Pflege ruht, bis er kleiner ist |
 | **Kein Wasser** | die Pumpe berührt kein Wasser |
 | **Zweite Pumpe** | eine andere Teichpumpe am selben Wasser steuert ihn (die unterste); diese Pumpe tut nichts |

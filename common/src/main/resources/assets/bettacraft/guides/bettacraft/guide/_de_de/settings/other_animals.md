@@ -25,7 +25,7 @@ Das Aquarium lehnt ein Tier mit einer Meldung ab, die den Grund nennt:
   Tiere mit bekannter Länge (die großen Fische anderer Mods über ihr [Profil](foreign_profiles.md), Delfine,
   Meeresschildkröten) kommen stattdessen nach der Größenregel in [große Becken](../big_tanks.md); die Meldung nennt das
   nötige Becken.
-* **ein Boss** (`#c:bosses`), z. B. der Leviathan aus L_Ender's Cataclysm.
+* **ein Boss**<Tech> (`#c:bosses`)</Tech>, z. B. der Leviathan aus L_Ender's Cataclysm.
 * **feindlich:** Mobs der Spawn-Kategorie Monster, z. B. Wächter oder der Rotfeuerfisch aus Cataclysm
   (`inhabitants.refuseHostile`).
 * **kein Wassertier:** Landtiere in Eimern anderer Mods (Schmetterlinge, Schnecken, Krabben von Naturalist …).
@@ -33,13 +33,13 @@ Das Aquarium lehnt ein Tier mit einer Meldung ab, die den Grund nennt:
   Caves), Tiere, die für jedes Becken viel zu groß sind (Weißer Hai und Wal von Naturalist), Pilzwesen (die Shroomas von
   Aquaculture), die an ihre Höhlen gebundenen Wesen aus Alex's Caves und die feindlichen Käfer und Spinnen des Twilight
   Forest. Ihre Profile sagen das (`"refuse"`); die [Liste](foreign_animal_list.md) nennt sie alle.
-* **gehört nicht in ein Aquarium:** Tiere in `#bettacraft:tank_blacklist`: der Thunfisch von Sushi Go Crafting, Frösche
+* **gehört nicht in ein Aquarium:** Tiere<Tech> in `#bettacraft:tank_blacklist`</Tech>: der Thunfisch von Sushi Go Crafting, Frösche
   und die Haustiere aus L_Ender's Cataclysm (sie folgen ihrem Besitzer und teleportieren sich zu ihm). Die Riesenfische
   von Aquaculture und Fintastic und der Mantarochen von Living Things sind jetzt Großtiere (siehe oben).
 
-Serverbetreiber können das ändern: `inhabitants.allow` lässt ein Tier immer hinein (`modid:name` oder `modid:*`),
-`inhabitants.deny` nie; die Entity-Tags `#bettacraft:tank_inhabitants` und `#bettacraft:tank_blacklist` tun dasselbe per
-Datapack. `/bettacraft wateranimals` (Operatoren) listet jedes Wassertier der geladenen Mods und ob Aquarien es nehmen, in
+Serverbetreiber können das ändern: `inhabitants.allow` lässt ein Tier immer hinein<Tech> (`modid:name` oder `modid:*`)</Tech>,
+`inhabitants.deny` nie<Tech>; die Entity-Tags `#bettacraft:tank_inhabitants` und `#bettacraft:tank_blacklist` tun dasselbe per
+Datapack</Tech>. `/bettacraft wateranimals` (Operatoren) listet jedes Wassertier der geladenen Mods und ob Aquarien es nehmen, in
 `bettacraft-water-animals.tsv` im Serverordner.
 
 ## Im Aquarium
@@ -55,7 +55,7 @@ schadet unsere Pflege nie.
 
 * **Axolotl** (Vanilla) bekommen als Ausnahme unsere Pflege und Zucht (kühles Wasser, Eier an den Pflanzen,
   Farbgenetik), siehe [Axolotl](../invertebrates/axolotl.md).
-* **Raubfische** (`#bettacraft:predators`) jagen kleine Fische und Jungfische: Kugelfische, **Axolotl**, Piranhas, der
+* **Raubfische**<Tech> (`#bettacraft:predators`)</Tech> jagen kleine Fische und Jungfische: Kugelfische, **Axolotl**, Piranhas, der
   Anglerfisch der Otherside und die Raubfische der Aquarium-Mods. Siehe
   [Kämpfe, Flaring und Raubfische](../bettas/fighting.md).
 * **Kaulquappen** wachsen im Aquarium heran. Der junge Frosch hüpft hinaus und landet vor dem Tank (Logbuch-Eintrag). Mit

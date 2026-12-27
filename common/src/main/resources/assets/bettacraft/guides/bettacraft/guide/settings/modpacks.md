@@ -57,10 +57,10 @@ quests instead of adding them twice, and every player keeps their progress. Adva
 the advancement tasks of new quests by themselves (FTB Quests checks them every few ticks once the quest may start).
 
 **Switched-off features:** every quest has FTB Quests tags for the [feature switches](../settings.md) it needs
-(`bettacraft_feature_<path>`, also those of the quests before it), `bettacraft_mod_create` and `bettacraft_needs_power`.
-FTB Quests 26.1 keeps only tags of lower case letters, digits and `_`, so the path is in lower case with `__` for `.`
-(`bettacraft_feature_tankmates__livebearergenetics`); on 1.21.x the tags are `bettacraft_feature:<path>`,
-`bettacraft_mod:create` and `bettacraft_needs:power`.
+(also those of the quests before it), for the mods and for power<Tech>: (`bettacraft_feature_<path>`, also those of the quests before it), `bettacraft_mod_create` and `bettacraft_needs_power`. 
+FTB Quests 26.1 keeps only tags of lower case letters, digits and `_`, so the path is in lower case with `__` for `.` 
+(`bettacraft_feature_tankmates__livebearergenetics`); on 1.21.x the tags are `bettacraft_feature:<path>`, 
+`bettacraft_mod:create` and `bettacraft_needs:power`.</Tech>
 The script `kubejs/server_scripts/bettacraft_quests.js` (KubeJS) hides the quests whose switches are off: they become
 invisible and optional, so they never block the chapter, and come back when the switch is on again (it runs when the
 server starts, when a player logs in and when the configs are reloaded; it writes nothing into the quest file). Without

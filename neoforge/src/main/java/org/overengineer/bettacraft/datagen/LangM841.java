@@ -40,5 +40,6 @@ final class LangM841 {
         a.accept("message.bettacraft.food_bench.aquarist_level", "%s works here on level %s of his task Food: he harvests and refills, but makes no food himself (level 3 does).");
         a.accept("message.bettacraft.food_bench.aquarist_ok", "%s works here and keeps %s of each food his tanks need.");
         a.accept("message.bettacraft.food_bench.aquarist_missing", "%s works here; for the food his tanks need he lacks: %s");
+        a.accept("quest.bettacraft.aquarist_food.desc", "Put a food bench within eight blocks of your aquarist's workplace (benches side by side make one table) and put culture jars, a larva tub or a hatchery on it, a food maker beside it. With his task Food he harvests them into his chests; on level 2 he refills them and works the food maker; on level 3 (the default) he sets up new jars and tubs and makes every food his tanks need himself from the raw materials in his chests: bottles, wheat, kelp, salt, cysts and fuel, water near the bench and a furnace within 16 blocks.");
     }
 }

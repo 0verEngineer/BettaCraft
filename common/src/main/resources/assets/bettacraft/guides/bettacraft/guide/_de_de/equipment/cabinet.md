@@ -163,8 +163,8 @@ Beton und Schlammziegel gehen nicht.
   verbundene Arbeitsplatte).
 * Er wird abgebaut wie sein Stein: mit der **Spitzhacke** (mit der Hand droppt nur sein Inhalt), so hart und so
   explosionsfest wie der Stein.
-* Modpacks können mit dem Item-Tag `#bettacraft:cabinet_stones` Steine hinzufügen und mit `#bettacraft:cabinet_excluded`
-  welche ausschließen. Die Einstellung <Setting key="features.equipment.stoneCabinets"/> schaltet das Steinrezept ab.
+* Modpacks können Steine hinzufügen und welche ausschließen<Tech> (die Item-Tags `#bettacraft:cabinet_stones` und
+  `#bettacraft:cabinet_excluded`)</Tech>. Die Einstellung <Setting key="features.equipment.stoneCabinets"/> schaltet das Steinrezept ab.
 
 ## Bezug
 

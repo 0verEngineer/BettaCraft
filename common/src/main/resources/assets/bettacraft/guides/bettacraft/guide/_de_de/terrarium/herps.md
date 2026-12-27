@@ -77,7 +77,7 @@ Männchen derselben Art legen Eier auf dem Land wie die Schildkröten ([Schildkr
 läuft zu einem Nistplatz und legt dort.
 
 * **Pfeilgiftfrösche** legen ein kleines Gelege aus Gallerte mit dunklen Embryonen (3-6 Eier) auf **Moos, Laub oder Erde**
-  (`#bettacraft:frog_nest_ground`). Nur Frösche **derselben Art** paaren sich (die drei Arten kreuzen sich nicht). Die Jungen
+ <Tech> (`#bettacraft:frog_nest_ground`)</Tech>. Nur Frösche **derselben Art** paaren sich (die drei Arten kreuzen sich nicht). Die Jungen
   schlüpfen als **Kaulquappen** und kommen direkt ins Wasser (ein Paludarium ohne Wasser: sie sterben). Eine Kaulquappe
   schwimmt, frisst Pellets oder Jungfischfutter und wird bei 40 % ihres Wachstums zum Fröschchen; dann klettert sie an Land.
 * **Geckos** legen zwei Eier in Sand oder Erde. Beim **Leopardgecko** bestimmt die Temperatur das Geschlecht, mit Weibchen
@@ -97,8 +97,8 @@ Die Besatzgrenzen zählen jedes Jungtier wie die Schlüpflinge der Schildkröten
 |---|---|
 | Pfeilgiftfrösche, Kronengecko | auf dem Boden von Dschungeln |
 | Hornfrosch | Savannen und trockenes Buschland, selten Sümpfe |
-| Leopardgecko | Wüsten und Tafelberge (`#bettacraft:arid_lands`) |
-| Kornnatter | Wälder und Ebenen (`#bettacraft:snake_lands`) |
+| Leopardgecko | Wüsten und Tafelberge<Tech> (`#bettacraft:arid_lands`)</Tech> |
+| Kornnatter | Wälder und Ebenen<Tech> (`#bettacraft:snake_lands`)</Tech> |
 
 Sie spawnen auf Erde, Sand oder Terrakotta bei Tageslicht (auch unter dem Laub des Dschungels, nicht in Höhlen), höchstens
 zwei einer Art in der Nähe; die wilden sind die Wildform (die Morphe sind gezüchtet). Schalter: <Setting key="features.terrariums.wildHerps"/>.

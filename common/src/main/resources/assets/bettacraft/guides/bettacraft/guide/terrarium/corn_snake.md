@@ -21,7 +21,7 @@ shorter than in life.
 |---|---|
 | Tank | a dry [terrarium](../terrarium.md) (90 % land or more) of **8 blocks** or more for a grown one |
 | Air | 21 to 31 °C with a [basking lamp](basking_lamp.md) as warm spot; humidity 35 to 70 % |
-| Food | **a prey animal about once a week**: raw rabbit or raw chicken (`#bettacraft:snake_prey`, for the frozen mice of the hobby). A fed snake refuses food for five days |
+| Food | **a prey animal about once a week**: raw rabbit or raw chicken (<Tech>`#bettacraft:snake_prey`, </Tech>for the frozen mice of the hobby). A fed snake refuses food for five days |
 | Stocking | a hatchling 0.4 bettas, growing to 4 |
 
 * It slithers over the land in S-curves and rests long.

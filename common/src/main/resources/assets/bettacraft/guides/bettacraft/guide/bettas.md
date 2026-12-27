@@ -21,8 +21,8 @@ Bettacraft they are real animals with genes, a sex, six life stages and needs.
 
 ## Wild bettas
 
-Wild bettas spawn in water in swamp biomes (the biome tag `#bettacraft:betta_spawn_biomes`, which contains
-`#c:is_swamp`). They have the wild type genes: short fins, round tail and muted colours. In the wild they have no
+Wild bettas spawn in water in swamp biomes<Tech> (the biome tag `#bettacraft:betta_spawn_biomes`, which contains
+`#c:is_swamp`)</Tech>. They have the wild type genes: short fins, round tail and muted colours. In the wild they have no
 needs and do not fight.
 
 Most wild bettas are *Betta splendens*; some are its wild relatives [Betta imbellis](bettas/betta_imbellis.md) (about 15 %) and

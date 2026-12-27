@@ -44,6 +44,6 @@ Geburtszeitpunkt. Wilde und gekaufte Fische sind Generation 0, ihre Jungen Gener
 
 ## Datapacks
 
-Farben, Gene und benannte Typen sind datengetrieben: `data/<namespace>/bettacraft/colors/*.json`,
-`.../genes/<locus>.json` (Rang und Häufigkeit je Allel) und `.../varieties/*.json`. Datapacks können Farben hinzufügen
+Farben, Gene und benannte Typen sind datengetrieben<Tech>: `data/<namespace>/bettacraft/colors/*.json`,
+`.../genes/<locus>.json` (Rang und Häufigkeit je Allel) und `.../varieties/*.json`</Tech>. Datapacks können Farben hinzufügen
 und Dominanz oder Häufigkeiten ändern; neue Schwanzmodelle oder Mustermasken brauchen ein Resourcepack und Code.

@@ -13,7 +13,7 @@ Das <ItemLink id="bettacraft:tank" /> ist das Herz von Bettacraft: ein Glasblock
 Aquarium mit echtem Wasser verbindet.
 
 Alle sechs Glasblöcke im Rezept müssen gleich sein; das Aquarium übernimmt dieses Glas. **Jedes Glas geht**, auch
-gefärbtes Glas, getöntes Glas und das Glas anderer Mods (`#c:glass_blocks`).
+gefärbtes Glas, getöntes Glas und das Glas anderer Mods<Tech> (`#c:glass_blocks`)</Tech>.
 
 ## Zwei Ausführungen
 

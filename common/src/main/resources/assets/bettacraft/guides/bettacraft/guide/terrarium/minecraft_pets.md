@@ -67,6 +67,6 @@ chicken lays no eggs in its tank. Only our breeding brings young.
 ## Settings
 
 The switch <Setting key="features.foreignAnimals.vanillaPets"/> (in the common config) turns it off: then no Minecraft animal goes into a
-tank, the box takes none, and the refusals above are off too; animals already in tanks stay. The profiles are the files
-`data/bettacraft/bettacraft/foreign_animals/minecraft_*.json`; a datapack can change them like every
+tank, the box takes none, and the refusals above are off too; animals already in tanks stay. The profiles are data<Tech> (the files
+`data/bettacraft/bettacraft/foreign_animals/minecraft_*.json`)</Tech>; a datapack can change them like every
 [profile](../settings/foreign_profiles.md), with the keys `needs` and `grazes`.
