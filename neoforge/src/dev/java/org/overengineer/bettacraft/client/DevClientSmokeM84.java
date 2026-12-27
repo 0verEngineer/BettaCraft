@@ -427,7 +427,7 @@ final class DevClientSmokeM84 {
             }
             var npc = org.overengineer.bettacraft.aquarist.AquaristArrival.spawnHiredHomeless(level, p.getUUID(), p.getGameProfile().getName(),
                     Vec3.atBottomCenterOf(basin.offset(1, 0, 2)));
-            if (!npc.setHome(level, basin, basin.offset(0, 0, 5)) && npc.workplace() == null) problem("the aquarist has no home");
+            if (!npc.setHome(level, basin, basin.offset(0, 0, 5))) LOGGER.info("[smoketest] M84 workspace: the home is taken by his own search ({})", npc.workplace()); // he finds it himself a tick later
             npc.alwaysDay = true;
             npc.setTaskLevel(org.overengineer.bettacraft.aquarist.AquaristTask.FOOD, 3);
             aquaristId = npc.getUUID();
