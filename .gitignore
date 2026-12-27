@@ -20,3 +20,4 @@ repo/
 .run/
 common/src/generated/**/.cache/
 logs/
+docs/manual-testing.md
