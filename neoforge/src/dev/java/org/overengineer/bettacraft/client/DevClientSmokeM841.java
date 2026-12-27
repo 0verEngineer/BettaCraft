@@ -59,9 +59,9 @@ final class DevClientSmokeM841 {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.guiScale().set(2);
-            mc.resizeDisplay();
+            mc.resizeGui();
             server(p -> {
-                p.level().setDayTime(6000);
+                org.overengineer.bettacraft.gametest.framework.DevTime.set(p.level(), 6000);
                 p.level().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, p.level().getServer());
             });
         });
@@ -228,7 +228,7 @@ final class DevClientSmokeM841 {
                     var rec = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
                             new net.minecraft.world.item.crafting.SingleRecipeInput(fb.getItem(0)), level);
                     if (rec.isPresent()) {
-                        fb.setItem(2, rec.get().value().assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(fb.getItem(0)), level.registryAccess()).copyWithCount(fb.getItem(0).getCount()));
+                        fb.setItem(2, rec.get().value().assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(fb.getItem(0))).copyWithCount(fb.getItem(0).getCount()));
                         fb.setItem(0, ItemStack.EMPTY);
                     }
                 }
@@ -243,7 +243,7 @@ final class DevClientSmokeM841 {
             var status = AquaristFood.benchStatus(p.level(), FoodBenchBlock.group(p.level(), base));
             LOGGER.info("[smoketest] M84.1 bench status: {}", status == null ? "none" : status.getString());
             if (status == null) problem("the bench does not name the aquarist");
-            p.displayClientMessage(status == null ? net.minecraft.network.chat.Component.literal("-") : status, false);
+            p.sendSystemMessage(status == null ? net.minecraft.network.chat.Component.literal("-") : status);
             org.overengineer.bettacraft.aquarist.AquaristMenu.open(p, npc);
         }));
         then(1, () -> mc.options.hideGui = false);
