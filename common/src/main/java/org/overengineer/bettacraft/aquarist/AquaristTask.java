@@ -21,9 +21,10 @@ public enum AquaristTask {
     WARN("warn", 2),
     /**
      * M84 (F2): live food at the food benches near his workplace: level 1 harvests, 2 also refills the tubs and works the food makers,
-     * 3 also puts new culture jars and tubs on the free places of the bench. Not per tank.
+     * 3 also puts new culture jars and tubs on the free places of the bench. Not per tank. M84.1 (F5 b, F7): level 3 also makes the
+     * food himself from raw materials ({@link AquaristCook}); the default is the highest level.
      */
-    FOOD("food", 2);
+    FOOD("food", 3);
 
     public static final AquaristTask[] ALL = values();
     public static final int MAX_LEVEL = 3;

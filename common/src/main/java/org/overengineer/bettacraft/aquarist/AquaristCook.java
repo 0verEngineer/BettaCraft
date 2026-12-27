@@ -1,0 +1,802 @@
+package org.overengineer.bettacraft.aquarist;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SmokerBlockEntity;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
+import org.overengineer.bettacraft.food.CultureItem;
+import org.overengineer.bettacraft.food.CultureJarsBlock;
+import org.overengineer.bettacraft.food.CultureJarsBlockEntity;
+import org.overengineer.bettacraft.food.FoodBenchBlock;
+import org.overengineer.bettacraft.food.FoodDiet;
+import org.overengineer.bettacraft.food.FoodMakerBlockEntity;
+import org.overengineer.bettacraft.food.FoodMakerRecipe;
+import org.overengineer.bettacraft.food.FoodSize;
+import org.overengineer.bettacraft.platform.Platform;
+import org.overengineer.bettacraft.platform.crafting.SizedIngredient;
+import org.overengineer.bettacraft.platform.item.IItemHandler;
+import org.overengineer.bettacraft.registry.ModItems;
+import org.overengineer.bettacraft.registry.ModTags;
+import org.overengineer.bettacraft.tank.TankBlockEntity;
+import org.overengineer.bettacraft.tank.TankInhabitants;
+
+/**
+ * M84.1 (point 5, F5 b, F6, F9 to F11): the hired aquarist makes the food his tanks need himself, at level 3 of his task Food
+ * ({@code features.aquaristNpc.foodMaking}). Each food round he plans from what his chests and his bag hold:
+ * <ul>
+ * <li><b>what</b>: every food the animals of his tanks eat (their diet, the food size; the young first get the fry food) that his
+ * chests hold fewer of than his stock ({@link AquaristEntity#foodStock}, 16 by default, 4 to 64 in his menu), counting what already
+ * ripens on the bench, cooks in his furnaces or runs in a food maker;</li>
+ * <li><b>how</b>, down to the raw materials: Bettacraft's crafting recipes for cultures, salt water and hay infusions (crafted at the
+ * food bench; never any other recipe), the culture jars put on the bench, the food makers beside it, the furnace and smoker recipes
+ * (empty furnaces and smokers within {@link #FURNACE_RADIUS} of his workplace, fuel from his chests), and bottles and buckets filled
+ * at a water source near the bench (swamp or salt water by the biome, as a player gets it);</li>
+ * <li><b>what is missing</b>: when a food cannot be made, why (salt, fuel, water, bottles, a free place, a furnace, an item): shown on
+ * the bench (right-click) and in his menu, said once a day.</li>
+ * </ul>
+ * A furnace of the player is safe (F11): he loads only a furnace whose input and output are empty (fuel already in it he may use),
+ * takes out only the results of his own loads and never touches a load of somebody else.
+ */
+public final class AquaristCook {
+    /** F10 (c): how far from his workplace he uses furnaces and smokers (and 4 blocks up and down). */
+    public static final int FURNACE_RADIUS = 16, FURNACE_HEIGHT = 4;
+    public static final int STOCK_MIN = 4, STOCK_MAX = 64, STOCK_DEFAULT = 16;
+    static final int MAX_DEPTH = 5, MAX_CRAFTS = 16, MAX_LOAD = 16, MAX_FILLS = 8;
+
+    private AquaristCook() {}
+
+    /** Whether he makes food himself: his task Food at the highest level and its feature on. */
+    public static boolean on(AquaristEntity npc) {
+        return AquaristFood.on(npc) && npc.taskLevel(AquaristTask.FOOD) >= AquaristTask.MAX_LEVEL && Features.enabled(Feature.AQUARIST_FOOD_MAKING);
+    }
+
+    // ------------------------------------------------------------------ the plan
+
+    /** Bottles or buckets to fill at the water. */
+    public record Fill(ItemStack empty, int count) {}
+
+    /** A load for a furnace: the input (one kind), its result, the fuel to add (empty: none). */
+    public record Load(BlockPos furnace, ItemStack input, int count, ItemStack result, ItemStack fuel, int fuelCount) {}
+
+    /** What one food round does besides the harvest and the refills. */
+    public static final class Plan {
+        public final List<CookRecipes.Craft> crafts = new ArrayList<>();
+        public final List<Fill> fills = new ArrayList<>();
+        @Nullable public BlockPos water;
+        public final Map<BlockPos, Load> loads = new LinkedHashMap<>();
+        public final Set<BlockPos> collect = new LinkedHashSet<>();
+        public final Map<BlockPos, FoodMakerRecipe> makers = new LinkedHashMap<>();
+        public int places;
+        public final List<AquaristFood.Want> fetch = new ArrayList<>();
+        public final List<String> missing = new ArrayList<>();
+
+        public boolean any() {
+            return !crafts.isEmpty() || !fills.isEmpty() || !loads.isEmpty() || !collect.isEmpty() || !makers.isEmpty() || places > 0;
+        }
+
+        /** The furnaces the round visits. */
+        public Set<BlockPos> furnaces() {
+            Set<BlockPos> out = new LinkedHashSet<>(collect);
+            out.addAll(loads.keySet());
+            return out;
+        }
+
+        @Override
+        public String toString() {
+            return "Plan[crafts=" + crafts.stream().map(c -> c.id().getPath()).toList() + ", fills=" + fills.size() + ", loads=" + loads.size()
+                    + ", collect=" + collect.size() + ", makers=" + makers.size() + ", places=" + places + ", missing=" + missing + "]";
+        }
+    }
+
+    /** What his chests and bag hold while he plans (nothing is moved): what he takes from a chest becomes a fetch. */
+    static final class Inv {
+        static final class Entry {
+            ItemStack stack;
+            /** One of what the entry held at first (the stack itself is empty once all is taken). */
+            final ItemStack kind;
+            final boolean chest;
+            int taken;
+
+            Entry(ItemStack stack, boolean chest) {
+                this.stack = stack;
+                this.kind = stack.copyWithCount(1);
+                this.chest = chest;
+            }
+
+            Entry(ItemStack stack, ItemStack kind, boolean chest) {
+                this.stack = stack;
+                this.kind = kind;
+                this.chest = chest;
+            }
+        }
+
+        List<Entry> entries = new ArrayList<>();
+
+        Inv copy() {
+            Inv c = new Inv();
+            for (Entry e : entries) {
+                Entry n = new Entry(e.stack.copy(), e.kind, e.chest);
+                n.taken = e.taken;
+                c.entries.add(n);
+            }
+            return c;
+        }
+
+        int count(Predicate<ItemStack> p) {
+            int n = 0;
+            for (Entry e : entries) if (!e.stack.isEmpty() && p.test(e.stack)) n += e.stack.getCount();
+            return n;
+        }
+
+        /** Takes one item (from the bag first): its copy, or EMPTY. */
+        ItemStack takeOne(Predicate<ItemStack> p) {
+            for (int pass = 0; pass < 2; pass++) {
+                for (Entry e : entries) {
+                    if (e.chest != (pass == 1) || e.stack.isEmpty() || !p.test(e.stack)) continue;
+                    ItemStack one = e.stack.copyWithCount(1);
+                    e.stack.shrink(1);
+                    if (e.chest) e.taken++;
+                    return one;
+                }
+            }
+            return ItemStack.EMPTY;
+        }
+
+        boolean take(Predicate<ItemStack> p, int n) {
+            if (count(p) < n) return false;
+            for (int i = 0; i < n; i++) takeOne(p);
+            return true;
+        }
+
+        void add(ItemStack s) {
+            if (!s.isEmpty()) entries.add(new Entry(s.copy(), false));
+        }
+
+        List<AquaristFood.Want> fetch() {
+            List<ItemStack> kinds = new ArrayList<>();
+            List<Integer> counts = new ArrayList<>();
+            for (Entry e : entries) {
+                if (!e.chest || e.taken <= 0) continue;
+                int at = -1;
+                for (int i = 0; i < kinds.size(); i++) if (ItemStack.isSameItemSameComponents(kinds.get(i), e.kind)) at = i;
+                if (at < 0) {
+                    kinds.add(e.kind.copy());
+                    counts.add(e.taken);
+                } else counts.set(at, counts.get(at) + e.taken);
+            }
+            List<AquaristFood.Want> out = new ArrayList<>();
+            for (int i = 0; i < kinds.size(); i++) {
+                ItemStack k = kinds.get(i);
+                out.add(new AquaristFood.Want("cook", s -> ItemStack.isSameItemSameComponents(s, k), counts.get(i)));
+            }
+            return out;
+        }
+    }
+
+    /** A furnace or smoker near the workplace and what he may do with it. */
+    record Oven(BlockPos pos, boolean smoker, boolean free, boolean own, boolean ready) {}
+
+    /** The state of one planning (rolled back when a branch fails). */
+    private static final class Ctx {
+        final ServerLevel level;
+        final AquaristEntity npc;
+        Inv inv;
+        final Plan plan = new Plan();
+        final List<CookRecipes.Craft> crafts;
+        final List<CookRecipes.Cook> cooks;
+        final List<RecipeHolder<FoodMakerRecipe>> makerRecipes;
+        final List<Oven> ovens;
+        final List<FoodMakerBlockEntity> idleMakers;
+        @Nullable final BlockPos water;
+        int placesLeft;
+        final Set<String> misses = new LinkedHashSet<>();
+        /** What a furnace makes that a recipe lacked now (dried kelp, sea salt): started after the food, ready in a later round. */
+        final Map<Item, CookRecipes.Cook> later = new LinkedHashMap<>();
+
+        Ctx(ServerLevel level, AquaristEntity npc, Inv inv, List<Oven> ovens, List<FoodMakerBlockEntity> idleMakers, @Nullable BlockPos water, int places) {
+            this.level = level;
+            this.npc = npc;
+            this.inv = inv;
+            this.crafts = CookRecipes.crafts(level, AquaristCook::madeAtBench);
+            this.cooks = CookRecipes.cooks(level);
+            this.makerRecipes = FoodMakerBlockEntity.recipes(level.getRecipeManager());
+            this.ovens = ovens;
+            this.idleMakers = idleMakers;
+            this.water = water;
+            this.placesLeft = places;
+        }
+
+        record Mark(Inv inv, int crafts, int fills, int places, int placesLeft) {}
+
+        Mark mark() {
+            return new Mark(inv.copy(), plan.crafts.size(), plan.fills.size(), plan.places, placesLeft);
+        }
+
+        void reset(Mark m) {
+            inv = m.inv();
+            while (plan.crafts.size() > m.crafts()) plan.crafts.removeLast();
+            while (plan.fills.size() > m.fills()) plan.fills.removeLast();
+            plan.places = m.places();
+            placesLeft = m.placesLeft();
+        }
+    }
+
+    /** The crafting recipes he uses at the bench: those of Bettacraft for a culture, a salt water bottle or food. */
+    static boolean madeAtBench(ItemStack result) {
+        return result.getItem() instanceof CultureItem || result.is(ModItems.SALT_WATER_BOTTLE.get()) || AquaristWork.isTankFood(result);
+    }
+
+    /**
+     * Plans the food making of a round at the bench: {@code supplies} are items the refills of the tubs need that his chests lack
+     * (salt water bottles, water buckets), made first.
+     */
+    public static Plan plan(ServerLevel level, AquaristEntity npc, List<BlockPos> bench, List<ItemStack> supplies) {
+        Inv inv = new Inv();
+        for (int i = 0; i < npc.bag().getSlots(); i++) if (!npc.bag().getStackInSlot(i).isEmpty()) inv.entries.add(new Inv.Entry(npc.bag().getStackInSlot(i).copy(), false));
+        for (IItemHandler h : AquaristWork.chests(level, npc))
+            for (int i = 0; i < h.getSlots(); i++) if (!h.getStackInSlot(i).isEmpty()) inv.entries.add(new Inv.Entry(h.getStackInSlot(i).copy(), true));
+        List<Oven> ovens = ovens(level, npc);
+        List<FoodMakerBlockEntity> makers = new ArrayList<>();
+        int places = 0;
+        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+            if (level.getBlockEntity(p) instanceof FoodMakerBlockEntity m && m.current(level) == null && makerEmpty(m)) makers.add(m);
+        }
+        if (Features.enabled(Feature.CULTURE_JARS)) for (BlockPos b : bench) if (AquaristFood.freePlace(level, b) && CultureJarsBlock.supports(level, b)) places += CultureJarsBlock.MAX_JARS;
+        Ctx ctx = new Ctx(level, npc, inv, ovens, makers, water(level, npc, bench), places);
+        ctx.plan.water = ctx.water;
+        for (Oven o : ovens) if (o.own() && o.ready()) ctx.plan.collect.add(o.pos());
+        // the supplies of the tubs (salt water bottles for a hatchery, water buckets for a larva tub)
+        for (ItemStack s : supplies) for (int i = 0; i < s.getCount(); i++) if (!makeNow(ctx, s.copyWithCount(1), 1)) break;
+        // the foods his tanks need, the most needed first
+        int stock = npc.foodStock();
+        for (ItemStack food : targets(level, npc, ctx)) {
+            int have = inv.count(s -> ItemStack.isSameItem(s, food)) + inPipeline(level, npc, bench, food);
+            int need = stock - have;
+            if (need <= 0) continue;
+            ctx.misses.clear();
+            ctx.later.clear();
+            int made = produce(ctx, food, need);
+            // the ingredients a furnace makes are started now (they are under way, not missing)
+            for (var e : ctx.later.entrySet()) {
+                boolean loading = false;
+                for (Load l : ctx.plan.loads.values()) if (l.result().is(e.getKey())) loading = true;
+                for (var f : npc.furnaceLoads().values()) if (f.is(e.getKey())) loading = true;
+                if (loading || smelt(ctx, e.getValue(), MAX_LOAD / 2) > 0) {
+                    ctx.misses.remove("item:" + CookRecipes.id(e.getKey()));
+                    made++;
+                }
+            }
+            if (made <= 0) for (String m : ctx.misses) if (!ctx.plan.missing.contains(m)) ctx.plan.missing.add(m);
+        }
+        while (ctx.plan.missing.size() > 4) ctx.plan.missing.removeLast();
+        ctx.plan.fetch.addAll(ctx.inv.fetch());
+        if (org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug("aquarist {} food plan {}", npc.getUUID(), ctx.plan);
+        return ctx.plan;
+    }
+
+    private static boolean makerEmpty(FoodMakerBlockEntity m) {
+        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) if (!m.items().getStackInSlot(i).isEmpty()) return false;
+        return m.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty();
+    }
+
+    /** The foods his tanks need, in order: fry food first when there are young, then every food some animal of his tanks eats. */
+    static List<ItemStack> targets(ServerLevel level, AquaristEntity npc, Ctx ctx) {
+        List<ItemStack> candidates = new ArrayList<>();
+        java.util.function.Consumer<ItemStack> add = s -> {
+            if (s.isEmpty() || !AquaristWork.isTankFood(s)) return;
+            for (ItemStack c : candidates) if (ItemStack.isSameItem(c, s)) return;
+            candidates.add(s.copyWithCount(1));
+        };
+        for (RecipeHolder<FoodMakerRecipe> h : ctx.makerRecipes) add.accept(h.value().result());
+        for (Item i : cultureItems()) add.accept(new ItemStack(((CultureItem) i).result()));
+        for (CookRecipes.Cook c : ctx.cooks) add.accept(c.result());
+        for (CookRecipes.Craft c : ctx.crafts) add.accept(c.result());
+        List<Entity> animals = new ArrayList<>();
+        boolean young = false;
+        for (TankBlockEntity c : AquaristWork.tanks(level, npc)) {
+            if (!npc.mayDo(c.getTank().id(), AquaristTask.FEED)) continue;
+            for (Entity e : TankInhabitants.liveInhabitants(level, c.getTank())) {
+                animals.add(e);
+                if (e instanceof net.minecraft.world.entity.LivingEntity l && l.isBaby()) young = true;
+            }
+        }
+        List<ItemStack> fry = new ArrayList<>(), rest = new ArrayList<>();
+        for (ItemStack f : candidates) {
+            boolean eaten = false;
+            for (Entity e : animals) if (eats(e, f)) eaten = true;
+            if (!eaten) continue;
+            if (young && f.is(ModTags.FRY_FOOD)) fry.add(f);
+            else rest.add(f);
+        }
+        fry.addAll(rest);
+        return fry;
+    }
+
+    static List<Item> cultureItems() {
+        List<Item> out = new ArrayList<>();
+        for (Item i : net.minecraft.core.registries.BuiltInRegistries.ITEM) if (i instanceof CultureItem && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID)) out.add(i);
+        return out;
+    }
+
+    /** Whether the animal eats the food: its kind of food, its size, not a food its diet takes badly. */
+    static boolean eats(Entity e, ItemStack f) {
+        if (!FoodSize.fits(e, f)) return false;
+        if (e instanceof org.overengineer.bettacraft.terrarium.TerrariumAnimal) return org.overengineer.bettacraft.terrarium.TerrariumFood.isFood(f);
+        if (!f.is(ModTags.BETTA_FOOD)) return false;
+        FoodDiet.Diet d = e instanceof org.overengineer.bettacraft.entity.tankmate.TankmateEntity m ? FoodDiet.of(m.species())
+                : e instanceof org.overengineer.bettacraft.entity.betta.BettaEntity ? FoodDiet.Diet.BETTA : null;
+        return d == null || FoodDiet.fit(d, f) != FoodDiet.Fit.POOR;
+    }
+
+    /** What of a food is already on its way: culture jars on the bench, his own furnace loads, food makers at work. */
+    static int inPipeline(ServerLevel level, AquaristEntity npc, List<BlockPos> bench, ItemStack food) {
+        int n = 0;
+        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+            var be = level.getBlockEntity(p);
+            if (be instanceof CultureJarsBlockEntity jars) {
+                for (var j : jars.jars()) if (j.item().result() == food.getItem()) n++;
+            } else if (be instanceof FoodMakerBlockEntity m) {
+                FoodMakerRecipe r = m.current(level);
+                if (r != null && ItemStack.isSameItem(r.result(), food)) n += r.result().getCount();
+            }
+        }
+        for (var e : npc.furnaceLoads().entrySet()) if (ItemStack.isSameItem(e.getValue(), food)) n += Math.max(1, e.getValue().getCount());
+        return n;
+    }
+
+    /** Makes up to {@code n} of a food (now or started: jars, furnaces, food makers); returns how many are under way. */
+    private static int produce(Ctx ctx, ItemStack food, int n) {
+        int made = 0;
+        // crafted at once at the bench
+        while (made < n && ctx.plan.crafts.size() < MAX_CRAFTS && craftable(ctx, food)) {
+            Ctx.Mark m = ctx.mark();
+            if (!makeNow(ctx, food, 1)) {
+                ctx.reset(m);
+                break;
+            }
+            made++; // made for the stock: it goes with his bag into the chest
+        }
+        // a food maker beside the bench
+        for (RecipeHolder<FoodMakerRecipe> h : ctx.makerRecipes) {
+            if (made >= n) break;
+            if (!ItemStack.isSameItem(h.value().result(), food)) continue;
+            for (FoodMakerBlockEntity maker : ctx.idleMakers) {
+                if (ctx.plan.makers.containsKey(maker.getBlockPos())) continue;
+                Ctx.Mark m = ctx.mark();
+                boolean ok = true;
+                for (SizedIngredient si : h.value().ingredients()) {
+                    for (int i = 0; i < si.count() && ok; i++) ok = obtain(ctx, si.ingredient(), CookRecipes.candidates(si.ingredient()), 1);
+                }
+                if (!ok) {
+                    ctx.reset(m);
+                    break;
+                }
+                ctx.plan.makers.put(maker.getBlockPos(), h.value());
+                made += h.value().result().getCount();
+                break;
+            }
+        }
+        // culture jars on the bench (at most one block of jars per food and round, so several foods get places)
+        int jars = 0;
+        for (Item ci : cultureItems()) {
+            if (made >= n) break;
+            CultureItem c = (CultureItem) ci;
+            if (c.result() != food.getItem()) continue;
+            while (made < n && jars < CultureJarsBlock.MAX_JARS) {
+                if (ctx.placesLeft <= 0) {
+                    ctx.misses.add("key:place");
+                    break;
+                }
+                Ctx.Mark m = ctx.mark();
+                ItemStack want = new ItemStack(c);
+                if (!obtain(ctx, Ingredient.of(c), List.of(want), 0)) {
+                    ctx.reset(m);
+                    break;
+                }
+                ctx.plan.places++;
+                ctx.placesLeft--;
+                jars++;
+                made++;
+            }
+        }
+        // a furnace or a smoker
+        for (CookRecipes.Cook cook : ctx.cooks) {
+            if (made >= n) break;
+            if (!ItemStack.isSameItem(cook.result(), food)) continue;
+            int k = smelt(ctx, cook, n - made);
+            made += k * cook.result().getCount();
+        }
+        return made;
+    }
+
+    /** Whether one of his crafting recipes makes the item. */
+    private static boolean craftable(Ctx ctx, ItemStack want) {
+        for (CookRecipes.Craft c : ctx.crafts) if (ItemStack.isSameItem(c.result(), want)) return true;
+        return false;
+    }
+
+    /** Loads a free furnace (or smoker) with up to {@code n} inputs and the fuel they need; returns how many. */
+    private static int smelt(Ctx ctx, CookRecipes.Cook cook, int n) {
+        Oven oven = null;
+        for (Oven o : ctx.ovens) if (o.free() && o.smoker() == cook.smoker() && !ctx.plan.loads.containsKey(o.pos())) {
+            oven = o;
+            break;
+        }
+        if (oven == null) {
+            ctx.misses.add("key:furnace");
+            return 0;
+        }
+        Ctx.Mark m = ctx.mark();
+        int count = 0;
+        ItemStack input = ItemStack.EMPTY;
+        List<ItemStack> cands = CookRecipes.candidates(cook.input());
+        while (count < Math.min(n, MAX_LOAD)) {
+            Ctx.Mark one = ctx.mark();
+            ItemStack before = firstMatch(ctx.inv, cook.input());
+            if (!obtain(ctx, input.isEmpty() ? cook.input() : Ingredient.of(input.getItem()), input.isEmpty() ? cands : List.of(input.copyWithCount(1)), 1)) {
+                ctx.reset(one);
+                break;
+            }
+            if (input.isEmpty()) input = before.isEmpty() ? cands.isEmpty() ? ItemStack.EMPTY : cands.getFirst() : before;
+            count++;
+        }
+        if (count == 0) {
+            ctx.reset(m);
+            return 0;
+        }
+        // fuel: what is in the furnace already, else coal or charcoal from his chests, else other fuel
+        var be = ctx.level.getBlockEntity(oven.pos());
+        ItemStack inFurnace = be instanceof AbstractFurnaceBlockEntity f ? f.getItem(1) : ItemStack.EMPTY;
+        int burn = inFurnace.getCount() * Platform.get().burnTime(inFurnace);
+        int needTicks = count * cook.ticks() - burn;
+        ItemStack fuel = ItemStack.EMPTY;
+        int fuelCount = 0;
+        if (needTicks > 0) {
+            Predicate<ItemStack> fuelOk = inFurnace.isEmpty() ? AquaristCook::goodFuel : s -> ItemStack.isSameItemSameComponents(s, inFurnace);
+            ItemStack pick = firstMatch(ctx.inv, s -> fuelOk.test(s) && (s.is(Items.COAL) || s.is(Items.CHARCOAL)));
+            if (pick.isEmpty()) pick = firstMatch(ctx.inv, fuelOk);
+            if (pick.isEmpty()) {
+                ctx.misses.add("key:fuel");
+                ctx.reset(m);
+                return 0;
+            }
+            int per = Math.max(1, Platform.get().burnTime(pick));
+            fuelCount = Math.min(pick.getMaxStackSize() - inFurnace.getCount(), (needTicks + per - 1) / per);
+            ItemStack p0 = pick.copyWithCount(1);
+            int have = ctx.inv.count(s -> ItemStack.isSameItemSameComponents(s, p0));
+            fuelCount = Math.min(fuelCount, have);
+            if (fuelCount <= 0) {
+                ctx.misses.add("key:fuel");
+                ctx.reset(m);
+                return 0;
+            }
+            ctx.inv.take(s -> ItemStack.isSameItemSameComponents(s, p0), fuelCount);
+            fuel = p0;
+        }
+        ItemStack result = cook.result().copyWithCount(cook.result().getCount() * count);
+        ctx.plan.loads.put(oven.pos(), new Load(oven.pos(), input.copyWithCount(1), count, result, fuel, fuelCount));
+        return count;
+    }
+
+    private static ItemStack firstMatch(Inv inv, Predicate<ItemStack> p) {
+        for (int pass = 0; pass < 2; pass++) for (Inv.Entry e : inv.entries) if (e.chest == (pass == 1) && !e.stack.isEmpty() && p.test(e.stack)) return e.stack.copyWithCount(1);
+        return ItemStack.EMPTY;
+    }
+
+    /** Fuel he burns from his chests: anything that burns, but no bucket (lava) and nothing of Bettacraft. */
+    static boolean goodFuel(ItemStack s) {
+        if (s.isEmpty() || Platform.get().burnTime(s) <= 0 || s.getItem() instanceof net.minecraft.world.item.BucketItem) return false;
+        return !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID);
+    }
+
+    /** Takes one item of the ingredient from what he has, or makes it now (crafting, filling); false: says what is missing. */
+    private static boolean obtain(Ctx ctx, Predicate<ItemStack> test, List<ItemStack> candidates, int depth) {
+        if (!ctx.inv.takeOne(test).isEmpty()) return true;
+        if (depth < MAX_DEPTH) {
+            for (ItemStack c : candidates) {
+                Ctx.Mark m = ctx.mark();
+                if (makeNow(ctx, c, depth + 1) && !ctx.inv.takeOne(test).isEmpty()) return true;
+                ctx.reset(m);
+            }
+        }
+        ctx.misses.add(describe(candidates));
+        for (ItemStack c : candidates) for (CookRecipes.Cook cook : ctx.cooks) if (ItemStack.isSameItem(cook.result(), c)) ctx.later.putIfAbsent(c.getItem(), cook);
+        return false;
+    }
+
+    /** Makes one of {@code want} now (into the plan and his virtual bag): filled at the water or crafted at the bench. */
+    private static boolean makeNow(Ctx ctx, ItemStack want, int depth) {
+        Fillable fill = fillable(want);
+        if (fill != null) {
+            Ctx.Mark m = ctx.mark();
+            if (fill(ctx, want, fill)) return true;
+            ctx.reset(m); // that water does not give it here: perhaps a recipe does (salt water of a water bottle and salt)
+        }
+        if (ctx.plan.crafts.size() >= MAX_CRAFTS) return false;
+        for (CookRecipes.Craft c : ctx.crafts) {
+            if (!ItemStack.isSameItem(c.result(), want)) continue;
+            Ctx.Mark m = ctx.mark();
+            boolean ok = true;
+            List<ItemStack> used = new ArrayList<>();
+            for (Ingredient ing : c.ingredients()) {
+                ItemStack before = firstMatch(ctx.inv, ing);
+                if (!obtain(ctx, ing, CookRecipes.candidates(ing), depth)) {
+                    ok = false;
+                    break;
+                }
+                used.add(before.isEmpty() ? CookRecipes.candidates(ing).stream().findFirst().orElse(ItemStack.EMPTY) : before);
+            }
+            if (!ok) {
+                ctx.reset(m);
+                continue;
+            }
+            ctx.plan.crafts.add(c);
+            ctx.inv.add(c.result());
+            for (ItemStack u : used) ctx.inv.add(Platform.get().craftingRemainder(u));
+            return true;
+        }
+        return false;
+    }
+
+    /** The containers he fills at water: a bottle (water, swamp water, salt water) or a bucket (water, sea water). */
+    enum Fillable { WATER_BOTTLE, SWAMP_BOTTLE, SALT_BOTTLE, WATER_BUCKET, SEA_BUCKET }
+
+    @Nullable
+    static Fillable fillable(ItemStack s) {
+        if (s.is(Items.POTION)) {
+            PotionContents pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+            return pc != null && pc.is(Potions.WATER) ? Fillable.WATER_BOTTLE : null;
+        }
+        if (s.is(ModItems.SWAMP_WATER_BOTTLE.get())) return Fillable.SWAMP_BOTTLE;
+        if (s.is(ModItems.SALT_WATER_BOTTLE.get())) return Fillable.SALT_BOTTLE;
+        if (s.is(Items.WATER_BUCKET)) return Fillable.WATER_BUCKET;
+        if (s.is(ModItems.SEA_WATER_BUCKET.get())) return Fillable.SEA_BUCKET;
+        return null;
+    }
+
+    private static boolean fill(Ctx ctx, ItemStack want, Fillable kind) {
+        if (ctx.water == null) {
+            ctx.misses.add("key:water");
+            return false;
+        }
+        ItemStack got = filled(ctx.level, ctx.water, kind == Fillable.WATER_BUCKET || kind == Fillable.SEA_BUCKET);
+        if (got.isEmpty() || !ItemStack.isSameItemSameComponents(got, want.copyWithCount(1))) {
+            // that water does not give this (salt water outside the sea, swamp water outside a swamp, a bucket at a single source)
+            if (fillable(want) != Fillable.WATER_BOTTLE) ctx.misses.add("key:water_" + kind.name().toLowerCase(java.util.Locale.ROOT));
+            return false;
+        }
+        int fills = 0;
+        for (Fill f : ctx.plan.fills) fills += f.count();
+        if (fills >= MAX_FILLS * 4) return false;
+        boolean bucket = kind == Fillable.WATER_BUCKET || kind == Fillable.SEA_BUCKET;
+        if (ctx.inv.takeOne(s -> s.is(bucket ? Items.BUCKET : Items.GLASS_BOTTLE)).isEmpty()) {
+            ctx.misses.add(bucket ? "key:buckets" : "key:bottles");
+            return false;
+        }
+        ItemStack empty = new ItemStack(bucket ? Items.BUCKET : Items.GLASS_BOTTLE);
+        if (!ctx.plan.fills.isEmpty() && ItemStack.isSameItem(ctx.plan.fills.getLast().empty(), empty)) {
+            Fill last = ctx.plan.fills.removeLast();
+            ctx.plan.fills.add(new Fill(empty, last.count() + 1));
+        } else ctx.plan.fills.add(new Fill(empty, 1));
+        ctx.inv.add(got);
+        return true;
+    }
+
+    /** What a bottle or a bucket filled at the water block {@code at} gives (as a player gets it there); EMPTY: nothing. */
+    public static ItemStack filled(ServerLevel level, BlockPos at, boolean bucket) {
+        if (!AquaristWork.isWaterSource(level.getBlockState(at))) return ItemStack.EMPTY;
+        var biome = level.getBiome(at);
+        boolean salt = biome.is(ModTags.SALT_WATER_BIOMES) && Features.enabled(Feature.SALTWATER);
+        if (bucket) {
+            if (!AquaristWork.endlessWater(level, at)) return ItemStack.EMPTY; // he does not use up a single source
+            return new ItemStack(salt ? ModItems.SEA_WATER_BUCKET.get() : Items.WATER_BUCKET);
+        }
+        if (salt) return new ItemStack(ModItems.SALT_WATER_BOTTLE.get());
+        if (biome.is(ModTags.BETTA_SPAWN_BIOMES)) return new ItemStack(ModItems.SWAMP_WATER_BOTTLE.get());
+        return PotionContents.createItemStack(Items.POTION, Potions.WATER);
+    }
+
+    /** What is missing, as a key for the messages: salt, bottles, an item's id. */
+    static String describe(List<ItemStack> candidates) {
+        for (ItemStack c : candidates) if (c.is(ModTags.SALT)) return "key:salt";
+        for (ItemStack c : candidates) if (c.is(Items.GLASS_BOTTLE)) return "key:bottles";
+        for (ItemStack c : candidates) if (fillable(c) != null) return "key:water";
+        return candidates.isEmpty() ? "key:item" : "item:" + CookRecipes.id(candidates.getFirst().getItem());
+    }
+
+    /** The missing things as one line ("salt, fuel, a free place"). */
+    public static Component missingText(List<String> missing) {
+        MutableComponent out = Component.empty();
+        for (int i = 0; i < missing.size(); i++) {
+            if (i > 0) out.append(", ");
+            String m = missing.get(i);
+            if (m.startsWith("item:")) {
+                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(m.substring(5)));
+                out.append(new ItemStack(item).getHoverName());
+            } else out.append(Component.translatable("gui.bettacraft.aquarist.food_missing." + m.substring(4)));
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ the world
+
+    /** The water source the round fills at: the nearest to the bench within {@link AquaristWork#WATER_RADIUS} of it. */
+    @Nullable
+    static BlockPos water(ServerLevel level, AquaristEntity npc, List<BlockPos> bench) {
+        if (bench.isEmpty()) return null;
+        BlockPos c = bench.getFirst();
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        int r = AquaristWork.WATER_RADIUS;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 3, r))) {
+            double d = p.distSqr(c);
+            if (d > (double) r * r || !level.isLoaded(p) || !AquaristWork.isWaterSource(level.getBlockState(p))) continue;
+            if (!AquaristWork.endlessWater(level, p)) d += 10000;
+            if (d < bd) {
+                bd = d;
+                best = p.immutable();
+            }
+        }
+        return best;
+    }
+
+    /** The furnaces and smokers within {@link #FURNACE_RADIUS} of his workplace (no blast furnaces, no campfires: F9). */
+    static List<Oven> ovens(ServerLevel level, AquaristEntity npc) {
+        List<Oven> out = new ArrayList<>();
+        BlockPos wp = npc.workplace();
+        if (wp == null) return out;
+        npc.furnaceLoads().keySet().removeIf(p -> !(level.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity));
+        int r = FURNACE_RADIUS, hgt = FURNACE_HEIGHT;
+        for (int cx = (wp.getX() - r) >> 4; cx <= (wp.getX() + r) >> 4; cx++) {
+            for (int cz = (wp.getZ() - r) >> 4; cz <= (wp.getZ() + r) >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                for (var be : level.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (!(be instanceof FurnaceBlockEntity) && !(be instanceof SmokerBlockEntity)) continue;
+                    BlockPos p = be.getBlockPos();
+                    if (Math.abs(p.getX() - wp.getX()) > r || Math.abs(p.getZ() - wp.getZ()) > r || Math.abs(p.getY() - wp.getY()) > hgt) continue;
+                    AbstractFurnaceBlockEntity f = (AbstractFurnaceBlockEntity) be;
+                    ItemStack in = f.getItem(0), fuel = f.getItem(1), outS = f.getItem(2);
+                    ItemStack mine = npc.furnaceLoads().get(p);
+                    boolean own = mine != null;
+                    if (own && in.isEmpty() && outS.isEmpty()) {
+                        npc.furnaceLoads().remove(p); // done and emptied (by him or somebody)
+                        own = false;
+                    } else if (own && !outS.isEmpty() && !ItemStack.isSameItem(outS, mine)) {
+                        npc.furnaceLoads().remove(p); // somebody put something else in: not his any more
+                        own = false;
+                    }
+                    boolean free = in.isEmpty() && outS.isEmpty() && (fuel.isEmpty() || Platform.get().burnTime(fuel) > 0);
+                    out.add(new Oven(p.immutable(), be instanceof SmokerBlockEntity, free, own, own && !outS.isEmpty()));
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingDouble(o -> o.pos().distSqr(wp)));
+        return out;
+    }
+
+    // ------------------------------------------------------------------ doing
+
+    /** At the water: fills the bottles and buckets of the plan. */
+    public static int fill(ServerLevel level, AquaristEntity npc, Plan plan) {
+        if (plan.water == null) return 0;
+        int n = 0;
+        for (Fill f : plan.fills) {
+            boolean bucket = f.empty().is(Items.BUCKET);
+            for (int i = 0; i < f.count(); i++) {
+                ItemStack got = filled(level, plan.water, bucket);
+                if (got.isEmpty() || !AquaristFood.takeFromBag(npc, s -> ItemStack.isSameItem(s, f.empty()), 1)) break;
+                npc.putInBag(level, got);
+                n++;
+            }
+        }
+        if (n > 0) {
+            level.playSound(null, plan.water, SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 0.6F, 1.0F);
+            npc.swingWork(level, plan.water);
+        }
+        return n;
+    }
+
+    /** At the bench: crafts the recipes of the plan in order with what is in his bag; returns how many. */
+    public static int craft(ServerLevel level, AquaristEntity npc, Plan plan) {
+        int n = 0;
+        for (CookRecipes.Craft c : plan.crafts) if (craftOnce(level, npc, c)) n++;
+        return n;
+    }
+
+    static boolean craftOnce(ServerLevel level, AquaristEntity npc, CookRecipes.Craft c) {
+        var bag = npc.bag();
+        List<int[]> taken = new ArrayList<>(); // slot, count
+        List<ItemStack> used = new ArrayList<>();
+        for (Ingredient ing : c.ingredients()) {
+            boolean found = false;
+            for (int i = 0; i < bag.getSlots() && !found; i++) {
+                ItemStack s = bag.getStackInSlot(i);
+                int already = 0;
+                for (int[] t : taken) if (t[0] == i) already += t[1];
+                if (s.getCount() - already <= 0 || !ing.test(s)) continue;
+                taken.add(new int[] {i, 1});
+                used.add(s.copyWithCount(1));
+                found = true;
+            }
+            if (!found) return false;
+        }
+        for (int[] t : taken) bag.extractItem(t[0], t[1], false);
+        npc.putInBag(level, c.result().copy());
+        for (ItemStack u : used) {
+            ItemStack rem = Platform.get().craftingRemainder(u);
+            if (!rem.isEmpty()) npc.putInBag(level, rem);
+        }
+        return true;
+    }
+
+    /** At a furnace: takes out his own results, loads it as planned (only when its input and output are empty). */
+    public static int furnace(ServerLevel level, AquaristEntity npc, Plan plan, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity f)) return 0;
+        int n = 0;
+        ItemStack mine = npc.furnaceLoads().get(pos);
+        if (mine != null && !f.getItem(2).isEmpty() && ItemStack.isSameItem(f.getItem(2), mine)) {
+            npc.putInBag(level, f.getItem(2).copy());
+            f.setItem(2, ItemStack.EMPTY);
+            n++;
+            if (f.getItem(0).isEmpty()) npc.furnaceLoads().remove(pos);
+        }
+        Load load = plan.loads.get(pos);
+        ItemStack fuelNow = f.getItem(1);
+        if (load != null && f.getItem(0).isEmpty() && f.getItem(2).isEmpty() && (fuelNow.isEmpty() || Platform.get().burnTime(fuelNow) > 0)) {
+            int moved = 0;
+            var bag = npc.bag();
+            for (int i = 0; i < bag.getSlots() && moved < load.count(); i++) {
+                ItemStack s = bag.getStackInSlot(i);
+                if (s.isEmpty() || !ItemStack.isSameItemSameComponents(s, load.input())) continue;
+                ItemStack got = bag.extractItem(i, load.count() - moved, false);
+                ItemStack in = f.getItem(0);
+                f.setItem(0, in.isEmpty() ? got : in.copyWithCount(in.getCount() + got.getCount()));
+                moved += got.getCount();
+            }
+            if (moved > 0) {
+                if (!load.fuel().isEmpty() && load.fuelCount() > 0) {
+                    int fuelMoved = 0;
+                    for (int i = 0; i < bag.getSlots() && fuelMoved < load.fuelCount(); i++) {
+                        ItemStack s = bag.getStackInSlot(i);
+                        ItemStack cur = f.getItem(1);
+                        if (s.isEmpty() || !ItemStack.isSameItemSameComponents(s, load.fuel()) || (!cur.isEmpty() && !ItemStack.isSameItemSameComponents(cur, s))) continue;
+                        int room = s.getMaxStackSize() - cur.getCount();
+                        ItemStack got = bag.extractItem(i, Math.min(room, load.fuelCount() - fuelMoved), false);
+                        f.setItem(1, cur.isEmpty() ? got : cur.copyWithCount(cur.getCount() + got.getCount()));
+                        fuelMoved += got.getCount();
+                    }
+                }
+                npc.furnaceLoads().put(pos.immutable(), load.result().copyWithCount(Math.max(1, load.result().getCount() / Math.max(1, load.count()) * moved)));
+                f.setChanged();
+                level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.NEUTRAL, 0.5F, 1.2F);
+                n++;
+            }
+        }
+        if (n > 0) npc.swingWork(level, pos);
+        return n;
+    }
+}

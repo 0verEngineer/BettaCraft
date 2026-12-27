@@ -118,6 +118,9 @@ def contents() -> dict[str, np.ndarray]:
         # infusoria: swamp water with leaf bits -> milky green, full of specks
         "infusoria": _water("#7c8a4a", "#56632e", [("#4c8c2c", 6)], 7962, settled=("#3a6e22", 2)),
         "infusoria_ripe": _water("#c4d49a", "#a2b676", [("#f4f8e4", 26)], 7963, cloud=0.35),
+        # M84.1 (F2): hay infusion: tea-brown water with hay at the bottom -> cloudy, full of specks
+        "hay_infusion": _water("#a89a5a", "#8c7e44", [("#d8c070", 5)], 8411, settled=("#c8b060", 2)),
+        "hay_infusion_ripe": _water("#c8c08a", "#aaa26a", [("#f4f0dc", 24)], 8412, cloud=0.35),
         # artemia: salt water with brown cysts at the bottom -> orange nauplii everywhere
         "artemia": _water("#8cc4f0", "#5ea2e0", [("#8a5a2a", 3)], 7964, settled=("#8a5a2a", 2)),
         "artemia_ripe": _water("#9ccaf0", "#6aa8e0", [("#f08a2a", 22), ("#d8661a", 16)], 7965, cloud=0.15),

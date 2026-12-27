@@ -84,6 +84,7 @@ public final class FeatureContent {
         put(Feature.TERRARIUM_DEVICES, "heat_mat", "basking_lamp", "mister", "thermo_hygrometer");
         put(Feature.AQUARIST_VILLAGER, "breeding_basin"); // M47
         put(Feature.AQUARIST_FOOD, "food_bench"); // M84
+        put(Feature.HAY_INFUSION, "hay_infusion"); // M84.1
         put(Feature.HERPS, "terrarium_box");
         put(Feature.MOBS_IN_GLASS, "mob_jar", "mob_jar_filled");
         put(Feature.CREATE_DRIVE, "drive_adapter"); // M41 (only registered with Create)
@@ -153,6 +154,7 @@ public final class FeatureContent {
         }
         if (id.equals("stone_cabinet")) out.add(Feature.STONE_CABINETS);
         if (id.startsWith("frag_from_")) out.add(Feature.CORALS);
+        if (id.startsWith("sea_salt_from_")) out.add(Feature.MINERAL_SALT); // M84.1 (F3)
         return minimal(out);
     }
 

@@ -56,6 +56,13 @@ def infusoria_culture():
     return _bottle(pal, leaf)
 
 
+def hay_infusion():
+    """M84.1 (F2): a hay infusion: tea-brown water with bits of hay at the bottom (not ready)."""
+    pal = {"W": "#a89a5a", "w": "#8c7e44", "v": "#6e6232", "d": "#c8b46a", "s": "#bcae6c"}
+    hay = [(5, 13, "#d8c070"), (6, 12, "#b8a050"), (8, 13, "#e0cc80"), (9, 12, "#c0a858"), (10, 13, "#d8c070")]
+    return _bottle(pal, hay)
+
+
 def infusoria():
     """Ready infusoria: cloudy, milky green water with tiny specks."""
     pal = {"W": "#c4d49a", "w": "#a9bd7c", "v": "#8ea262", "d": "#a9bd7c", "s": "#e2ecc4"}
@@ -147,6 +154,7 @@ ICONS = {
     "salt_water_bottle": salt_water_bottle,
     "infusoria_culture": infusoria_culture,
     "infusoria": infusoria,
+    "hay_infusion": hay_infusion,
     "artemia_culture": artemia_culture,
     "artemia_nauplii": artemia_nauplii,
     "artemia_cysts": artemia_cysts,

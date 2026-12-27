@@ -803,6 +803,7 @@ public final class ModDataGen {
             basicItem(ModItems.MOSQUITO_LARVAE.get());
             basicItem(ModItems.SALT_WATER_BOTTLE.get());
             basicItem(ModItems.INFUSORIA_CULTURE.get());
+            basicItem(ModItems.HAY_INFUSION.get()); // M84.1
             basicItem(ModItems.INFUSORIA.get());
             basicItem(ModItems.ARTEMIA_CULTURE.get());
             basicItem(ModItems.ARTEMIA_NAUPLII.get());
@@ -1280,6 +1281,7 @@ public final class ModDataGen {
             DataGenM71.recipes(output, hasIt(ModItems.WATER_PUMP.get())); // M71: the pond pump
             DataGenM74.recipes(output, hasIt(ModItems.POND_PUMP.get())); // M74: the water features
             DataGenM84.recipes(output, hasIt(ModItems.LARVA_TUB.get())); // M84: the food bench
+            DataGenM841.recipes(output, hasIt(Items.GLASS_BOTTLE)); // M84.1: hay infusion, salt water bottle, sea salt from the furnace
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1359,7 +1361,7 @@ public final class ModDataGen {
                 .requires(ModItems.SEA_WATER_BUCKET.get())
                 .unlockedBy("has_sea_water", hasIt(ModItems.SEA_WATER_BUCKET.get())).save(output, RecipeCompat.key(BettaCraft.id("sea_salt")));
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.SEA_WATER_BUCKET.get())
-                .requires(Items.WATER_BUCKET).requires(ModItems.SEA_SALT.get())
+                .requires(Items.WATER_BUCKET).requires(ModTags.SALT) // M84.1 (F3 d): any salt
                 .unlockedBy("has_sea_salt", hasIt(ModItems.SEA_SALT.get())).save(output, RecipeCompat.key(BettaCraft.id("sea_water_bucket")));
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.CALCIUM_ADDITIVE.get(), 4)
                 .requires(Items.CALCITE).requires(ModItems.SEA_SALT.get())
@@ -1785,6 +1787,9 @@ public final class ModDataGen {
             }
             // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
             for (var f : Compat.WORMS) obj(ModTags.WORMS).add(net.minecraft.tags.TagEntry.optionalElement(f));
+            obj(ModTags.SALT).add(ModItems.SEA_SALT.get()); // M84.1 (F3 d)
+            for (var f : DataGenM841.SALT_TAGS) obj(ModTags.SALT).add(net.minecraft.tags.TagEntry.optionalTag(f));
+            for (var f : DataGenM841.SALT_ITEMS) obj(ModTags.SALT).add(net.minecraft.tags.TagEntry.optionalElement(f));
             obj(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
             obj(ModTags.FOOD_SIZE_TINY).add(ModItems.INFUSORIA.get(), ModItems.ROTIFERS.get(), ModItems.ARTEMIA_NAUPLII.get(), ModItems.PHYTOPLANKTON.get(),
                     ModItems.FRY_POWDER.get()).add(net.minecraft.tags.TagEntry.optionalElement(Compat.rl(Compat.FINTASTIC, "copepod")));
@@ -1854,35 +1859,35 @@ public final class ModDataGen {
 
         @Override
         protected void addTags(HolderLookup.Provider provider) {
-            tag(ModTags.BETTA_SPAWN_BIOMES).addTag(Tags.Biomes.IS_SWAMP);
+            obj(ModTags.BETTA_SPAWN_BIOMES).addTag(Tags.Biomes.IS_SWAMP);
             // M25.1: the waters by biome (BiomeWaters): vanilla, the common tags and known biome mods (optional)
-            var warm = tag(ModTags.WARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
+            var warm = obj(ModTags.WARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.WARM_OCEAN);
             Compat.WARM_OCEAN_BIOMES.forEach(id -> warm.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            tag(ModTags.LUKEWARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
-            var mangrove = tag(ModTags.MANGROVE_WATERS).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP);
+            obj(ModTags.LUKEWARM_OCEAN_WATERS).add(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN, net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN);
+            var mangrove = obj(ModTags.MANGROVE_WATERS).add(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP);
             Compat.MANGROVE_BIOMES.forEach(id -> mangrove.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            tag(ModTags.LUSH_CAVE_WATERS).add(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
-            var swamp = tag(ModTags.SWAMP_WATERS).add(net.minecraft.world.level.biome.Biomes.SWAMP).addTag(Tags.Biomes.IS_SWAMP);
+            obj(ModTags.LUSH_CAVE_WATERS).add(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
+            var swamp = obj(ModTags.SWAMP_WATERS).add(net.minecraft.world.level.biome.Biomes.SWAMP).addTag(Tags.Biomes.IS_SWAMP);
             Compat.SWAMP_BIOMES.forEach(id -> swamp.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            var river = tag(ModTags.RIVER_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_RIVER);
+            var river = obj(ModTags.RIVER_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_RIVER);
             Compat.RIVER_BIOMES.forEach(id -> river.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            tag(ModTags.BEACH_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_BEACH);
-            var jungle = tag(ModTags.JUNGLE_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_JUNGLE);
+            obj(ModTags.BEACH_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_BEACH);
+            var jungle = obj(ModTags.JUNGLE_WATERS).addTag(net.minecraft.tags.BiomeTags.IS_JUNGLE);
             Compat.JUNGLE_BIOMES.forEach(id -> jungle.add(net.minecraft.tags.TagEntry.optionalElement(id)));
-            tag(ModTags.CORAL_REEF_BIOMES).addTag(ModTags.WARM_OCEAN_WATERS);
+            obj(ModTags.CORAL_REEF_BIOMES).addTag(ModTags.WARM_OCEAN_WATERS);
             // M28.1: cold fresh water (the wild Marimo): frozen rivers and the lakes of taigas and snowy plains
-            tag(ModTags.COLD_WATERS).add(net.minecraft.world.level.biome.Biomes.FROZEN_RIVER, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
+            obj(ModTags.COLD_WATERS).add(net.minecraft.world.level.biome.Biomes.FROZEN_RIVER, net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS,
                     net.minecraft.world.level.biome.Biomes.SNOWY_TAIGA, net.minecraft.world.level.biome.Biomes.TAIGA,
                     net.minecraft.world.level.biome.Biomes.OLD_GROWTH_PINE_TAIGA, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_SPRUCE_TAIGA);
-            tag(ModTags.SALT_WATER_BIOMES).addTag(Tags.Biomes.IS_OCEAN).addTag(Tags.Biomes.IS_BEACH); // M20: beaches too
+            obj(ModTags.SALT_WATER_BIOMES).addTag(Tags.Biomes.IS_OCEAN).addTag(Tags.Biomes.IS_BEACH); // M20: beaches too
             // M31 part b: Hermann's tortoise: savannas and the dry shrublands of biome mods (its home is Mediterranean scrub)
             DataGenM56.biomeTags(this::tag); // M56: the land of the wild terrarium plants
             DataGenM71.biomeTags(this::tag); // M71: open water (no pond)
-            var tortoise = tag(ModTags.TORTOISE_LANDS).addTag(Tags.Biomes.IS_SAVANNA);
+            var tortoise = obj(ModTags.TORTOISE_LANDS).addTag(Tags.Biomes.IS_SAVANNA);
             Compat.TORTOISE_BIOMES.forEach(id -> tortoise.add(net.minecraft.tags.TagEntry.optionalElement(id)));
             // M31 part c: the leopard gecko (rocky semi-desert) and the corn snake (fields and woods of temperate lands)
-            tag(ModTags.ARID_LANDS).addTag(Tags.Biomes.IS_DESERT).addTag(net.minecraft.tags.BiomeTags.IS_BADLANDS);
-            tag(ModTags.SNAKE_LANDS).add(net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST,
+            obj(ModTags.ARID_LANDS).addTag(Tags.Biomes.IS_DESERT).addTag(net.minecraft.tags.BiomeTags.IS_BADLANDS);
+            obj(ModTags.SNAKE_LANDS).add(net.minecraft.world.level.biome.Biomes.FOREST, net.minecraft.world.level.biome.Biomes.FLOWER_FOREST,
                     net.minecraft.world.level.biome.Biomes.BIRCH_FOREST, net.minecraft.world.level.biome.Biomes.OLD_GROWTH_BIRCH_FOREST,
                     net.minecraft.world.level.biome.Biomes.DARK_FOREST, net.minecraft.world.level.biome.Biomes.PLAINS,
                     net.minecraft.world.level.biome.Biomes.SUNFLOWER_PLAINS);

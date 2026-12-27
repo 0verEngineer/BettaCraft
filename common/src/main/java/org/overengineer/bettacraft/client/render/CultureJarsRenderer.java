@@ -21,7 +21,8 @@ import org.overengineer.bettacraft.platform.client.ClientPlatform;
  */
 public class CultureJarsRenderer extends LegacyBlockEntityRenderer<CultureJarsBlockEntity> {
     /** The kinds of culture with a jar model (the item id without {@code _culture}). */
-    public static final List<String> KINDS = List.of("infusoria", "artemia", "rotifer", "phytoplankton", "green_water", "cricket", "fruit_fly");
+    public static final List<String> KINDS = List.of("infusoria", "artemia", "rotifer", "phytoplankton", "green_water", "cricket", "fruit_fly",
+            "hay_infusion"); // M84.1 (F2)
     public static final Identifier GLASS = BettaCraft.id("block/culture_jar_glass");
 
     public CultureJarsRenderer(BlockEntityRendererProvider.Context ctx) {}

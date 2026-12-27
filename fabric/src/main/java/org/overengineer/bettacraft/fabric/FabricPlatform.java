@@ -291,6 +291,13 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public int burnTime(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        Integer t = net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.get(stack.getItem());
+        return t == null ? 0 : t;
+    }
+
+    @Override
     public ItemStack craftingRemainder(ItemStack stack) {
         // M52c (26.1): the stack-aware remainder is a template, null without one
         var r = stack.getCraftingRemainder();
