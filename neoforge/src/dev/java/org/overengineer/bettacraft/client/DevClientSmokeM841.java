@@ -207,6 +207,7 @@ final class DevClientSmokeM841 {
                     return;
                 }
                 npc.setTaskLevel(AquaristTask.FOOD, 3);
+                if (npc.workplace() == null) npc.setHome(level, base.offset(-4, 0, 3), base.offset(-4, 0, 8));
                 // the round as he walks it (the test does the walking: fetch, water, bench, furnaces, chest)
                 AquaristFood.Need n = AquaristFood.due(level, npc);
                 npc.setFoodRound(n);
