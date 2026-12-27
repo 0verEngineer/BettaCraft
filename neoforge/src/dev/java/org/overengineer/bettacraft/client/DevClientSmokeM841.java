@@ -196,7 +196,7 @@ final class DevClientSmokeM841 {
             npc.alwaysDay = true;
             aquarist = npc.getUUID();
         }));
-        then(20, () -> mc.options.hideGui = true);
+        then(60, () -> mc.options.hideGui = true); // he finds his home a moment after he came
         view("aquarist_setup", 1.0, 5.5, -7.5, 1.5, 0.5, 1.5);
         for (int r = 1; r <= 3; r++) {
             int round = r;
@@ -211,7 +211,8 @@ final class DevClientSmokeM841 {
                 AquaristFood.Need n = AquaristFood.due(level, npc);
                 npc.setFoodRound(n);
                 if (n == null) {
-                    LOGGER.info("[smoketest] M84.1 aquarist round {}: nothing due, missing {}", round, npc.foodMissing());
+                    LOGGER.info("[smoketest] M84.1 aquarist round {}: nothing due, missing {} (workplace {})", round, npc.foodMissing(), npc.workplace());
+                    if (round == 1) problem("round 1: nothing due");
                     return;
                 }
                 AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_FOOD_SUPPLIES, null));
