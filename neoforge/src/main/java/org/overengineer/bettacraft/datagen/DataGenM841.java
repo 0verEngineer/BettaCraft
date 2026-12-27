@@ -46,9 +46,9 @@ final class DataGenM841 {
         ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.SALT_WATER_BOTTLE.get())
                 .requires(waterBottle()).requires(ModTags.SALT)
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("salt_water_bottle")));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CALCITE), RecipeCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CALCITE), RecipeCategory.MISC, net.minecraft.world.item.crafting.CookingBookCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_calcite")));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIPSTONE_BLOCK), RecipeCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIPSTONE_BLOCK), RecipeCategory.MISC, net.minecraft.world.item.crafting.CookingBookCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_dripstone")));
     }
 }
