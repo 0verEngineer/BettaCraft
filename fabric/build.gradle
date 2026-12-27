@@ -201,6 +201,15 @@ loom {
                 property 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) property 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            // M84.1: -Psmoketestm841: bench shapes, the aquarist making food (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm841')) {
+                property 'bettacraft.smoketest.world', 'true'
+                property 'bettacraft.smoketest.fabric', 'true'
+                property 'bettacraft.smoketest.m841only', 'true'
+                ['m841parts', 'm841tag'].each { k ->
+                    if (project.hasProperty(k)) property "bettacraft.smoketest.${k}", project.property(k).toString()
+                }
+            }
             // M84: -Psmoketestm84: the windows, food maker, larva tub, work bench (see neoforge/build.gradle)
             if (project.hasProperty('smoketestm84')) {
                 property 'bettacraft.smoketest.world', 'true'
@@ -1085,6 +1094,12 @@ def prodProps = { boolean client ->
         }
         if (project.hasProperty('smoketestm81')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m81only=true']
+        }
+        if (project.hasProperty('smoketestm841')) {
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m841only=true']
+            ['m841parts', 'm841tag'].each { k ->
+                if (project.hasProperty(k)) l += ["-Dbettacraft.smoketest.${k}=${project.property(k)}".toString()]
+            }
         }
         if (project.hasProperty('smoketestm84')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m84only=true']
