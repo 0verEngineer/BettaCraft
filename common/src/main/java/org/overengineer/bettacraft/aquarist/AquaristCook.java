@@ -692,7 +692,8 @@ public final class AquaristCook {
                         npc.furnaceLoads().remove(p); // somebody put something else in: not his any more
                         own = false;
                     }
-                    boolean free = in.isEmpty() && outS.isEmpty() && (fuel.isEmpty() || Platform.get().burnTime(fuel) > 0);
+                    // free: input and output empty, or his own finished load (he takes it out first on the same visit)
+                    boolean free = in.isEmpty() && (outS.isEmpty() || own) && (fuel.isEmpty() || Platform.get().burnTime(fuel) > 0);
                     out.add(new Oven(p.immutable(), be instanceof SmokerBlockEntity, free, own, own && !outS.isEmpty()));
                 }
             }
