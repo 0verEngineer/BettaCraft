@@ -199,6 +199,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public int burnTime(ItemStack stack) {
+        return stack.isEmpty() ? 0 : stack.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING);
+    }
+
+    @Override
     public ItemStack craftingRemainder(ItemStack stack) {
         // M52c (26.1): the remainder is a stack template, null without one
         var r = stack.getCraftingRemainder();
