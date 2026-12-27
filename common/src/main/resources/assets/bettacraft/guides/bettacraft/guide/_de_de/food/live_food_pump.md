@@ -17,7 +17,7 @@ item_ids:
 Die Lebendfutter-Pumpe füttert deine Becken von selbst mit Lebendfutter. Stelle sie **neben eine Zuchtanlage**
 (Daphnien-Fass, Artemia-Zuchtbecken, Larvenbottich oder Tubifex-Zuchtschale) und verbinde sie mit den
 [Rohren](../equipment/pipes.md), die zu den Becken führen, oder stelle sie direkt neben ein Becken. Sie holt das Futter aus
-der Zuchtanlage und pumpt jede Portion als 250 mB **Lebendfutter-Suspension** (das Fluid `bettacraft:live_food`) in die
+der Zuchtanlage und pumpt jede Portion als 250 mB **Lebendfutter-Suspension**<Tech> (das Fluid `bettacraft:live_food`)</Tech> in die
 Becken. Dort zählt sie als Lebendfutter: die hungrigsten Tiere fressen zuerst, Lebendfutter konditioniert die Zuchtfische,
 was keiner braucht, sinkt zu den Garnelen und Schnecken.
 

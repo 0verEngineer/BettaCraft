@@ -76,7 +76,7 @@ lay eggs on the land like the turtles ([turtle breeding](turtle_breeding.md)): t
 there.
 
 * **Dart frogs** lay a small clutch of jelly with dark embryos (3-6 eggs) onto **moss, leaves or soil**
-  (`#bettacraft:frog_nest_ground`). Only frogs of the **same species** mate (the three species do not cross). The young
+ <Tech> (`#bettacraft:frog_nest_ground`)</Tech>. Only frogs of the **same species** mate (the three species do not cross). The young
   hatch as **tadpoles** and go straight into the water (a paludarium without water: they die). A tadpole swims, eats
   pellets or fry food and turns into a froglet at 40 % of its growth; then it climbs out onto the land.
 * **Geckos** lay two eggs into sand or soil. The **leopard gecko** has temperature-dependent sex determination with
@@ -96,8 +96,8 @@ names it). Stocking limits count every young like the turtles' hatchlings.
 |---|---|
 | Dart frogs, crested gecko | on the floor of jungles |
 | Horned frog | savannas and dry shrublands, rarely swamps |
-| Leopard gecko | deserts and badlands (`#bettacraft:arid_lands`) |
-| Corn snake | forests and plains (`#bettacraft:snake_lands`) |
+| Leopard gecko | deserts and badlands<Tech> (`#bettacraft:arid_lands`)</Tech> |
+| Corn snake | forests and plains<Tech> (`#bettacraft:snake_lands`)</Tech> |
 
 They spawn on soil, sand or terracotta in daylight (also under the jungle's leaves, not in caves), at most two of a kind
 nearby; the wild ones are the wild type (the morphs are bred). Switch: <Setting key="features.terrariums.wildHerps"/>.

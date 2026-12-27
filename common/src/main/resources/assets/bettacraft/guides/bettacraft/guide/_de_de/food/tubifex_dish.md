@@ -25,7 +25,7 @@ abgestandenem Wasser, so wie sie in der Natur leben.
 1. **Schlamm** hineingeben (Rechtsklick oder Trichter) und **Wasser** (Eimer oder Rohr; die Schale fasst 1000 mB und
    braucht 250).
 2. Die Kultur mit ein paar **Tubifex** starten: Schlamm im Sumpf abbauen bringt manchmal welche.
-3. Mit **Mulm** füttern (`#bettacraft:tubifex_food`). Mulm bekommst du, wenn du schmutzige Filterschwämme oder
+3. Mit **Mulm** füttern<Tech> (`#bettacraft:tubifex_food`)</Tech>. Mulm bekommst du, wenn du schmutzige Filterschwämme oder
    Keramikröhrchen in einem Wasserkessel auswäschst (einen ab einem Viertel Schmutz, zwei ab drei Vierteln, siehe
    [Filtermedien](../equipment/filter_media.md)). Auch das **Abwasser** eines Beckens füttert sie: Wasser aus einem Rohr
    mit einer Qualität unter 80 % zählt als Futter.

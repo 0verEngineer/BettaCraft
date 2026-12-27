@@ -115,7 +115,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   to your tanks every day and feeds, changes water, scrapes algae, moves the young and breeds live food at a food bench, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
 - **For players and packs:** 412 handbook pages in English and German, 79 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 129 quests, 179 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+  Quests chapter of 129 quests, 183 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>

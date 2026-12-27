@@ -26,7 +26,7 @@ Both cultures can also be [set down on a block](../food/culture_jars.md) (sneak 
 four per block; a hopper below takes the ripe ones.
 
 Right-click the tank with them: the hungriest animal that eats them takes one. A [feeder](../equipment/feeder.md) feeds
-them too. The tags `#bettacraft:feeder_insects` and `#bettacraft:small_feeder_insects` let modpacks add their own.
+them too. Modpacks can add their own<Tech> (the tags `#bettacraft:feeder_insects` and `#bettacraft:small_feeder_insects`)</Tech>.
 
 ## Obtaining
 

@@ -31,8 +31,8 @@ It glows and smokes while it melts. Hoppers fill it from the top and the sides (
 only into the fuel slot) and take the steel from below.
 
 **Other mods:** with Mekanism (metallurgic infuser: enriched iron + redstone), EnderIO (alloy smelter), Create (heated
-mixing) or Thermal (induction smelter) installed, their machines make stainless steel too. The ingot carries the tag
-`#c:ingots/stainless_steel`. The **steel of other mods** (`#c:ingots/steel`) is not stainless steel and does not
+mixing) or Thermal (induction smelter) installed, their machines make stainless steel too<Tech> (the ingot carries the tag
+`#c:ingots/stainless_steel`)</Tech>. The **steel of other mods**<Tech> (`#c:ingots/steel`)</Tech> is not stainless steel and does not
 work in the recipes.
 
 **Recipe viewers:** with the crucible open, the **+** of its recipe in **JEI**, **REI** or **EMI** (or a click in **Fast

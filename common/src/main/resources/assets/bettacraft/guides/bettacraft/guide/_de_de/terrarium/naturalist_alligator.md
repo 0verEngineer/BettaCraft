@@ -11,7 +11,7 @@ mod: naturalist
 # Alligator (Naturalist)
 
 Der **Alligator** der Mod Naturalist lebt in einem **großen, warmen Paludarium**: Wasser zum Schwimmen und Land mit
-Sonnenplatz. Er braucht nur die Mod und das mitgelieferte Profil (`bettacraft:naturalist_alligator`).
+Sonnenplatz. Er braucht nur die Mod und das mitgelieferte Profil<Tech> (`bettacraft:naturalist_alligator`)</Tech>.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ Sonnenplatz. Er braucht nur die Mod und das mitgelieferte Profil (`bettacraft:na
 | Klima | Luft 24 bis 36 °C, Wasser 22 bis 32 °C, Luftfeuchte ab 50 % |
 | Sonnenplatz | ein [Wärmespot](basking_lamp.md) über dem Land (UV 2 oder mehr) |
 | Boden | Sand oder Erde auf dem Land (für die Eier) |
-| Futter | **rohes Fleisch und roher Fisch** (`#c:foods/raw_meat`, `#c:foods/raw_fish`), alle drei Tage |
+| Futter | **rohes Fleisch und roher Fisch**<Tech> (`#c:foods/raw_meat`, `#c:foods/raw_fish`)</Tech>, alle drei Tage |
 
 * Er ist zu groß für die Terrarienbox: Fang ihn mit dem [großen Kescher](../big_tanks/large_net.md) in eine
   [Transportwanne](../big_tanks/transport_tub.md) und klick mit der vollen Wanne aufs Paludarium.

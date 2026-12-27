@@ -13,8 +13,8 @@ Minecraft hat ein Wasser. Bettacraft bringt zwei eigene Flüssigkeiten mit, dami
 
 | Flüssigkeit | Werte | Eimer |
 |---|---|---|
-| `bettacraft:ro_water` Osmosewasser | TDS 0, pH 6,8, nichts gelöst | <ItemLink id="bettacraft:ro_water_bucket" /> |
-| `bettacraft:sea_water` Meerwasser | 35 ppt Salz, das Kalzium des Meeres, pH 8,2 | <ItemLink id="bettacraft:sea_water_bucket" /> |
+| Osmosewasser<Tech> (`bettacraft:ro_water`)</Tech> | TDS 0, pH 6,8, nichts gelöst | <ItemLink id="bettacraft:ro_water_bucket" /> |
+| Meerwasser<Tech> (`bettacraft:sea_water`)</Tech> | 35 ppt Salz, das Kalzium des Meeres, pH 8,2 | <ItemLink id="bettacraft:sea_water_bucket" /> |
 
 * **In die Welt gegossen** sind beide normales Wasser (es gibt nur einen Wasserblock).
 * **Ins Aquarium** (Eimer, Rohr, [Wasserpumpe](../equipment/pipes.md), der [Wasserwechsel-Regler](../equipment/water_change.md)
@@ -23,7 +23,7 @@ Minecraft hat ein Wasser. Bettacraft bringt zwei eigene Flüssigkeiten mit, dami
   Wassertiere anderer Mods zufrieden.
 * Die [Rohre](../equipment/pipes.md) und der Wasserspeicher leiten sie wie Wasser; Wasser, das ein Aquarium verlässt,
   ist normales Wasser mit den Werten des Aquariums.
-* Meerwassereimer aus älteren Versionen bleiben gültig (dasselbe Item); andere Mods sehen jetzt `bettacraft:sea_water` darin.
+* Meerwassereimer aus älteren Versionen bleiben gültig (dasselbe Item); andere Mods sehen jetzt unser Meerwasser-Fluid darin<Tech> (`bettacraft:sea_water`)</Tech>.
 * Osmosewasser kommt aus der [Osmoseanlage](../equipment/reverse_osmosis.md), Meerwasser aus dem Ozean oder aus Wasser
   und [Meersalz](../saltwater/water.md).
 * Die [Osmoseanlage](../equipment/reverse_osmosis.md) nimmt auch Meerwasser: Die Membran hält das Salz zurück.

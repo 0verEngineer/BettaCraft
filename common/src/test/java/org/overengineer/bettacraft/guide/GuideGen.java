@@ -800,8 +800,8 @@ public final class GuideGen {
                 throw new UncheckedIOException(e);
             }
             List<String> ids = new ArrayList<>();
-            for (var b : p.blocks()) ids.add("`" + b + "`");
-            for (var tag : p.tags()) ids.add("`#" + tag + "`");
+            for (var b : p.blocks()) ids.add(nameOf(b.toString())); // M84.1 (point 6): names, the ids only with the technical details
+            for (var tag : p.tags()) ids.add(tagOf(tag.toString()));
             String ns = !p.blocks().isEmpty() ? p.blocks().get(0).getNamespace() : p.tags().get(0).getNamespace();
             var role = p.role();
             String as = switch (role) {
@@ -863,7 +863,7 @@ public final class GuideGen {
                 throw new UncheckedIOException(e);
             }
             List<String> ids = new ArrayList<>();
-            for (var id : p.entities()) ids.add("`" + id + "`");
+            for (var id : p.entities()) ids.add(nameOf(id.toString()));
             String ns = p.entities().get(0).getNamespace();
             String mod = ANIMAL_MODS.getOrDefault(ns, ns);
             if (p.refuse() != null) {
@@ -928,6 +928,54 @@ public final class GuideGen {
         return (int) r.min() + "–" + (int) r.max() + " ‰";
     }
 
+    /** M84.1 (point 6): a thing of the game by its name in the book ({@code <Name>}: the id only with the technical details). */
+    static String nameOf(String id) {
+        return "<Name id=\"" + id + "\"/>";
+    }
+
+    /** M84.1 (point 6): words for the tags the generated tables use (en, de); others: the last part of the tag in words. */
+    private static final Map<String, String[]> TAG_WORDS = Map.ofEntries(
+            Map.entry("c:foods/raw_fish", new String[] {"raw fish", "roher Fisch"}),
+            Map.entry("c:foods/raw_meat", new String[] {"raw meat", "rohes Fleisch"}),
+            Map.entry("c:foods/fruit", new String[] {"fruit", "Obst"}),
+            Map.entry("c:seeds", new String[] {"seeds", "Samen"}),
+            Map.entry("minecraft:fishes", new String[] {"fish", "Fische"}),
+            Map.entry("minecraft:flowers", new String[] {"flowers", "Blumen"}),
+            Map.entry("minecraft:leaves", new String[] {"leaves", "Laub"}),
+            Map.entry("minecraft:logs", new String[] {"logs", "Stämme"}),
+            Map.entry("minecraft:corals", new String[] {"corals", "Korallen"}),
+            Map.entry("minecraft:coral_blocks", new String[] {"coral blocks", "Korallenblöcke"}),
+            Map.entry("minecraft:wall_corals", new String[] {"wall corals", "Wandkorallen"}),
+            Map.entry("minecraft:armadillo_food", new String[] {"armadillo food", "Gürteltierfutter"}),
+            Map.entry("minecraft:bee_food", new String[] {"bee food", "Bienenfutter"}),
+            Map.entry("minecraft:cat_food", new String[] {"cat food", "Katzenfutter"}),
+            Map.entry("minecraft:chicken_food", new String[] {"chicken food", "Hühnerfutter"}),
+            Map.entry("minecraft:cow_food", new String[] {"cow food", "Kuhfutter"}),
+            Map.entry("minecraft:fox_food", new String[] {"fox food", "Fuchsfutter"}),
+            Map.entry("minecraft:goat_food", new String[] {"goat food", "Ziegenfutter"}),
+            Map.entry("minecraft:horse_food", new String[] {"horse food", "Pferdefutter"}),
+            Map.entry("minecraft:llama_food", new String[] {"llama food", "Lamafutter"}),
+            Map.entry("minecraft:ocelot_food", new String[] {"ocelot food", "Ozelotfutter"}),
+            Map.entry("minecraft:panda_food", new String[] {"panda food", "Pandafutter"}),
+            Map.entry("minecraft:parrot_food", new String[] {"parrot food", "Papageienfutter"}),
+            Map.entry("minecraft:pig_food", new String[] {"pig food", "Schweinefutter"}),
+            Map.entry("minecraft:rabbit_food", new String[] {"rabbit food", "Kaninchenfutter"}),
+            Map.entry("minecraft:sheep_food", new String[] {"sheep food", "Schaffutter"}),
+            Map.entry("minecraft:wolf_food", new String[] {"wolf food", "Wolfsfutter"}));
+
+    /** A tag by words; the tag itself only with the technical details. */
+    String tagOf(String tag) {
+        String[] w = TAG_WORDS.get(tag);
+        String words;
+        if (w != null) words = t(w[0], w[1]);
+        else {
+            String path = tag.substring(tag.indexOf(':') + 1);
+            path = path.substring(path.lastIndexOf('/') + 1).replace('_', ' ');
+            words = path;
+        }
+        return words + "<Tech> (`#" + tag + "`)</Tech>";
+    }
+
     private String foodWords(org.overengineer.bettacraft.foreign.ForeignProfile p) {
         List<String> w = new ArrayList<>();
         for (String x : p.food()) {
@@ -935,7 +983,7 @@ public final class GuideGen {
                 case "normal" -> t("pellets and flakes", "Pellets und Flocken");
                 case "live" -> t("live and frozen food", "Lebend- und Frostfutter");
                 case "fry" -> t("fry food", "Aufzuchtfutter");
-                default -> "`" + x + "`";
+                default -> x.startsWith("#") ? tagOf(x.substring(1)) : nameOf(x);
             });
         }
         return w.isEmpty() ? "–" : String.join(", ", w);

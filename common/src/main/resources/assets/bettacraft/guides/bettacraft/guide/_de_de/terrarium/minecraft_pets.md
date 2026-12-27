@@ -69,6 +69,6 @@ nichts, und ein Huhn legt im Becken keine Eier. Junge gibt es nur durch unsere Z
 ## Einstellungen
 
 Der Schalter <Setting key="features.foreignAnimals.vanillaPets"/> (in der Common-Config) schaltet es ab: dann kommt kein Minecraft-Tier in
-ein Becken, die Box nimmt keines, und die Ablehnungen oben entfallen auch; Tiere in Becken bleiben. Die Profile sind die
-Dateien `data/bettacraft/bettacraft/foreign_animals/minecraft_*.json`; ein Datenpaket kann sie wie jedes
+ein Becken, die Box nimmt keines, und die Ablehnungen oben entfallen auch; Tiere in Becken bleiben. Die Profile sind
+Daten<Tech> (die Dateien `data/bettacraft/bettacraft/foreign_animals/minecraft_*.json`)</Tech>; ein Datenpaket kann sie wie jedes
 [Profil](../settings/foreign_profiles.md) ändern, mit den Schlüsseln `needs` und `grazes`.

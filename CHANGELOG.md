@@ -29,6 +29,24 @@ version as release notes.
   the Patchouli book gets the flag `mod:<id>` on those pages), and the Naturalist pages only with Naturalist.
 - Client option **Technical details in the handbook** (`handbook.technicalDetails`, off): shows the config key behind the name of
   every option the handbook mentions.
+- **The aquarist makes the food himself** (`features.aquaristNpc.foodMaking`, level 3 of his task Food): he keeps a stock of every
+  food the animals of his tanks eat (by their diet and the food size; the young first get fry food), 16 of each by default, set
+  in his menu from 4 to 64, and makes it from the raw materials in his chests: he crafts the cultures, hay infusions and salt water
+  bottles at the food bench (only Bettacraft's food recipes), fills empty bottles and buckets at water within 8 blocks of the bench
+  (swamp or salt water by the biome, as a player gets it; buckets only at endless water), smelts in furnaces and smokers within 16
+  blocks of his workplace (dried kelp, mosquito larvae, almond leaves, sea salt from calcite; fuel from his chests, coal and
+  charcoal first), puts the cultures as jars on the bench and loads the food makers beside it with the recipe of a food that is
+  short. A furnace of the player is safe: he only loads one whose input and output are empty (fuel already in it he may use), takes
+  out only what he put in and never touches somebody else's load. What he lacks (salt, fuel, water, bottles, a free place, a
+  furnace, an ingredient) is shown in his menu and on a right-click on the bench, and he says it once a day.
+- **Plant chest** (`features.aquaristNpc.plantChest`): a second chest assigned in the aquarist's menu takes the plants he trims and
+  thins out; unset or full, they go into his normal chest.
+- **Hay infusion** (`features.liveFood.hayInfusion`): infusoria without a swamp, a water bottle with wheat, a hay bale or leaves; it
+  ripens 1.5 times as long as an infusoria culture of swamp water.
+- **Salt without the sea**: a water bottle with salt makes a salt water bottle, and a water bucket takes any salt for sea water: our
+  sea salt or the salt of other mods (`#bettacraft:salt`: Mekanism, AllTheOres, Modern Industrialization, Create: Garnished, Herbs
+  and Harvest, Refurbished Furniture, PetroChem; optional entries, it works without them). Calcite or a dripstone block smelted in
+  a furnace gives sea salt (`features.saltwater.mineralSalt`).
 
 ### Changed
 - **Larva tub without bottles**: it counts its larvae itself (up to 16) and needs no glass bottles to work; a glass bottle in hand
@@ -41,8 +59,16 @@ version as release notes.
   key is listed once on the settings page, in a generated table (option, key, default) of all three config files.
 - **Food maker** window: the inputs, the arrow and the output moved six pixels to the right, so the energy bar and the spring
   gauge no longer touch the inputs.
+- The task Food of the hired aquarist starts on **level 3** (it used to be 2), so a new aquarist sets up and makes food without
+  being told; his menu and the bench say when a lower level makes nothing himself.
+- The handbook shows **technical details only with the client option**: item, block and animal ids are written as names (the id in
+  grey behind them only with the option), tags, data pack paths and data examples only with it (a new GuideME tag `<Tech>`; the
+  Patchouli book of Fabric leaves them out). Commands stay visible.
 
 ### Fixed
+- **Food bench in an L, a T, a cross or an area**: the shelf below no longer stops short at a corner, and the green mat of the top
+  runs through the whole table as one mat (its rim only at the open sides, also around an inner corner). A bench placed or broken
+  diagonally updates the corners of its neighbours.
 - **Dark Mode Everywhere** (and similar mods that darken the GUI by its textured draws) now darkens our windows too: their
   panels, slot fields, frames, list backgrounds and separators are drawn as textures (procedural nine-slice sprites and a
   tinted white texture) instead of flat rectangles, so they no longer stay light while the text turns white. Without such a mod

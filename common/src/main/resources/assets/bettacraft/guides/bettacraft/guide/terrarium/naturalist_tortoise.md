@@ -11,7 +11,7 @@ mod: naturalist
 # Tortoise (Naturalist)
 
 The big **tortoise** of the Naturalist mod lives in a **dry terrarium** with a basking lamp. It needs only the mod and the
-shipped profile (`bettacraft:naturalist_tortoise`).
+shipped profile<Tech> (`bettacraft:naturalist_tortoise`)</Tech>.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ shipped profile (`bettacraft:naturalist_tortoise`).
 | Air | 22 to 35 °C, humidity 30 to 70 % |
 | UV, basking spot | a [basking lamp](basking_lamp.md) (UV 4 or more) |
 | Ground | sand or soil (for its eggs); [heat mats](heat_mat.md) warm the nest |
-| Food | **greens** (`#bettacraft:turtle_greens`: dandelion, pink petals, short grass, fern, oxeye daisy), every day and a half |
+| Food | **greens** (<Tech>`#bettacraft:turtle_greens`: </Tech>dandelion, pink petals, short grass, fern, oxeye daisy), every day and a half |
 
 * Catch it with an empty <ItemLink id="bettacraft:terrarium_box" /> and right-click the terrarium with the full box.
 * Feed the greens by hand on the tank or put them into a [feeder](../equipment/feeder.md): it takes one when it is hungry.

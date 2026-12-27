@@ -24,11 +24,10 @@ das Wasser nicht passt); der [TDS-Messstift und der pH-Tropfentest](../equipment
   Wasser; schleichend kommt so viel hinein, dass das Aquarium 150 ppm erreicht.
 * **pH** (5 bis 9): normales Wasser hat 7,5. Der pH bewegt sich in etwa einem Tag dorthin, wo das Aquarium ihn hält:
   * [Aktivboden](../interior/active_soil.md) am Boden zieht ihn Richtung 6,2; einfache Erde (Erde, Schlamm, Podsol,
-    Moos ... `#bettacraft:acid_substrate`) nur halb so stark;
-  * Kalkstein (Kalzit, Tropfsteinblock, tote Koralle, Kalkstein von Create ... `#bettacraft:limestone`) zieht ihn
+    Moos<Tech> ... `#bettacraft:acid_substrate`</Tech>) nur halb so stark;
+  * Kalkstein (Kalzit, Tropfsteinblock, tote Koralle, Kalkstein von Create<Tech> ... `#bettacraft:limestone`</Tech>) zieht ihn
     Richtung 8,2, als Bodengrund ganz, als Steine im Aquarium halb;
-  * Torf im [Multiblock-Filter](../equipment/filter_media.md), Wurzeln (Stämme und Wurzeln im Aquarium,
-    `#bettacraft:driftwood`), <ItemLink id="bettacraft:almond_leaf" /> und [CO2](../equipment/co2.md) senken ihn;
+  * Torf im [Multiblock-Filter](../equipment/filter_media.md), Wurzeln (Stämme und Wurzeln im Aquarium<Tech>, `#bettacraft:driftwood`</Tech>), <ItemLink id="bettacraft:almond_leaf" /> und [CO2](../equipment/co2.md) senken ihn;
   * weiches Wasser (wenig TDS) ist kaum gepuffert und wird von selbst leicht sauer.
 * **Härte** ist kein eigener Wert: **weich, mittelhart oder hart** aus TDS und Bodengrund (Erde macht weich,
   Aktivboden am stärksten, Kalkstein hart). Normales Wasser ist mittelhart (hart ab etwa 400 ppm).

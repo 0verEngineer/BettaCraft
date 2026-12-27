@@ -38,6 +38,8 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
   stands when you hire him. He takes them for himself (no villager uses them then).
 * **Assign basin, bed and chest** (tab **Work** of his menu): **Assign...** next to the basin, the bed or the chest, then right-click the
   free breeding basin (an occupied one is refused), the bed or the chest (barrels and the storage of other mods too) within 32 blocks of his basin; **Auto** gives it back and he looks by himself again.
+  A second chest, the **plant chest**, takes the plants he trims and thins out; without one, or when it is full, they go into his
+  chest (setting <Setting key="features.aquaristNpc.plantChest"/>).
   Without an assigned chest:
 * **Chests next to the basin** (any side, also diagonally; barrels and the storage of other mods too) hold what he needs:
   the **food** for the tanks, the **cuttings** he brings back, and his **wage**.
@@ -66,7 +68,7 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 | Algae | scrapes the algae off the glass | from 50 / 30 / 15 % algae |
 | Plants | thins out floating plants and trims grown aquarium plants; plants and cuttings go into the chest | from 90 / 75 / 60 % cover, full-grown / nearly / half-grown plants |
 | Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks), in **empty fish bags** (or buckets) from his chests that he brings back empty; without any he tells you and the young stay (setting <Setting key="features.aquaristNpc.bags"/>) | 2 / 4 / 8 per trip |
-| Food | breeds live food at the [food benches](../food/food_bench.md) near his basin: harvests the jars, tubs and hatcheries, refills them, works the food makers, sets up new jars and tubs | harvest / also refill and food makers / also set up |
+| Food | breeds live food at the [food benches](../food/food_bench.md) near his basin: harvests the jars, tubs and hatcheries, refills them, works the food makers, sets up new jars and tubs and (level 3, the default) makes every food his tanks need himself, keeping the **food stock** of his menu (16 of each) | harvest / also refill and food makers / also set up and make the food |
 | Warnings | tells you in the chat what is wrong (with a map mod also as a waypoint at the tank, when your waypoint switch is on there) | sick animals and too little water / also temperature, water, hunger, crowding / also the breeding warnings |
 
 He keeps quiet about what he puts right himself: hungry animals while his feeding is on for the tank and there is food in

@@ -26,8 +26,8 @@ Ein 1 m langer Pangasius oder Bambushai braucht also mindestens 12 × 6 Blöcke 
 ein Becken zu klein, nennt die Meldung die Größe, die das Tier braucht. Die Faktoren stehen in der Config
 (<Setting key="bigAnimalRules.*"/>).
 
-Wale, Bosse und feindliche Mobs kommen nie in ein Becken; Tiere anderer Mods zählen als groß, wenn sie im Tag
-`#bettacraft:big_tank_animals` stehen (ihre Länge ergibt sich aus ihrer Größe).
+Wale, Bosse und feindliche Mobs kommen nie in ein Becken; Tiere anderer Mods zählen als groß, wenn ihr Profil
+oder ein Modpack es sagt<Tech> (der Tag `#bettacraft:big_tank_animals`)</Tech>; ihre Länge ergibt sich aus ihrer Größe.
 
 ## Der Innenraum eines Großbeckens
 

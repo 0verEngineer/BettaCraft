@@ -21,7 +21,7 @@ glass** and the decoration.
 |---|---|
 | Tank | a [terrarium](../terrarium.md) (90 % land or more); height and decoration to climb on |
 | Air | **19 to 27 °C** (it does not like heat: above 27 °C harms it); humidity 55 to 95 % |
-| Food | soft fruit (sweet berries, glow berries, melon; `#bettacraft:gecko_fruit`), [crickets and fruit flies](feeder_insects.md) |
+| Food | soft fruit (sweet berries, glow berries, melon<Tech>; `#bettacraft:gecko_fruit`</Tech>), [crickets and fruit flies](feeder_insects.md) |
 | Stocking | 2 bettas |
 
 * It **climbs up the glass walls** and clings there, head up, for a while, then comes down again; it climbs straight up

@@ -69,13 +69,13 @@ flowing at night, when the plants take none up – a common way to lose fish.
 ## CO2 filling station
 
 <ItemLink id="bettacraft:co2_station" /> fills empty cylinders. It sits **on, beside or above a burning furnace,
-smoker, blast furnace or campfire** (`#bettacraft:flue_gas_sources`) and collects the CO2 of the flue gas while the
+smoker, blast furnace or campfire**<Tech> (`#bettacraft:flue_gas_sources`)</Tech> and collects the CO2 of the flue gas while the
 fire burns: about a day of burning for a full cylinder, more fires fill faster (<Setting key="co2Dosing.stationTicksPerCylinder"/>).
 
 * Right-click with a cylinder puts it in, an empty hand takes it out, sneaking shows what it does.
 * Hoppers put empty cylinders in and take only full ones out; a comparator reads how full it is.
 * With [power costs](power.md) on, its **compressor needs FE** (`stationFe`, 20 FE/t while it fills).
-* CO2 gas of other mods (fluid tag `#bettacraft:co2_gas`, with `#c:carbon_dioxide`) goes in through pipes:
+* CO2 gas of other mods<Tech> (fluid tag `#bettacraft:co2_gas`, with `#c:carbon_dioxide`)</Tech> goes in through pipes:
   1000 mB fill a cylinder (`foreignCo2Mb`).
 
 <Setting key="features.co2.enabled"/> (common config) switches CO2 dosing off: the devices give no CO2 and the water stays at the air's.

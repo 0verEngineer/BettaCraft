@@ -54,9 +54,11 @@ Außerhalb des Aquariums ändert sich nichts: Dort lebt das Tier nach seiner eig
 
 ## Ein Profil schreiben
 
-Profile sind Daten: `data/<namespace>/bettacraft/foreign_animals/<name>.json` in einem Datapack (oder einem
+Profile sind Dateien<Tech> (`data/<namespace>/bettacraft/foreign_animals/<name>.json`)</Tech> in einem Datapack (oder einem
 KubeJS-Datenordner), neu gelesen mit `/reload`. Eine Datei für dasselbe Entity in einem späteren Pack ersetzt die frühere.
 Entities, deren Mod nicht installiert ist, werden still übersprungen (außer mit `"required": true`). Beispiel:
+
+<Tech>
 
 ```json
 {
@@ -73,6 +75,8 @@ Entities, deren Mod nicht installiert ist, werden still übersprungen (außer mi
   "suppress_own_breeding": true
 }
 ```
+
+</Tech>
 
 | Schlüssel | Bedeutung |
 |---|---|
@@ -101,7 +105,7 @@ Entities, deren Mod nicht installiert ist, werden still übersprungen (außer mi
 | `terrarium.glows` | leuchtet im Dunkeln seines Beckens (das Leuchten seiner Mod, am Laufen gehalten; das Tageslicht vertreibt es nicht) |
 | `terrarium.needs` | was der Innenraum bieten muss: `flowers` (drei Blumen an Land), `grass` (ein Zehntel des Landes), `hive` (ein Bienenstock oder Bienennest); fehlt etwas, ist es ein Problem im Menü und es gibt keine Zucht |
 | `terrarium.grazes` | lebt vom Gras oder den Blumen seiner Bedürfnisse: satt, solange sie da sind (Kaninchen, Schafe, Bienen) |
-| `breeding.nest`, `nest_temperature` | Eier in ein Nest auf dem Land, dessen Oberseite zu diesem Block-Tag gehört (`#bettacraft:turtle_nest_ground`: Sand und Erde); sie schlüpfen nach `days` bei dieser Nesttemperatur (°C; wärmer schneller, bei 18 °C und darunter warten sie, über 36 °C sterben sie) |
+| `breeding.nest`, `nest_temperature` | Eier in ein Nest auf dem Land, dessen Oberseite zu diesem Block-Tag gehört (<Tech>`#bettacraft:turtle_nest_ground`: </Tech>Sand und Erde); sie schlüpfen nach `days` bei dieser Nesttemperatur (°C; wärmer schneller, bei 18 °C und darunter warten sie, über 36 °C sterben sie) |
 | `length` | ein großes Wassertier im Aquarium: seine Länge in Metern für die [Größenregel](../big_tanks.md) der Großtiere (es zählt das Wasser des Beckens); weggelassen: die Hitbox entscheidet |
 | `breeding.sex` | `none` (Standard: zwei beliebige vermehren sich), `random` (halb Weibchen, halb Männchen) oder `temperature` (mit `nest`: warme Nester ergeben Weibchen, kühle Männchen, halb und halb bei `nest_temperature`, wie bei unseren Schildkröten); dann vermehren sich nur ein Weibchen und ein Männchen |
 | `breeding.sterile` | NBT-Schlüssel (wahr oder falsch), die ein Tier an der Vermehrung hindern, wenn sie wahr sind (die Trophäen von Fish of Thieves: `["Trophy"]`); die Jungen erben sie nie |
@@ -115,6 +119,8 @@ Profil bekommen. Das Serverlog nennt die geladenen Profile und jeden Fehler in e
 
 Ein Landtier mit Terrarium-Profil (Beispiel: die Landschildkröte):
 
+<Tech>
+
 ```json
 {
   "entity": "naturalist:tortoise",
@@ -125,6 +131,8 @@ Ein Landtier mit Terrarium-Profil (Beispiel: die Landschildkröte):
                 "length": 1.0, "volume": "land", "movement": {"style": "walk", "walk": 0.012}}
 }
 ```
+
+</Tech>
 
 Die Serveroption `terrarium.boxAllow` nennt Landtiere ohne Profil, die die Terrarienbox trotzdem fängt (nur kleine; sie
 leben ohne unsere Pflege in Terrarien und Paludarien).

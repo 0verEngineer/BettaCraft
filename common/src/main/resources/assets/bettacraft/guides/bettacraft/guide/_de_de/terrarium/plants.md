@@ -45,7 +45,7 @@ vom Himmel durch einen offenen Deckel und von der [Wärmelampe](basking_lamp.md)
 ## In der Welt
 
 * Terrarienpflanzen wachsen **wild**: in Dschungeln, den üppigen Höhlen, Sümpfen und Mangroven, Wüsten und Badlands, Savannen
-  (Biom-Tags `#bettacraft:*_plant_lands`, also zählen auch die Biome von Biom-Mods; Einstellung
+  (auch die Biome von Biom-Mods<Tech>, Biom-Tags `#bettacraft:*_plant_lands`</Tech>; Einstellung
   <Setting key="features.terrariumPlants.wildPlants"/>). Die Schere schneidet einen Steckling ab (einen Ableger, ein Stück Moos), und die Pflanze
   wächst nach; Behutsamkeit nimmt die ganze Pflanze.
 * Jede Terrarienpflanze lässt sich als Deko **in der Welt pflanzen** (außerhalb eines Beckens auf Erde oder Sand benutzen). Dort

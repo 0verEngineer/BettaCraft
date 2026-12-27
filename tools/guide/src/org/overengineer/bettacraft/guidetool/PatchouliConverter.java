@@ -385,6 +385,12 @@ public final class PatchouliConverter {
         st.appendTail(ss);
         s = ss.toString().replace("＄(o)", "$(o)");
         s = s.replaceAll("</?IfMod\\b[^>]*>", "");
+        // M84.1 (point 6): a thing by its name (the id behind it is a technical detail, which Patchouli leaves out)
+        Matcher nm = NAME.matcher(s);
+        StringBuilder ns = new StringBuilder();
+        while (nm.find()) nm.appendReplacement(ns, Matcher.quoteReplacement(itemName(nm.group(1), lang)));
+        nm.appendTail(ns);
+        s = ns.toString();
         Matcher m = ITEM_LINK.matcher(s);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
@@ -426,6 +432,13 @@ public final class PatchouliConverter {
 
     private static final Pattern CODE_SPAN = Pattern.compile("`[^`]+`");
     private static final Pattern SETTING = Pattern.compile("<Setting\\s+key=\"([^\"]+)\"\\s*/>");
+    private static final Pattern NAME = Pattern.compile("<Name\\s+id=\"([^\"]+)\"\\s*/>");
+    /** M84.1 (point 6): technical details (ids, tags, data pack paths) only with the client option, which Patchouli cannot ask: left out. */
+    static final Pattern TECH = Pattern.compile("(?s)<Tech>.*?</Tech>");
+
+    static String withoutTech(String body) {
+        return TECH.matcher(body).replaceAll("");
+    }
 
     /**
      * M84 (F6): the name of an option as the config screen shows it: {@code bettacraft.configuration.features.<path>} for the feature
@@ -569,7 +582,7 @@ public final class PatchouliConverter {
         }
 
         JsonArray build() throws IOException {
-            String[] lines = page.body().split("\n", -1);
+            String[] lines = withoutTech(page.body()).split("\n", -1);
             List<String> para = new ArrayList<>();
             for (int i = 0; i < lines.length; i++) {
                 String l = lines[i];

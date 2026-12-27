@@ -11,7 +11,7 @@ mod: naturalist
 # Landschildkröte (Naturalist)
 
 Die große **Landschildkröte** der Mod Naturalist lebt in einem **trockenen Terrarium** mit Wärmespot. Sie braucht nur die
-Mod und das mitgelieferte Profil (`bettacraft:naturalist_tortoise`).
+Mod und das mitgelieferte Profil<Tech> (`bettacraft:naturalist_tortoise`)</Tech>.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@ Mod und das mitgelieferte Profil (`bettacraft:naturalist_tortoise`).
 | Luft | 22 bis 35 °C, Luftfeuchte 30 bis 70 % |
 | UV, Sonnenplatz | ein [Wärmespot](basking_lamp.md) (UV 4 oder mehr) |
 | Boden | Sand oder Erde (für die Eier); [Heizmatten](heat_mat.md) wärmen das Nest |
-| Futter | **Grünzeug** (`#bettacraft:turtle_greens`: Löwenzahn, Blütenteppich, Gras, Farn, Margerite), alle anderthalb Tage |
+| Futter | **Grünzeug** (<Tech>`#bettacraft:turtle_greens`: </Tech>Löwenzahn, Blütenteppich, Gras, Farn, Margerite), alle anderthalb Tage |
 
 * Fang sie mit einer leeren <ItemLink id="bettacraft:terrarium_box" /> und klick mit der vollen Box aufs Terrarium.
 * Füttere das Grünzeug von Hand aufs Becken oder leg es in einen [Futterautomaten](../equipment/feeder.md): Sie nimmt sich

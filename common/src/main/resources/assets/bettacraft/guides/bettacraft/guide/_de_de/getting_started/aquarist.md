@@ -57,7 +57,7 @@ sind ihm nichts wert.
   wertvolle Arten (Diskus und Zebra-Harnischwels +5, Seepferdchen +3 / +4, Skalar +2); höchstens 16 pro Fisch.
 * Jungfische und Halbwüchsige kauft er nicht.
 
-Die Tabelle ist eine Datendatei: `data/<namespace>/bettacraft/aquarist_prices.json` (unsere im Namespace `bettacraft`).
+Die Tabelle ist eine Datendatei<Tech>: `data/<namespace>/bettacraft/aquarist_prices.json` (unsere im Namespace `bettacraft`)</Tech>.
 Ein Datapack eines Modpacks kann einzelne Werte ändern, z. B. `{"betta": {"base": 4}, "tankmate": {"only_bred": false}}`.
 
 ## Einstellungen
