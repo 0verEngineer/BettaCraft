@@ -81,7 +81,7 @@ public final class M842GameTests {
     private static void biome(GameTestHelper h, String biome) {
         BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(10, 4, 10));
         for (int x = a.getX(); x <= b.getX(); x += 4) for (int z = a.getZ(); z <= b.getZ(); z += 4) h.getLevel().getChunk(x >> 4, z >> 4);
-        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.location().toString()).orElse("minecraft:plains");
+        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.identifier().toString()).orElse("minecraft:plains");
         M8412GameTests.biome(h, a, b, biome);
         TestGuards.atEnd(h, () -> M8412GameTests.biome(h, a, b, was));
     }
