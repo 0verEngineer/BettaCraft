@@ -20,7 +20,10 @@ darunter laufen durch, Beine nur an den äußeren Ecken), bis zu 16 Blöcke. Ein
 zeigt seine Größe, die Futtergeräte darauf und daneben und seine freien Plätze.
 
 Stell [Kulturgläser](culture_jars.md), einen [Larvenbottich](larva_tub.md) oder einen [Artemia-Brüter](artemia_hatchery.md) **auf** den
-Tisch, eine [Futtermaschine](food_maker.md) **daneben**, und den Tisch höchstens **8 Blöcke** vom Zuchtbecken des Aquaristen entfernt.
+Tisch, eine [Futtermaschine](food_maker.md) daneben oder irgendwo in der Nähe, und den Tisch höchstens **16 Blöcke** vom Zuchtbecken des
+Aquaristen entfernt (auch nach oben und unten, <Setting key="hiredAquarist.foodRange"/>). Larvenbottiche, Brüter, Futtermaschinen,
+Daphnien-Fässer, Tubifex-Zuchtschalen, Komposter und Öfen dürfen irgendwo in diesen 16 Blöcken stehen (ein Keller, ein erster Stock):
+er geht hin; Kulturgläser nur auf dem Tisch.
 Mit seiner Aufgabe **Futter** (Einstellung <Setting key="features.aquaristNpc.food"/>) arbeitet er dort auf seinen Runden, etwa einmal
 pro Minute, wenn etwas fällig ist:
 
@@ -31,7 +34,7 @@ pro Minute, wenn etwas fällig ist:
 | 3 (Standard) | stellt außerdem auf: neue Kulturgläser und Larvenbottiche oder Brüter (als Items in seinen Kisten) kommen auf die freien Plätze des Tisches; und er **stellt das Futter selbst her** aus Rohstoffen (unten) |
 
 Alles nimmt er aus seinen Kisten und legt die Ernte und die leeren Eimer zurück. Er fasst nichts an außer dem Tisch und dem, was
-darauf und daneben steht. Muss ein Bottich nachgefüllt werden und seine Kisten haben nichts dafür, sagt er es dir einmal am Tag.
+darauf und daneben steht, und den Futtergeräten in seiner Reichweite. Muss ein Bottich nachgefüllt werden und seine Kisten haben nichts dafür, sagt er es dir einmal am Tag.
 
 Du kannst den Tisch auch selbst nutzen: er ist ein Tisch, Kulturgläser stehen darauf.
 
@@ -46,14 +49,16 @@ Er stellt es bis zu den Rohstoffen her:
 
 * **stellt** am Tisch die Kulturen (Infusorien, Heu-Aufguss, Artemia, Rädertierchen, Phytoplankton, Grünwasser, Grillen,
   Fruchtfliegen) und Salzwasserflaschen **her**, nur die Futterrezepte von Bettacraft;
-* **füllt** leere Flaschen und Eimer an **Wasser nahe dem Tisch** (bis 8 Blöcke): Sumpfwasser im Sumpf, Salzwasser im Meer, sonst
-  normales Wasser (Eimer nur an endlosem Wasser); ohne das passende Wasser nimmt er die anderen Wege (Heu-Aufguss, Salz);
+* **füllt** leere Flaschen und Eimer an **Wasser bis 16 Blöcke** um sein Zuchtbecken: überall klares Wasser, Sumpfwasser im Sumpf
+  und Salzwasser im Meer, wenn er sie braucht (Eimer nur an endlosem Wasser); mit Sumpfwasser kommen manchmal Daphnien mit;
 * **brennt** in **Öfen und Räucheröfen bis 16 Blöcke** um sein Zuchtbecken: getrockneten Seetang, Mückenlarven,
   Seemandelbaumblätter, Meersalz aus Kalzit. Er belädt nur einen Ofen, dessen Eingabe und Ausgabe **leer** sind (Brennstoff darin darf er
   nutzen), füllt Brennstoff aus seinen Kisten nach (Kohle und Holzkohle zuerst) und nimmt nur heraus, was er eingelegt hat: deine
-  eigenen Ladungen bleiben unberührt;
+  eigenen Ladungen bleiben unberührt; Salz kommt als Flasche oder Eimer Salz heraus, das er am Tisch zu Meersalz craftet (der
+  Behälter kommt zurück in seine Kiste);
 * hält **Daphnienfässer und Tubifexschalen** bis 16 Blöcke um sein Zuchtbecken am Laufen: Wasser aus Eimern, Starter (Daphnien,
-  Tubifex), Futter (Hefe, Grünwasser, Mulm), Schlamm für die Schale und leere Flaschen fürs Fass aus seinen Kisten; er erntet sie
+  Tubifex), Futter (Hefe craftet er aus braunem Pilz und Zucker, Grünwasser-Kulturen setzt er an, Mulm, Pflanzenreste), Schlamm für
+  die Schale und leere Flaschen fürs Fass aus seinen Kisten; er erntet sie
   auch. Er stellt selbst kein Fass und keine Schale auf; ein Fass im Dunkeln meldet er (es braucht Licht);
 * stellt die Kulturen als **Gläser** auf die freien Plätze des Tisches und belädt die **Futtermaschinen** daneben mit dem Rezept
   eines Futters, das knapp ist.
@@ -64,7 +69,7 @@ Er stellt es bis zu den Rohstoffen her:
 |---|---|
 | 1 | Glasflaschen (für die Larven) |
 | 2 | außerdem organisches Material (verrottetes Fleisch, Würmer …), Wassereimer, Artemia-Zysten, Salzwasserflaschen |
-| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit oder Meerwasser), Seetang, roher Fisch oder Spinnenaugen, Knochenmehl, Brennstoff; für Fässer und Schalen Hefe, Mulm, Schlamm, Daphnien, Tubifex; Wasser bis 8 Blöcke vom Tisch oder seinem Zuchtbecken, ein Ofen bis 16 Blöcke von seinem Zuchtbecken, freie Plätze auf dem Tisch |
+| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit oder Meerwasser), Seetang, irgendein Eiweiß (roher Fisch, Würmer, Insekten, Eier …), Knochenmehl, Brennstoff; für Fässer und Schalen braune Pilze und Zucker, Mulm, Schlamm, Daphnien, Tubifex; Wasser und ein Ofen bis 16 Blöcke um sein Zuchtbecken, freie Plätze auf dem Tisch |
 
 Fehlt etwas, sagt er es einmal am Tag (für bis zu drei Futter), und ein Rechtsklick auf den Tisch zeigt, **was ihm fehlt, je
 Futter**: für jedes Futter nur der nächstliegende Weg, es herzustellen (zwei gleich nahe Wege mit „oder“), z. B. „Betta-Pellets:

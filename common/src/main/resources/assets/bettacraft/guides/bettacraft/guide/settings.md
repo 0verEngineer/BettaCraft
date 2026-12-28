@@ -610,7 +610,10 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Days until a crowded culture collapses | `liveFood.crowdedDays` | 1.0 |
 | Tubifex conditioning | `liveFood.tubifexConditioning` | 2.0 |
 | Stress of poor tubifex | `liveFood.poorTubifexStress` | 0.5 |
-| Daphnia in swamp water | `liveFood.bottleDaphniaChance` | 0.08 |
+| Daphnia in swamp water | `liveFood.bottleDaphniaChance` | 0.12 |
+| Daphnia in plain fresh water | `liveFood.freshBottleDaphniaChance` | 0.02 |
+| Daphnia in the net | `liveFood.netDaphniaChance` | 0.1 |
+| Tubifex in the net | `liveFood.netTubifexChance` | 0.08 |
 | Live food pump FE per portion | `liveFood.pumpFePerPortion` | 200 |
 | Ticks per batch | `foodMaking.ticksPerBatch` | 200 |
 | Spring ticks | `foodMaking.springTicks` | 24000 |
@@ -792,6 +795,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Waits for an answer (days) | `hiredAquarist.offerDays` | 1.0 |
 | Tanks per aquarist | `hiredAquarist.maxTanksCared` | 16 |
 | Work radius | `hiredAquarist.workRadius` | 32 |
+| Range of the food devices | `hiredAquarist.foodRange` | 16 |
 | Home radius | `hiredAquarist.homeRadius` | 32 |
 | Wage | `hiredAquarist.wage` | true |
 | Wage in emeralds | `hiredAquarist.wageEmeralds` | 1 |
@@ -942,6 +946,8 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Live food cultures | `features.liveFood.cultures` | true |
 | Live food pump | `features.liveFood.pump` | true |
 | Culture jars on blocks | `features.liveFood.cultureJars` | true |
+| Plain water in swamps and seas | `features.liveFood.plainWater` | true |
+| Wild daphnia and tubifex | `features.liveFood.wildStarters` | true |
 | Hay infusion | `features.liveFood.hayInfusion` | true |
 | Food maker | `features.foodMachine.enabled` | true |
 | Food variety | `features.foodVariety.enabled` | true |
@@ -996,6 +1002,9 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Aquarist breeds food | `features.aquaristNpc.food` | true |
 | Aquarist makes food himself | `features.aquaristNpc.foodMaking` | true |
 | Aquarist plant chest | `features.aquaristNpc.plantChest` | true |
+| Aquarist tops up the water | `features.aquaristNpc.topUp` | true |
+| Aquarist washes out filters | `features.aquaristNpc.filterMulm` | true |
+| Aquarist uses the plant trimmings | `features.aquaristNpc.plantFood` | true |
 | Aquarist needs fish bags | `features.aquaristNpc.bags` | true |
 | Ponds | `features.ponds.enabled` | true |
 | Weather and seasons | `features.ponds.nature` | true |

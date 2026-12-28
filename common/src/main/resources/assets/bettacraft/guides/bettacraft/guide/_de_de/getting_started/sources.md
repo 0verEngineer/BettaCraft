@@ -35,6 +35,7 @@ die [Biom-Tags](../settings.md)).
 | In üppigen Höhlen | [Turmdeckelschnecke](../invertebrates/trumpet_snail.md) 20–27 %, [Posthornschnecke](../invertebrates/ramshorn.md) 6,8–11 %, [Raubschnecke](../invertebrates/assassin_snail.md) 2,7–2,9 % |
 | In warmen Ozeanen (Korallenriffe) | [Krustenanemonen (Zoanthus)](../saltwater/zoanthus.md) 0,6–0,72 %, [Scheibenanemone](../saltwater/mushroom_coral.md) 0,6–0,72 %, [Blasenanemone](../saltwater/bubble_tip_anemone.md) 0,6–0,72 %, [Grüne Sternpolypen](../saltwater/green_star_polyps.md) 0,6–0,72 %, [Lederkoralle](../saltwater/leather_coral.md) 0,24–0,29 %, [Hammerkoralle](../saltwater/hammer_coral.md) 0,15–0,18 %, [Lobophyllia](../saltwater/lobophyllia.md) 0,12–0,14 %, [Acropora](../saltwater/acropora.md) 0,09–0,11 %, [Falscher Clownfisch](../saltwater/ocellaris_clownfish.md) 2–2,4 %, [Gelber Segelflossendoktor](../saltwater/yellow_tang.md) 0,84–1 %, [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) 1,3–1,6 %, [Grünes Schwalbenschwänzchen](../saltwater/green_chromis.md) 2,4–2,8 %, [Gelbschwanz-Demoiselle](../saltwater/yellowtail_damsel.md) 1,7–2 %, [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) 0,51–0,6 %, [Zwergseepferdchen](../saltwater/dwarf_seahorse.md) 0,67–0,8 %, [Mandarinfisch](../saltwater/mandarinfish.md) 0,51–0,6 %, [Banggai-Kardinalbarsch](../saltwater/banggai_cardinal.md) 0,67–0,8 %, [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) 1–1,2 %, [Mexikanische Turboschnecke](../saltwater/turbo_snail.md) 8,9–11 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 8,9–11 %, [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) 6–6,9 %, [Feuergarnele](../saltwater/fire_shrimp.md) 1,8–2,1 % |
 | In lauwarmen Ozeanen | [Gelbe Wächtergrundel](../saltwater/yellow_watchman_goby.md) 1,9–2,3 %, [Grünes Schwalbenschwänzchen](../saltwater/green_chromis.md) 3,2–3,8 %, [Gelbschwanz-Demoiselle](../saltwater/yellowtail_damsel.md) 3,8–4,5 %, [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) 1,3–1,5 %, [Juwelen-Fahnenbarsch](../saltwater/lyretail_anthias.md) 0,63–0,76 %, [Garibaldi-Riffbarsch](../tankmates/garibaldi.md) 1,3–1,5 %, [Mexikanische Turboschnecke](../saltwater/turbo_snail.md) 11–13 %, [Blaubein-Einsiedlerkrebs](../saltwater/hermit_crab.md) 13–15 %, [Weißband-Putzergarnele](../saltwater/cleaner_shrimp.md) 1,8–2,1 %, [Feuergarnele](../saltwater/fire_shrimp.md) 0,73–0,86 % |
+| Neben Wasser | [Daphnien](../food/daphnia_barrel.md) 10 %, [Tubifex](../food/tubifex_dish.md) 8 % |
 
 ## Angeln
 
@@ -85,7 +86,9 @@ die [Biom-Tags](../settings.md)).
 * [Turmdeckelschnecke](../invertebrates/trumpet_snail.md): Schaufel auf Schlamm in Mangrovensümpfen (8 %).
 * [Mückenlarven](../food.md): Schlamm abbauen in Sümpfen (4 %).
 * [Tubifex](../food/tubifex_dish.md): Schlamm abbauen in Sümpfen (5 %).
-* [Daphnien](../food/daphnia_barrel.md): Glasflasche mit Wasser in Sümpfen (8 %).
+* [Daphnien](../food/daphnia_barrel.md): Glasflasche mit Wasser in Sümpfen (12 %).
+* [Daphnien](../food/daphnia_barrel.md): Glasflasche mit Wasser neben Wasser (2 %).
+* [Tubifex](../food/tubifex_dish.md): Schlamm abbauen neben Wasser (1 %).
 * [Artemia-Zysten](../food/fry_food.md): Sand abbauen (4 %).
 * [Betta](../bettas.md): spawnt in Sümpfen (Spawn-Gewicht 8).
 * [Betta imbellis](../bettas/betta_imbellis.md): spawnt in Sümpfen (Spawn-Gewicht 8).
@@ -555,6 +558,7 @@ die [Biom-Tags](../settings.md)).
 | [Hechtkraut](../plants/pond/pickerelweed.md) | 1 | 4 |
 | [Wasserfeder](../plants/pond/water_violet.md) | 1 | 4 |
 | [Tannenwedel](../plants/pond/mares_tail.md) | 1 | 4 |
+| [Daphnien](../food/daphnia_barrel.md) | 2 | 3 |
 | [Gelber Segelflossendoktor](../saltwater/yellow_tang.md) | 2 | 9 |
 | [Gestreiftes Seepferdchen](../saltwater/lined_seahorse.md) | 2 | 7 |
 | [Zwergseepferdchen](../saltwater/dwarf_seahorse.md) | 2 | 5 |
@@ -605,6 +609,8 @@ die [Biom-Tags](../settings.md)).
 | Experte | [Artemia-Ansatz](../food/fry_food.md) | 1 | 4 |
 | Experte | [Grünwasser-Ansatz](../food/daphnia_barrel.md) | 1 | 3 |
 | Experte | [Rotatorien-Kultur](../food/plankton.md) | 1 | 5 |
+| Experte | [Daphnien](../food/daphnia_barrel.md) | 2 | 3 |
+| Experte | [Tubifex](../food/tubifex_dish.md) | 2 | 3 |
 | Experte | [Roter Tigerlotus](../plants/red_tiger_lotus.md) | 1 | 5 |
 | Experte | [Cryptocoryne „Flamingo“](../plants/cryptocoryne_flamingo.md) | 1 | 5 |
 | Experte | [Bucephalandra „Blue“](../plants/bucephalandra_blue.md) | 1 | 5 |

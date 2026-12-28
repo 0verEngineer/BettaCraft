@@ -103,7 +103,8 @@ and the expected offspring. A warning shows while there are eggs or young animal
 
 ![The water tab](../images/menu_water.png)
 
-Two groups with a caption each. **Values:** the volume, TDS and pH, the evaporation (and the open top blocks)
+Two groups with a caption each. **Values:** the volume, the **water target** (what the [hired aquarist](../getting_started/hired_aquarist.md)
+tops up to; **Use level now** sets the level of now, **Automatic** sets it back), TDS and pH, the evaporation (and the open top blocks)
 and the [oxygen](oxygen.md) with a bar (the white mark is saturation; hold the mouse over it for what it tends to and why:
 exchange and use). **Quality:** the [water quality](water_quality.md) with a bar (the red mark is where the animals
 start to suffer, the yellow one where the water turns poor; hold the mouse over it for the levels), how fast it drops and why

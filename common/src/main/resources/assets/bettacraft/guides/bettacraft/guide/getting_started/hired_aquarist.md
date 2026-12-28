@@ -44,12 +44,13 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 * **Chests next to the basin** (any side, also diagonally; barrels and the storage of other mods too) hold what he needs:
   the **food** for the tanks, the **cuttings** he brings back, and his **wage**.
 * Water for the water changes comes from a **reservoir**, a pipe, another mod's tank or a water source **next to the
-  basin** (salt water for salt tanks). For fresh-water tanks he also walks to a **water source within 8 blocks** of the
-  basin (a pool, a stream's source, a water-filled slab or fence) and fetches it there; he needs no bucket for it. An
-  endless source (a water block with two more next to it) stays; a single water block or a water-filled block is used up,
-  as your own bucket would use it up. Salt and brackish tanks never take tap water: they need a reservoir or pipe with water
-  of their salt next to the basin. Without water he says what is missing ("put a water block, a reservoir or a pipe right next
-  to my breeding basin at ..., or have a water source within 8 blocks of it"; for a salt tank that it needs salt water).
+  basin** (salt water for salt tanks). For fresh-water tanks he also walks to **endless water within 16 blocks** of the
+  basin, also up and down (a pool of at least 2 x 2 water blocks; server config <Setting key="hiredAquarist.foodRange"/>) and fetches it
+  there; he needs no bucket for it. A **single** water block or a water-filled slab he never uses up: he says so and where it is.
+  Salt and brackish tanks never take tap water for a water change: they need a reservoir or pipe with water of their salt next
+  to the basin (topping up after evaporation is plain water, see below). Without water he says what is missing ("put a water
+  block, a reservoir or a pipe right next to my breeding basin at ..., or have a water source within 16 blocks of it"; for a salt
+  tank that it needs salt water).
 * **Wage:** every morning **1 emerald**, or **3 pieces of food** (bread, cooked fish ...) when there is no emerald. The
   first day is free. Without his wage he works at **half speed**; after **3 days** without wage (or without a bed and a
   basin) he leaves.
@@ -64,7 +65,7 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 | Task | What he does | Level 1 / 2 / 3 |
 |---|---|---|
 | Feeding | takes food from the chests (live food first, several kinds in turn) and feeds every tank; not tanks with their own feeder | once / twice / three times a day |
-| Water change | carries water from the reservoir at the basin (or a water source nearby) and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad; in a small tank (less than a bucket) in whole **bottles** of 250 mB, at least one, never below the minimum fill | 15 / 25 / 35 % |
+| Water change | carries water from the reservoir at the basin (or a water source nearby) and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad; in a small tank (less than a bucket) in whole **bottles** of 250 mB, at least one, never below the minimum fill. Once a day he also **tops the water up** to the tank's water target (see below) | 15 / 25 / 35 % |
 | Algae | scrapes the algae off the glass | from 50 / 30 / 15 % algae |
 | Plants | thins out floating plants and trims grown aquarium plants; plants and cuttings go into the chest | from 90 / 75 / 60 % cover, full-grown / nearly / half-grown plants |
 | Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks), in **empty fish bags** (or buckets) from his chests that he brings back empty; without any he tells you and the young stay (setting <Setting key="features.aquaristNpc.bags"/>) | 2 / 4 / 8 per trip |
@@ -90,13 +91,49 @@ them (full, wrong water) or into a chest as a filled fish bag when even that fai
 
 ![His menu](../images/hired_aquarist_menu.png)
 
+## Topping up the water
+
+Evaporation lowers the water of open tanks. With his task Water he **tops every tank up once a day** to its **water target**
+(when it is more than 2 %, at least a bottle, below it), with plain water, also a salt water tank (the salt stays in the tank).
+The tab **Water** of the [tank menu](../aquarium/menu.md) shows the target:
+
+* **Automatic** (default): full; a paludarium or terrarium up to the top of its water part, so the land stays dry; once you
+  filled the tank by hand or through pipes, the level you filled it to.
+* **Use level now** sets the level of now as the target (rounded up to whole bottles); **Automatic** sets it back.
+* A level sensor at the tank sets its own target; with a water change controller that tops the tank off he leaves it to the
+  controller. Setting <Setting key="features.aquaristNpc.topUp"/>.
+
+## What he uses near his workplace
+
+Everything within **16 blocks** of his breeding basin, also 16 up and down (<Setting key="hiredAquarist.foodRange"/>, 8 to 32), as long as he
+finds a way there:
+
+| Block | What he does |
+|---|---|
+| [Food bench](../food/food_bench.md) | crafts there; culture jars only on the bench |
+| [Larva tub](../food/larva_tub.md), [artemia hatchery](../food/artemia_hatchery.md) | harvests, refills (also with plant trimmings) |
+| [Food maker](../food/food_maker.md) | takes the food out, takes the empty bottles out, loads a batch |
+| [Daphnia barrel](../food/daphnia_barrel.md), [tubifex dish](../food/tubifex_dish.md) | water, starter, food (yeast he crafts, green water he sets up), harvest |
+| Furnace, smoker | dried kelp, mosquito larvae, salt (level 3) |
+| Composter | plant trimmings in, bone meal out (<Setting key="features.aquaristNpc.plantFood"/>) |
+| Water | bottles and buckets for the food, water for the tanks |
+
+* **Plant trimmings:** what he trims goes into his plant chest. With his food making he takes ingredients from it too (the kind
+  he has most of first): organic matter for the larva tub, tubifex food, hay infusion, compost.
+* **Filter mulm:** a tank with an internal, corner, sponge or external filter and no filter of its own media he washes out at
+  most every three days: one mulm (two with many animals) into his chest, food for a tubifex dish
+  (<Setting key="features.aquaristNpc.filterMulm"/>). His gravel vacuum now and then brings up tubifex.
+* **No food:** an empty chest he names with its place; food that no animal of a tank eats he names with the animals and what
+  they want, e.g. "Nothing in my chest suits the animals of Tank "Reef" (12, 64, -30). 2 Leopard Geckos want Crickets, Fruit Flies."
+
 ## How he gets around
 
 * He walks to a **place to stand** next to his basin, his chest, a water source or a tank: a free place with floor under it, room
   for him (two blocks high) and a free view of the block or the glass, within reach. Of all of them he takes the best one he
   **can reach**; a raised basin at a wall or a tank whose back is built up is no problem as long as one side is free.
 * **Doors:** he opens **wooden doors, fence gates** and the **wooden trapdoor** on top of a ladder on his way and shuts each
-  one behind him (one that was open stays open). Iron doors and iron trapdoors stay shut: build him a wooden one.
+  one behind him as soon as he is through, also one that was open before; both wings of a double door together. Iron doors
+  and iron trapdoors stay shut: build him a wooden one.
 * **Ladders:** he climbs **ladders, vines, scaffolding** (and the ladders of other mods) up and down, also through a wooden
   trapdoor at the top that lies against the ladder. Where stairs lead there too, he takes the stairs.
 * **No way:** when he finds no way (also not with a second, longer search for long detours), he does not walk against the

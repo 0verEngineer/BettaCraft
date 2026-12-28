@@ -4,6 +4,8 @@ navigation:
   icon: bettacraft:ro_water_bucket
   parent: aquarium.md
   position: 38
+item_ids:
+  - bettacraft:water_canister
 ---
 
 # Water as a fluid
@@ -27,3 +29,19 @@ Refined Storage, Mekanism, Create ...) keep them apart from water:
 * RO water comes from the [reverse osmosis unit](../equipment/reverse_osmosis.md), sea water from the ocean or from water
   and [sea salt](../saltwater/water.md).
 * The [reverse osmosis unit](../equipment/reverse_osmosis.md) also takes sea water: the membrane holds the salt back.
+
+## Water canister
+
+<ItemImage id="bettacraft:water_canister" scale="2" />
+
+The **water canister** (stainless steel and plastic; dried kelp blocks while no mod has plastic) holds **two buckets** of water.
+Right-click water to fill a bucket's worth: **plain water** everywhere, also in a swamp and at sea; **sneak** there for swamp
+water or salt water, as with a bottle or a bucket. One kind of water at a time; the bar under it shows how full it is.
+Right-click a tank to pour a bucket's worth in, a block to place it as water, a reverse osmosis unit to feed it
+(setting <Setting key="features.liveFood.plainWater"/>).
+
+## Obtaining
+
+Crafting:
+
+<RecipesFor id="bettacraft:water_canister" />

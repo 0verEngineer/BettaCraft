@@ -31,11 +31,11 @@ input slots; after a batch (10 seconds) the food lies in the output slot.
 
 | Food | Batch | Ingredients |
 |---|---|---|
-| Betta pellets | 12 | raw fish, wheat, dried kelp |
-| [Fish flakes](food_variety.md) | 12 | raw fish, wheat, kelp, sugar |
+| Betta pellets | 12 | a protein (raw fish, seafood, worms, insects, tubifex, daphnia, artemia, an egg<Tech>, `#bettacraft:food_protein`</Tech>), wheat, dried kelp |
+| [Fish flakes](food_variety.md) | 12 | a protein, wheat, kelp, sugar |
 | [Food granules](food_variety.md) | 12 | a protein (spider eye, raw fish, worms, mosquito larvae or artemia nauplii<Tech>, `#bettacraft:granule_protein`</Tech>), 2 wheat, dried kelp |
-| Algae wafers | 8 | 2 dried kelp, a vegetable (carrot, pumpkin, melon, beetroot), wheat |
-| [Shrimp food](food_variety.md) | 8 | kelp, a vegetable, bone meal |
+| Algae wafers | 8 | 2 dried kelp, a vegetable (carrot, pumpkin, melon, beetroot) or 4 plant trimmings, wheat |
+| [Shrimp food](food_variety.md) | 8 | kelp, a vegetable or 4 plant trimmings, bone meal |
 | [Fry powder](fry_food.md) | 8 | egg, wheat |
 | [Frozen food](food_variety.md) | 4 | 4 mosquito larvae, artemia nauplii or daphnia, and ice (also packed or blue ice, snow) |
 

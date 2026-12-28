@@ -32,11 +32,11 @@ ihre vier Eingänge; nach einer Portion (10 Sekunden) liegt das Futter in der Au
 
 | Futter | Portion | Zutaten |
 |---|---|---|
-| Betta-Pellets | 12 | roher Fisch, Weizen, getrockneter Seetang |
-| [Flockenfutter](food_variety.md) | 12 | roher Fisch, Weizen, Seetang, Zucker |
+| Betta-Pellets | 12 | ein Eiweiß (roher Fisch, Meeresfrüchte, Würmer, Insekten, Tubifex, Daphnien, Artemia, ein Ei<Tech>, `#bettacraft:food_protein`</Tech>), Weizen, getrockneter Seetang |
+| [Flockenfutter](food_variety.md) | 12 | ein Eiweiß, Weizen, Seetang, Zucker |
 | [Granulatfutter](food_variety.md) | 12 | ein Eiweiß (Spinnenauge, roher Fisch, Würmer, Mückenlarven oder Artemia-Nauplien<Tech>, `#bettacraft:granule_protein`</Tech>), 2 Weizen, getrockneter Seetang |
-| Futtertabletten | 8 | 2 getrockneter Seetang, ein Gemüse (Karotte, Kürbis, Melone, Rote Bete), Weizen |
-| [Garnelenfutter](food_variety.md) | 8 | Seetang, ein Gemüse, Knochenmehl |
+| Futtertabletten | 8 | 2 getrockneter Seetang, ein Gemüse (Karotte, Kürbis, Melone, Rote Bete) oder 4 Pflanzenreste, Weizen |
+| [Garnelenfutter](food_variety.md) | 8 | Seetang, ein Gemüse oder 4 Pflanzenreste, Knochenmehl |
 | [Staubfutter](fry_food.md) | 8 | Ei, Weizen |
 | [Frostfutter](food_variety.md) | 4 | 4 Mückenlarven, Artemia-Nauplien oder Daphnien und Eis (auch Packeis, Blaueis, Schnee) |
 
