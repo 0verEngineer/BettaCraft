@@ -217,6 +217,8 @@ public final class WildTables {
 
     /** M26: mud broken in a swamp drops tubifex worms (the start of a tubifex dish; loot modifier, datagen). */
     public static final float MUD_TUBIFEX_CHANCE = 0.05F;
+    /** M84.2 (F9 d): mud broken anywhere drops tubifex now and then (features.liveFood.wildStarters). */
+    public static final float MUD_TUBIFEX_ANYWHERE_CHANCE = 0.01F;
 
     /**
      * M22.3: the wild coral colonies of the warm ocean reefs (one species per colony; the common soft corals more often than

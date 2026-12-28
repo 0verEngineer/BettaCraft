@@ -827,7 +827,9 @@ public class AquaristEntity extends PathfinderMob {
         if (!job.atWorkplace()) {
             complainUnreachable(level, AquaristWork.tank(level, this, job.tank()), from);
         } else {
-            String kind = job.kind() == AquaristWork.Kind.FOOD_WORK ? "unreachable_bench" : job.kind() == AquaristWork.Kind.FOOD_FURNACE ? "unreachable_furnace"
+            // M84.2: a food device away from the bench (a tub in the basement, a composter) is named as such, not as a furnace
+            boolean furnace = job.at() != null && level.getBlockEntity(job.at()) instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+            String kind = job.kind() == AquaristWork.Kind.FOOD_WORK ? "unreachable_bench" : job.kind() == AquaristWork.Kind.FOOD_FURNACE ? furnace ? "unreachable_furnace" : "unreachable_device"
                     : job.at() != null ? "unreachable_water"
                     : "chest".equals(key) ? "unreachable_chest" : "unreachable_workplace";
             BlockPos where = target != null ? target : workplace != null ? workplace : from;
@@ -1644,6 +1646,7 @@ public class AquaristEntity extends PathfinderMob {
             a.put("furnace_loads", fl);
         }
         a.put("bag", bag.serializeNBT(registryAccess()));
+        if (!doors.open().isEmpty()) a.put("open_doors", doors.save()); // M84.2 (point 11)
         if (waterMb > 0) {
             a.putInt("water_mb", waterMb);
             a.putBoolean("tap_water", tapWater);
@@ -1729,6 +1732,7 @@ public class AquaristEntity extends PathfinderMob {
             if (pos.isPresent() && res.isPresent()) furnaceLoads.put(pos.get(), res.get());
         }
         if (a.contains("bag")) bag.deserializeNBT(registryAccess(), a.getCompound("bag"));
+        doors.load(a.getList("open_doors", Tag.TAG_LONG)); // M84.2 (point 11): he closes them in his first tick
         waterMb = Math.max(0, a.getInt("water_mb"));
         tapWater = a.getBoolean("tap_water");
         waterValues = a.contains("water_values") ? WaterValues.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, a.get("water_values")).result().orElse(null) : null;

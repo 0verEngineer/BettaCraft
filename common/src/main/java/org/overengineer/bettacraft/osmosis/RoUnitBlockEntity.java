@@ -275,7 +275,13 @@ public class RoUnitBlockEntity extends BlockEntity implements org.overengineer.b
 
     public boolean accepts(ItemStack s) {
         return s.is(ModItems.RO_MEMBRANE.get()) || s.is(ModItems.RO_PREFILTER.get()) || s.is(Items.WATER_BUCKET) || s.is(ModItems.SEA_WATER_BUCKET.get())
-                || s.is(Items.BUCKET);
+                || s.is(Items.BUCKET) || bottle(s) || s.getItem() instanceof org.overengineer.bettacraft.containers.WaterCanisterItem
+                && org.overengineer.bettacraft.containers.WaterCanisterItem.water(s) >= 1000;
+    }
+
+    /** M84.2 (F4 d): a bottle of plain, swamp or salt water (a quarter bucket; the membrane holds salt and swamp back alike). */
+    private static boolean bottle(ItemStack s) {
+        return org.overengineer.bettacraft.tank.TankInteractions.waterBottle(s) || s.is(ModItems.SWAMP_WATER_BOTTLE.get()) || s.is(ModItems.SALT_WATER_BOTTLE.get());
     }
 
     public void use(Player player, InteractionHand hand, ItemStack stack) {
@@ -299,6 +305,20 @@ public class RoUnitBlockEntity extends BlockEntity implements org.overengineer.b
             pure -= 1000;
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(ModItems.RO_WATER_BUCKET.get())));
             level.playSound(null, worldPosition, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+        } else if (bottle(stack) || stack.getItem() instanceof org.overengineer.bettacraft.containers.WaterCanisterItem) {
+            // M84.2 (F4 d): bottles of swamp or salt water and the water canister feed it too (the bottle comes back)
+            boolean canister = !bottle(stack);
+            int mb = canister ? 1000 : 250;
+            if (feed + mb > FEED_CAPACITY) {
+                player.displayClientMessage(Component.translatable("message.bettacraft.ro.feed_full").withStyle(ChatFormatting.GOLD), true);
+                return;
+            }
+            feed += mb;
+            if (canister) {
+                if (!player.getAbilities().instabuild) org.overengineer.bettacraft.containers.WaterCanisterItem.set(stack,
+                        org.overengineer.bettacraft.containers.WaterCanisterItem.water(stack) - mb, org.overengineer.bettacraft.containers.WaterCanisterItem.kind(stack));
+            } else if (!player.getAbilities().instabuild) player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
+            level.playSound(null, worldPosition, canister ? SoundEvents.BUCKET_EMPTY : SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         } else {
             if (feed + 1000 > FEED_CAPACITY) {
                 player.displayClientMessage(Component.translatable("message.bettacraft.ro.feed_full").withStyle(ChatFormatting.GOLD), true);

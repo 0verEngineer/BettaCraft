@@ -55,6 +55,14 @@ public final class TankInteractions {
         if (r != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return r;
         r = org.overengineer.bettacraft.fertilizer.Fertilizer.useOnTank(stack, level, pos, player, hand); // M37: a portion of fertilizer
         if (r != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) return r;
+        // M84.2 (F4): the water canister pours a bucket's worth in (empty: nothing to do here)
+        if (stack.getItem() instanceof org.overengineer.bettacraft.containers.WaterCanisterItem) {
+            if (org.overengineer.bettacraft.containers.WaterCanisterItem.water(stack) < org.overengineer.bettacraft.containers.WaterCanisterItem.PORTION)
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            org.overengineer.bettacraft.containers.WaterCanisterItem.pourIntoTank((ServerLevel) level, pos, player, stack);
+            return ItemInteractionResult.CONSUME;
+        }
         // M79.9: bottles change a quarter bucket (small tanks with animals: a bucket would go below the minimum fill)
         boolean bottleIn = waterBottle(stack) || stack.is(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get())
                 || stack.is(org.overengineer.bettacraft.registry.ModItems.SWAMP_WATER_BOTTLE.get());
@@ -100,6 +108,7 @@ public final class TankInteractions {
             } else {
                 changeWater(server, controller, mb, sea ? Salinity.SEA : 0.0F);
             }
+            tank.setFillMark(tank.waterMb()); // M84.2 (F5 a): the level after a filling by hand
             if (hadWater && qualityBefore < WaterQuality.GOOD_FROM && tank.waterQuality() > qualityBefore) {
                 org.overengineer.bettacraft.progression.Progress.award(player, org.overengineer.bettacraft.progression.Progress.WATER_CHANGE,
                         Math.round(tank.waterQuality() * 100));

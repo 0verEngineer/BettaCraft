@@ -93,8 +93,18 @@ public final class AquaristWork {
     static final double[] WATER_SHARE = {0.15, 0.25, 0.35};
     /** M80.3 (F11): a bottle of water (as the player's, M79.9) and a bucket; a change of less than a bucket goes in whole bottles. */
     public static final int BOTTLE_MB = 250, BUCKET_MB = 1000;
-    /** M80.3 (F7): how far from his workplace he fetches water from a water source block. */
+    /** M80.3 (F7): how far from his workplace he fetched water from a water source block (M84.2: {@link #range()}). */
     public static final int WATER_RADIUS = 8;
+    /** M84.2 (F13): days between two filter washes of a tank, and the inhabitants from which the filter gives a second mulm. */
+    static final long MULM_EVERY = 3 * 24000L;
+    static final int MULM_CROWDED = 8;
+    /** M84.2 (F9 f): the chance that his gravel vacuum brings up tubifex at a water change. */
+    static final double VACUUM_TUBIFEX = 0.05;
+
+    /** M84.2 (point 8): blocks around his workplace, also up and down, in which he uses the food devices, furnaces and water. */
+    public static int range() {
+        return ServerConfig.getOr(ServerConfig.AQUARIST_FOOD_RANGE, 16);
+    }
     /** Young he carries per trip, for the levels 1, 2, 3. */
     static final int[] YOUNG_PER_TRIP = {2, 4, 8};
     /** Most plants he trims at one visit. */
@@ -210,6 +220,52 @@ public final class AquaristWork {
         long last = t.lastWaterChange() >= 0 ? t.lastWaterChange() : t.lastFreshWater();
         long interval = WaterChangerBlockEntity.defaultInterval() * 24000L;
         return last < 0 || now - last >= interval || t.waterQuality() < 0.5F;
+    }
+
+    /** M84.2 (point 3): the key of his top-up in the tank's record of his work. */
+    static final String TOP_UP = "water_top_up";
+
+    /**
+     * M84.2 (point 3, F5): the mB he tops this tank up today (0: not due): once a day, when the level is more than 2 % (at least a
+     * bottle) below its {@link org.overengineer.bettacraft.tank.TankWaterTarget target}; never above it; not where a water change
+     * controller tops it off through a level sensor; whole bottles in a small tank.
+     */
+    public static long topUpDue(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
+        if (!Features.enabled(Feature.AQUARIST_TOP_UP) || npc.taskLevel(AquaristTask.WATER) <= 0 || !npc.mayDo(c.getTank().id(), AquaristTask.WATER)) return 0;
+        TankData t = c.getTank();
+        if (t.waterMb() <= 0 || t.capacityMb() <= 0) return 0;
+        long now = level.getGameTime(), mine = t.aquaristDone(TOP_UP);
+        if (mine != Long.MIN_VALUE && now - mine < 24000L && now >= mine) return 0;
+        if (org.overengineer.bettacraft.tank.TankWaterTarget.toppedByController(level, c)) return 0;
+        long missing = Math.min(org.overengineer.bettacraft.tank.TankWaterTarget.mb(level, c) - t.waterMb(),
+                org.overengineer.bettacraft.terrarium.WaterLimit.room(level, c));
+        if (missing < Math.max(BOTTLE_MB, Math.round(t.capacityMb() * 0.02))) return 0;
+        if (inBottles(t, npc.taskLevel(AquaristTask.WATER))) missing = missing / BOTTLE_MB * BOTTLE_MB;
+        return Math.max(0, missing);
+    }
+
+    /**
+     * M84.2: what one water trip does at a tank: {@code change} mB out and in again (a water change), {@code top} mB more in (the
+     * top-up); {@code fresh}: plain water (tap water, a water source); else water of the tank's salinity from a store. A salt tank
+     * gets its water change with salt water and its top-up with plain water on a trip of its own (the salt stays in the tank).
+     */
+    public record WaterTrip(long change, long top, boolean fresh) {
+        public boolean any() {
+            return change > 0 || top > 0;
+        }
+
+        public long total() {
+            return change + top;
+        }
+    }
+
+    public static WaterTrip waterTrip(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
+        TankData t = c.getTank();
+        long change = waterDue(level, npc, c) ? waterAmount(t, npc.taskLevel(AquaristTask.WATER)) : 0;
+        long top = topUpDue(level, npc, c);
+        boolean tap = takesTapWater(t);
+        if (change > 0 && !tap) top = 0;
+        return new WaterTrip(change, top, change <= 0 || tap);
     }
 
     /**
@@ -350,14 +406,16 @@ public final class AquaristWork {
             jobs.add(new Job(Kind.TEND, best.getTank().id()));
             at = best.getBlockPos();
         }
-        // one water change per round: water at the workplace, else (M80.3, F7) a water source within WATER_RADIUS of it
+        // one water trip per round (M84.2: a water change, a top-up or both): water at the workplace, else (M80.3, F7) a water source
+        // within range() of it (M84.2: endless water only, a single water block is not used up)
         for (TankBlockEntity c : tanks) {
-            if (!waterDue(level, npc, c)) continue;
+            WaterTrip trip = waterTrip(level, npc, c);
+            if (!trip.any()) continue;
             BlockPos source = null;
-            if (sourceWater(level, npc, c.getTank(), 1, false) <= 0) {
-                source = nearWater(level, npc, c.getTank());
+            if (sourceWater(level, npc, trip.fresh(), c.getTank().salinity(), 1, false) <= 0) {
+                source = trip.fresh() ? nearWater(level, npc) : null;
                 if (source == null) {
-                    complainNoWater(level, npc, c);
+                    complainNoWater(level, npc, c, trip.fresh());
                     break;
                 }
                 if (npc.unreachableNow(level, "water")) break;
@@ -411,6 +469,7 @@ public final class AquaristWork {
         if (n.plan() != null && !n.plan().fills.isEmpty() && n.plan().water != null) out.add(new Job(Kind.FOOD_FILL, null, null, n.plan().water));
         out.add(new Job(Kind.FOOD_WORK, null, null, n.bench().getFirst()));
         if (n.plan() != null) for (BlockPos f : n.plan().furnaces()) out.add(new Job(Kind.FOOD_FURNACE, null, null, f));
+        for (BlockPos d : n.remote()) out.add(new Job(Kind.FOOD_FURNACE, null, null, d)); // M84.2: tubs and food makers away from the bench
         return out;
     }
 
@@ -480,16 +539,27 @@ public final class AquaristWork {
         return !s.isEmpty() && (s.is(ModTags.BETTA_FOOD) || org.overengineer.bettacraft.terrarium.TerrariumFood.isFood(s));
     }
 
-    /** Takes food from the chests at the workplace: a few items of each kind (live food first, up to four kinds). */
+    /**
+     * Takes food from the chests at the workplace: a few items of each kind, up to four kinds. M84.2 (F6 a): first the kinds an animal of
+     * a tank due for feeding eats (live food first), then the rest; it took the first four kinds before (four kinds of live food left
+     * the turtle food in the chest). No food at all: he says where his chest is.
+     */
     static void fetchFood(ServerLevel level, AquaristEntity npc) {
-        int tanks = Math.max(1, tanks(level, npc).size());
+        List<TankBlockEntity> all = tanks(level, npc);
+        int tanks = Math.max(1, all.size());
+        List<Entity> eaters = new ArrayList<>();
+        for (TankBlockEntity c : all) if (feedDue(level, npc, c)) eaters.addAll(eaters(level, c));
+        java.util.function.Predicate<ItemStack> wanted = s -> eaters.stream().anyMatch(e -> AquaristCook.eats(e, s));
         int kinds = 0;
         Set<net.minecraft.world.item.Item> seen = new HashSet<>();
-        for (boolean live : new boolean[]{true, false}) {
+        for (int pass = 0; pass < 4; pass++) {
+            boolean live = pass % 2 == 0, needed = pass < 2;
             for (IItemHandler h : chests(level, npc)) {
                 for (int i = 0; i < h.getSlots() && kinds < 4; i++) {
                     ItemStack s = h.getStackInSlot(i);
                     if (!isTankFood(s) || s.is(ModTags.LIVE_FOOD) != live || seen.contains(s.getItem())) continue;
+                    if (!eaters.isEmpty() && wanted.test(s) != needed) continue;
+                    if (eaters.isEmpty() && !needed) continue;
                     int want = Math.min(s.getCount(), FOOD_PER_TANK * tanks);
                     ItemStack sim = h.extractItem(i, want, true);
                     if (sim.isEmpty()) continue;
@@ -504,8 +574,71 @@ public final class AquaristWork {
                 }
             }
         }
-        if (kinds == 0) npc.complain(level, "no_food", null);
-        else npc.swingWork(level, npc.workplace());
+        if (kinds == 0) {
+            BlockPos at = npc.chest() != null ? npc.chest() : npc.workplace() != null ? npc.workplace() : npc.blockPosition();
+            npc.complain(level, "no_food_chest", "no_food", net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.no_food_chest",
+                    org.overengineer.bettacraft.util.Places.of(at)), null);
+        } else npc.swingWork(level, npc.workplace());
+    }
+
+    /** M84.2 (F6 a): the animals of a tank that eat from his hand: fish and terrarium animals living in it. */
+    static List<Entity> eaters(ServerLevel level, TankBlockEntity c) {
+        return TankInhabitants.liveInhabitants(level, c.getTank());
+    }
+
+    /** M84.2 (F6 a): examples of the food of each kind, by which he names what an animal wants. */
+    static List<ItemStack> foodExamples() {
+        List<ItemStack> out = new ArrayList<>();
+        for (var it : List.of(org.overengineer.bettacraft.registry.ModItems.BETTA_PELLETS, org.overengineer.bettacraft.registry.ModItems.FISH_FLAKES,
+                org.overengineer.bettacraft.registry.ModItems.FOOD_GRANULES, org.overengineer.bettacraft.registry.ModItems.ALGAE_WAFER,
+                org.overengineer.bettacraft.registry.ModItems.SHELL_FOOD, org.overengineer.bettacraft.registry.ModItems.FROZEN_MOSQUITO_LARVAE,
+                org.overengineer.bettacraft.registry.ModItems.FROZEN_DAPHNIA, org.overengineer.bettacraft.registry.ModItems.MOSQUITO_LARVAE,
+                org.overengineer.bettacraft.registry.ModItems.DAPHNIA, org.overengineer.bettacraft.registry.ModItems.INFUSORIA,
+                org.overengineer.bettacraft.registry.ModItems.FRY_POWDER, org.overengineer.bettacraft.registry.ModItems.CRICKETS,
+                org.overengineer.bettacraft.registry.ModItems.FRUIT_FLIES)) out.add(new ItemStack(it.get()));
+        for (var it : List.of(net.minecraft.world.item.Items.DANDELION, net.minecraft.world.item.Items.COD)) out.add(new ItemStack(it));
+        return out;
+    }
+
+    /**
+     * M84.2 (F6 a): what the animals of a tank want, per kind of animal (up to three, "and n more"): "2 Leopard Geckos: Crickets, Fruit
+     * Flies; 3 Corydoras: Food Granules, Algae Wafer, Frozen Daphnia", and what he has that is too big for them.
+     */
+    public static net.minecraft.network.chat.Component wants(List<Entity> animals, List<ItemStack> has) {
+        java.util.Map<EntityType<?>, List<Entity>> byKind = new java.util.LinkedHashMap<>();
+        for (Entity e : animals) byKind.computeIfAbsent(e.getType(), k -> new ArrayList<>()).add(e);
+        net.minecraft.network.chat.MutableComponent out = net.minecraft.network.chat.Component.empty();
+        int shown = 0;
+        List<ItemStack> examples = foodExamples();
+        for (var e : byKind.entrySet()) {
+            if (shown == 3) {
+                out.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.more", byKind.size() - 3));
+                break;
+            }
+            Entity one = e.getValue().getFirst();
+            net.minecraft.network.chat.MutableComponent foods = net.minecraft.network.chat.Component.empty();
+            int n = 0;
+            for (ItemStack f : examples) {
+                if (n >= 4 || !AquaristCook.eats(one, f)) continue;
+                if (n > 0) foods.append(", ");
+                foods.append(f.getHoverName().plainCopy());
+                n++;
+            }
+            net.minecraft.network.chat.MutableComponent big = net.minecraft.network.chat.Component.empty();
+            int b = 0;
+            for (ItemStack f : has) {
+                if (b >= 2 || f.isEmpty() || org.overengineer.bettacraft.food.FoodSize.fits(one, f) || !isTankFood(f)) continue;
+                if (b > 0) big.append(", ");
+                big.append(f.getHoverName().plainCopy());
+                b++;
+            }
+            if (shown > 0) out.append("; ");
+            out.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.kind", e.getValue().size(),
+                    one.getType().getDescription().plainCopy(), n > 0 ? foods : net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.unknown")));
+            if (b > 0) out.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.too_big", big));
+            shown++;
+        }
+        return out;
     }
 
     /** At a tank: the feeding, the algae, the plants and the look for warnings that are due. */
@@ -557,11 +690,20 @@ public final class AquaristWork {
             c.getTank().setAquaristDone(AquaristTask.FEED.id(), feedKey(level.getDayTime(), npc.taskLevel(AquaristTask.FEED)));
             TankCare.log(level, c, "log.bettacraft.aquarist.fed", npc.logName(), String.valueOf(used));
             level.playSound(null, c.getBlockPos(), SoundEvents.GENERIC_SPLASH, SoundSource.NEUTRAL, 0.3F, 1.6F);
-        } else if (!npc.hasFood()) {
-            npc.complain(level, "no_food", c);
-        } else {
-            // nobody eats what he has: counts as done for this feeding (he does not walk back and forth)
+        } else if (eaters(level, c).isEmpty()) {
+            // nobody here eats from his hand (small animals only, an empty tank): nothing to say
             c.getTank().setAquaristDone(AquaristTask.FEED.id(), feedKey(level.getDayTime(), npc.taskLevel(AquaristTask.FEED)));
+        } else {
+            // M84.2 (F6 a): nothing he has (or nothing at all) suits the animals: he says which animals want what, once a day per tank;
+            // counts as done for this feeding (he does not walk back and forth)
+            c.getTank().setAquaristDone(AquaristTask.FEED.id(), feedKey(level.getDayTime(), npc.taskLevel(AquaristTask.FEED)));
+            List<ItemStack> has = new ArrayList<>();
+            for (int i = 0; i < npc.bag().getSlots(); i++) if (!npc.bag().getStackInSlot(i).isEmpty()) has.add(npc.bag().getStackInSlot(i));
+            net.minecraft.network.chat.MutableComponent msg = net.minecraft.network.chat.Component.translatable(
+                    npc.hasFood() ? "message.bettacraft.aquarist.complaint.food_unsuited" : "message.bettacraft.aquarist.complaint.no_food_for",
+                    org.overengineer.bettacraft.util.Places.tank(c), wants(eaters(level, c), has));
+            if (AquaristCook.on(npc)) msg.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_making_hint"));
+            npc.complain(level, npc.hasFood() ? "food_unsuited" : "no_food", "food:" + c.getTank().id(), msg, c);
         }
     }
 
@@ -622,9 +764,13 @@ public final class AquaristWork {
 
     /** Takes (or with {@code simulate} only counts) up to {@code mb} of water that suits the tank from the workplace. */
     static long sourceWater(ServerLevel level, AquaristEntity npc, TankData t, long mb, boolean execute) {
+        return sourceWater(level, npc, takesTapWater(t), t.salinity(), mb, execute);
+    }
+
+    /** M84.2: {@code fresh}: plain water (a top-up, also of a salt tank); else water of {@code salinity} from a store. */
+    static long sourceWater(ServerLevel level, AquaristEntity npc, boolean fresh, float salinity, long mb, boolean execute) {
         BlockPos wp = npc.workplace();
         if (wp == null || mb <= 0) return 0;
-        boolean fresh = Salinity.kind(t.salinity()) == Salinity.Kind.FRESH || t.salinity() < Salinity.BRACKISH_FROM;
         long got = 0;
         for (IFluidHandler h : WaterSources.handlers(level, wp)) {
             if (got >= mb) break;
@@ -632,7 +778,7 @@ public final class AquaristWork {
             if (peek.isEmpty()) continue;
             WaterValues v = WaterValues.from(peek);
             float salt = v == null ? 0F : v.salinity();
-            if (fresh ? salt >= Salinity.BRACKISH_FROM : Math.abs(salt - t.salinity()) > 5F) continue;
+            if (fresh ? salt >= Salinity.BRACKISH_FROM : Math.abs(salt - salinity) > 5F) continue;
             if (!execute) {
                 got += peek.getAmount();
                 continue;
@@ -662,21 +808,19 @@ public final class AquaristWork {
      */
     @Nullable
     public static BlockPos nearWater(ServerLevel level, AquaristEntity npc, TankData t) {
+        return takesTapWater(t) ? nearWater(level, npc) : null;
+    }
+
+    /**
+     * M84.2 (F5 d, point 8): the endless water source nearest to his workplace within {@link #range()} (also up and down); a single
+     * water block he does not use up (null then). Remembered per aquarist: the last one is checked first (one block), a new search at
+     * most every five minutes or when it is gone; sections of the world without water are skipped at once.
+     */
+    @Nullable
+    public static BlockPos nearWater(ServerLevel level, AquaristEntity npc) {
         BlockPos wp = npc.workplace();
-        if (wp == null || !takesTapWater(t)) return null;
-        BlockPos best = null;
-        double bd = Double.MAX_VALUE;
-        int r = WATER_RADIUS;
-        for (BlockPos p : BlockPos.betweenClosed(wp.offset(-r, -r, -r), wp.offset(r, r, r))) {
-            double d = p.distSqr(wp);
-            if (d > (double) r * r || !level.isLoaded(p) || !isWaterSource(level.getBlockState(p))) continue;
-            if (!endlessWater(level, p)) d += 10000; // a single source only when there is no endless one
-            if (d < bd) {
-                bd = d;
-                best = p.immutable();
-            }
-        }
-        return best;
+        if (wp == null) return null;
+        return AquaristScan.water(level, npc, wp, range());
     }
 
     /** A water source (a water block or a water-filled block), not the glass of a tank and not a filter part. */
@@ -703,42 +847,46 @@ public final class AquaristWork {
 
     /** Takes up to {@code mb} of tap water from the water source at {@code at} (an endless one stays, a single one is used up). */
     static long sourceAt(ServerLevel level, AquaristEntity npc, TankData t, BlockPos at, long mb) {
-        if (!takesTapWater(t) || mb <= 0 || !level.isLoaded(at)) return 0;
-        var s = level.getBlockState(at);
-        if (!isWaterSource(s)) return 0;
-        if (endlessWater(level, at)) {
-            npc.addWater((int) mb, null);
-            return mb;
-        }
-        long got = Math.min(mb, BUCKET_MB);
-        if (s.is(net.minecraft.world.level.block.Blocks.WATER)) level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-        else if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))
-            level.setBlock(at, s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false), 3);
-        else return 0; // a source he cannot take (a block of another mod)
-        npc.addWater((int) got, null);
-        return got;
+        return takesTapWater(t) ? sourceAt(level, npc, at, mb) : 0;
+    }
+
+    /** M84.2 (F5 d): plain water from the endless water source at {@code at}; a single water block he leaves (it was used up before). */
+    static long sourceAt(ServerLevel level, AquaristEntity npc, BlockPos at, long mb) {
+        if (mb <= 0 || !level.isLoaded(at) || !isWaterSource(level.getBlockState(at)) || !endlessWater(level, at)) return 0;
+        npc.addWater((int) mb, null);
+        return mb;
     }
 
     /** M80.3 (F9): the complaint without water, saying what is missing (fresh: where to put water; salt: salt water from a store). */
     static void complainNoWater(ServerLevel level, AquaristEntity npc, @Nullable TankBlockEntity c) {
+        complainNoWater(level, npc, c, c == null || takesTapWater(c.getTank()));
+    }
+
+    /** M84.2: {@code fresh}: he needed plain water; a single water block near his workplace is named (he does not use it up). */
+    static void complainNoWater(ServerLevel level, AquaristEntity npc, @Nullable TankBlockEntity c, boolean fresh) {
         BlockPos wp = npc.workplace() != null ? npc.workplace() : npc.blockPosition();
         net.minecraft.network.chat.Component where = org.overengineer.bettacraft.util.Places.of(wp);
-        if (c != null && !takesTapWater(c.getTank())) {
+        BlockPos single = fresh ? AquaristScan.singleWater(level, wp, range()) : null;
+        if (single != null) {
+            npc.complain(level, "no_water_single", "no_water", net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.no_water_single",
+                    org.overengineer.bettacraft.util.Places.of(single), String.valueOf(range())), c);
+        } else if (!fresh) {
             npc.complain(level, "no_water_salt", "no_water", net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.no_water_salt",
                     org.overengineer.bettacraft.util.Places.tank(c), where), c);
         } else {
             npc.complain(level, "no_water_fresh", "no_water", net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.no_water_fresh",
-                    where, String.valueOf(WATER_RADIUS)), c);
+                    where, String.valueOf(range())), c);
         }
     }
 
     static void fetchWater(ServerLevel level, AquaristEntity npc, TankBlockEntity c, @Nullable BlockPos at) {
-        long want = waterAmount(c.getTank(), npc.taskLevel(AquaristTask.WATER));
+        WaterTrip trip = waterTrip(level, npc, c);
+        long want = trip.total();
         if (want <= 0) return;
         npc.pourBackWater(level);
-        long got = at != null ? sourceAt(level, npc, c.getTank(), at, want) : sourceWater(level, npc, c.getTank(), want, true);
+        long got = at != null ? trip.fresh() ? sourceAt(level, npc, at, want) : 0 : sourceWater(level, npc, trip.fresh(), c.getTank().salinity(), want, true);
         if (got <= 0) {
-            complainNoWater(level, npc, c);
+            complainNoWater(level, npc, c, trip.fresh());
             return;
         }
         npc.setWaterFor(c.getTank().id());
@@ -752,18 +900,33 @@ public final class AquaristWork {
         TankData t = c.getTank();
         int lvl = npc.taskLevel(AquaristTask.WATER);
         boolean bottles = inBottles(t, lvl);
-        long amount = Math.min(npc.waterMb(), waterAmount(t, lvl));
+        WaterTrip trip = waterTrip(level, npc, c);
+        long amount = Math.min(npc.waterMb(), trip.change());
         if (bottles) amount = amount / BOTTLE_MB * BOTTLE_MB; // M80.3 (F11): whole bottles only
-        if (amount <= 0) {
+        long top = Math.min(npc.waterMb() - amount, trip.top()); // M84.2 (point 3): the top-up comes with it
+        if (bottles) top = top / BOTTLE_MB * BOTTLE_MB;
+        if (amount <= 0 && top <= 0) {
             npc.pourBackWater(level);
             return;
         }
         WaterValues v = npc.waterValues();
-        TankInteractions.changeWater(level, c, -amount);
-        if (v == null) TankInteractions.changeWater(level, c, amount);
-        else TankInteractions.addWater(level, c, amount, v);
+        if (amount > 0) TankInteractions.changeWater(level, c, -amount);
+        if (v == null) TankInteractions.changeWater(level, c, amount + top);
+        else TankInteractions.addWater(level, c, amount + top, v);
+        npc.useWater((int) (amount + top));
+        if (top > 0) {
+            t.setAquaristDone(TOP_UP, level.getGameTime());
+            TankCare.log(level, c, bottles ? "log.bettacraft.aquarist.topped_up_bottles" : "log.bettacraft.aquarist.topped_up", npc.logName(),
+                    String.valueOf(top / BOTTLE_MB), String.valueOf(top));
+        }
+        filterMulm(level, npc, c);
+        if (amount <= 0) {
+            level.playSound(null, c.getBlockPos(), bottles ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.7F, 1.0F);
+            if (npc.waterMb() > 0) npc.pourBackWater(level);
+            return;
+        }
+        vacuum(level, npc, c);
         if (t.lastWaterChange() != level.getGameTime()) t.setLastWaterChange(level.getGameTime()); // water with values: still a change
-        npc.useWater((int) amount);
         t.setAquaristDone(AquaristTask.WATER.id(), level.getGameTime());
         if (bottles) {
             long n = amount / BOTTLE_MB;
@@ -775,6 +938,34 @@ public final class AquaristWork {
         }
         level.playSound(null, c.getBlockPos(), bottles ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.7F, 1.0F);
         if (npc.waterMb() > 0) npc.pourBackWater(level);
+    }
+
+    /**
+     * M84.2 (F13 a): a tank with internal, corner, sponge or external filters and no filter of its own media (multi-block filter,
+     * sump): at most every three days he washes them out: one mulm, two when many animals live in it; into his chest.
+     */
+    static void filterMulm(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
+        if (!Features.enabled(Feature.AQUARIST_FILTER_MULM)) return;
+        TankData t = c.getTank();
+        long now = level.getGameTime(), last = t.aquaristDone("filter_mulm");
+        if (last != Long.MIN_VALUE && now - last < MULM_EVERY && now >= last) return;
+        boolean simple = org.overengineer.bettacraft.tank.TankWater.internalFilters(level, t) > 0 || org.overengineer.bettacraft.tank.TankWater.cornerFilters(level, t) > 0
+                || !org.overengineer.bettacraft.tank.TankEquipment.filters(level, c).isEmpty();
+        boolean media = org.overengineer.bettacraft.filter.MultiblockFilter.serving(level, c)[0] > 0
+                || !org.overengineer.bettacraft.equipment.Sump.hosts(level, c).isEmpty();
+        if (!simple || media) return;
+        int n = TankInhabitants.liveInhabitants(level, t).size() + org.overengineer.bettacraft.critters.TankCritters.alive(t) >= MULM_CROWDED ? 2 : 1;
+        t.setAquaristDone("filter_mulm", now);
+        ItemStack mulm = new ItemStack(org.overengineer.bettacraft.registry.ModItems.MULM.get(), n);
+        org.overengineer.bettacraft.food.FoodBottles.store(level, c.getTank().max(), mulm, chests(level, npc));
+        TankCare.log(level, c, "log.bettacraft.aquarist.filter_mulm", npc.logName(), String.valueOf(n));
+    }
+
+    /** M84.2 (F9 f): his gravel vacuum at a water change now and then brings up tubifex (into his chest). */
+    static void vacuum(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
+        if (!Features.enabled(Feature.WILD_STARTERS) || level.getRandom().nextDouble() >= VACUUM_TUBIFEX) return;
+        org.overengineer.bettacraft.food.FoodBottles.store(level, c.getTank().max(), new ItemStack(org.overengineer.bettacraft.registry.ModItems.TUBIFEX.get()), chests(level, npc));
+        TankCare.log(level, c, "log.bettacraft.aquarist.vacuum_tubifex", npc.logName());
     }
 
     // ---- young
@@ -981,6 +1172,60 @@ public final class AquaristWork {
             if (h != null) return new ArrayList<>(List.of(h));
         }
         return chests(level, npc.workplace());
+    }
+
+    /**
+     * M84.2 (F8 g): where he takes the ingredients of his food making from: his chests, then his plant chest (the plant trimmings),
+     * the kind he has most of first.
+     */
+    public static List<IItemHandler> ingredientChests(ServerLevel level, AquaristEntity npc) {
+        List<IItemHandler> out = chests(level, npc);
+        IItemHandler plants = Features.enabled(Feature.AQUARIST_PLANT_FOOD) ? plantChest(level, npc) : null;
+        if (plants != null && !out.contains(plants)) out.add(sortedByCount(plants));
+        return out;
+    }
+
+    /** A view of a container whose slots come in the order of how much of their kind it holds (most first); extracting goes through. */
+    static IItemHandler sortedByCount(IItemHandler h) {
+        java.util.Map<net.minecraft.world.item.Item, Integer> total = new java.util.HashMap<>();
+        for (int i = 0; i < h.getSlots(); i++) {
+            ItemStack s = h.getStackInSlot(i);
+            if (!s.isEmpty()) total.merge(s.getItem(), s.getCount(), Integer::sum);
+        }
+        Integer[] order = new Integer[h.getSlots()];
+        for (int i = 0; i < order.length; i++) order[i] = i;
+        java.util.Arrays.sort(order, java.util.Comparator.comparingInt(i -> -total.getOrDefault(h.getStackInSlot(i).getItem(), 0)));
+        return new IItemHandler() {
+            @Override
+            public int getSlots() {
+                return order.length;
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return h.getStackInSlot(order[slot]);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return h.insertItem(order[slot], stack, simulate);
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return h.extractItem(order[slot], amount, simulate);
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return h.getSlotLimit(order[slot]);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return h.isItemValid(order[slot], stack);
+            }
+        };
     }
 
     /** M84.1 (F4): his plant chest (null: none assigned, not a container any more, or its feature off). */

@@ -238,6 +238,10 @@ public final class TraderOffers {
         // ---------------------------------------------------------------- M71 part C pond plants: one of a few, usual and rare
         out.add(pondPool("pond_plants", Slot.USUAL, POND_PLANTS, 2, 2, 6));
         out.add(pondPool("pond_plants_rare", Slot.RARE, RARE_POND_PLANTS, 1, 4, 3));
+        // ---------------------------------------------------------------- M84.2 (F9 b): now and then a bottle of daphnia
+        out.add(new Offer("daphnia", Slot.RARE, 4, () -> List.of(new Product(Target.item("daphnia"), 2, 3, 1.0, false, Feature.WILD_STARTERS.key())),
+                (trader, random) -> Features.enabled(Feature.WILD_STARTERS) && Features.enabled(Feature.LIVE_FOOD_CULTURES)
+                        ? new MerchantOffer(new ItemCost(Items.EMERALD, 3), Optional.empty(), new ItemStack(ModItems.DAPHNIA.get(), 2), 4, 1, 0.05F) : null));
         // ---------------------------------------------------------------- M20 reef
         out.add(new Offer("sea_salt", Slot.USUAL, 8, () -> List.of(new Product(Target.item("sea_salt"), 8, 2)),
                 fixed(2, 8, () -> new ItemStack(ModItems.SEA_SALT.get(), 8))));

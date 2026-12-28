@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "foodMachine.enabled"
+    }
+  ],
+  "type": "bettacraft:food_maker",
+  "ingredients": [
+    {
+      "count": 2,
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "count": 4,
+      "tag": "bettacraft:plant_trimmings"
+    },
+    {
+      "count": 1,
+      "item": "minecraft:wheat"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "bettacraft:algae_wafer"
+  }
+}

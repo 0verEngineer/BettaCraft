@@ -76,7 +76,8 @@ public final class GuideGen {
 
     private static final Map<String, String> TAG_ITEMS = Map.of("c:ingots/iron", "minecraft:iron_ingot", "minecraft:coals", "minecraft:coal",
             "c:gems/quartz", "minecraft:quartz", "bettacraft:pellet_fish", "minecraft:cod", "bettacraft:food_vegetables", "minecraft:carrot",
-            "bettacraft:freezing_ice", "minecraft:ice", "bettacraft:granule_protein", "minecraft:spider_eye"); // M84: a protein (or raw fish, worms, larvae)
+            "bettacraft:freezing_ice", "minecraft:ice", "bettacraft:granule_protein", "minecraft:spider_eye", // M84: a protein (or raw fish, worms, larvae)
+            "bettacraft:food_protein", "bettacraft:mosquito_larvae", "bettacraft:plant_trimmings", "bettacraft:java_fern"); // M84.2: any protein, the plant trimmings
 
     /** Recipes of one of the mod's machines (crucible, food maker) by result, read from the recipe files. */
     private static Map<String, List<String>> machineRecipes(String type) {

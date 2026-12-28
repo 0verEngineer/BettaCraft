@@ -747,6 +747,7 @@ public final class ModDataGen {
             DataGenM71.itemModels(this); // M71
             DataGenM74.itemModels(this); // M74
             DataGenM84.itemModels(this); // M84
+            DataGenM842.itemModels(this); // M84.2
             DataGenM72.itemModels(this); // M72
             DataGenM71Plants.itemModels(this); // M71 part C
             DataGenM25.itemModels(this); // M25
@@ -974,8 +975,8 @@ public final class ModDataGen {
                     .save(output.withConditions(plastic), BettaCraft.id("fish_bag_plastic"));
 
             ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.BETTA_PELLETS.get(), 8)
-                    .requires(ModTags.PELLET_FISH)
-                    .requires(ModItems.MOSQUITO_LARVAE.get())
+                    .requires(ModTags.FOOD_PROTEIN) // M84.2 (F1): any protein, fish is never a must
+                    .requires(ModTags.LIVE_PROTEIN) // M84.2 (F1): larvae, worms, insects, tubifex, daphnia, artemia
                     .requires(Items.BONE_MEAL)
                     .requires(Items.DRIED_KELP)
                     .unlockedBy("has_larvae", has(ModItems.MOSQUITO_LARVAE.get()))
@@ -1242,6 +1243,7 @@ public final class ModDataGen {
             DataGenM74.recipes(output, hasIt(ModItems.POND_PUMP.get())); // M74: the water features
             DataGenM84.recipes(output, hasIt(ModItems.LARVA_TUB.get())); // M84: the food bench
             DataGenM841.recipes(output, hasIt(Items.GLASS_BOTTLE)); // M84.1: hay infusion, salt water bottle, sea salt from the furnace
+            DataGenM842.recipes(output, hasIt(Items.GLASS_BOTTLE)); // M84.2: salt in its bottle or bucket, food of any protein
             DataGenM25.recipes(output, hasIt(ModItems.TANK.get())); // M25
             DataGenM25b.recipes(output, hasIt(ModItems.TANK.get()));
             DataGenM25c.recipes(output, hasIt(ModItems.TANK.get()));
@@ -1312,7 +1314,8 @@ public final class ModDataGen {
                 .unlockedBy("has_sea_water", hasIt(ModItems.SEA_WATER_BUCKET.get())).save(output, BettaCraft.id("sea_salt"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SEA_WATER_BUCKET.get())
                 .requires(Items.WATER_BUCKET).requires(ModTags.SALT) // M84.1 (F3 d): any salt
-                .unlockedBy("has_sea_salt", hasIt(ModItems.SEA_SALT.get())).save(output, BettaCraft.id("sea_water_bucket"));
+                // M84.2 (F18): the water bucket's empty bucket is in the result, not given back as well
+                .unlockedBy("has_sea_salt", hasIt(ModItems.SEA_SALT.get())).save(DataGenM842.filled(output), BettaCraft.id("sea_water_bucket"));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CALCIUM_ADDITIVE.get(), 4)
                 .requires(Items.CALCITE).requires(ModItems.SEA_SALT.get())
                 .unlockedBy("has_sea_salt", hasIt(ModItems.SEA_SALT.get())).save(output, BettaCraft.id("calcium_additive"));
@@ -1543,6 +1546,12 @@ public final class ModDataGen {
                     LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiomes(biomes)).build(),
                     LootItemRandomChanceCondition.randomChance(org.overengineer.bettacraft.sources.WildTables.MUD_TUBIFEX_CHANCE).build()
             }, new ItemStack(ModItems.TUBIFEX.get())));
+            // M84.2 (F9 d): mud anywhere now and then tubifex (features.liveFood.wildStarters)
+            add("mud_tubifex_anywhere", new AddItemLootModifier(new LootItemCondition[]{
+                    new org.overengineer.bettacraft.config.FeatureLootCondition(org.overengineer.bettacraft.config.Feature.WILD_STARTERS),
+                    LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("blocks/mud")).build(),
+                    LootItemRandomChanceCondition.randomChance(org.overengineer.bettacraft.sources.WildTables.MUD_TUBIFEX_ANYWHERE_CHANCE).build()
+            }, new ItemStack(ModItems.TUBIFEX.get())));
             // sand -> artemia cysts, chance from the server config (drops.artemiaFromSandChance)
             add("sand_artemia_cysts", new org.overengineer.bettacraft.world.ArtemiaSandLootModifier(new LootItemCondition[]{new org.overengineer.bettacraft.config.FeatureLootCondition(org.overengineer.bettacraft.config.Feature.LIVE_FOOD)},
                     new ItemStack(ModItems.ARTEMIA_CYSTS.get())));
@@ -1731,7 +1740,7 @@ public final class ModDataGen {
             }
             // M84 (F4, F5): worms (all optional), the food sizes and the protein of the granules
             for (var f : Compat.WORMS) tag(ModTags.WORMS).addOptional(f);
-            tag(ModTags.SALT).add(ModItems.SEA_SALT.get()); // M84.1 (F3 d)
+            tag(ModTags.SALT).add(ModItems.SEA_SALT.get(), ModItems.SALT_BOTTLE.get()); // M84.1 (F3 d); M84.2 (F14 a): the bottle of salt (the bottle comes back)
             for (var f : DataGenM841.SALT_TAGS) tag(ModTags.SALT).addOptionalTag(f);
             for (var f : DataGenM841.SALT_ITEMS) tag(ModTags.SALT).addOptional(f);
             tag(ModTags.FOOD_SIZE_LARGE).addTag(ModTags.WORMS);
@@ -1739,6 +1748,7 @@ public final class ModDataGen {
                     ModItems.FRY_POWDER.get()).addOptional(Compat.rl(Compat.FINTASTIC, "copepod"));
             tag(ModTags.GRANULE_PROTEIN).add(Items.SPIDER_EYE, ModItems.MOSQUITO_LARVAE.get(), ModItems.ARTEMIA_NAUPLII.get()).addTag(ModTags.PELLET_FISH)
                     .addTag(ModTags.WORMS);
+            DataGenM842.itemTags(this::tag); // M84.2: protein, seafood, insects, plant trimmings
             tag(ModTags.LARVA_TUB_FOOD).addTag(ModTags.WORMS);
         }
     }

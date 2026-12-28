@@ -231,6 +231,28 @@ SEA_BUCKET = [
     "................",
 ]
 SEA_BUCKET_P = {"k": K, "g": "#a8b0b8", "G": "#d8dee4", "w": "#1e88c8", "W": "#3ab0e8", "b": "#e8f4fa"}
+# M84.2 (F14): a bucket of dry salt boiled out of sea water
+SALT_BUCKET_P = {"k": K, "g": "#a8b0b8", "G": "#d8dee4", "w": "#e2e6ea", "W": "#fafcff", "b": "#c2c8d0"}
+# M84.2 (F4): the water canister: a blue plastic jerrycan with a stainless steel handle, cap and band
+CANISTER = [
+    "................",
+    "....kkkkkk......",
+    "...kSsssSk.kk...",
+    "...kSk..kSkcck..",
+    "...kkkkkkkkcck..",
+    "..kbBBBBBBBBbk..",
+    "..kBbbbbbbbbBk..",
+    "..kBbWbbbbbbBk..",
+    "..kBbWbbbbbbBk..",
+    "..ksSssssssSsk..",
+    "..kBbbbbbbbbBk..",
+    "..kBbbbbbbbbBk..",
+    "..kBbbbbbbbbBk..",
+    "..kbBBBBBBBBbk..",
+    "...kkkkkkkkkk...",
+    "................",
+]
+CANISTER_P = {"k": K, "S": "#d8dee4", "s": "#a8b0b8", "c": "#8a9098", "b": "#2a6cc8", "B": "#4a8ce0", "W": "#9ccaf8"}
 SALT = [
     "................",
     "................",
@@ -310,7 +332,7 @@ def write_all():
                      "protein_skimmer_top": skimmer_top, "flow_pump_segment_side": pump_side,
                      "flow_pump_segment_outlet": pump_outlet}.items():
         out.append(save_png(fn(), BLOCK_TEX / f"{name}.png"))
-    for name, rows, cmap in (("sea_water_bucket", SEA_BUCKET, SEA_BUCKET_P), ("sea_salt", SALT, SALT_P),
+    for name, rows, cmap in (("sea_water_bucket", SEA_BUCKET, SEA_BUCKET_P), ("sea_salt", SALT, SALT_P), ("salt_bucket", SEA_BUCKET, SALT_BUCKET_P), ("water_canister", CANISTER, CANISTER_P),
                              ("calcium_additive", CALCIUM, CALCIUM_P), ("flow_pump", PUMP, PUMP_P)):
         out.append(save_png(grid_icon(rows, cmap), ITEM_TEX / f"{name}.png"))
     return out

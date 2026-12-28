@@ -3,10 +3,10 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "bettacraft:pellet_fish"
+      "tag": "bettacraft:food_protein"
     },
     {
-      "item": "bettacraft:mosquito_larvae"
+      "tag": "bettacraft:live_protein"
     },
     {
       "item": "minecraft:bone_meal"

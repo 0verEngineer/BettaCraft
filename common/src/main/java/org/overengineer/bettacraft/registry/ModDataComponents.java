@@ -35,6 +35,16 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<Long>> CULTURE_START = COMPONENTS.registerComponentType("culture_start",
             b -> b.persistent(com.mojang.serialization.Codec.LONG).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
 
+    /** M84.2 (F11): how many times {@code food.cultureDays} this culture needs, when it differs from its kind (green water of plain water: 1.5). */
+    public static final Supplier<DataComponentType<Float>> CULTURE_SLOWNESS = COMPONENTS.registerComponentType("culture_slowness",
+            b -> b.persistent(com.mojang.serialization.Codec.FLOAT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.FLOAT));
+
+    /** M84.2: the water in a water canister (mB) and its kind ({@code WaterFill.Kind} ordinal). */
+    public static final Supplier<DataComponentType<Integer>> CANISTER_MB = COMPONENTS.registerComponentType("canister_mb",
+            b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    public static final Supplier<DataComponentType<Integer>> CANISTER_KIND = COMPONENTS.registerComponentType("canister_kind",
+            b -> b.persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** The planks a cabinet item/block is made of (id, like {@link #GLASS}). */
     public static final Supplier<DataComponentType<ResourceLocation>> WOOD = COMPONENTS.registerComponentType("wood",
             b -> b.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));

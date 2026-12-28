@@ -52,6 +52,17 @@ public class CultureItem extends Item {
         return Math.round(days() * 24000.0);
     }
 
+    /** M84.2 (F11): the days of this stack (its own slowness, e.g. green water of plain water, instead of the kind's). */
+    public double days(ItemStack stack) {
+        Float slow = stack.get(ModDataComponents.CULTURE_SLOWNESS.get());
+        return slow == null ? days() : ServerConfig.getOr(ServerConfig.FOOD_CULTURE_DAYS, 1.0) * slow;
+    }
+
+    /** M84.2 (F11): the game ticks of this stack. */
+    public long duration(ItemStack stack) {
+        return Math.round(days(stack) * 24000.0);
+    }
+
     public boolean needsLight() {
         return needsLight;
     }
@@ -86,7 +97,7 @@ public class CultureItem extends Item {
             stack.set(ModDataComponents.CULTURE_START.get(), now);
             return null;
         }
-        if (now - start < duration()) return null;
+        if (now - start < duration(stack)) return null;
         if (needsLight && level.getMaxLocalRawBrightness(pos) < MIN_LIGHT) return null;
         return new ItemStack(result.get(), stack.getCount());
     }
@@ -94,7 +105,7 @@ public class CultureItem extends Item {
     /** M79.6: game ticks until the culture of {@code stack} is ready at game time {@code now} (the whole time when it has not started). */
     public static long remainingTicks(ItemStack stack, long now) {
         Long start = stack.get(ModDataComponents.CULTURE_START.get());
-        long d = stack.getItem() instanceof CultureItem c ? c.duration() : durationTicks();
+        long d = stack.getItem() instanceof CultureItem c ? c.duration(stack) : durationTicks();
         if (start == null) return d;
         return Math.max(0, start + d - now);
     }
@@ -145,7 +156,7 @@ public class CultureItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        double days = days();
+        double days = days(stack);
         tooltip.add(Component.translatable(needsLight ? "tooltip.bettacraft.culture.light" : "tooltip.bettacraft.culture",
                 String.format(java.util.Locale.ROOT, "%.1f", days)).withStyle(ChatFormatting.GRAY));
         // M79.6: the time left of a started culture, and how to put it down

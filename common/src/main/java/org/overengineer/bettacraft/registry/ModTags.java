@@ -61,6 +61,18 @@ public final class ModTags {
     public static final TagKey<Item> SINKING_FOOD = TagKey.create(Registries.ITEM, BettaCraft.id("sinking_food"));
     /** M26 part b: vegetables for the food maker (carrot, pumpkin, melon, beetroot, {@code #c:foods/vegetable}). */
     public static final TagKey<Item> FOOD_VEGETABLES = TagKey.create(Registries.ITEM, BettaCraft.id("food_vegetables"));
+    /** M84.2 (F1): any protein of the dry food (raw fish, seafood, worms, insects, live food, eggs): fish is never a must. */
+    public static final TagKey<Item> FOOD_PROTEIN = TagKey.create(Registries.ITEM, BettaCraft.id("food_protein"));
+    /** M84.2 (F1): the live part of the betta pellets of the crafting table (larvae, worms, insects, tubifex, daphnia, artemia). */
+    public static final TagKey<Item> LIVE_PROTEIN = TagKey.create(Registries.ITEM, BettaCraft.id("live_protein"));
+    /** M84.2 (F2): shrimp, clams, crab meat, squid of other mods (optional entries). */
+    public static final TagKey<Item> SEAFOOD = TagKey.create(Registries.ITEM, BettaCraft.id("seafood"));
+    /** M84.2 (F1): feeder insects and larvae of the mod (mosquito larvae, crickets, fruit flies). */
+    public static final TagKey<Item> INSECTS = TagKey.create(Registries.ITEM, BettaCraft.id("insects"));
+    /** M84.2 (point 6): what the aquarist trims and thins out: aquarium plants, floating plants, Chaetomorpha. */
+    public static final TagKey<Item> PLANT_TRIMMINGS = TagKey.create(Registries.ITEM, BettaCraft.id("plant_trimmings"));
+    /** M84.2 (point 6): the floating plants as items (duckweed, frogbit, salvinia ...). */
+    public static final TagKey<Item> FLOATING_PLANT_ITEMS = TagKey.create(Registries.ITEM, BettaCraft.id("floating_plants"));
     /** M26 part b: ice for frozen food (ice, packed ice, blue ice, snow blocks). */
     public static final TagKey<Item> FREEZING_ICE = TagKey.create(Registries.ITEM, BettaCraft.id("freezing_ice"));
     public static final TagKey<Item> ENTITY_WATER_BUCKETS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/entity_water"));

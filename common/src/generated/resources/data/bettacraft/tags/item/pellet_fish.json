@@ -9,6 +9,18 @@
     {
       "id": "aquaculture:fish_fillet_raw",
       "required": false
+    },
+    {
+      "id": "#c:raw_fishes",
+      "required": false
+    },
+    {
+      "id": "fintastic:raw_fish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:minnow",
+      "required": false
     }
   ]
 }

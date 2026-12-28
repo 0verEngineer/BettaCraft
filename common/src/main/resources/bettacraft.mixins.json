@@ -7,7 +7,6 @@
     "EntityAccessor",
     "EntityAttachmentsMixin",
     "EntitySpacingMixin",
-    "FurnaceContainerMixin",
     "MobSoundInvoker",
     "interior.ChunkGenerationTaskMixin",
     "interior.ChunkMapMixin",

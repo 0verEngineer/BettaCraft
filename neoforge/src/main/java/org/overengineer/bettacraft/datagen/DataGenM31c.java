@@ -69,8 +69,9 @@ final class DataGenM31c {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.CRICKET_CULTURE.get(), 3)
                 .requires(Items.WHEAT).requires(Items.SHORT_GRASS).requires(Items.PAPER)
                 .unlockedBy("has_tank", hasTank).save(out, BettaCraft.id("cricket_culture"));
+        // M84.2 (F17 b): one bottle per culture (the fruit flies give it back when they are used)
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.FRUIT_FLY_CULTURE.get(), 2)
-                .requires(Items.GLASS_BOTTLE).requires(Ingredient.of(Items.APPLE, Items.SWEET_BERRIES, Items.MELON_SLICE))
+                .requires(Items.GLASS_BOTTLE).requires(Items.GLASS_BOTTLE).requires(Ingredient.of(Items.APPLE, Items.SWEET_BERRIES, Items.MELON_SLICE))
                 .unlockedBy("has_tank", hasTank).save(out, BettaCraft.id("fruit_fly_culture"));
     }
 

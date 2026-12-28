@@ -45,6 +45,10 @@ public final class FabricWorld {
         biomes();
         loot();
         // M49: the Chaetomorpha goes into the composter (NeoForge: data/neoforge/data_maps/item/compostables.json)
+        // M84.2 (F8 d): every plant trimming (aquarium and floating plants) too
+        // (Fabric's registry takes no tags: the items of #bettacraft:plant_trimmings one by one, as NeoForge's data map has the tag)
+        for (var plant : org.overengineer.bettacraft.registry.ModItems.AQUATIC_PLANTS.values()) CompostingChanceRegistry.INSTANCE.add(plant.get(), 0.3F);
+        for (var plant : org.overengineer.bettacraft.registry.ModItems.FLOATING_PLANTS.values()) CompostingChanceRegistry.INSTANCE.add(plant.get(), 0.3F);
         CompostingChanceRegistry.INSTANCE.add(org.overengineer.bettacraft.registry.ModItems.CHAETOMORPHA.get(), 0.65F);
     }
 
