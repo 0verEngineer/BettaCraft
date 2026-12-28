@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "#bettacraft:pellet_fish",
-    "bettacraft:mosquito_larvae",
+    "#bettacraft:food_protein",
+    "#bettacraft:live_protein",
     "minecraft:bone_meal",
     "minecraft:dried_kelp"
   ],

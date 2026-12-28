@@ -21,7 +21,6 @@ import org.overengineer.bettacraft.registry.ModRecipes;
  * Works in every crafting grid (crafter, mechanical crafter, storage terminals): they all ask {@link #getRemainingItems}.
  */
 public class ContainerFillRecipe extends ShapelessRecipe {
-    private final ItemStack result;
     // kept here for the codecs: the recipe's own fields are private, and its placement info looks into tags not bound while
     // recipes load
     private final net.minecraft.world.item.crafting.Recipe.CommonInfo commonInfo;
@@ -37,7 +36,6 @@ public class ContainerFillRecipe extends ShapelessRecipe {
         this.bookInfo = bookInfo;
         this.template = template;
         this.ingredients = java.util.List.copyOf(ingredients);
-        this.result = new ItemStack(template.item(), template.count());
     }
 
     /** For the data generator: the base recipe of the builder and its ingredients. */
@@ -50,6 +48,7 @@ public class ContainerFillRecipe extends ShapelessRecipe {
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
         NonNullList<ItemStack> rest = super.getRemainingItems(input);
+        ItemStack result = template.create(); // not made earlier: the item components are not bound while recipes load
         ItemStack carried = Platform.get().craftingRemainder(result);
         int left = carried.isEmpty() ? 0 : result.getCount() * carried.getCount();
         for (int i = 0; i < rest.size() && left > 0; i++) {

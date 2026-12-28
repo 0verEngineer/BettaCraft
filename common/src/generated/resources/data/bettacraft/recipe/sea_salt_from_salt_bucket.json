@@ -8,9 +8,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "bettacraft:salt_bucket"
-    }
+    "bettacraft:salt_bucket"
   ],
   "result": {
     "count": 4,

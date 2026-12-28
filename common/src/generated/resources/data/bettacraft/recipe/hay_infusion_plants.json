@@ -9,7 +9,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "components": {
         "minecraft:potion_contents": {
           "potion": "minecraft:water"
@@ -17,12 +17,9 @@
       },
       "items": "minecraft:potion"
     },
-    {
-      "tag": "bettacraft:plant_trimmings"
-    }
+    "#bettacraft:plant_trimmings"
   ],
   "result": {
-    "count": 1,
     "id": "bettacraft:hay_infusion"
   }
 }

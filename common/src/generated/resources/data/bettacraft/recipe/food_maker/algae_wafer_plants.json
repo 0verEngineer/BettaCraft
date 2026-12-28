@@ -9,15 +9,15 @@
   "ingredients": [
     {
       "count": 2,
-      "item": "minecraft:dried_kelp"
+      "ingredient": "minecraft:dried_kelp"
     },
     {
       "count": 4,
-      "tag": "bettacraft:plant_trimmings"
+      "ingredient": "#bettacraft:plant_trimmings"
     },
     {
       "count": 1,
-      "item": "minecraft:wheat"
+      "ingredient": "minecraft:wheat"
     }
   ],
   "result": {
