@@ -65,8 +65,9 @@ size of the food; when there are young, the fry food first). The stock is **16**
 
 When something is missing he says so once a day (for up to three foods), and a right-click on the bench shows **what he lacks,
 per food**: for each food only the closest way to make it (two ways that are equally close as "or"), e.g. "Betta Pellets: Raw Cod,
-Raw Salmon or a similar item" or "Bottle of Rotifers: room on the food bench for culture jars". An item of a group (any raw fish, any leaves)
-is named by two examples. Swamp water or salt water is only named when no other way exists (infusoria come from a hay infusion
+Raw Salmon or a similar item" or "Bottle of Rotifers: Bottle of Phytoplankton (grows from: Phytoplankton Culture)". An item of a group (any raw fish,
+any leaves) is named by two examples, an ingredient that grows says where; what all ways lack comes first, a food is never its own
+ingredient (it is "a starter"), and a bench full of ripening jars is no lack. Swamp water or salt water is only named when no other way exists (infusoria come from a hay infusion
 too). His menu shows the first food; the mouse on that line shows all of them. Level 1 and 2 make nothing themselves; the bench
 says so too.
 

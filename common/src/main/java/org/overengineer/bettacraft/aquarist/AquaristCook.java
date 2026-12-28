@@ -230,6 +230,10 @@ public final class AquaristCook {
         @Nullable final BlockPos water;
         int placesLeft;
         final Set<String> misses = new LinkedHashSet<>();
+        /** M84.1 point 12: the food being planned and the cultures that yield it (a starter of it is no ingredient to name). */
+        Set<String> self = Set.of();
+        /** M84.1 point 12: bench blocks with culture jars on them (they ripen: no room now is no lack). */
+        int jarsOnBench;
         /** What a furnace makes that a recipe lacked now (dried kelp, sea salt): started after the food, ready in a later round. */
         final Map<Item, CookRecipes.Cook> later = new LinkedHashMap<>();
 
@@ -283,12 +287,13 @@ public final class AquaristCook {
         }
         if (Features.enabled(Feature.CULTURE_JARS)) for (BlockPos b : bench) if (AquaristFood.freePlace(level, b) && CultureJarsBlock.supports(level, b)) places += CultureJarsBlock.MAX_JARS;
         Ctx ctx = new Ctx(level, npc, inv, ovens, makers, water(level, npc, bench), places);
+        for (BlockPos b : bench) if (level.getBlockEntity(b.above()) instanceof CultureJarsBlockEntity j && !j.jars().isEmpty()) ctx.jarsOnBench++;
         ctx.plan.water = ctx.water;
         for (Oven o : ovens) if (o.own() && o.ready()) ctx.plan.collect.add(o.pos());
         // the supplies of the tubs (salt water bottles for a hatchery, water buckets for a larva tub)
         // M84.1 point 12: what they lack is said like a food's
         for (ItemStack s : supplies) {
-            FoodMissing.Best best = new FoodMissing.Best();
+            FoodMissing.Best best = new FoodMissing.Best(ctx.self);
             for (int i = 0; i < s.getCount(); i++) {
                 Ctx.Mark m = ctx.mark();
                 if (!attempt(ctx, best, () -> makeNow(ctx, s.copyWithCount(1), 1))) {
@@ -307,7 +312,8 @@ public final class AquaristCook {
             if (need <= 0) continue;
             ctx.misses.clear();
             ctx.later.clear();
-            FoodMissing.Best best = new FoodMissing.Best();
+            ctx.self = selfKeys(food);
+            FoodMissing.Best best = new FoodMissing.Best(ctx.self);
             int made = produce(ctx, food, need, best);
             // the ingredients a furnace makes are started now (they are under way, not missing)
             for (var e : ctx.later.entrySet()) {
@@ -319,7 +325,8 @@ public final class AquaristCook {
                     made++;
                 }
             }
-            if (made <= 0 && best.any() && !best.solved()) FoodMissing.add(ctx.plan.missing, FoodMissing.entry("item:" + CookRecipes.id(food.getItem()), best.ways()));
+            if (made <= 0 && best.any() && !best.solved()) FoodMissing.add(ctx.plan.missing, FoodMissing.entry("item:" + CookRecipes.id(food.getItem()), best.report()));
+            ctx.self = Set.of();
         }
         // M84.1 (point 10): the daphnia barrels and tubifex dishes near his workplace kept running
         for (org.overengineer.bettacraft.food.LiveCultureBlockEntity lc : liveCultures(level, npc)) {
@@ -335,6 +342,14 @@ public final class AquaristCook {
         ctx.plan.fetch.addAll(ctx.inv.fetch());
         if (org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug("aquarist {} food plan {}", npc.getUUID(), ctx.plan);
         return ctx.plan;
+    }
+
+    /** M84.1 point 12: the keys of a food and of the cultures that yield it ("Rotifer Culture" for rotifers). */
+    static Set<String> selfKeys(ItemStack food) {
+        Set<String> out = new LinkedHashSet<>();
+        out.add("item:" + CookRecipes.id(food.getItem()));
+        for (Item ci : cultureItems()) if (((CultureItem) ci).result() == food.getItem()) out.add("item:" + CookRecipes.id(ci));
+        return out;
     }
 
     private static boolean makerEmpty(FoodMakerBlockEntity m) {
@@ -428,9 +443,13 @@ public final class AquaristCook {
                 Ctx.Mark m = ctx.mark();
                 FoodMakerRecipe recipe = h.value();
                 boolean ok = attempt(ctx, best, () -> {
+                    boolean all = true; // every ingredient is tried, so the misses are complete (the closest way is chosen by them)
                     for (SizedIngredient si : recipe.ingredients())
-                        for (int i = 0; i < si.count(); i++) if (!obtain(ctx, si.ingredient(), CookRecipes.candidates(si.ingredient()), 1)) return false;
-                    return true;
+                        for (int i = 0; i < si.count(); i++) if (!obtain(ctx, si.ingredient(), CookRecipes.candidates(si.ingredient()), 1)) {
+                            all = false;
+                            break;
+                        }
+                    return all;
                 });
                 if (!ok) {
                     ctx.reset(m);
@@ -451,10 +470,13 @@ public final class AquaristCook {
                 Ctx.Mark m = ctx.mark();
                 ItemStack want = new ItemStack(c);
                 if (ctx.placesLeft <= 0) {
-                    // no room for a jar: said with what the culture itself lacks, so it is not shown as the cheaper way
+                    // no room for a jar: said with what the culture itself lacks, so it is not shown as the cheaper way; when jars
+                    // ripen on the bench (or were just put there) room comes by itself: then only what the culture lacks, else later
+                    boolean busy = ctx.jarsOnBench > 0 || ctx.plan.places > 0;
                     attempt(ctx, best, () -> {
-                        obtain(ctx, Ingredient.of(c), List.of(want), 0);
-                        ctx.misses.add("key:place");
+                        boolean ok = obtain(ctx, Ingredient.of(c), List.of(want), 0);
+                        if (!busy) ctx.misses.add("key:place");
+                        else if (ok) ctx.misses.add(FoodMissing.LATER);
                         return false;
                     });
                     ctx.reset(m);
@@ -678,7 +700,7 @@ public final class AquaristCook {
      */
     private static boolean obtain(Ctx ctx, Predicate<ItemStack> test, List<ItemStack> candidates, int depth) {
         if (!ctx.inv.takeOne(test).isEmpty()) return true;
-        FoodMissing.Best best = new FoodMissing.Best();
+        FoodMissing.Best best = new FoodMissing.Best(ctx.self);
         if (depth < MAX_DEPTH) {
             for (ItemStack c : candidates) {
                 Ctx.Mark m = ctx.mark();
@@ -708,7 +730,7 @@ public final class AquaristCook {
 
     /** Makes one of {@code want} now (into the plan and his virtual bag): filled at the water or crafted at the bench. */
     private static boolean makeNow(Ctx ctx, ItemStack want, int depth) {
-        FoodMissing.Best best = new FoodMissing.Best();
+        FoodMissing.Best best = new FoodMissing.Best(ctx.self);
         Fillable fill = fillable(want);
         if (fill != null) {
             Ctx.Mark m = ctx.mark();
@@ -734,11 +756,16 @@ public final class AquaristCook {
     /** Crafts {@code c} once now when he has or can make its ingredients. */
     private static boolean craftNow(Ctx ctx, CookRecipes.Craft c, int depth) {
         List<ItemStack> used = new ArrayList<>();
+        boolean all = true; // M84.1 point 12: every ingredient is tried, so the misses of this way are complete
         for (Ingredient ing : c.ingredients()) {
             ItemStack before = firstMatch(ctx.inv, ing);
-            if (!obtain(ctx, ing, CookRecipes.candidates(ing), depth)) return false;
+            if (!obtain(ctx, ing, CookRecipes.candidates(ing), depth)) {
+                all = false;
+                continue;
+            }
             used.add(before.isEmpty() ? CookRecipes.candidates(ing).stream().findFirst().orElse(ItemStack.EMPTY) : before);
         }
+        if (!all) return false;
         ctx.plan.crafts.add(c);
         ctx.inv.add(c.result());
         for (ItemStack u : used) ctx.inv.add(Platform.get().craftingRemainder(u));
@@ -820,7 +847,14 @@ public final class AquaristCook {
             String id = CookRecipes.id(c.getItem()).toString();
             if (!ids.contains(id)) ids.add(id);
         }
-        if (ids.size() == 1) return "item:" + ids.getFirst();
+        if (ids.size() == 1) {
+            // M84.1 point 12: an ingredient that grows (a culture on the bench, a daphnia barrel, a tubifex dish) says where
+            Item item = candidates.getFirst().getItem();
+            for (Item ci : cultureItems()) if (((CultureItem) ci).result() == item) return "grown:" + ids.getFirst() + "," + CookRecipes.id(ci);
+            if (item == ModItems.DAPHNIA.get()) return "grown:" + ids.getFirst() + "," + CookRecipes.id(ModItems.DAPHNIA_BARREL.get());
+            if (item == ModItems.TUBIFEX.get()) return "grown:" + ids.getFirst() + "," + CookRecipes.id(ModItems.TUBIFEX_DISH.get());
+            return "item:" + ids.getFirst();
+        }
         return "any:" + ids.get(0) + "," + ids.get(1) + "," + ids.size();
     }
 
@@ -877,6 +911,11 @@ public final class AquaristCook {
             return Component.translatable(MISSING + "or", missingNeed(p[0]), p.length > 1 ? missingNeed(p[1]) : Component.empty());
         }
         if (k.startsWith("item:")) return itemName(k.substring(5));
+        if (k.startsWith("starter:")) return Component.translatable(MISSING + "starter", missingNeed(k.substring(8)));
+        if (k.startsWith("grown:")) {
+            String[] p = k.substring(6).split(",");
+            return Component.translatable(MISSING + "grown", itemName(p[0]), p.length > 1 ? itemName(p[1]) : Component.empty());
+        }
         if (k.startsWith("any:")) {
             String[] p = k.substring(4).split(",");
             int n = p.length > 2 ? Integer.parseInt(p[2]) : 2;
