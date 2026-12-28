@@ -30,7 +30,7 @@ Bettas brauchen mindestens **einmal am Tag** Futter. Hungrig ist ein Fisch einen
    züchte sie in einem [Larvenbottich](food/live_food.md). Beim
    Abbauen von Schlamm im Sumpf fallen manchmal auch <ItemLink id="bettacraft:mosquito_larvae" /> heraus, wenn du eine leere
    Glasflasche für sie dabeihast.
-3. **Betta-Pellets:** roher Fisch (Kabeljau, Lachs oder Fische anderer Mods), Mückenlarven, Knochenmehl und getrockneter Seetang ergeben 8
+3. **Betta-Pellets:** ein Eiweiß (roher Fisch, Meeresfrüchte, Würmer, Insekten, ein Ei …), ein Lebendfutter (Mückenlarven, Würmer, Heimchen, Fruchtfliegen, Tubifex, Daphnien, Artemia), Knochenmehl und getrockneter Seetang ergeben 8: ohne Fisch, zwei Mückenlarven reichen
    <ItemLink id="bettacraft:betta_pellets" />.
 
 | Futter | Füttert | Besonderheit |
@@ -128,7 +128,7 @@ hungrig: Seine Portion verrottet im Wasser, wenn die Kleintiere sie nicht fresse
 * <ItemLink id="bettacraft:swamp_water_bottle" />: **Glasflasche** mit Wasser gefüllt in Sümpfen.
 * <ItemLink id="bettacraft:mosquito_larvae" />: **Schlamm abbauen** in Sümpfen: 4 % pro Block, mit einer leeren Glasflasche im Inventar.
 * <ItemLink id="bettacraft:betta_pellets" />: **[Aquarianer](getting_started/aquarist.md)** (Neuling): 8 für 1 Smaragd; eins von etwa 4 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
-* <ItemLink id="bettacraft:betta_pellets" />: **[Futtermaschine](food/food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
+* <ItemLink id="bettacraft:betta_pellets" />: **[Futtermaschine](food/food_maker.md)**: 1 × <ItemLink id="bettacraft:mosquito_larvae" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 
 Herstellung:
 

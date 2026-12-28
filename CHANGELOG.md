@@ -9,7 +9,7 @@ version as release notes.
 ### Added
 - **Food bench** and the hired aquarist's task **Food** (`features.aquaristNpc.food`): benches placed side by side join into one
   table (the top runs through, legs at the outer corners, up to 16 blocks); a right-click shows its size, the food devices on
-  and beside it and its free places. Within 8 blocks of his breeding basin the aquarist works at it about once a minute when
+  and beside it and its free places. Within 16 blocks of his breeding basin the aquarist works at it about once a minute when
   something is due: level 1 harvests the ripe culture jars, the larvae of the larva tubs (into glass bottles from his chests)
   and the filled bottles of tubs and hatcheries into his chests; level 2 also refills the tubs (organic matter, water buckets,
   artemia cysts, salt water bottles, glass bottles) and works the food makers beside the bench (food out, the ingredients of one
@@ -45,9 +45,10 @@ version as release notes.
   for up to three foods.
 - The aquarist also keeps **daphnia barrels and tubifex dishes** within 16 blocks of his workplace running (level 3): water,
   starters, food, mud and bottles from his chests; a barrel in the dark is reported as missing light. He places none himself.
-- **Sea salt from boiling sea water** (`features.saltwater.mineralSalt`): a bucket of sea water gives 4 sea salt in a furnace, a
-  salt water bottle 1. The empty bucket or bottle comes back (into the input, or on top of the furnace when more bottles wait); the
-  bottles of swamp water cooked to mosquito larvae now come back too.
+- **Salt from boiling sea water** (`features.saltwater.mineralSalt`): in **any furnace** (also those of other mods) a bucket of sea
+  water boils to a **bucket of salt** and a salt water bottle to a **bottle of salt**: the salt stays in its container. Crafted, a
+  bucket of salt gives 4 sea salt (the bucket stays in the grid), a bottle of salt 1 (the bottle stays); a bottle of salt also
+  counts as salt in every recipe and gives its bottle back.
 - **Plant chest** (`features.aquaristNpc.plantChest`): a second chest assigned in the aquarist's menu takes the plants he trims and
   thins out; unset or full, they go into his normal chest.
 - **Hay infusion** (`features.liveFood.hayInfusion`): infusoria without a swamp, a water bottle with wheat, a hay bale or leaves; it
@@ -56,6 +57,38 @@ version as release notes.
   sea salt or the salt of other mods (`#bettacraft:salt`: Mekanism, AllTheOres, Modern Industrialization, Create: Garnished, Herbs
   and Harvest, Refurbished Furniture, PetroChem; optional entries, it works without them). Calcite or a dripstone block smelted in
   a furnace gives sea salt (`features.saltwater.mineralSalt`).
+
+- **Any protein in the dry food** (M84.2): betta pellets, fish flakes and shell food take any protein instead of raw fish
+  (`#bettacraft:food_protein`: raw fish, seafood, worms, insects, tubifex, daphnia, artemia nauplii, an egg), the second slot of the
+  crafting table's pellets any live food (`#bettacraft:live_protein`): two mosquito larvae make pellets, no fish needed. Seafood,
+  worms and fish of other mods as optional tag entries (Crabber's Delight, Naturalist, Ecologics, Sushi Go Crafting, Alex's Caves,
+  Fish Eggs, Fintastic, Aquaculture's leech and minnow, `#c:raw_fishes`).
+- **Plain water in swamps and at sea** (`features.liveFood.plainWater`): a glass bottle or a bucket gives plain water there too;
+  sneaking gives swamp water or salt water (a hint in the action bar says so). The aquarist fills plain water there as well.
+- **Water canister** (stainless steel and plastic, dried kelp blocks without plastic): holds two buckets of water, fills a bucket's
+  worth per click by the same rule (sneaking: the water of the place), pours into tanks, places water, feeds the reverse osmosis
+  unit. The reverse osmosis unit also takes bottles of plain, swamp or salt water.
+- **The aquarist tops up the water** (`features.aquaristNpc.topUp`): once a day every tank to its **water target**, with plain
+  water (also a salt tank). The Water tab of the tank menu shows the target and sets it: automatic (full; a paludarium or terrarium
+  up to the top of its water part; the level last filled by hand or pipes), **Use level now** (rounded up to whole bottles) or a
+  level sensor's target; a tank topped off by a water change controller is left to it.
+- **Food range** (`hiredAquarist.foodRange`, 16, 8 to 32): the aquarist uses benches, larva tubs, hatcheries, food makers, daphnia
+  barrels, tubifex dishes, composters, furnaces and water anywhere within 16 blocks of his workplace, also 16 up and down (a
+  basement, a first floor); he walks to each. Culture jars stay on the bench. The searches skip the parts of the world without
+  such blocks.
+- **Plant trimmings** in the food chain: aquarium and floating plants (`#bettacraft:plant_trimmings`) are organic matter for the
+  larva tub, tubifex food, start a hay infusion or an infusoria culture, go into the composter (30 %), four of them replace the
+  vegetable of algae wafers and shrimp food in the food maker; floating plants are turtle greens. The aquarist takes ingredients
+  from his plant chest too (the kind he has most of first) and works the composters (`features.aquaristNpc.plantFood`).
+- **Wild daphnia and tubifex** (`features.liveFood.wildStarters`): the net at still fresh water brings daphnia into an empty bottle
+  (10 %, twice with plants around), over mud or clay tubifex (8 %); mud anywhere 1 % tubifex; a bottle of river or pond water 2 %
+  daphnia; the aquarist villager (expert) sells daphnia or tubifex, the wandering trader now and then daphnia; the aquarist's
+  gravel vacuum now and then brings up tubifex; swamp water he fills gives him daphnia like a player.
+- **Yeast and green water without a swamp**: yeast is a brown mushroom and sugar, 8 of them, no bowl; the aquarist crafts it for a
+  daphnia barrel. Green water culture also of a plain water bottle and bone meal (it takes one and a half days); the aquarist sets
+  one up when a barrel has no food. Tubifex also eat plant trimmings, wheat and leftover dry food.
+- **Filter mulm** (`features.aquaristNpc.filterMulm`): the aquarist washes out the internal, corner, sponge or external filter of a
+  tank without a filter of its own media at most every three days: one mulm, two with many animals, into his chest.
 
 ### Changed
 - **Larva tub without bottles**: it counts its larvae itself (up to 16) and needs no glass bottles to work; a glass bottle in hand
@@ -74,7 +107,28 @@ version as release notes.
   grey behind them only with the option), tags, data pack paths and data examples only with it (a new GuideME tag `<Tech>`; the
   Patchouli book of Fabric leaves them out). Commands stay visible.
 
+- **Daphnia from swamp water** come with 12 % per bottle (was 8 %; existing configs keep their value).
+- **Fruit flies** live in their bottle: a fruit fly culture takes a bottle per culture (two for two) and the fruit flies give the
+  bottle back when used. **Yeast** needs no bowl any more and gives 8.
+- The aquarist **closes every door behind him** as soon as he is through, also one that was open before, both wings of a double
+  door together; the doors he holds open are saved with him (they stayed open for good when his chunk was unloaded).
+- The aquarist never uses up a **single water block** any more: he says where it is and that he needs endless water (2 x 2).
+- **What the aquarist says about food**: an empty chest with its place; food that no animal eats with the tank, the animals and
+  what they want ("2 Leopard Geckos want Crickets, Fruit Flies"); he takes the kinds an animal of a due tank eats first (four
+  kinds of live food no longer leave the turtle food in the chest).
+
 ### Fixed
+- **Daphnia, duckweed and cuttings with a stack of bottles**: they came only with the last bottle of a stack (filling the stack
+  emptied the stack the finds were rolled on): 64 bottles of swamp water gave at most one chance. Finds with a full inventory land
+  at your feet instead of in the water.
+- **No container is lost or made any more:** the furnace no longer drops empty bottles on top of itself (the 15 bottles the
+  aquarist left there) and no longer gives a second bottle for swamp water cooked to mosquito larvae; a water bucket and salt no
+  longer give a bucket back besides the bucket of sea water (a recipe type `bettacraft:shapeless_filled`); the aquarist keeps his
+  salt water bottles at a full hatchery (he threw them away one by one) and takes the empty bottles of frozen food out of a food
+  maker (it was never loaded again); a honey bottle laid as bait gives its bottle back; glass food thrown into a pond gives the
+  bottle to the thrower; a Fabric transfer that finds its slot changed puts the rest into another slot. A GameTest counts the
+  bottles, buckets and bowls of every recipe of the mod.
+- The aquarist's "what is missing" could not show two alternatives of alternatives (a key like "seagrass or ... or ..." failed).
 - **Transport tub with a land animal**: a cow, horse or other land animal (of Minecraft too, not only of other mods) is let out
   anywhere, onto the ground or into the water; it no longer needs water. It goes in and out with a dry sound instead of a splash,
   and the filled tub shows straw instead of water.
