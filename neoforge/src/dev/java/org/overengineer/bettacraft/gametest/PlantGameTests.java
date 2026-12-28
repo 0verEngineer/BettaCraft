@@ -673,7 +673,9 @@ public final class PlantGameTests {
             sp.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
             h.assertTrue(level.getBiome(water).is(net.minecraft.world.level.biome.Biomes.SWAMP), "swamp: " + level.getBiome(water));
+            sp.setShiftKeyDown(true); // M84.2 (F4): sneaking fills swamp water in a swamp
             sp.gameMode.useItem(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
             h.assertTrue(count(sp, ModItems.SWAMP_WATER_BOTTLE.get()) == 1, "swamp water as before");
             h.assertTrue(count(sp, item(FloatingPlantType.DUCKWEED)) == 1, "duckweed with it");
         } finally {
