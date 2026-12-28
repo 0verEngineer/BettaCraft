@@ -245,14 +245,57 @@ final class DevClientSmokeM841 {
             LOGGER.info("[smoketest] M84.1 bench status: {}", status == null ? "none" : status.getString());
             if (status == null) problem("the bench does not name the aquarist");
             p.sendSystemMessage(status == null ? net.minecraft.network.chat.Component.literal("-") : status);
-            org.overengineer.bettacraft.aquarist.AquaristMenu.open(p, npc);
+            // M84.1 point 12: what he says once a day, per food (said again here for the picture)
+            if (!npc.foodMissing().isEmpty()) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_missing",
+                    org.overengineer.bettacraft.aquarist.AquaristCook.missingText(npc.foodMissing(), org.overengineer.bettacraft.aquarist.FoodMissing.CHAT_FOODS))
+                    .withStyle(net.minecraft.ChatFormatting.YELLOW));
+            for (String e : npc.foodMissing()) LOGGER.info("[smoketest] M84.1 point 12 lacks: {} -> {}", e,
+                    org.overengineer.bettacraft.aquarist.AquaristCook.missingLine(e).getString());
+            if (npc.foodMissing().stream().anyMatch(e -> e.contains("key:water ") || e.endsWith("key:water"))) problem("water is reported missing beside the pond: " + npc.foodMissing());
+            menuView = org.overengineer.bettacraft.aquarist.AquaristMenu.view(p, npc);
         }));
         then(1, () -> hideHud(false));
+        then(20, () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+        then(20, () -> shot("aquarist_chat"));
+        // straight from the chat to his menu (a moment without a screen would pause the game in the background window); the menu
+        // closes when he is more than 8 blocks away, so the player stands beside him
+        then(1, () -> server(p -> {
+            if (p.level().getEntity(aquarist) instanceof AquaristEntity npc) p.teleportTo(npc.getX() + 1.5, npc.getY(), npc.getZ() - 1.5);
+        }));
+        then(5, () -> {
+            if (menuView == null) problem("no view of his menu");
+            else org.overengineer.bettacraft.client.screen.AquaristScreen.accept(menuView);
+        });
         then(30, () -> {
             if (mc.gui.screen() == null) problem("the aquarist menu did not open");
             shot("aquarist_menu");
         });
+        // the mouse on the line of what he lacks: every food in the tooltip
+        then(1, () -> {
+            int w = mc.getWindow().getGuiScaledWidth(), hh = mc.getWindow().getGuiScaledHeight();
+            int sw = Math.max(300, Math.min(344, w - 6));
+            int left = (w - sw) / 2, top = Math.max(0, (hh - 236) / 2);
+            mouseTo(left + 60, top + 202);
+        });
+        then(10, () -> shot("aquarist_menu_missing"));
         then(1, () -> mc.gui.setScreen(null));
+    }
+
+    private volatile net.minecraft.nbt.CompoundTag menuView;
+
+    /** The mouse at a GUI position (the window is in the background: the cursor and the handler's position both). */
+    private void mouseTo(int x, int y) {
+        double scale = mc.getWindow().getGuiScale();
+        mc.mouseHandler.onMove(mc.getWindow().handle(), x * scale, y * scale, 0, 0); // never the OS cursor (SDL)
+        try {
+            for (String f : new String[]{"xpos", "ypos"}) {
+                java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
+                fld.setAccessible(true);
+                fld.setDouble(mc.mouseHandler, f.equals("xpos") ? x * scale : y * scale);
+            }
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("[smoketest] cannot move the mouse: {}", e.toString());
+        }
     }
 
     private static void put(org.overengineer.bettacraft.platform.item.IItemHandler h, ItemStack s) {
