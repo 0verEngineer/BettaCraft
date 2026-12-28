@@ -64,10 +64,14 @@ Er stellt es bis zu den Rohstoffen her:
 |---|---|
 | 1 | Glasflaschen (für die Larven) |
 | 2 | außerdem organisches Material (verrottetes Fleisch, Würmer …), Wassereimer, Artemia-Zysten, Salzwasserflaschen |
-| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit oder Meerwasser), Seetang, roher Fisch oder Spinnenaugen, Knochenmehl, Brennstoff; für Fässer und Schalen Hefe, Mulm, Schlamm, Daphnien, Tubifex; Wasser bis 8 Blöcke vom Tisch, ein Ofen bis 16 Blöcke von seinem Zuchtbecken, freie Plätze auf dem Tisch |
+| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit oder Meerwasser), Seetang, roher Fisch oder Spinnenaugen, Knochenmehl, Brennstoff; für Fässer und Schalen Hefe, Mulm, Schlamm, Daphnien, Tubifex; Wasser bis 8 Blöcke vom Tisch oder seinem Zuchtbecken, ein Ofen bis 16 Blöcke von seinem Zuchtbecken, freie Plätze auf dem Tisch |
 
-Fehlt etwas, sagt er es einmal am Tag, und ein Rechtsklick auf den Tisch und sein Menü zeigen, **was ihm fehlt** (Salz, Brennstoff,
-Wasser, Flaschen, ein freier Platz, ein Ofen oder eine Zutat). Stufe 1 und 2 stellen nichts selbst her; auch das sagt der Tisch.
+Fehlt etwas, sagt er es einmal am Tag (für bis zu drei Futter), und ein Rechtsklick auf den Tisch zeigt, **was ihm fehlt, je
+Futter**: für jedes Futter nur der nächstliegende Weg, es herzustellen (zwei gleich nahe Wege mit „oder“), z. B. „Betta-Pellets:
+Roher Kabeljau, Roher Lachs oder Ähnliches“ oder „Flasche Rotatorien: Platz auf dem Futtertisch für Kulturgläser“. Ein Gegenstand einer
+Gruppe (irgendein roher Fisch, irgendein Laub) wird mit zwei Beispielen genannt. Sumpf- oder Salzwasser wird nur genannt, wenn es
+keinen anderen Weg gibt (Infusorien gibt es auch aus Heu-Aufguss). Sein Menü zeigt das erste Futter; die Maus auf dieser Zeile zeigt
+alle. Stufe 1 und 2 stellen nichts selbst her; auch das sagt der Tisch.
 
 ## Bezug
 
