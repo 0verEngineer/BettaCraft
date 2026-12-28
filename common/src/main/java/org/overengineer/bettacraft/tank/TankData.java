@@ -117,6 +117,10 @@ public final class TankData {
     private float kh = org.overengineer.bettacraft.chem.WaterChemistry.TAP_KH, magnesium = org.overengineer.bettacraft.chem.WaterChemistry.TAP_MG, trace;
     /** M24: game time of the last water change (bucket, pipe or controller; -1 = none yet) and the share changed then. */
     private long lastWaterChange = -1L;
+    /** M84.2 (F5 a): the level after the last filling by hand, pipes or a controller (mB; -1: none, the tank's default target). */
+    private long fillMark = -1L;
+    /** M84.2 (F5 e): the water target set in the menu (mB; -1: automatic). */
+    private long waterTarget = -1L;
     /** M37: liquid fertilizer in the water (1 = the right level, 100 %; from {@code fertilizer.overdoseAt} overdosed). */
     private float fertilizer;
     /** M23: light settings of the tank: dimmer 0..100 %, daylight timer with on/off time (minutes of the day, 6:00 = 360). */
@@ -411,6 +415,10 @@ public final class TankData {
     public float nitrate() { return nitrate; }
     public void setNitrate(float mgl) { this.nitrate = Float.isFinite(mgl) ? Math.max(0F, Math.min(1000F, mgl)) : 0F; }
     public long lastWaterChange() { return lastWaterChange; }
+    public long fillMark() { return fillMark; }
+    public void setFillMark(long mb) { this.fillMark = mb < 0 ? -1L : mb; }
+    public long waterTarget() { return waterTarget; }
+    public void setWaterTarget(long mb) { this.waterTarget = mb < 0 ? -1L : mb; }
     // M25
     public float tds() { return tds; }
     public void setTds(float ppm) { this.tds = org.overengineer.bettacraft.chem.WaterChemistry.clampTds(ppm); }
@@ -675,7 +683,7 @@ public final class TankData {
         magnesium = o.magnesium;
         trace = o.trace;
         fertilizer = o.fertilizer; // M37
-        lastWaterChange = o.lastWaterChange;
+        lastWaterChange = o.lastWaterChange; // M84.2: fill mark and water target start over (a level in mB of another size)
         lightDimmer = o.lightDimmer;
         lightTimer = o.lightTimer;
         lightOn = o.lightOn;
@@ -919,6 +927,8 @@ public final class TankData {
         // M24 (no schema step: absent = nitrate 0, no water change yet)
         t.putFloat("nitrate", nitrate);
         t.putLong("last_water_change", lastWaterChange);
+        if (fillMark >= 0) t.putLong("fill_mark", fillMark); // M84.2
+        if (waterTarget >= 0) t.putLong("water_target", waterTarget);
         // M25 (no schema step: absent = tap water)
         t.putFloat("tds", tds);
         t.putFloat("ph", ph);
@@ -1078,6 +1088,8 @@ public final class TankData {
         d.oxygen = NbtCompat.has(t, "oxygen", NbtCompat.ANY_NUMERIC) ? t.getFloatOr("oxygen", 0f) : Float.NaN;
         d.setNitrate(t.getFloatOr("nitrate", 0f));
         d.lastWaterChange = NbtCompat.has(t, "last_water_change", NbtCompat.ANY_NUMERIC) ? t.getLongOr("last_water_change", 0L) : -1L;
+        d.fillMark = NbtCompat.has(t, "fill_mark", NbtCompat.ANY_NUMERIC) ? t.getLongOr("fill_mark", 0L) : -1L; // M84.2
+        d.waterTarget = NbtCompat.has(t, "water_target", NbtCompat.ANY_NUMERIC) ? t.getLongOr("water_target", 0L) : -1L;
         if (NbtCompat.has(t, "tds", NbtCompat.ANY_NUMERIC)) d.setTds(t.getFloatOr("tds", 0f)); // M25
         d.setPh(NbtCompat.has(t, "ph", NbtCompat.ANY_NUMERIC) ? t.getFloatOr("ph", 0f) : org.overengineer.bettacraft.chem.WaterChemistry.startPh(d.salinity));
         d.setTannin(t.getFloatOr("tannin", 0f));

@@ -97,6 +97,7 @@ public final class TankFluid implements IFluidHandler {
         if (n <= 0) return 0;
         if (action.execute()) {
             TankInteractions.addWater((ServerLevel) level, c, n, WaterValues.from(resource, TankCare.ambient((ServerLevel) level, t)));
+            t.setFillMark(t.waterMb()); // M84.2 (F5 a): filled through pipes
             if (b != null) b.flowIn(level.getGameTime(), n);
         }
         return (int) n;

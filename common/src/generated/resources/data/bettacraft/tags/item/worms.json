@@ -19,6 +19,14 @@
     {
       "id": "actuallyadditions:worm",
       "required": false
+    },
+    {
+      "id": "crabbersdelight:worm",
+      "required": false
+    },
+    {
+      "id": "aquaculture:leech",
+      "required": false
     }
   ]
 }

@@ -105,7 +105,7 @@ public final class FoodMissing {
                 b.removeAll(common);
                 if (a.size() <= 1 && b.size() <= 1) {
                     Set<String> one = new LinkedHashSet<>(common);
-                    if (!a.isEmpty() && !b.isEmpty()) one.add("or:" + a.iterator().next() + "~" + b.iterator().next());
+                    if (!a.isEmpty() && !b.isEmpty()) one.add(or(a.iterator().next(), b.iterator().next()));
                     out.add(starters(one));
                     return out;
                 }
@@ -133,11 +133,24 @@ public final class FoodMissing {
         }
     }
 
+    /**
+     * M84.2: "x or y" of two needs, flat: an "or" of an "or" is one "or" of all its parts ({@code or:a~b~c}); nested ones could not be
+     * read back (the second "~" split the first part: a key like "minecraft:seagrass~or:any:..." was read as an item id and failed).
+     */
+    static String or(String a, String b) {
+        return "or:" + (a.startsWith("or:") ? a.substring(3) : a) + "~" + (b.startsWith("or:") ? b.substring(3) : b);
+    }
+
+    /** M84.2: the parts of an "or" need. */
+    static String[] orParts(String need) {
+        return need.substring(3).split("~");
+    }
+
     /** Whether a need names the food itself (or a culture that yields it): directly, as where it grows or as one side of an "or". */
     static boolean refersTo(String need, Set<String> self) {
         if (self.isEmpty()) return false;
         if (need.startsWith("or:")) {
-            for (String p : need.substring(3).split("~", 2)) if (refersTo(p, self)) return true;
+            for (String p : orParts(need)) if (refersTo(p, self)) return true;
             return false;
         }
         if (need.startsWith("grown:")) return self.contains("item:" + need.substring(6).split(",")[0]);
@@ -147,8 +160,10 @@ public final class FoodMissing {
     /** A need that names the food itself becomes "a starter (...)": to make rotifers he needs some rotifers to start with. */
     static String starter(String need, Set<String> self) {
         if (need.startsWith("or:")) {
-            String[] p = need.substring(3).split("~", 2);
-            return p.length < 2 ? need : "or:" + starter(p[0], self) + "~" + starter(p[1], self);
+            StringBuilder sb = new StringBuilder("or:");
+            String[] p = orParts(need);
+            for (int i = 0; i < p.length; i++) sb.append(i > 0 ? "~" : "").append(starter(p[i], self));
+            return sb.toString();
         }
         if (!refersTo(need, self)) return need;
         if (need.startsWith("grown:")) return "starter:item:" + need.substring(6).split(",")[0];

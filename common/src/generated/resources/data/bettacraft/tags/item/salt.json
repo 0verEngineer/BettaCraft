@@ -1,6 +1,7 @@
 {
   "values": [
     "bettacraft:sea_salt",
+    "bettacraft:salt_bottle",
     {
       "id": "#c:dusts/salt",
       "required": false

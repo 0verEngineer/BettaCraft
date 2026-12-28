@@ -1,0 +1,27 @@
+{
+  "values": [
+    "bettacraft:mosquito_larvae",
+    "bettacraft:tubifex",
+    "bettacraft:crickets",
+    "bettacraft:fruit_flies",
+    "bettacraft:daphnia",
+    "bettacraft:artemia_nauplii",
+    "#bettacraft:worms",
+    {
+      "id": "fintastic:copepod",
+      "required": false
+    },
+    {
+      "id": "fintastic:daphnia",
+      "required": false
+    },
+    {
+      "id": "fintastic:artemia",
+      "required": false
+    },
+    {
+      "id": "betterfishtanks:raw_minishrimp",
+      "required": false
+    }
+  ]
+}

@@ -25,12 +25,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * M80.3 (F2, F14): the hired aquarist opens the wooden doors, fence gates and the wooden trapdoors on top of ladders that lie on
  * his way when he gets to them, and closes each one he opened behind him once he is two blocks past it and nobody stands in it
- * (like a villager). Iron doors and iron trapdoors stay shut (his nodes never lead through them). A door that was open already
- * is left open.
+ * (like a villager). Iron doors and iron trapdoors stay shut (his nodes never lead through them). M84.2 (point 11): every door
+ * his way goes through is closed behind him, also one that was open before; as soon as his body has left it, he is 1.5 blocks away
+ * and his way does not lead through it again; both wings of a double door together (F15 a); the doors he holds open are saved with
+ * him (after a load or a chunk reload he closes them at once; before, a door stayed open for good).
  */
 public final class AquaristDoors {
     /** How near (block centre to his middle) he opens a door on his way, and how far he is when he closes it again. */
-    static final double OPEN_AT = 1.9, CLOSE_AT = 2.3;
+    static final double OPEN_AT = 1.9, CLOSE_AT = 1.5;
 
     private final Set<BlockPos> opened = new LinkedHashSet<>();
     /** Doors he opened since he was created (GameTests). */
@@ -59,11 +61,39 @@ public final class AquaristDoors {
                 it.remove();
                 continue;
             }
-            if (Vec3.atCenterOf(p).distanceTo(mid) < CLOSE_AT && npc.isAlive() && !npc.isRemoved()) continue;
+            if (npc.isAlive() && !npc.isRemoved() && (Vec3.atCenterOf(p).distanceTo(mid) < CLOSE_AT || npc.getBoundingBox().intersects(doorBox(p, s))
+                    || ahead(path, p))) continue;
             if (occupied(level, p, s)) continue;
             set(level, npc, nav, p, s, false);
             it.remove();
         }
+    }
+
+    /** The block box of a door (both halves) or gate. */
+    private static AABB doorBox(BlockPos p, BlockState s) {
+        return new AABB(p).expandTowards(0, s.getBlock() instanceof DoorBlock ? 1 : 0, 0);
+    }
+
+    /** M84.2: whether the rest of his way goes through this door again (then it stays open until he is through). */
+    private static boolean ahead(@Nullable Path path, BlockPos p) {
+        if (path == null || path.isDone()) return false;
+        for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) {
+            Node n = path.getNode(i);
+            if (n.x == p.getX() && n.z == p.getZ() && (n.y == p.getY() || n.y == p.getY() + 1 || n.y + 1 == p.getY())) return true;
+        }
+        return false;
+    }
+
+    /** M84.2 (point 11): saves the doors he holds open (closed after a load). */
+    public net.minecraft.nbt.ListTag save() {
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        for (BlockPos p : opened) l.add(net.minecraft.nbt.LongTag.valueOf(p.asLong()));
+        return l;
+    }
+
+    public void load(net.minecraft.nbt.ListTag l) {
+        opened.clear();
+        for (int i = 0; i < l.size(); i++) l.get(i).asLong().ifPresent(v -> opened.add(BlockPos.of(v)));
     }
 
     /** Closes every door he opened at once (he leaves, is removed). */
@@ -84,15 +114,41 @@ public final class AquaristDoors {
     private void tryOpen(ServerLevel level, AquaristEntity npc, @Nullable AquaristNavigation nav, BlockPos p, boolean vertical) {
         if (!level.isLoaded(p)) return;
         BlockState s = level.getBlockState(p);
-        if (!openable(s) || isOpen(s)) return;
+        if (!openable(s)) return;
         // a trapdoor only where his way goes up or down through it (the one on top of a ladder), never one he walks over
         if (s.getBlock() instanceof TrapDoorBlock && !(vertical && AquaristNodes.trapdoorOnLadder(level, p, s))) return;
         double reach = s.getBlock() instanceof TrapDoorBlock ? OPEN_AT + 1.2 : OPEN_AT;
         if (Vec3.atCenterOf(p).distanceTo(npc.position().add(0, npc.getBbHeight() / 2, 0)) > reach) return;
-        BlockPos key = lower(p, s);
-        set(level, npc, nav, key, level.getBlockState(key), true);
-        opened.add(key.immutable());
-        openedCount++;
+        BlockPos key = lower(p, s).immutable();
+        // M84.2: a door that was open already goes into the list too (he closes it behind him)
+        if (!isOpen(s)) {
+            set(level, npc, nav, key, level.getBlockState(key), true);
+            openedCount++;
+        }
+        opened.add(key);
+        // F15 a: the other wing of a double door opens with it
+        BlockPos wing = otherWing(level, key);
+        if (wing != null) {
+            BlockState ws = level.getBlockState(wing);
+            if (!isOpen(ws)) set(level, npc, nav, wing, ws, true);
+            opened.add(wing);
+        }
+    }
+
+    /** M84.2 (F15 a): the lower half of the other wing of a double door (a door beside it, same facing, the other hinge); null: none. */
+    @Nullable
+    static BlockPos otherWing(ServerLevel level, BlockPos lower) {
+        BlockState s = level.getBlockState(lower);
+        if (!(s.getBlock() instanceof DoorBlock) || !openable(s)) return null;
+        net.minecraft.core.Direction facing = s.getValue(DoorBlock.FACING);
+        var hinge = s.getValue(DoorBlock.HINGE);
+        for (net.minecraft.core.Direction side : new net.minecraft.core.Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
+            BlockPos q = lower.relative(side);
+            BlockState o = level.getBlockState(q);
+            if (!(o.getBlock() instanceof DoorBlock) || !openable(o) || o.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) continue;
+            if (o.getValue(DoorBlock.FACING) == facing && o.getValue(DoorBlock.HINGE) != hinge) return q.immutable();
+        }
+        return null;
     }
 
     /** A wooden door, a fence gate or a wooden trapdoor. */

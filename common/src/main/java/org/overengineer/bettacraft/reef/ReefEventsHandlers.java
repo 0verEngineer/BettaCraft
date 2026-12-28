@@ -44,6 +44,12 @@ public final class ReefEventsHandlers {
         if (state.getBlock() instanceof TankBlock) return;
         if (!level.getFluidState(pos).is(FluidTags.WATER) || !level.getFluidState(pos).isSource()) return;
         if (!level.getBiome(pos).is(ModTags.SALT_WATER_BIOMES)) return;
+        // M84.2 (F4): a normal click gives a plain water bucket at sea too (the game's own); sneaking gives sea water
+        if (org.overengineer.bettacraft.containers.WaterFill.kind(level, pos, player.isShiftKeyDown()) != org.overengineer.bettacraft.containers.WaterFill.Kind.SALT) {
+            if (!level.isClientSide() && org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.SALTWATER))
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.bettacraft.water.plain_bucket_at_sea"));
+            return;
+        }
         if (!(state.getBlock() instanceof BucketPickup pickup)) return;
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos.relative(hit.getDirection()), hit.getDirection(), stack)) return;
         event.setCanceled(true);

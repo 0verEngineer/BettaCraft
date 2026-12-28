@@ -104,9 +104,9 @@ final class DataGenM25b {
     }
 
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasTank) {
-        // yeast: brown mushrooms and sugar set up in a bowl
-        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.YEAST.get(), 2)
-                .requires(Items.BROWN_MUSHROOM).requires(Items.SUGAR).requires(Items.BOWL)
+        // yeast: brown mushrooms and sugar (M84.2: 8, and no bowl: the bowl was used up, F17)
+        ShapelessRecipeBuilder.shapeless(RecipeCompat.items(), RecipeCategory.MISC, ModItems.YEAST.get(), 8)
+                .requires(Items.BROWN_MUSHROOM).requires(Items.SUGAR)
                 .unlockedBy("has_tank", hasTank).save(out, RecipeCompat.key(BettaCraft.id("yeast")));
         ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.MISC, ModItems.BIO_CO2.get())
                 .pattern(" K ").pattern("G G").pattern("GGG")

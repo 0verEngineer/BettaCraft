@@ -175,6 +175,9 @@ public final class ModCreativeTabs {
                 // M20: salt water and the reef technique
                 out.accept(ModItems.SEA_WATER_BUCKET.get());
                 out.accept(ModItems.SEA_SALT.get());
+                out.accept(ModItems.SALT_BOTTLE.get()); // M84.2
+                out.accept(ModItems.SALT_BUCKET.get());
+                out.accept(ModItems.WATER_CANISTER.get());
                 out.accept(ModItems.CALCIUM_ADDITIVE.get());
                 out.accept(ModItems.PROTEIN_SKIMMER.get());
                 out.accept(ModItems.FLOW_PUMP.get());
