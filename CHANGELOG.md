@@ -38,8 +38,9 @@ version as release notes.
   charcoal first), puts the cultures as jars on the bench and loads the food makers beside it with the recipe of a food that is
   short. A furnace of the player is safe: he only loads one whose input and output are empty (fuel already in it he may use), takes
   out only what he put in and never touches somebody else's load. What he lacks is told **per food**, by the closest way to make
-  it (two equally close ways as "or"; an item of a group such as any raw fish by two examples; swamp or salt water only when no
-  other way exists) and with concrete places ("no water within 8 blocks of his workplace or the bench", "room on the food bench
+  it (what all ways lack first, the rest as "or"; an item of a group such as any raw fish by two examples, an ingredient that
+  grows with where it grows; a food is never its own ingredient, a starter of it is called a starter; swamp or salt water only
+  when no other way exists; a bench full of ripening jars is no lack) and with concrete places ("no water within 8 blocks of his workplace or the bench", "room on the food bench
   for culture jars"): on a right-click on the bench a line per food, in his menu the first food (all on hover), said once a day
   for up to three foods.
 - The aquarist also keeps **daphnia barrels and tubifex dishes** within 16 blocks of his workplace running (level 3): water,
