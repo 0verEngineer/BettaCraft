@@ -461,7 +461,7 @@ public final class M842GameTests {
         config(h, ServerConfig.LIVE_FOOD_NET_DAPHNIA_CHANCE, 1.0);
         ServerPlayer p = lookingAtWater(h, 4, 4);
         p.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 2));
-        var rnd = java.util.random.RandomGenerator.of("L64X128MixRandom");
+        var rnd = new java.util.Random(842); // not RandomGenerator.of: its service lookup fails in the module layers of NeoForge 1.21.11
         BlockPos w = h.absolutePos(new BlockPos(4, 1, 4));
         check(org.overengineer.bettacraft.critters.NetCatching.starters(h.getLevel(), p, w, org.overengineer.bettacraft.critters.NetCatching.Water.RIVER, false, rnd),
                 "daphnia from the net");
