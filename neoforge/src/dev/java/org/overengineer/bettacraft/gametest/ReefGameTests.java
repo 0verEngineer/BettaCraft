@@ -179,7 +179,9 @@ public final class ReefGameTests {
             biome(level, water, "minecraft:warm_ocean");
             sp.teleportTo(level, water.getX() + 0.5, water.getY() + 1.0, water.getZ() + 0.5, java.util.Set.of(), 0F, 90F, false); // right above, looking down
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            sp.setShiftKeyDown(true); // M84.2 (F4): sneaking gives sea water at sea (a normal click plain water)
             sp.gameMode.useItem(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
             h.assertTrue(sp.getMainHandItem().is(ModItems.SEA_WATER_BUCKET.get()), "sea water from the ocean: " + sp.getMainHandItem());
             h.assertTrue(level.getBlockState(water).isAir(), "the source was taken");
             // a tank of 4 blocks: two buckets of sea water, two of fresh water = half sea water

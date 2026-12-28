@@ -235,6 +235,9 @@ public final class M8412GameTests {
     }
 
     static void biome(GameTestHelper h, BlockPos a, BlockPos b, String biome) {
+        // fillbiome does nothing when a chunk of the box is not loaded (M84.2: load them first)
+        for (int x = Math.min(a.getX(), b.getX()); x <= Math.max(a.getX(), b.getX()) + 15; x += 16)
+            for (int z = Math.min(a.getZ(), b.getZ()); z <= Math.max(a.getZ(), b.getZ()) + 15; z += 16) h.getLevel().getChunk(x >> 4, z >> 4);
         var server = h.getLevel().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput().withLevel(h.getLevel()),
                 "fillbiome " + a.getX() + " " + a.getY() + " " + a.getZ() + " " + b.getX() + " " + b.getY() + " " + b.getZ() + " " + biome);

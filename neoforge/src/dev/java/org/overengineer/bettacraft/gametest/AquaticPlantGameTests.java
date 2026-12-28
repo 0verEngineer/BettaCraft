@@ -569,7 +569,9 @@ public final class AquaticPlantGameTests {
             sp.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE));
             h.assertTrue(level.getBiome(water).is(net.minecraft.world.level.biome.Biomes.SWAMP), "swamp: " + level.getBiome(water));
+            sp.setShiftKeyDown(true); // M84.2 (F4): sneaking fills swamp water in a swamp (a normal click plain water)
             sp.gameMode.useItem(sp, level, sp.getMainHandItem(), InteractionHand.MAIN_HAND);
+            sp.setShiftKeyDown(false);
             h.assertTrue(count(sp, org.overengineer.bettacraft.registry.ModItems.SWAMP_WATER_BOTTLE.get()) == 1, "swamp water as before");
             int cuttings = 0;
             for (int i = 0; i < sp.getInventory().getContainerSize(); i++) {

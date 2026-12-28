@@ -77,6 +77,15 @@ public final class M842GameTests {
         TestGuards.atEnd(h, () -> cv.set(was));
     }
 
+    /** The biome of the corner of the template (10 x 10; the water in its middle, the biome lookup is fuzzy at the edge) for this test; the old one comes back at its end (the next test stands there). */
+    private static void biome(GameTestHelper h, String biome) {
+        BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(10, 4, 10));
+        for (int x = a.getX(); x <= b.getX(); x += 4) for (int z = a.getZ(); z <= b.getZ(); z += 4) h.getLevel().getChunk(x >> 4, z >> 4);
+        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.location().toString()).orElse("minecraft:plains");
+        M8412GameTests.biome(h, a, b, biome);
+        TestGuards.atEnd(h, () -> M8412GameTests.biome(h, a, b, was));
+    }
+
     private static void pool(GameTestHelper h, int x, int z) {
         for (int dx = 0; dx < 2; dx++) for (int dz = 0; dz < 2; dz++) h.setBlock(new BlockPos(x + dx, 1, z + dz), Blocks.WATER);
     }
@@ -108,12 +117,12 @@ public final class M842GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m842_bottles", timeoutTicks = 100)
     public static void bottleFindsWithAStackOfBottles(GameTestHelper h) {
         HiredAquaristGameTests.floor(h);
-        M8412GameTests.biome(h, h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(8, 4, 8)), "minecraft:swamp");
-        pool(h, 2, 2);
+        biome(h, "minecraft:swamp");
+        pool(h, 4, 4);
         config(h, ServerConfig.LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE, 1.0);
         config(h, ServerConfig.PLANTS_BOTTLE_CHANCE, 0.0);
         config(h, ServerConfig.AQUATIC_BOTTLE_CHANCE, 0.0);
-        ServerPlayer p = lookingAtWater(h, 2, 2);
+        ServerPlayer p = lookingAtWater(h, 4, 4);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 64));
         p.setShiftKeyDown(true); // M84.2 (F4): sneaking fills swamp water in a swamp
         for (int i = 0; i < 10; i++) click(p);
@@ -129,13 +138,13 @@ public final class M842GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m842_plain", timeoutTicks = 100)
     public static void plainWaterInASwamp(GameTestHelper h) {
         HiredAquaristGameTests.floor(h);
-        M8412GameTests.biome(h, h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(8, 4, 8)), "minecraft:swamp");
-        pool(h, 2, 2);
+        biome(h, "minecraft:swamp");
+        pool(h, 4, 4);
         config(h, ServerConfig.LIVE_FOOD_FRESH_DAPHNIA_CHANCE, 0.0);
         ServerLevel level = h.getLevel();
-        BlockPos w = h.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos w = h.absolutePos(new BlockPos(4, 1, 4));
         check(WaterFill.kind(level, w, false) == WaterFill.Kind.PLAIN && WaterFill.kind(level, w, true) == WaterFill.Kind.SWAMP, "plain, sneaking swamp");
-        ServerPlayer p = lookingAtWater(h, 2, 2);
+        ServerPlayer p = lookingAtWater(h, 4, 4);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 4));
         var e = new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND);
         org.overengineer.bettacraft.world.SwampWaterEventsHandlers.onRightClickItem(e);
@@ -154,9 +163,9 @@ public final class M842GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m842_plain", timeoutTicks = 100)
     public static void seaWaterOnlySneaking(GameTestHelper h) {
         HiredAquaristGameTests.floor(h);
-        M8412GameTests.biome(h, h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(8, 4, 8)), "minecraft:ocean");
-        pool(h, 2, 2);
-        ServerPlayer p = lookingAtWater(h, 2, 2);
+        biome(h, "minecraft:ocean");
+        pool(h, 4, 4);
+        ServerPlayer p = lookingAtWater(h, 4, 4);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
         var e = new PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND);
         org.overengineer.bettacraft.reef.ReefEventsHandlers.onRightClickItem(e);
@@ -168,18 +177,18 @@ public final class M842GameTests {
         p.setShiftKeyDown(false);
         ItemStack can = new ItemStack(ModItems.WATER_CANISTER.get());
         p.setItemInHand(InteractionHand.MAIN_HAND, can);
-        pool(h, 2, 2); // the sea water bucket took a source
+        pool(h, 4, 4); // the sea water bucket took a source
         can.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         check(WaterCanisterItem.water(can) == 1000 && WaterCanisterItem.kind(can) == WaterFill.Kind.PLAIN, "a bucket of plain water: " + WaterCanisterItem.water(can));
         p.setShiftKeyDown(true);
-        pool(h, 2, 2);
+        pool(h, 4, 4);
         can.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         check(WaterCanisterItem.water(can) == 1000, "no salt water into plain water");
         p.setShiftKeyDown(false);
-        pool(h, 2, 2);
+        pool(h, 4, 4);
         can.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         check(WaterCanisterItem.water(can) == 2000, "two buckets: " + WaterCanisterItem.water(can));
-        pool(h, 2, 2);
+        pool(h, 4, 4);
         can.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         check(WaterCanisterItem.water(can) == 2000, "full at two buckets");
         // poured into a tank: a bucket's worth, the fill mark set
@@ -445,14 +454,14 @@ public final class M842GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m842_starters", timeoutTicks = 100)
     public static void netCatchesStarters(GameTestHelper h) {
         HiredAquaristGameTests.floor(h);
-        M8412GameTests.biome(h, h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(8, 4, 8)), "minecraft:river");
-        h.setBlock(new BlockPos(2, 0, 2), Blocks.MUD);
-        h.setBlock(new BlockPos(2, 1, 2), Blocks.WATER);
+        biome(h, "minecraft:river");
+        h.setBlock(new BlockPos(4, 0, 4), Blocks.MUD);
+        h.setBlock(new BlockPos(4, 1, 4), Blocks.WATER);
         config(h, ServerConfig.LIVE_FOOD_NET_DAPHNIA_CHANCE, 1.0);
-        ServerPlayer p = lookingAtWater(h, 2, 2);
+        ServerPlayer p = lookingAtWater(h, 4, 4);
         p.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 2));
         var rnd = java.util.random.RandomGenerator.of("L64X128MixRandom");
-        BlockPos w = h.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos w = h.absolutePos(new BlockPos(4, 1, 4));
         check(org.overengineer.bettacraft.critters.NetCatching.starters(h.getLevel(), p, w, org.overengineer.bettacraft.critters.NetCatching.Water.RIVER, false, rnd),
                 "daphnia from the net");
         check(count(p, ModItems.DAPHNIA.get()) == 1 && count(p, Items.GLASS_BOTTLE) == 1, "in one of his bottles");
