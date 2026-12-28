@@ -23,6 +23,8 @@ Carries **one big animal** with all its data. It is heavy: while a full tub is i
   right-click the ground or the water. A land animal lies on straw in the tub (its icon shows no water) and goes in and out with a
   dry sound instead of a splash.
 
+![A cow let out of the transport tub onto the grass](../images/transport_tub_land.png)
+
 ## Obtaining
 
 Crafting:
