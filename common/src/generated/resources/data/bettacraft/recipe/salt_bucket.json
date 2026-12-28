@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "saltwater.mineralSalt"
+    }
+  ],
+  "type": "minecraft:smelting",
+  "experience": 0.1,
+  "ingredient": "bettacraft:sea_water_bucket",
+  "result": {
+    "count": 1,
+    "id": "bettacraft:salt_bucket"
+  }
+}

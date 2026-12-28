@@ -5,11 +5,15 @@
       "feature": "saltwater.mineralSalt"
     }
   ],
-  "type": "minecraft:smelting",
-  "experience": 0.1,
-  "ingredient": "bettacraft:sea_water_bucket",
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bettacraft:salt_bottle"
+    }
+  ],
   "result": {
-    "count": 4,
+    "count": 1,
     "id": "bettacraft:sea_salt"
   }
 }

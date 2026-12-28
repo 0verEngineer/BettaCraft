@@ -190,6 +190,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue LIVE_FOOD_TUBIFEX_CONDITIONING;
     public static final ModConfigSpec.DoubleValue LIVE_FOOD_POOR_STRESS;
     public static final ModConfigSpec.DoubleValue LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE;
+    /** M84.2 (F9): daphnia in a bottle of plain fresh water, in the net at still fresh water, tubifex in the net over mud or clay. */
+    public static final ModConfigSpec.DoubleValue LIVE_FOOD_FRESH_DAPHNIA_CHANCE, LIVE_FOOD_NET_DAPHNIA_CHANCE, LIVE_FOOD_NET_TUBIFEX_CHANCE;
+    /** M84.2 (point 8): blocks (also up and down) around his workplace in which the aquarist uses benches, food devices, furnaces and water. */
+    public static final ModConfigSpec.IntValue AQUARIST_FOOD_RANGE;
     public static final ModConfigSpec.IntValue LIVE_FOOD_PUMP_FE;
     // M26 part b: the food maker and the food variety
     public static final ModConfigSpec.IntValue FOOD_MAKER_TICKS;
@@ -825,7 +829,13 @@ public final class ServerConfig {
         LIVE_FOOD_POOR_STRESS = b.comment("Days of bad-water stress a fish gets from one meal of tubifex from a foul dish (0 = harmless)")
                 .defineInRange("poorTubifexStress", 0.5, 0.0, 10.0);
         LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE = b.comment("Chance that a bottle of swamp water brings up a few daphnia as well")
-                .defineInRange("bottleDaphniaChance", 0.08, 0.0, 1.0);
+                .defineInRange("bottleDaphniaChance", 0.12, 0.0, 1.0);
+        LIVE_FOOD_FRESH_DAPHNIA_CHANCE = b.comment("M84.2: chance that a bottle of plain water from a river, a pond or a lake brings up a few daphnia",
+                "(features.liveFood.wildStarters)").defineInRange("freshBottleDaphniaChance", 0.02, 0.0, 1.0);
+        LIVE_FOOD_NET_DAPHNIA_CHANCE = b.comment("M84.2: chance that a catch of the net at still fresh water brings daphnia into an empty bottle of the player",
+                "(features.liveFood.wildStarters)").defineInRange("netDaphniaChance", 0.10, 0.0, 1.0);
+        LIVE_FOOD_NET_TUBIFEX_CHANCE = b.comment("M84.2: chance that a catch of the net over mud or clay brings tubifex (features.liveFood.wildStarters)")
+                .defineInRange("netTubifexChance", 0.08, 0.0, 1.0);
         LIVE_FOOD_PUMP_FE = b.comment("FE the live food pump needs per portion while pipes.pumpsRequireEnergy is on")
                 .defineInRange("pumpFePerPortion", 200, 0, 100000);
         b.pop();
@@ -1282,6 +1292,8 @@ public final class ServerConfig {
                 .defineInRange("offerDays", 1.0, 0.05, 100.0);
         AQUARIST_MAX_TANKS = b.comment("Tanks one aquarist looks after at most (the nearest to his workplace first)").defineInRange("maxTanksCared", 16, 1, 256);
         AQUARIST_WORK_RADIUS = b.comment("Blocks around his workplace (the breeding basin) in which an aquarist looks after tanks").defineInRange("workRadius", 32, 4, 128);
+        AQUARIST_FOOD_RANGE = b.comment("M84.2: blocks around his workplace, also up and down, in which an aquarist uses food benches, larva tubs,",
+                "food makers, daphnia barrels, tubifex dishes, composters, furnaces and water").defineInRange("foodRange", 16, 8, 32);
         AQUARIST_HOME_RADIUS = b.comment("Blocks around him in which an aquarist looks for a free bed and a free breeding basin").defineInRange("homeRadius", 32, 4, 128);
         AQUARIST_WAGE = b.comment("Whether an aquarist wants a wage each in-game day (emeralds or food from a chest next to his workplace); without it",
                 "he works for nothing and never leaves for lack of pay").define("wage", true);

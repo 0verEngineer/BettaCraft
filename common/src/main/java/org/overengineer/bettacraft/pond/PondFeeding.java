@@ -89,7 +89,10 @@ public final class PondFeeding {
                 // M79.9: a bottled food leaves its glass floating there
                 ItemStack e = org.overengineer.bettacraft.food.FoodBottles.empties(stack, 1);
                 stack.shrink(1);
-                if (!e.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, item.getX(), item.getY() + 0.2, item.getZ(), e);
+                // M84.2 (F19): the glass goes to the player who threw the food in when he is near, else it floats there
+                if (!e.isEmpty() && item.getOwner() instanceof net.minecraft.world.entity.player.Player thrower && thrower.isAlive()
+                        && thrower.level() == level && thrower.distanceToSqr(item) < 32 * 32) org.overengineer.bettacraft.food.FoodBottles.give(thrower, e);
+                else if (!e.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, item.getX(), item.getY() + 0.2, item.getZ(), e);
             }
             if (stack.isEmpty()) item.discard();
             else item.setItem(stack);

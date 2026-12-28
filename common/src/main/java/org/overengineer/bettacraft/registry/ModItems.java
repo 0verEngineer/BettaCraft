@@ -107,7 +107,8 @@ public final class ModItems {
 
     /** M31 part c: feeder insects: crickets (a culture box in the grass) and flightless fruit flies (a culture on fruit). */
     public static final DeferredItem<Item> CRICKETS = ITEMS.register("crickets", () -> new Item(new Item.Properties()));
-    public static final DeferredItem<Item> FRUIT_FLIES = ITEMS.register("fruit_flies", () -> new Item(new Item.Properties()));
+    // M84.2 (F17 b): fruit flies live in their bottle; fed or used, the bottle comes back (crafting remainder)
+    public static final DeferredItem<Item> FRUIT_FLIES = ITEMS.register("fruit_flies", () -> new Item(new Item.Properties().craftRemainder(Items.GLASS_BOTTLE)));
     public static final DeferredItem<CultureItem> CRICKET_CULTURE = ITEMS.register("cricket_culture",
             () -> new CultureItem(CRICKETS, false, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<CultureItem> FRUIT_FLY_CULTURE = ITEMS.register("fruit_fly_culture",
@@ -298,6 +299,18 @@ public final class ModItems {
             () -> new org.overengineer.bettacraft.reef.SeaWaterBucketItem(new Item.Properties().stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)));
     /** M20: one portion salts a bucket of water to sea water (right-click a tank). */
     public static final DeferredItem<Item> SEA_SALT = ITEMS.register("sea_salt", () -> new org.overengineer.bettacraft.reef.ReefItem(new Item.Properties(), "sea_salt"));
+    /**
+     * M84.2 (F14): the salt boiled out of a salt water bottle stays in its bottle; crafted to one sea salt (the bottle stays in the grid)
+     * or used as salt directly ({@code #bettacraft:salt}: the bottle comes back as its crafting remainder).
+     */
+    public static final DeferredItem<Item> SALT_BOTTLE = ITEMS.register("salt_bottle",
+            () -> new org.overengineer.bettacraft.reef.ReefItem(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE), "salt_bottle"));
+    /** M84.2 (F14): the salt boiled out of a bucket of sea water stays in its bucket; crafted to four sea salt (the bucket stays in the grid). */
+    public static final DeferredItem<Item> SALT_BUCKET = ITEMS.register("salt_bucket",
+            () -> new org.overengineer.bettacraft.reef.ReefItem(new Item.Properties().stacksTo(16).craftRemainder(Items.BUCKET), "salt_bucket"));
+    /** M84.2 (F4): two buckets of water, plain water in swamps and at sea too (sneaking: the water of the place). */
+    public static final DeferredItem<org.overengineer.bettacraft.containers.WaterCanisterItem> WATER_CANISTER = ITEMS.register("water_canister",
+            () -> new org.overengineer.bettacraft.containers.WaterCanisterItem(new Item.Properties().stacksTo(1)));
     /** M20: raises the calcium of a reef tank for the stony corals (right-click a tank). */
     public static final DeferredItem<Item> CALCIUM_ADDITIVE = ITEMS.register("calcium_additive", () -> new org.overengineer.bettacraft.reef.ReefItem(new Item.Properties(), "calcium_additive"));
     /** M20: flow pump for the tank interior. */
@@ -420,7 +433,7 @@ public final class ModItems {
     public static final DeferredItem<org.overengineer.bettacraft.chem.ChemItem> ALDER_CONE = chem("alder_cone", org.overengineer.bettacraft.chem.ChemItem.Kind.ALDER_CONE, new Item.Properties());
 
     // M25 part b: CO2 and reverse osmosis
-    /** Yeast for the bio CO2 (brown mushroom and sugar in a bowl). */
+    /** Yeast for the bio CO2 and the daphnia barrel (brown mushroom and sugar; M84.2: 8, without a bowl). */
     public static final DeferredItem<Item> YEAST = ITEMS.register("yeast", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> CO2_SOLENOID = ITEMS.register("co2_solenoid", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> RO_MEMBRANE = ITEMS.register("ro_membrane", () -> new Item(new Item.Properties().durability(100)));

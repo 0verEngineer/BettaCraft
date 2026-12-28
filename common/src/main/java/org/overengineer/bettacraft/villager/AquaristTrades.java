@@ -123,6 +123,10 @@ public final class AquaristTrades {
                 new Product(Target.item("artemia_culture"), 1, 4, 0.25, null), new Product(Target.item("green_water_culture"), 1, 3, 0.25, null),
                 new Product(Target.item("rotifer_culture"), 1, 5, 0.2, null)); // M48 part b
         out.add(sell("cultures", 4, cultures, 15, 6));
+        // M84.2 (F9 b): the starters of a daphnia barrel and a tubifex dish
+        List<Product> starters = List.of(new Product(Target.item("daphnia"), 2, 3, 0.5, Feature.WILD_STARTERS.key()),
+                new Product(Target.item("tubifex"), 2, 3, 0.5, Feature.WILD_STARTERS.key()));
+        out.add(sell("live_starters", 4, starters, 12, 6));
         List<Product> rare = new ArrayList<>();
         for (PlantSpecies p : RARE_PLANTS) rare.add(new Product(Target.plant(p), 1, 5, 1.0 / RARE_PLANTS.size(), null));
         out.add(sell("rare_plants", 4, rare, 15, 6));
@@ -171,7 +175,8 @@ public final class AquaristTrades {
             List<Product> on = new ArrayList<>();
             double total = 0;
             for (Product p : products) {
-                if (Features.all(FeatureContent.ofTarget(p.target()))) {
+                Feature cond = p.condition() == null ? null : Feature.byPath(p.condition().startsWith("features.") ? p.condition().substring(9) : p.condition()); // M84.2
+                if (Features.all(FeatureContent.ofTarget(p.target())) && (cond == null || Features.enabled(cond))) {
                     on.add(p);
                     total += p.share();
                 }

@@ -1,5 +1,8 @@
 {
   "values": {
+    "#bettacraft:plant_trimmings": {
+      "chance": 0.3
+    },
     "bettacraft:chaetomorpha": {
       "chance": 0.65
     }

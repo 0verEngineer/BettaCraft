@@ -168,6 +168,16 @@ public final class Sources {
         // M26: the starters of the live food cultures
         out.add(src(Source.Kind.BLOCK_DROP, Target.item("tubifex"), Where.SWAMP, WildTables.MUD_TUBIFEX_CHANCE, "minecraft:mud"));
         out.add(src(Source.Kind.BOTTLE, Target.item("daphnia"), Where.SWAMP, def(ServerConfig.LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE)));
+        // M84.2 (F9): more ways to the starters (features.liveFood.wildStarters)
+        String wild = org.overengineer.bettacraft.config.Feature.WILD_STARTERS.key();
+        out.add(new Source(Source.Kind.BOTTLE, Target.item("daphnia"), Where.NEAR_WATER, def(ServerConfig.LIVE_FOOD_FRESH_DAPHNIA_CHANCE),
+                def(ServerConfig.LIVE_FOOD_FRESH_DAPHNIA_CHANCE), 1, 1, 0, false, wild, null));
+        out.add(new Source(Source.Kind.NET, Target.item("daphnia"), Where.NEAR_WATER, def(ServerConfig.LIVE_FOOD_NET_DAPHNIA_CHANCE),
+                def(ServerConfig.LIVE_FOOD_NET_DAPHNIA_CHANCE), 1, 1, 0, false, wild, null));
+        out.add(new Source(Source.Kind.NET, Target.item("tubifex"), Where.NEAR_WATER, def(ServerConfig.LIVE_FOOD_NET_TUBIFEX_CHANCE),
+                def(ServerConfig.LIVE_FOOD_NET_TUBIFEX_CHANCE), 1, 1, 0, false, wild, "minecraft:mud"));
+        out.add(new Source(Source.Kind.BLOCK_DROP, Target.item("tubifex"), Where.NEAR_WATER, WildTables.MUD_TUBIFEX_ANYWHERE_CHANCE,
+                WildTables.MUD_TUBIFEX_ANYWHERE_CHANCE, 1, 1, 0, false, wild, "minecraft:mud"));
         out.add(src(Source.Kind.BLOCK_DROP, Target.item("artemia_cysts"), Where.SAND, def(ServerConfig.DROPS_ARTEMIA_FROM_SAND_CHANCE), "#c:sands"));
         int weight = def(CommonConfig.SPAWN_WEIGHT), min = def(CommonConfig.SPAWN_MIN_GROUP), max = Math.max(min, def(CommonConfig.SPAWN_MAX_GROUP));
         out.add(new Source(Source.Kind.SPAWN, Target.BETTA, Where.SWAMP, weight, weight, min, max, 0, false, null, null));
