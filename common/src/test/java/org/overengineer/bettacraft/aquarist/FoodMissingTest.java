@@ -71,5 +71,28 @@ class FoodMissingTest {
         FoodMissing.remove(entries, "item:a:infusoria");
         assertEquals(List.of("item:a:daphnia key:place", "item:a:infusoria key:bottles"), entries);
         assertFalse(entries.stream().anyMatch(s -> s.startsWith("item:a:pellets")), "its own entry tells what the infusoria lack");
+        List<String> grown = new ArrayList<>(List.of("item:a:rotifers grown:a:phyto,a:phyto_culture grown:a:infusoria,a:infusoria_culture"));
+        FoodMissing.remove(grown, "item:a:infusoria");
+        assertEquals(List.of("item:a:rotifers grown:a:phyto,a:phyto_culture"), grown, "a food he makes himself, also where it grows");
+    }
+
+    @Test
+    void aStarterOfTheFoodIsNamedAsStarterAndTheWayWithoutItWins() {
+        java.util.Set<String> self = java.util.Set.of("item:b:rotifers", "item:b:rotifer_culture");
+        FoodMissing.Best b = new FoodMissing.Best(self);
+        b.offer(List.of("item:b:rotifers", "grown:b:phyto,b:phyto_culture"));
+        b.offer(List.of("grown:b:phyto,b:phyto_culture"));
+        assertEquals(List.of("grown:b:phyto,b:phyto_culture"), b.asNeeds(), "the start recipe without rotifers");
+        FoodMissing.Best only = new FoodMissing.Best(self);
+        only.offer(List.of("item:b:rotifers"));
+        assertEquals(List.of(List.of("starter:item:b:rotifers")), only.report().stream().map(List::copyOf).toList());
+    }
+
+    @Test
+    void whatBothWaysLackComesFirst() {
+        FoodMissing.Best b = new FoodMissing.Best();
+        b.offer(List.of("item:a:phyto", "item:a:x"));
+        b.offer(List.of("item:a:phyto", "item:a:y"));
+        assertEquals(List.of(List.of("item:a:phyto", "or:item:a:x~item:a:y")), b.report().stream().map(List::copyOf).toList());
     }
 }
