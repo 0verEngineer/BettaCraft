@@ -28,7 +28,17 @@ public final class FoodMissing {
     /** The failed ways of making one thing: keeps those with the fewest misses (two when they tie). */
     public static final class Best {
         private final List<Set<String>> ways = new ArrayList<>();
+        private final Set<String> self;
         private boolean later;
+
+        public Best() {
+            this(Set.of());
+        }
+
+        /** {@code self}: the food being planned and the cultures that yield it (a way that needs a starter of it counts one more). */
+        public Best(Set<String> self) {
+            this.self = self;
+        }
 
         /** A failed way and what it lacks; {@code key:later} (a cap of one round reached) is no miss: the thing comes next round. */
         public void offer(Collection<String> misses) {
@@ -41,11 +51,17 @@ public final class FoodMissing {
             } else if (weight(m) == weight(ways.getFirst()) && ways.size() < 2 && !ways.contains(m)) ways.add(m);
         }
 
+        int weight(Set<String> m) {
+            int w = weight0(m);
+            for (String s : m) if (refersTo(s, self)) w++; // the way without a starter of the food itself first
+            return w;
+        }
+
         /**
          * How far a way is: what it lacks; a way that needs water of another biome (swamp water away from a swamp, salt water away
          * from the sea) only counts when no other way exists (the hay infusion instead of swamp water).
          */
-        static int weight(Set<String> m) {
+        static int weight0(Set<String> m) {
             int w = m.size();
             for (String s : m) if (BIOME_WATER.contains(s)) w += 100;
             return w;
@@ -64,13 +80,44 @@ public final class FoodMissing {
             return ways;
         }
 
-        /** What an outer recipe lacks for this ingredient: the closest way; two ways of one thing each as "or". */
+        /**
+         * What an outer recipe lacks for this ingredient: the closest way; of two ways what both lack first, then the rest of each as
+         * "or" (one thing each), else the first way.
+         */
         public List<String> asNeeds() {
             if (later) return List.of(LATER);
             if (ways.isEmpty()) return List.of();
-            if (ways.size() == 2 && ways.get(0).size() == 1 && ways.get(1).size() == 1)
-                return List.of("or:" + ways.get(0).iterator().next() + "~" + ways.get(1).iterator().next());
-            return new ArrayList<>(ways.getFirst());
+            List<Set<String>> r = report();
+            return new ArrayList<>(r.getFirst());
+        }
+
+        /**
+         * The ways for the entry of a food: two ways become one when what they do not share is one thing each (what both lack
+         * first, then "X or Y"); a starter of the food itself is named as a starter ({@code starter:}), never as the food.
+         */
+        public List<Set<String>> report() {
+            List<Set<String>> out = new ArrayList<>();
+            if (ways.size() == 2) {
+                Set<String> common = new LinkedHashSet<>(ways.get(0));
+                common.retainAll(ways.get(1));
+                Set<String> a = new LinkedHashSet<>(ways.get(0)), b = new LinkedHashSet<>(ways.get(1));
+                a.removeAll(common);
+                b.removeAll(common);
+                if (a.size() <= 1 && b.size() <= 1) {
+                    Set<String> one = new LinkedHashSet<>(common);
+                    if (!a.isEmpty() && !b.isEmpty()) one.add("or:" + a.iterator().next() + "~" + b.iterator().next());
+                    out.add(starters(one));
+                    return out;
+                }
+            }
+            for (Set<String> w : ways) out.add(starters(w));
+            return out;
+        }
+
+        private Set<String> starters(Set<String> w) {
+            Set<String> out = new LinkedHashSet<>();
+            for (String s : w) out.add(starter(s, self));
+            return out;
         }
 
         /** A thing that is under way after all (a furnace makes it): no longer missing. */
@@ -84,6 +131,28 @@ public final class FoodMissing {
             for (Set<String> w : ways) if (w.isEmpty()) return true;
             return false;
         }
+    }
+
+    /** Whether a need names the food itself (or a culture that yields it): directly, as where it grows or as one side of an "or". */
+    static boolean refersTo(String need, Set<String> self) {
+        if (self.isEmpty()) return false;
+        if (need.startsWith("or:")) {
+            for (String p : need.substring(3).split("~", 2)) if (refersTo(p, self)) return true;
+            return false;
+        }
+        if (need.startsWith("grown:")) return self.contains("item:" + need.substring(6).split(",")[0]);
+        return self.contains(need);
+    }
+
+    /** A need that names the food itself becomes "a starter (...)": to make rotifers he needs some rotifers to start with. */
+    static String starter(String need, Set<String> self) {
+        if (need.startsWith("or:")) {
+            String[] p = need.substring(3).split("~", 2);
+            return p.length < 2 ? need : "or:" + starter(p[0], self) + "~" + starter(p[1], self);
+        }
+        if (!refersTo(need, self)) return need;
+        if (need.startsWith("grown:")) return "starter:item:" + need.substring(6).split(",")[0];
+        return "starter:" + need;
     }
 
     /** One entry: the thing ({@code item:<id>}) and the ways it lacks something on. */
@@ -128,7 +197,8 @@ public final class FoodMissing {
             if (e.subject().equals(key)) continue;
             boolean touched = false, empty = false;
             for (List<String> w : e.ways()) {
-                if (w.remove(key)) touched = true;
+                // the food named plainly or as where it grows ("grown:<id>,<culture>")
+                if (w.removeIf(s -> s.equals(key) || (key.startsWith("item:") && s.startsWith("grown:" + key.substring(5) + ",")))) touched = true;
                 if (w.isEmpty()) empty = true;
             }
             if (!touched) continue;

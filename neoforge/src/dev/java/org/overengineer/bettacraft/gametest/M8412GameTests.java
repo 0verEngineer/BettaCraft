@@ -181,6 +181,36 @@ public final class M8412GameTests {
     }
 
     /**
+     * Rotifers: the two recipes of the rotifer culture (with rotifers and phytoplankton, or as a start from phytoplankton and
+     * infusoria) both lack phytoplankton; that is said (with where it grows), never "rotifers" for rotifers, and no room on a bench
+     * whose jars ripen is no lack.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m8412_rotifers", timeoutTicks = 100)
+    public static void rotifersNotTheirOwnIngredient(GameTestHelper h) {
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            List<String> lacks = plan(h, sp, all()).lacks();
+            String rot = lacks.stream().filter(e -> e.startsWith("item:bettacraft:rotifers ")).findFirst().orElse(null);
+            check(rot != null, "rotifers lack something: " + lacks);
+            FoodMissing.Entry e = FoodMissing.parse(rot);
+            check(e.ways().size() == 1, "one way (what both recipes lack): " + rot);
+            List<String> w = e.ways().getFirst();
+            check(w.contains("grown:bettacraft:phytoplankton,bettacraft:phytoplankton_culture"), "phytoplankton first, with where it grows: " + rot);
+            for (String t : w) check(!t.contains("item:bettacraft:rotifers") || t.contains("starter:"), "rotifers are not their own ingredient: " + rot);
+            check(!w.contains("key:place"), "the bench is full of ripening jars: no lack: " + rot);
+            check(w.stream().noneMatch(x -> x.startsWith("grown:bettacraft:infusoria,")), "infusoria he makes himself (hay infusion): not missing: " + rot);
+            for (String x : lacks) {
+                FoodMissing.Entry en = FoodMissing.parse(x);
+                for (List<String> way : en.ways()) for (String t : way) check(!t.equals(en.subject()) && !t.contains("~" + en.subject()) && !t.startsWith("or:" + en.subject() + "~"),
+                        "no food is its own ingredient: " + x);
+            }
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /**
      * In a swamp a bottle filled at water gives swamp water (as for a player): the infusoria take the swamp water way (the hay
      * infusion's plain water bottle is not offered as the alternative), swamp water and water are never missing.
      */

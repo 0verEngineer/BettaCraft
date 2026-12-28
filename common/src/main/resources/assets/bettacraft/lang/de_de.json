@@ -6097,5 +6097,7 @@
   "gui.bettacraft.aquarist.food_missing.or": "%s oder %s",
   "gui.bettacraft.aquarist.food_missing.any_more": "%s, %s oder Ähnliches",
   "gui.bettacraft.aquarist.food_missing.and_more": "(und %s weitere)",
-  "gui.bettacraft.aquarist.food_missing_title": "Was ihm zum Futter fehlt, je Futter:"
+  "gui.bettacraft.aquarist.food_missing_title": "Was ihm zum Futter fehlt, je Futter:",
+  "gui.bettacraft.aquarist.food_missing.starter": "einen Ansatz (%s)",
+  "gui.bettacraft.aquarist.food_missing.grown": "%s (wächst aus: %s)"
 }
