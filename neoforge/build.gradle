@@ -773,6 +773,14 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm842')) {
+                // gradlew runClient -Psmoketestm842 [-Pm842parts=items,furnace,water,aquarist,doors,jei]: M84.2 (salt in its bottle and
+                // bucket, the furnace without bottles on top, plain water in a swamp and daphnia of a stack of bottles, the aquarist's
+                // top-up, range, composter and food message, the door shut behind him, JEI; run/screenshots/bettacraft_m842_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m842only', 'true'
+                if (project.hasProperty('m842parts')) systemProperty 'bettacraft.smoketest.m842parts', project.property('m842parts').toString()
+            }
             if (project.hasProperty('smoketestm841')) {
                 // gradlew runClient -Psmoketestm841 [-Pm841parts=bench,aquarist,handbook,shaft] [-Pm841tag=before|after] [-Pcreate]: M84.1
                 // (the food bench in every shape, the aquarist making food over three rounds, handbook pages without and with technical

@@ -44,14 +44,14 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 * **Kisten neben dem Zuchtbecken** (an jeder Seite, auch schräg; auch Fässer und Speicher anderer Mods) halten, was er
   braucht: das **Futter** für die Becken, die **Stecklinge**, die er zurückbringt, und seinen **Lohn**.
 * Das Wasser für den Wasserwechsel kommt aus einem **Reservoir**, einem Rohr, einem Tank einer anderen Mod oder einer
-  Wasserquelle **neben dem Zuchtbecken** (Salzwasser für Salzbecken). Für Süßwasserbecken geht er auch zu einer
-  **Wasserquelle im Umkreis von 8 Blöcken** um das Zuchtbecken (ein Teich, die Quelle eines Bachs, eine wassergefüllte Stufe
-  oder ein Zaun mit Wasser) und schöpft dort; einen Eimer braucht er dafür nicht. Eine unendliche Quelle (ein Wasserblock mit
-  zwei weiteren daneben) bleibt; ein einzelner Wasserblock oder ein wassergefüllter Block wird verbraucht, wie ihn dein eigener
-  Eimer verbrauchen würde. Salz- und Brackwasserbecken nehmen nie Leitungswasser: Sie brauchen ein Reservoir oder Rohr mit
-  Wasser ihres Salzgehalts direkt am Zuchtbecken. Ohne Wasser sagt er, was fehlt („Stell einen Wasserblock, ein Reservoir oder
-  ein Rohr direkt an mein Zuchtbecken bei ..., oder sorg für eine Wasserquelle im Umkreis von 8 Blöcken“; beim Salzbecken, dass
-  es Salzwasser braucht).
+  Wasserquelle **neben dem Zuchtbecken** (Salzwasser für Salzbecken). Für Süßwasserbecken geht er auch zu **endlosem Wasser
+  im Umkreis von 16 Blöcken** um das Zuchtbecken, auch nach oben und unten (ein Becken von mindestens 2 x 2 Wasserblöcken;
+  Server-Config <Setting key="hiredAquarist.foodRange"/>) und schöpft dort; einen Eimer braucht er dafür nicht. Einen **einzelnen** Wasserblock
+  oder eine wassergefüllte Stufe verbraucht er nie: Er sagt das und wo sie ist. Salz- und Brackwasserbecken nehmen für den
+  Wasserwechsel nie Leitungswasser: Sie brauchen ein Reservoir oder Rohr mit Wasser ihres Salzgehalts direkt am Zuchtbecken
+  (das Nachfüllen nach dem Verdunsten ist klares Wasser, siehe unten). Ohne Wasser sagt er, was fehlt („Stell einen Wasserblock,
+  ein Reservoir oder ein Rohr direkt an mein Zuchtbecken bei ..., oder sorg für eine Wasserquelle im Umkreis von 16 Blöcken“;
+  beim Salzbecken, dass es Salzwasser braucht).
 * **Lohn:** jeden Morgen **1 Smaragd**, oder **3 Stück Essen** (Brot, gebratener Fisch ...), wenn kein Smaragd da ist. Der
   erste Tag ist frei. Ohne Lohn arbeitet er **halb so schnell**; nach **3 Tagen** ohne Lohn (oder ohne Bett und
   Zuchtbecken) geht er.
@@ -68,7 +68,7 @@ sieben Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus,
 | Aufgabe | Was er tut | Stufe 1 / 2 / 3 |
 |---|---|---|
 | Füttern | nimmt Futter aus den Kisten (Lebendfutter zuerst, mehrere Sorten im Wechsel) und füttert jedes Becken; nicht Becken mit eigenem Futterautomaten | einmal / zweimal / dreimal am Tag |
-| Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken (oder einer Wasserquelle in der Nähe) heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht; in einem kleinen Becken (weniger als ein Eimer) in ganzen **Flaschen** zu 250 mB, mindestens einer, nie unter die Mindestfüllung | 15 / 25 / 35 % |
+| Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken (oder einer Wasserquelle in der Nähe) heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht; in einem kleinen Becken (weniger als ein Eimer) in ganzen **Flaschen** zu 250 mB, mindestens einer, nie unter die Mindestfüllung. Einmal am Tag **füllt** er außerdem bis zum Soll-Stand des Beckens **nach** (siehe unten) | 15 / 25 / 35 % |
 | Algen putzen | kratzt die Algen von der Scheibe | ab 50 / 30 / 15 % Algen |
 | Pflanzen schneiden | dünnt Schwimmpflanzen aus und schneidet ausgewachsene Aquarienpflanzen zurück; Pflanzen und Stecklinge kommen in die Kiste | ab 90 / 75 / 60 % Bedeckung, ausgewachsene / fast / halb gewachsene Pflanzen |
 | Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken)  2 / 4 / 8 je Gang |
@@ -96,6 +96,42 @@ denn er beobachtet den Futterautomaten, nicht den Hunger der Fische.
 
 ![Sein Menü](../images/hired_aquarist_menu.png)
 
+## Wasser nachfüllen
+
+Durch Verdunstung sinkt das Wasser offener Becken. Mit seiner Aufgabe Wasser **füllt er jedes Becken einmal am Tag** bis zu
+seinem **Soll-Stand** nach (wenn es mehr als 2 %, mindestens eine Flasche, darunter liegt), mit klarem Wasser, auch ein
+Salzwasserbecken (das Salz bleibt im Becken). Der Reiter **Wasser** im [Beckenmenü](../aquarium/menu.md) zeigt das Soll:
+
+* **Automatisch** (Standard): voll; ein Paludarium oder Terrarium bis zur Oberkante seines Wasserteils, damit der Landteil
+  trocken bleibt; hast du das Becken von Hand oder über Rohre gefüllt, der Stand, bis zu dem du gefüllt hast.
+* **Stand übernehmen** setzt den jetzigen Stand als Soll (aufgerundet auf ganze Flaschen); **Automatisch** stellt es zurück.
+* Ein Pegelsensor am Becken setzt sein eigenes Soll; füllt ein Wasserwechsel-Regler das Becken nach, überlässt er es dem Regler.
+  Einstellung <Setting key="features.aquaristNpc.topUp"/>.
+
+## Was er nahe seinem Arbeitsplatz nutzt
+
+Alles im Umkreis von **16 Blöcken** um sein Zuchtbecken, auch 16 nach oben und unten (<Setting key="hiredAquarist.foodRange"/>, 8 bis 32),
+solange er einen Weg dorthin findet:
+
+| Block | Was er tut |
+|---|---|
+| [Futtertisch](../food/food_bench.md) | craftet dort; Kulturgläser nur auf dem Tisch |
+| [Larvenbottich](../food/larva_tub.md), [Artemia-Zuchtbecken](../food/artemia_hatchery.md) | erntet, füllt nach (auch mit Pflanzenresten) |
+| [Futtermaschine](../food/food_maker.md) | nimmt das Futter heraus, nimmt die leeren Flaschen heraus, belädt eine Charge |
+| [Daphnien-Fass](../food/daphnia_barrel.md), [Tubifex-Zuchtschale](../food/tubifex_dish.md) | Wasser, Ansatz, Futter (Hefe craftet er, Grünwasser setzt er an), ernten |
+| Ofen, Räucherofen | getrockneter Seetang, Mückenlarven, Salz (Stufe 3) |
+| Komposter | Pflanzenreste hinein, Knochenmehl heraus (<Setting key="features.aquaristNpc.plantFood"/>) |
+| Wasser | Flaschen und Eimer für das Futter, Wasser für die Becken |
+
+* **Pflanzenreste:** Was er schneidet, kommt in seine Pflanzenkiste. Bei der Futterherstellung nimmt er auch daraus (die Sorte,
+  von der er am meisten hat, zuerst): organisches Material für den Larvenbottich, Tubifexfutter, Heu-Aufguss, Kompost.
+* **Filtermulm:** Ein Becken mit Innen-, Eck-, Schwamm- oder Außenfilter und ohne Filter mit eigenen Medien wäscht er höchstens
+  alle drei Tage aus: ein Mulm (zwei bei vielen Tieren) in seine Kiste, Futter für eine Tubifex-Zuchtschale
+  (<Setting key="features.aquaristNpc.filterMulm"/>). Seine Mulmglocke bringt ab und zu Tubifex mit.
+* **Kein Futter:** Eine leere Kiste nennt er mit ihrem Ort; Futter, das kein Tier eines Beckens frisst, nennt er mit den Tieren und
+  dem, was sie wollen, z. B. „Nichts in meiner Kiste passt zu den Tieren von Becken „Riff“ (12, 64, -30). 2 Leopardgeckos wollen
+  Heimchen, Fruchtfliegen.“
+
 ## Wie er hinkommt
 
 * Er geht zu einem **Stehplatz** neben seinem Zuchtbecken, seiner Kiste, einer Wasserquelle oder einem Becken: ein freier Platz
@@ -103,7 +139,8 @@ denn er beobachtet den Futterautomaten, nicht den Hunger der Fische.
   nimmt er den besten, den er **erreicht**; ein erhöhtes Zuchtbecken an der Wand oder ein Becken mit verbauter Rückseite ist kein
   Problem, solange eine Seite frei ist.
 * **Türen:** Er öffnet **Holztüren, Zauntore** und die **Holzfalltür** über einer Leiter auf seinem Weg und schließt jede hinter
-  sich wieder (eine, die schon offen war, bleibt offen). Eisentüren und Eisenfalltüren bleiben zu: Bau ihm eine aus Holz.
+  sich, sobald er durch ist, auch eine, die vorher offen war; bei einer Doppeltür beide Flügel zusammen. Eisentüren und
+  Eisenfalltüren bleiben zu: Bau ihm eine aus Holz.
 * **Leitern:** Er klettert **Leitern, Ranken, Gerüste** (und Leitern anderer Mods) hoch und runter, auch durch eine Holzfalltür
   oben, die an der Leiter anliegt. Wo auch eine Treppe hinführt, nimmt er die Treppe.
 * **Kein Weg:** Findet er keinen Weg (auch nicht mit einer zweiten, längeren Suche für weite Umwege), läuft er nicht gegen die

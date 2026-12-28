@@ -8,16 +8,22 @@ item_ids:
   - bettacraft:sea_water_bucket
   - bettacraft:sea_salt
   - bettacraft:calcium_additive
+  - bettacraft:salt_bottle
+  - bettacraft:salt_bucket
 ---
 
 # Salzwasser
 
 ## Meerwasser bekommen
 
-* **Meerwassereimer**: einen leeren Eimer im Ozean oder am Strand auf Wasser benutzen (Server-Config
-  <Setting key="saltwater.oceanWaterIsSalty"/>). In der Welt gießt er wie normales Wasser; ins Aquarium gegossen bringt er 35 ‰ Salz.
-* **Meersalz**: aus einem Meerwassereimer (Werkbank, der Eimer bleibt) oder vom fahrenden Händler; im Ofen ergibt ein **Meerwassereimer
-  4 Meersalz** und eine Salzwasserflasche 1 (der leere Eimer bzw. die leere Flasche kommt zurück); ohne Ozean **Kalzit oder
+* **Meerwassereimer**: im Ozean oder am Strand **schleichend** einen leeren Eimer auf Wasser benutzen (Server-Config
+  <Setting key="saltwater.oceanWaterIsSalty"/>); ohne Schleichen gibt es dort klares Wasser (Flaschen ebenso: Schleichen gibt
+  Salzwasser, sonst klares Wasser; Einstellung <Setting key="features.liveFood.plainWater"/>). In der Welt gießt er wie normales
+  Wasser; ins Aquarium gegossen bringt er 35 ‰ Salz.
+* **Meersalz**: aus einem Meerwassereimer (Werkbank, der Eimer bleibt) oder vom fahrenden Händler. In **jedem Ofen** gekocht (auch
+  dem anderer Mods) ergibt ein Meerwassereimer einen **Eimer Salz** und eine Salzwasserflasche eine **Flasche Salz**: das Salz bleibt
+  in seinem Behälter. Gecraftet gibt ein Eimer Salz **4 Meersalz** und eine Flasche Salz **1**, Eimer bzw. Flasche bleiben im Raster;
+  eine Flasche Salz zählt auch in jedem Rezept als Salz (ihre Flasche kommt zurück). Ohne Ozean **Kalzit oder
   einen Tropfsteinblock** im Ofen brennen (Einstellung <Setting key="features.saltwater.mineralSalt"/>). Ein Wassereimer und Salz
   ergeben einen Meerwassereimer, eine Wasserflasche und Salz eine Salzwasserflasche; das Salz anderer Mods geht auch (Mekanism,
   AllTheOres, Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: der Item-Tag
@@ -71,3 +77,5 @@ Herstellung:
 <RecipesFor id="bettacraft:sea_water_bucket" />
 <RecipesFor id="bettacraft:sea_salt" />
 <RecipesFor id="bettacraft:calcium_additive" />
+<RecipesFor id="bettacraft:salt_bottle" />
+<RecipesFor id="bettacraft:salt_bucket" />

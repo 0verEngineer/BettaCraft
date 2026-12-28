@@ -106,7 +106,8 @@ keinen [Ansaugschutz-Schwamm](../equipment/intake_sponge.md) hat (mit der Maus d
 
 ![Der Wasser-Tab](../images/menu_water.png)
 
-Zwei Gruppen mit je einer Überschrift. **Werte:** das Volumen, TDS und pH, die Verdunstung (und die offenen oberen
+Zwei Gruppen mit je einer Überschrift. **Werte:** das Volumen, der **Soll-Stand** (bis zu dem der [angestellte Aquarist](../getting_started/hired_aquarist.md)
+nachfüllt; **Stand übernehmen** setzt den jetzigen Stand, **Automatisch** stellt es zurück), TDS und pH, die Verdunstung (und die offenen oberen
 Blöcke) und der [Sauerstoff](oxygen.md) mit Balken (der weiße Strich ist die Sättigung; mit der Maus darauf siehst du, wohin er
 strebt und warum: Austausch und Verbrauch). **Qualität:** die [Wasserqualität](water_quality.md) mit einem Balken (die rote
 Marke zeigt, ab wann die Tiere leiden, die gelbe, ab wann das Wasser mäßig wird; mit der Maus darauf siehst du die Stufen), wie

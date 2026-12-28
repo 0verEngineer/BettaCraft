@@ -33,6 +33,7 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 | In lush caves | [Malaysian Trumpet Snail](../invertebrates/trumpet_snail.md) 20–27 %, [Ramshorn Snail](../invertebrates/ramshorn.md) 6.8–11 %, [Assassin Snail](../invertebrates/assassin_snail.md) 2.7–2.9 % |
 | In warm oceans (coral reefs) | [Zoanthids](../saltwater/zoanthus.md) 0.6–0.72 %, [Mushroom Coral](../saltwater/mushroom_coral.md) 0.6–0.72 %, [Bubble Tip Anemone](../saltwater/bubble_tip_anemone.md) 0.6–0.72 %, [Green Star Polyps](../saltwater/green_star_polyps.md) 0.6–0.72 %, [Leather Coral](../saltwater/leather_coral.md) 0.24–0.29 %, [Hammer Coral](../saltwater/hammer_coral.md) 0.15–0.18 %, [Lobophyllia](../saltwater/lobophyllia.md) 0.12–0.14 %, [Acropora](../saltwater/acropora.md) 0.09–0.11 %, [Ocellaris Clownfish](../saltwater/ocellaris_clownfish.md) 2–2.4 %, [Yellow Tang](../saltwater/yellow_tang.md) 0.84–1 %, [Yellow Watchman Goby](../saltwater/yellow_watchman_goby.md) 1.3–1.6 %, [Green Chromis](../saltwater/green_chromis.md) 2.4–2.8 %, [Yellowtail Damsel](../saltwater/yellowtail_damsel.md) 1.7–2 %, [Lined Seahorse](../saltwater/lined_seahorse.md) 0.51–0.6 %, [Dwarf Seahorse](../saltwater/dwarf_seahorse.md) 0.67–0.8 %, [Mandarinfish](../saltwater/mandarinfish.md) 0.51–0.6 %, [Banggai Cardinalfish](../saltwater/banggai_cardinal.md) 0.67–0.8 %, [Lyretail Anthias](../saltwater/lyretail_anthias.md) 1–1.2 %, [Mexican Turbo Snail](../saltwater/turbo_snail.md) 8.9–11 %, [Blue-Leg Hermit Crab](../saltwater/hermit_crab.md) 8.9–11 %, [Pacific Cleaner Shrimp](../saltwater/cleaner_shrimp.md) 6–6.9 %, [Fire Shrimp](../saltwater/fire_shrimp.md) 1.8–2.1 % |
 | In lukewarm oceans | [Yellow Watchman Goby](../saltwater/yellow_watchman_goby.md) 1.9–2.3 %, [Green Chromis](../saltwater/green_chromis.md) 3.2–3.8 %, [Yellowtail Damsel](../saltwater/yellowtail_damsel.md) 3.8–4.5 %, [Lined Seahorse](../saltwater/lined_seahorse.md) 1.3–1.5 %, [Lyretail Anthias](../saltwater/lyretail_anthias.md) 0.63–0.76 %, [Garibaldi](../tankmates/garibaldi.md) 1.3–1.5 %, [Mexican Turbo Snail](../saltwater/turbo_snail.md) 11–13 %, [Blue-Leg Hermit Crab](../saltwater/hermit_crab.md) 13–15 %, [Pacific Cleaner Shrimp](../saltwater/cleaner_shrimp.md) 1.8–2.1 %, [Fire Shrimp](../saltwater/fire_shrimp.md) 0.73–0.86 % |
+| Next to water | [Daphnia](../food/daphnia_barrel.md) 10 %, [Tubifex Worms](../food/tubifex_dish.md) 8 % |
 
 ## Fishing
 
@@ -83,7 +84,9 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 * [Malaysian Trumpet Snail](../invertebrates/trumpet_snail.md): shovel on mud in mangrove swamps (8 %).
 * [Mosquito Larvae](../food.md): breaking mud in swamps (4 %).
 * [Tubifex Worms](../food/tubifex_dish.md): breaking mud in swamps (5 %).
-* [Daphnia](../food/daphnia_barrel.md): glass bottle filled with water in swamps (8 %).
+* [Daphnia](../food/daphnia_barrel.md): glass bottle filled with water in swamps (12 %).
+* [Daphnia](../food/daphnia_barrel.md): glass bottle filled with water next to water (2 %).
+* [Tubifex Worms](../food/tubifex_dish.md): breaking mud next to water (1 %).
 * [Artemia Cysts](../food/fry_food.md): breaking sand (4 %).
 * [Betta](../bettas.md): spawns in swamps (spawn weight 8).
 * [Betta imbellis](../bettas/betta_imbellis.md): spawns in swamps (spawn weight 8).
@@ -553,6 +556,7 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 | [Pickerelweed](../plants/pond/pickerelweed.md) | 1 | 4 |
 | [Water Violet](../plants/pond/water_violet.md) | 1 | 4 |
 | [Mare's Tail](../plants/pond/mares_tail.md) | 1 | 4 |
+| [Daphnia](../food/daphnia_barrel.md) | 2 | 3 |
 | [Yellow Tang](../saltwater/yellow_tang.md) | 2 | 9 |
 | [Lined Seahorse](../saltwater/lined_seahorse.md) | 2 | 7 |
 | [Dwarf Seahorse](../saltwater/dwarf_seahorse.md) | 2 | 5 |
@@ -603,6 +607,8 @@ its species under **Obtaining**. The biomes of biome mods count too: their swamp
 | Expert | [Artemia Hatchery](../food/fry_food.md) | 1 | 4 |
 | Expert | [Green Water Culture](../food/daphnia_barrel.md) | 1 | 3 |
 | Expert | [Rotifer Culture](../food/plankton.md) | 1 | 5 |
+| Expert | [Daphnia](../food/daphnia_barrel.md) | 2 | 3 |
+| Expert | [Tubifex Worms](../food/tubifex_dish.md) | 2 | 3 |
 | Expert | [Red Tiger Lotus](../plants/red_tiger_lotus.md) | 1 | 5 |
 | Expert | [Cryptocoryne 'Flamingo'](../plants/cryptocoryne_flamingo.md) | 1 | 5 |
 | Expert | [Bucephalandra 'Blue'](../plants/bucephalandra_blue.md) | 1 | 5 |
