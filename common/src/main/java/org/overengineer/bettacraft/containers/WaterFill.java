@@ -23,8 +23,18 @@ public final class WaterFill {
 
     private WaterFill() {}
 
+    /**
+     * GameTests only: the water of a place without changing the biome (fillbiome is not reliable next to other tests that change
+     * biomes); null answers fall through to the biome.
+     */
+    @javax.annotation.Nullable
+    public static volatile java.util.function.BiFunction<Level, BlockPos, Kind> testPlace;
+
     /** The water of the place, whatever the player does: SALT at sea, SWAMP in a swamp, else PLAIN. */
     public static Kind place(Level level, BlockPos pos) {
+        var t = testPlace;
+        Kind forced = t == null ? null : t.apply(level, pos);
+        if (forced != null) return forced == Kind.SALT && !Features.enabled(Feature.SALTWATER) ? Kind.PLAIN : forced;
         var biome = level.getBiome(pos);
         if (biome.is(ModTags.SALT_WATER_BIOMES) && Features.enabled(Feature.SALTWATER)) return Kind.SALT;
         if (biome.is(ModTags.BETTA_SPAWN_BIOMES)) return Kind.SWAMP;

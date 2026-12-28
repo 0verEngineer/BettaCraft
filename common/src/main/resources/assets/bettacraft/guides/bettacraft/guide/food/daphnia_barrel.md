@@ -57,7 +57,7 @@ full it is.
 * <ItemLink id="bettacraft:daphnia" />: **Glass bottle** filled with water next to water: 2 % per bottle, along with the water (into a second empty glass bottle you carry).
 * <ItemLink id="bettacraft:daphnia" />: **[Aquarium net](../equipment/tank_net.md)** next to water: 10 % per swing (about 1 in 10 swings) (setting <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:daphnia" />: **Wandering trader** (rare offers): 2 for 3 emeralds (setting <Setting key="features.liveFood.wildStarters"/>).
-* <ItemLink id="bettacraft:daphnia" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 2 for 3 emeralds; one of about 2 in this offer (setting <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 2 for 3 emeralds; one of about 5 in this offer (setting <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:green_water_culture" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 3 emeralds; one of about 4 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 
 Crafting:

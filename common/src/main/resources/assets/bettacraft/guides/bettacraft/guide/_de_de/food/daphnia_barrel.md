@@ -59,7 +59,7 @@ Rechtsklick mit leerer Hand zeigt Wasser, Kultur, Futter, fertige Portionen und 
 * <ItemLink id="bettacraft:daphnia" />: **Glasflasche** mit Wasser gefüllt neben Wasser: 2 % pro Flasche, zusätzlich zum Wasser (in eine zweite leere Glasflasche, die du dabeihast).
 * <ItemLink id="bettacraft:daphnia" />: **[Kescher](../equipment/tank_net.md)** neben Wasser: 10 % pro Schwung (etwa 1 von 10 Schwüngen) (Einstellung <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:daphnia" />: **Fahrender Händler** (seltene Angebote): 2 für 3 Smaragde (Einstellung <Setting key="features.liveFood.wildStarters"/>).
-* <ItemLink id="bettacraft:daphnia" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 2 für 3 Smaragde; eins von etwa 2 in diesem Angebot (Einstellung <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 2 für 3 Smaragde; eins von etwa 5 in diesem Angebot (Einstellung <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:green_water_culture" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 1 für 3 Smaragde; eins von etwa 4 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 
 Herstellung:
