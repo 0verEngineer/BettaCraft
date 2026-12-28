@@ -144,7 +144,7 @@ public final class ContainerBalanceGameTests {
             String path = holder.id().identifier().getPath();
             seen.add(path);
             checked++;
-            ItemStack result = r.assemble(input, level.registryAccess());
+            ItemStack result = r.assemble(input);
             NonNullList<ItemStack> rest = r.getRemainingItems(input);
             int[] a = sum(in), out = of(result), left = sum(rest);
             boolean ok = true;
@@ -165,7 +165,7 @@ public final class ContainerBalanceGameTests {
         for (ItemStack salt : List.of(new ItemStack(ModItems.SEA_SALT.get()), new ItemStack(ModItems.SALT_BOTTLE.get()))) {
             CraftingInput in = CraftingInput.of(2, 1, List.of(new ItemStack(Items.WATER_BUCKET), salt));
             var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
-            check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.SEA_WATER_BUCKET.get()), "sea water from " + salt);
+            check(r.isPresent() && r.get().value().assemble(in).is(ModItems.SEA_WATER_BUCKET.get()), "sea water from " + salt);
             List<ItemStack> rest = r.get().value().getRemainingItems(in);
             int buckets = 0, bottles = 0;
             for (ItemStack s : rest) {
@@ -202,7 +202,7 @@ public final class ContainerBalanceGameTests {
             CraftingInput in = CraftingInput.of(1, 1, List.of(new ItemStack(e.getKey())));
             var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             check(r.isPresent(), "a recipe for " + e.getKey());
-            ItemStack out = r.get().value().assemble(in, level.registryAccess());
+            ItemStack out = r.get().value().assemble(in);
             check(out.is(ModItems.SEA_SALT.get()) && out.getCount() == e.getValue(), e.getKey() + " gives " + e.getValue() + " sea salt: " + out);
             ItemStack left = r.get().value().getRemainingItems(in).get(0);
             check(left.is(e.getKey() == ModItems.SALT_BUCKET.get() ? Items.BUCKET : Items.GLASS_BOTTLE), "the container stays: " + left);
@@ -212,7 +212,7 @@ public final class ContainerBalanceGameTests {
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         CraftingInput in = CraftingInput.of(2, 1, List.of(water, new ItemStack(ModItems.SALT_BOTTLE.get())));
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
-        check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.SALT_WATER_BOTTLE.get()), "salt water of a bottle of salt");
+        check(r.isPresent() && r.get().value().assemble(in).is(ModItems.SALT_WATER_BOTTLE.get()), "salt water of a bottle of salt");
         check(r.get().value().getRemainingItems(in).stream().anyMatch(s -> s.is(Items.GLASS_BOTTLE)), "its bottle comes back");
         h.succeed();
     }
@@ -310,8 +310,8 @@ public final class ContainerBalanceGameTests {
         check(Platform.get().craftingRemainder(new ItemStack(ModItems.FRUIT_FLIES.get())).is(Items.GLASS_BOTTLE), "fruit flies leave their bottle");
         CraftingInput yeast = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BROWN_MUSHROOM), new ItemStack(Items.SUGAR)));
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, yeast, level);
-        check(r.isPresent() && r.get().value().assemble(yeast, level.registryAccess()).is(ModItems.YEAST.get())
-                && r.get().value().assemble(yeast, level.registryAccess()).getCount() == 8, "8 yeast without a bowl");
+        check(r.isPresent() && r.get().value().assemble(yeast).is(ModItems.YEAST.get())
+                && r.get().value().assemble(yeast).getCount() == 8, "8 yeast without a bowl");
         check(Platform.get().craftingRemainder(new ItemStack(ModItems.YEAST.get())).isEmpty(), "yeast has no container");
         h.succeed();
     }
