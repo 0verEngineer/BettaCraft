@@ -12,12 +12,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "K": {
-      "item": "minecraft:dried_kelp_block"
-    },
-    "S": {
-      "item": "bettacraft:stainless_steel_ingot"
-    }
+    "K": "minecraft:dried_kelp_block",
+    "S": "bettacraft:stainless_steel_ingot"
   },
   "pattern": [
     " S ",

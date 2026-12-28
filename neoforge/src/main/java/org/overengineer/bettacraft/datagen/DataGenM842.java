@@ -36,7 +36,19 @@ final class DataGenM842 {
         return new RecipeOutput() {
             @Override
             public void accept(net.minecraft.resources.ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
-                parent.accept(id, ContainerFillRecipe.of((ShapelessRecipe) recipe), advancement, conditions);
+                // the ingredients straight from the recipe: its placement info would look into the tags, which datagen cannot
+                ShapelessRecipe sr = (ShapelessRecipe) recipe;
+                java.util.List<Ingredient> ings;
+                try {
+                    java.lang.reflect.Field f = ShapelessRecipe.class.getDeclaredField("ingredients");
+                    f.setAccessible(true);
+                    @SuppressWarnings("unchecked") java.util.List<Ingredient> l = (java.util.List<Ingredient>) f.get(sr);
+                    ings = l;
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+                parent.accept(id, new ContainerFillRecipe(sr.group(), sr.category(), sr.assemble(net.minecraft.world.item.crafting.CraftingInput.EMPTY, null), ings),
+                        advancement, conditions);
             }
 
             @Override

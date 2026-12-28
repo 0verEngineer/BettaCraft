@@ -9,11 +9,10 @@
   "category": "misc",
   "ingredients": [
     "minecraft:brown_mushroom",
-    "minecraft:sugar",
-    "minecraft:bowl"
+    "minecraft:sugar"
   ],
   "result": {
-    "count": 2,
+    "count": 8,
     "id": "bettacraft:yeast"
   }
 }
