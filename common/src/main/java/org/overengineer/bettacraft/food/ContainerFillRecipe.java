@@ -22,14 +22,13 @@ import org.overengineer.bettacraft.registry.ModRecipes;
  */
 public class ContainerFillRecipe extends ShapelessRecipe {
     private final ItemStack result;
+    /** Kept here: the recipe's own list is private, and its placement info looks into tags not bound while recipes load. */
+    private final java.util.List<Ingredient> ingredients;
 
     public ContainerFillRecipe(String group, CraftingBookCategory category, ItemStack result, java.util.List<Ingredient> ingredients) {
         super(group, category, result, ingredients);
         this.result = result.copy();
-    }
-
-    public static ContainerFillRecipe of(ShapelessRecipe base) {
-        return new ContainerFillRecipe(base.group(), base.category(), base.assemble(CraftingInput.EMPTY, null), base.placementInfo().ingredients());
+        this.ingredients = java.util.List.copyOf(ingredients);
     }
 
     @Override
@@ -56,9 +55,19 @@ public class ContainerFillRecipe extends ShapelessRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<ContainerFillRecipe> {
-        private static final MapCodec<ContainerFillRecipe> CODEC = ((ShapelessRecipe.Serializer) RecipeSerializer.SHAPELESS_RECIPE).codec().xmap(ContainerFillRecipe::of, r -> r);
-        private static final StreamCodec<RegistryFriendlyByteBuf, ContainerFillRecipe> STREAM_CODEC =
-                ShapelessRecipe.Serializer.STREAM_CODEC.map(ContainerFillRecipe::of, r -> r);
+        // the fields of the game's shapeless recipe (same JSON)
+        private static final MapCodec<ContainerFillRecipe> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+                com.mojang.serialization.Codec.STRING.optionalFieldOf("group", "").forGetter(ShapelessRecipe::group),
+                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapelessRecipe::category),
+                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.result),
+                Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(r -> r.ingredients)
+        ).apply(i, ContainerFillRecipe::new));
+        private static final StreamCodec<RegistryFriendlyByteBuf, ContainerFillRecipe> STREAM_CODEC = StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, ShapelessRecipe::group,
+                CraftingBookCategory.STREAM_CODEC, ShapelessRecipe::category,
+                ItemStack.STREAM_CODEC, r -> r.result,
+                Ingredient.CONTENTS_STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), r -> r.ingredients,
+                ContainerFillRecipe::new);
 
         @Override
         public MapCodec<ContainerFillRecipe> codec() {
