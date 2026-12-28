@@ -105,8 +105,12 @@ public final class AquaristFood {
             if (!on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_off", name).withStyle(net.minecraft.ChatFormatting.GRAY);
             if (!AquaristCook.on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_level", name, lvl).withStyle(net.minecraft.ChatFormatting.GRAY);
             if (npc.foodMissing().isEmpty()) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_ok", name, npc.foodStock()).withStyle(net.minecraft.ChatFormatting.GREEN);
-            return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_missing", name, AquaristCook.missingText(npc.foodMissing()))
+            // M84.1 point 12: a line per food and what the closest way to make it lacks
+            net.minecraft.network.chat.MutableComponent out = net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_missing", name)
                     .withStyle(net.minecraft.ChatFormatting.GOLD);
+            for (net.minecraft.network.chat.Component line : AquaristCook.missingLines(npc.foodMissing()))
+                out.append(net.minecraft.network.chat.Component.literal("\n - ").append(line).withStyle(net.minecraft.ChatFormatting.GOLD));
+            return out;
         }
         return null;
     }
@@ -122,7 +126,7 @@ public final class AquaristFood {
         Need found = null;
         for (List<BlockPos> bench : benches(level, npc.workplace())) {
             Need n = need(level, npc, bench);
-            if (n.plan() != null) for (String m : n.plan().missing) if (!missing.contains(m)) missing.add(m);
+            if (n.plan() != null) for (String m : n.plan().missing) FoodMissing.add(missing, m);
             if (n.any()) {
                 found = n;
                 break;
@@ -130,7 +134,7 @@ public final class AquaristFood {
         }
         npc.setFoodMissing(missing);
         if (!missing.isEmpty()) npc.complain(level, "food_missing", "food_missing",
-                net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_missing", AquaristCook.missingText(missing)), null);
+                net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_missing", AquaristCook.missingText(missing, FoodMissing.CHAT_FOODS)), null);
         return found;
     }
 

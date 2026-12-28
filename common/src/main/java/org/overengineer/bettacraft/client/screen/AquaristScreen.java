@@ -564,6 +564,7 @@ public class AquaristScreen extends Screen {
             case FRIEND -> renderFriend(g);
         }
         renderStatusLine(g);
+        if (!offering()) renderMissingTip(g, mouseX, mouseY);
     }
 
     private void renderOffer(GuiGraphicsExtractor g) {
@@ -632,16 +633,29 @@ public class AquaristScreen extends Screen {
         g.text(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 118, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         // M84.1: what his food making lacks (or that level 1 and 2 make nothing themselves)
         var missing = view.getListOrEmpty("food_missing");
+        missingTip = List.of();
         int food = levels()[AquaristTask.FOOD.ordinal()];
         Component line = null;
         if (food > 0 && !missing.isEmpty()) {
             List<String> keys = new java.util.ArrayList<>();
             for (int i = 0; i < missing.size(); i++) keys.add(missing.getStringOr(i, ""));
-            line = Component.translatable("gui.bettacraft.aquarist.food_missing", org.overengineer.bettacraft.aquarist.AquaristCook.missingText(keys)).withStyle(ChatFormatting.GOLD);
+            line = Component.translatable("gui.bettacraft.aquarist.food_missing", org.overengineer.bettacraft.aquarist.AquaristCook.missingFoods(keys)).withStyle(ChatFormatting.GOLD);
+            missingTip = org.overengineer.bettacraft.aquarist.AquaristCook.missingLines(keys); // M84.1 point 12: every food on hover
         } else if (food > 0 && !view.getBooleanOr("food_making", false)) {
             line = Component.translatable("gui.bettacraft.aquarist.food_no_making", food).withStyle(ChatFormatting.GRAY);
         }
         if (line != null) fit(g, line, left + 8, top + 199, W - 16);
+    }
+
+    /** M84.1 point 12: every food his food making lacks, shown when the mouse is on the line of the work tab. */
+    private List<Component> missingTip = List.of();
+
+    private void renderMissingTip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (tab != Tab.WORK || missingTip.isEmpty() || mouseX < left + 8 || mouseX > left + W - 8 || mouseY < top + 197 || mouseY > top + 208) return;
+        List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>();
+        lines.add(Component.translatable("gui.bettacraft.aquarist.food_missing_title").withStyle(ChatFormatting.GOLD).getVisualOrderText());
+        for (Component c : missingTip) lines.addAll(font.split(Component.literal("- ").append(c), 240));
+        g.setTooltipForNextFrame(font, lines, mouseX, mouseY);
     }
 
     private void renderRearing(GuiGraphicsExtractor g) {
