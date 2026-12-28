@@ -37,7 +37,7 @@ public final class FurnaceContainers {
         ItemStack before = BEFORE.get(), out = OUT.get();
         BEFORE.remove();
         OUT.remove();
-        if (before == null || level.isClientSide) return;
+        if (before == null || level.isClientSide()) return;
         ItemStack now = be.getItem(0);
         int used = now.isEmpty() ? before.getCount() : ItemStack.isSameItemSameComponents(now, before) ? before.getCount() - now.getCount() : 0;
         if (used <= 0) return;

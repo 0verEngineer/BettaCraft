@@ -36,8 +36,18 @@
                           "type": "minecraft:condition",
                           "name": "bettacraft:filled",
                           "on_false": {
-                            "type": "minecraft:model",
-                            "model": "bettacraft:item/transport_tub"
+                            "type": "minecraft:condition",
+                            "name": "bettacraft:filled",
+                            "on_false": {
+                              "type": "minecraft:model",
+                              "model": "bettacraft:item/transport_tub"
+                            },
+                            "on_true": {
+                              "type": "minecraft:model",
+                              "model": "bettacraft:item/transport_tub_dry"
+                            },
+                            "property": "bettacraft:property",
+                            "threshold": 0.5
                           },
                           "on_true": {
                             "type": "minecraft:model",
