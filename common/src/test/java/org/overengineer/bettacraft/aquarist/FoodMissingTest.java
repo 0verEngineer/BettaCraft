@@ -95,4 +95,13 @@ class FoodMissingTest {
         b.offer(List.of("item:a:phyto", "item:a:y"));
         assertEquals(List.of(List.of("item:a:phyto", "or:item:a:x~item:a:y")), b.report().stream().map(List::copyOf).toList());
     }
+
+    /** M84.2: an "or" of an "or" is one flat "or" (nested ones could not be read back: a part was read as an item id and failed). */
+    @Test
+    void anOrOfAnOrIsFlat() {
+        assertEquals("or:item:a:x~item:a:y~item:a:z", FoodMissing.or("or:item:a:x~item:a:y", "item:a:z"));
+        assertEquals("or:item:a:x~item:a:y~any:a:p,a:q,3", FoodMissing.or("item:a:x", "or:item:a:y~any:a:p,a:q,3"));
+        assertEquals(List.of("item:a:x", "item:a:y", "item:a:z"), List.of(FoodMissing.orParts("or:item:a:x~item:a:y~item:a:z")));
+        assertEquals("or:starter:item:b:r~item:a:y", FoodMissing.starter("or:item:b:r~item:a:y", java.util.Set.of("item:b:r")));
+    }
 }
