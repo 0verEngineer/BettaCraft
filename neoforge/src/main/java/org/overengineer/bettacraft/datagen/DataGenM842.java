@@ -127,11 +127,11 @@ final class DataGenM842 {
         net.neoforged.neoforge.common.conditions.ICondition noPlastic = new net.neoforged.neoforge.common.conditions.TagEmptyCondition(ModTags.PLASTIC_SHEETS);
         net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.TOOLS, ModItems.WATER_CANISTER.get())
                 .pattern(" S ").pattern("P P").pattern("SPS").define('S', ModItems.STAINLESS_STEEL_INGOT.get()).define('P', ModTags.PLASTIC_SHEETS)
-                .unlockedBy("has_steel", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.STAINLESS_STEEL_INGOT.get()))
+                .unlockedBy("has_steel", net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.STAINLESS_STEEL_INGOT.get()))
                 .save(out.withConditions(new net.neoforged.neoforge.common.conditions.NotCondition(noPlastic)), RecipeCompat.key(BettaCraft.id("water_canister")));
         net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCompat.items(), RecipeCategory.TOOLS, ModItems.WATER_CANISTER.get())
                 .pattern(" S ").pattern("K K").pattern("SKS").define('S', ModItems.STAINLESS_STEEL_INGOT.get()).define('K', Items.DRIED_KELP_BLOCK)
-                .unlockedBy("has_steel", net.minecraft.advancements.criterion.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.STAINLESS_STEEL_INGOT.get()))
+                .unlockedBy("has_steel", net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.STAINLESS_STEEL_INGOT.get()))
                 .save(out.withConditions(noPlastic), RecipeCompat.key(BettaCraft.id("water_canister_kelp")));
         // F14: boiled in any furnace the salt stays in its container (no furnace loses or drops one)
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.SALT_WATER_BOTTLE.get()), RecipeCategory.MISC, net.minecraft.world.item.crafting.CookingBookCategory.MISC, ModItems.SALT_BOTTLE.get(), 0.1F, 200)

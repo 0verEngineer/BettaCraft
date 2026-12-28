@@ -15,12 +15,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "P": {
-      "tag": "bettacraft:plastic_sheets"
-    },
-    "S": {
-      "item": "bettacraft:stainless_steel_ingot"
-    }
+    "P": "#bettacraft:plastic_sheets",
+    "S": "bettacraft:stainless_steel_ingot"
   },
   "pattern": [
     " S ",
@@ -28,7 +24,6 @@
     "SPS"
   ],
   "result": {
-    "count": 1,
     "id": "bettacraft:water_canister"
   }
 }
