@@ -248,7 +248,7 @@ final class DevClientSmokeM842 {
     private void aquarist() {
         then(1, () -> server(p -> {
             ServerLevel level = p.serverLevel();
-            base = new BlockPos(110, p.blockPosition().getY(), 40);
+            base = new BlockPos(110, p.blockPosition().getY() + 10, 40); // raised: the basement must stay above the bottom of the flat world
             clear(level, base.offset(-10, -8, -8), base.offset(14, 6, 14), base.getY());
             for (BlockPos q : BlockPos.betweenClosed(base.offset(-10, -1, -8), base.offset(14, -1, 14))) level.setBlock(q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) level.setBlockAndUpdate(base.offset(5 + x, -1, z), Blocks.WATER.defaultBlockState());
