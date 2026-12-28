@@ -1,0 +1,12 @@
+{
+  "given_item_modifier": {
+    "type": "bettacraft:trade",
+    "offer": "wandering_trader/daphnia"
+  },
+  "gives": {
+    "id": "bettacraft:daphnia"
+  },
+  "wants": {
+    "id": "minecraft:emerald"
+  }
+}

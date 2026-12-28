@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:salt_bucket"
+        "recipes": "bettacraft:salt_bucket"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

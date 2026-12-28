@@ -13,15 +13,15 @@
   "ingredients": [
     {
       "count": 1,
-      "item": "minecraft:kelp"
+      "ingredient": "minecraft:kelp"
     },
     {
       "count": 4,
-      "tag": "bettacraft:plant_trimmings"
+      "ingredient": "#bettacraft:plant_trimmings"
     },
     {
       "count": 1,
-      "item": "minecraft:bone_meal"
+      "ingredient": "minecraft:bone_meal"
     }
   ],
   "result": {

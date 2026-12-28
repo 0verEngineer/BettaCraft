@@ -104,7 +104,7 @@ final class DevClientSmokeM842 {
 
     private void mouseTo(int x, int y) {
         double scale = mc.getWindow().getGuiScale();
-        org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().handle(), x * scale, y * scale);
+        mc.mouseHandler.onMove(mc.getWindow().handle(), x * scale, y * scale, 0, 0); // never the OS cursor (SDL)
         try {
             for (String f : new String[]{"xpos", "ypos"}) {
                 java.lang.reflect.Field fld = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
@@ -136,7 +136,7 @@ final class DevClientSmokeM842 {
             p.getInventory().setItem(4, new ItemStack(ModItems.YEAST.get(), 8));
             p.getInventory().setItem(5, new ItemStack(ModItems.SEA_SALT.get(), 4));
         }));
-        then(20, () -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        then(20, () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         then(10, () -> {
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             int left = (w - 176) / 2, top = (h - 166) / 2;
@@ -148,7 +148,7 @@ final class DevClientSmokeM842 {
             mouseTo((w - 176) / 2 + 8 + 18 * 2 + 8, (h - 166) / 2 + 142 + 8); // the canister
         });
         then(15, () -> shot("items_canister"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     // ------------------------------------------------------------------ furnace (F14)
@@ -172,14 +172,14 @@ final class DevClientSmokeM842 {
             if (!drops.isEmpty()) problem("items lie on the furnace: " + drops);
             furnaceBe = f;
         }));
-        then(10, () -> mc.options.hideGui = true);
+        then(10, () -> hideHud(true));
         view("furnace_top", 0.5, 2.6, -1.6, 0.5, 1.0, 0.5);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
         then(1, () -> server(p -> {
             if (furnaceBe != null) p.openMenu(furnaceBe);
         }));
         then(20, () -> {
-            if (mc.screen == null) problem("the furnace menu did not open");
+            if (mc.gui.screen() == null) problem("the furnace menu did not open");
             shot("furnace_menu");
         });
         then(1, () -> server(p -> p.closeContainer()));
@@ -237,9 +237,9 @@ final class DevClientSmokeM842 {
             LOGGER.info("[smoketest] M84.2 swamp: 8 sneaking fills -> {} swamp water, {} daphnia", swamp, daphnia);
             if (swamp != 8 || daphnia != 8) problem("8 fills from one stack: " + swamp + " swamp water, " + daphnia + " daphnia");
         }));
-        then(10, () -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        then(10, () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         then(15, () -> shot("swamp_daphnia_stack"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     // ------------------------------------------------------------------ aquarist (points 3, 4, 6, 8)
@@ -256,7 +256,7 @@ final class DevClientSmokeM842 {
             level.setBlockAndUpdate(basin.east(), Blocks.CHEST.defaultBlockState());
             level.setBlockAndUpdate(base, ModBlocks.FOOD_BENCH.get().defaultBlockState());
             level.setBlockAndUpdate(base, FoodBenchBlock.connected(level, base, level.getBlockState(base)));
-            var foot = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
+            var foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
                     .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
             level.setBlockAndUpdate(basin.offset(0, 0, 4), foot);
             level.setBlockAndUpdate(basin.offset(0, 0, 5), foot.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
@@ -339,14 +339,14 @@ final class DevClientSmokeM842 {
             if (fill >= 8) problem("the ready composter was not emptied");
             npc.bag().setStackInSlot(0, ItemStack.EMPTY);
         }));
-        then(5, () -> mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+        then(5, () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
         then(20, () -> shot("aquarist_food_message"));
-        then(1, () -> mc.setScreen(null));
-        then(5, () -> mc.options.hideGui = true);
+        then(1, () -> mc.gui.setScreen(null));
+        then(5, () -> hideHud(true));
         view("aquarist_setup", 1.0, 5.5, -9.5, 0.0, 0.5, 1.5);
         view("aquarist_basement", 3.8, -5.2, 7.8, 1.5, -6.6, 5.5);
         view("aquarist_composter", 4.5, 2.2, -4.5, 4.5, 0.5, -1.5);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
         // the tank menu, tab Water: the water target
         then(1, () -> server(p -> {
             TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.level(), base.offset(-8, 0, -6));
@@ -356,14 +356,14 @@ final class DevClientSmokeM842 {
                     net.minecraft.network.chat.Component.translatable("gui.bettacraft.tank.title")), buf -> buf.writeBlockPos(tank.getBlockPos()));
         }));
         then(30, () -> {
-            if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.TankScreen ts)) {
-                problem("the tank menu did not open: " + mc.screen);
+            if (!(mc.gui.screen() instanceof org.overengineer.bettacraft.client.screen.TankScreen ts)) {
+                problem("the tank menu did not open: " + mc.gui.screen());
                 return;
             }
             ts.selectTabForTest(5); // the tab Water
         });
         then(30, () -> shot("tank_water_target"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     // ------------------------------------------------------------------ doors (point 11)
@@ -380,7 +380,7 @@ final class DevClientSmokeM842 {
             level.setBlock(door, d.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), 2 | 16);
             BlockPos basin = base.offset(4, 0, 4);
             level.setBlockAndUpdate(basin, ModBlocks.BREEDING_BASIN.get().defaultBlockState());
-            var foot = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
+            var foot = Blocks.BED.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.SOUTH)
                     .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT);
             level.setBlockAndUpdate(base.offset(4, 0, 8), foot);
             level.setBlockAndUpdate(base.offset(4, 0, 9), foot.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
@@ -412,7 +412,7 @@ final class DevClientSmokeM842 {
             npc.startJob(new AquaristWork.Job(AquaristWork.Kind.TEND, tank.getTank().id()));
             aquarist = npc.getUUID();
         }));
-        then(10, () -> mc.options.hideGui = true);
+        then(10, () -> hideHud(true));
         view("door_open_before", 9.0, 3.0, 6.0, 12.5, 1.0, 10.5);
         then(400, () -> server(p -> {
             var st = p.level().getBlockState(base.offset(12, 0, 10));
@@ -422,7 +422,7 @@ final class DevClientSmokeM842 {
             if (npc != null && npc.getX() > base.getX() + 13 && open) problem("the open door was not shut behind him");
         }));
         view("door_shut_after", 9.0, 3.0, 6.0, 12.5, 1.0, 10.5);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
     }
 
     // ------------------------------------------------------------------ JEI
@@ -434,10 +434,10 @@ final class DevClientSmokeM842 {
         }
         then(40, () -> Jei.showOutput(new ItemStack(ModItems.BETTA_PELLETS.get())));
         then(40, () -> shot("jei_pellets"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
         then(5, () -> Jei.showOutput(new ItemStack(ModItems.SEA_SALT.get())));
         then(40, () -> shot("jei_sea_salt"));
-        then(1, () -> mc.setScreen(null));
+        then(1, () -> mc.gui.setScreen(null));
     }
 
     private static final class Jei {
@@ -469,8 +469,8 @@ final class DevClientSmokeM842 {
             mc.player.getAbilities().flying = true;
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        mc.getToastManager().clear();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen) mc.gui.setScreen(null);
+        mc.gui.toastManager().clear();
         if (steps.isEmpty()) return true;
         Step st = steps.peek();
         if (wait < st.delay()) {
@@ -490,6 +490,11 @@ final class DevClientSmokeM842 {
     }
 
     private void shot(String name) {
-        Screenshot.grab(mc.gameDirectory, "bettacraft_m842_" + name + ".png", mc.getMainRenderTarget(), 1, c -> {});
+        Screenshot.grab(mc.gameDirectory, "bettacraft_m842_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
+    }
+
+    /** Ports (26.2+): the HUD is hidden through the gui's hud. */
+    private void hideHud(boolean hide) {
+        if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
     }
 }

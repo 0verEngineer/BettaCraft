@@ -1,21 +1,24 @@
 {
   "type": "bettacraft:add_item",
-  "conditions": [
-    {
-      "condition": "bettacraft:feature",
-      "feature": "liveFood.wildStarters"
-    },
-    {
-      "condition": "neoforge:loot_table_id",
-      "loot_table_id": "minecraft:blocks/mud"
-    },
-    {
-      "chance": 0.01,
-      "condition": "minecraft:random_chance"
-    }
-  ],
+  "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+      {
+        "type": "bettacraft:feature",
+        "feature": "liveFood.wildStarters"
+      },
+      {
+        "type": "neoforge:loot_table_id",
+        "loot_table_id": "minecraft:blocks/mud"
+      },
+      {
+        "type": "minecraft:random_chance",
+        "chance": 0.01
+      }
+    ]
+  },
   "item": {
-    "count": 1,
     "id": "bettacraft:tubifex"
-  }
+  },
+  "priority": 1041
 }

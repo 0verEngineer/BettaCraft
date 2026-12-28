@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:water_canister_kelp"
+        "recipes": "bettacraft:water_canister_kelp"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

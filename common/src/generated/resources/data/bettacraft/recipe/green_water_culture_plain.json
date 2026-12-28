@@ -6,10 +6,9 @@
     }
   ],
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "components": {
         "minecraft:potion_contents": {
           "potion": "minecraft:water"
@@ -17,15 +16,12 @@
       },
       "items": "minecraft:potion"
     },
-    {
-      "item": "minecraft:bone_meal"
-    }
+    "minecraft:bone_meal"
   ],
   "result": {
     "components": {
       "bettacraft:culture_slowness": 1.5
     },
-    "count": 1,
     "id": "bettacraft:green_water_culture"
   }
 }

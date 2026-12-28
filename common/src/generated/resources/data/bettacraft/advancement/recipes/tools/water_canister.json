@@ -26,7 +26,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:water_canister"
+        "recipes": "bettacraft:water_canister"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

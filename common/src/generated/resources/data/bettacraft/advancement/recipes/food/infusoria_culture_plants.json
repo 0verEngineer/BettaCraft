@@ -19,7 +19,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "bettacraft:infusoria_culture_plants"
+        "recipes": "bettacraft:infusoria_culture_plants"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
