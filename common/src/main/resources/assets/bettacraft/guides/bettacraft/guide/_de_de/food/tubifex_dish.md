@@ -52,7 +52,7 @@ liest ab, wie voll sie ist.
 * <ItemLink id="bettacraft:tubifex" />: **Schlamm abbauen** in Sümpfen: 5 % pro Block.
 * <ItemLink id="bettacraft:tubifex" />: **[Kescher](../equipment/tank_net.md)** neben Wasser: 8 % pro Schwung (etwa 1 von 13 Schwüngen) (Einstellung <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:tubifex" />: **Schlamm abbauen** neben Wasser: 1 % pro Block (Einstellung <Setting key="features.liveFood.wildStarters"/>).
-* <ItemLink id="bettacraft:tubifex" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 2 für 3 Smaragde; eins von etwa 2 in diesem Angebot (Einstellung <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:tubifex" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 2 für 3 Smaragde; eins von etwa 5 in diesem Angebot (Einstellung <Setting key="features.liveFood.wildStarters"/>).
 
 Herstellung:
 

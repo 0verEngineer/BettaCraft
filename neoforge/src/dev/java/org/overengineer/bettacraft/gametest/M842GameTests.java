@@ -77,13 +77,14 @@ public final class M842GameTests {
         TestGuards.atEnd(h, () -> cv.set(was));
     }
 
-    /** The biome of the corner of the template (10 x 10; the water in its middle, the biome lookup is fuzzy at the edge) for this test; the old one comes back at its end (the next test stands there). */
+    /** The water of the corner of the template (10 x 10) for this test, as if it lay in that biome (WaterFill.testPlace). */
     private static void biome(GameTestHelper h, String biome) {
-        BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(10, 4, 10));
-        for (int x = a.getX(); x <= b.getX(); x += 4) for (int z = a.getZ(); z <= b.getZ(); z += 4) h.getLevel().getChunk(x >> 4, z >> 4);
-        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.location().toString()).orElse("minecraft:plains");
-        M8412GameTests.biome(h, a, b, biome);
-        TestGuards.atEnd(h, () -> M8412GameTests.biome(h, a, b, was));
+        BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(10, 6, 10));
+        WaterFill.Kind kind = biome.contains("ocean") ? WaterFill.Kind.SALT : biome.contains("swamp") ? WaterFill.Kind.SWAMP : WaterFill.Kind.PLAIN;
+        var before = WaterFill.testPlace;
+        WaterFill.testPlace = (level, pos) -> level == h.getLevel() && pos.getX() >= a.getX() && pos.getX() <= b.getX() && pos.getY() >= a.getY()
+                && pos.getY() <= b.getY() && pos.getZ() >= a.getZ() && pos.getZ() <= b.getZ() ? kind : before == null ? null : before.apply(level, pos);
+        TestGuards.atEnd(h, () -> WaterFill.testPlace = null);
     }
 
     private static void pool(GameTestHelper h, int x, int z) {

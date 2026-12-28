@@ -50,7 +50,7 @@ comparator reads how full it is.
 * <ItemLink id="bettacraft:tubifex" />: **Breaking mud** in swamps: 5 % per block.
 * <ItemLink id="bettacraft:tubifex" />: **[Aquarium net](../equipment/tank_net.md)** next to water: 8 % per swing (about 1 in 13 swings) (setting <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:tubifex" />: **Breaking mud** next to water: 1 % per block (setting <Setting key="features.liveFood.wildStarters"/>).
-* <ItemLink id="bettacraft:tubifex" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 2 for 3 emeralds; one of about 2 in this offer (setting <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:tubifex" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 2 for 3 emeralds; one of about 5 in this offer (setting <Setting key="features.liveFood.wildStarters"/>).
 
 Crafting:
 

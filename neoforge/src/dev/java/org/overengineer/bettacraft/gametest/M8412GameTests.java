@@ -219,10 +219,19 @@ public final class M8412GameTests {
         ServerPlayer sp = HiredAquaristGameTests.player(h);
         try {
             BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(31, 9, 31));
-            String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.location().toString()).orElse("minecraft:plains");
-            biome(h, a, b, "minecraft:swamp");
-            TestGuards.atEnd(h, () -> biome(h, a, b, was));
-            check(h.getLevel().getBiome(h.absolutePos(POOL.getFirst())).is(org.overengineer.bettacraft.registry.ModTags.BETTA_SPAWN_BIOMES), "the pool is in a swamp");
+            // M84.2: the water of the place by the test hook (fillbiome is not reliable next to tests that change biomes)
+            var before = org.overengineer.bettacraft.containers.WaterFill.testPlace;
+            org.overengineer.bettacraft.containers.WaterFill.testPlace = (level, pos) -> level == h.getLevel() && pos.getX() >= a.getX() && pos.getX() <= b.getX()
+                    && pos.getY() >= a.getY() && pos.getY() <= b.getY() && pos.getZ() >= a.getZ() && pos.getZ() <= b.getZ()
+                    ? org.overengineer.bettacraft.containers.WaterFill.Kind.SWAMP : before == null ? null : before.apply(level, pos);
+            TestGuards.atEnd(h, () -> org.overengineer.bettacraft.containers.WaterFill.testPlace = null);
+            // the food range of 16 would find the water of a neighbouring test; the pool of this one is within 8
+            var range = org.overengineer.bettacraft.config.ServerConfig.AQUARIST_FOOD_RANGE;
+            int wasRange = range.get();
+            range.set(8);
+            TestGuards.atEnd(h, () -> range.set(wasRange));
+            check(org.overengineer.bettacraft.containers.WaterFill.place(h.getLevel(), h.absolutePos(POOL.getFirst())) == org.overengineer.bettacraft.containers.WaterFill.Kind.SWAMP,
+                    "the pool is in a swamp");
             Result r = plan(h, sp, without(Items.WHEAT));
             // without leaves or wheat the infusoria lack only what the swamp water culture needs besides the water (no "plain water")
             for (String e : r.lacks()) if (e.startsWith("item:bettacraft:infusoria ")) check(!e.contains("key:water"), "infusoria: the swamp water way, no water: " + e);
