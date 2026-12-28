@@ -50,15 +50,6 @@ final class DataGenM841 {
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_calcite")));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.DRIPSTONE_BLOCK), RecipeCategory.MISC, ModItems.SEA_SALT.get(), 0.1F, 200)
                 .unlockedBy("has_bottle", hasBottle).save(out, RecipeCompat.key(BettaCraft.id("sea_salt_from_dripstone")));
-        // M84.1 (point 9, F12 a): boiling sea water: 4 sea salt from a bucket, 1 from a bottle (the empty container comes back:
-        // FurnaceContainers); furnaces only, the smoker is for food
-        seaSalt(out, "sea_salt_from_sea_water_bucket", Ingredient.of(ModItems.SEA_WATER_BUCKET.get()), 4);
-        seaSalt(out, "sea_salt_from_salt_water_bottle", Ingredient.of(ModItems.SALT_WATER_BOTTLE.get()), 1);
-    }
-
-    /** A furnace recipe with a stack of sea salt as its result (the builder makes only one). */
-    private static void seaSalt(RecipeOutput out, String id, Ingredient in, int count) {
-        out.accept(RecipeCompat.key(BettaCraft.id(id)), new net.minecraft.world.item.crafting.SmeltingRecipe("", net.minecraft.world.item.crafting.CookingBookCategory.MISC, in,
-                new net.minecraft.world.item.ItemStack(ModItems.SEA_SALT.get(), count), 0.1F, 200), null);
+        // M84.1 (point 9) boiled sea water to sea salt; M84.2 (F14): the salt stays in its container (DataGenM842)
     }
 }

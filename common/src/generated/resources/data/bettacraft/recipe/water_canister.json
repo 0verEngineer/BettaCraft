@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "bettacraft:plastic_sheets"
+      }
+    },
+    {
+      "type": "bettacraft:feature",
+      "feature": "liveFood.plainWater"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "bettacraft:plastic_sheets"
+    },
+    "S": {
+      "item": "bettacraft:stainless_steel_ingot"
+    }
+  },
+  "pattern": [
+    " S ",
+    "P P",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bettacraft:water_canister"
+  }
+}

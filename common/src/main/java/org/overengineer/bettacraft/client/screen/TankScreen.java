@@ -154,6 +154,9 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     /** M24: tooltip of the nitrate line in the water tab and its y. */
     private Component nitrateTip;
     private int nitrateTipY;
+    /** M84.2 (F5 e): the button of the water target (tab Water) and the line it stands on. */
+    private Button targetButton;
+    private static final int TARGET_Y = 41;
     /** M25: tooltip of the water chemistry line in the water tab and its y. */
     private List<Component> chemTip;
     private int chemTipY;
@@ -279,6 +282,11 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         devices.add(addRenderableWidget(Button.builder(Component.literal("+"), b -> lightSetting(TankActions.SET_LIGHT_OFF, 30)).bounds(x + 218, y + LIGHT_Y + 38, 14, 13).build()));
         thinButton = addRenderableWidget(new FitButton(x + 166 + dw, y + 124 + dh, 72, 14, Component.translatable("gui.bettacraft.plants.thin"),
                 b -> send(TankActions.THIN_PLANTS, 0, "", null)));
+        targetButton = addRenderableWidget(new FitButton(x + 176 + dw, y + TARGET_Y, 62, 11, Component.empty(), b -> {
+            TankView v = view();
+            if (v != null) send(TankActions.SET_WATER_TARGET, "menu".equals(v.waterTargetSource) ? 0 : 1, "", null);
+        }));
+        targetButton.visible = false;
         logFilterButton = addRenderableWidget(new FitButton(x + 176 + dw, y + 125 + dh, 62, 13, Component.empty(), b -> {
             logFilter = LogFilter.values()[(logFilter.ordinal() + 1) % LogFilter.values().length];
             logScroll = 0;
@@ -676,6 +684,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (tabSump != null) tabSump.active = tab != Tab.SUMP;
         for (AbstractWidget w : devices) w.active = v != null && v.canModify;
         placeDeviceWidgets(v);
+        placeTargetButton(v);
         if (v != null) timerButton.setMessage(Component.translatable(v.tech.timer ? "gui.bettacraft.devices.timer_on" : "gui.bettacraft.devices.timer_off"));
         thinButton.visible = tab == Tab.PLANTS && v != null && v.plants.total > 0;
         updateUsers(v);
@@ -1468,6 +1477,13 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         y += 10;
         line(g, Component.translatable("gui.bettacraft.water.volume", v.waterMb, v.capacityMb, pct), x, y, TEXT_LIGHT);
         y += 11;
+        // M84.2 (F5 e): the level the aquarist tops up to, and where it comes from; the button sets the level now (or automatic again)
+        if (v.waterTarget >= 0 && !(v.waterMb <= 0 && v.climate.hasLand())) {
+            int tp = v.capacityMb <= 0 ? 0 : (int) (v.waterTarget * 100 / v.capacityMb);
+            fitLine(g, Component.translatable("gui.bettacraft.water.target", v.waterTarget, tp,
+                    Component.translatable("gui.bettacraft.water.target." + (v.waterTargetSource.isEmpty() ? "auto" : v.waterTargetSource))), x, y, TEXT_LIGHT, 176 - 4 - x);
+            y += 11;
+        }
         // M31: a dry terrarium has no water values
         if (v.waterMb <= 0 && v.climate.hasLand()) {
             fitLine(g, Component.translatable("gui.bettacraft.terrarium.no_water").withStyle(ChatFormatting.GRAY), x, y, TEXT_LIGHT, tw());
@@ -1745,6 +1761,20 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     }
 
     /** M66: puts the light controls where the light group is now (scrolled with the text) and hides those out of the view. */
+    /** M84.2 (F5 e): the water target button scrolls with the text of the tab Water. */
+    private void placeTargetButton(@Nullable TankView v) {
+        if (targetButton == null) return;
+        int rel = TARGET_Y - textScroll;
+        targetButton.setY(topPos + oy + rel);
+        boolean shown = v != null && v.waterTarget >= 0 && !(v.waterMb <= 0 && v.climate.hasLand());
+        targetButton.visible = tab == Tab.WATER && shown && rel >= CONTENT_Y + 1 && rel + targetButton.getHeight() <= viewBottom() + 1;
+        if (!shown) return;
+        targetButton.active = v.canModify;
+        boolean menuSet = "menu".equals(v.waterTargetSource);
+        targetButton.setMessage(Component.translatable(menuSet ? "gui.bettacraft.water.target_auto" : "gui.bettacraft.water.target_set"));
+        targetButton.setTooltip(Tooltip.create(Component.translatable(menuSet ? "gui.bettacraft.water.target_auto.tooltip" : "gui.bettacraft.water.target_set.tooltip")));
+    }
+
     private void placeDeviceWidgets(@Nullable TankView v) {
         if (v == null || devices.isEmpty()) return;
         int ly = devicesLayout(v)[3];

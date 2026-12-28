@@ -263,9 +263,11 @@ public final class MinecraftPets {
             return InteractionResult.CONSUME;
         }
         BAITS.put(c, new Bait(stack.copyWithCount(1), server.getGameTime() + BAIT_TICKS));
-        if (!player.getAbilities().instabuild) stack.shrink(1);
-        TankCare.log(server, c, "log.bettacraft.pet.bait", "@" + stack.getItem().getDescriptionId());
-        player.displayClientMessage(Component.translatable("message.bettacraft.pet.bait", stack.getHoverName()), true);
+        String what = stack.getItem().getDescriptionId();
+        Component name = stack.getHoverName();
+        org.overengineer.bettacraft.food.FoodBottles.useByHand(player, stack); // M84.2 (F19): a honey bottle gives its bottle back
+        TankCare.log(server, c, "log.bettacraft.pet.bait", "@" + what);
+        player.displayClientMessage(Component.translatable("message.bettacraft.pet.bait", name), true);
         return InteractionResult.CONSUME;
     }
 

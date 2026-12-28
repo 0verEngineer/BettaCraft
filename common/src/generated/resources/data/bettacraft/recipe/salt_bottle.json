@@ -9,9 +9,9 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.1,
-  "ingredient": "bettacraft:sea_water_bucket",
+  "ingredient": "bettacraft:salt_water_bottle",
   "result": {
-    "count": 4,
-    "id": "bettacraft:sea_salt"
+    "count": 1,
+    "id": "bettacraft:salt_bottle"
   }
 }

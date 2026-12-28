@@ -5,7 +5,7 @@
       "feature": "saltwater.enabled"
     }
   ],
-  "type": "minecraft:crafting_shapeless",
+  "type": "bettacraft:shapeless_filled",
   "category": "misc",
   "ingredients": [
     "minecraft:water_bucket",

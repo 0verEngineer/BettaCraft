@@ -49,6 +49,13 @@ def salt_water_bottle():
     return _bottle(SALT)
 
 
+def salt_bottle():
+    """M84.2 (F14): a bottle of dry sea salt boiled out of salt water: white crystals with grey shades."""
+    pal = {"W": "#f4f6f8", "w": "#dfe3e8", "v": "#c4cad2", "d": "#e8ecf0", "s": "#ffffff"}
+    grains = [(5, 12, "#b8bec6"), (7, 13, "#ffffff"), (9, 12, "#c8ced6"), (10, 13, "#b8bec6"), (6, 10, "#ffffff"), (8, 11, "#d0d6dc")]
+    return _bottle(pal, grains)
+
+
 def infusoria_culture():
     """Swamp water with leaf bits, still clear-ish (not ready)."""
     pal = {"W": "#7c8a4a", "w": "#5f6e36", "v": "#46522a", "d": "#3f7a2a", "s": "#8e9a58"}
@@ -152,6 +159,7 @@ def rotifers():
 
 ICONS = {
     "salt_water_bottle": salt_water_bottle,
+    "salt_bottle": salt_bottle,
     "infusoria_culture": infusoria_culture,
     "infusoria": infusoria,
     "hay_infusion": hay_infusion,

@@ -238,7 +238,13 @@ public final class FabricTransfer {
                 @Override
                 void apply(Integer s, Moved m) {
                     if (m.out > 0) h.extractItem(s, (int) m.out, false);
-                    if (m.in > 0 && m.resource instanceof ItemVariant v) h.insertItem(s, v.toStack((int) m.in), false);
+                    if (m.in > 0 && m.resource instanceof ItemVariant v) {
+                        // M84.2 (F19): a rest (the block changed between the simulation and the commit) goes into another slot, never lost
+                        ItemStack rest = h.insertItem(s, v.toStack((int) m.in), false);
+                        if (!rest.isEmpty()) rest = org.overengineer.bettacraft.platform.item.ItemHandlerHelper.insertItemStacked(h, rest, false);
+                        if (!rest.isEmpty()) org.overengineer.bettacraft.debug.LogArea.COMPAT.warnThrottled("transfer_rest",
+                                "a transfer into {} could not place {} after its commit", h, rest);
+                    }
                 }
             }).entry(tx, slot);
         }

@@ -43,7 +43,7 @@ final class LangM32d {
         q(a, "substrate", "Groundwork", "Lay substrate on the interior floor: sneak and right-click it with sand, gravel or soil.");
         q(a, "plants", "Green Thumb", "Plant aquarium plants in the substrate, and tie Java fern, Anubias and the mosses onto the top or a side of stones and roots: they grow away from it and spread over the free sides around. Plants take up waste and give the fish cover.");
         q(a, "co2", "Fizz", "Plants need CO2: a bio CO2 bottle with yeast beside the tank makes them grow faster, a CO2 cylinder even more. Too much CO2 harms the fish, so watch the values.");
-        q(a, "sea_water", "Salt Water", "Mix sea salt into reverse osmosis water, or bring sea water from the ocean, for a reef tank.");
+        q(a, "sea_water", "Salt Water", "Mix sea salt into reverse osmosis water, or bring sea water from the ocean (sneak with the bucket there), for a reef tank. Sea water boiled in a furnace gives a bucket of salt.");
         q(a, "skimmer", "Clean Reef", "A protein skimmer and live rock keep salt water clean.");
         q(a, "corals", "Polyps", "Corals grow on rock in a reef tank. Green star polyps are an easy start.");
         q(a, "dosing", "Reef Chemistry", "Stony corals use calcium and carbonate. A dosing pump keeps the reef values steady.");

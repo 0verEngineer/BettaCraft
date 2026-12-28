@@ -1,0 +1,48 @@
+{
+  "values": [
+    {
+      "id": "#crabbersdelight:raw_seafood",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:raw_clam_meat",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:shrimp",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:crab",
+      "required": false
+    },
+    {
+      "id": "crabbersdelight:raw_squid_tentacles",
+      "required": false
+    },
+    {
+      "id": "naturalist:crab_meat",
+      "required": false
+    },
+    {
+      "id": "naturalist:clam_meat",
+      "required": false
+    },
+    {
+      "id": "ecologics:crab_meat",
+      "required": false
+    },
+    {
+      "id": "sushigocrafting:shrimp",
+      "required": false
+    },
+    {
+      "id": "alexscaves:mussel",
+      "required": false
+    },
+    {
+      "id": "fisheggs:squid_eggs",
+      "required": false
+    }
+  ]
+}

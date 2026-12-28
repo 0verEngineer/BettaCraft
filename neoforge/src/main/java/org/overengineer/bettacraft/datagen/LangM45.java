@@ -90,7 +90,7 @@ final class LangM45 {
         q(a, "swamp_water", "Swamp Soup", "Fill a bottle with water in a swamp: it is full of life, the start of every live food culture.");
         q(a, "mosquito_larvae", "Wriggling", "Mosquito larvae from swamp water are the favourite live food of bettas.");
         q(a, "food_bred", "Food Farm", "Breed live food: a larva tub or an artemia hatchery makes it every day.");
-        q(a, "cultures", "Cultures", "Tubifex dishes and daphnia barrels breed more live food from mulm, yeast and green water.");
+        q(a, "cultures", "Cultures", "Tubifex dishes and daphnia barrels breed more live food from mulm, yeast and green water. The net brings daphnia from still water and tubifex from mud.");
         q(a, "live_food_pump", "Live Delivery", "The live food pump moves live food from the cultures through pipes into the tanks.");
         q(a, "tankmates", "Community Tank", "Tetras, rasboras, corys and many more share a tank with peaceful bettas. Check the temperature and the water values of each species in the handbook.");
         q(a, "livebearer_litter", "Born Alive", "Guppies, endlers, platies, mollies and swordtails give birth to live young. A breeding box keeps them safe from hungry adults.");

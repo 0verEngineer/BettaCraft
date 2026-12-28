@@ -237,6 +237,9 @@ public final class TankView {
     /** M53: the users tab: the feature switches, the viewer's role and rights, the listed users and the waypoint switches. */
     public final Users users = new Users();
     public long waterMb, capacityMb;
+    /** M84.2 (F5 e): the water target (-1: not shown) and where it comes from (menu, sensor, mark, auto). */
+    public long waterTarget = -1;
+    public String waterTargetSource = "";
     public int sizeX, sizeY, sizeZ;
     /** M11: glass block id and style of the tank. */
     public String glass = "minecraft:glass";
@@ -1301,6 +1304,12 @@ public final class TankView {
         out.put("users", Users.build(player, t)); // M53
         out.putLong("water", t.waterMb());
         out.putLong("cap", t.capacityMb());
+        // M84.2 (F5 e): the water target (what the aquarist tops up to) and where it comes from
+        if (Features.enabled(Feature.AQUARIST_TOP_UP)) {
+            var wt = org.overengineer.bettacraft.tank.TankWaterTarget.of(level, controller);
+            out.putLong("wtarget", wt.mb());
+            out.putString("wtsrc", wt.source().name().toLowerCase(java.util.Locale.ROOT));
+        }
         out.putIntArray("size", new int[]{t.sizeX(), t.sizeY(), t.sizeZ()});
         out.putString("glass", controller.getGlassId().toString());
         out.putString("style", controller.getStyle().getSerializedName());
@@ -1617,6 +1626,8 @@ public final class TankView {
         v.users.read(t.getCompoundOrEmpty("users")); // M53
         v.waterMb = t.getLongOr("water", 0L);
         v.capacityMb = t.getLongOr("cap", 0L);
+        v.waterTarget = t.contains("wtarget") ? t.getLongOr("wtarget", -1L) : -1L;
+        v.waterTargetSource = t.getStringOr("wtsrc", "");
         v.glass = t.getStringOr("glass", "");
         v.style = org.overengineer.bettacraft.tank.TankStyle.byId(t.getStringOr("style", ""));
         int[] s = t.getIntArray("size").orElse(new int[0]);

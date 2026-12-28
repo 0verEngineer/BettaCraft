@@ -24,6 +24,10 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<org.overengineer.bettacraft.equipment.StoneCabinetRecipe>> STONE_CABINET = SERIALIZERS.register("stone_cabinet",
             org.overengineer.bettacraft.equipment.StoneCabinetRecipe.Serializer::new);
 
+    /** M84.2 (F18): a shapeless recipe whose result carries the container of an ingredient (no second bucket back). */
+    public static final Supplier<RecipeSerializer<org.overengineer.bettacraft.food.ContainerFillRecipe>> SHAPELESS_FILLED = SERIALIZERS.register("shapeless_filled",
+            org.overengineer.bettacraft.food.ContainerFillRecipe.Serializer::new);
+
     // M24: the crucible (stainless steel)
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeType<?>> TYPES =
             DeferredRegister.create(Registries.RECIPE_TYPE, BettaCraft.MOD_ID);
