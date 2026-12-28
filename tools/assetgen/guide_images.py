@@ -1508,6 +1508,20 @@ def m84(out_en: Path, out_de: Path) -> None:
         print("missing", src)
 
 
+# M84.1 point 11 (DevClientSmokeM841, -Psmoketestm841 -Pm841parts=tub): a cow let out of the transport tub onto the grass
+M841_TUB = ("bettacraft_m841_after_tub_cow_land", (160, 100, 1120, 860))
+
+
+def m84_1(out_en: Path, out_de: Path) -> None:
+    shot, box = M841_TUB
+    src = SHOTS / f"{shot}.png"
+    if src.exists():
+        for out in (out_en, out_de):
+            save(Image.open(src).convert("RGB").crop(box), out / "transport_tub_land.png")
+    else:
+        print("missing", src)
+
+
 def main() -> int:
     if not SHOTS.is_dir():
         print("no screenshots in", SHOTS, "- run gradlew runClient -Psmoketestworld first")
@@ -1516,6 +1530,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m84.1"]:
+        m84_1(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m84"]:
         m84(out_en, out_de)
         return 0
