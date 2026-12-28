@@ -48,5 +48,7 @@ final class LangM841 {
         a.accept("gui.bettacraft.aquarist.food_missing.any_more", "%s, %s or a similar item");
         a.accept("gui.bettacraft.aquarist.food_missing.and_more", "(and %s more)");
         a.accept("gui.bettacraft.aquarist.food_missing_title", "What his food making lacks, per food:");
+        a.accept("gui.bettacraft.aquarist.food_missing.starter", "a starter (%s)");
+        a.accept("gui.bettacraft.aquarist.food_missing.grown", "%s (grows from: %s)");
     }
 }
