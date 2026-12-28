@@ -61,7 +61,7 @@ public final class TankModeGameTests {
     }
 
     /** A dry 3 x 3 x 3 tank whose interior has a sand floor and dirt land over the half x >= 24 up to 30 of 48 interior blocks (or none). */
-    private static TankBlockEntity tank(GameTestHelper h, boolean land) {
+    static TankBlockEntity tank(GameTestHelper h, boolean land) {
         TankBlockEntity c = CritterGameTests.tank(h, 2, 2, 2, 3, 3, 3, 0);
         InteriorRegion r = InteriorManager.ensureRegion(h.getLevel(), c);
         ServerLevel in = interiorLevel(h);
@@ -77,7 +77,7 @@ public final class TankModeGameTests {
         return c;
     }
 
-    private static void set(GameTestHelper h, TankBlockEntity c, TankModeSetting s) {
+    static void set(GameTestHelper h, TankBlockEntity c, TankModeSetting s) {
         c.getTank().setTankMode(s);
         c.limitMb = -1;
         TankClimate.refreshMode(h.getLevel(), c);

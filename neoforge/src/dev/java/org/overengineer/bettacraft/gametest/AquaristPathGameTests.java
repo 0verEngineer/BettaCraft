@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
+import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
@@ -144,19 +145,19 @@ public final class AquaristPathGameTests {
         return npc.complaints().stream().anyMatch(k -> k.startsWith("unreachable"));
     }
 
-    private static boolean open(GameTestHelper h, BlockPos rel) {
+    static boolean open(GameTestHelper h, BlockPos rel) {
         BlockState s = h.getBlockState(rel);
         return s.hasProperty(BlockStateProperties.OPEN) && s.getValue(BlockStateProperties.OPEN);
     }
 
     /** The wall at x 12 (z 0..31, three high) between his home (west) and the tank (east), with {@code gap} at z 26. */
-    private static void wallWithGap(GameTestHelper h, Runnable gap) {
+    static void wallWithGap(GameTestHelper h, Runnable gap) {
         wall(h, 12, 0, 12, 31, 3, Blocks.STONE.defaultBlockState());
         gap.run();
     }
 
     /** He walks from his home west of the wall to the tank east of it and feeds; {@code after} checks more at the end. */
-    private static void walkThroughTheWall(GameTestHelper h, Runnable gap, java.util.function.Consumer<AquaristEntity> after) {
+    static void walkThroughTheWall(GameTestHelper h, Runnable gap, java.util.function.Consumer<AquaristEntity> after) {
         floor(h);
         ServerPlayer sp = player(h);
         wallWithGap(h, gap);
@@ -443,16 +444,16 @@ public final class AquaristPathGameTests {
             TankBlockEntity c = HiredAquaristGameTests.tank(h, 14, 14, sp.getUUID());
             betta(h, c, 80311);
             c.getTank().setWaterQuality(0.3F);
+            // M84.2 (F5 d): a single water block (a waterlogged slab) is never used up: no water job, the complaint names it
             var jobs = npc.planNow(h.getLevel());
-            AquaristWork.Job fetch = jobs.stream().filter(j -> j.kind() == AquaristWork.Kind.FETCH_WATER).findFirst().orElse(null);
-            check(fetch != null && h.absolutePos(slab).equals(fetch.at()), "water from the slab: " + jobs);
-            AquaristWork.perform(h.getLevel(), npc, fetch);
-            check(npc.waterMb() == AquaristWork.BUCKET_MB, "a bucket of it (one block of water): " + npc.waterMb());
-            check(!h.getBlockState(slab).getValue(SlabBlock.WATERLOGGED), "the slab is dry now");
-            long water = c.getTank().waterMb();
-            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.CHANGE_WATER, c.getTank().id()));
-            check(logged(c.getTank(), "log.bettacraft.aquarist.water") && c.getTank().waterMb() == water, "changed, the level stays");
-            check(AquaristWork.nearWater(h.getLevel(), npc, c.getTank()) == null, "no source left");
+            check(jobs.stream().noneMatch(j -> j.kind() == AquaristWork.Kind.FETCH_WATER), "no water from a single slab: " + jobs);
+            check(h.getBlockState(slab).getValue(SlabBlock.WATERLOGGED), "the slab keeps its water");
+            check(AquaristWork.nearWater(h.getLevel(), npc, c.getTank()) == null, "a single source is no source for him");
+            // a pool of 2 x 2 beside it: endless water, he takes it
+            for (BlockPos w : List.of(new BlockPos(9, 1, 4), new BlockPos(10, 1, 4), new BlockPos(9, 1, 5), new BlockPos(10, 1, 5))) put(h, w, Blocks.WATER.defaultBlockState());
+            var jobs2 = npc.planNow(h.getLevel());
+            AquaristWork.Job fetch = jobs2.stream().filter(j -> j.kind() == AquaristWork.Kind.FETCH_WATER).findFirst().orElse(null);
+            check(fetch != null && fetch.at() != null && !h.absolutePos(slab).equals(fetch.at()), "water from the pool: " + jobs2);
             h.succeed();
         } finally {
             cleanup(h, sp.getUUID());
