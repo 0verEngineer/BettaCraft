@@ -16,7 +16,7 @@ The larva tub breeds [mosquito larvae](../food.md) under the **open sky**. It wo
 go in from the top or the sides, a hopper below takes the larvae out, a comparator reads how full it is.
 
 1. Fill it with a **water bucket** (holds 1000 mB, pipes can fill it as well).
-2. Add **organic matter**: leaves, wheat, rotten flesh, bone meal or the worms of other mods<Tech> (`#bettacraft:larva_tub_food`)</Tech>. Sneak to put in a
+2. Add **organic matter**: leaves, wheat, rotten flesh, bone meal, plant trimmings (aquarium and floating plants) or the worms of other mods<Tech> (`#bettacraft:larva_tub_food`)</Tech>. Sneak to put in a
    whole stack.
 3. After about **2 in-game days** one batch yields 3 mosquito larvae and uses one organic item and 250 mB of water. It is
    1.5 times as fast **at night**, 1.3 times in a **swamp** and 1.3 times in the **rain**. The tub keeps up to 16 larvae; it

@@ -266,7 +266,8 @@ reservoir, scrapes the algae, trims the plants, moves the young into a rearing t
 emerald (or some bread) a day. At a food bench near his basin he also breeds live food: he harvests the culture jars and larva
 tubs, refills them, works the food maker and sets up new jars, and from the raw materials in his chests he makes every food his
 tanks need himself: cultures and salt water at the bench, water from a pond nearby, dried kelp and salt from your furnaces (only
-empty ones; your own loads stay untouched). Each of his seven tasks has its own level in his menu. When the work grows, he recommends a
+empty ones; your own loads stay untouched), everything within 16 blocks of his basin. He tops the water up every day, uses the
+plants he trims for food and compost and closes every door behind him. Each of his seven tasks has its own level in his menu. When the work grows, he recommends a
 friend: a team of up to three aquarists per player, each tank looked after by exactly one of them, all shown in the Team tab
 of their menus. In multiplayer every player has his own, and they only work at their employer's tanks, those of the team
 (FTB Teams) and those released for them.
@@ -370,7 +371,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-183 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+188 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 

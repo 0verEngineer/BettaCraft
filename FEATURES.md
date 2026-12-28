@@ -436,15 +436,21 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   with three levels each in his menu. Multiplayer: each player has his own; he works only at his employer's tanks, those of the FTB Teams party and
   those released for him in the tank menu, never at locked ones. Without wage he slows down and leaves after three days.
   He finds his way to a place to stand next to the basin or tank (the best one he can reach), opens and shuts wooden doors,
-  fence gates and the trapdoor on top of a ladder, climbs ladders, vines and scaffolding (stairs where both lead there), fetches
-  water from a source within 8 blocks of the basin when there is none at it, changes the water of small tanks in bottles and
-  says at once, with where he stands, when he finds no way; `/bettacraft aquarist path` shows his way with particles.
+  fence gates and the trapdoor on top of a ladder (and shuts each behind him, also one that was open, both wings of a double door),
+  climbs ladders, vines and scaffolding (stairs where both lead there), fetches water from endless water within 16 blocks of the
+  basin when there is none at it (never using up a single water block), changes the water of small tanks in bottles, **tops every
+  tank up** once a day to its water target (the Water tab: full, a paludarium up to its water part, or set there), washes out
+  simple filters for mulm and says at once, with where he stands, when he finds no way; `/bettacraft aquarist path` shows his way
+  with particles. When no food in his chest suits a tank he names the animals and what they want.
 - **Food bench:** benches side by side join into one table in any shape near his basin; with his task Food he harvests the
-  culture jars, larva tubs and hatcheries on and beside it into his chests, refills them, works the food makers beside it and
+  culture jars on it and the larva tubs, hatcheries, food makers, barrels, dishes, composters and furnaces anywhere within 16
+  blocks (also a basement or a first floor) into his chests, refills them, works the food makers and
   (level 3, the default) sets up new jars and tubs on its free places and **makes every food his tanks need himself** from the
   raw materials in his chests: cultures and salt water crafted at the bench, bottles filled at water nearby, dried kelp and sea
   salt from empty furnaces within 16 blocks (your own loads stay untouched), the food makers loaded, a stock of 16 of each food
-  (4 to 64 in his menu); his menu and the bench say what he lacks. A second chest takes the plants he trims.
+  (4 to 64 in his menu); his menu and the bench say what he lacks. A second chest takes the plants he trims, and he uses those
+  trimmings as organic matter, tubifex food and compost. Dry food takes any protein (larvae, worms, insects, eggs, seafood):
+  fish is never a must.
 - **A team of aquarists:** after a week of work without a break, enough tanks (three per aquarist), another breeding and no
   trouble, the first aquarist recommends a friend (tab Friend in his menu, and in the chat); up to three per player
   (configurable up to ten). Each has his own bed, basin, chests and wage, every tank is looked after by exactly one of them
@@ -463,7 +469,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
   inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 129 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 183 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 188 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

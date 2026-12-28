@@ -20,7 +20,10 @@ legs only at the outer corners), up to 16 blocks. Right-click a bench to see its
 size, the food devices on and beside it and its free places.
 
 Put [culture jars](culture_jars.md), a [larva tub](larva_tub.md) or an [artemia hatchery](artemia_hatchery.md) **on** the bench, a
-[food maker](food_maker.md) **beside** it, and keep the bench within **8 blocks** of the aquarist's breeding basin. With his task
+[food maker](food_maker.md) beside it or anywhere near, and keep the bench within **16 blocks** of the aquarist's breeding basin
+(also up and down, <Setting key="hiredAquarist.foodRange"/>). Larva tubs, hatcheries, food makers, daphnia barrels, tubifex dishes,
+composters and furnaces may stand anywhere within those 16 blocks (a basement, a first floor): he walks there; culture jars only
+on the bench. With his task
 **Food** (setting <Setting key="features.aquaristNpc.food"/>) he works there on his rounds, about once a minute when something is due:
 
 | Level | What he does |
@@ -30,7 +33,7 @@ Put [culture jars](culture_jars.md), a [larva tub](larva_tub.md) or an [artemia 
 | 3 (the default) | also sets up: new culture jars and larva tubs or hatcheries (as items in his chests) go onto the free places of the bench; and he **makes the food himself** from raw materials (below) |
 
 He takes everything from his chests and puts the harvest and the empty buckets back. He touches nothing but the bench and what
-stands on and beside it. When a tub needs refilling and his chests have nothing for it, he tells you once a day.
+stands on and beside it and the food devices within his range. When a tub needs refilling and his chests have nothing for it, he tells you once a day.
 
 You can use the bench yourself too: it is a table, culture jars stand on it.
 
@@ -44,13 +47,15 @@ size of the food; when there are young, the fry food first). The stock is **16**
 
 * **crafts** at the bench the cultures (infusoria, hay infusion, artemia, rotifers, phytoplankton, green water, crickets, fruit flies)
   and salt water bottles, only Bettacraft's food recipes;
-* **fills** empty bottles and buckets at **water near the bench** (within 8 blocks): swamp water in a swamp, salt water in the sea,
-  plain water elsewhere (buckets only at endless water); without the right water he takes the other ways (hay infusion, salt);
+* **fills** empty bottles and buckets at **water within 16 blocks** of his basin: plain water everywhere, swamp water in a swamp
+  and salt water in the sea when he needs those (buckets only at endless water); daphnia sometimes come up with swamp water;
 * **smelts** in **furnaces and smokers within 16 blocks** of his basin: dried kelp, mosquito larvae, almond leaves, sea salt
   from calcite. He only loads a furnace whose input and output are **empty** (fuel already in it he may use), adds fuel from
-  his chests (coal and charcoal first) and takes out only what he put in: your own loads stay untouched;
+  his chests (coal and charcoal first) and takes out only what he put in: your own loads stay untouched; salt comes out as a
+  bottle or bucket of salt, which he crafts to sea salt at the bench (the container goes back into his chest);
 * keeps **daphnia barrels and tubifex dishes** within 16 blocks of his basin running: water from buckets, starters (daphnia,
-  tubifex), food (yeast, green water, mulm), mud for the dish and empty bottles for the barrel from his chests; he harvests them
+  tubifex), food (yeast he crafts of a brown mushroom and sugar, green water cultures he sets up, mulm, plant trimmings), mud for
+  the dish and empty bottles for the barrel from his chests; he harvests them
   too. He places no barrel or dish himself; a barrel in the dark is reported (it needs light);
 * puts the cultures as **jars** onto the free places of the bench and loads the **food makers** beside it with the recipe of a food
   that is short.
@@ -61,7 +66,7 @@ size of the food; when there are young, the fry food first). The stock is **16**
 |---|---|
 | 1 | glass bottles (for the larvae) |
 | 2 | also organic matter (rotten flesh, worms ...), water buckets, artemia cysts, salt water bottles |
-| 3 | also the raw materials: glass bottles and buckets, leaves, wheat or hay, artemia cysts, salt (or calcite, or sea water), kelp, wheat, raw fish or spider eyes, bone meal, fuel; for barrels and dishes yeast, mulm, mud, daphnia, tubifex; water within 8 blocks of the bench or his basin, a furnace within 16 blocks of his basin, free places on the bench |
+| 3 | also the raw materials: glass bottles and buckets, leaves, wheat or hay, artemia cysts, salt (or calcite, or sea water), kelp, wheat, any protein (raw fish, worms, insects, eggs ...), bone meal, fuel; for barrels and dishes brown mushrooms and sugar, mulm, mud, daphnia, tubifex; water and a furnace within 16 blocks of his basin, free places on the bench |
 
 When something is missing he says so once a day (for up to three foods), and a right-click on the bench shows **what he lacks,
 per food**: for each food only the closest way to make it (two ways that are equally close as "or"), e.g. "Betta Pellets: Raw Cod,

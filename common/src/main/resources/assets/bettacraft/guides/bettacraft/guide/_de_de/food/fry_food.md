@@ -38,7 +38,7 @@ Infusorien sind winzige Einzeller, die in Wasser mit Pflanzenresten wachsen.
    [auf einem Block hingestellt](culture_jars.md) (Schleichen + Rechtsklick auf die Oberseite eines Blocks).
 3. Er wird zu einer <ItemLink id="bettacraft:infusoria" />.
 
-**Ohne Sumpf:** eine Flasche normales Wasser mit **Weizen, einem Heuballen oder beliebigem Laub** ergibt einen
+**Ohne Sumpf:** eine Flasche normales Wasser mit **Weizen, einem Heuballen, beliebigem Laub oder einem Pflanzenrest** ergibt einen
 <ItemLink id="bettacraft:hay_infusion" />. Er reift genauso zu Infusorien, braucht aber **anderthalb Tage** (Einstellung
 <Setting key="features.liveFood.hayInfusion"/>).
 

@@ -24,9 +24,12 @@ culture of them, with no fish in it.
 
 1. Fill it with **water**: at least 2 buckets (2000 mB), it holds 4000; pipes fill it too.
 2. Start the culture with a few **daphnia**: a bottle of swamp water sometimes brings some up with it
-   (<Setting key="liveFood.bottleDaphniaChance"/>); they go into a second empty glass bottle you carry, without one they swim away.
-3. Feed **yeast** or **green water** (<Tech>`#bettacraft:daphnia_food`; </Tech>green water feeds more). Green water: swamp water with
-   bone meal gives a green water culture, which turns green in the light after a day (also
+   (sneak to fill swamp water; <Setting key="liveFood.bottleDaphniaChance"/>, 12 %); they go into a second empty glass bottle you
+   carry, without one they swim away. Also: the net at still fresh water (an empty bottle with you), now and then a bottle of river
+   or pond water, the aquarist villager (expert) and the wandering trader (setting <Setting key="features.liveFood.wildStarters"/>).
+3. Feed **yeast** or **green water** (<Tech>`#bettacraft:daphnia_food`; </Tech>green water feeds more). Yeast: a brown mushroom and
+   sugar give 8. Green water: swamp water with bone meal gives a green water culture, which turns green in the light after a day
+   (plain water with bone meal works too and takes one and a half days; also
    [set down on a block](culture_jars.md)). By hand you keep the empty bottle,
    from a hopper it stays in the barrel for the harvest.
 4. It needs **light** 9 or more and no **hot sun**: in a hot biome (desert, savanna, badlands) a barrel under the open sky
@@ -50,7 +53,11 @@ full it is.
 
 ## Obtaining
 
-* <ItemLink id="bettacraft:daphnia" />: **Glass bottle** filled with water in swamps: 8 % per bottle, along with the water (into a second empty glass bottle you carry).
+* <ItemLink id="bettacraft:daphnia" />: **Glass bottle** filled with water in swamps: 12 % per bottle, along with the water (into a second empty glass bottle you carry).
+* <ItemLink id="bettacraft:daphnia" />: **Glass bottle** filled with water next to water: 2 % per bottle, along with the water (into a second empty glass bottle you carry).
+* <ItemLink id="bettacraft:daphnia" />: **[Aquarium net](../equipment/tank_net.md)** next to water: 10 % per swing (about 1 in 10 swings) (setting <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **Wandering trader** (rare offers): 2 for 3 emeralds (setting <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 2 for 3 emeralds; one of about 2 in this offer (setting <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:green_water_culture" />: **[Aquarist villager](../getting_started/aquarist.md)** (Expert): 1 for 3 emeralds; one of about 4 in this offer (setting <Setting key="features.sources.aquaristVillager"/>).
 
 Crafting:
