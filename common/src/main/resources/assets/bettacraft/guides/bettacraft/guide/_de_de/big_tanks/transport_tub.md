@@ -24,6 +24,8 @@ langsamer (<Setting key="bigAnimalRules.tubSlowness"/>).
   überall: Rechtsklick auf den Boden oder ins Wasser. Ein Landtier liegt in der Wanne auf Stroh (ihr Symbol zeigt kein Wasser) und
   kommt mit einem trockenen Geräusch statt eines Platschers hinein und heraus.
 
+![Eine Kuh, aus der Transportwanne auf die Wiese gelassen](../images/transport_tub_land.png)
+
 ## Bezug
 
 Herstellung:
