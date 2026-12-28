@@ -57,6 +57,8 @@ import org.overengineer.bettacraft.tank.TankInhabitants;
  */
 public class TransportTubItem extends Item {
     public static final String STORED_KEY = "BettacraftBigAnimal";
+    /** M84.1 (point 11): true when the tub holds a land animal (not a water animal), written when it is filled. */
+    public static final String LAND_KEY = "BettacraftLand";
     public static final ResourceLocation SLOW_ID = BettaCraft.id("transport_tub");
 
     public TransportTubItem(Properties properties) {
@@ -93,6 +95,7 @@ public class TransportTubItem extends Item {
         t.remove("UUID"); // a new one when it comes out (no clash with the old entity)
         CompoundTag data = new CompoundTag();
         data.put(STORED_KEY, t);
+        data.putBoolean(LAND_KEY, !TankInhabitants.isWaterAnimal(e)); // M84.1
         tub.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
         tub.set(ModDataComponents.BAG_ENTITY.get(), BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
         return tub;
@@ -103,7 +106,8 @@ public class TransportTubItem extends Item {
         org.overengineer.bettacraft.containers.CatchGuard.caught(player); // M62 part 7
         TankInhabitants.release(target);
         ItemStack filled = fillWith(target);
-        player.level().playSound(null, target.blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.PLAYERS, 1.0F, 0.7F);
+        if (TankInhabitants.isWaterAnimal(target)) player.level().playSound(null, target.blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.PLAYERS, 1.0F, 0.7F);
+        else dry(player.level(), target.blockPosition(), target); // M84.1 (point 11): no splash for a cow
         ItemStack held = player.getItemInHand(hand);
         if (held.getCount() <= 1) {
             player.setItemInHand(hand, filled);
@@ -160,15 +164,16 @@ public class TransportTubItem extends Item {
         if (hit.getType() != HitResult.Type.BLOCK) return InteractionResultHolder.pass(stack);
         BlockPos pos = hit.getBlockPos();
         if (level.getBlockState(pos).getBlock() instanceof TankBlock) return InteractionResultHolder.pass(stack);
-        // M39 part b: a big land animal of another mod (a lion, a komodo dragon ...) goes back onto the land, a water animal into water
-        boolean land = !level.getFluidState(pos).is(FluidTags.WATER) && landAnimal(containedType(stack));
-        if (land) {
-            if (!level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return InteractionResultHolder.fail(stack);
-            pos = pos.above();
-        } else if (!level.getFluidState(pos).is(FluidTags.WATER)) {
-            if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.bettacraft.fish_bag.needs_water"), true);
+        // M39 part b: a big land animal of another mod (a lion, a komodo dragon ...) goes back onto the land, a water animal into water;
+        // M84.1 (point 11, F15 b): every land animal (a cow too) may be let out anywhere, onto the land or into the water
+        boolean landAnimal = holdsLand(stack);
+        boolean land = !level.getFluidState(pos).is(FluidTags.WATER) && landAnimal;
+        BlockPos at = releaseAt(level, pos, landAnimal);
+        if (at == null) {
+            if (!land && !level.isClientSide) player.displayClientMessage(Component.translatable("message.bettacraft.fish_bag.needs_water"), true);
             return InteractionResultHolder.fail(stack);
         }
+        pos = at;
         // M62 part 7: like a bucket, only after the confirmation (and not right after the catch)
         if (!org.overengineer.bettacraft.containers.ContainerRules.release(level, player, hand, stack)) return org.overengineer.bettacraft.containers.ContainerRules.waiting(stack);
         if (level instanceof ServerLevel server) {
@@ -186,10 +191,48 @@ public class TransportTubItem extends Item {
                 player.displayClientMessage(Component.translatable("message.bettacraft.fish_bag.release_failed"), true);
                 return InteractionResultHolder.fail(stack);
             }
-            level.playSound(null, pos, land ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : SoundEvents.BUCKET_EMPTY_FISH, SoundSource.PLAYERS, 1.0F, 0.7F);
+            if (landAnimal) dry(level, pos, e);
+            else level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.PLAYERS, 1.0F, 0.7F);
             return InteractionResultHolder.consume(new ItemStack(this));
         }
         return InteractionResultHolder.success(stack);
+    }
+
+    /**
+     * M84.1 (point 11, F15 b): where an animal clicked out at {@code hit} goes: a land animal onto the top of solid ground or into the
+     * water, a water animal only into water; null: not here.
+     */
+    @javax.annotation.Nullable
+    public static BlockPos releaseAt(Level level, BlockPos hit, boolean landAnimal) {
+        if (level.getFluidState(hit).is(FluidTags.WATER)) return hit;
+        if (!landAnimal) return null;
+        return level.getBlockState(hit.above()).getCollisionShape(level, hit.above()).isEmpty() ? hit.above() : null;
+    }
+
+    /** M84.1 (point 11): the dry sound of a land animal going in or out (leather and straw) and a quiet sound of the animal itself. */
+    static void dry(Level level, BlockPos pos, Entity e) {
+        level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.9F, 0.8F);
+        level.playSound(null, pos, SoundEvents.GRASS_STEP, SoundSource.PLAYERS, 0.6F, 0.9F);
+        if (e instanceof net.minecraft.world.entity.Mob m && m instanceof org.overengineer.bettacraft.mixin.MobSoundInvoker inv) {
+            net.minecraft.sounds.SoundEvent s = inv.bettacraft$ambientSound();
+            if (s != null) level.playSound(null, pos, s, SoundSource.NEUTRAL, 0.35F, 1.0F);
+        }
+    }
+
+    /**
+     * M84.1 (point 11): whether the tub holds a land animal: the mark written when it was filled; an older tub by the animal's kind
+     * (the water categories and the water animals of other mods' profiles stay water animals).
+     */
+    public static boolean holdsLand(ItemStack stack) {
+        if (!isFilled(stack)) return false;
+        CustomData d = stack.get(DataComponents.CUSTOM_DATA);
+        if (d != null && d.copyTag().contains(LAND_KEY)) return d.copyTag().getBoolean(LAND_KEY);
+        EntityType<?> type = containedType(stack);
+        if (type == null) return false;
+        if (landAnimal(type)) return true;
+        var cat = type.getCategory();
+        if (org.overengineer.bettacraft.compat.AquaticSpecies.waterCategory(cat)) return false;
+        return org.overengineer.bettacraft.tankmates.TankmateSpecies.of(type) == null && cat != net.minecraft.world.entity.MobCategory.MISC;
     }
 
     /** M39 part b: whether the tub holds a land animal of another mod (a terrarium profile that does not live in the water part). */

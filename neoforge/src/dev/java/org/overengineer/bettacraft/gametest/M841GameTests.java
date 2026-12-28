@@ -354,4 +354,102 @@ public final class M841GameTests {
             HiredAquaristGameTests.cleanup(h, sp.getUUID());
         }
     }
+
+    // ------------------------------------------------------------------ M84.1 additions: points 9 to 11
+
+    /** Point 9 (F12 a): a bucket of sea water gives 4 sea salt in a furnace and its empty bucket stays in the input; a bottle 1. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m841_boil", timeoutTicks = 500)
+    public static void seaWaterBoilsToSalt(GameTestHelper h) {
+        var level = h.getLevel();
+        var bucket = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SEA_WATER_BUCKET.get())), level);
+        check(bucket.isPresent() && bucket.get().value().getResultItem(level.registryAccess()).is(ModItems.SEA_SALT.get()), "a bucket of sea water gives sea salt");
+        var bottle = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SALT_WATER_BOTTLE.get())), level);
+        check(bottle.isPresent() && bottle.get().value().getResultItem(level.registryAccess()).is(ModItems.SEA_SALT.get()), "a salt water bottle gives sea salt");
+        check(FeatureContent.ofRecipe("sea_salt_from_sea_water_bucket", "sea_salt", "minecraft:smelting").contains(Feature.MINERAL_SALT), "its switch");
+        HiredAquaristGameTests.floor(h);
+        BlockPos fp = new BlockPos(4, 1, 4), fp2 = new BlockPos(8, 1, 4);
+        h.setBlock(fp, Blocks.FURNACE);
+        h.setBlock(fp2, Blocks.FURNACE);
+        AbstractFurnaceBlockEntity f = (AbstractFurnaceBlockEntity) level.getBlockEntity(h.absolutePos(fp));
+        f.setItem(0, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
+        f.setItem(1, new ItemStack(Items.COAL));
+        // two bottles: the first empty bottle is dropped on top, the last stays in the input
+        AbstractFurnaceBlockEntity f2 = (AbstractFurnaceBlockEntity) level.getBlockEntity(h.absolutePos(fp2));
+        f2.setItem(0, new ItemStack(ModItems.SALT_WATER_BOTTLE.get(), 2));
+        f2.setItem(1, new ItemStack(Items.COAL));
+        h.succeedWhen(() -> {
+            check(f.getItem(2).is(ModItems.SEA_SALT.get()) && f.getItem(2).getCount() == 4, "4 sea salt out: " + f.getItem(2));
+            check(f.getItem(0).is(Items.BUCKET), "the empty bucket stays in the input: " + f.getItem(0));
+            check(f2.getItem(2).getCount() == 2 && f2.getItem(0).is(Items.GLASS_BOTTLE), "two salt, the last bottle in the input: " + f2.getItem(0));
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(fp2)).inflate(2));
+            check(drops.stream().anyMatch(d -> d.getItem().is(Items.GLASS_BOTTLE)), "the first bottle dropped on top");
+        });
+    }
+
+    /** Point 10 (F13 a): a tubifex dish and a daphnia barrel 12 blocks from his workplace: water, mud, starters, food. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m841_cultures", timeoutTicks = 300)
+    public static void aquaristKeepsLiveCulturesRunning(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity tank = HiredAquaristGameTests.tank(h, 22, 22, sp.getUUID());
+            HiredAquaristGameTests.betta(h, tank, 84103);
+            bench(h, new BlockPos(8, 1, 10));
+            for (BlockPos w : List.of(new BlockPos(13, 1, 12), new BlockPos(14, 1, 12), new BlockPos(13, 1, 13), new BlockPos(14, 1, 13))) h.setBlock(w, Blocks.WATER);
+            BlockPos dish = new BlockPos(16, 1, 4), barrel = new BlockPos(16, 1, 7);
+            h.setBlock(dish, ModBlocks.TUBIFEX_DISH.get());
+            h.setBlock(barrel, ModBlocks.DAPHNIA_BARREL.get());
+            var d = (org.overengineer.bettacraft.food.LiveCultureBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(dish));
+            var b = (org.overengineer.bettacraft.food.LiveCultureBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(barrel));
+            IItemHandler chest = HiredAquaristGameTests.chest(h);
+            HiredAquaristGameTests.put(chest, new ItemStack(Items.BUCKET, 4));
+            HiredAquaristGameTests.put(chest, new ItemStack(Items.MUD, 2));
+            HiredAquaristGameTests.put(chest, new ItemStack(ModItems.TUBIFEX.get(), 2));
+            HiredAquaristGameTests.put(chest, new ItemStack(ModItems.MULM.get(), 4));
+            HiredAquaristGameTests.put(chest, new ItemStack(ModItems.DAPHNIA.get(), 2));
+            HiredAquaristGameTests.put(chest, new ItemStack(ModItems.YEAST.get(), 4));
+            HiredAquaristGameTests.put(chest, new ItemStack(Items.GLASS_BOTTLE, 8));
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            AquaristFood.Need n = round(h, npc);
+            check(n != null && n.plan() != null && n.plan().cultures.containsKey(h.absolutePos(dish)), "the dish is looked after: " + (n == null ? null : n.plan()));
+            check(d.water() > 0 && d.mud() && d.model().alive() && d.model().food > 0, "the dish: water " + d.water() + ", mud " + d.mud() + ", alive " + d.model().alive());
+            check(b.water() > 0 && b.model().alive() && b.model().food > 0, "the barrel: water " + b.water() + ", alive " + b.model().alive() + " plan " + n.plan() + " care " + n.plan().cultures.get(h.absolutePos(barrel)).water + " fills " + n.plan().fills + " water " + n.plan().water + " dishwater " + d.water() + " fetch " + n.fetch().stream().map(w -> w.what() + w.count()).toList() + " chest buckets " + HiredAquaristGameTests.count(chest, Items.BUCKET) + "/" + HiredAquaristGameTests.count(chest, Items.WATER_BUCKET));
+            check(HiredAquaristGameTests.count(chest, Items.BUCKET) + HiredAquaristGameTests.count(chest, Items.WATER_BUCKET) == 4, "the buckets came back");
+            switchOff(h, Feature.AQUARIST_FOOD_MAKING);
+            check(!AquaristCook.on(npc), "off: he keeps no cultures running");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** Point 11 (F15 b, F16 a): a cow in the transport tub is a land animal, let out onto the ground and into water; a dolphin only into water. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m841_tub", timeoutTicks = 100)
+    public static void transportTubTakesLandAnimals(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        var level = h.getLevel();
+        var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+        var dolphin = net.minecraft.world.entity.EntityType.DOLPHIN.create(level);
+        ItemStack cowTub = org.overengineer.bettacraft.big.TransportTubItem.fillWith(cow);
+        ItemStack dolphinTub = org.overengineer.bettacraft.big.TransportTubItem.fillWith(dolphin);
+        check(org.overengineer.bettacraft.big.TransportTubItem.holdsLand(cowTub), "the cow is a land animal");
+        check(!org.overengineer.bettacraft.big.TransportTubItem.holdsLand(dolphinTub), "the dolphin is a water animal");
+        ItemStack old = cowTub.copy();
+        var tag = old.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+        tag.remove(org.overengineer.bettacraft.big.TransportTubItem.LAND_KEY);
+        old.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        check(org.overengineer.bettacraft.big.TransportTubItem.holdsLand(old), "an older tub with a cow: land");
+        BlockPos ground = h.absolutePos(new BlockPos(4, 0, 4));
+        h.setBlock(new BlockPos(10, 1, 10), Blocks.WATER);
+        BlockPos water = h.absolutePos(new BlockPos(10, 1, 10));
+        check(ground.above().equals(org.overengineer.bettacraft.big.TransportTubItem.releaseAt(level, ground, true)), "the cow onto the ground");
+        check(water.equals(org.overengineer.bettacraft.big.TransportTubItem.releaseAt(level, water, true)), "the cow into water too (F15 b)");
+        check(org.overengineer.bettacraft.big.TransportTubItem.releaseAt(level, ground, false) == null, "the dolphin not onto the ground");
+        check(water.equals(org.overengineer.bettacraft.big.TransportTubItem.releaseAt(level, water, false)), "the dolphin into water");
+        cow.discard();
+        dolphin.discard();
+        h.succeed();
+    }
 }

@@ -2,6 +2,12 @@
   "parent": "minecraft:item/generated",
   "overrides": [
     {
+      "model": "bettacraft:item/transport_tub_dry",
+      "predicate": {
+        "bettacraft:filled": 0.5
+      }
+    },
+    {
       "model": "bettacraft:item/transport_tub_filled",
       "predicate": {
         "bettacraft:filled": 1.0

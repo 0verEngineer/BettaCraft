@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "saltwater.mineralSalt"
+    }
+  ],
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "bettacraft:salt_water_bottle"
+  },
+  "result": {
+    "count": 1,
+    "id": "bettacraft:sea_salt"
+  }
+}
