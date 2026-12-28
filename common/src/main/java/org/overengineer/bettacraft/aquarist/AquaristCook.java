@@ -889,7 +889,8 @@ public final class AquaristCook {
 
     static Component itemName(String id) {
         Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
-        return new ItemStack(item).getHoverName();
+        // the name without the style of the item (a coloured name of a mod would be hard to read in the gold line)
+        return new ItemStack(item).getHoverName().copy().setStyle(net.minecraft.network.chat.Style.EMPTY);
     }
 
     // ------------------------------------------------------------------ the world
