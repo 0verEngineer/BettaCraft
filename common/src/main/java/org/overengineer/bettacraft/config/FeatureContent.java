@@ -80,7 +80,7 @@ public final class FeatureContent {
         put(Feature.FERTILIZER, "fertilizer_maker", "kelp_meal", "nutrient_salt", "liquid_fertilizer"); // M37 (the crank is core)
         put(Feature.FERTILIZER_DOSING, "fertilizer_canister");
         put(Feature.MONITORS, "monitor");
-        put(Feature.BIG_ANIMALS, "large_net", "transport_tub", "transport_tub_filled", "steel_leader");
+        put(Feature.BIG_ANIMALS, "large_net", "transport_tub", "transport_tub_filled", "transport_tub_dry", "steel_leader");
         put(Feature.TERRARIUM_DEVICES, "heat_mat", "basking_lamp", "mister", "thermo_hygrometer");
         put(Feature.AQUARIST_VILLAGER, "breeding_basin"); // M47
         put(Feature.AQUARIST_FOOD, "food_bench"); // M84

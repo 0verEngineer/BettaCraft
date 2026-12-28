@@ -79,6 +79,11 @@ def transport_tub_filled():
     return grid(TUB_FILLED, {**STEEL, "W": "#6a9cf4", "w": "#3a68d6", "v": "#2b4fb0", "F": "#4a5260"})
 
 
+def transport_tub_dry():
+    """M84.1 (point 11): the tub with a land animal: straw instead of water, the brown back of the animal in it."""
+    return grid(TUB_FILLED, {**STEEL, "W": "#e3c66a", "w": "#c9a645", "v": "#a8862e", "F": "#8a6a44"})
+
+
 def steel_leader():
     return grid(LEADER, STEEL)
 
@@ -105,6 +110,7 @@ ICONS = {
     "large_net": large_net,
     "transport_tub": transport_tub,
     "transport_tub_filled": transport_tub_filled,
+    "transport_tub_dry": transport_tub_dry,
     "steel_leader": steel_leader,
 }
 

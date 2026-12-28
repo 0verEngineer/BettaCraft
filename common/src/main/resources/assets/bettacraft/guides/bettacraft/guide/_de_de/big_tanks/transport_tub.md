@@ -20,7 +20,9 @@ langsamer (<Setting key="bigAnimalRules.tubSlowness"/>).
   kannst du direkt hineinschöpfen.
 * **Ins Becken:** Rechtsklick auf ein Becken, das groß genug ist ([Größenregel](../big_tanks.md)); die Meldung nennt die
   Größe, die das Tier braucht. Die Wanne bringt kein Wasser mit.
-* **Freilassen:** Rechtsklick auf offenes Wasser (ein großes Landtier einer anderen Mod wie ein Löwe oder ein Komodowaran: Rechtsklick auf den Boden).
+* **Freilassen:** ein Wassertier ins Wasser (Rechtsklick darauf); ein **Landtier** (eine Kuh, ein Pferd, ein Löwe einer anderen Mod …)
+  überall: Rechtsklick auf den Boden oder ins Wasser. Ein Landtier liegt in der Wanne auf Stroh (ihr Symbol zeigt kein Wasser) und
+  kommt mit einem trockenen Geräusch statt eines Platschers hinein und heraus.
 
 ## Bezug
 

@@ -340,7 +340,8 @@ public final class ClientSetup {
         event.register(org.overengineer.bettacraft.registry.ModItems.FISH_BAG.get(), org.overengineer.bettacraft.BettaCraft.id("filled"),
                 (stack, level, entity, seed) -> org.overengineer.bettacraft.entity.betta.FishBagItem.isFilled(stack) ? 1.0F : 0.0F);
         event.register(org.overengineer.bettacraft.registry.ModItems.TRANSPORT_TUB.get(), org.overengineer.bettacraft.BettaCraft.id("filled"), // M30
-                (stack, level, entity, seed) -> org.overengineer.bettacraft.big.TransportTubItem.isFilled(stack) ? 1.0F : 0.0F);
+                (stack, level, entity, seed) -> !org.overengineer.bettacraft.big.TransportTubItem.isFilled(stack) ? 0.0F
+                        : org.overengineer.bettacraft.big.TransportTubItem.holdsLand(stack) ? 0.5F : 1.0F); // M84.1: a land animal on straw
         event.register(org.overengineer.bettacraft.registry.ModItems.MOB_JAR.get(), org.overengineer.bettacraft.BettaCraft.id("filled"), // M31 part d
                 (stack, level, entity, seed) -> org.overengineer.bettacraft.mobs.MobJarItem.isFilled(stack) ? 1.0F : 0.0F);
     }

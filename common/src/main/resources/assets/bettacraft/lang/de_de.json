@@ -3708,7 +3708,7 @@
   "item.bettacraft.transport_tub": "Transportwanne",
   "item.bettacraft.transport_tub.filled": "Transportwanne (%s)",
   "tooltip.bettacraft.transport_tub": "Trägt ein großes Tier. Rechtsklick auf eines im Becken (oder herausnehmen im Beckenmenü); wilde brauchen den großen Kescher",
-  "tooltip.bettacraft.transport_tub.filled": "Schwer: du läufst langsamer, solange du sie trägst. Rechtsklick auf ein großes genug Becken setzt das Tier ein, auf offenes Wasser lässt es frei",
+  "tooltip.bettacraft.transport_tub.filled": "Schwer: du läufst langsamer, solange du sie trägst. Rechtsklick auf ein großes genug Becken setzt das Tier ein, auf Wasser oder den Boden lässt es frei (ein Landtier überall, ein Wassertier ins Wasser)",
   "item.bettacraft.steel_leader": "Stahlvorfach",
   "tooltip.bettacraft.steel_leader": "In der anderen Hand halten, während du angelst: ab und zu beißt ein großer Fisch des Gewässers (eine leere Transportwanne im Inventar)",
   "info.bettacraft.large_net": "Großer Kescher für große Tiere (Riesenwelse, Haie, Rochen, Delfine). Rechtsklick auf ein wildes großes Tier mit einer leeren Transportwanne im Inventar fängt es; im offenen Wasser geschwungen holt er ab und zu ein großes Tier dieses Gewässers heraus.",
@@ -6113,9 +6113,9 @@
   "bettacraft.configuration.features.liveFood.hayInfusion": "Heu-Aufguss",
   "bettacraft.configuration.features.liveFood.hayInfusion.tooltip": "Heu-Aufguss (M84.1): eine Wasserflasche mit Heu, Laub oder Weizen ergibt einen Infusorien-Ansatz ohne Sumpf; er reift 1,5-mal so lange wie einer aus Sumpfwasser (aus: kein Heu-Aufguss herstellbar; schon gemachte ruhen)",
   "bettacraft.configuration.features.saltwater.mineralSalt": "Salz aus dem Ofen",
-  "bettacraft.configuration.features.saltwater.mineralSalt.tooltip": "Salz ohne Ozean (M84.1): Kalzit oder ein Tropfsteinblock im Ofen ergibt Meersalz (aus: Meersalz nur aus Meerwasser und das Salz anderer Mods)",
+  "bettacraft.configuration.features.saltwater.mineralSalt.tooltip": "Salz aus dem Ofen (M84.1): Kalzit oder ein Tropfsteinblock ergibt Meersalz, ein Meerwassereimer 4 und eine Salzwasserflasche 1 (der leere Eimer bzw. die leere Flasche kommt zurück) (aus: Meersalz nur aus Meerwasser an der Werkbank und das Salz anderer Mods)",
   "bettacraft.configuration.features.aquaristNpc.foodMaking": "Aquarist stellt Futter selbst her",
-  "bettacraft.configuration.features.aquaristNpc.foodMaking.tooltip": "Auf Stufe 3 seiner Aufgabe Futter (M84.1) stellt der angestellte Aquarist das Futter, das seine Becken brauchen, aus den Rohstoffen in seinen Kisten her: Er füllt Flaschen und Eimer an Wasser nahe dem Tisch, stellt Kulturen, Salzwasser und Heu-Aufgüsse am Futtertisch her, brennt in leeren Öfen und Räucheröfen bis 16 Blöcke um seinen Arbeitsplatz (Brennstoff aus seinen Kisten) und belädt die Futtermaschinen, bis er von jedem Futter den Vorrat aus seinem Menü hat (aus: Stufe 3 erntet, füllt nach und stellt nur auf, was in seinen Kisten liegt, wie in M84)",
+  "bettacraft.configuration.features.aquaristNpc.foodMaking.tooltip": "Auf Stufe 3 seiner Aufgabe Futter (M84.1) stellt der angestellte Aquarist das Futter, das seine Becken brauchen, aus den Rohstoffen in seinen Kisten her: Er füllt Flaschen und Eimer an Wasser nahe dem Tisch, stellt Kulturen, Salzwasser und Heu-Aufgüsse am Futtertisch her, brennt in leeren Öfen und Räucheröfen bis 16 Blöcke um seinen Arbeitsplatz (Brennstoff aus seinen Kisten) und belädt die Futtermaschinen, bis er von jedem Futter den Vorrat aus seinem Menü hat; Daphnienfässer und Tubifexschalen bis 16 Blöcke hält er am Laufen (Wasser, Starter, Futter, Schlamm, Flaschen) (aus: Stufe 3 erntet, füllt nach und stellt nur auf, was in seinen Kisten liegt, wie in M84)",
   "bettacraft.configuration.features.aquaristNpc.plantChest": "Pflanzenkiste des Aquaristen",
   "bettacraft.configuration.features.aquaristNpc.plantChest.tooltip": "Dem angestellten Aquaristen kann in seinem Menü eine zweite Kiste zugewiesen werden (M84.1): Die Pflanzen, die er schneidet und auslichtet, kommen dorthin; nicht gesetzt oder voll, kommen sie in seine normale Kiste (aus: alles kommt in seine normale Kiste)",
   "message.bettacraft.aquarist.complaint.food_missing": "Ich kann nicht alles Futter herstellen, das die Becken brauchen: Mir fehlt %s.",
@@ -6146,5 +6146,6 @@
   "message.bettacraft.food_bench.aquarist_off": "%s arbeitet hier, aber seine Aufgabe Futter ist aus.",
   "message.bettacraft.food_bench.aquarist_level": "%s arbeitet hier auf Stufe %s seiner Aufgabe Futter: Er erntet und füllt nach, stellt aber kein Futter selbst her (Stufe 3 schon).",
   "message.bettacraft.food_bench.aquarist_ok": "%s arbeitet hier und hält von jedem Futter, das seine Becken brauchen, %s vorrätig.",
-  "message.bettacraft.food_bench.aquarist_missing": "%s arbeitet hier; für das Futter seiner Becken fehlt ihm: %s"
+  "message.bettacraft.food_bench.aquarist_missing": "%s arbeitet hier; für das Futter seiner Becken fehlt ihm: %s",
+  "gui.bettacraft.aquarist.food_missing.light": "Licht am Daphnienfass"
 }

@@ -66,7 +66,7 @@ final class LangM30 {
         a.accept("item.bettacraft.transport_tub", "Transport Tub");
         a.accept("item.bettacraft.transport_tub.filled", "Transport Tub (%s)");
         a.accept("tooltip.bettacraft.transport_tub", "Carries one big animal. Right-click one in a tank (or take it out in the tank menu); wild ones need the large net");
-        a.accept("tooltip.bettacraft.transport_tub.filled", "Heavy: you walk slower while you carry it. Right-click a big enough tank to put the animal in, or open water to release it");
+        a.accept("tooltip.bettacraft.transport_tub.filled", "Heavy: you walk slower while you carry it. Right-click a big enough tank to put the animal in, or water or the ground to release it (a land animal anywhere, a water animal into water)");
         a.accept("item.bettacraft.steel_leader", "Steel Leader");
         a.accept("tooltip.bettacraft.steel_leader", "Hold it in the other hand while fishing: now and then a big fish of the water bites (an empty transport tub in your inventory)");
         a.accept("info.bettacraft.large_net", "Large net for big animals (giant catfish, sharks, rays, dolphins). Right-click a wild big animal with an empty transport tub in your inventory to catch it; swung in open water it now and then brings up a big animal of that water.");
