@@ -8,16 +8,22 @@ item_ids:
   - bettacraft:sea_water_bucket
   - bettacraft:sea_salt
   - bettacraft:calcium_additive
+  - bettacraft:salt_bottle
+  - bettacraft:salt_bucket
 ---
 
 # Salt water
 
 ## Getting sea water
 
-* **Bucket of sea water**: use an empty bucket on water in an ocean or at a beach (server config
-  <Setting key="saltwater.oceanWaterIsSalty"/>). In the world it pours like plain water; poured into a tank it brings 35 ‰ of salt.
-* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader; in a furnace a **bucket of sea water** gives
-  **4 sea salt** and a salt water bottle 1 (the empty bucket or bottle comes back); without an ocean, smelt
+* **Bucket of sea water**: **sneak** and use an empty bucket on water in an ocean or at a beach (server config
+  <Setting key="saltwater.oceanWaterIsSalty"/>); without sneaking you get plain water there (bottles alike: sneaking gives salt
+  water, else plain water; setting <Setting key="features.liveFood.plainWater"/>). In the world it pours like plain water; poured
+  into a tank it brings 35 ‰ of salt.
+* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader. Boiled in **any furnace**
+  (also those of other mods) a bucket of sea water gives a **bucket of salt** and a salt water bottle a **bottle of salt**: the
+  salt stays in its container. Crafted, a bucket of salt gives **4 sea salt** and a bottle of salt **1**, the bucket or bottle
+  stays in the grid; a bottle of salt also counts as salt in every recipe (its bottle comes back). Without an ocean, smelt
   **calcite or a dripstone block** in a furnace (setting <Setting key="features.saltwater.mineralSalt"/>). A water bucket and salt make
   a bucket of sea water, a water bottle and salt a salt water bottle; the salt of other mods works too (Mekanism, AllTheOres,
   Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: the item tag
@@ -69,3 +75,5 @@ Crafting:
 <RecipesFor id="bettacraft:sea_water_bucket" />
 <RecipesFor id="bettacraft:sea_salt" />
 <RecipesFor id="bettacraft:calcium_additive" />
+<RecipesFor id="bettacraft:salt_bottle" />
+<RecipesFor id="bettacraft:salt_bucket" />

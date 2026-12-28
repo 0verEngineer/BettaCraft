@@ -4,6 +4,8 @@ navigation:
   icon: bettacraft:ro_water_bucket
   parent: aquarium.md
   position: 38
+item_ids:
+  - bettacraft:water_canister
 ---
 
 # Wasser als Flüssigkeit
@@ -27,3 +29,19 @@ Minecraft hat ein Wasser. Bettacraft bringt zwei eigene Flüssigkeiten mit, dami
 * Osmosewasser kommt aus der [Osmoseanlage](../equipment/reverse_osmosis.md), Meerwasser aus dem Ozean oder aus Wasser
   und [Meersalz](../saltwater/water.md).
 * Die [Osmoseanlage](../equipment/reverse_osmosis.md) nimmt auch Meerwasser: Die Membran hält das Salz zurück.
+
+## Wasserkanister
+
+<ItemImage id="bettacraft:water_canister" scale="2" />
+
+Der **Wasserkanister** (Edelstahl und Kunststoff; Seetangblöcke, solange kein Mod Kunststoff hat) fasst **zwei Eimer** Wasser.
+Rechtsklick auf Wasser füllt einen Eimer voll: überall **klares Wasser**, auch im Sumpf und auf dem Meer; mit **Schleichen** gibt es
+dort Sumpf- bzw. Salzwasser, wie bei Flasche und Eimer. Immer nur eine Sorte Wasser; der Balken darunter zeigt, wie voll er ist.
+Rechtsklick auf ein Becken gießt einen Eimer voll hinein, auf einen Block setzt er das Wasser ab, an einem Umkehrosmose-Gerät
+speist er es (Einstellung <Setting key="features.liveFood.plainWater"/>).
+
+## Bezug
+
+Herstellung:
+
+<RecipesFor id="bettacraft:water_canister" />

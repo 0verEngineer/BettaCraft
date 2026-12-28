@@ -65,10 +65,11 @@ Alle kommen aus der [Futtermaschine](food_maker.md).
 ## Bezug
 
 * <ItemLink id="bettacraft:fish_flakes" />: **[Aquarianer](../getting_started/aquarist.md)** (Neuling): 8 für 1 Smaragd; eins von etwa 4 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
-* <ItemLink id="bettacraft:fish_flakes" />: **[Futtermaschine](food_maker.md)**: 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:kelp" /> + 1 × <ItemLink id="minecraft:sugar" /> → 12.
+* <ItemLink id="bettacraft:fish_flakes" />: **[Futtermaschine](food_maker.md)**: 1 × <ItemLink id="bettacraft:mosquito_larvae" /> + 1 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:kelp" /> + 1 × <ItemLink id="minecraft:sugar" /> → 12.
 * <ItemLink id="bettacraft:food_granules" />: **[Futtermaschine](food_maker.md)**: 1 × <ItemLink id="minecraft:spider_eye" /> + 2 × <ItemLink id="minecraft:wheat" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 12.
 * <ItemLink id="bettacraft:shrimp_food" />: **[Futtermaschine](food_maker.md)**: 1 × <ItemLink id="minecraft:kelp" /> + 1 × <ItemLink id="minecraft:carrot" /> + 1 × <ItemLink id="minecraft:bone_meal" /> → 8.
+* <ItemLink id="bettacraft:shrimp_food" />: **[Futtermaschine](food_maker.md)**: 1 × <ItemLink id="minecraft:kelp" /> + 4 × <ItemLink id="bettacraft:java_fern" /> + 1 × <ItemLink id="minecraft:bone_meal" /> → 8.
 * <ItemLink id="bettacraft:frozen_mosquito_larvae" />: **[Futtermaschine](food_maker.md)**: 4 × <ItemLink id="bettacraft:mosquito_larvae" /> + 1 × <ItemLink id="minecraft:ice" /> → 4.
 * <ItemLink id="bettacraft:frozen_artemia" />: **[Futtermaschine](food_maker.md)**: 4 × <ItemLink id="bettacraft:artemia_nauplii" /> + 1 × <ItemLink id="minecraft:ice" /> → 4.
 * <ItemLink id="bettacraft:frozen_daphnia" />: **[Futtermaschine](food_maker.md)**: 4 × <ItemLink id="bettacraft:daphnia" /> + 1 × <ItemLink id="minecraft:ice" /> → 4.
-* <ItemLink id="bettacraft:shell_food" />: **[Futtermaschine](food_maker.md)**: 2 × <ItemLink id="minecraft:bone_meal" /> + 1 × <ItemLink id="minecraft:cod" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 8.
+* <ItemLink id="bettacraft:shell_food" />: **[Futtermaschine](food_maker.md)**: 2 × <ItemLink id="minecraft:bone_meal" /> + 1 × <ItemLink id="bettacraft:mosquito_larvae" /> + 1 × <ItemLink id="minecraft:dried_kelp" /> → 8.

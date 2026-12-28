@@ -37,7 +37,7 @@ Infusoria are tiny single-celled animals that grow in water with plant matter.
    [set down on a block](culture_jars.md) (sneak + right-click on the top of a block).
 3. It turns into a <ItemLink id="bettacraft:infusoria" />.
 
-**Without a swamp:** a bottle of plain water with **wheat, a hay bale or any leaves** makes a
+**Without a swamp:** a bottle of plain water with **wheat, a hay bale, any leaves or a plant trimming** makes a
 <ItemLink id="bettacraft:hay_infusion" />. It ripens the same way into infusoria, but takes **one and a half days** (setting
 <Setting key="features.liveFood.hayInfusion"/>).
 

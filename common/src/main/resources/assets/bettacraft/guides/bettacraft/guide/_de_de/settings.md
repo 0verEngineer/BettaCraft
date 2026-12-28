@@ -632,7 +632,10 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Tage bis zum Zusammenbruch bei Überbesatz | `liveFood.crowdedDays` | 1.0 |
 | Konditionierung durch Tubifex | `liveFood.tubifexConditioning` | 2.0 |
 | Stress durch schlechte Tubifex | `liveFood.poorTubifexStress` | 0.5 |
-| Daphnien im Sumpfwasser | `liveFood.bottleDaphniaChance` | 0.08 |
+| Daphnien im Sumpfwasser | `liveFood.bottleDaphniaChance` | 0.12 |
+| Daphnien in klarem Süßwasser | `liveFood.freshBottleDaphniaChance` | 0.02 |
+| Daphnien im Netz | `liveFood.netDaphniaChance` | 0.1 |
+| Tubifex im Netz | `liveFood.netTubifexChance` | 0.08 |
 | FE der Lebendfutter-Pumpe pro Portion | `liveFood.pumpFePerPortion` | 200 |
 | Ticks pro Portion | `foodMaking.ticksPerBatch` | 200 |
 | Feder-Ticks | `foodMaking.springTicks` | 24000 |
@@ -814,6 +817,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Wartet auf Antwort (Tage) | `hiredAquarist.offerDays` | 1.0 |
 | Becken je Aquarist | `hiredAquarist.maxTanksCared` | 16 |
 | Arbeitsradius | `hiredAquarist.workRadius` | 32 |
+| Reichweite der Futtergeräte | `hiredAquarist.foodRange` | 16 |
 | Wohnradius | `hiredAquarist.homeRadius` | 32 |
 | Lohn | `hiredAquarist.wage` | true |
 | Lohn in Smaragden | `hiredAquarist.wageEmeralds` | 1 |
@@ -964,6 +968,8 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Lebendfutter-Kulturen | `features.liveFood.cultures` | true |
 | Lebendfutter-Pumpe | `features.liveFood.pump` | true |
 | Kulturgläser auf Blöcken | `features.liveFood.cultureJars` | true |
+| Klares Wasser in Sumpf und Meer | `features.liveFood.plainWater` | true |
+| Wilde Daphnien und Tubifex | `features.liveFood.wildStarters` | true |
 | Heu-Aufguss | `features.liveFood.hayInfusion` | true |
 | Futtermaschine | `features.foodMachine.enabled` | true |
 | Futtervielfalt | `features.foodVariety.enabled` | true |
@@ -1018,6 +1024,9 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Aquarist züchtet Futter | `features.aquaristNpc.food` | true |
 | Aquarist stellt Futter selbst her | `features.aquaristNpc.foodMaking` | true |
 | Pflanzenkiste des Aquaristen | `features.aquaristNpc.plantChest` | true |
+| Aquarist füllt Wasser nach | `features.aquaristNpc.topUp` | true |
+| Aquarist wäscht Filter aus | `features.aquaristNpc.filterMulm` | true |
+| Aquarist nutzt die Pflanzenreste | `features.aquaristNpc.plantFood` | true |
 | Aquarist braucht Fischbeutel | `features.aquaristNpc.bags` | true |
 | Teiche | `features.ponds.enabled` | true |
 | Wetter und Jahreszeiten | `features.ponds.nature` | true |

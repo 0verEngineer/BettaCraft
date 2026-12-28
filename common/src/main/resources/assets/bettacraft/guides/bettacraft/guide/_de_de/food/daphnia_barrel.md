@@ -25,8 +25,12 @@ hält eine Kultur davon, ohne Fische darin.
 1. Mit **Wasser** füllen: mindestens 2 Eimer (2000 mB), es fasst 4000; Rohre füllen es auch.
 2. Die Kultur mit ein paar **Daphnien** starten: eine Flasche Sumpfwasser bringt manchmal welche mit
    (<Setting key="liveFood.bottleDaphniaChance"/>); sie kommen in eine zweite leere Glasflasche, die du dabeihast, ohne eine schwimmen sie davon.
-3. Mit **Hefe** oder **Grünwasser** füttern (<Tech>`#bettacraft:daphnia_food`; </Tech>Grünwasser nährt mehr). Grünwasser: Sumpfwasser
-   mit Knochenmehl ergibt einen Grünwasser-Ansatz, der nach einem Tag im Licht grün wird (auch
+   (zum Abfüllen von Sumpfwasser schleichen; 12 %). Außerdem: das Netz an stillem Süßwasser (eine leere Flasche dabei), ab und zu eine
+   Flasche Fluss- oder Teichwasser, der Aquaristik-Dorfbewohner (Experte) und der Wandernde Händler (Einstellung
+   <Setting key="features.liveFood.wildStarters"/>).
+3. Mit **Hefe** oder **Grünwasser** füttern (<Tech>`#bettacraft:daphnia_food`; </Tech>Grünwasser nährt mehr). Hefe: ein brauner Pilz und
+   Zucker geben 8. Grünwasser: Sumpfwasser mit Knochenmehl ergibt einen Grünwasser-Ansatz, der nach einem Tag im Licht grün wird
+   (klares Wasser mit Knochenmehl geht auch und braucht anderthalb Tage; auch
    [auf einem Block hingestellt](culture_jars.md)). Von Hand behältst du die leere
    Flasche, aus einem Trichter bleibt sie für die Ernte im Fass.
 4. Es braucht **Licht** 9 oder mehr und keine **heiße Sonne**: in einem heißen Biom (Wüste, Savanne, Tafelberge) stirbt
@@ -51,7 +55,11 @@ Rechtsklick mit leerer Hand zeigt Wasser, Kultur, Futter, fertige Portionen und 
 
 ## Bezug
 
-* <ItemLink id="bettacraft:daphnia" />: **Glasflasche** mit Wasser gefüllt in Sümpfen: 8 % pro Flasche, zusätzlich zum Wasser (in eine zweite leere Glasflasche, die du dabeihast).
+* <ItemLink id="bettacraft:daphnia" />: **Glasflasche** mit Wasser gefüllt in Sümpfen: 12 % pro Flasche, zusätzlich zum Wasser (in eine zweite leere Glasflasche, die du dabeihast).
+* <ItemLink id="bettacraft:daphnia" />: **Glasflasche** mit Wasser gefüllt neben Wasser: 2 % pro Flasche, zusätzlich zum Wasser (in eine zweite leere Glasflasche, die du dabeihast).
+* <ItemLink id="bettacraft:daphnia" />: **[Kescher](../equipment/tank_net.md)** neben Wasser: 10 % pro Schwung (etwa 1 von 10 Schwüngen) (Einstellung <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **Fahrender Händler** (seltene Angebote): 2 für 3 Smaragde (Einstellung <Setting key="features.liveFood.wildStarters"/>).
+* <ItemLink id="bettacraft:daphnia" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 2 für 3 Smaragde; eins von etwa 2 in diesem Angebot (Einstellung <Setting key="features.liveFood.wildStarters"/>).
 * <ItemLink id="bettacraft:green_water_culture" />: **[Aquarianer](../getting_started/aquarist.md)** (Experte): 1 für 3 Smaragde; eins von etwa 4 in diesem Angebot (Einstellung <Setting key="features.sources.aquaristVillager"/>).
 
 Herstellung:
