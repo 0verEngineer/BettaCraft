@@ -361,10 +361,10 @@ public final class M841GameTests {
     @GameTest(template = EMPTY, batch = "bettacraft_m841_boil", timeoutTicks = 500)
     public static void seaWaterBoilsToSalt(GameTestHelper h) {
         var level = h.getLevel();
-        var bucket = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SEA_WATER_BUCKET.get())), level);
-        check(bucket.isPresent() && bucket.get().value().getResultItem(level.registryAccess()).is(ModItems.SEA_SALT.get()), "a bucket of sea water gives sea salt");
-        var bottle = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SALT_WATER_BOTTLE.get())), level);
-        check(bottle.isPresent() && bottle.get().value().getResultItem(level.registryAccess()).is(ModItems.SEA_SALT.get()), "a salt water bottle gives sea salt");
+        var bucket = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SEA_WATER_BUCKET.get())), level);
+        check(bucket.isPresent() && bucket.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_SALT.get()), "a bucket of sea water gives sea salt");
+        var bottle = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SALT_WATER_BOTTLE.get())), level);
+        check(bottle.isPresent() && bottle.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_SALT.get()), "a salt water bottle gives sea salt");
         check(FeatureContent.ofRecipe("sea_salt_from_sea_water_bucket", "sea_salt", "minecraft:smelting").contains(Feature.MINERAL_SALT), "its switch");
         HiredAquaristGameTests.floor(h);
         BlockPos fp = new BlockPos(4, 1, 4), fp2 = new BlockPos(8, 1, 4);
@@ -430,8 +430,8 @@ public final class M841GameTests {
     public static void transportTubTakesLandAnimals(GameTestHelper h) {
         HiredAquaristGameTests.floor(h);
         var level = h.getLevel();
-        var cow = net.minecraft.world.entity.EntityType.COW.create(level);
-        var dolphin = net.minecraft.world.entity.EntityType.DOLPHIN.create(level);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        var dolphin = net.minecraft.world.entity.EntityType.DOLPHIN.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         ItemStack cowTub = org.overengineer.bettacraft.big.TransportTubItem.fillWith(cow);
         ItemStack dolphinTub = org.overengineer.bettacraft.big.TransportTubItem.fillWith(dolphin);
         check(org.overengineer.bettacraft.big.TransportTubItem.holdsLand(cowTub), "the cow is a land animal");

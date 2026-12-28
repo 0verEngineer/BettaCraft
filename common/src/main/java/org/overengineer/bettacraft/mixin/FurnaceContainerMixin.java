@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceContainerMixin {
     @Inject(method = "serverTick", at = @At("HEAD"))
-    private static void bettacraft$before(Level level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
+    private static void bettacraft$before(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
         FurnaceContainers.before(be);
     }
 
     @Inject(method = "serverTick", at = @At("RETURN"))
-    private static void bettacraft$after(Level level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
+    private static void bettacraft$after(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity be, CallbackInfo ci) {
         FurnaceContainers.after(level, pos, be);
     }
 }
