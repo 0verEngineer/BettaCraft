@@ -357,15 +357,18 @@ public final class M841GameTests {
 
     // ------------------------------------------------------------------ M84.1 additions: points 9 to 11
 
-    /** Point 9 (F12 a): a bucket of sea water gives 4 sea salt in a furnace and its empty bucket stays in the input; a bottle 1. */
+    /**
+     * Point 9 (F12 a), M84.2 (F14): a bucket of sea water boils to a bucket of salt (four sea salt at the crafting table), a salt water
+     * bottle to a bottle of salt; the container stays in the result, nothing lies on the furnace (the M84.1 furnace rule is gone).
+     */
     @GameTest(template = EMPTY, batch = "bettacraft_m841_boil", timeoutTicks = 500)
     public static void seaWaterBoilsToSalt(GameTestHelper h) {
         var level = h.getLevel();
         var bucket = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SEA_WATER_BUCKET.get())), level);
-        check(bucket.isPresent() && bucket.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_SALT.get()), "a bucket of sea water gives sea salt");
+        check(bucket.isPresent() && bucket.get().value().assemble(null, level.registryAccess()).is(ModItems.SALT_BUCKET.get()), "a bucket of sea water gives a bucket of salt");
         var bottle = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(ModItems.SALT_WATER_BOTTLE.get())), level);
-        check(bottle.isPresent() && bottle.get().value().assemble(null, level.registryAccess()).is(ModItems.SEA_SALT.get()), "a salt water bottle gives sea salt");
-        check(FeatureContent.ofRecipe("sea_salt_from_sea_water_bucket", "sea_salt", "minecraft:smelting").contains(Feature.MINERAL_SALT), "its switch");
+        check(bottle.isPresent() && bottle.get().value().assemble(null, level.registryAccess()).is(ModItems.SALT_BOTTLE.get()), "a salt water bottle gives a bottle of salt");
+        check(FeatureContent.ofRecipe("salt_bucket", "salt_bucket", "minecraft:smelting").contains(Feature.MINERAL_SALT), "its switch");
         HiredAquaristGameTests.floor(h);
         BlockPos fp = new BlockPos(4, 1, 4), fp2 = new BlockPos(8, 1, 4);
         h.setBlock(fp, Blocks.FURNACE);
@@ -373,16 +376,15 @@ public final class M841GameTests {
         AbstractFurnaceBlockEntity f = (AbstractFurnaceBlockEntity) level.getBlockEntity(h.absolutePos(fp));
         f.setItem(0, new ItemStack(ModItems.SEA_WATER_BUCKET.get()));
         f.setItem(1, new ItemStack(Items.COAL));
-        // two bottles: the first empty bottle is dropped on top, the last stays in the input
+        // two bottles: two bottles of salt, nothing dropped
         AbstractFurnaceBlockEntity f2 = (AbstractFurnaceBlockEntity) level.getBlockEntity(h.absolutePos(fp2));
         f2.setItem(0, new ItemStack(ModItems.SALT_WATER_BOTTLE.get(), 2));
         f2.setItem(1, new ItemStack(Items.COAL));
         h.succeedWhen(() -> {
-            check(f.getItem(2).is(ModItems.SEA_SALT.get()) && f.getItem(2).getCount() == 4, "4 sea salt out: " + f.getItem(2));
-            check(f.getItem(0).is(Items.BUCKET), "the empty bucket stays in the input: " + f.getItem(0));
-            check(f2.getItem(2).getCount() == 2 && f2.getItem(0).is(Items.GLASS_BOTTLE), "two salt, the last bottle in the input: " + f2.getItem(0));
-            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(fp2)).inflate(2));
-            check(drops.stream().anyMatch(d -> d.getItem().is(Items.GLASS_BOTTLE)), "the first bottle dropped on top");
+            check(f.getItem(2).is(ModItems.SALT_BUCKET.get()) && f.getItem(0).isEmpty(), "a bucket of salt out, the input empty: " + f.getItem(2) + " " + f.getItem(0));
+            check(f2.getItem(2).is(ModItems.SALT_BOTTLE.get()) && f2.getItem(2).getCount() == 2 && f2.getItem(0).isEmpty(), "two bottles of salt: " + f2.getItem(2));
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(fp2)).inflate(6));
+            check(drops.isEmpty(), "nothing on the furnaces: " + drops);
         });
     }
 
