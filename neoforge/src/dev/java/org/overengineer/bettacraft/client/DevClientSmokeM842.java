@@ -64,9 +64,9 @@ final class DevClientSmokeM842 {
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.guiScale().set(2);
-            mc.resizeDisplay();
+            mc.resizeGui();
             server(p -> {
-                p.level().setDayTime(6000);
+                org.overengineer.bettacraft.gametest.framework.DevTime.set(p.level(), 6000);
                 p.level().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.ADVANCE_TIME, false, p.level().getServer());
                 p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
                 p.getAbilities().mayfly = true;

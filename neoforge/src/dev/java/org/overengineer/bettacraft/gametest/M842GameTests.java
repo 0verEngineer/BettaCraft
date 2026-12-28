@@ -81,7 +81,7 @@ public final class M842GameTests {
     private static void biome(GameTestHelper h, String biome) {
         BlockPos a = h.absolutePos(new BlockPos(0, 0, 0)), b = h.absolutePos(new BlockPos(10, 4, 10));
         for (int x = a.getX(); x <= b.getX(); x += 4) for (int z = a.getZ(); z <= b.getZ(); z += 4) h.getLevel().getChunk(x >> 4, z >> 4);
-        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.location().toString()).orElse("minecraft:plains");
+        String was = h.getLevel().getBiome(a).unwrapKey().map(k -> k.identifier().toString()).orElse("minecraft:plains");
         M8412GameTests.biome(h, a, b, biome);
         TestGuards.atEnd(h, () -> M8412GameTests.biome(h, a, b, was));
     }
@@ -366,7 +366,7 @@ public final class M842GameTests {
                 new ItemStack(Items.BONE_MEAL), new ItemStack(Items.DRIED_KELP));
         CraftingInput in = CraftingInput.of(2, 2, grid);
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
-        check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.BETTA_PELLETS.get()), "pellets of two larvae");
+        check(r.isPresent() && r.get().value().assemble(in).is(ModItems.BETTA_PELLETS.get()), "pellets of two larvae");
         check(r.get().value().getRemainingItems(in).stream().filter(s -> s.is(Items.GLASS_BOTTLE)).count() == 2, "the two bottles come back");
         CraftingInput in2 = CraftingInput.of(2, 2, List.of(new ItemStack(ModItems.CRICKETS.get()), new ItemStack(ModItems.TUBIFEX.get()),
                 new ItemStack(Items.BONE_MEAL), new ItemStack(Items.DRIED_KELP)));
@@ -395,7 +395,7 @@ public final class M842GameTests {
         ItemStack duck = org.overengineer.bettacraft.tank.plants.TankPlants.item(org.overengineer.bettacraft.tank.plants.FloatingPlantType.DUCKWEED);
         check(duck.is(ModTags.PLANT_TRIMMINGS) && duck.is(ModTags.TURTLE_GREENS), "duckweed: trimming and turtle greens");
         CraftingInput hay = CraftingInput.of(2, 1, List.of(PotionContents.createItemStack(Items.POTION, Potions.WATER), plant));
-        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, hay, level).map(r -> r.value().assemble(hay, level.registryAccess()).is(ModItems.HAY_INFUSION.get())).orElse(false),
+        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, hay, level).map(r -> r.value().assemble(hay).is(ModItems.HAY_INFUSION.get())).orElse(false),
                 "a hay infusion of a trimming");
         boolean wafer = false;
         for (var holder : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(level.recipeAccess()))
@@ -483,7 +483,7 @@ public final class M842GameTests {
         CraftingInput in = CraftingInput.of(2, 1, List.of(PotionContents.createItemStack(Items.POTION, Potions.WATER), new ItemStack(Items.BONE_MEAL)));
         var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
         check(r.isPresent(), "a green water culture of plain water");
-        ItemStack g = r.get().value().assemble(in, level.registryAccess());
+        ItemStack g = r.get().value().assemble(in);
         var culture = (org.overengineer.bettacraft.food.CultureItem) ModItems.GREEN_WATER_CULTURE.get();
         check(g.is(culture) && culture.duration(g) == Math.round(culture.duration() * 1.5), "1.5 times as long: " + culture.duration(g) + " / " + culture.duration());
         g.set(ModDataComponents.CULTURE_START.get(), level.getGameTime() - culture.duration() - 10);
