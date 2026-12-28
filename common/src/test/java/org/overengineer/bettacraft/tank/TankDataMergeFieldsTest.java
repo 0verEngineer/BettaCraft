@@ -75,6 +75,8 @@ class TankDataMergeFieldsTest {
             Map.entry("tannin", Merge.COMBINE), Map.entry("co2", Merge.COMBINE), Map.entry("kh", Merge.COMBINE),
             Map.entry("magnesium", Merge.COMBINE), Map.entry("trace", Merge.COMBINE),
             Map.entry("lastWaterChange", Merge.MAIN),
+            Map.entry("fillMark", Merge.DERIVED), // M84.2: starts over (a level in mB of a tank of another size), set by the next filling
+            Map.entry("waterTarget", Merge.DERIVED), // M84.2: automatic again after a merge or a split
             Map.entry("fertilizer", Merge.COMBINE),
             Map.entry("lightDimmer", Merge.MAIN), Map.entry("lightTimer", Merge.MAIN), Map.entry("lightOn", Merge.MAIN), Map.entry("lightOff", Merge.MAIN),
             Map.entry("terrariumMode", Merge.DERIVED), Map.entry("tankMode", Merge.MAIN),
