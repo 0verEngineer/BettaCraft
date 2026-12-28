@@ -32,13 +32,16 @@ version as release notes.
 - **The aquarist makes the food himself** (`features.aquaristNpc.foodMaking`, level 3 of his task Food): he keeps a stock of every
   food the animals of his tanks eat (by their diet and the food size; the young first get fry food), 16 of each by default, set
   in his menu from 4 to 64, and makes it from the raw materials in his chests: he crafts the cultures, hay infusions and salt water
-  bottles at the food bench (only Bettacraft's food recipes), fills empty bottles and buckets at water within 8 blocks of the bench
-  (swamp or salt water by the biome, as a player gets it; buckets only at endless water), smelts in furnaces and smokers within 16
-  blocks of his workplace (dried kelp, mosquito larvae, almond leaves, sea salt from calcite; fuel from his chests, coal and
+  bottles at the food bench (only Bettacraft's food recipes), fills empty bottles and buckets at water within 8 blocks of the
+  bench or his workplace (swamp or salt water by the biome, as a player gets it; buckets only at endless water), smelts in
+  furnaces and smokers within 16 blocks of his workplace (dried kelp, mosquito larvae, almond leaves, sea salt from calcite; fuel from his chests, coal and
   charcoal first), puts the cultures as jars on the bench and loads the food makers beside it with the recipe of a food that is
   short. A furnace of the player is safe: he only loads one whose input and output are empty (fuel already in it he may use), takes
-  out only what he put in and never touches somebody else's load. What he lacks (salt, fuel, water, bottles, a free place, a
-  furnace, an ingredient) is shown in his menu and on a right-click on the bench, and he says it once a day.
+  out only what he put in and never touches somebody else's load. What he lacks is told **per food**, by the closest way to make
+  it (two equally close ways as "or"; an item of a group such as any raw fish by two examples; swamp or salt water only when no
+  other way exists) and with concrete places ("no water within 8 blocks of his workplace or the bench", "room on the food bench
+  for culture jars"): on a right-click on the bench a line per food, in his menu the first food (all on hover), said once a day
+  for up to three foods.
 - The aquarist also keeps **daphnia barrels and tubifex dishes** within 16 blocks of his workplace running (level 3): water,
   starters, food, mud and bottles from his chests; a barrel in the dark is reported as missing light. He places none himself.
 - **Sea salt from boiling sea water** (`features.saltwater.mineralSalt`): a bucket of sea water gives 4 sea salt in a furnace, a
