@@ -122,12 +122,10 @@ public final class AquaristTrades {
         // ---------------------------------------------------------------- expert
         List<Product> cultures = List.of(new Product(Target.item("infusoria_culture"), 1, 3, 0.3, null),
                 new Product(Target.item("artemia_culture"), 1, 4, 0.25, null), new Product(Target.item("green_water_culture"), 1, 3, 0.25, null),
-                new Product(Target.item("rotifer_culture"), 1, 5, 0.2, null)); // M48 part b
+                new Product(Target.item("rotifer_culture"), 1, 5, 0.2, null), // M48 part b
+                // M84.2 (F9 b): the starters of a daphnia barrel and a tubifex dish
+                new Product(Target.item("daphnia"), 2, 3, 0.2, Feature.WILD_STARTERS.key()), new Product(Target.item("tubifex"), 2, 3, 0.2, Feature.WILD_STARTERS.key()));
         out.add(sell("cultures", 4, cultures, 15, 6));
-        // M84.2 (F9 b): the starters of a daphnia barrel and a tubifex dish
-        List<Product> starters = List.of(new Product(Target.item("daphnia"), 2, 3, 0.5, Feature.WILD_STARTERS.key()),
-                new Product(Target.item("tubifex"), 2, 3, 0.5, Feature.WILD_STARTERS.key()));
-        out.add(sell("live_starters", 4, starters, 12, 6));
         List<Product> rare = new ArrayList<>();
         for (PlantSpecies p : RARE_PLANTS) rare.add(new Product(Target.plant(p), 1, 5, 1.0 / RARE_PLANTS.size(), null));
         out.add(sell("rare_plants", 4, rare, 15, 6));
