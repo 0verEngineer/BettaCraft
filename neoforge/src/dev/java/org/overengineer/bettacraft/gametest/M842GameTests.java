@@ -3,8 +3,8 @@ package org.overengineer.bettacraft.gametest;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
 import org.overengineer.bettacraft.aquarist.AquaristFood;
@@ -61,7 +61,7 @@ public final class M842GameTests {
     private M842GameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static void switchOff(GameTestHelper h, Feature f) {
@@ -85,7 +85,7 @@ public final class M842GameTests {
     private static ServerPlayer lookingAtWater(GameTestHelper h, int x, int z) {
         ServerPlayer p = MockPlayers.serverPlayer(h);
         p.getAbilities().instabuild = false; // a creative player keeps his bottles and gets each filled kind once
-        p.moveTo(h.absoluteVec(new Vec3(x + 0.5, 2.0, z + 0.5)), 0F, 90F);
+        p.snapTo(h.absoluteVec(new Vec3(x + 0.5, 2.0, z + 0.5)), 0F, 90F);
         return p;
     }
 
@@ -356,18 +356,18 @@ public final class M842GameTests {
         List<ItemStack> grid = List.of(new ItemStack(ModItems.MOSQUITO_LARVAE.get()), new ItemStack(ModItems.MOSQUITO_LARVAE.get()),
                 new ItemStack(Items.BONE_MEAL), new ItemStack(Items.DRIED_KELP));
         CraftingInput in = CraftingInput.of(2, 2, grid);
-        var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+        var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
         check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.BETTA_PELLETS.get()), "pellets of two larvae");
         check(r.get().value().getRemainingItems(in).stream().filter(s -> s.is(Items.GLASS_BOTTLE)).count() == 2, "the two bottles come back");
         CraftingInput in2 = CraftingInput.of(2, 2, List.of(new ItemStack(ModItems.CRICKETS.get()), new ItemStack(ModItems.TUBIFEX.get()),
                 new ItemStack(Items.BONE_MEAL), new ItemStack(Items.DRIED_KELP)));
-        check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in2, level).isPresent(), "pellets of crickets and tubifex");
+        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in2, level).isPresent(), "pellets of crickets and tubifex");
         for (var it : List.of(Items.EGG, ModItems.CRICKETS.get(), ModItems.FRUIT_FLIES.get(), Items.COD))
             check(new ItemStack(it).is(ModTags.FOOD_PROTEIN), it + " is protein");
         check(!new ItemStack(Items.WHEAT).is(ModTags.FOOD_PROTEIN), "wheat is no protein");
         // the food maker's pellets and flakes take any protein
         boolean flakes = false;
-        for (var holder : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(level.getRecipeManager())) {
+        for (var holder : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(level.recipeAccess())) {
             if (!holder.value().result().is(ModItems.FISH_FLAKES.get())) continue;
             for (var si : holder.value().ingredients()) if (si.ingredient().test(new ItemStack(ModItems.CRICKETS.get()))) flakes = true;
         }
@@ -386,10 +386,10 @@ public final class M842GameTests {
         ItemStack duck = org.overengineer.bettacraft.tank.plants.TankPlants.item(org.overengineer.bettacraft.tank.plants.FloatingPlantType.DUCKWEED);
         check(duck.is(ModTags.PLANT_TRIMMINGS) && duck.is(ModTags.TURTLE_GREENS), "duckweed: trimming and turtle greens");
         CraftingInput hay = CraftingInput.of(2, 1, List.of(PotionContents.createItemStack(Items.POTION, Potions.WATER), plant));
-        check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, hay, level).map(r -> r.value().assemble(hay, level.registryAccess()).is(ModItems.HAY_INFUSION.get())).orElse(false),
+        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, hay, level).map(r -> r.value().assemble(hay, level.registryAccess()).is(ModItems.HAY_INFUSION.get())).orElse(false),
                 "a hay infusion of a trimming");
         boolean wafer = false;
-        for (var holder : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(level.getRecipeManager()))
+        for (var holder : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(level.recipeAccess()))
             for (var si : holder.value().ingredients()) if (holder.value().result().is(ModItems.ALGAE_WAFER.get()) && si.ingredient().test(plant) && si.count() == 4) wafer = true;
         check(wafer, "algae wafers of four trimmings");
         // the composter takes them
@@ -472,7 +472,7 @@ public final class M842GameTests {
     public static void greenWaterWithoutASwamp(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         CraftingInput in = CraftingInput.of(2, 1, List.of(PotionContents.createItemStack(Items.POTION, Potions.WATER), new ItemStack(Items.BONE_MEAL)));
-        var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+        var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
         check(r.isPresent(), "a green water culture of plain water");
         ItemStack g = r.get().value().assemble(in, level.registryAccess());
         var culture = (org.overengineer.bettacraft.food.CultureItem) ModItems.GREEN_WATER_CULTURE.get();
