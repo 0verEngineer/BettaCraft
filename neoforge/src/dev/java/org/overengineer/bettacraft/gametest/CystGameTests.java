@@ -269,9 +269,13 @@ public final class CystGameTests {
      * world) never drops mosquito larvae or tubifex. On Fabric the biome condition of these loot modifiers did not parse (no
      * registries while the data was read) and was left out, so the mud dropped them in every biome.
      */
-    @GameTest(template = EMPTY, timeoutTicks = 100)
+    @GameTest(template = EMPTY, batch = "bettacraft_cyst_mud", timeoutTicks = 100)
     public static void mudOutsideSwampsDropsNoLiveFood(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        // M84.2: the wild starters (tubifex from mud anywhere, 1 %) are their own switch: off here, the swamp rule is tested
+        boolean wild = org.overengineer.bettacraft.config.Features.own(org.overengineer.bettacraft.config.Feature.WILD_STARTERS);
+        org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.WILD_STARTERS, false);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.WILD_STARTERS, wild));
         BlockPos pos = h.absolutePos(new BlockPos(4, 2, 4));
         h.assertTrue(!level.getBiome(pos).is(org.overengineer.bettacraft.registry.ModTags.BETTA_SPAWN_BIOMES), "the test stands outside the swamps: " + level.getBiome(pos));
         var table = level.getServer().reloadableRegistries().getLootTable(Blocks.MUD.getLootTable().orElseThrow());
