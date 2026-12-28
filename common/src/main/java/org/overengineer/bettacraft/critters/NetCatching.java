@@ -272,6 +272,9 @@ public final class NetCatching {
         RandomGenerator rnd = random(level);
         Water w = water(level, water);
         boolean plants = plantsNear(level, water);
+        // M84.2 (F9 a, e): at still fresh water now and then daphnia (into an empty bottle of the player; plants around, as in a planted
+        // pond, double the chance), over mud or clay tubifex
+        if (starters(level, player, water, w, plants, rnd)) return true;
         Outcome o = decide(w, plants, hardBottom(level, water), org.overengineer.bettacraft.world.BiomeWaters.lushCave(level.getBiome(water)), netChance(),
                 ServerConfig.getOr(ServerConfig.TANKMATES_NET_SHARE, 0.4), ServerConfig.getOr(ServerConfig.REEF_NET_SHARE, 0.4), plantShare(),
                 org.overengineer.bettacraft.sources.PlantTables.net(w), rnd);
@@ -316,6 +319,42 @@ public final class NetCatching {
         Component name = c.species() == null ? Component.translatable("entity.bettacraft.dwarf_clawed_frog") : Component.translatable(c.species().translationKey());
         give(player, bag, name);
         return true;
+    }
+
+    /**
+     * M84.2 (F9 a, e): daphnia and tubifex from the net (features.liveFood.wildStarters): fresh water only (not at sea), daphnia with
+     * an empty bottle of the player ({@code liveFood.netDaphniaChance}, twice with plants around), tubifex over mud or clay
+     * ({@code liveFood.netTubifexChance}). True when the swing brought one.
+     */
+    public static boolean starters(ServerLevel level, Player player, BlockPos water, Water w, boolean plants, RandomGenerator rnd) {
+        if (!Features.enabled(Feature.WILD_STARTERS) || w == Water.WARM_OCEAN || w == Water.LUKEWARM_OCEAN || w == Water.BEACH
+                || level.getBiome(water).is(org.overengineer.bettacraft.registry.ModTags.SALT_WATER_BIOMES)) return false;
+        double daphnia = ServerConfig.getOr(ServerConfig.LIVE_FOOD_NET_DAPHNIA_CHANCE, 0.10) * (plants ? 2 : 1);
+        if (rnd.nextDouble() < daphnia && hasEmptyBottle(player)) {
+            org.overengineer.bettacraft.food.FoodBottles.takeEmptyBottle(player);
+            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, new ItemStack(org.overengineer.bettacraft.registry.ModItems.DAPHNIA.get()));
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.net.daphnia").withStyle(ChatFormatting.GREEN));
+            return true;
+        }
+        if (softBottom(level, water) && rnd.nextDouble() < ServerConfig.getOr(ServerConfig.LIVE_FOOD_NET_TUBIFEX_CHANCE, 0.08)) {
+            org.overengineer.bettacraft.containers.AnimalContainers.addOrDrop(player, new ItemStack(org.overengineer.bettacraft.registry.ModItems.TUBIFEX.get()));
+            player.sendOverlayMessage(Component.translatable("message.bettacraft.net.tubifex").withStyle(ChatFormatting.GREEN));
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean hasEmptyBottle(Player player) {
+        if (player.getAbilities().instabuild) return true;
+        return player.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+    }
+
+    /** M84.2 (F9 a): mud, muddy mangrove roots or clay at the bottom of the water. */
+    public static boolean softBottom(Level level, BlockPos pos) {
+        BlockPos p = pos;
+        for (int i = 0; i < 8 && level.getFluidState(p).is(FluidTags.WATER); i++) p = p.below();
+        BlockState s = level.getBlockState(p);
+        return s.is(Blocks.MUD) || s.is(Blocks.MUDDY_MANGROVE_ROOTS) || s.is(Blocks.CLAY);
     }
 
     /** M22.2: the chance of a catch per swing in fitting water ({@code critters.netChance}). */

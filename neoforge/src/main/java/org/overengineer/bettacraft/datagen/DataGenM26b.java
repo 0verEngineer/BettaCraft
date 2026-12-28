@@ -90,20 +90,23 @@ final class DataGenM26b {
                 .pattern("IHI").pattern("IGI").pattern("III")
                 .define('I', Tags.Items.INGOTS_IRON).define('H', Items.HOPPER).define('G', Items.GRINDSTONE)
                 .unlockedBy("has_tank", hasTank).save(out, RecipeCompat.key(BettaCraft.id("food_maker")));
-        // dry food from vanilla ingredients (fish and spider eyes are the protein, wheat binds, kelp and vegetables are the plants)
-        make(out, "betta_pellets", ModItems.BETTA_PELLETS.get(), 12, in(ModTags.PELLET_FISH, 1), in(Items.WHEAT, 1), in(Items.DRIED_KELP, 1));
-        make(out, "fish_flakes", ModItems.FISH_FLAKES.get(), 12, in(ModTags.PELLET_FISH, 1), in(Items.WHEAT, 1), in(Items.KELP, 1), in(Items.SUGAR, 1));
+        // dry food from vanilla ingredients (M84.2: any protein, #bettacraft:food_protein; spider eyes are the protein, wheat binds, kelp and vegetables are the plants)
+        make(out, "betta_pellets", ModItems.BETTA_PELLETS.get(), 12, in(ModTags.FOOD_PROTEIN, 1), in(Items.WHEAT, 1), in(Items.DRIED_KELP, 1));
+        make(out, "fish_flakes", ModItems.FISH_FLAKES.get(), 12, in(ModTags.FOOD_PROTEIN, 1), in(Items.WHEAT, 1), in(Items.KELP, 1), in(Items.SUGAR, 1));
         // M84 (F5): any protein (spider eye, raw fish, worms, mosquito larvae, artemia nauplii) instead of the spider eye alone
         make(out, "food_granules", ModItems.FOOD_GRANULES.get(), 12, in(ModTags.GRANULE_PROTEIN, 1), in(Items.WHEAT, 2), in(Items.DRIED_KELP, 1));
         make(out, "algae_wafer", ModItems.ALGAE_WAFER.get(), 8, in(Items.DRIED_KELP, 2), in(ModTags.FOOD_VEGETABLES, 1), in(Items.WHEAT, 1));
         make(out, "shrimp_food", ModItems.SHRIMP_FOOD.get(), 8, in(Items.KELP, 1), in(ModTags.FOOD_VEGETABLES, 1), in(Items.BONE_MEAL, 1));
+        // M84.2 (F8 e): our plant trimmings as the vegetable: four of them for one carrot
+        make(out, "algae_wafer_plants", ModItems.ALGAE_WAFER.get(), 8, in(Items.DRIED_KELP, 2), in(ModTags.PLANT_TRIMMINGS, 4), in(Items.WHEAT, 1));
+        make(out, "shrimp_food_plants", ModItems.SHRIMP_FOOD.get(), 8, in(Items.KELP, 1), in(ModTags.PLANT_TRIMMINGS, 4), in(Items.BONE_MEAL, 1));
         make(out, "fry_powder", ModItems.FRY_POWDER.get(), 8, in(Items.EGG, 1), in(Items.WHEAT, 1));
         // frozen food: live food frozen with ice (it keeps, stacks and is eaten like live food)
         make(out, "frozen_mosquito_larvae", ModItems.FROZEN_MOSQUITO_LARVAE.get(), 4, in(ModItems.MOSQUITO_LARVAE.get(), 4), in(ModTags.FREEZING_ICE, 1));
         make(out, "frozen_artemia", ModItems.FROZEN_ARTEMIA.get(), 4, in(ModItems.ARTEMIA_NAUPLII.get(), 4), in(ModTags.FREEZING_ICE, 1));
         make(out, "frozen_daphnia", ModItems.FROZEN_DAPHNIA.get(), 4, in(ModItems.DAPHNIA.get(), 4), in(ModTags.FREEZING_ICE, 1));
         // M29 part b: hard food for the puffers: crushed shells (bone meal) bound with fish and kelp
-        make(out, "shell_food", ModItems.SHELL_FOOD.get(), 8, in(Items.BONE_MEAL, 2), in(ModTags.PELLET_FISH, 1), in(Items.DRIED_KELP, 1));
+        make(out, "shell_food", ModItems.SHELL_FOOD.get(), 8, in(Items.BONE_MEAL, 2), in(ModTags.FOOD_PROTEIN, 1), in(Items.DRIED_KELP, 1));
     }
 
     private static TagKey<Item> c(String path) {

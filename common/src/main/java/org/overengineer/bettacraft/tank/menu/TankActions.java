@@ -66,6 +66,8 @@ public final class TankActions {
     public static final int WAYPOINT_ALL = 25;
     /** M74: the pond menu sets the role of a pump side: value = side ({@code Direction.get3DDataValue()}) * 4 + role ({@code PondFaceRole}). */
     public static final int POND_FACE_ROLE = 26;
+    /** M84.2 (F5 e): the water target of the tank: value 1 = the level now (whole bottles, rounded up), 0 = automatic again. */
+    public static final int SET_WATER_TARGET = 27;
     /**
      * M79.6: flag on a take-out action ({@link #TAKE_OUT}, {@link #TAKE_CRITTER}, {@link #TAKE_CRITTER_ONE}) the player
      * confirmed in the question of {@link org.overengineer.bettacraft.tank.LastWater} (the last water of the tank).
@@ -160,6 +162,16 @@ public final class TankActions {
             case SET_TARGET -> {
                 if (!modify) error = locked();
                 else tank.setTargetTemp(p.value() / 2.0F);
+            }
+            case SET_WATER_TARGET -> {
+                if (!modify) error = locked();
+                else {
+                    long mb = p.value() == 1 ? org.overengineer.bettacraft.tank.TankWaterTarget.roundUp(tank.waterMb(), tank.capacityMb()) : -1L;
+                    tank.setWaterTarget(mb);
+                    TankCare.log(player.level(), controller, mb < 0 ? "log.bettacraft.water_target.auto" : "log.bettacraft.water_target.set",
+                            TankCare.nameArg(player), String.valueOf(mb));
+                    controller.setChanged();
+                }
             }
             case RENAME_FISH -> {
                 if (!modify) error = locked();

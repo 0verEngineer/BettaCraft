@@ -100,6 +100,7 @@ final class LangEn {
         LangM821.addAll(a); // M82.1: the status marks of the animal lists
         LangM84.addAll(a); // M84: larva tub, food sizes, the aquarist and food, the food bench, handbook settings
         LangM841.addAll(a); // M84.1: hay infusion, the aquarist makes food himself, plant chest
+        LangM842.addAll(a); // M84.2: salt containers, protein food, plain water, top-up, food messages, doors
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");

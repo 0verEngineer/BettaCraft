@@ -1,5 +1,11 @@
 {
   "values": [
-    "bettacraft:mulm"
+    "bettacraft:mulm",
+    "#bettacraft:plant_trimmings",
+    "minecraft:wheat",
+    "bettacraft:betta_pellets",
+    "bettacraft:fish_flakes",
+    "bettacraft:algae_wafer",
+    "bettacraft:shrimp_food"
   ]
 }

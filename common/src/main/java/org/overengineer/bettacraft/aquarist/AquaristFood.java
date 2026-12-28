@@ -31,7 +31,7 @@ import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.registry.ModTags;
 
 /**
- * M84 (F2): the hired aquarist's task Food at the food benches ({@link FoodBenchBlock}) within {@link #BENCH_RADIUS} of his
+ * M84 (F2): the hired aquarist's task Food at the food benches ({@link FoodBenchBlock}) within {@link AquaristWork#range()} of his
  * workplace. A food round is planned at most every {@link #EVERY} ticks when something is due: he fetches what the bench needs from
  * his chests ({@link AquaristWork.Kind#FETCH_FOOD_SUPPLIES}), works at the bench ({@link AquaristWork.Kind#FOOD_WORK}) and puts the
  * harvest into his chests (the round's deposit). What he does by the level of the task:
@@ -50,6 +50,8 @@ public final class AquaristFood {
     /** Ticks between two food rounds. */
     public static final long EVERY = 1200;
     static final int ORGANIC_PER_TUB = 4, CYSTS_PER_HATCHERY = 2, SALT_BOTTLES = 3, CULTURES_PER_PLACE = 4;
+    /** M84.2 (F8 d): plant trimmings he brings to a composter per visit. */
+    static final int COMPOST_PER_VISIT = 16;
 
     private AquaristFood() {}
 
@@ -57,15 +59,20 @@ public final class AquaristFood {
         return npc.taskLevel(AquaristTask.FOOD) > 0 && Features.enabled(Feature.AQUARIST_FOOD);
     }
 
-    /** The food benches within {@link #BENCH_RADIUS} of the workplace, each as its blocks (one entry per bench). */
+    /**
+     * The food benches within {@link AquaristWork#range()} of the workplace (M84.2: 16 blocks by default, also up and down; it was 8
+     * and 3), each as its blocks (one entry per bench), nearest first.
+     */
     public static List<List<BlockPos>> benches(ServerLevel level, @Nullable BlockPos wp) {
         List<List<BlockPos>> out = new ArrayList<>();
         if (wp == null) return out;
         java.util.Set<BlockPos> seen = new java.util.HashSet<>();
-        int r = BENCH_RADIUS;
-        for (BlockPos p : BlockPos.betweenClosed(wp.offset(-r, -3, -r), wp.offset(r, 3, r))) {
-            if (seen.contains(p) || !level.isLoaded(p) || !(level.getBlockState(p).getBlock() instanceof FoodBenchBlock)) continue;
-            List<BlockPos> g = FoodBenchBlock.group(level, p.immutable());
+        List<BlockPos> found = new ArrayList<>();
+        AquaristScan.blocks(level, wp, AquaristWork.range(), s -> s.getBlock() instanceof FoodBenchBlock, (p, s) -> found.add(p.immutable()));
+        found.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(wp)));
+        for (BlockPos p : found) {
+            if (seen.contains(p)) continue;
+            List<BlockPos> g = FoodBenchBlock.group(level, p);
             seen.addAll(g);
             out.add(g);
         }
@@ -73,12 +80,30 @@ public final class AquaristFood {
     }
 
     /**
+     * M84.2 (point 8): the places of a round: what stands on and beside the bench, and the larva tubs, hatcheries and food makers
+     * anywhere within {@link AquaristWork#range()} of his workplace (culture jars only on the bench, F10 b).
+     */
+    static java.util.Set<BlockPos> area(ServerLevel level, AquaristEntity npc, List<BlockPos> bench) {
+        java.util.Set<BlockPos> out = new java.util.LinkedHashSet<>(FoodBenchBlock.area(level, bench));
+        BlockPos wp = npc.workplace();
+        if (wp == null) return out;
+        int r = AquaristWork.range();
+        for (CultureTubBlockEntity t : AquaristScan.blockEntities(level, wp, r, CultureTubBlockEntity.class)) out.add(t.getBlockPos().immutable());
+        for (FoodMakerBlockEntity m : AquaristScan.blockEntities(level, wp, r, FoodMakerBlockEntity.class)) out.add(m.getBlockPos().immutable());
+        return out;
+    }
+
+    /**
      * What a round at one bench needs: the bench, whether there is something to harvest, the supplies to fetch; M84.1: the food he
      * makes himself this round ({@link AquaristCook}, null: not level 3 or its feature off).
      */
-    public record Need(List<BlockPos> bench, boolean harvest, List<Want> fetch, @Nullable AquaristCook.Plan plan) {
+    public record Need(List<BlockPos> bench, boolean harvest, List<Want> fetch, @Nullable AquaristCook.Plan plan, List<BlockPos> remote) {
         public Need(List<BlockPos> bench, boolean harvest, List<Want> fetch) {
-            this(bench, harvest, fetch, null);
+            this(bench, harvest, fetch, null, List.of());
+        }
+
+        public Need(List<BlockPos> bench, boolean harvest, List<Want> fetch, @Nullable AquaristCook.Plan plan) {
+            this(bench, harvest, fetch, plan, List.of());
         }
 
         public boolean any() {
@@ -144,9 +169,12 @@ public final class AquaristFood {
         boolean harvest = false;
         List<Want> fetch = new ArrayList<>();
         int bottles = 0, organic = 0, cysts = 0, waterBuckets = 0, salt = 0;
-        List<IItemHandler> chests = AquaristWork.chests(level, npc);
-        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+        List<IItemHandler> chests = AquaristWork.ingredientChests(level, npc); // M84.2: the plant trimmings of his plant chest too
+        java.util.Set<BlockPos> local = new java.util.HashSet<>(FoodBenchBlock.area(level, bench));
+        List<BlockPos> remote = new ArrayList<>();
+        for (BlockPos p : area(level, npc, bench)) {
             var be = level.getBlockEntity(p);
+            if (!local.contains(p) && (be instanceof CultureTubBlockEntity || be instanceof FoodMakerBlockEntity && lvl >= 2)) remote.add(p); // M84.2: he walks there
             if (be instanceof CultureJarsBlockEntity jars) {
                 if (jars.ripeCount() > 0) harvest = true;
             } else if (be instanceof CultureTubBlockEntity tub) {
@@ -178,6 +206,25 @@ public final class AquaristFood {
         boolean cook = AquaristCook.on(npc);
         if (cook && salt > 0 && count(chests, s -> s.is(ModItems.SALT_WATER_BOTTLE.get())) < salt) supplies.add(new ItemStack(ModItems.SALT_WATER_BOTTLE.get(), salt));
         if (cook && waterBuckets > 0 && count(chests, s -> s.is(Items.WATER_BUCKET)) < waterBuckets) supplies.add(new ItemStack(Items.WATER_BUCKET, waterBuckets));
+        // M84.2 (F8 d): the composters within range: the plant trimmings in, the bone meal out
+        if (lvl >= 2 && Features.enabled(Feature.AQUARIST_PLANT_FOOD) && npc.workplace() != null) {
+            int trimmings = 0;
+            List<BlockPos> composters = new ArrayList<>();
+            AquaristScan.blocks(level, npc.workplace(), AquaristWork.range(), st -> st.getBlock() instanceof net.minecraft.world.level.block.ComposterBlock,
+                    (p, st) -> composters.add(p.immutable()));
+            for (BlockPos p : composters) {
+                int fill = level.getBlockState(p).getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL);
+                if (fill >= net.minecraft.world.level.block.ComposterBlock.READY) {
+                    harvest = true;
+                    remote.add(p);
+                    if (count(chests, s -> s.is(ModTags.PLANT_TRIMMINGS)) > trimmings) trimmings += COMPOST_PER_VISIT; // emptied, it is filled again
+                } else if (fill < net.minecraft.world.level.block.ComposterBlock.MAX_LEVEL && count(chests, s -> s.is(ModTags.PLANT_TRIMMINGS)) > trimmings) {
+                    trimmings += COMPOST_PER_VISIT;
+                    remote.add(p);
+                }
+            }
+            if (trimmings > 0) addIf(fetch, chests, "compost", s -> s.is(ModTags.PLANT_TRIMMINGS), trimmings);
+        }
         if (bottles > 0) addIf(fetch, chests, "bottles", s -> s.is(Items.GLASS_BOTTLE), bottles);
         if (organic > 0) addIf(fetch, chests, "organic", s -> s.is(ModTags.LARVA_TUB_FOOD), organic);
         if (cysts > 0) addIf(fetch, chests, "cysts", s -> s.is(ModItems.ARTEMIA_CYSTS.get()), cysts);
@@ -196,7 +243,7 @@ public final class AquaristFood {
                 fetch.addAll(plan.fetch);
             } else if (free > 0) addIf(fetch, chests, "cultures", s -> s.getItem() instanceof CultureItem, free * CULTURES_PER_PLACE);
         }
-        return new Need(bench, harvest, fetch, plan);
+        return new Need(bench, harvest, fetch, plan, remote);
     }
 
     private static void addIf(List<Want> fetch, List<IItemHandler> chests, String what, Predicate<ItemStack> p, int n) {
@@ -218,9 +265,27 @@ public final class AquaristFood {
         return level.getBlockState(bench.above()).isAir();
     }
 
-    private static boolean inputsEmpty(FoodMakerBlockEntity maker) {
-        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) if (!maker.items().getStackInSlot(i).isEmpty()) return false;
+    /** M84.2: inputs that hold nothing but the empty bottles a recipe left there count as empty (he takes the bottles out first). */
+    static boolean inputsEmpty(FoodMakerBlockEntity maker) {
+        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) {
+            ItemStack s = maker.items().getStackInSlot(i);
+            if (!s.isEmpty() && !s.is(Items.GLASS_BOTTLE)) return false;
+        }
         return true;
+    }
+
+    /** M84.2: the empty bottles in the inputs of a maker into his bag (before he loads it); 1 if he took any. */
+    static int takeBottles(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
+        int n = 0;
+        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) {
+            if (!maker.items().getStackInSlot(i).is(Items.GLASS_BOTTLE)) continue;
+            ItemStack b = maker.items().extractItem(i, 64, false);
+            if (!b.isEmpty()) {
+                npc.putInBag(level, b);
+                n++;
+            }
+        }
+        return n > 0 ? 1 : 0;
     }
 
     /** The recipe he loads into the maker: the chosen one, or (automatic) the first whose ingredients his chests hold. */
@@ -240,7 +305,7 @@ public final class AquaristFood {
 
     /** At the chest: takes what the round needs into his bag. */
     public static void fetch(ServerLevel level, AquaristEntity npc, Need need) {
-        List<IItemHandler> chests = AquaristWork.chests(level, npc);
+        List<IItemHandler> chests = AquaristWork.ingredientChests(level, npc); // M84.2 (F8 g): his plant chest too
         int got = 0;
         for (Want w : need.fetch()) {
             int left = w.count();
@@ -274,7 +339,7 @@ public final class AquaristFood {
         if (bench.isEmpty() || !(level.getBlockState(bench.getFirst()).getBlock() instanceof FoodBenchBlock)) return 0;
         bench = FoodBenchBlock.group(level, bench.getFirst());
         if (plan != null && AquaristCook.on(npc)) done += AquaristCook.craft(level, npc, plan);
-        for (BlockPos p : FoodBenchBlock.area(level, bench)) {
+        for (BlockPos p : FoodBenchBlock.area(level, bench)) { // M84.2: the tubs and makers away from the bench are visits of their own
             var be = level.getBlockEntity(p);
             if (be instanceof CultureJarsBlockEntity jars) done += harvestJars(level, npc, jars);
             else if (be instanceof CultureTubBlockEntity tub) done += tub(level, npc, tub, lvl);
@@ -307,7 +372,7 @@ public final class AquaristFood {
         return n;
     }
 
-    private static int tub(ServerLevel level, AquaristEntity npc, CultureTubBlockEntity tub, int lvl) {
+    static int tub(ServerLevel level, AquaristEntity npc, CultureTubBlockEntity tub, int lvl) {
         int n = 0;
         // the larvae into the glass bottles he brought (one bottle each)
         while (!tub.artemia() && tub.larvae() > 0 && takeFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), 1)) {
@@ -324,9 +389,17 @@ public final class AquaristFood {
             // organic matter / cysts into the input
             n += moveFromBag(npc, s -> tub.isIngredient(s), stack -> tub.items().insertItem(CultureTubBlockEntity.INPUT, stack, false), tub.artemia() ? CYSTS_PER_HATCHERY : ORGANIC_PER_TUB);
             if (tub.artemia()) {
+                // M84.2: only what the hatchery takes (it refuses salt water when its bottle slot is full); the rest stays in his bag
+                ItemStack one = new ItemStack(ModItems.SALT_WATER_BOTTLE.get());
                 while (tub.water() + CultureTubBlockEntity.SALT_WATER_BOTTLE_MB <= CultureTubBlockEntity.WATER_CAPACITY
-                        && tub.water() < CultureTubBlockEntity.WATER_PER_BATCH * 2 && takeFromBag(npc, s -> s.is(ModItems.SALT_WATER_BOTTLE.get()), 1)) {
-                    tub.automation().insertItem(CultureTubBlockEntity.INPUT, new ItemStack(ModItems.SALT_WATER_BOTTLE.get()), false);
+                        && tub.water() < CultureTubBlockEntity.WATER_PER_BATCH * 2
+                        && tub.automation().insertItem(CultureTubBlockEntity.INPUT, one.copy(), true).isEmpty()
+                        && takeFromBag(npc, s -> s.is(ModItems.SALT_WATER_BOTTLE.get()), 1)) {
+                    ItemStack rest = tub.automation().insertItem(CultureTubBlockEntity.INPUT, one.copy(), false);
+                    if (!rest.isEmpty()) {
+                        npc.putInBag(level, rest);
+                        break;
+                    }
                     n++;
                 }
                 n += moveFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), stack -> tub.items().insertItem(CultureTubBlockEntity.BOTTLES, stack, false), tub.batchYield());
@@ -341,7 +414,7 @@ public final class AquaristFood {
         return n;
     }
 
-    private static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker, @Nullable FoodMakerRecipe chosen) {
+    static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker, @Nullable FoodMakerRecipe chosen) {
         int n = 0;
         ItemStack out = maker.items().extractItem(FoodMakerBlockEntity.OUTPUT, 64, false);
         if (!out.isEmpty()) {
@@ -349,6 +422,7 @@ public final class AquaristFood {
             n++;
         }
         if (maker.current(level) == null && inputsEmpty(maker)) {
+            n += takeBottles(level, npc, maker);
             FoodMakerRecipe r = chosen != null ? chosen : recipeFor(level, maker, List.of(npc.bag()));
             if (r != null) {
                 int slot = 0;
@@ -360,6 +434,31 @@ public final class AquaristFood {
                 n++;
             }
         }
+        return n;
+    }
+
+    /** M84.2 (F8 d): at a composter: the bone meal out when it is ready, the plant trimmings of his bag in. */
+    static int composter(ServerLevel level, AquaristEntity npc, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.ComposterBlock) || !Features.enabled(Feature.AQUARIST_PLANT_FOOD)) return 0;
+        int n = 0;
+        if (state.getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL) >= net.minecraft.world.level.block.ComposterBlock.READY) {
+            level.setBlock(pos, state.setValue(net.minecraft.world.level.block.ComposterBlock.LEVEL, 0), net.minecraft.world.level.block.Block.UPDATE_ALL);
+            npc.putInBag(level, new ItemStack(Items.BONE_MEAL));
+            level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            n++;
+        }
+        var bag = npc.bag();
+        for (int i = 0; i < bag.getSlots(); i++) {
+            while (bag.getStackInSlot(i).is(ModTags.PLANT_TRIMMINGS)) {
+                var st = level.getBlockState(pos);
+                if (st.getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL) >= net.minecraft.world.level.block.ComposterBlock.MAX_LEVEL) return n;
+                ItemStack one = bag.extractItem(i, 1, false);
+                net.minecraft.world.level.block.ComposterBlock.insertItem(npc, st, level, one, pos);
+                n++;
+            }
+        }
+        if (n > 0) npc.swingWork(level, pos);
         return n;
     }
 

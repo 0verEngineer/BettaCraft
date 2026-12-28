@@ -9,7 +9,6 @@
     "LevelChunkRemovalMixin",
     "interior.BlenderMixin",
     "EntitySpacingMixin",
-    "FurnaceContainerMixin",
     "MobSoundInvoker",
     "interior.ChunkGenerationTaskMixin",
     "registry.BlockItemMixin",

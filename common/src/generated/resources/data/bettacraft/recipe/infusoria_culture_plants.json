@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "bettacraft:feature",
+      "feature": "liveFood.enabled"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bettacraft:swamp_water_bottle"
+    },
+    {
+      "tag": "bettacraft:plant_trimmings"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "bettacraft:infusoria_culture"
+  }
+}
