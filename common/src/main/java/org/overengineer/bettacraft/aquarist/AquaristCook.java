@@ -82,8 +82,23 @@ public final class AquaristCook {
     /** A load for a furnace: the input (one kind), its result, the fuel to add (empty: none). */
     public record Load(BlockPos furnace, ItemStack input, int count, ItemStack result, ItemStack fuel, int fuelCount) {}
 
+    /**
+     * M84.1 (point 10, F13 a): what he does at a daphnia barrel or tubifex dish near his workplace: buckets of water to pour in, items
+     * to put in one by one (starter, food, mud), empty bottles for the barrel.
+     */
+    public static final class Care {
+        public int water, bottles;
+        public final List<ItemStack> items = new ArrayList<>();
+
+        boolean any() {
+            return water > 0 || bottles > 0 || !items.isEmpty();
+        }
+    }
+
     /** What one food round does besides the harvest and the refills. */
     public static final class Plan {
+        /** M84.1 (point 10): the daphnia barrels and tubifex dishes he looks after this round. */
+        public final Map<BlockPos, Care> cultures = new LinkedHashMap<>();
         public final List<CookRecipes.Craft> crafts = new ArrayList<>();
         public final List<Fill> fills = new ArrayList<>();
         @Nullable public BlockPos water;
@@ -95,13 +110,14 @@ public final class AquaristCook {
         public final List<String> missing = new ArrayList<>();
 
         public boolean any() {
-            return !crafts.isEmpty() || !fills.isEmpty() || !loads.isEmpty() || !collect.isEmpty() || !makers.isEmpty() || places > 0;
+            return !crafts.isEmpty() || !fills.isEmpty() || !loads.isEmpty() || !collect.isEmpty() || !makers.isEmpty() || places > 0 || !cultures.isEmpty();
         }
 
-        /** The furnaces the round visits. */
+        /** The furnaces (and, M84.1, the daphnia barrels and tubifex dishes) the round visits. */
         public Set<BlockPos> furnaces() {
             Set<BlockPos> out = new LinkedHashSet<>(collect);
             out.addAll(loads.keySet());
+            out.addAll(cultures.keySet());
             return out;
         }
 
@@ -293,6 +309,14 @@ public final class AquaristCook {
             }
             if (made <= 0) for (String m : ctx.misses) if (!ctx.plan.missing.contains(m)) ctx.plan.missing.add(m);
         }
+        // M84.1 (point 10): the daphnia barrels and tubifex dishes near his workplace kept running
+        for (org.overengineer.bettacraft.food.LiveCultureBlockEntity lc : liveCultures(level, npc)) {
+            ctx.misses.clear();
+            ctx.later.clear();
+            Care care = care(ctx, lc);
+            if (care.any() || lc.ready() > 0) ctx.plan.cultures.put(lc.getBlockPos().immutable(), care);
+            for (String m : ctx.misses) if (!ctx.plan.missing.contains(m)) ctx.plan.missing.add(m);
+        }
         // a food his tanks need is no missing ingredient of another food: its own entry says what it lacks
         for (ItemStack food : foods) ctx.plan.missing.remove("item:" + CookRecipes.id(food.getItem()));
         while (ctx.plan.missing.size() > 4) ctx.plan.missing.removeLast();
@@ -436,6 +460,112 @@ public final class AquaristCook {
         return made;
     }
 
+    /** M84.1 (point 10): what a daphnia barrel or tubifex dish needs now, taken from what he has or can make; what it lacks is a miss. */
+    private static Care care(Ctx ctx, org.overengineer.bettacraft.food.LiveCultureBlockEntity lc) {
+        Care care = new Care();
+        if (lc.water() < lc.capacity() / 2) {
+            int buckets = Math.max(1, (lc.capacity() - lc.water()) / 1000);
+            ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+            for (int i = 0; i < buckets; i++) {
+                Ctx.Mark m = ctx.mark();
+                if (!obtain(ctx, s -> s.is(Items.WATER_BUCKET), List.of(bucket), 1)) {
+                    ctx.reset(m);
+                    break;
+                }
+                care.water++;
+            }
+        }
+        if (lc.tubifex() && !lc.mud()) careItem(ctx, care, s -> s.is(Items.MUD), List.of(new ItemStack(Items.MUD)));
+        if (!lc.model().alive()) careItem(ctx, care, lc::isStarter, lc.tubifex() ? List.of(new ItemStack(ModItems.TUBIFEX.get())) : tagItems(ModTags.DAPHNIA_STARTERS));
+        if (lc.model().food < 0.5) careItem(ctx, care, lc::isFood, tagItems(lc.tubifex() ? ModTags.TUBIFEX_FOOD : ModTags.DAPHNIA_FOOD));
+        if (lc.bottled() && lc.bottles() < 4) {
+            int n = 8 - lc.bottles();
+            for (int i = 0; i < n && !ctx.inv.takeOne(s -> s.is(Items.GLASS_BOTTLE)).isEmpty(); i++) care.bottles++;
+            if (care.bottles == 0) ctx.misses.add("key:bottles");
+        }
+        if (!lc.tubifex() && !lc.lit(ctx.level)) ctx.misses.add("key:light");
+        return care;
+    }
+
+    private static void careItem(Ctx ctx, Care care, Predicate<ItemStack> test, List<ItemStack> candidates) {
+        ItemStack before = firstMatch(ctx.inv, test);
+        Ctx.Mark m = ctx.mark();
+        if (!obtain(ctx, test, candidates, 1)) {
+            ctx.reset(m);
+            ctx.misses.add(describe(candidates));
+            return;
+        }
+        care.items.add(before.isEmpty() ? candidates.isEmpty() ? ItemStack.EMPTY : candidates.getFirst() : before);
+    }
+
+    /** The items of a tag (each one). */
+    static List<ItemStack> tagItems(net.minecraft.tags.TagKey<Item> tag) {
+        List<ItemStack> out = new ArrayList<>();
+        for (net.minecraft.core.Holder<Item> h : net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(tag)) out.add(new ItemStack(h.value()));
+        return out;
+    }
+
+    /** M84.1 (point 10): the daphnia barrels and tubifex dishes within {@link #FURNACE_RADIUS} of his workplace. */
+    static List<org.overengineer.bettacraft.food.LiveCultureBlockEntity> liveCultures(ServerLevel level, AquaristEntity npc) {
+        List<org.overengineer.bettacraft.food.LiveCultureBlockEntity> out = new ArrayList<>();
+        BlockPos wp = npc.workplace();
+        if (wp == null || !Features.enabled(Feature.LIVE_FOOD_CULTURES)) return out;
+        int r = FURNACE_RADIUS, hgt = FURNACE_HEIGHT;
+        for (int cx = (wp.getX() - r) >> 4; cx <= (wp.getX() + r) >> 4; cx++) {
+            for (int cz = (wp.getZ() - r) >> 4; cz <= (wp.getZ() + r) >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                for (var be : level.getChunk(cx, cz).getBlockEntities().values()) {
+                    if (!(be instanceof org.overengineer.bettacraft.food.LiveCultureBlockEntity lc)) continue;
+                    BlockPos p = be.getBlockPos();
+                    if (Math.abs(p.getX() - wp.getX()) <= r && Math.abs(p.getZ() - wp.getZ()) <= r && Math.abs(p.getY() - wp.getY()) <= hgt) out.add(lc);
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingDouble(c -> c.getBlockPos().distSqr(wp)));
+        return out;
+    }
+
+    /** M84.1 (point 10): at a daphnia barrel or tubifex dish: harvest, water, the items, bottles. */
+    static int careCulture(ServerLevel level, AquaristEntity npc, @Nullable Care care, org.overengineer.bettacraft.food.LiveCultureBlockEntity lc) {
+        int n = 0;
+        ItemStack got = lc.automation().extractItem(org.overengineer.bettacraft.food.LiveCultureBlockEntity.OUTPUT, 64, false);
+        if (!got.isEmpty()) {
+            npc.putInBag(level, got);
+            n++;
+        }
+        if (care != null) {
+            for (int i = 0; i < care.water; i++) {
+                if (lc.addWater(1000, null, true) <= 0 || !AquaristFood.takeFromBag(npc, s -> s.is(Items.WATER_BUCKET), 1)) break;
+                lc.addWater(1000, null, false);
+                npc.putInBag(level, new ItemStack(Items.BUCKET));
+                n++;
+            }
+            for (ItemStack want : care.items) {
+                var bag = npc.bag();
+                for (int i = 0; i < bag.getSlots(); i++) {
+                    ItemStack s = bag.getStackInSlot(i);
+                    if (s.isEmpty() || !ItemStack.isSameItem(s, want) || !lc.insertOne(s, true)) continue;
+                    lc.insertOne(s, false);
+                    bag.extractItem(i, 1, false);
+                    n++;
+                    break;
+                }
+            }
+            if (care.bottles > 0) {
+                int k = lc.addBottles(care.bottles, true);
+                if (k > 0 && AquaristFood.takeFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), k)) {
+                    lc.addBottles(k, false);
+                    n++;
+                }
+            }
+        }
+        if (n > 0) {
+            level.playSound(null, lc.getBlockPos(), SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.4F, 1.1F);
+            npc.swingWork(level, lc.getBlockPos());
+        }
+        return n;
+    }
+
     /** Whether one of his crafting recipes makes the item. */
     private static boolean craftable(Ctx ctx, ItemStack want) {
         for (CookRecipes.Craft c : ctx.crafts) if (ItemStack.isSameItem(c.result(), want)) return true;
@@ -466,6 +596,7 @@ public final class AquaristCook {
             }
             if (input.isEmpty()) input = before.isEmpty() ? cands.isEmpty() ? ItemStack.EMPTY : cands.getFirst() : before;
             count++;
+            if (input.getMaxStackSize() <= count) break; // a bucket of sea water: one at a time
         }
         if (count == 0) {
             ctx.reset(m);
@@ -684,6 +815,7 @@ public final class AquaristCook {
                     AbstractFurnaceBlockEntity f = (AbstractFurnaceBlockEntity) be;
                     ItemStack in = f.getItem(0), fuel = f.getItem(1), outS = f.getItem(2);
                     ItemStack mine = npc.furnaceLoads().get(p);
+                    if (mine != null && (in.is(Items.BUCKET) || in.is(Items.GLASS_BOTTLE))) in = ItemStack.EMPTY; // the container of his sea water
                     boolean own = mine != null;
                     if (own && in.isEmpty() && outS.isEmpty()) {
                         npc.furnaceLoads().remove(p); // done and emptied (by him or somebody)
@@ -759,9 +891,15 @@ public final class AquaristCook {
 
     /** At a furnace: takes out his own results, loads it as planned (only when its input and output are empty). */
     public static int furnace(ServerLevel level, AquaristEntity npc, Plan plan, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof org.overengineer.bettacraft.food.LiveCultureBlockEntity lc) return careCulture(level, npc, plan.cultures.get(pos), lc);
         if (!(level.getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity f)) return 0;
         int n = 0;
         ItemStack mine = npc.furnaceLoads().get(pos);
+        // M84.1 (point 9): the empty bucket or bottle his sea water left in the input goes back into his bag
+        if (mine != null && (f.getItem(0).is(Items.BUCKET) || f.getItem(0).is(Items.GLASS_BOTTLE))) {
+            npc.putInBag(level, f.getItem(0).copy());
+            f.setItem(0, ItemStack.EMPTY);
+        }
         if (mine != null && !f.getItem(2).isEmpty() && ItemStack.isSameItem(f.getItem(2), mine)) {
             npc.putInBag(level, f.getItem(2).copy());
             f.setItem(2, ItemStack.EMPTY);

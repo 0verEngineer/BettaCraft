@@ -39,6 +39,11 @@ version as release notes.
   short. A furnace of the player is safe: he only loads one whose input and output are empty (fuel already in it he may use), takes
   out only what he put in and never touches somebody else's load. What he lacks (salt, fuel, water, bottles, a free place, a
   furnace, an ingredient) is shown in his menu and on a right-click on the bench, and he says it once a day.
+- The aquarist also keeps **daphnia barrels and tubifex dishes** within 16 blocks of his workplace running (level 3): water,
+  starters, food, mud and bottles from his chests; a barrel in the dark is reported as missing light. He places none himself.
+- **Sea salt from boiling sea water** (`features.saltwater.mineralSalt`): a bucket of sea water gives 4 sea salt in a furnace, a
+  salt water bottle 1. The empty bucket or bottle comes back (into the input, or on top of the furnace when more bottles wait); the
+  bottles of swamp water cooked to mosquito larvae now come back too.
 - **Plant chest** (`features.aquaristNpc.plantChest`): a second chest assigned in the aquarist's menu takes the plants he trims and
   thins out; unset or full, they go into his normal chest.
 - **Hay infusion** (`features.liveFood.hayInfusion`): infusoria without a swamp, a water bottle with wheat, a hay bale or leaves; it
@@ -66,6 +71,9 @@ version as release notes.
   Patchouli book of Fabric leaves them out). Commands stay visible.
 
 ### Fixed
+- **Transport tub with a land animal**: a cow, horse or other land animal (of Minecraft too, not only of other mods) is let out
+  anywhere, onto the ground or into the water; it no longer needs water. It goes in and out with a dry sound instead of a splash,
+  and the filled tub shows straw instead of water.
 - **Food bench in an L, a T, a cross or an area**: the shelf below no longer stops short at a corner, and the green mat of the top
   runs through the whole table as one mat (its rim only at the open sides, also around an inner corner). A bench placed or broken
   diagonally updates the corners of its neighbours.
