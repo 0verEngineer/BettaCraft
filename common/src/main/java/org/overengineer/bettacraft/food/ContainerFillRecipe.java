@@ -22,26 +22,29 @@ import org.overengineer.bettacraft.registry.ModRecipes;
  */
 public class ContainerFillRecipe extends ShapelessRecipe {
     private final ItemStack result;
+    // kept here for the codecs: the recipe's own fields are private, and its placement info looks into tags not bound while
+    // recipes load
+    private final net.minecraft.world.item.crafting.Recipe.CommonInfo commonInfo;
+    private final net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo bookInfo;
+    private final net.minecraft.world.item.ItemStackTemplate template;
+    private final java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients;
 
-    public ContainerFillRecipe(ShapelessRecipe base) {
-        super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(base.showNotification()),
-                new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(base.category(), base.group()),
-                org.overengineer.bettacraft.crafting.RecipeCompat.resultTemplate(base), base.placementInfo().ingredients());
-        var t = org.overengineer.bettacraft.crafting.RecipeCompat.resultTemplate(base);
-        this.result = new ItemStack(t.item(), t.count());
+    public ContainerFillRecipe(net.minecraft.world.item.crafting.Recipe.CommonInfo commonInfo,
+            net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo bookInfo, net.minecraft.world.item.ItemStackTemplate template,
+            java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients) {
+        super(commonInfo, bookInfo, template, ingredients);
+        this.commonInfo = commonInfo;
+        this.bookInfo = bookInfo;
+        this.template = template;
+        this.ingredients = java.util.List.copyOf(ingredients);
+        this.result = new ItemStack(template.item(), template.count());
     }
 
-    /** For the data generator: the ingredients given (the placement info of the base would look into the tags). */
+    /** For the data generator: the base recipe of the builder and its ingredients. */
     public ContainerFillRecipe(ShapelessRecipe base, java.util.List<net.minecraft.world.item.crafting.Ingredient> ingredients) {
-        super(new net.minecraft.world.item.crafting.Recipe.CommonInfo(base.showNotification()),
+        this(new net.minecraft.world.item.crafting.Recipe.CommonInfo(base.showNotification()),
                 new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(base.category(), base.group()),
                 org.overengineer.bettacraft.crafting.RecipeCompat.resultTemplate(base), ingredients);
-        var t = org.overengineer.bettacraft.crafting.RecipeCompat.resultTemplate(base);
-        this.result = new ItemStack(t.item(), t.count());
-    }
-
-    public static ContainerFillRecipe of(ShapelessRecipe base) {
-        return new ContainerFillRecipe(base);
     }
 
     @Override
@@ -67,8 +70,19 @@ public class ContainerFillRecipe extends ShapelessRecipe {
         return (RecipeSerializer) ModRecipes.SHAPELESS_FILLED.get();
     }
 
-    private static final MapCodec<ContainerFillRecipe> CODEC = ShapelessRecipe.MAP_CODEC.xmap(ContainerFillRecipe::of, r -> r);
-    private static final StreamCodec<RegistryFriendlyByteBuf, ContainerFillRecipe> STREAM_CODEC = ShapelessRecipe.STREAM_CODEC.map(ContainerFillRecipe::of, r -> r);
+    // the fields of the game's shapeless recipe (same JSON)
+    private static final MapCodec<ContainerFillRecipe> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+            net.minecraft.world.item.crafting.Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+            net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
+            net.minecraft.world.item.ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.template),
+            net.minecraft.world.item.crafting.Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(r -> r.ingredients)
+    ).apply(i, ContainerFillRecipe::new));
+    private static final StreamCodec<RegistryFriendlyByteBuf, ContainerFillRecipe> STREAM_CODEC = StreamCodec.composite(
+            net.minecraft.world.item.crafting.Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+            net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
+            net.minecraft.world.item.ItemStackTemplate.STREAM_CODEC, r -> r.template,
+            net.minecraft.world.item.crafting.Ingredient.CONTENTS_STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list()), r -> r.ingredients,
+            ContainerFillRecipe::new);
 
     /** M52c (26.1): a recipe serializer is a record of the two codecs. */
     public static RecipeSerializer<ContainerFillRecipe> serializer() {
