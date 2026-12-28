@@ -52,6 +52,9 @@ Er stellt es bis zu den Rohstoffen her:
   Seemandelbaumblätter, Meersalz aus Kalzit. Er belädt nur einen Ofen, dessen Eingabe und Ausgabe **leer** sind (Brennstoff darin darf er
   nutzen), füllt Brennstoff aus seinen Kisten nach (Kohle und Holzkohle zuerst) und nimmt nur heraus, was er eingelegt hat: deine
   eigenen Ladungen bleiben unberührt;
+* hält **Daphnienfässer und Tubifexschalen** bis 16 Blöcke um sein Zuchtbecken am Laufen: Wasser aus Eimern, Starter (Daphnien,
+  Tubifex), Futter (Hefe, Grünwasser, Mulm), Schlamm für die Schale und leere Flaschen fürs Fass aus seinen Kisten; er erntet sie
+  auch. Er stellt selbst kein Fass und keine Schale auf; ein Fass im Dunkeln meldet er (es braucht Licht);
 * stellt die Kulturen als **Gläser** auf die freien Plätze des Tisches und belädt die **Futtermaschinen** daneben mit dem Rezept
   eines Futters, das knapp ist.
 
@@ -61,7 +64,7 @@ Er stellt es bis zu den Rohstoffen her:
 |---|---|
 | 1 | Glasflaschen (für die Larven) |
 | 2 | außerdem organisches Material (verrottetes Fleisch, Würmer …), Wassereimer, Artemia-Zysten, Salzwasserflaschen |
-| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit), Seetang, roher Fisch oder Spinnenaugen, Knochenmehl, Brennstoff; Wasser bis 8 Blöcke vom Tisch, ein Ofen bis 16 Blöcke von seinem Zuchtbecken, freie Plätze auf dem Tisch |
+| 3 | außerdem die Rohstoffe: Glasflaschen und Eimer, Laub, Weizen oder Heu, Artemia-Zysten, Salz (oder Kalzit oder Meerwasser), Seetang, roher Fisch oder Spinnenaugen, Knochenmehl, Brennstoff; für Fässer und Schalen Hefe, Mulm, Schlamm, Daphnien, Tubifex; Wasser bis 8 Blöcke vom Tisch, ein Ofen bis 16 Blöcke von seinem Zuchtbecken, freie Plätze auf dem Tisch |
 
 Fehlt etwas, sagt er es einmal am Tag, und ein Rechtsklick auf den Tisch und sein Menü zeigen, **was ihm fehlt** (Salz, Brennstoff,
 Wasser, Flaschen, ein freier Platz, ein Ofen oder eine Zutat). Stufe 1 und 2 stellen nichts selbst her; auch das sagt der Tisch.

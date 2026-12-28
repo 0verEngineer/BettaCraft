@@ -49,6 +49,9 @@ size of the food; when there are young, the fry food first). The stock is **16**
 * **smelts** in **furnaces and smokers within 16 blocks** of his basin: dried kelp, mosquito larvae, almond leaves, sea salt
   from calcite. He only loads a furnace whose input and output are **empty** (fuel already in it he may use), adds fuel from
   his chests (coal and charcoal first) and takes out only what he put in: your own loads stay untouched;
+* keeps **daphnia barrels and tubifex dishes** within 16 blocks of his basin running: water from buckets, starters (daphnia,
+  tubifex), food (yeast, green water, mulm), mud for the dish and empty bottles for the barrel from his chests; he harvests them
+  too. He places no barrel or dish himself; a barrel in the dark is reported (it needs light);
 * puts the cultures as **jars** onto the free places of the bench and loads the **food makers** beside it with the recipe of a food
   that is short.
 
@@ -58,7 +61,7 @@ size of the food; when there are young, the fry food first). The stock is **16**
 |---|---|
 | 1 | glass bottles (for the larvae) |
 | 2 | also organic matter (rotten flesh, worms ...), water buckets, artemia cysts, salt water bottles |
-| 3 | also the raw materials: glass bottles and buckets, leaves, wheat or hay, artemia cysts, salt (or calcite), kelp, wheat, raw fish or spider eyes, bone meal, fuel; water within 8 blocks of the bench, a furnace within 16 blocks of his basin, free places on the bench |
+| 3 | also the raw materials: glass bottles and buckets, leaves, wheat or hay, artemia cysts, salt (or calcite, or sea water), kelp, wheat, raw fish or spider eyes, bone meal, fuel; for barrels and dishes yeast, mulm, mud, daphnia, tubifex; water within 8 blocks of the bench, a furnace within 16 blocks of his basin, free places on the bench |
 
 When something is missing he says so once a day, and a right-click on the bench and his menu show **what he lacks** (salt, fuel,
 water, bottles, a free place, a furnace or an ingredient). Level 1 and 2 make nothing themselves; the bench says so too.

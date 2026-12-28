@@ -16,7 +16,8 @@ item_ids:
 
 * **Bucket of sea water**: use an empty bucket on water in an ocean or at a beach (server config
   <Setting key="saltwater.oceanWaterIsSalty"/>). In the world it pours like plain water; poured into a tank it brings 35 ‰ of salt.
-* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader; without an ocean, smelt
+* **Sea salt**: from a bucket of sea water (crafting, the bucket stays) or from the wandering trader; in a furnace a **bucket of sea water** gives
+  **4 sea salt** and a salt water bottle 1 (the empty bucket or bottle comes back); without an ocean, smelt
   **calcite or a dripstone block** in a furnace (setting <Setting key="features.saltwater.mineralSalt"/>). A water bucket and salt make
   a bucket of sea water, a water bottle and salt a salt water bottle; the salt of other mods works too (Mekanism, AllTheOres,
   Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: the item tag
