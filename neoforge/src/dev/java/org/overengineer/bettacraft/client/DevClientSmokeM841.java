@@ -69,6 +69,7 @@ final class DevClientSmokeM841 {
         if (parts.contains("aquarist")) aquarist();
         if (parts.contains("handbook")) handbook();
         if (parts.contains("shaft")) shaft();
+        if (parts.contains("tub")) tub(); // M84.1 point 11
     }
 
     // ------------------------------------------------------------------ helpers for building
@@ -329,6 +330,71 @@ final class DevClientSmokeM841 {
         view("shaft_bare_flange", 3.4, 1.2, 0.5, 2.0, 0.5, 0.5);
         view("shaft_compare", 2.5, 2.0, -4.5, 2.5, 0.5, -1.0);
         then(1, () -> mc.options.hideGui = false);
+    }
+
+    // ------------------------------------------------------------------ part tub (point 11)
+
+    /** The transport tub with a cow: the dry icon next to the water tub in the inventory, the cow let out onto the ground and into water. */
+    private void tub() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.level();
+            base = new BlockPos(220, p.blockPosition().getY(), 40);
+            clear(level, base.offset(-6, -1, -6), base.offset(10, 6, 10), base.getY());
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(-6, -1, -6), base.offset(10, -1, 10))) level.setBlock(q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (BlockPos q : BlockPos.betweenClosed(base.offset(4, -2, 0), base.offset(7, -1, 3))) level.setBlock(q, Blocks.WATER.defaultBlockState(), 2);
+            var cow = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            var dolphin = net.minecraft.world.entity.EntityType.DOLPHIN.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, org.overengineer.bettacraft.big.TransportTubItem.fillWith(cow));
+            p.getInventory().setItem(1, org.overengineer.bettacraft.big.TransportTubItem.fillWith(dolphin));
+            p.getInventory().setItem(2, new ItemStack(ModItems.TRANSPORT_TUB.get()));
+            p.getInventory().setItem(3, org.overengineer.bettacraft.big.TransportTubItem.fillWith(cow));
+            p.getInventory().setSelectedSlot(0);
+            if (!org.overengineer.bettacraft.big.TransportTubItem.holdsLand(p.getInventory().getItem(0))) problem("the cow's tub is no land tub");
+            p.teleportTo(level, base.getX() + 0.5, base.getY(), base.getZ() - 3.5, java.util.Set.of(), 0F, 35F, false);
+        }));
+        then(30, () -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        then(20, () -> shot("tub_inventory"));
+        then(1, () -> mc.setScreen(null));
+        then(10, () -> shot("tub_hotbar"));
+        // the cow onto the ground (two blocks in front), then the second cow into the pool
+        then(1, () -> server(p -> {
+            p.getInventory().setSelectedSlot(0);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(base.above(0)).add(0, -0.45, 0));
+            org.overengineer.bettacraft.containers.ContainerRules.confirm(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }));
+        then(20, () -> server(p -> {
+            var cows = p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(base).inflate(3), e -> e.getType() == net.minecraft.world.entity.EntityType.COW);
+            LOGGER.info("[smoketest] M84.1 tub: cows on the land {}", cows.size());
+            if (cows.isEmpty()) problem("the cow was not let out onto the ground");
+            if (org.overengineer.bettacraft.big.TransportTubItem.isFilled(p.getInventory().getItem(0))) problem("the tub is still full after letting the cow out");
+        }));
+        then(10, () -> shot("tub_cow_land"));
+        then(1, () -> server(p -> {
+            p.getInventory().setSelectedSlot(3);
+            p.teleportTo(p.level(), base.getX() + 5.5, base.getY(), base.getZ() - 2.5, java.util.Set.of(), 0F, 45F, false);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(base.offset(5, -1, 1)).add(0, 0.45, 0));
+            org.overengineer.bettacraft.containers.ContainerRules.confirm(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }));
+        then(20, () -> server(p -> {
+            var cows = p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(base.offset(4, -2, 0)), Vec3.atLowerCornerOf(base.offset(8, 2, 4))), e -> e.getType() == net.minecraft.world.entity.EntityType.COW);
+            LOGGER.info("[smoketest] M84.1 tub: cows in the water {}", cows.size());
+            if (cows.isEmpty()) problem("the cow was not let out into the water");
+        }));
+        then(10, () -> shot("tub_cow_water"));
+        // the dolphin does not go onto the ground
+        then(1, () -> server(p -> {
+            p.getInventory().setSelectedSlot(1);
+            p.teleportTo(p.level(), base.getX() + 0.5, base.getY(), base.getZ() - 3.5, java.util.Set.of(), 0F, 35F, false);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(base).add(0, -0.45, 0));
+            org.overengineer.bettacraft.containers.ContainerRules.confirm(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }));
+        then(10, () -> server(p -> {
+            if (!org.overengineer.bettacraft.big.TransportTubItem.isFilled(p.getInventory().getItem(1))) problem("the dolphin went onto the ground");
+            p.getInventory().clearContent();
+        }));
     }
 
     // ------------------------------------------------------------------ the queue
