@@ -8,8 +8,8 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,8 +30,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
 import org.overengineer.bettacraft.aquarist.AquaristFood;
@@ -73,7 +73,7 @@ public final class ContainerBalanceGameTests {
     private ContainerBalanceGameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     /** Containers of a stack: {glass, bucket, bowl}. */
@@ -111,8 +111,8 @@ public final class ContainerBalanceGameTests {
     }
 
     private static ItemStack first(Ingredient ing) {
-        ItemStack[] items = ing.getItems();
-        return items.length == 0 ? ItemStack.EMPTY : items[0].copyWithCount(1);
+        List<ItemStack> items = org.overengineer.bettacraft.crafting.RecipeCompat.stacks(ing);
+        return items.isEmpty() ? ItemStack.EMPTY : items.getFirst().copyWithCount(1);
     }
 
     // ------------------------------------------------------------------ crafting
@@ -124,16 +124,16 @@ public final class ContainerBalanceGameTests {
         List<String> bad = new ArrayList<>();
         Set<String> seen = new java.util.HashSet<>();
         int checked = 0;
-        for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (!holder.id().getNamespace().equals(BettaCraft.MOD_ID)) continue;
+        for (RecipeHolder<CraftingRecipe> holder : org.overengineer.bettacraft.crafting.RecipeCompat.byType(level.recipeAccess(), RecipeType.CRAFTING)) {
+            if (!holder.id().identifier().getNamespace().equals(BettaCraft.MOD_ID)) continue;
             CraftingRecipe r = holder.value();
             List<ItemStack> in = new ArrayList<>();
             CraftingInput input;
             if (r instanceof ShapedRecipe sr) {
-                for (Ingredient ing : sr.getIngredients()) in.add(first(ing));
+                for (java.util.Optional<Ingredient> ing : sr.getIngredients()) in.add(ing.map(ContainerBalanceGameTests::first).orElse(ItemStack.EMPTY));
                 input = CraftingInput.of(sr.getWidth(), sr.getHeight(), in);
             } else {
-                for (Ingredient ing : r.getIngredients()) in.add(first(ing));
+                for (Ingredient ing : r.placementInfo().ingredients()) in.add(first(ing));
                 if (in.isEmpty() || in.size() > 9) continue;
                 int w = Math.min(3, in.size());
                 List<ItemStack> grid = new ArrayList<>(in);
@@ -141,7 +141,7 @@ public final class ContainerBalanceGameTests {
                 input = CraftingInput.of(w, grid.size() / w, grid);
             }
             if (!r.matches(input, level)) continue; // a special recipe (tank, cabinet of stone ...) that needs other items
-            String path = holder.id().getPath();
+            String path = holder.id().identifier().getPath();
             seen.add(path);
             checked++;
             ItemStack result = r.assemble(input, level.registryAccess());
@@ -164,7 +164,7 @@ public final class ContainerBalanceGameTests {
         ServerLevel level = h.getLevel();
         for (ItemStack salt : List.of(new ItemStack(ModItems.SEA_SALT.get()), new ItemStack(ModItems.SALT_BOTTLE.get()))) {
             CraftingInput in = CraftingInput.of(2, 1, List.of(new ItemStack(Items.WATER_BUCKET), salt));
-            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.SEA_WATER_BUCKET.get()), "sea water from " + salt);
             List<ItemStack> rest = r.get().value().getRemainingItems(in);
             int buckets = 0, bottles = 0;
@@ -200,7 +200,7 @@ public final class ContainerBalanceGameTests {
         // crafting: a bucket of salt = 4 sea salt and the bucket in the grid; a bottle of salt = 1 and the bottle
         for (var e : Map.of(ModItems.SALT_BUCKET.get(), 4, ModItems.SALT_BOTTLE.get(), 1).entrySet()) {
             CraftingInput in = CraftingInput.of(1, 1, List.of(new ItemStack(e.getKey())));
-            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             check(r.isPresent(), "a recipe for " + e.getKey());
             ItemStack out = r.get().value().assemble(in, level.registryAccess());
             check(out.is(ModItems.SEA_SALT.get()) && out.getCount() == e.getValue(), e.getKey() + " gives " + e.getValue() + " sea salt: " + out);
@@ -211,7 +211,7 @@ public final class ContainerBalanceGameTests {
         check(new ItemStack(ModItems.SALT_BOTTLE.get()).is(ModTags.SALT) && !new ItemStack(ModItems.SALT_BUCKET.get()).is(ModTags.SALT), "salt tag");
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         CraftingInput in = CraftingInput.of(2, 1, List.of(water, new ItemStack(ModItems.SALT_BOTTLE.get())));
-        var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+        var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
         check(r.isPresent() && r.get().value().assemble(in, level.registryAccess()).is(ModItems.SALT_WATER_BOTTLE.get()), "salt water of a bottle of salt");
         check(r.get().value().getRemainingItems(in).stream().anyMatch(s -> s.is(Items.GLASS_BOTTLE)), "its bottle comes back");
         h.succeed();
@@ -230,9 +230,9 @@ public final class ContainerBalanceGameTests {
         List<String> bad = new ArrayList<>();
         int x = 1, n = 0;
         for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING)) {
-            for (RecipeHolder<? extends AbstractCookingRecipe> holder : level.getRecipeManager().getAllRecipesFor(type)) {
-                if (!holder.id().getNamespace().equals(BettaCraft.MOD_ID)) continue;
-                ItemStack input = first(holder.value().getIngredients().get(0));
+            for (RecipeHolder<? extends AbstractCookingRecipe> holder : org.overengineer.bettacraft.crafting.RecipeCompat.byType(level.recipeAccess(), type)) {
+                if (!holder.id().identifier().getNamespace().equals(BettaCraft.MOD_ID)) continue;
+                ItemStack input = first(holder.value().input());
                 if (sum(List.of(input))[0] + sum(List.of(input))[1] + sum(List.of(input))[2] == 0) continue;
                 BlockPos at = new BlockPos(x, 1, 2);
                 x += 2;
@@ -265,7 +265,7 @@ public final class ContainerBalanceGameTests {
         ServerLevel level = h.getLevel();
         List<String> bad = new ArrayList<>();
         int n = 0;
-        for (RecipeHolder<FoodMakerRecipe> holder : FoodMakerBlockEntity.recipes(level.getRecipeManager())) {
+        for (RecipeHolder<FoodMakerRecipe> holder : FoodMakerBlockEntity.recipes(level.recipeAccess())) {
             int[] in = new int[3], back = new int[3];
             for (var si : holder.value().ingredients()) {
                 ItemStack s = first(si.ingredient()).copyWithCount(si.count());
@@ -309,7 +309,7 @@ public final class ContainerBalanceGameTests {
         ServerLevel level = h.getLevel();
         check(Platform.get().craftingRemainder(new ItemStack(ModItems.FRUIT_FLIES.get())).is(Items.GLASS_BOTTLE), "fruit flies leave their bottle");
         CraftingInput yeast = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BROWN_MUSHROOM), new ItemStack(Items.SUGAR)));
-        var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, yeast, level);
+        var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, yeast, level);
         check(r.isPresent() && r.get().value().assemble(yeast, level.registryAccess()).is(ModItems.YEAST.get())
                 && r.get().value().assemble(yeast, level.registryAccess()).getCount() == 8, "8 yeast without a bowl");
         check(Platform.get().craftingRemainder(new ItemStack(ModItems.YEAST.get())).isEmpty(), "yeast has no container");
