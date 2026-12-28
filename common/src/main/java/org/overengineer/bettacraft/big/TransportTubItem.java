@@ -173,7 +173,7 @@ public class TransportTubItem extends Item {
         boolean land = !level.getFluidState(pos).is(FluidTags.WATER) && landAnimal;
         BlockPos at = releaseAt(level, pos, landAnimal);
         if (at == null) {
-            if (!land && !level.isClientSide()) player.displayClientMessage(Component.translatable("message.bettacraft.fish_bag.needs_water"), true);
+            if (!land && !level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.bettacraft.fish_bag.needs_water"));
             return InteractionResult.FAIL;
         }
         pos = at;
@@ -229,7 +229,7 @@ public class TransportTubItem extends Item {
     public static boolean holdsLand(ItemStack stack) {
         if (!isFilled(stack)) return false;
         CustomData d = stack.get(DataComponents.CUSTOM_DATA);
-        if (d != null && d.copyTag().contains(LAND_KEY)) return d.copyTag().getBoolean(LAND_KEY);
+        if (d != null && d.copyTag().contains(LAND_KEY)) return d.copyTag().getBooleanOr(LAND_KEY, false);
         EntityType<?> type = containedType(stack);
         if (type == null) return false;
         if (landAnimal(type)) return true;
