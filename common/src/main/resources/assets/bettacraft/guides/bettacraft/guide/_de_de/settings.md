@@ -969,6 +969,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Lebendfutter-Pumpe | `features.liveFood.pump` | true |
 | Kulturgläser auf Blöcken | `features.liveFood.cultureJars` | true |
 | Klares Wasser in Sumpf und Meer | `features.liveFood.plainWater` | true |
+| Wasserkanister und Flaschen | `features.liveFood.canisterBottles` | true |
 | Wilde Daphnien und Tubifex | `features.liveFood.wildStarters` | true |
 | Heu-Aufguss | `features.liveFood.hayInfusion` | true |
 | Futtermaschine | `features.foodMachine.enabled` | true |

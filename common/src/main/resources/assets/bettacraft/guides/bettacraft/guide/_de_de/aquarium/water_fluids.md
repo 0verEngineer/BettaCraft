@@ -6,6 +6,7 @@ navigation:
   position: 38
 item_ids:
   - bettacraft:water_canister
+  - bettacraft:placed_water_canister
 ---
 
 # Wasser als Flüssigkeit
@@ -39,6 +40,28 @@ Rechtsklick auf Wasser füllt einen Eimer voll: überall **klares Wasser**, auch
 dort Sumpf- bzw. Salzwasser, wie bei Flasche und Eimer. Immer nur eine Sorte Wasser; der Balken darunter zeigt, wie voll er ist.
 Rechtsklick auf ein Becken gießt einen Eimer voll hinein, auf einen Block setzt er das Wasser ab, an einem Umkehrosmose-Gerät
 speist er es (Einstellung <Setting key="features.liveFood.plainWater"/>).
+
+![Der Wasserkanister mit seinem Tooltip](../images/water_canister_item.png)
+
+### Flaschen aus dem Kanister
+
+* **Handwerksraster:** Der Kanister mit bis zu **acht leeren Flaschen** füllt sie, je 250 mB, soweit sein Wasser reicht; der
+  Kanister bleibt mit weniger Wasser im Raster. Der Kanister mit **Wasserflaschen** (seiner Sorte, oder jeder Sorte, wenn er leer
+  ist) nimmt ihr Wasser auf, wenn alle hineinpassen; die leeren Flaschen bleiben im Raster.
+* **Abgestellt:** Schleichen und Rechtsklick auf einen Block stellt den Kanister ab. Rechtsklick mit einer leeren Flasche gibt eine
+  Flasche seines Wassers, mit einer Wasserflasche gießt man sie hinein; ein leerer Eimer nimmt einen Eimer voll (klares oder
+  Salzwasser; Sumpfwasser geht nur in Flaschen), ein Wasser- oder Meerwassereimer kommt hinein. Rechtsklick mit leerer Hand zeigt den
+  Inhalt, Schleichen hebt ihn auf; abgebaut behält er sein Wasser.
+* **Der [angestellte Aquarist](../getting_started/hired_aquarist.md)** füllt die Flaschen seiner Futterherstellung (Kulturen,
+  Salzwasser für die Brutstation) aus Kanistern in seinen Kisten und aus abgestellten Kanistern nahe seinem Arbeitsplatz, bevor er
+  zum Wasser geht.
+
+Die Flasche bekommt immer das Wasser des Kanisters: klares Wasser, Sumpfwasser oder Salzwasser, nie gemischt
+(Einstellung <Setting key="features.liveFood.canisterBottles"/>).
+
+![Ein abgestellter Wasserkanister](../images/canister_placed.png)
+
+![Ein Kanister füllt drei Flaschen im Handwerksraster](../images/canister_crafting.png)
 
 ## Bezug
 

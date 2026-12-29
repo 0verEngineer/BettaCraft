@@ -177,6 +177,7 @@ QUESTS = [
     # food
     ("swamp_water", [adv("swamp_water")], ["first_tank"], -2.00, 0.00, 25, None),
     ("mosquito_larvae", [adv("mosquito_larvae")], ["swamp_water"], -4.00, 0.25, 25, None),
+    ("water_canister", [item("water_canister")], ["swamp_water"], -2.75, 1.25, 50, None),  # M84.2: two buckets, bottles from it
     ("food_bred", [adv("food_bred")], ["mosquito_larvae"], -6.00, 0.25, 75, None),
     ("cultures", [item("tubifex_dish"), item("daphnia_barrel")], ["food_bred"], -8.00, 0.25, 75, None),
     ("live_food_pump", [item("live_food_pump")], ["cultures"], -10.00, 0.25, 100, None),
@@ -273,7 +274,7 @@ OWN_FEATURES = {
     "decor": ["DECOR"], "floating_plants": ["FLOATING_PLANTS"], "algae": ["ALGAE"], "fertilizer": ["FERTILIZER"],
     "fertilizer_dosing": ["FERTILIZER_DOSING"],
     "mosquito_larvae": ["LIVE_FOOD"], "food_bred": ["LIVE_FOOD"], "cultures": ["LIVE_FOOD_CULTURES"],
-    "live_food_pump": ["LIVE_FOOD_PUMP"], "culture_jars": ["CULTURE_JARS"],
+    "live_food_pump": ["LIVE_FOOD_PUMP"], "culture_jars": ["CULTURE_JARS"], "water_canister": ["PLAIN_WATER"],
     "tankmates": ["TANKMATES"], "guppy_strain": ["LIVEBEARER_GENETICS"], "community_fish": ["COMMUNITY_FISH"],
     "cichlids": ["CICHLIDS"], "puffers": ["PUFFERS"], "barbs_loaches": ["BARBS_AND_LOACHES"], "gouramis": ["GOURAMIS"],
     "critters": ["INVERTEBRATES"], "frogs": ["FROGS"],

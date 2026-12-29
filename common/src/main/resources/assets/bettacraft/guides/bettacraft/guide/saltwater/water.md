@@ -28,6 +28,8 @@ item_ids:
   a bucket of sea water, a water bottle and salt a salt water bottle; the salt of other mods works too (Mekanism, AllTheOres,
   Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: the item tag
   `#bettacraft:salt`</Tech>).
+
+![The bottle of salt](../images/salt_bottle_item.png) ![The bucket of salt](../images/salt_bucket_item.png)
 * Right-click a tank with **sea salt**: one portion salts one bucket (1000 mB) of its water to sea water; **sneak** to put
   in as much as it takes to reach 35 ‰.
 

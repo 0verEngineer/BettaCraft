@@ -28,6 +28,8 @@ item_ids:
   ergeben einen Meerwassereimer, eine Wasserflasche und Salz eine Salzwasserflasche; das Salz anderer Mods geht auch (Mekanism,
   AllTheOres, Modern Industrialization, Create: Garnished, Herbs and Harvest, Refurbished Furniture, PetroChem<Tech>: der Item-Tag
   `#bettacraft:salt`</Tech>).
+
+![Die Flasche mit Salz](../images/salt_bottle_item.png) ![Der Eimer mit Salz](../images/salt_bucket_item.png)
 * Rechtsklick mit **Meersalz** auf ein Aquarium: eine Portion salzt einen Eimer (1000 mB) seines Wassers zu Meerwasser auf;
   **Schleichen** gibt so viel hinein, wie bis 35 ‰ fehlt.
 
