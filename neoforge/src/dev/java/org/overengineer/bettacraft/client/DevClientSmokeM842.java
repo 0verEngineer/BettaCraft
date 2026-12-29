@@ -40,6 +40,11 @@ import org.slf4j.LoggerFactory;
  * with every bottle (chance 1 for the picture).</li>
  * <li>{@code aquarist}: an aquarist whose tank lost water (tops it up: the tank menu's water target), a larva tub in a basement 6
  * blocks below his workplace with a ladder (his range), a composter, and the exact message when no food suits the tank.</li>
+ * <li>{@code paludarium} (after {@code aquarist}, his workplace): a paludarium and a terrarium with a pool topped up by him from every
+ * source (automatic, the menu's target, a level sensor, the fill mark): the land stays dry; pictures from outside and the water tab
+ * (English and German at GUI scale 4 for the handbook).</li>
+ * <li>{@code canister}: the water canister set down as a block, bottles filled from it, the crafting grid (bottles filled, bottles
+ * poured in).</li>
  * <li>{@code doors}: an open door on his way is shut behind him.</li>
  * <li>{@code jei} (NeoForge with JEI): the recipes of betta pellets (any protein) and of a bucket of salt.</li>
  * </ul>
@@ -58,9 +63,10 @@ final class DevClientSmokeM842 {
     private volatile BlockPos base;
     private volatile java.util.UUID aquarist;
     private volatile net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnaceBe;
+    private volatile BlockPos aquaristBase;
 
     DevClientSmokeM842() {
-        parts = new LinkedHashSet<>(List.of(System.getProperty("bettacraft.smoketest.m842parts", "items,furnace,water,aquarist,doors,jei").split(",")));
+        parts = new LinkedHashSet<>(List.of(System.getProperty("bettacraft.smoketest.m842parts", "items,furnace,water,aquarist,paludarium,canister,doors,jei").split(",")));
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.guiScale().set(2);
@@ -77,6 +83,8 @@ final class DevClientSmokeM842 {
         if (parts.contains("furnace")) furnace();
         if (parts.contains("water")) water();
         if (parts.contains("aquarist")) aquarist();
+        if (parts.contains("paludarium")) paludarium();
+        if (parts.contains("canister")) canister();
         if (parts.contains("doors")) doors();
         if (parts.contains("jei")) jei();
         then(1, () -> server(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE)));
@@ -145,6 +153,11 @@ final class DevClientSmokeM842 {
         then(15, () -> shot("items_salt_bottle"));
         then(1, () -> {
             int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            mouseTo((w - 176) / 2 + 8 + 18 + 8, (h - 166) / 2 + 142 + 8); // the bucket of salt
+        });
+        then(15, () -> shot("items_salt_bucket"));
+        then(1, () -> {
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
             mouseTo((w - 176) / 2 + 8 + 18 * 2 + 8, (h - 166) / 2 + 142 + 8); // the canister
         });
         then(15, () -> shot("items_canister"));
@@ -178,6 +191,7 @@ final class DevClientSmokeM842 {
         then(1, () -> server(p -> {
             if (furnaceBe != null) p.openMenu(furnaceBe);
         }));
+        then(2, () -> mouseTo(2, 2));
         then(20, () -> {
             if (mc.screen == null) problem("the furnace menu did not open");
             shot("furnace_menu");
@@ -197,6 +211,7 @@ final class DevClientSmokeM842 {
                 if (!out.is(ModItems.SEA_SALT.get()) || out.getCount() != 4) problem("a bucket of salt should give 4 sea salt: " + out);
             }
         }));
+        then(2, () -> mouseTo(2, 2));
         then(20, () -> shot("crafting_salt_bucket"));
         then(1, () -> server(p -> {
             if (p.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu cm) cm.getSlot(1).set(ItemStack.EMPTY);
@@ -248,6 +263,7 @@ final class DevClientSmokeM842 {
         then(1, () -> server(p -> {
             ServerLevel level = p.level();
             base = new BlockPos(110, p.blockPosition().getY() + 10, 40); // raised: the basement must stay above the bottom of the flat world
+            aquaristBase = base;
             clear(level, base.offset(-10, -8, -8), base.offset(14, 6, 14), base.getY());
             for (BlockPos q : BlockPos.betweenClosed(base.offset(-10, -1, -8), base.offset(14, -1, 14))) level.setBlock(q, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
             for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) level.setBlockAndUpdate(base.offset(5 + x, -1, z), Blocks.WATER.defaultBlockState());
@@ -364,6 +380,207 @@ final class DevClientSmokeM842 {
         });
         then(30, () -> shot("tank_water_target"));
         then(1, () -> mc.setScreen(null));
+    }
+
+    // ------------------------------------------------------------------ paludarium (follow-up point 4)
+
+    /** A 4x3x3 tank of the player at {@code at} with a sand floor and dirt land from interior x {@code landFrom} on (30 blocks high). */
+    private static TankBlockEntity landTank(ServerLevel level, ServerPlayer p, BlockPos at, int landFrom, String name) {
+        for (int a = 0; a < 4; a++) for (int b = 0; b < 3; b++) for (int c = 0; c < 3; c++) {
+            BlockPos q = at.offset(a, b, c);
+            level.setBlockAndUpdate(q, ModBlocks.TANK.get().defaultBlockState());
+            org.overengineer.bettacraft.tank.TankMultiblock.onTankBlockAdded(level, q, null);
+        }
+        TankBlockEntity c = org.overengineer.bettacraft.tank.TankMultiblock.getController(level, at);
+        if (c == null) return null;
+        var r = org.overengineer.bettacraft.tank.interior.InteriorManager.ensureRegion(level, c);
+        ServerLevel in = org.overengineer.bettacraft.tank.interior.InteriorManager.interiorLevel(level.getServer());
+        for (int a = 0; a < r.sizeX(); a++) for (int b = 0; b < r.sizeZ(); b++)
+            org.overengineer.bettacraft.tank.interior.Substrate.set(in, new BlockPos(r.originX() + a, org.overengineer.bettacraft.tank.interior.InteriorRegion.FLOOR_Y,
+                    r.originZ() + b), Blocks.SAND.defaultBlockState(), false);
+        for (int a = landFrom; a < r.sizeX(); a++) for (int b = 0; b < r.sizeZ(); b++) for (int y = 0; y < 30; y++)
+            in.setBlock(r.toWorld(a, y, b), y == 29 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 3);
+        org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
+        c.getTank().setOwner(p.getUUID());
+        c.getTank().setName(name);
+        c.getTank().setWaterQuality(1F);
+        c.getTank().setLastWaterChange(level.getGameTime());
+        org.overengineer.bettacraft.aquarist.AquaristRecords.get(level.getServer()).noteTank(level, c);
+        return c;
+    }
+
+    /** The water a tank with land may hold with its land dry (the limit of a fixed paludarium). */
+    private static long waterPart(ServerLevel level, TankBlockEntity c) {
+        var t = c.getTank();
+        var was = t.tankMode();
+        t.setTankMode(org.overengineer.bettacraft.terrarium.TankModeSetting.PALUDARIUM);
+        c.limitMb = -1;
+        org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
+        long part = org.overengineer.bettacraft.terrarium.WaterLimit.maxWaterMb(level, c);
+        t.setTankMode(was);
+        c.limitMb = -1;
+        org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
+        return part;
+    }
+
+    private void paludarium() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            if (aquaristBase == null || !(level.getEntity(aquarist) instanceof AquaristEntity npc)) {
+                problem("paludarium: the aquarist part did not run");
+                return;
+            }
+            base = aquaristBase;
+            String[] names = {"Paludarium", "Terrarium"};
+            int[] land = {32, 3}; // half land; 61 of 64 interior columns land (over the 90 % of a terrarium)
+            for (int i = 0; i < 2; i++) {
+                BlockPos at = base.offset(-10 + 6 * i, 0, 10); // apart: a sensor beside one is beside no other; clear of his bed
+                TankBlockEntity c = landTank(level, p, at, land[i], names[i]);
+                if (c == null) {
+                    problem("no " + names[i]);
+                    continue;
+                }
+                var t = c.getTank();
+                long part = waterPart(level, c);
+                org.overengineer.bettacraft.tank.TankInteractions.changeWater(level, c, Math.max(250, part / 3), 0F);
+                org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
+                String what = names[i] + " (" + t.terrariumMode() + ", water part " + part + " of " + t.capacityMb() + ")";
+                if (t.terrariumMode() == null || !t.terrariumMode().hasLand()) problem(what + ": no land seen");
+                var auto = org.overengineer.bettacraft.tank.TankWaterTarget.of(level, c);
+                // automatic: up to the water part
+                long due = AquaristWork.topUpDue(level, npc, c);
+                BlockPos water = AquaristWork.nearWater(level, npc);
+                AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_WATER, t.id(), null, water));
+                AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.CHANGE_WATER, t.id()));
+                LOGGER.info("[smoketest] M84.2 {}: automatic target {}, due {}, topped up to {}", what, auto, due, t.waterMb());
+                if (auto.mb() > part) problem(what + ": automatic target over the land: " + auto);
+                if (t.waterMb() > part) problem(what + ": the land got wet: " + t.waterMb());
+                if (due <= 0 || t.waterMb() < auto.mb() - 250) problem(what + ": not topped up: due " + due + ", " + t.waterMb());
+                // the menu's target: over the land it is held at the water part
+                t.setWaterTarget(t.capacityMb());
+                long menu = org.overengineer.bettacraft.tank.TankWaterTarget.mb(level, c);
+                if (menu > part) problem(what + ": a menu target over the land: " + menu);
+                // a level sensor at 100 % beside the tank
+                BlockPos sensor = at.offset(-1, 0, 1);
+                t.setWaterTarget(-1);
+                level.setBlockAndUpdate(sensor, ModBlocks.LEVEL_SENSOR.get().defaultBlockState().setValue(org.overengineer.bettacraft.plumbing.WaterDeviceBlock.FACING, Direction.EAST));
+                if (level.getBlockEntity(sensor) instanceof org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity s) {
+                    s.setTarget(100);
+                    s.check(level);
+                    var st = org.overengineer.bettacraft.tank.TankWaterTarget.of(level, c);
+                    LOGGER.info("[smoketest] M84.2 {}: sensor target {}", what, st);
+                    if (st.source() != org.overengineer.bettacraft.tank.TankWaterTarget.Source.SENSOR || st.mb() > part) problem(what + ": sensor target " + st);
+                }
+                level.removeBlock(sensor, false);
+                // the fill mark of a filling by hand
+                t.setFillMark(t.capacityMb());
+                var mk = org.overengineer.bettacraft.tank.TankWaterTarget.of(level, c);
+                if (mk.source() != org.overengineer.bettacraft.tank.TankWaterTarget.Source.MARK || mk.mb() > part) problem(what + ": fill mark target " + mk);
+                t.setFillMark(-1);
+                // the paludarium keeps a menu target (half of its water part) for the picture of the water tab
+                if (i == 0) t.setWaterTarget(org.overengineer.bettacraft.tank.TankWaterTarget.roundUp(part / 2, t.capacityMb()));
+                c.setChanged();
+            }
+        }));
+        then(40, () -> mc.options.hideGui = true);
+        view("paludarium_front", -5.0, 3.4, 18.5, -5.0, 1.0, 11.0); // from behind: his bed stays out of the picture
+        view("paludarium_side", -14.5, 2.8, 11.5, -8.0, 1.0, 11.5);
+        then(1, () -> mc.options.hideGui = false);
+        // the water tab of the paludarium at GUI scale 4, English and German (the handbook)
+        for (String lang : new String[]{"en_us", "de_de"}) {
+            then(1, () -> quickLanguage(lang));
+            then(1, () -> {
+                mc.options.guiScale().set(4);
+                mc.resizeDisplay();
+            });
+            then(1, () -> server(p -> {
+                TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.serverLevel(), base.offset(-10, 0, 10));
+                if (tank == null) return;
+                p.teleportTo(base.getX() - 8.0, base.getY(), base.getZ() + 7.0);
+                org.overengineer.bettacraft.platform.Platform.get().openMenu(p, new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new org.overengineer.bettacraft.tank.menu.TankMenu(id, inv, tank),
+                        net.minecraft.network.chat.Component.translatable("gui.bettacraft.tank.title")), buf -> buf.writeBlockPos(tank.getBlockPos()));
+            }));
+            then(30, () -> {
+                if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.TankScreen ts)) {
+                    problem("the paludarium's menu did not open: " + mc.screen);
+                    return;
+                }
+                ts.selectTabForTest(5); // the tab Water
+                mouseTo(2, 2);
+            });
+            then(30, () -> shot("menu_water_target_" + lang.substring(0, 2) + "_gui4"));
+            then(1, () -> mc.setScreen(null));
+        }
+        then(1, () -> {
+            quickLanguage("en_us");
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+    }
+
+    private void quickLanguage(String code) {
+        mc.options.languageCode = code;
+        mc.getLanguageManager().setSelected(code);
+        mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+    }
+
+    // ------------------------------------------------------------------ canister (F20)
+
+    private void canister() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.serverLevel();
+            base = new BlockPos(70, p.blockPosition().getY(), 100);
+            clear(level, base.offset(-6, -1, -6), base.offset(8, 5, 8), base.getY());
+            BlockPos at = base;
+            level.setBlockAndUpdate(at, ModBlocks.PLACED_CANISTER.get().defaultBlockState().setValue(org.overengineer.bettacraft.containers.PlacedCanisterBlock.FACING, Direction.NORTH));
+            level.setBlockAndUpdate(at.east(), Blocks.CHEST.defaultBlockState());
+            if (!(level.getBlockEntity(at) instanceof org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity be)) {
+                problem("no placed canister");
+                return;
+            }
+            be.set(2000, org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN);
+            p.getInventory().clearContent();
+            ItemStack hand = org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, new ItemStack(Items.GLASS_BOTTLE, 3), p);
+            LOGGER.info("[smoketest] M84.2 canister: a bottle from the placed canister: hand {}, left {}", hand, be.water());
+            if (hand == null || hand.getCount() != 2 || be.water() != 1750) problem("the placed canister did not fill a bottle: " + hand + ", " + be.water());
+            p.getInventory().clearContent();
+        }));
+        then(10, () -> mc.options.hideGui = true);
+        view("canister_placed", 0.5, 1.6, -1.6, 0.6, 0.4, 0.5);
+        then(1, () -> mc.options.hideGui = false);
+        // the crafting grid: a full canister and three empty bottles; an empty canister and two salt water bottles
+        for (int k = 0; k < 2; k++) {
+            final int kk = k;
+            then(5, () -> server(p -> {
+                ServerLevel level = p.serverLevel();
+                BlockPos table = base.offset(3, 0, 0);
+                level.setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new net.minecraft.world.inventory.CraftingMenu(id, inv,
+                        net.minecraft.world.inventory.ContainerLevelAccess.create(level, table)), net.minecraft.network.chat.Component.translatable("container.crafting")));
+                if (!(p.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu cm)) return;
+                ItemStack can = new ItemStack(ModItems.WATER_CANISTER.get());
+                if (kk == 0) {
+                    org.overengineer.bettacraft.containers.WaterCanisterItem.set(can, 2000, org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN);
+                    cm.getSlot(1).set(can);
+                    for (int i = 0; i < 3; i++) cm.getSlot(4 + i).set(new ItemStack(Items.GLASS_BOTTLE));
+                } else {
+                    cm.getSlot(1).set(can);
+                    for (int i = 0; i < 2; i++) cm.getSlot(4 + i).set(new ItemStack(ModItems.SALT_WATER_BOTTLE.get()));
+                }
+                cm.slotsChanged(cm.getSlot(1).container);
+                ItemStack out = cm.getSlot(0).getItem();
+                LOGGER.info("[smoketest] M84.2 crafting the canister ({}): {}", kk == 0 ? "fill" : "pour", out);
+                if (kk == 0 && !out.is(Items.POTION)) problem("a canister and bottles should give a water bottle: " + out);
+                if (kk == 1 && (!out.is(ModItems.WATER_CANISTER.get()) || org.overengineer.bettacraft.containers.WaterCanisterItem.water(out) != 500))
+                    problem("an empty canister and two salt water bottles should give a canister of 500 mB: " + out);
+            }));
+            then(2, () -> mouseTo(2, 2));
+            then(20, () -> shot(kk == 0 ? "crafting_canister_fill" : "crafting_canister_pour"));
+            then(1, () -> server(p -> {
+                if (p.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu cm) for (int i = 1; i <= 9; i++) cm.getSlot(i).set(ItemStack.EMPTY);
+                p.closeContainer();
+            }));
+        }
     }
 
     // ------------------------------------------------------------------ doors (point 11)
