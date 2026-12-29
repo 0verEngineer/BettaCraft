@@ -290,6 +290,206 @@ public final class M842GameTests {
         h.succeed();
     }
 
+    /** A 3x3x3 tank at x,z of {@code owner} with sand in its interior and dirt land from interior x {@code landFrom} on (in the index). */
+    private static TankBlockEntity landTank(GameTestHelper h, int x, int z, java.util.UUID owner, int landFrom) {
+        TankBlockEntity c = CritterGameTests.tank(h, x, 1, z, 3, 3, 3, 0);
+        var r = org.overengineer.bettacraft.tank.interior.InteriorManager.ensureRegion(h.getLevel(), c);
+        ServerLevel in = org.overengineer.bettacraft.tank.interior.InteriorManager.interiorLevel(h.getLevel().getServer());
+        for (int a = 0; a < r.sizeX(); a++) for (int b = 0; b < r.sizeZ(); b++)
+            org.overengineer.bettacraft.tank.interior.Substrate.set(in, new BlockPos(r.originX() + a, org.overengineer.bettacraft.tank.interior.InteriorRegion.FLOOR_Y,
+                    r.originZ() + b), Blocks.SAND.defaultBlockState(), false);
+        for (int a = landFrom; a < r.sizeX(); a++) for (int b = 0; b < r.sizeZ(); b++) for (int y = 0; y < 30; y++)
+            in.setBlock(r.toWorld(a, y, b), Blocks.DIRT.defaultBlockState(), 3);
+        org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(h.getLevel(), c);
+        c.getTank().setOwner(owner);
+        c.getTank().setWaterQuality(1F);
+        org.overengineer.bettacraft.aquarist.AquaristRecords.get(h.getLevel().getServer()).noteTank(h.getLevel(), c);
+        return c;
+    }
+
+    /**
+     * M84.2 follow-up (point 4): the top-up of a paludarium and of a terrarium with a water part, every source: automatic (up to the
+     * water part, the land stays dry), the target of the menu (above the water part: held at it; below: up to it), a level sensor, the
+     * fill mark; an aquarist trip never wets the land.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_topup_land", timeoutTicks = 300)
+    public static void paludariumTopUpEverySource(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            pool(h, 10, 10);
+            ServerLevel level = h.getLevel();
+            AquaristEntity npc = waterNpc(h, sp);
+            for (int landFrom : new int[]{24, 2}) { // a paludarium (half land), a terrarium with a pool (23 of 24 land, over the 90 % of a terrarium)
+                int x = landFrom == 24 ? 20 : 26;
+                TankBlockEntity c = landTank(h, x, 20, sp.getUUID(), landFrom);
+                TankData t = c.getTank();
+                TankModeGameTests.set(h, c, TankModeSetting.PALUDARIUM);
+                long part = org.overengineer.bettacraft.terrarium.WaterLimit.maxWaterMb(level, c); // the water that leaves the land dry
+                TankModeGameTests.set(h, c, TankModeSetting.AUTO);
+                TankInteractions.changeWater(level, c, Math.max(TankWaterTarget.BOTTLE_MB, part / 3));
+                org.overengineer.bettacraft.terrarium.TankClimate.refreshMode(level, c);
+                String what = t.terrariumMode() + " (land from " + landFrom + ")";
+                check(t.terrariumMode().hasLand(), "a tank with land: " + what);
+                check(landFrom == 24 || t.terrariumMode() == org.overengineer.bettacraft.terrarium.TerrariumMode.TERRARIUM, "a terrarium: " + what);
+                t.setLastWaterChange(level.getGameTime());
+                // automatic
+                var target = TankWaterTarget.of(level, c);
+                check(target.source() == TankWaterTarget.Source.AUTO && target.mb() <= part && target.mb() > part - 2 * TankWaterTarget.BOTTLE_MB,
+                        what + ": automatic target = the water part: " + target + " (part " + part + ")");
+                check(AquaristWork.topUpDue(level, npc, c) > 0, what + ": a top-up is due");
+                trip(h, npc, c);
+                check(t.waterMb() <= part && t.waterMb() >= target.mb() - TankWaterTarget.BOTTLE_MB, what + ": up to the water part, the land dry: " + t.waterMb() + " of " + part);
+                // the menu: above the water part it is held at it; below it is the target
+                t.setWaterTarget(t.capacityMb());
+                check(TankWaterTarget.mb(level, c) <= part, what + ": a menu target over the land is held at the water part: " + TankWaterTarget.mb(level, c));
+                long half = TankWaterTarget.roundUp(part / 2, t.capacityMb());
+                t.setWaterTarget(half);
+                TankInteractions.changeWater(level, c, -(t.waterMb() - part / 4));
+                t.setAquaristDone("water_top_up", Long.MIN_VALUE);
+                trip(h, npc, c);
+                check(t.waterMb() <= half && t.waterMb() > part / 4, what + ": up to the menu target: " + t.waterMb() + " target " + half);
+                t.setWaterTarget(-1);
+                // a level sensor (100 %): held at the water part
+                BlockPos sensorAt = new BlockPos(x - 1, 1, 21);
+                h.setBlock(sensorAt, ModBlocks.LEVEL_SENSOR.get().defaultBlockState().setValue(org.overengineer.bettacraft.plumbing.WaterDeviceBlock.FACING, Direction.EAST));
+                if (level.getBlockEntity(h.absolutePos(sensorAt)) instanceof org.overengineer.bettacraft.plumbing.LevelSensorBlockEntity s) {
+                    s.setTarget(100);
+                    s.check(level);
+                    var st = TankWaterTarget.of(level, c);
+                    check(st.source() == TankWaterTarget.Source.SENSOR && st.mb() <= part, what + ": the sensor's target, at most the water part: " + st);
+                } else check(false, "no level sensor");
+                h.setBlock(sensorAt, Blocks.AIR);
+                // the fill mark (the level after a filling by hand)
+                t.setFillMark(t.capacityMb());
+                var mk = TankWaterTarget.of(level, c);
+                check(mk.source() == TankWaterTarget.Source.MARK && mk.mb() <= part, what + ": the fill mark, at most the water part: " + mk);
+                t.setFillMark(-1);
+                check(TankWaterTarget.of(level, c).source() == TankWaterTarget.Source.AUTO, what + ": automatic again");
+            }
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    // ------------------------------------------------------------------ F20: bottles from the water canister
+
+    /**
+     * F20 d: sneak + right-click sets the canister down with its water; a glass bottle takes a bottle of it, a bottle of the same water
+     * goes back in, another water is refused, an empty bucket takes a bucket, a water bucket goes in; broken it drops the canister with
+     * its water (one, no more); sneaking with an empty hand picks it up. Off: it is not set down.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_canister_block", timeoutTicks = 100)
+    public static void placedCanisterFillsBottles(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        var PLAIN = WaterFill.Kind.PLAIN;
+        ServerPlayer p = MockPlayers.serverPlayer(h);
+        p.getAbilities().instabuild = false;
+        p.moveTo(h.absoluteVec(new Vec3(4.5, 2.6, 4.5)), 0F, 90F);
+        p.setShiftKeyDown(true);
+        ItemStack can = new ItemStack(ModItems.WATER_CANISTER.get());
+        WaterCanisterItem.set(can, 1000, PLAIN);
+        p.setItemInHand(InteractionHand.MAIN_HAND, can);
+        BlockPos floor = h.absolutePos(new BlockPos(4, 0, 4)), at = floor.above();
+        can.useOn(new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false)));
+        check(h.getLevel().getBlockState(at).is(ModBlocks.PLACED_CANISTER.get()), "set down: " + h.getLevel().getBlockState(at));
+        check(p.getMainHandItem().isEmpty(), "the canister left the hand: " + p.getMainHandItem());
+        var be = (org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity) h.getLevel().getBlockEntity(at);
+        check(be != null && be.water() == 1000 && be.kind() == PLAIN, "its water: " + (be == null ? null : be.water()));
+        p.setShiftKeyDown(false);
+        ItemStack hand = org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, new ItemStack(Items.GLASS_BOTTLE, 3), p);
+        check(hand != null && hand.is(Items.GLASS_BOTTLE) && hand.getCount() == 2 && count(p, Items.POTION) == 1 && be.water() == 750, "a bottle filled: " + hand + ", " + be.water());
+        hand = org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, WaterFill.bottle(PLAIN), p);
+        check(hand != null && hand.is(Items.GLASS_BOTTLE) && be.water() == 1000, "a bottle poured back: " + hand + ", " + be.water());
+        check(org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, WaterFill.bottle(WaterFill.Kind.SWAMP), p) == null && be.water() == 1000, "no other water");
+        hand = org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, new ItemStack(Items.BUCKET), p);
+        check(hand != null && hand.is(Items.WATER_BUCKET) && be.water() == 0, "a bucket filled: " + hand + ", " + be.water());
+        hand = org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, new ItemStack(Items.WATER_BUCKET), p);
+        check(hand != null && hand.is(Items.BUCKET) && be.water() == 1000, "a bucket poured in: " + hand + ", " + be.water());
+        check(org.overengineer.bettacraft.containers.PlacedCanisterBlock.use(be, new ItemStack(ModItems.SEA_WATER_BUCKET.get()), p) == null, "no sea water into plain water");
+        // broken: one canister with its water
+        h.getLevel().destroyBlock(at, true);
+        var drops = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2));
+        int cans = 0, water = 0;
+        for (var e : drops) if (e.getItem().is(ModItems.WATER_CANISTER.get())) {
+            cans += e.getItem().getCount();
+            water += WaterCanisterItem.water(e.getItem());
+            e.discard();
+        }
+        check(cans == 1 && water == 1000, "broken: one canister with its water: " + cans + ", " + water);
+        // off: not set down
+        switchOff(h, Feature.CANISTER_BOTTLES);
+        p.setShiftKeyDown(true);
+        ItemStack can2 = new ItemStack(ModItems.WATER_CANISTER.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, can2);
+        can2.useOn(new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false)));
+        check(!h.getLevel().getBlockState(at).is(ModBlocks.PLACED_CANISTER.get()), "off: not set down");
+        h.succeed();
+    }
+
+    /**
+     * F20 e: the aquarist's round fills bottles from a canister in his chest (no water near him) and from one set down near his
+     * workplace; the drawing takes one glass bottle of his bag per bottle and the water from the canister; off: none.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_canister_npc", timeoutTicks = 200)
+    public static void aquaristFillsBottlesFromCanisters(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            ServerLevel level = h.getLevel();
+            TankBlockEntity tank = HiredAquaristGameTests.tank(h, 22, 22, sp.getUUID());
+            HiredAquaristGameTests.betta(h, tank, 84203);
+            M8412GameTests.bench(h, M8412GameTests.BENCH);
+            M8412GameTests.bench(h, M8412GameTests.BENCH.east());
+            IItemHandler chest = HiredAquaristGameTests.chest(h);
+            ItemStack swamp = new ItemStack(ModItems.WATER_CANISTER.get());
+            WaterCanisterItem.set(swamp, 2000, WaterFill.Kind.SWAMP);
+            HiredAquaristGameTests.put(chest, swamp);
+            for (ItemStack s : M8412GameTests.all()) HiredAquaristGameTests.put(chest, s);
+            BlockPos placed = new BlockPos(7, 1, 6);
+            h.setBlock(placed, ModBlocks.PLACED_CANISTER.get().defaultBlockState());
+            var be = (org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity) level.getBlockEntity(h.absolutePos(placed));
+            be.set(1000, WaterFill.Kind.PLAIN);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            var counts = org.overengineer.bettacraft.aquarist.AquaristCook.canisterBottles(level, npc);
+            check(counts.getOrDefault(WaterFill.Kind.SWAMP, 0) == 8 && counts.getOrDefault(WaterFill.Kind.PLAIN, 0) == 4, "the bottles of his canisters: " + counts);
+            AquaristFood.Need n = AquaristFood.due(level, npc);
+            check(n != null && n.plan() != null && !n.plan().canisterFills.isEmpty(), "the round fills bottles from canisters (no water near): " + (n == null ? null : n.plan()));
+            // the drawing
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            npc.bag().setStackInSlot(0, new ItemStack(Items.GLASS_BOTTLE, 6));
+            int got = org.overengineer.bettacraft.aquarist.AquaristCook.drawFromCanisters(level, npc, WaterFill.Kind.PLAIN, 6);
+            check(got == 4 && be.water() == 0, "four bottles from the set down canister: " + got + ", left " + be.water());
+            got = org.overengineer.bettacraft.aquarist.AquaristCook.drawFromCanisters(level, npc, WaterFill.Kind.SWAMP, 2);
+            int glass = 0, plainB = 0, swampB = 0, cans = 0, left = 0;
+            for (int i = 0; i < npc.bag().getSlots(); i++) {
+                ItemStack s = npc.bag().getStackInSlot(i);
+                if (s.is(Items.GLASS_BOTTLE)) glass += s.getCount();
+                if (WaterFill.bottleKind(s) == WaterFill.Kind.PLAIN) plainB += s.getCount();
+                if (WaterFill.bottleKind(s) == WaterFill.Kind.SWAMP) swampB += s.getCount();
+            }
+            for (int i = 0; i < chest.getSlots(); i++) if (chest.getStackInSlot(i).is(ModItems.WATER_CANISTER.get())) {
+                cans++;
+                left += WaterCanisterItem.water(chest.getStackInSlot(i));
+            }
+            check(got == 2 && glass == 0 && plainB == 4 && swampB == 2, "his bottles: glass " + glass + ", plain " + plainB + ", swamp " + swampB);
+            check(cans == 1 && left == 1500, "the canister stays in his chest with less water: " + cans + ", " + left);
+            switchOff(h, Feature.CANISTER_BOTTLES);
+            check(org.overengineer.bettacraft.aquarist.AquaristCook.canisterBottles(level, npc).isEmpty(), "off: no canister water");
+            npc.bag().setStackInSlot(0, new ItemStack(Items.GLASS_BOTTLE, 2));
+            check(org.overengineer.bettacraft.aquarist.AquaristCook.drawFromCanisters(level, npc, WaterFill.Kind.SWAMP, 2) == 0, "off: no drawing");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
     // ------------------------------------------------------------------ point 4: the food message
 
     /** F6 a: what the animals want, by kind; a bag with only crickets at a betta tank: the tank is named and logged, nothing fed. */
@@ -305,6 +505,13 @@ public final class M842GameTests {
             String wants = AquaristWork.wants(List.of(betta), List.of()).getString();
             check(wants.contains("1 ") && wants.contains(betta.getType().getDescription().getString()) && wants.contains(new ItemStack(ModItems.BETTA_PELLETS.get()).getHoverName().getString()),
                     "1 betta wants pellets ...: " + wants);
+            // singular and plural (M84.2 follow-up): the keys, the count and the name for several
+            var one = (net.minecraft.network.chat.contents.TranslatableContents) AquaristWork.wants(List.of(betta), List.of()).getSiblings().getFirst().getContents();
+            check(one.getKey().equals("message.bettacraft.aquarist.wants.one"), "one betta: " + one.getKey());
+            var many = (net.minecraft.network.chat.contents.TranslatableContents) AquaristWork.wants(List.of(betta, betta, betta), List.of()).getSiblings().getFirst().getContents();
+            check(many.getKey().equals("message.bettacraft.aquarist.wants.many") && Integer.valueOf(3).equals(many.getArgs()[0])
+                    && many.getArgs()[3] instanceof net.minecraft.network.chat.Component n && n.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                    && tc.getKey().equals("bettacraft.wants_name.bettacraft.betta"), "three bettas: " + many);
             AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
             for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
             npc.bag().setStackInSlot(0, new ItemStack(ModItems.CRICKETS.get(), 8));
