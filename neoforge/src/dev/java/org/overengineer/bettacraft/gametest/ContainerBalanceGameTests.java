@@ -158,6 +158,114 @@ public final class ContainerBalanceGameTests {
         h.succeed();
     }
 
+    /** A water canister with {@code mb} of {@code kind}. */
+    static ItemStack canister(int mb, org.overengineer.bettacraft.containers.WaterFill.Kind kind) {
+        ItemStack c = new ItemStack(ModItems.WATER_CANISTER.get());
+        org.overengineer.bettacraft.containers.WaterCanisterItem.set(c, mb, kind);
+        return c;
+    }
+
+    /** The grid of a canister and {@code bottles} (3 x 3, the canister first). */
+    private static CraftingInput grid(ItemStack can, List<ItemStack> bottles) {
+        List<ItemStack> g = new ArrayList<>();
+        g.add(can);
+        g.addAll(bottles);
+        while (g.size() < 9) g.add(ItemStack.EMPTY);
+        return CraftingInput.of(3, 3, g);
+    }
+
+    /** Glass bottles (empty and filled) and canisters of a crafting: in, result, remainders; true when both stay the same. */
+    private static String balance(CraftingInput in, ItemStack result, List<ItemStack> rest) {
+        int glassIn = 0, glassOut = 0, canIn = 0, canOut = 0, waterIn = 0, waterOut = 0;
+        for (int i = 0; i < in.size(); i++) {
+            ItemStack s = in.getItem(i);
+            glassIn += of(s)[0];
+            if (s.is(ModItems.WATER_CANISTER.get())) {
+                canIn++;
+                waterIn += org.overengineer.bettacraft.containers.WaterCanisterItem.water(s);
+            } else if (org.overengineer.bettacraft.containers.WaterFill.bottleKind(s) != null) waterIn += 250;
+        }
+        List<ItemStack> outs = new ArrayList<>(rest);
+        outs.add(result);
+        for (ItemStack s : outs) {
+            glassOut += of(s)[0];
+            if (s.is(ModItems.WATER_CANISTER.get())) {
+                canOut += s.getCount();
+                waterOut += org.overengineer.bettacraft.containers.WaterCanisterItem.water(s);
+            } else if (org.overengineer.bettacraft.containers.WaterFill.bottleKind(s) != null) waterOut += 250 * s.getCount();
+        }
+        return glassIn == glassOut && canIn == canOut && waterIn == waterOut ? null
+                : "glass " + glassIn + " -> " + glassOut + ", canisters " + canIn + " -> " + canOut + ", water " + waterIn + " -> " + waterOut + " mB";
+    }
+
+    /**
+     * M84.2 (F20 c): the water canister and glass bottles in a crafting grid: 1 to 8 empty bottles are filled (as far as the water
+     * goes), filled bottles are poured in (if all fit, one kind); no bottle, canister or water is made or lost; off: no recipe.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_canister_grid", timeoutTicks = 100)
+    public static void canisterFillsAndEmptiesBottles(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var PLAIN = org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN;
+        var SWAMP = org.overengineer.bettacraft.containers.WaterFill.Kind.SWAMP;
+        var SALT = org.overengineer.bettacraft.containers.WaterFill.Kind.SALT;
+        List<String> bad = new ArrayList<>();
+        // filling: a full canister fills 1..8 bottles of its water
+        for (var kind : List.of(PLAIN, SWAMP, SALT)) for (int n = 1; n <= 8; n++) {
+            List<ItemStack> bottles = new ArrayList<>();
+            for (int i = 0; i < n; i++) bottles.add(new ItemStack(Items.GLASS_BOTTLE));
+            CraftingInput in = grid(canister(2000, kind), bottles);
+            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            if (r.isEmpty()) {
+                bad.add(kind + " x" + n + ": no recipe");
+                continue;
+            }
+            ItemStack result = r.get().value().assemble(in, level.registryAccess());
+            List<ItemStack> rest = r.get().value().getRemainingItems(in);
+            if (org.overengineer.bettacraft.containers.WaterFill.bottleKind(result) != kind) bad.add(kind + " x" + n + ": result " + result);
+            String b = balance(in, result, rest);
+            if (b != null) bad.add(kind + " x" + n + ": " + b);
+            long left = rest.stream().filter(s -> s.is(ModItems.WATER_CANISTER.get())).mapToInt(org.overengineer.bettacraft.containers.WaterCanisterItem::water).sum();
+            if (left != 2000 - 250L * n) bad.add(kind + " x" + n + ": the canister keeps " + left);
+        }
+        // not enough water, a full canister, two kinds, another water than the canister's: no crafting
+        List<CraftingInput> none = List.of(
+                grid(canister(500, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE), new ItemStack(Items.GLASS_BOTTLE), new ItemStack(Items.GLASS_BOTTLE))),
+                grid(canister(0, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE))),
+                grid(canister(1900, PLAIN), List.of(org.overengineer.bettacraft.containers.WaterFill.bottle(PLAIN))),
+                grid(canister(250, SALT), List.of(org.overengineer.bettacraft.containers.WaterFill.bottle(SWAMP))),
+                grid(canister(0, PLAIN), List.of(org.overengineer.bettacraft.containers.WaterFill.bottle(SWAMP), org.overengineer.bettacraft.containers.WaterFill.bottle(SALT))),
+                grid(canister(1000, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE), org.overengineer.bettacraft.containers.WaterFill.bottle(PLAIN))));
+        for (int i = 0; i < none.size(); i++) {
+            var in = none.get(i);
+            if (level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level)
+                    .filter(r -> r.value() instanceof org.overengineer.bettacraft.containers.CanisterBottleRecipe).isPresent()) bad.add("case " + i + " crafts");
+        }
+        // emptying: bottles of one water into an empty or a same canister
+        for (var kind : List.of(PLAIN, SWAMP, SALT)) for (int start : new int[]{0, 1000}) {
+            List<ItemStack> bottles = new ArrayList<>();
+            for (int i = 0; i < 4; i++) bottles.add(org.overengineer.bettacraft.containers.WaterFill.bottle(kind));
+            CraftingInput in = grid(canister(start, kind), bottles);
+            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            if (r.isEmpty()) {
+                bad.add("pour " + kind + " into " + start + ": no recipe");
+                continue;
+            }
+            ItemStack result = r.get().value().assemble(in, level.registryAccess());
+            List<ItemStack> rest = r.get().value().getRemainingItems(in);
+            if (!result.is(ModItems.WATER_CANISTER.get()) || org.overengineer.bettacraft.containers.WaterCanisterItem.water(result) != start + 1000
+                    || org.overengineer.bettacraft.containers.WaterCanisterItem.kind(result) != kind) bad.add("pour " + kind + " into " + start + ": result " + result);
+            String b = balance(in, result, rest);
+            if (b != null) bad.add("pour " + kind + " into " + start + ": " + b);
+        }
+        check(bad.isEmpty(), "canister and bottles: " + bad);
+        boolean was = org.overengineer.bettacraft.config.Features.own(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES);
+        org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES, false);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES, was));
+        CraftingInput in = grid(canister(2000, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE)));
+        check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level).isEmpty(), "off: no crafting");
+        h.succeed();
+    }
+
     /** F18: water bucket + salt = sea water; the water bucket's bucket is in the result, not given back as well; a bottle of salt gives its bottle. */
     @GameTest(template = EMPTY, batch = "bettacraft_m842_containers", timeoutTicks = 100)
     public static void seaWaterBucketGivesNoSecondBucket(GameTestHelper h) {

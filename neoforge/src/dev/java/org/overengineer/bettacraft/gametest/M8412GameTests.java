@@ -44,7 +44,7 @@ public final class M8412GameTests {
         if (!ok) throw new GameTestAssertException(what);
     }
 
-    private static void bench(GameTestHelper h, BlockPos p) {
+    static void bench(GameTestHelper h, BlockPos p) {
         h.getLevel().setBlockAndUpdate(h.absolutePos(p), ModBlocks.FOOD_BENCH.get().getStateForPlacement(
                 new net.minecraft.world.item.context.DirectionalPlaceContext(h.getLevel(), h.absolutePos(p), net.minecraft.core.Direction.DOWN, ItemStack.EMPTY,
                         net.minecraft.core.Direction.UP)));
