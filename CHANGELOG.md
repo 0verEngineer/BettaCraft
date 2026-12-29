@@ -72,7 +72,7 @@ version as release notes.
   bottles (250 mB each; it stays in the grid with less water) or takes the water of bottles of its kind (the empty bottles stay);
   sneak + right-click sets it down as a small block: right-click it with a bottle or a bucket to fill or empty them, sneak with an
   empty hand to pick it up, broken it keeps its water. The aquarist fills the bottles of his food making from canisters in his
-  chests and set down near his workplace. The bottle always gets the canister's water (plain, swamp or salt), no bottle is lost or
+  chests and set down near his workplace, and without water near him he tops tanks up from them in whole bottles. The bottle always gets the canister's water (plain, swamp or salt), no bottle is lost or
   made. A quest "Two Buckets to Go".
 - **The aquarist tops up the water** (`features.aquaristNpc.topUp`): once a day every tank to its **water target**, with plain
   water (also a salt tank). The Water tab of the tank menu shows the target and sets it: automatic (full; a paludarium or terrarium

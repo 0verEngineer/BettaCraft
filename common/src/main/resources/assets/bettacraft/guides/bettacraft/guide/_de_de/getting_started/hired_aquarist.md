@@ -128,7 +128,7 @@ solange er einen Weg dorthin findet:
 | [Daphnien-Fass](../food/daphnia_barrel.md), [Tubifex-Zuchtschale](../food/tubifex_dish.md) | Wasser, Ansatz, Futter (Hefe craftet er, Grünwasser setzt er an), ernten |
 | Ofen, Räucherofen | getrockneter Seetang, Mückenlarven, Salz (Stufe 3) |
 | Komposter | Pflanzenreste hinein, Knochenmehl heraus (<Setting key="features.aquaristNpc.plantFood"/>) |
-| Wasserkanister (abgestellt oder in seinen Kisten) | füllt die Flaschen seiner Futterherstellung mit seinem Wasser, bevor er zum Wasser geht (<Setting key="features.liveFood.canisterBottles"/>) |
+| Wasserkanister (abgestellt oder in seinen Kisten) | füllt die Flaschen seiner Futterherstellung mit seinem Wasser, bevor er zum Wasser geht; ohne Wasser in der Nähe füllt er damit Becken in ganzen Flaschen nach (<Setting key="features.liveFood.canisterBottles"/>) |
 | Wasser | Flaschen und Eimer für das Futter, Wasser für die Becken |
 
 * **Pflanzenreste:** Was er schneidet, kommt in seine Pflanzenkiste. Bei der Futterherstellung nimmt er auch daraus (die Sorte,

@@ -490,6 +490,34 @@ public final class M842GameTests {
         }
     }
 
+    /** F20 e: without water near him he tops a tank up in bottles from a water canister set down near his workplace (whole bottles). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_canister_topup", timeoutTicks = 200)
+    public static void aquaristTopsUpFromACanister(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity c = HiredAquaristGameTests.tank(h, 20, 20, sp.getUUID());
+            HiredAquaristGameTests.betta(h, c, 84204);
+            TankData t = c.getTank();
+            long cap = t.capacityMb();
+            t.setLastWaterChange(h.getLevel().getGameTime());
+            TankInteractions.changeWater(h.getLevel(), c, -750);
+            BlockPos placed = new BlockPos(7, 1, 6);
+            h.setBlock(placed, ModBlocks.PLACED_CANISTER.get().defaultBlockState());
+            var be = (org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(placed));
+            be.set(1000, WaterFill.Kind.PLAIN);
+            AquaristEntity npc = waterNpc(h, sp);
+            check(AquaristWork.topUpDue(h.getLevel(), npc, c) > 0, "a top-up is due");
+            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_WATER, t.id(), null, null));
+            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.CHANGE_WATER, t.id()));
+            check(t.waterMb() == cap && be.water() == 250, "three bottles from the canister: tank " + t.waterMb() + " of " + cap + ", canister " + be.water());
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
     // ------------------------------------------------------------------ point 4: the food message
 
     /** F6 a: what the animals want, by kind; a bag with only crickets at a betta tank: the tank is named and logged, nothing fed. */
