@@ -151,6 +151,8 @@
 	"quest.3430A4A0B81203DE.quest_desc": ["{\"translate\":\"quest.bettacraft.swamp_water.desc\"}"],
 	"quest.3862216ED34872FD.title": "{\"translate\":\"quest.bettacraft.mosquito_larvae.title\"}",
 	"quest.3862216ED34872FD.quest_desc": ["{\"translate\":\"quest.bettacraft.mosquito_larvae.desc\"}"],
+	"quest.6A4C56DFD89D7B10.title": "{\"translate\":\"quest.bettacraft.water_canister.title\"}",
+	"quest.6A4C56DFD89D7B10.quest_desc": ["{\"translate\":\"quest.bettacraft.water_canister.desc\"}"],
 	"quest.487074730F490CA1.title": "{\"translate\":\"quest.bettacraft.food_bred.title\"}",
 	"quest.487074730F490CA1.quest_desc": ["{\"translate\":\"quest.bettacraft.food_bred.desc\"}"],
 	"quest.50881BA3D01EA5FB.title": "{\"translate\":\"quest.bettacraft.cultures.title\"}",
