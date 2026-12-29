@@ -39,7 +39,8 @@ class LangCompletenessTest {
     /** Keys whose values are trade names (varieties, strains, patterns, colour forms): the same in German. */
     private static final List<String> TRADE_NAME_PREFIXES = List.of("variety.", "strain.", "pattern.", "form.", "shape.", "type.",
             "color.", "lb.bettacraft.pattern.", "lb.bettacraft.body.", "lb.bettacraft.locus.", "lb.bettacraft.tail_", "critter.bettacraft.look.",
-            "betta.bettacraft.species."); // M29 part c: Latin species names
+            "betta.bettacraft.species.", // M29 part c: Latin species names
+            "bettacraft.wants_name."); // M84.2: animal names (German keeps the singular, some are the same word)
     /** Values that are the same word in German (names, Latin genera, loan words used by German aquarists). */
     private static final Set<String> SAME_IN_GERMAN = Set.of(
             "bettacraft.configuration.journeyMap", "bettacraft.configuration.xaerosMinimap", "bettacraft.configuration.ftbChunks", // M53: mod names

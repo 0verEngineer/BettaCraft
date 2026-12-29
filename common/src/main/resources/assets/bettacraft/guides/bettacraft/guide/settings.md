@@ -928,6 +928,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Live food pump | `features.liveFood.pump` | true |
 | Culture jars on blocks | `features.liveFood.cultureJars` | true |
 | Plain water in swamps and seas | `features.liveFood.plainWater` | true |
+| Water canister and bottles | `features.liveFood.canisterBottles` | true |
 | Wild daphnia and tubifex | `features.liveFood.wildStarters` | true |
 | Hay infusion | `features.liveFood.hayInfusion` | true |
 | Food maker | `features.foodMachine.enabled` | true |

@@ -391,6 +391,10 @@ public final class ModBlocks {
     public static final DeferredBlock<org.overengineer.bettacraft.co2.BioCo2Block> BIO_CO2 = BLOCKS.register("bio_co2",
             () -> new org.overengineer.bettacraft.co2.BioCo2Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.NONE).strength(0.3F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    /** M84.2 (F20 d): a water canister set down as a block (no item of its own: it drops the canister with its water). */
+    public static final DeferredBlock<org.overengineer.bettacraft.containers.PlacedCanisterBlock> PLACED_CANISTER = BLOCKS.register("placed_water_canister",
+            () -> new org.overengineer.bettacraft.containers.PlacedCanisterBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(0.8F, 3.0F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
     public static final DeferredBlock<org.overengineer.bettacraft.co2.Co2CylinderBlock> CO2_CYLINDER = BLOCKS.register("co2_cylinder",
             () -> new org.overengineer.bettacraft.co2.Co2CylinderBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(1.5F, 6.0F).sound(SoundType.METAL).noOcclusion()));

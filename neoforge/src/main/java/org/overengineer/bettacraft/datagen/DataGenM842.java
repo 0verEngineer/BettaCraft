@@ -47,6 +47,18 @@ final class DataGenM842 {
         };
     }
 
+    /** F20 d: the placed water canister: a steel-capped plastic can with a handle and a spout (front: north). */
+    static void blockStates(net.neoforged.neoforge.client.model.generators.BlockStateProvider p) {
+        var m = p.models().getBuilder("placed_water_canister").texture("side", p.modLoc("block/water_canister_side"))
+                .texture("top", p.modLoc("block/water_canister_top")).texture("particle", p.modLoc("block/water_canister_side")).renderType("cutout");
+        m.element().from(4, 0, 5).to(12, 11, 11).allFaces((d, f) -> f.texture(d.getAxis().isVertical() ? "#top" : "#side")).end();
+        m.element().from(6, 11, 7).to(10, 12, 9).allFaces((d, f) -> f.texture("#top")).end();
+        m.element().from(5, 12, 7.5F).to(11, 14, 8.5F).allFaces((d, f) -> f.texture("#top")).end();
+        m.element().from(9.5F, 11, 5.5F).to(11, 13.5F, 7).allFaces((d, f) -> f.texture("#top")).end();
+        p.getVariantBuilder(org.overengineer.bettacraft.registry.ModBlocks.PLACED_CANISTER.get()).forAllStates(s -> net.neoforged.neoforge.client.model.generators.ConfiguredModel.builder()
+                .modelFile(m).rotationY(((int) s.getValue(org.overengineer.bettacraft.containers.PlacedCanisterBlock.FACING).toYRot() + 180) % 360).build());
+    }
+
     static void itemModels(ItemModelProvider p) {
         p.basicItem(ModItems.SALT_BOTTLE.get());
         p.basicItem(ModItems.SALT_BUCKET.get());
@@ -95,6 +107,9 @@ final class DataGenM842 {
     }
 
     static void recipes(RecipeOutput out, net.minecraft.advancements.Criterion<?> hasBottle) {
+        // F20 c: the water canister fills bottles and takes their water in a crafting grid
+        net.minecraft.data.recipes.SpecialRecipeBuilder.special(org.overengineer.bettacraft.containers.CanisterBottleRecipe::new)
+                .save(out, BettaCraft.id("canister_bottles").toString());
         // F8 c: plant trimmings start a hay infusion and an infusoria culture
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.HAY_INFUSION.get())
                 .requires(DataGenM841.waterBottle()).requires(ModTags.PLANT_TRIMMINGS)

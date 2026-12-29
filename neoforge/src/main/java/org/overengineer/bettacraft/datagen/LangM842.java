@@ -9,6 +9,31 @@ import java.util.function.BiConsumer;
 final class LangM842 {
     private LangM842() {}
 
+    /** The English names for several animals of a kind (the "want" sentence), from the singular names of our entities. */
+    static void wantsNames(java.util.Map<String, String> entityNames, BiConsumer<String, String> a) {
+        java.util.Map<String, String> fixed = java.util.Map.of("koi", "Koi", "hired_aquarist", "Hired Aquarists", "wild_critter", "Small Animals");
+        entityNames.forEach((key, name) -> {
+            String id = key.substring("entity.bettacraft.".length());
+            a.accept("bettacraft.wants_name.bettacraft." + id, fixed.getOrDefault(id, plural(name)));
+        });
+        java.util.Map<String, String> vanilla = new java.util.TreeMap<>(java.util.Map.of("axolotl", "Axolotls", "tropical_fish", "Tropical Fish",
+                "cod", "Cod", "salmon", "Salmon", "pufferfish", "Pufferfish", "turtle", "Turtles", "frog", "Frogs", "tadpole", "Tadpoles",
+                "dolphin", "Dolphins", "squid", "Squid"));
+        vanilla.put("glow_squid", "Glow Squid");
+        if (!vanilla.keySet().equals(org.overengineer.bettacraft.aquarist.AquaristWork.WANTS_NAMES_VANILLA))
+            throw new IllegalStateException("the vanilla names for several animals differ from AquaristWork.WANTS_NAMES_VANILLA");
+        vanilla.forEach((id, name) -> a.accept("bettacraft.wants_name.minecraft." + id, name));
+    }
+
+    /** English plural of an animal name: "fish" and names ending in s stay, "y" after a consonant becomes "ies", else "s" or "es". */
+    static String plural(String name) {
+        String l = name.toLowerCase(java.util.Locale.ROOT);
+        if (l.endsWith("fish") || l.endsWith("s") || l.endsWith("shrimp")) return name;
+        if (l.endsWith("y") && l.length() > 1 && "aeiou".indexOf(l.charAt(l.length() - 2)) < 0) return name.substring(0, name.length() - 1) + "ies";
+        if (l.endsWith("ch") || l.endsWith("sh") || l.endsWith("x")) return name + "es";
+        return name + "s";
+    }
+
     static void addAll(BiConsumer<String, String> a) {
         a.accept("item.bettacraft.salt_bottle", "Bottle of Salt");
         a.accept("item.bettacraft.salt_bucket", "Bucket of Salt");
@@ -20,9 +45,16 @@ final class LangM842 {
         a.accept("tooltip.bettacraft.water_canister.content", "%s: %s / %s mB");
         a.accept("tooltip.bettacraft.water_canister.empty", "Empty (holds %s mB)");
         a.accept("tooltip.bettacraft.water_canister.use", "Right-click water: fill a bucket's worth (plain water; sneak in a swamp or at sea: swamp or salt water). Right-click a tank: pour it in");
-        a.accept("info.bettacraft.water_canister", "Holds two buckets of water. Right-click water to fill a bucket's worth: plain water everywhere, also in a swamp and at sea; sneak there for swamp water or salt water. One kind of water at a time.\nRight-click a tank to pour a bucket's worth in, or another block to place it as water.\nStainless steel and plastic (dried kelp blocks while no mod has plastic).");
+        a.accept("info.bettacraft.water_canister", "Holds two buckets of water. Right-click water to fill a bucket's worth: plain water everywhere, also in a swamp and at sea; sneak there for swamp water or salt water. One kind of water at a time.\nRight-click a tank to pour a bucket's worth in, or another block to place it as water.\nBottles: in a crafting grid with up to eight empty bottles it fills them (250 mB each, the canister stays with less water); with bottles of water it takes their water (the empty bottles stay). Sneak + right-click a block to set it down: right-click it with a bottle or a bucket to fill or empty it, sneak + empty hand picks it up; broken, it keeps its water. The hired aquarist fills his bottles from canisters in his chests and near his workplace.\nStainless steel and plastic (dried kelp blocks while no mod has plastic).");
         a.accept("message.bettacraft.water_canister.filled", "%s: %s / %s mB");
         a.accept("message.bettacraft.water_canister.full", "The canister is full");
+        // F20: bottles from the canister (crafting grid, placed canister, the aquarist)
+        a.accept("tooltip.bettacraft.water_canister.bottles", "In a crafting grid with empty bottles: fills them (250 mB each); with bottles of water: takes their water. Sneak + right-click a block: set it down");
+        a.accept("block.bettacraft.placed_water_canister", "Water Canister");
+        a.accept("quest.bettacraft.water_canister.title", "Two Buckets to Go");
+        a.accept("quest.bettacraft.water_canister.desc", "Make a water canister: it carries two buckets of water, plain water also in swamps and at sea (sneak for swamp or salt water). Fill bottles from it in a crafting grid, or sneak + right-click to set it down and fill bottles at it; your hired aquarist uses it too.");
+        a.accept("message.bettacraft.placed_canister.empty_now", "Not enough water in the canister");
+        a.accept("message.bettacraft.placed_canister.no_swamp_bucket", "Swamp water does not go into a bucket: fill bottles");
         a.accept("message.bettacraft.water_canister.other_water", "The canister holds %s: empty it first");
         a.accept("gui.bettacraft.water_kind.plain", "Plain water");
         a.accept("gui.bettacraft.water_kind.swamp", "Swamp water");
@@ -36,7 +68,10 @@ final class LangM842 {
         a.accept("message.bettacraft.aquarist.complaint.no_food_for", "There is no food for %s in my chest. %s.");
         a.accept("log.bettacraft.aquarist.complaint.no_food_chest", "%s: there is no food in the chest");
         a.accept("message.bettacraft.aquarist.complaint.food_making_hint", " I make what I can myself; the bench says what I lack.");
-        a.accept("message.bettacraft.aquarist.wants.kind", "%s %s want %s");
+        // M84.2 follow-up: singular and plural ("1 Betta wants", "3 Bettas want"); %4$s is the name for several (bettacraft.wants_name.*)
+        a.accept("message.bettacraft.aquarist.wants.one", "%1$s %2$s wants %3$s");
+        a.accept("message.bettacraft.aquarist.wants.many", "%1$s %4$s want %3$s");
+        a.accept("message.bettacraft.aquarist.wants.many_other", "%1$s animals of the kind %2$s want %3$s");
         a.accept("message.bettacraft.aquarist.wants.more", "; and %s more kinds");
         a.accept("message.bettacraft.aquarist.wants.unknown", "food I do not know");
         a.accept("message.bettacraft.aquarist.wants.too_big", " (too big for them: %s)");

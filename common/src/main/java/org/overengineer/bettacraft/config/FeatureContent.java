@@ -157,6 +157,7 @@ public final class FeatureContent {
         if (id.equals("stone_cabinet")) out.add(Feature.STONE_CABINETS);
         if (id.startsWith("frag_from_")) out.add(Feature.CORALS);
         if (id.startsWith("sea_salt_from_")) out.add(Feature.MINERAL_SALT); // M84.1 (F3)
+        if (id.equals("canister_bottles")) out.add(Feature.CANISTER_BOTTLES); // M84.2 (F20 c)
         return minimal(out);
     }
 

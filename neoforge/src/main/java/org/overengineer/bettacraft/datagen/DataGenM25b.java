@@ -136,7 +136,7 @@ final class DataGenM25b {
     }
 
     static void blockTags(java.util.function.Function<net.minecraft.tags.TagKey<Block>, net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<Block>> tag) {
-        for (Block b : List.of(ModBlocks.CO2_CYLINDER.get(), ModBlocks.CO2_STATION.get(), ModBlocks.RO_UNIT.get()))
+        for (Block b : List.of(ModBlocks.CO2_CYLINDER.get(), ModBlocks.CO2_STATION.get(), ModBlocks.RO_UNIT.get(), ModBlocks.PLACED_CANISTER.get()))
             tag.apply(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE).add(b);
         tag.apply(ModTags.FLUE_GAS_SOURCES).add(Blocks.FURNACE, Blocks.SMOKER, Blocks.BLAST_FURNACE, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
     }

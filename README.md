@@ -115,7 +115,7 @@ Every feature in detail, with a picture for each kind of tank and animal: **[FEA
   to your tanks every day and feeds, changes water, scrapes algae, moves the young and breeds live food at a food bench, and recommends friends as the work
   grows (a team of up to three, each tank with one of them).
 - **For players and packs:** 412 handbook pages in English and German, 79 advancements, JEI / REI / EMI pages, an FTB
-  Quests chapter of 129 quests, 188 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
+  Quests chapter of 130 quests, 189 feature switches and presets, and a **debug log** with `/bettacraft report` for bug
   reports.
 
 </details>
@@ -261,7 +261,7 @@ switches it off (no request at all); a dedicated server never asks.
 
 ### Quest chapter
 
-The chapter **Bettacraft** has 129 quests in branches from the first tank: bettas and their
+The chapter **Bettacraft** has 130 quests in branches from the first tank: bettas and their
 breeding, water care, plants and the interior, live food, tankmates with the guppy genetics, shrimp, snails and frogs, the
 reef with reef fish and seahorses, terraria, paludaria and turtles, big animals, guests (axolotls, Minecraft pets, mobs in
 glass, animals of other mods), the technology (cabinet, aeration, lights, power regulator, pipes, stainless steel, water
@@ -335,6 +335,7 @@ A quest is shown while its switch is on and also those of the quests it depends 
 | `features.liveFood.cultures` | Cultures |
 | `features.liveFood.enabled` | Microscopic Menu, Wriggling, Food Farm |
 | `features.liveFood.enabled` + `features.breeding.enabled` + `features.bettas.enabled` | Free Swimming, All Grown Up, Designer Fish, Dynasty |
+| `features.liveFood.plainWater` | Two Buckets to Go |
 | `features.liveFood.pump` | Live Delivery |
 | `features.mobsInGlass.enabled` | Ship in a Bottle |
 | `features.monitors.enabled` | Control Room |
