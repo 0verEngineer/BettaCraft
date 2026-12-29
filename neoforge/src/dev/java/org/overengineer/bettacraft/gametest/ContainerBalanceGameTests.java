@@ -274,7 +274,7 @@ public final class ContainerBalanceGameTests {
         check(pages.size() == 6, "six examples: " + pages.size());
         for (var c : pages) {
             CraftingInput in = grid(c.inputs().get(0), List.of(c.inputs().get(1)));
-            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             check(r.isPresent(), "a recipe for " + c.inputs());
             ItemStack out = r.get().value().assemble(in, level.registryAccess());
             check(ItemStack.isSameItemSameComponents(out, c.result()), "the example's result " + c.result() + " is what it crafts: " + out);
