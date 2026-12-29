@@ -1,9 +1,7 @@
 package org.overengineer.bettacraft.containers;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,7 +40,7 @@ public class PlacedCanisterBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput input) {
+    protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter input) {
         super.applyImplicitComponents(input);
         Integer m = input.get(ModDataComponents.CANISTER_MB.get());
         Integer k = input.get(ModDataComponents.CANISTER_KIND.get());
@@ -60,24 +58,24 @@ public class PlacedCanisterBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        tag.remove("water");
-        tag.remove("kind");
+    public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput output) {
+        output.discard("water");
+        output.discard("kind");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putInt("water", mb);
-        tag.putInt("kind", kind.ordinal());
+    protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("water", mb);
+        output.putInt("kind", kind.ordinal());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
         WaterFill.Kind[] all = WaterFill.Kind.values();
-        int k = tag.getInt("kind");
-        mb = Math.max(0, Math.min(WaterCanisterItem.CAPACITY, tag.getInt("water")));
+        int k = input.getIntOr("kind", 0);
+        mb = Math.max(0, Math.min(WaterCanisterItem.CAPACITY, input.getIntOr("water", 0)));
         kind = k < 0 || k >= all.length ? WaterFill.Kind.PLAIN : all[k];
     }
 }
