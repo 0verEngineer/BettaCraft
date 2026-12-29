@@ -425,7 +425,7 @@ final class DevClientSmokeM842 {
 
     private void paludarium() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             if (aquaristBase == null || !(level.getEntity(aquarist) instanceof AquaristEntity npc)) {
                 problem("paludarium: the aquarist part did not run");
                 return;
@@ -482,39 +482,39 @@ final class DevClientSmokeM842 {
                 c.setChanged();
             }
         }));
-        then(40, () -> mc.options.hideGui = true);
+        then(40, () -> hideHud(true));
         view("paludarium_front", -5.0, 3.4, 18.5, -5.0, 1.0, 11.0); // from behind: his bed stays out of the picture
         view("paludarium_side", -14.5, 2.8, 11.5, -8.0, 1.0, 11.5);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
         // the water tab of the paludarium at GUI scale 4, English and German (the handbook)
         for (String lang : new String[]{"en_us", "de_de"}) {
             then(1, () -> quickLanguage(lang));
             then(1, () -> {
                 mc.options.guiScale().set(4);
-                mc.resizeDisplay();
+                mc.resizeGui();
             });
             then(1, () -> server(p -> {
-                TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.serverLevel(), base.offset(-10, 0, 10));
+                TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.level(), base.offset(-10, 0, 10));
                 if (tank == null) return;
                 p.teleportTo(base.getX() - 8.0, base.getY(), base.getZ() + 7.0);
                 org.overengineer.bettacraft.platform.Platform.get().openMenu(p, new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new org.overengineer.bettacraft.tank.menu.TankMenu(id, inv, tank),
                         net.minecraft.network.chat.Component.translatable("gui.bettacraft.tank.title")), buf -> buf.writeBlockPos(tank.getBlockPos()));
             }));
             then(30, () -> {
-                if (!(mc.screen instanceof org.overengineer.bettacraft.client.screen.TankScreen ts)) {
-                    problem("the paludarium's menu did not open: " + mc.screen);
+                if (!(mc.gui.screen() instanceof org.overengineer.bettacraft.client.screen.TankScreen ts)) {
+                    problem("the paludarium's menu did not open: " + mc.gui.screen());
                     return;
                 }
                 ts.selectTabForTest(5); // the tab Water
                 mouseTo(2, 2);
             });
             then(30, () -> shot("menu_water_target_" + lang.substring(0, 2) + "_gui4"));
-            then(1, () -> mc.setScreen(null));
+            then(1, () -> mc.gui.setScreen(null));
         }
         then(1, () -> {
             quickLanguage("en_us");
             mc.options.guiScale().set(2);
-            mc.resizeDisplay();
+            mc.resizeGui();
         });
     }
 
@@ -528,7 +528,7 @@ final class DevClientSmokeM842 {
 
     private void canister() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             base = new BlockPos(70, p.blockPosition().getY(), 100);
             clear(level, base.offset(-6, -1, -6), base.offset(8, 5, 8), base.getY());
             BlockPos at = base;
@@ -545,14 +545,14 @@ final class DevClientSmokeM842 {
             if (hand == null || hand.getCount() != 2 || be.water() != 1750) problem("the placed canister did not fill a bottle: " + hand + ", " + be.water());
             p.getInventory().clearContent();
         }));
-        then(10, () -> mc.options.hideGui = true);
+        then(10, () -> hideHud(true));
         view("canister_placed", 0.5, 1.6, -1.6, 0.6, 0.4, 0.5);
-        then(1, () -> mc.options.hideGui = false);
+        then(1, () -> hideHud(false));
         // the crafting grid: a full canister and three empty bottles; an empty canister and two salt water bottles
         for (int k = 0; k < 2; k++) {
             final int kk = k;
             then(5, () -> server(p -> {
-                ServerLevel level = p.serverLevel();
+                ServerLevel level = p.level();
                 BlockPos table = base.offset(3, 0, 0);
                 level.setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
                 p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new net.minecraft.world.inventory.CraftingMenu(id, inv,
