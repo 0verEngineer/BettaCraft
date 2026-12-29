@@ -631,15 +631,29 @@ final class DevClientSmokeM842 {
         }));
         then(10, () -> hideHud(true));
         view("door_open_before", 9.0, 3.0, 6.0, 12.5, 1.0, 10.5);
-        then(400, () -> server(p -> {
+        // F21 e: wait until he is really past the door (out of its box, at most 60 s), then a moment for the door
+        then(20, () -> pollDoor(120));
+        then(40, () -> server(p -> {
             var st = p.level().getBlockState(base.offset(12, 0, 10));
             boolean open = st.getValue(net.minecraft.world.level.block.DoorBlock.OPEN);
             AquaristEntity npc = p.level().getEntity(aquarist) instanceof AquaristEntity a ? a : null;
-            LOGGER.info("[smoketest] M84.2 door: open {}, aquarist at {}, opened {}", open, npc == null ? null : npc.blockPosition(), npc == null ? 0 : npc.doors.openedCount);
-            if (npc != null && npc.getX() > base.getX() + 13 && open) problem("the open door was not shut behind him");
+            LOGGER.info("[smoketest] M84.2 door: open {}, aquarist at {}, opened {}", open, npc == null ? null : npc.position(), npc == null ? 0 : npc.doors.openedCount);
+            if (!pastDoor) problem("the aquarist never got past the door");
+            else if (open) problem("the open door was not shut behind him");
         }));
         view("door_shut_after", 9.0, 3.0, 6.0, 12.5, 1.0, 10.5);
         then(1, () -> hideHud(false));
+    }
+
+    private volatile boolean pastDoor;
+
+    /** F21 e: polls every 10 ticks whether the aquarist is past the door (x beyond its block and his box), up to {@code left} times. */
+    private void pollDoor(int left) {
+        server(p -> {
+            AquaristEntity npc = p.level().getEntity(aquarist) instanceof AquaristEntity a ? a : null;
+            pastDoor = npc != null && npc.getBoundingBox().minX > base.getX() + 13.05;
+        });
+        if (!pastDoor && left > 0) steps.addFirst(new Step(10, () -> pollDoor(left - 1)));
     }
 
     // ------------------------------------------------------------------ JEI
