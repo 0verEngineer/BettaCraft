@@ -51,6 +51,9 @@ final class LangM842 {
         // F20: bottles from the canister (crafting grid, placed canister, the aquarist)
         a.accept("tooltip.bettacraft.water_canister.bottles", "In a crafting grid with empty bottles: fills them (250 mB each); with bottles of water: takes their water. Sneak + right-click a block: set it down");
         a.accept("block.bettacraft.placed_water_canister", "Water Canister");
+        a.accept("jei.bettacraft.canister_bottles", "Water Canister and Bottles"); // F21 a: the recipe viewers
+        a.accept("jei.bettacraft.canister_bottles.fill", "The canister stays (up to 8 bottles)");
+        a.accept("jei.bettacraft.canister_bottles.pour", "The empty bottle stays");
         a.accept("quest.bettacraft.water_canister.title", "Two Buckets to Go");
         a.accept("quest.bettacraft.water_canister.desc", "Make a water canister: it carries two buckets of water, plain water also in swamps and at sea (sneak for swamp or salt water). Fill bottles from it in a crafting grid, or sneak + right-click to set it down and fill bottles at it; your hired aquarist uses it too.");
         a.accept("message.bettacraft.placed_canister.empty_now", "Not enough water in the canister");

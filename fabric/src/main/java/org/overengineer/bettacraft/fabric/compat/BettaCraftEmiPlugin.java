@@ -47,6 +47,13 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
         registry.addCategory(fertilizer);
         registry.addWorkstation(fertilizer, EmiStack.of(ModItems.FERTILIZER_MAKER.get()));
         for (var f : org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()) registry.addRecipe(new FertilizerPage(fertilizer, f));
+        // M84.2 (F21 a): the canister and bottles, for each water (the crafting recipe is a special one EMI does not list)
+        EmiRecipeCategory canister = category("canister_bottles", ModItems.WATER_CANISTER.get().getDefaultInstance(), "jei.bettacraft.canister_bottles");
+        registry.addCategory(canister);
+        registry.addWorkstation(canister, EmiStack.of(net.minecraft.world.item.Items.CRAFTING_TABLE));
+        registry.addWorkstation(canister, EmiStack.of(ModItems.WATER_CANISTER.get()));
+        int cn = 0;
+        for (var c : org.overengineer.bettacraft.compat.CanisterBottleInfo.pages()) registry.addRecipe(new CanisterPage(canister, c, cn++));
         registry.addRecipeHandler(org.overengineer.bettacraft.registry.ModMenus.FOOD_MAKER.get(), new MachineTransfer<>(foodMaker));
         registry.addRecipeHandler(org.overengineer.bettacraft.registry.ModMenus.CRUCIBLE.get(), new MachineTransfer<>(crucible));
         var rm = registry.getRecipeManager();
@@ -152,6 +159,31 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
             w.addText(Component.translatable("jei.bettacraft.fertilizer_maker.water", waterMb), 0, 39, 0xFF404040, false);
             w.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 64, 10);
             w.addSlot(outputs.get(0), 94, 6).large(true).recipeContext(this);
+        }
+
+        @Override
+        public boolean supportsRecipeTree() {
+            return false;
+        }
+    }
+
+    /** M84.2 (F21 a): a canister and a bottle and what they give, with what stays in the grid. */
+    private static final class CanisterPage extends BasicEmiRecipe {
+        private final String note;
+
+        CanisterPage(EmiRecipeCategory cat, org.overengineer.bettacraft.compat.CanisterBottleInfo c, int n) {
+            super(cat, BettaCraft.id("/canister_bottles/" + n), 140, 40);
+            for (ItemStack s : c.inputs()) inputs.add(EmiStack.of(s));
+            outputs.add(EmiStack.of(c.result()));
+            note = c.noteKey();
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder w) {
+            for (int i = 0; i < inputs.size(); i++) w.addSlot(inputs.get(i), i * 18, 0);
+            w.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 64, 1);
+            w.addSlot(outputs.get(0), 98, 0).recipeContext(this);
+            w.addText(Component.translatable(note), 0, 24, 0xFF404040, false);
         }
 
         @Override
