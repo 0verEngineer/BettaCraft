@@ -155,6 +155,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private int nitrateTipY;
     /** M84.2 (F5 e): the button of the water target (tab Water) and the line it stands on. */
     private Button targetButton;
+    /** M84.2 follow-up (F21 d): the button's right edge (it keeps it) and its width, sized to its text in every language. */
+    private int targetRight, targetWidth = 62;
     private static final int TARGET_Y = 41;
     /** M25: tooltip of the water chemistry line in the water tab and its y. */
     private List<Component> chemTip;
@@ -284,6 +286,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
             if (v != null) send(TankActions.SET_WATER_TARGET, "menu".equals(v.waterTargetSource) ? 0 : 1, "", null);
         }));
         targetButton.visible = false;
+        targetRight = targetButton.getX() + targetButton.getWidth();
         logFilterButton = addRenderableWidget(new FitButton(x + 176 + dw, y + 125 + dh, 62, 13, Component.empty(), b -> {
             logFilter = LogFilter.values()[(logFilter.ordinal() + 1) % LogFilter.values().length];
             logScroll = 0;
@@ -1478,7 +1481,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (v.waterTarget >= 0 && !(v.waterMb <= 0 && v.climate.hasLand())) {
             int tp = v.capacityMb <= 0 ? 0 : (int) (v.waterTarget * 100 / v.capacityMb);
             fitLine(g, Component.translatable("gui.bettacraft.water.target", v.waterTarget, tp,
-                    Component.translatable("gui.bettacraft.water.target." + (v.waterTargetSource.isEmpty() ? "auto" : v.waterTargetSource))), x, y, TEXT_LIGHT, 176 - 4 - x);
+                    Component.translatable("gui.bettacraft.water.target." + (v.waterTargetSource.isEmpty() ? "auto" : v.waterTargetSource))), x, y, TEXT_LIGHT, 176 + 62 - targetWidth - 4 - x);
             y += 11;
         }
         // M31: a dry terrarium has no water values
@@ -1769,6 +1772,10 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         targetButton.active = v.canModify;
         boolean menuSet = "menu".equals(v.waterTargetSource);
         targetButton.setMessage(Component.translatable(menuSet ? "gui.bettacraft.water.target_auto" : "gui.bettacraft.water.target_set"));
+        // F21 d: as wide as its text (German "Automatisch" touched the edge), the right edge stays
+        targetWidth = Math.max(40, Math.min(110, font.width(targetButton.getMessage()) + 10));
+        targetButton.setWidth(targetWidth);
+        targetButton.setX(targetRight - targetWidth);
         targetButton.setTooltip(Tooltip.create(Component.translatable(menuSet ? "gui.bettacraft.water.target_auto.tooltip" : "gui.bettacraft.water.target_set.tooltip")));
     }
 
