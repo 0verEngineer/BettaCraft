@@ -320,7 +320,7 @@ version; what is missing where is listed after them.
   the road (on airships the fish swim on live) and with sloshing water; rotation
   drives pumps, the reverse osmosis unit, the food maker and the fertilizer maker, and the drive adapter powers a whole
   tank; Display Links show tank values. AE2 and Refined Storage autocrafting feeds the food maker and the crucible.
-- **For modpacks:** an FTB Quests chapter "Bettacraft" (129 quests, English and German; quests of switched-off features
+- **For modpacks:** an FTB Quests chapter "Bettacraft" (130 quests, English and German; quests of switched-off features
   hide themselves), KubeJS events (animal born, animal died, monitor alarm), waypoints at tanks with a monitor
   alarm (JourneyMap, Xaero's Minimap, FTB Chunks; for the owner and the listed users), FTB Teams for the hired aquarist, and `/bettacraft foreign list` to see which animals of other mods still need a
   profile.
@@ -371,7 +371,7 @@ Tags and datapacks control spawns, food, inhabitants and genetics, and the pack 
 come with every release.
 
 **Can I turn features off?** Yes. Every feature has its own switch (`features.*` in `config/bettacraft-common.toml`,
-188 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
+189 feature switches in all): off, it loses its recipes, trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its
 logic rests. Presets (`preset = SIMPLE | REALISTIC | DECOR`) set other defaults in one line, `care.mode = NO_DEATH` keeps
 every animal alive, and datapacks can use the `bettacraft:feature` recipe and loot condition.
 

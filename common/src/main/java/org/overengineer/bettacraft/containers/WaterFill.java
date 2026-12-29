@@ -41,6 +41,28 @@ public final class WaterFill {
         return Kind.PLAIN;
     }
 
+    /** M84.2 (F20): a glass bottle of this water (plain: the game's water bottle). */
+    public static net.minecraft.world.item.ItemStack bottle(Kind kind) {
+        return switch (kind) {
+            case SWAMP -> new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.SWAMP_WATER_BOTTLE.get());
+            case SALT -> new net.minecraft.world.item.ItemStack(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get());
+            default -> net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION,
+                    net.minecraft.world.item.alchemy.Potions.WATER);
+        };
+    }
+
+    /** M84.2 (F20): the water of a filled bottle, or null when it is no bottle of water. */
+    @javax.annotation.Nullable
+    public static Kind bottleKind(net.minecraft.world.item.ItemStack s) {
+        if (s.is(org.overengineer.bettacraft.registry.ModItems.SWAMP_WATER_BOTTLE.get())) return Kind.SWAMP;
+        if (s.is(org.overengineer.bettacraft.registry.ModItems.SALT_WATER_BOTTLE.get())) return Kind.SALT;
+        if (s.is(net.minecraft.world.item.Items.POTION)) {
+            var pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+            if (pc != null && pc.is(net.minecraft.world.item.alchemy.Potions.WATER) && pc.customEffects().isEmpty()) return Kind.PLAIN;
+        }
+        return null;
+    }
+
     /** What a container gets at {@code pos}: the water of the place only when sneaking (or with the switch off). */
     public static Kind kind(Level level, BlockPos pos, boolean sneaking) {
         Kind here = place(level, pos);

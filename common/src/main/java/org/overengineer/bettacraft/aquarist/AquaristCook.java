@@ -101,6 +101,8 @@ public final class AquaristCook {
         public final Map<BlockPos, Care> cultures = new LinkedHashMap<>();
         public final List<CookRecipes.Craft> crafts = new ArrayList<>();
         public final List<Fill> fills = new ArrayList<>();
+        /** M84.2 (F20 e): the bottles he fills from water canisters (in his chests or set down near his workplace), by water. */
+        public final Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> canisterFills = new java.util.EnumMap<>(org.overengineer.bettacraft.containers.WaterFill.Kind.class);
         @Nullable public BlockPos water;
         public final Map<BlockPos, Load> loads = new LinkedHashMap<>();
         public final Set<BlockPos> collect = new LinkedHashSet<>();
@@ -110,7 +112,7 @@ public final class AquaristCook {
         public final List<String> missing = new ArrayList<>();
 
         public boolean any() {
-            return !crafts.isEmpty() || !fills.isEmpty() || !loads.isEmpty() || !collect.isEmpty() || !makers.isEmpty() || places > 0 || !cultures.isEmpty();
+            return !crafts.isEmpty() || !fills.isEmpty() || !canisterFills.isEmpty() || !loads.isEmpty() || !collect.isEmpty() || !makers.isEmpty() || places > 0 || !cultures.isEmpty();
         }
 
         /** The furnaces (and, M84.1, the daphnia barrels and tubifex dishes) the round visits. */
@@ -123,7 +125,7 @@ public final class AquaristCook {
 
         @Override
         public String toString() {
-            return "Plan[crafts=" + crafts.stream().map(c -> c.id().getPath()).toList() + ", fills=" + fills.size() + ", loads=" + loads.size()
+            return "Plan[crafts=" + crafts.stream().map(c -> c.id().getPath()).toList() + ", fills=" + fills.size() + ", canister=" + canisterFills + ", loads=" + loads.size()
                     + ", collect=" + collect.size() + ", makers=" + makers.size() + ", places=" + places + ", missing=" + missing + "]";
         }
     }
@@ -234,6 +236,8 @@ public final class AquaristCook {
         Set<String> self = Set.of();
         /** M84.1 point 12: bench blocks with culture jars on them (they ripen: no room now is no lack). */
         int jarsOnBench;
+        /** M84.2 (F20 e): the bottles the water canisters he may use still give, by water (what the plan took is gone). */
+        Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> canisters = new java.util.EnumMap<>(org.overengineer.bettacraft.containers.WaterFill.Kind.class);
         /** What a furnace makes that a recipe lacked now (dried kelp, sea salt): started after the food, ready in a later round. */
         final Map<Item, CookRecipes.Cook> later = new LinkedHashMap<>();
 
@@ -250,14 +254,19 @@ public final class AquaristCook {
             this.placesLeft = places;
         }
 
-        record Mark(Inv inv, int crafts, int fills, int places, int placesLeft) {}
+        record Mark(Inv inv, int crafts, int fills, int places, int placesLeft, Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> canisters,
+                    Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> canisterFills) {}
 
         Mark mark() {
-            return new Mark(inv.copy(), plan.crafts.size(), plan.fills.size(), plan.places, placesLeft);
+            return new Mark(inv.copy(), plan.crafts.size(), plan.fills.size(), plan.places, placesLeft, new java.util.EnumMap<>(canisters),
+                    plan.canisterFills.isEmpty() ? Map.of() : new java.util.EnumMap<>(plan.canisterFills));
         }
 
         void reset(Mark m) {
             inv = m.inv();
+            canisters = m.canisters().isEmpty() ? new java.util.EnumMap<>(org.overengineer.bettacraft.containers.WaterFill.Kind.class) : new java.util.EnumMap<>(m.canisters());
+            plan.canisterFills.clear();
+            plan.canisterFills.putAll(m.canisterFills());
             while (plan.crafts.size() > m.crafts()) plan.crafts.removeLast();
             while (plan.fills.size() > m.fills()) plan.fills.removeLast();
             plan.places = m.places();
@@ -289,6 +298,7 @@ public final class AquaristCook {
         }
         if (Features.enabled(Feature.CULTURE_JARS)) for (BlockPos b : bench) if (AquaristFood.freePlace(level, b) && CultureJarsBlock.supports(level, b)) places += CultureJarsBlock.MAX_JARS;
         Ctx ctx = new Ctx(level, npc, inv, ovens, makers, water(level, npc, bench), places);
+        ctx.canisters.putAll(canisterBottles(level, npc)); // M84.2 (F20 e)
         for (BlockPos b : bench) if (level.getBlockEntity(b.above()) instanceof CultureJarsBlockEntity j && !j.jars().isEmpty()) ctx.jarsOnBench++;
         ctx.plan.water = ctx.water;
         for (Oven o : ovens) if (o.own() && o.ready()) ctx.plan.collect.add(o.pos());
@@ -796,6 +806,19 @@ public final class AquaristCook {
     }
 
     private static boolean fill(Ctx ctx, ItemStack want, Fillable kind) {
+        // M84.2 (F20 e): a bottle comes from a water canister of his first (no walk to the water)
+        var water = switch (kind) {
+            case WATER_BOTTLE -> org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN;
+            case SWAMP_BOTTLE -> org.overengineer.bettacraft.containers.WaterFill.Kind.SWAMP;
+            case SALT_BOTTLE -> org.overengineer.bettacraft.containers.WaterFill.Kind.SALT;
+            default -> null;
+        };
+        if (water != null && ctx.canisters.getOrDefault(water, 0) > 0 && !ctx.inv.takeOne(s -> s.is(Items.GLASS_BOTTLE)).isEmpty()) {
+            ctx.canisters.merge(water, -1, Integer::sum);
+            ctx.plan.canisterFills.merge(water, 1, Integer::sum);
+            ctx.inv.add(org.overengineer.bettacraft.containers.WaterFill.bottle(water));
+            return true;
+        }
         if (ctx.water == null) {
             ctx.misses.add("key:water");
             return false;
@@ -1048,9 +1071,64 @@ public final class AquaristCook {
         return n;
     }
 
+    /** M84.2 (F20 e): the bottles the water canisters he may use give, by water (in his ingredient chests, set down within his range). */
+    public static Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> canisterBottles(ServerLevel level, AquaristEntity npc) {
+        Map<org.overengineer.bettacraft.containers.WaterFill.Kind, Integer> out = new java.util.EnumMap<>(org.overengineer.bettacraft.containers.WaterFill.Kind.class);
+        if (!Features.enabled(Feature.CANISTER_BOTTLES)) return out;
+        int per = org.overengineer.bettacraft.containers.CanisterBottleRecipe.BOTTLE_MB;
+        for (IItemHandler h : AquaristWork.ingredientChests(level, npc))
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack c = h.getStackInSlot(i);
+                if (c.is(ModItems.WATER_CANISTER.get()) && org.overengineer.bettacraft.containers.WaterCanisterItem.water(c) >= per)
+                    out.merge(org.overengineer.bettacraft.containers.WaterCanisterItem.kind(c), org.overengineer.bettacraft.containers.WaterCanisterItem.water(c) / per * c.getCount(), Integer::sum);
+            }
+        if (npc.workplace() != null)
+            for (var be : AquaristScan.blockEntities(level, npc.workplace(), AquaristWork.range(), org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity.class))
+                if (be.water() >= per) out.merge(be.kind(), be.water() / per, Integer::sum);
+        return out;
+    }
+
+    /**
+     * M84.2 (F20 e): fills up to {@code n} glass bottles of his bag with water {@code kind} from the canisters (set down ones first,
+     * then those in his chests); returns how many. A bottle is taken from the bag only when the water is there: none is lost or made.
+     */
+    public static int drawFromCanisters(ServerLevel level, AquaristEntity npc, org.overengineer.bettacraft.containers.WaterFill.Kind kind, int n) {
+        int per = org.overengineer.bettacraft.containers.CanisterBottleRecipe.BOTTLE_MB, done = 0;
+        if (n <= 0 || !Features.enabled(Feature.CANISTER_BOTTLES)) return 0;
+        if (npc.workplace() != null)
+            for (var be : AquaristScan.blockEntities(level, npc.workplace(), AquaristWork.range(), org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity.class)) {
+                while (done < n && be.kind() == kind && be.water() >= per && AquaristFood.takeFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), 1)) {
+                    be.set(be.water() - per, kind);
+                    npc.putInBag(level, org.overengineer.bettacraft.containers.WaterFill.bottle(kind));
+                    done++;
+                }
+            }
+        for (IItemHandler h : AquaristWork.ingredientChests(level, npc))
+            for (int i = 0; i < h.getSlots() && done < n; i++) {
+                ItemStack c = h.getStackInSlot(i);
+                if (!c.is(ModItems.WATER_CANISTER.get()) || org.overengineer.bettacraft.containers.WaterCanisterItem.kind(c) != kind
+                        || org.overengineer.bettacraft.containers.WaterCanisterItem.water(c) < per) continue;
+                ItemStack can = h.extractItem(i, 1, false);
+                if (can.isEmpty()) continue;
+                while (done < n && org.overengineer.bettacraft.containers.WaterCanisterItem.water(can) >= per && AquaristFood.takeFromBag(npc, s -> s.is(Items.GLASS_BOTTLE), 1)) {
+                    org.overengineer.bettacraft.containers.WaterCanisterItem.set(can, org.overengineer.bettacraft.containers.WaterCanisterItem.water(can) - per, kind);
+                    npc.putInBag(level, org.overengineer.bettacraft.containers.WaterFill.bottle(kind));
+                    done++;
+                }
+                ItemStack rest = h.insertItem(i, can, false);
+                for (int j = 0; j < h.getSlots() && !rest.isEmpty(); j++) rest = h.insertItem(j, rest, false);
+                if (!rest.isEmpty()) npc.putInBag(level, rest); // never lost: into his bag (he brings it back with the rest)
+            }
+        return done;
+    }
+
     /** At the bench: crafts the recipes of the plan in order with what is in his bag; returns how many. */
     public static int craft(ServerLevel level, AquaristEntity npc, Plan plan) {
         int n = 0;
+        // M84.2 (F20 e): first the bottles from the water canisters
+        int drawn = 0;
+        for (var e : plan.canisterFills.entrySet()) drawn += drawFromCanisters(level, npc, e.getKey(), e.getValue());
+        if (drawn > 0 && npc.workplace() != null) level.playSound(null, npc.workplace(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 0.6F, 1.0F);
         for (CookRecipes.Craft c : plan.crafts) if (craftOnce(level, npc, c)) n++;
         return n;
     }

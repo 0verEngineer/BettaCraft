@@ -351,6 +351,7 @@ public final class ModDataGen {
             DataGenM72.blockStates(this); // M72: the pond heater and cooler segments
             DataGenM40b.blockStates(this); // M40 part b
             DataGenM25b.blockStates(this); // M25 part b
+            DataGenM842.blockStates(this); // M84.2 (F20 d): the placed water canister
             DataGenM25c.blockStates(this); // M25 part c
             DataGenM49.blockStates(this); // M49
             DataGenM26.blockStates(this); // M26 part a
@@ -1499,6 +1500,12 @@ public final class ModDataGen {
                     .add(LootItem.lootTableItem(ModBlocks.CO2_CYLINDER.get())
                             .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
                                     .include(ModDataComponents.CO2_GAS.get()).include(ModDataComponents.CO2_SOLENOID.get()))))));
+            // M84.2 (F20 d): the placed water canister drops the canister with its water
+            add(ModBlocks.PLACED_CANISTER.get(), LootTable.lootTable().withPool(applyExplosionCondition(ModBlocks.PLACED_CANISTER.get(), LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .add(LootItem.lootTableItem(ModItems.WATER_CANISTER.get())
+                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                    .include(ModDataComponents.CANISTER_MB.get()).include(ModDataComponents.CANISTER_KIND.get()))))));
             dropSelf(ModBlocks.LARVA_TUB.get());
             dropSelf(ModBlocks.ARTEMIA_HATCHERY.get());
             // M22.3: wild corals only with silk touch (like vanilla corals); shears cut frags off them
@@ -1543,6 +1550,7 @@ public final class ModDataGen {
                         l.addAll(DataGenM74.blocks()); // M74
                         l.addAll(DataGenM84.blocks()); // M84
                         l.addAll(DataGenM25b.blocks()); // M25
+                        l.add(ModBlocks.PLACED_CANISTER.get()); // M84.2 (F20 d)
                         l.addAll(DataGenM25c.blocks());
                         l.addAll(DataGenM31.blocks()); // M31 part a
                         l.add(ModBlocks.TURTLE_EGGS.get()); // M31 part b
