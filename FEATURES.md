@@ -419,6 +419,9 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - **Food maker:** pellets, flakes, granules, algae wafers, fry powder, shrimp food and frozen food from wheat, kelp, fish,
   spider eyes, sugar, eggs, vegetables and live food; runs on a spring wound with the crank (a day per spring) or on FE.
   Hoppers, AE2 and Refined Storage fill and empty it, the feeder and the reservoir.
+- **Water canister:** two buckets of water to carry, plain water also in swamps and at sea (sneak for swamp or salt water); it
+  fills glass bottles in a crafting grid (up to eight, 250 mB each) and takes their water back, can be set down as a small block
+  to fill bottles and buckets at, and the hired aquarist fills his bottles from it. Bottles never change their water.
 - **Food variety:** favourite and poorly suited food for every kind of eater; a varied diet helps the fish recover and
   makes the bettas' colours stronger. All data-driven (item tags).
 
@@ -468,8 +471,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
   Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI (and REI and
   EMI on Fabric), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
-  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 129 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 188 feature switches in all): off, it loses its recipes,
+  inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 130 quests for modpacks.
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 189 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

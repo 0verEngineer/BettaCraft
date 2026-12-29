@@ -81,6 +81,9 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.co2.BioCo2BlockEntity>> BIO_CO2 = BLOCK_ENTITIES.register("bio_co2",
             () -> new BlockEntityType<>(org.overengineer.bettacraft.co2.BioCo2BlockEntity::new, java.util.Set.of(ModBlocks.BIO_CO2.get())));
     @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity>> PLACED_CANISTER = BLOCK_ENTITIES.register("placed_water_canister",
+            () -> BlockEntityType.Builder.of(org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity::new, ModBlocks.PLACED_CANISTER.get()).build(null)); // M84.2 (F20 d)
+    @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<org.overengineer.bettacraft.co2.Co2CylinderBlockEntity>> CO2_CYLINDER = BLOCK_ENTITIES.register("co2_cylinder",
             () -> new BlockEntityType<>(org.overengineer.bettacraft.co2.Co2CylinderBlockEntity::new, java.util.Set.of(ModBlocks.CO2_CYLINDER.get())));
     @SuppressWarnings("DataFlowIssue")

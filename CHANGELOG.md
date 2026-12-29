@@ -68,10 +68,17 @@ version as release notes.
 - **Water canister** (stainless steel and plastic, dried kelp blocks without plastic): holds two buckets of water, fills a bucket's
   worth per click by the same rule (sneaking: the water of the place), pours into tanks, places water, feeds the reverse osmosis
   unit. The reverse osmosis unit also takes bottles of plain, swamp or salt water.
+- **Bottles from the water canister** (`features.liveFood.canisterBottles`): in a crafting grid the canister fills up to eight empty
+  bottles (250 mB each; it stays in the grid with less water) or takes the water of bottles of its kind (the empty bottles stay);
+  sneak + right-click sets it down as a small block: right-click it with a bottle or a bucket to fill or empty them, sneak with an
+  empty hand to pick it up, broken it keeps its water. The aquarist fills the bottles of his food making from canisters in his
+  chests and set down near his workplace. The bottle always gets the canister's water (plain, swamp or salt), no bottle is lost or
+  made. A quest "Two Buckets to Go".
 - **The aquarist tops up the water** (`features.aquaristNpc.topUp`): once a day every tank to its **water target**, with plain
   water (also a salt tank). The Water tab of the tank menu shows the target and sets it: automatic (full; a paludarium or terrarium
   up to the top of its water part; the level last filled by hand or pipes), **Use level now** (rounded up to whole bottles) or a
-  level sensor's target; a tank topped off by a water change controller is left to it.
+  level sensor's target; a tank topped off by a water change controller is left to it. A paludarium or terrarium keeps its land
+  dry whatever the target says: at most up to its water part, in whole bottles below it.
 - **Food range** (`hiredAquarist.foodRange`, 16, 8 to 32): the aquarist uses benches, larva tubs, hatcheries, food makers, daphnia
   barrels, tubifex dishes, composters, furnaces and water anywhere within 16 blocks of his workplace, also 16 up and down (a
   basement, a first floor); he walks to each. Culture jars stay on the bench. The searches skip the parts of the world without
@@ -114,7 +121,7 @@ version as release notes.
   door together; the doors he holds open are saved with him (they stayed open for good when his chunk was unloaded).
 - The aquarist never uses up a **single water block** any more: he says where it is and that he needs endless water (2 x 2).
 - **What the aquarist says about food**: an empty chest with its place; food that no animal eats with the tank, the animals and
-  what they want ("2 Leopard Geckos want Crickets, Fruit Flies"); he takes the kinds an animal of a due tank eats first (four
+  what they want in the right number ("1 Betta wants Betta Pellets", "2 Leopard Geckos want Crickets, Fruit Flies"; German "2 Tiere der Art Leopardgecko möchten ..."); he takes the kinds an animal of a due tank eats first (four
   kinds of live food no longer leave the turtle food in the chest).
 
 ### Fixed

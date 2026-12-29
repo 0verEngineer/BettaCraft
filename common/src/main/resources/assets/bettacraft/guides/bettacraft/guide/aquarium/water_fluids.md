@@ -6,6 +6,7 @@ navigation:
   position: 38
 item_ids:
   - bettacraft:water_canister
+  - bettacraft:placed_water_canister
 ---
 
 # Water as a fluid
@@ -39,6 +40,27 @@ Right-click water to fill a bucket's worth: **plain water** everywhere, also in 
 water or salt water, as with a bottle or a bucket. One kind of water at a time; the bar under it shows how full it is.
 Right-click a tank to pour a bucket's worth in, a block to place it as water, a reverse osmosis unit to feed it
 (setting <Setting key="features.liveFood.plainWater"/>).
+
+![The water canister in its tooltip](../images/water_canister_item.png)
+
+### Bottles from the canister
+
+* **Crafting grid:** the canister with up to **eight empty bottles** fills them, 250 mB each, as far as its water goes; the
+  canister stays in the grid with less water. The canister with **bottles of water** (its kind, or any kind when it is empty)
+  takes their water if all of them fit; the empty bottles stay in the grid.
+* **Set down:** sneak and right-click a block to set the canister down. Right-click it with an empty bottle for a bottle of its
+  water, with a bottle of water to pour it in; an empty bucket takes a bucket's worth (plain or salt water; swamp water only goes
+  into bottles), a water or sea water bucket goes in. Right-click with an empty hand shows what it holds, sneaking picks it up;
+  broken, it drops with its water.
+* **The [hired aquarist](../getting_started/hired_aquarist.md)** fills the bottles of his food making (cultures, salt water for the
+  hatchery) from canisters in his chests and from canisters set down near his workplace before he walks to the water.
+
+The bottle always gets the canister's water: plain water, swamp water or salt water, never mixed
+(setting <Setting key="features.liveFood.canisterBottles"/>).
+
+![A water canister set down](../images/canister_placed.png)
+
+![A canister fills three bottles in the crafting grid](../images/canister_crafting.png)
 
 ## Obtaining
 
