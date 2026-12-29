@@ -113,6 +113,12 @@ public class WaterCanisterItem extends Item {
         Player player = ctx.getPlayer();
         Level level = ctx.getLevel();
         if (player == null || !Features.enabled(Feature.PLAIN_WATER)) return InteractionResult.PASS;
+        // M84.2 (F20 d): sneaking sets it down as a block (not at water: there sneaking fills swamp or salt water)
+        if (player.isShiftKeyDown() && Features.enabled(Feature.CANISTER_BOTTLES) && !(level.getBlockState(ctx.getClickedPos()).getBlock() instanceof TankBlock)
+                && !aimsAtWater(level, player)) {
+            InteractionResult placed = place(ctx);
+            if (placed != InteractionResult.PASS) return placed;
+        }
         // empty: it fills at water (use); aimed at water, use fills first
         if (water(stack) < PORTION) return InteractionResult.PASS;
         BlockPos pos = ctx.getClickedPos();
@@ -129,6 +135,35 @@ public class WaterCanisterItem extends Item {
             return InteractionResult.CONSUME;
         }
         return InteractionResult.FAIL;
+    }
+
+    /** Whether the player looks at a water source (the canister fills there) before any block. */
+    private static boolean aimsAtWater(Level level, Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange()));
+        BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+        return hit.getType() == HitResult.Type.BLOCK && !level.getFluidState(hit.getBlockPos()).isEmpty();
+    }
+
+    /** M84.2 (F20 d): the canister set down as a block with its water (the item is gone once the block is there). */
+    private static InteractionResult place(UseOnContext ctx) {
+        var bctx = new net.minecraft.world.item.context.BlockPlaceContext(ctx);
+        Level level = ctx.getLevel();
+        Player player = ctx.getPlayer();
+        BlockPos at = bctx.getClickedPos();
+        if (!bctx.canPlace() || !level.getFluidState(at).isEmpty()) return InteractionResult.PASS;
+        BlockState state = org.overengineer.bettacraft.registry.ModBlocks.PLACED_CANISTER.get().getStateForPlacement(bctx);
+        if (state == null || !state.canSurvive(level, at) || !level.isUnobstructed(state, at, net.minecraft.world.phys.shapes.CollisionContext.empty()))
+            return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (player != null && (!level.mayInteract(player, at) || !player.mayUseItemAt(at, ctx.getClickedFace(), ctx.getItemInHand()))) return InteractionResult.FAIL;
+        ItemStack stack = ctx.getItemInHand();
+        if (!level.setBlock(at, state, net.minecraft.world.level.block.Block.UPDATE_ALL)) return InteractionResult.FAIL;
+        if (level.getBlockEntity(at) instanceof PlacedCanisterBlockEntity be) be.set(water(stack), kind(stack));
+        level.playSound(null, at, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(player, GameEvent.BLOCK_PLACE, at);
+        if (player == null || !player.getAbilities().instabuild) stack.shrink(1);
+        return InteractionResult.CONSUME;
     }
 
     public static InteractionResult pourIntoTank(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
@@ -182,5 +217,7 @@ public class WaterCanisterItem extends Item {
                 String.valueOf(mb), String.valueOf(CAPACITY)) : Component.translatable("tooltip.bettacraft.water_canister.empty", String.valueOf(CAPACITY)))
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.bettacraft.water_canister.use").withStyle(ChatFormatting.GRAY));
+        if (Features.enabled(Feature.CANISTER_BOTTLES))
+            tooltip.add(Component.translatable("tooltip.bettacraft.water_canister.bottles").withStyle(ChatFormatting.GRAY)); // M84.2 (F20)
     }
 }

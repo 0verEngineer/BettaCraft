@@ -17,7 +17,8 @@ import org.overengineer.bettacraft.terrarium.WaterLimit;
  *   <li>the fill mark: the level after the last filling or draining by hand, pipes or a water change controller,</li>
  *   <li>else automatic: full; a paludarium or terrarium up to the top of its water part (the land stays dry).</li>
  * </ol>
- * Never above the capacity or the limit of a fixed terrarium or paludarium. A target is always whole bottles (rounded up, a full tank
+ * Never above the capacity or the limit of a fixed terrarium or paludarium, and in a tank with land (automatic paludarium or terrarium)
+ * never above its water part, whatever the source. A target is always whole bottles (rounded up, a full tank
  * stays full), so it can be reached.
  */
 public final class TankWaterTarget {
@@ -49,11 +50,23 @@ public final class TankWaterTarget {
             src = Source.AUTO;
         }
         if (WaterLimit.limits(t)) want = Math.min(want, Math.max(0, WaterLimit.maxWaterMb(level, c)));
+        else if (hasLand(t)) {
+            // M84.2 follow-up: a paludarium or terrarium keeps its land dry whatever the target says: at most its water part, in
+            // whole bottles below it (never rounded up over the land)
+            long part = src == Source.AUTO ? want : automatic(level, c);
+            if (want >= part) return new Target(Math.max(0, part / BOTTLE_MB * BOTTLE_MB), src);
+        }
         return new Target(roundUp(Math.max(0, want), t.capacityMb()), src);
     }
 
     public static long mb(ServerLevel level, TankBlockEntity c) {
         return of(level, c).mb();
+    }
+
+    /** A tank whose land the climate sees (an automatic paludarium or terrarium). */
+    private static boolean hasLand(TankData t) {
+        TerrariumMode mode = t.terrariumMode();
+        return mode != null && mode.hasLand() && TankClimate.enabled();
     }
 
     /** Automatic: full, a tank with land up to the top of its water part (the highest surface that leaves its land dry). */

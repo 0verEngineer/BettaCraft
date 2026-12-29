@@ -107,6 +107,13 @@ Salzwasserbecken (das Salz bleibt im Becken). Der Reiter **Wasser** im [Beckenme
 * **Stand übernehmen** setzt den jetzigen Stand als Soll (aufgerundet auf ganze Flaschen); **Automatisch** stellt es zurück.
 * Ein Pegelsensor am Becken setzt sein eigenes Soll; füllt ein Wasserwechsel-Regler das Becken nach, überlässt er es dem Regler.
   Einstellung <Setting key="features.aquaristNpc.topUp"/>.
+* Ein **Paludarium oder Terrarium** (dessen Land das Klima sieht) behält seinen Landteil trocken, was das Soll auch sagt: Er füllt es
+  höchstens bis zur Oberkante seines Wasserteils, in ganzen Flaschen darunter, auch mit einem Soll aus dem Menü, einem Sensor oder
+  einer Füllung von Hand.
+
+![Der Reiter Wasser eines Paludariums: das Soll und Stand übernehmen](../images/menu_water_target.png)
+
+![Ein Paludarium und ein Terrarium mit Teich nach seinem Nachfüllen: das Land bleibt trocken](../images/paludarium_topped_up.png)
 
 ## Was er nahe seinem Arbeitsplatz nutzt
 
@@ -121,6 +128,7 @@ solange er einen Weg dorthin findet:
 | [Daphnien-Fass](../food/daphnia_barrel.md), [Tubifex-Zuchtschale](../food/tubifex_dish.md) | Wasser, Ansatz, Futter (Hefe craftet er, Grünwasser setzt er an), ernten |
 | Ofen, Räucherofen | getrockneter Seetang, Mückenlarven, Salz (Stufe 3) |
 | Komposter | Pflanzenreste hinein, Knochenmehl heraus (<Setting key="features.aquaristNpc.plantFood"/>) |
+| Wasserkanister (abgestellt oder in seinen Kisten) | füllt die Flaschen seiner Futterherstellung mit seinem Wasser, bevor er zum Wasser geht (<Setting key="features.liveFood.canisterBottles"/>) |
 | Wasser | Flaschen und Eimer für das Futter, Wasser für die Becken |
 
 * **Pflanzenreste:** Was er schneidet, kommt in seine Pflanzenkiste. Bei der Futterherstellung nimmt er auch daraus (die Sorte,

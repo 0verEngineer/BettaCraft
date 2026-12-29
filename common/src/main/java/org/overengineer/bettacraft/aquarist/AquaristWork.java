@@ -633,12 +633,31 @@ public final class AquaristWork {
                 b++;
             }
             if (shown > 0) out.append("; ");
-            out.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.kind", e.getValue().size(),
-                    one.getType().getDescription().plainCopy(), n > 0 ? foods : net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.unknown")));
+            out.append(wantsLine(one.getType(), e.getValue().size(), n > 0 ? foods : net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.unknown")));
             if (b > 0) out.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.too_big", big));
             shown++;
         }
         return out;
+    }
+
+    /** Vanilla animals with a name for several of them ({@code bettacraft.wants_name.minecraft.<id>}, made by the data generator). */
+    public static final java.util.Set<String> WANTS_NAMES_VANILLA = java.util.Set.of("axolotl", "tropical_fish", "cod", "salmon", "pufferfish",
+            "turtle", "frog", "tadpole", "dolphin", "squid", "glow_squid");
+
+    /**
+     * One kind of animal and what it wants, in the right number: "1 Betta wants ..." / "3 Bettas want ...". The name for several is the
+     * key {@code bettacraft.wants_name.<namespace>.<id>} (English: the plural; German says "3 Tiere der Art Betta" and keeps the name);
+     * animals of other mods without such a key say "3 animals of the kind ...".
+     */
+    static net.minecraft.network.chat.Component wantsLine(EntityType<?> type, int count, net.minecraft.network.chat.Component foods) {
+        var name = type.getDescription().plainCopy();
+        if (count == 1) return net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.one", 1, name, foods);
+        var id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        boolean named = org.overengineer.bettacraft.BettaCraft.MOD_ID.equals(id.getNamespace())
+                || "minecraft".equals(id.getNamespace()) && WANTS_NAMES_VANILLA.contains(id.getPath());
+        if (!named) return net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.many_other", count, name, foods);
+        return net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.many", count, name, foods,
+                net.minecraft.network.chat.Component.translatable("bettacraft.wants_name." + id.getNamespace() + "." + id.getPath()));
     }
 
     /** At a tank: the feeding, the algae, the plants and the look for warnings that are due. */

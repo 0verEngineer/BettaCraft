@@ -1010,6 +1010,19 @@
 			y: 0.2d
 		},
 		{
+			dependencies: ["3430A4A0B81203DE"],
+			description: ["{\"translate\":\"quest.bettacraft.water_canister.desc\"}"],
+			id: "6A4C56DFD89D7B10",
+			rewards: [{ id: "2E31112CAFAF1C73", type: "xp", xp: 50 }],
+			tags: ["bettacraft_feature:liveFood.plainWater"],
+			tasks: [
+				{ id: "08A2002BC73243D2", item: { count: 1, id: "bettacraft:water_canister" }, type: "item" }
+			],
+			title: "{\"translate\":\"quest.bettacraft.water_canister.title\"}",
+			x: -2.8d,
+			y: 1.2d
+		},
+		{
 			dependencies: ["3862216ED34872FD"],
 			description: ["{\"translate\":\"quest.bettacraft.food_bred.desc\"}"],
 			id: "487074730F490CA1",

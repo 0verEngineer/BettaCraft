@@ -12,7 +12,13 @@ final class LangEn {
 
     private LangEn() {}
 
-    static void addAll(BiConsumer<String, String> a) {
+    static void addAll(BiConsumer<String, String> out) {
+        // M84.2: the entity names are kept for their plurals (LangM842.wantsNames, at the end)
+        java.util.Map<String, String> entityNames = new java.util.TreeMap<>();
+        BiConsumer<String, String> a = (k, v) -> {
+            if (k.startsWith("entity.bettacraft.") && k.indexOf('.', "entity.bettacraft.".length()) < 0) entityNames.put(k, v);
+            out.accept(k, v);
+        };
         LangM14.addAll(a); // M14
         LangM15.addAll(a); // M15
         LangM18.addAll(a); // M18
@@ -844,6 +850,7 @@ final class LangEn {
         m13(a);
         m28Plants(a);
         m28bPlants(a);
+        LangM842.wantsNames(entityNames, out);
     }
 
     /** M9: water quality, evaporation, coolers, power, lid, larva tub and artemia hatchery. */

@@ -324,6 +324,45 @@ def grid_icon(rows, cmap):
     return img
 
 
+# M84.2 (F20 d): the placed water canister (block faces: blue plastic with a steel band, steel cap)
+CANISTER_SIDE = [
+    "kkkkkkkkkkkkkkkk",
+    "kBBBBBBBBBBBBBBk",
+    "kBbbbbbbbbbbbbBk",
+    "kBbWWbbbbbbbbbBk",
+    "kBbWbbbbbbbbbbBk",
+    "kBbbbbbbbbbbbbBk",
+    "ksSssssssssssSsk",
+    "kSsSSSSSSSSSSsSk",
+    "ksSssssssssssSsk",
+    "kBbbbbbbbbbbbbBk",
+    "kBbbbbbbbbbbbbBk",
+    "kBbbbbbbbbbbbbBk",
+    "kBbbbbbbbbbbbbBk",
+    "kBbbbbbbbbbbbbBk",
+    "kBBBBBBBBBBBBBBk",
+    "kkkkkkkkkkkkkkkk",
+]
+CANISTER_TOP = [
+    "kkkkkkkkkkkkkkkk",
+    "kSSSSSSSSSSSSSSk",
+    "kSssssssssssssSk",
+    "kSsSSSSSSSSSSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSccccccccSsSk",
+    "kSsSSSSSSSSSSsSk",
+    "kSssssssssssssSk",
+    "kSSSSSSSSSSSSSSk",
+    "kkkkkkkkkkkkkkkk",
+]
+
+
 def write_all():
     out = []
     for name, fn in BLOCKS.items():
@@ -335,6 +374,8 @@ def write_all():
     for name, rows, cmap in (("sea_water_bucket", SEA_BUCKET, SEA_BUCKET_P), ("sea_salt", SALT, SALT_P), ("salt_bucket", SEA_BUCKET, SALT_BUCKET_P), ("water_canister", CANISTER, CANISTER_P),
                              ("calcium_additive", CALCIUM, CALCIUM_P), ("flow_pump", PUMP, PUMP_P)):
         out.append(save_png(grid_icon(rows, cmap), ITEM_TEX / f"{name}.png"))
+    for name, rows in (("water_canister_side", CANISTER_SIDE), ("water_canister_top", CANISTER_TOP)):
+        out.append(save_png(grid_icon(rows, CANISTER_P), BLOCK_TEX / f"{name}.png"))
     return out
 
 

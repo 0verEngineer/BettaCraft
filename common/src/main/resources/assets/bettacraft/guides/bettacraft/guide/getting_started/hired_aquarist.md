@@ -102,6 +102,12 @@ The tab **Water** of the [tank menu](../aquarium/menu.md) shows the target:
 * **Use level now** sets the level of now as the target (rounded up to whole bottles); **Automatic** sets it back.
 * A level sensor at the tank sets its own target; with a water change controller that tops the tank off he leaves it to the
   controller. Setting <Setting key="features.aquaristNpc.topUp"/>.
+* A **paludarium or terrarium** (its land seen by the climate) keeps its land dry whatever the target says: he fills it at most
+  to the top of its water part, in whole bottles below it, also with a target from the menu, a sensor or a filling by hand.
+
+![The water tab of a paludarium: the target and Use level now](../images/menu_water_target.png)
+
+![A paludarium and a terrarium with a pool after his top-up: the land stays dry](../images/paludarium_topped_up.png)
 
 ## What he uses near his workplace
 
@@ -116,6 +122,7 @@ finds a way there:
 | [Daphnia barrel](../food/daphnia_barrel.md), [tubifex dish](../food/tubifex_dish.md) | water, starter, food (yeast he crafts, green water he sets up), harvest |
 | Furnace, smoker | dried kelp, mosquito larvae, salt (level 3) |
 | Composter | plant trimmings in, bone meal out (<Setting key="features.aquaristNpc.plantFood"/>) |
+| Water canister (set down, or in his chests) | fills the bottles of his food making with its water before he walks to the water (<Setting key="features.liveFood.canisterBottles"/>) |
 | Water | bottles and buckets for the food, water for the tanks |
 
 * **Plant trimmings:** what he trims goes into his plant chest. With his food making he takes ingredients from it too (the kind
