@@ -61,8 +61,11 @@ public final class AquaristDoors {
                 it.remove();
                 continue;
             }
-            if (npc.isAlive() && !npc.isRemoved() && (Vec3.atCenterOf(p).distanceTo(mid) < CLOSE_AT || npc.getBoundingBox().intersects(doorBox(p, s))
-                    || ahead(path, p))) continue;
+            // M84.2 follow-up: standing still beside the door (he works at a tank just behind it) he shuts it as soon as he is out
+            // of its box; while walking the distance keeps it open a moment longer, so it never swings into him
+            boolean walking = path != null && !path.isDone();
+            if (npc.isAlive() && !npc.isRemoved() && (walking && Vec3.atCenterOf(p).distanceTo(mid) < CLOSE_AT
+                    || npc.getBoundingBox().inflate(0.05).intersects(doorBox(p, s)) || ahead(path, p))) continue;
             if (occupied(level, p, s)) continue;
             set(level, npc, nav, p, s, false);
             it.remove();

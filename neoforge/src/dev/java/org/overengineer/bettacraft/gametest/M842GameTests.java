@@ -794,6 +794,29 @@ public final class M842GameTests {
         });
     }
 
+    /**
+     * Point 11 follow-up: he stops one block behind a door he opened (he works at a tank there): the door is shut as soon as he is
+     * out of its box, not left open while he stands near it (the smoke saw that).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_door_beside", timeoutTicks = 200)
+    public static void doorShutWhileHeWorksBesideIt(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            BlockPos door = new BlockPos(20, 1, 20);
+            BlockState d = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.OPEN, true);
+            AquaristPathGameTests.put(h, door.above(), d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+            AquaristPathGameTests.put(h, door, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+            AquaristEntity npc = AquaristPathGameTests.hire(h, sp, new BlockPos(4, 1, 4), new BlockPos(4, 1, 8), new Vec3(21.5, 1, 20.5));
+            npc.doors.open().add(h.absolutePos(door));
+            npc.setNoAi(false);
+            npc.getNavigation().stop();
+            h.succeedWhen(() -> check(!AquaristPathGameTests.open(h, door), "shut while he stands one block beside it"));
+        } finally {
+            TestGuards.atEnd(h, () -> HiredAquaristGameTests.cleanup(h, sp.getUUID()));
+        }
+    }
+
     /** Point 11: the doors he holds open are saved with him; after a load he shuts them at once. */
     @GameTest(template = EMPTY, batch = "bettacraft_m842_door_save", timeoutTicks = 200)
     public static void openDoorsAreSavedWithHim(GameTestHelper h) {
