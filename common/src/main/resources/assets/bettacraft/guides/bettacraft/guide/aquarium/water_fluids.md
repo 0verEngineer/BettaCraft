@@ -54,7 +54,8 @@ Right-click a tank to pour a bucket's worth in, a block to place it as water, a 
   broken, it drops with its water.
 * **The [hired aquarist](../getting_started/hired_aquarist.md)** fills the bottles of his food making (cultures, salt water for the
   hatchery) from canisters in his chests and from canisters set down near his workplace before he walks to the water; without
-  water near him he tops tanks up from their plain water in whole bottles.
+  water near him he takes their water for tanks in whole bottles, the water that matches: plain or swamp water for a top-up or a
+  fresh tank, salt water for the water change of a sea water tank.
 
 The bottle always gets the canister's water: plain water, swamp water or salt water, never mixed
 (setting <Setting key="features.liveFood.canisterBottles"/>).

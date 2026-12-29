@@ -72,7 +72,9 @@ version as release notes.
   bottles (250 mB each; it stays in the grid with less water) or takes the water of bottles of its kind (the empty bottles stay);
   sneak + right-click sets it down as a small block: right-click it with a bottle or a bucket to fill or empty them, sneak with an
   empty hand to pick it up, broken it keeps its water. The aquarist fills the bottles of his food making from canisters in his
-  chests and set down near his workplace, and without water near him he tops tanks up from them in whole bottles. The bottle always gets the canister's water (plain, swamp or salt), no bottle is lost or
+  chests and set down near his workplace, and without water near him he takes the matching canister water for tanks in whole
+  bottles (fresh tanks and every top-up: plain or swamp water; a sea water tank's water change: salt water). The recipe viewers
+  (JEI, REI, EMI) show the canister and bottle recipes for each water. The bottle always gets the canister's water (plain, swamp or salt), no bottle is lost or
   made. A quest "Two Buckets to Go".
 - **The aquarist tops up the water** (`features.aquaristNpc.topUp`): once a day every tank to its **water target**, with plain
   water (also a salt tank). The Water tab of the tank menu shows the target and sets it: automatic (full; a paludarium or terrarium
@@ -125,6 +127,7 @@ version as release notes.
   kinds of live food no longer leave the turtle food in the chest).
 
 ### Fixed
+- The water target button of the Water tab is as wide as its text (German "Automatisch" touched its edge).
 - **Daphnia, duckweed and cuttings with a stack of bottles**: they came only with the last bottle of a stack (filling the stack
   emptied the stack the finds were rolled on): 64 bottles of swamp water gave at most one chance. Finds with a full inventory land
   at your feet instead of in the water.

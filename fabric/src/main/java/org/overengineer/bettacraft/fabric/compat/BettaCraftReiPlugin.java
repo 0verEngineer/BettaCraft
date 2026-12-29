@@ -30,6 +30,7 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
     static final CategoryIdentifier<Simple> CRUCIBLE = CategoryIdentifier.of("bettacraft", "crucible");
     static final CategoryIdentifier<Simple> FOOD_MAKER = CategoryIdentifier.of("bettacraft", "food_maker");
     static final CategoryIdentifier<Simple> FERTILIZER_MAKER = CategoryIdentifier.of("bettacraft", "fertilizer_maker"); // M80.5
+    static final CategoryIdentifier<Simple> CANISTER_BOTTLES = CategoryIdentifier.of("bettacraft", "canister_bottles"); // M84.2 (F21 a)
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
@@ -39,6 +40,8 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
         registry.addWorkstations(FOOD_MAKER, EntryStacks.of(ModItems.FOOD_MAKER.get()));
         registry.add(new Category(FERTILIZER_MAKER, ModItems.FERTILIZER_MAKER.get().getDefaultInstance(), "block.bettacraft.fertilizer_maker"));
         registry.addWorkstations(FERTILIZER_MAKER, EntryStacks.of(ModItems.FERTILIZER_MAKER.get()));
+        registry.add(new Category(CANISTER_BOTTLES, ModItems.WATER_CANISTER.get().getDefaultInstance(), "jei.bettacraft.canister_bottles"));
+        registry.addWorkstations(CANISTER_BOTTLES, EntryStacks.of(net.minecraft.world.item.Items.CRAFTING_TABLE), EntryStacks.of(ModItems.WATER_CANISTER.get()));
     }
 
     /**
@@ -97,6 +100,10 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
         for (var h : synced.foodMaker()) registry.add(new Simple(FOOD_MAKER, h.id().identifier(), h.value().ingredients(), h.value().result()));
         for (var f : org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()) { // M80.5
             registry.add(new Simple(FERTILIZER_MAKER, null, f.inputs().stream().map(EntryIngredients::of).toList(), List.of(EntryIngredients.of(f.result()))));
+        }
+        // M84.2 (F21 a): the canister and bottles, for each water (the crafting recipe is a special one REI does not list)
+        for (var c : org.overengineer.bettacraft.compat.CanisterBottleInfo.pages()) {
+            registry.add(new Simple(CANISTER_BOTTLES, null, c.inputs().stream().map(EntryIngredients::of).toList(), List.of(EntryIngredients.of(c.result()))));
         }
         registerVariants(registry, synced.variants());
         for (RecipeViewerInfo.Page p : RecipeViewerInfo.pages()) {
@@ -186,7 +193,7 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
 
         @Override
         public int getDisplayHeight() {
-            return id == FERTILIZER_MAKER ? 58 : 50;
+            return id == FERTILIZER_MAKER || id == CANISTER_BOTTLES ? 58 : 50;
         }
 
         @Override
@@ -204,6 +211,11 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
             if (id == FERTILIZER_MAKER) { // M80.5: the water is 250 mB, not a bucket
                 w.add(Widgets.createLabel(new Point(x, y + 38), Component.translatable("jei.bettacraft.fertilizer_maker.water",
                         org.overengineer.bettacraft.fertilizer.Fertilizer.BATCH_MB)).leftAligned().noShadow().color(0xFF404040, 0xFFBBBBBB));
+            }
+            if (id == CANISTER_BOTTLES) { // M84.2: what stays in the grid
+                boolean fill = d.inputs().size() > 1 && d.inputs().get(1).stream().anyMatch(e -> e.getValue() instanceof ItemStack st && st.is(net.minecraft.world.item.Items.GLASS_BOTTLE));
+                w.add(Widgets.createLabel(new Point(x, y + 38), Component.translatable(fill ? "jei.bettacraft.canister_bottles.fill" : "jei.bettacraft.canister_bottles.pour"))
+                        .leftAligned().noShadow().color(0xFF404040, 0xFFBBBBBB));
             }
             w.add(Widgets.createArrow(new Point(x + 64, y + 9)));
             w.add(Widgets.createResultSlotBackground(new Point(x + 98, y + 9)));

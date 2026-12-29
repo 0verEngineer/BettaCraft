@@ -518,6 +518,55 @@ public final class M842GameTests {
         }
     }
 
+    /**
+     * F21 b: canister water that matches the tank: a fresh tank is topped up from a swamp water canister when no plain water is there;
+     * a sea water tank gets its water change from a salt water canister (its salinity stays); whole bottles, the water taken from the
+     * canister is the water that went into the tank.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_canister_kinds", timeoutTicks = 200)
+    public static void aquaristUsesTheMatchingCanisterWater(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            ServerLevel level = h.getLevel();
+            BlockPos placed = new BlockPos(7, 1, 6);
+            h.setBlock(placed, ModBlocks.PLACED_CANISTER.get().defaultBlockState());
+            var be = (org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity) level.getBlockEntity(h.absolutePos(placed));
+            AquaristEntity npc = waterNpc(h, sp);
+            // a fresh tank, only swamp water at hand: topped up from it
+            TankBlockEntity fresh = HiredAquaristGameTests.tank(h, 20, 20, sp.getUUID());
+            TankData t = fresh.getTank();
+            t.setLastWaterChange(level.getGameTime());
+            TankInteractions.changeWater(level, fresh, -500);
+            be.set(2000, WaterFill.Kind.SWAMP);
+            AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_WATER, t.id(), null, null));
+            AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.CHANGE_WATER, t.id()));
+            check(t.waterMb() == t.capacityMb() && be.water() == 1500, "fresh tank from swamp water: " + t.waterMb() + " of " + t.capacityMb() + ", canister " + be.water());
+            // a sea water tank: its water change from a salt water canister, never from swamp water
+            TankBlockEntity sea = HiredAquaristGameTests.tank(h, 20, 26, sp.getUUID());
+            TankData s2 = sea.getTank();
+            s2.setSalinity(Salinity.SEA);
+            s2.setLastWaterChange(level.getGameTime() - 24000L * 30);
+            s2.setWaterQuality(0.3F);
+            check(AquaristWork.waterTrip(level, npc, sea).change() > 0, "a water change is due");
+            AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_WATER, s2.id(), null, null));
+            check(npc.waterMb() == 0, "no swamp water for the sea tank: " + npc.waterMb());
+            be.set(2000, WaterFill.Kind.SALT);
+            long before = s2.waterMb();
+            AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.FETCH_WATER, s2.id(), null, null));
+            long fetched = 2000 - be.water();
+            check(fetched > 0 && fetched % 250 == 0, "salt water in whole bottles from the canister: " + fetched);
+            AquaristWork.perform(level, npc, new AquaristWork.Job(AquaristWork.Kind.CHANGE_WATER, s2.id()));
+            check(s2.waterMb() == before && s2.lastWaterChange() == level.getGameTime(), "the water changed, the level kept: " + before + " -> " + s2.waterMb());
+            check(Math.abs(s2.salinity() - Salinity.SEA) < 1F, "the salinity stays: " + s2.salinity());
+            check(npc.waterMb() == 0, "all the canister's water went into the tank: " + npc.waterMb());
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
     // ------------------------------------------------------------------ point 4: the food message
 
     /** F6 a: what the animals want, by kind; a bag with only crickets at a betta tank: the tank is named and logged, nothing fed. */

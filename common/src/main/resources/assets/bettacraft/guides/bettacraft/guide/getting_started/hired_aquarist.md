@@ -122,7 +122,7 @@ finds a way there:
 | [Daphnia barrel](../food/daphnia_barrel.md), [tubifex dish](../food/tubifex_dish.md) | water, starter, food (yeast he crafts, green water he sets up), harvest |
 | Furnace, smoker | dried kelp, mosquito larvae, salt (level 3) |
 | Composter | plant trimmings in, bone meal out (<Setting key="features.aquaristNpc.plantFood"/>) |
-| Water canister (set down, or in his chests) | fills the bottles of his food making with its water before he walks to the water; without water near him he tops tanks up from it in whole bottles (<Setting key="features.liveFood.canisterBottles"/>) |
+| Water canister (set down, or in his chests) | fills the bottles of his food making with its water before he walks to the water; without water near him he takes its matching water for tanks in whole bottles (plain or swamp water for fresh tanks and top-ups, salt water for a sea water tank's water change) (<Setting key="features.liveFood.canisterBottles"/>) |
 | Water | bottles and buckets for the food, water for the tanks |
 
 * **Plant trimmings:** what he trims goes into his plant chest. With his food making he takes ingredients from it too (the kind
