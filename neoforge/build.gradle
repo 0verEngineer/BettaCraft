@@ -774,7 +774,7 @@ neoForge {
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
             if (project.hasProperty('smoketestm842')) {
-                // gradlew runClient -Psmoketestm842 [-Pm842parts=items,furnace,water,aquarist,doors,jei]: M84.2 (salt in its bottle and
+                // gradlew runClient -Psmoketestm842 [-Pm842parts=items,furnace,water,aquarist,paludarium,canister,doors,jei]: M84.2 (salt in its bottle and
                 // bucket, the furnace without bottles on top, plain water in a swamp and daphnia of a stack of bottles, the aquarist's
                 // top-up, range, composter and food message, the door shut behind him, JEI; run/screenshots/bettacraft_m842_*.png)
                 systemProperty 'bettacraft.smoketest.world', 'true'
