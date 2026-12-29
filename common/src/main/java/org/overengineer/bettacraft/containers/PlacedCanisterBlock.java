@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.containers;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -42,18 +41,12 @@ import org.overengineer.bettacraft.registry.ModItems;
  * Broken, it drops the canister with its water. One kind of water at a time; no bottle, bucket or canister is made or lost.
  */
 public class PlacedCanisterBlock extends BaseEntityBlock {
-    public static final MapCodec<PlacedCanisterBlock> CODEC = simpleCodec(PlacedCanisterBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE_NS = box(4, 0, 5, 12, 14, 11), SHAPE_EW = box(5, 0, 4, 11, 14, 12);
 
     public PlacedCanisterBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -160,7 +153,7 @@ public class PlacedCanisterBlock extends BaseEntityBlock {
             // picked up with its water (the block is gone before the item exists: never two)
             ItemStack item = be.asItem();
             level.removeBlock(pos, false);
-            if (!player.getInventory().add(item)) player.drop(item, false);
+            if (!player.getInventory().add(item)) player.drop(item, false, net.minecraft.util.Prediction.SERVER_ONLY);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.6F, 1.2F);
             return InteractionResult.CONSUME;
         }

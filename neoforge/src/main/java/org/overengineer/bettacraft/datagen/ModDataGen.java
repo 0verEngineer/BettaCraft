@@ -1521,7 +1521,7 @@ public final class ModDataGen {
                                     .include(ModDataComponents.CO2_GAS.get()).include(ModDataComponents.CO2_SOLENOID.get()))))));
             // M84.2 (F20 d): the placed water canister drops the canister with its water
             add(ModBlocks.PLACED_CANISTER.get(), LootTable.lootTable().withPool(applyExplosionCondition(ModBlocks.PLACED_CANISTER.get(), LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1))
+                    .setRolls(ContextIntProviders.exactly(1))
                     .add(LootItem.lootTableItem(ModItems.WATER_CANISTER.get())
                             .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
                                     .include(ModDataComponents.CANISTER_MB.get()).include(ModDataComponents.CANISTER_KIND.get()))))));
