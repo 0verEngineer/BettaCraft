@@ -1122,6 +1122,41 @@ public final class AquaristCook {
         return done;
     }
 
+    /**
+     * M84.2 (F20 e): water of {@code kind} from his canisters (set down within his range first, then those in his chests), up to
+     * {@code mb} in whole bottles of 250 mB; {@code execute} false only counts. Returns the mB.
+     */
+    public static long canisterWater(ServerLevel level, AquaristEntity npc, org.overengineer.bettacraft.containers.WaterFill.Kind kind, long mb, boolean execute) {
+        int per = org.overengineer.bettacraft.containers.CanisterBottleRecipe.BOTTLE_MB;
+        long got = 0;
+        if (mb < per || !Features.enabled(Feature.CANISTER_BOTTLES)) return 0;
+        if (npc.workplace() != null)
+            for (var be : AquaristScan.blockEntities(level, npc.workplace(), AquaristWork.range(), org.overengineer.bettacraft.containers.PlacedCanisterBlockEntity.class)) {
+                if (be.kind() != kind) continue;
+                long take = Math.min(mb - got, be.water()) / per * per;
+                if (take <= 0) continue;
+                if (execute) be.set((int) (be.water() - take), kind);
+                got += take;
+            }
+        for (IItemHandler h : AquaristWork.ingredientChests(level, npc))
+            for (int i = 0; i < h.getSlots() && got + per <= mb; i++) {
+                ItemStack c = h.getStackInSlot(i);
+                if (!c.is(ModItems.WATER_CANISTER.get()) || org.overengineer.bettacraft.containers.WaterCanisterItem.kind(c) != kind) continue;
+                long take = Math.min(mb - got, org.overengineer.bettacraft.containers.WaterCanisterItem.water(c)) / per * per;
+                if (take <= 0) continue;
+                if (execute) {
+                    ItemStack can = h.extractItem(i, 1, false);
+                    if (can.isEmpty()) continue;
+                    org.overengineer.bettacraft.containers.WaterCanisterItem.set(can, (int) (org.overengineer.bettacraft.containers.WaterCanisterItem.water(can) - take), kind);
+                    ItemStack rest = h.insertItem(i, can, false);
+                    for (int j = 0; j < h.getSlots() && !rest.isEmpty(); j++) rest = h.insertItem(j, rest, false);
+                    if (!rest.isEmpty()) npc.putInBag(level, rest);
+                }
+                got += take;
+            }
+        return got;
+    }
+
     /** At the bench: crafts the recipes of the plan in order with what is in his bag; returns how many. */
     public static int craft(ServerLevel level, AquaristEntity npc, Plan plan) {
         int n = 0;

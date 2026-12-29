@@ -812,6 +812,15 @@ public final class AquaristWork {
             if (execute) npc.addWater((int) (mb - got), null);
             got = mb;
         }
+        // M84.2 (F20 e): else the plain water of his water canisters, in whole bottles (a top-up in bottles)
+        if (got < mb && fresh) {
+            if (!execute) got += Math.min(mb - got, AquaristCook.canisterWater(level, npc, org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN, Long.MAX_VALUE, false));
+            else {
+                long c = AquaristCook.canisterWater(level, npc, org.overengineer.bettacraft.containers.WaterFill.Kind.PLAIN, (mb - got) / BOTTLE_MB * BOTTLE_MB, true);
+                if (c > 0) npc.addWater((int) c, null);
+                got += c;
+            }
+        }
         return got;
     }
 
