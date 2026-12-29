@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -44,7 +43,7 @@ import org.overengineer.bettacraft.registry.ModItems;
  */
 public class PlacedCanisterBlock extends BaseEntityBlock {
     public static final MapCodec<PlacedCanisterBlock> CODEC = simpleCodec(PlacedCanisterBlock::new);
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE_NS = box(4, 0, 5, 12, 14, 11), SHAPE_EW = box(5, 0, 4, 11, 14, 12);
 
     public PlacedCanisterBlock(Properties properties) {
@@ -83,7 +82,7 @@ public class PlacedCanisterBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return level.getBlockEntity(pos) instanceof PlacedCanisterBlockEntity be ? be.asItem() : new ItemStack(ModItems.WATER_CANISTER.get());
     }
 
@@ -135,28 +134,28 @@ public class PlacedCanisterBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!Features.enabled(Feature.CANISTER_BOTTLES) || !(level.getBlockEntity(pos) instanceof PlacedCanisterBlockEntity be))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         boolean known = stack.is(Items.GLASS_BOTTLE) || stack.is(Items.BUCKET) || stack.is(Items.WATER_BUCKET) || stack.is(ModItems.SEA_WATER_BUCKET.get())
                 || WaterFill.bottleKind(stack) != null;
-        if (!known) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!known) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         int before = be.water();
         ItemStack after = use(be, stack, player);
-        if (after == null) return ItemInteractionResult.CONSUME;
+        if (after == null) return InteractionResult.CONSUME;
         player.setItemInHand(hand, after);
         boolean filled = be.water() > before;
         level.playSound(null, pos, filled ? SoundEvents.BOTTLE_EMPTY : SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.gameEvent(player, filled ? GameEvent.FLUID_PLACE : GameEvent.FLUID_PICKUP, pos);
         content(player, be);
-        return ItemInteractionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof PlacedCanisterBlockEntity be)) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) {
             // picked up with its water (the block is gone before the item exists: never two)
             ItemStack item = be.asItem();

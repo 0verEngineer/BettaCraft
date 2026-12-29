@@ -30,7 +30,7 @@ public final class ModRecipes {
 
     /** M84.2 (F20 c): the water canister fills glass bottles or takes their water in a crafting grid. */
     public static final Supplier<RecipeSerializer<org.overengineer.bettacraft.containers.CanisterBottleRecipe>> CANISTER_BOTTLES = SERIALIZERS.register("canister_bottles",
-            () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(org.overengineer.bettacraft.containers.CanisterBottleRecipe::new));
+            () -> new net.minecraft.world.item.crafting.CustomRecipe.Serializer<>(org.overengineer.bettacraft.containers.CanisterBottleRecipe::new));
 
     // M24: the crucible (stainless steel)
     public static final DeferredRegister<net.minecraft.world.item.crafting.RecipeType<?>> TYPES =

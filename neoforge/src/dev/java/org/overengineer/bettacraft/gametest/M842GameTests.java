@@ -387,7 +387,7 @@ public final class M842GameTests {
         var PLAIN = WaterFill.Kind.PLAIN;
         ServerPlayer p = MockPlayers.serverPlayer(h);
         p.getAbilities().instabuild = false;
-        p.moveTo(h.absoluteVec(new Vec3(4.5, 2.6, 4.5)), 0F, 90F);
+        p.snapTo(h.absoluteVec(new Vec3(4.5, 2.6, 4.5)), 0F, 90F);
         p.setShiftKeyDown(true);
         ItemStack can = new ItemStack(ModItems.WATER_CANISTER.get());
         WaterCanisterItem.set(can, 1000, PLAIN);

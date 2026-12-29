@@ -1501,7 +1501,7 @@ public final class ModDataGen {
             add(ModBlocks.PLACED_CANISTER.get(), LootTable.lootTable().withPool(applyExplosionCondition(ModBlocks.PLACED_CANISTER.get(), LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(ModItems.WATER_CANISTER.get())
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
                                     .include(ModDataComponents.CANISTER_MB.get()).include(ModDataComponents.CANISTER_KIND.get()))))));
             dropSelf(ModBlocks.LARVA_TUB.get());
             dropSelf(ModBlocks.ARTEMIA_HATCHERY.get());
