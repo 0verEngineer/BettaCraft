@@ -214,12 +214,12 @@ public final class ContainerBalanceGameTests {
             List<ItemStack> bottles = new ArrayList<>();
             for (int i = 0; i < n; i++) bottles.add(new ItemStack(Items.GLASS_BOTTLE));
             CraftingInput in = grid(canister(2000, kind), bottles);
-            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             if (r.isEmpty()) {
                 bad.add(kind + " x" + n + ": no recipe");
                 continue;
             }
-            ItemStack result = r.get().value().assemble(in, level.registryAccess());
+            ItemStack result = r.get().value().assemble(in);
             List<ItemStack> rest = r.get().value().getRemainingItems(in);
             if (org.overengineer.bettacraft.containers.WaterFill.bottleKind(result) != kind) bad.add(kind + " x" + n + ": result " + result);
             String b = balance(in, result, rest);
@@ -237,7 +237,7 @@ public final class ContainerBalanceGameTests {
                 grid(canister(1000, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE), org.overengineer.bettacraft.containers.WaterFill.bottle(PLAIN))));
         for (int i = 0; i < none.size(); i++) {
             var in = none.get(i);
-            if (level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level)
+            if (level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level)
                     .filter(r -> r.value() instanceof org.overengineer.bettacraft.containers.CanisterBottleRecipe).isPresent()) bad.add("case " + i + " crafts");
         }
         // emptying: bottles of one water into an empty or a same canister
@@ -245,12 +245,12 @@ public final class ContainerBalanceGameTests {
             List<ItemStack> bottles = new ArrayList<>();
             for (int i = 0; i < 4; i++) bottles.add(org.overengineer.bettacraft.containers.WaterFill.bottle(kind));
             CraftingInput in = grid(canister(start, kind), bottles);
-            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            var r = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level);
             if (r.isEmpty()) {
                 bad.add("pour " + kind + " into " + start + ": no recipe");
                 continue;
             }
-            ItemStack result = r.get().value().assemble(in, level.registryAccess());
+            ItemStack result = r.get().value().assemble(in);
             List<ItemStack> rest = r.get().value().getRemainingItems(in);
             if (!result.is(ModItems.WATER_CANISTER.get()) || org.overengineer.bettacraft.containers.WaterCanisterItem.water(result) != start + 1000
                     || org.overengineer.bettacraft.containers.WaterCanisterItem.kind(result) != kind) bad.add("pour " + kind + " into " + start + ": result " + result);
@@ -262,7 +262,7 @@ public final class ContainerBalanceGameTests {
         org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES, false);
         TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES, was));
         CraftingInput in = grid(canister(2000, PLAIN), List.of(new ItemStack(Items.GLASS_BOTTLE)));
-        check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level).isEmpty(), "off: no crafting");
+        check(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level).isEmpty(), "off: no crafting");
         h.succeed();
     }
 

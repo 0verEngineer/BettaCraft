@@ -155,7 +155,7 @@ public class WaterCanisterItem extends Item {
         BlockState state = org.overengineer.bettacraft.registry.ModBlocks.PLACED_CANISTER.get().getStateForPlacement(bctx);
         if (state == null || !state.canSurvive(level, at) || !level.isUnobstructed(state, at, net.minecraft.world.phys.shapes.CollisionContext.empty()))
             return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player != null && (!level.mayInteract(player, at) || !player.mayUseItemAt(at, ctx.getClickedFace(), ctx.getItemInHand()))) return InteractionResult.FAIL;
         ItemStack stack = ctx.getItemInHand();
         if (!level.setBlock(at, state, net.minecraft.world.level.block.Block.UPDATE_ALL)) return InteractionResult.FAIL;

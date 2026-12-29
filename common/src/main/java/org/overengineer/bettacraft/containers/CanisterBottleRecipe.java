@@ -1,10 +1,8 @@
 package org.overengineer.bettacraft.containers;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -27,8 +25,12 @@ import org.overengineer.bettacraft.registry.ModRecipes;
 public class CanisterBottleRecipe extends CustomRecipe {
     public static final int BOTTLE_MB = 250;
 
-    public CanisterBottleRecipe(CraftingBookCategory category) {
-        super(category);
+    public static final CanisterBottleRecipe INSTANCE = new CanisterBottleRecipe();
+    /** 26.x: a recipe serializer is a record of its two codecs (this recipe has no fields). */
+    public static final RecipeSerializer<CanisterBottleRecipe> SERIALIZER = new RecipeSerializer<>(com.mojang.serialization.MapCodec.unit(INSTANCE),
+            net.minecraft.network.codec.StreamCodec.unit(INSTANCE));
+
+    public CanisterBottleRecipe() {
     }
 
     /** What the grid holds: the canister's slot, the bottles' slots, whether they are empty, the water of the filled ones. */
@@ -81,7 +83,7 @@ public class CanisterBottleRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input) {
         Grid g = valid(input);
         if (g == null) return ItemStack.EMPTY;
         ItemStack can = input.getItem(g.canister());
@@ -113,12 +115,7 @@ public class CanisterBottleRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
         return ModRecipes.CANISTER_BOTTLES.get();
     }
 }
