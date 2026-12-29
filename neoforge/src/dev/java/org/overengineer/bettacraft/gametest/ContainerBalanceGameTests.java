@@ -266,6 +266,22 @@ public final class ContainerBalanceGameTests {
         h.succeed();
     }
 
+    /** F21 a: every example the recipe viewers show for the canister is what the real recipe crafts (six: fill and pour, three waters). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m842_containers", timeoutTicks = 100)
+    public static void canisterViewerExamplesCraft(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var pages = org.overengineer.bettacraft.compat.CanisterBottleInfo.pages();
+        check(pages.size() == 6, "six examples: " + pages.size());
+        for (var c : pages) {
+            CraftingInput in = grid(c.inputs().get(0), List.of(c.inputs().get(1)));
+            var r = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, in, level);
+            check(r.isPresent(), "a recipe for " + c.inputs());
+            ItemStack out = r.get().value().assemble(in, level.registryAccess());
+            check(ItemStack.isSameItemSameComponents(out, c.result()), "the example's result " + c.result() + " is what it crafts: " + out);
+        }
+        h.succeed();
+    }
+
     /** F18: water bucket + salt = sea water; the water bucket's bucket is in the result, not given back as well; a bottle of salt gives its bottle. */
     @GameTest(template = EMPTY, batch = "bettacraft_m842_containers", timeoutTicks = 100)
     public static void seaWaterBucketGivesNoSecondBucket(GameTestHelper h) {

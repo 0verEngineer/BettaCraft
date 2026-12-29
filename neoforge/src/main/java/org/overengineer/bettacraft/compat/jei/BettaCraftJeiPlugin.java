@@ -113,6 +113,7 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         category(rt, CrucibleJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.STAINLESS_STEEL));
         category(rt, FoodMakerJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.FOOD_MACHINE));
         category(rt, FertilizerMakerJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.FERTILIZER)); // M80.5
+        category(rt, CanisterJei.TYPE, !on || !org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.CANISTER_BOTTLES)); // M84.2
         var im = rt.getIngredientManager();
         List<ItemStack> show = new ArrayList<>();
         for (ItemStack s : removed) if (!on || org.overengineer.bettacraft.config.FeatureGate.stack(s)) show.add(s);
@@ -262,6 +263,7 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(new CrucibleJei(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new FoodMakerJei(registration.getJeiHelpers().getGuiHelper())); // M26 part b
         registration.addRecipeCategories(new FertilizerMakerJei(registration.getJeiHelpers().getGuiHelper())); // M80.5
+        registration.addRecipeCategories(new CanisterJei(registration.getJeiHelpers().getGuiHelper())); // M84.2 (F21 a)
     }
 
     /**
@@ -283,6 +285,8 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModItems.CRUCIBLE.get()), CrucibleJei.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FOOD_MAKER.get()), FoodMakerJei.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.FERTILIZER_MAKER.get()), FertilizerMakerJei.TYPE); // M80.5
+        registration.addRecipeCatalyst(new ItemStack(net.minecraft.world.item.Items.CRAFTING_TABLE), CanisterJei.TYPE); // M84.2 (F21 a)
+        registration.addRecipeCatalyst(new ItemStack(ModItems.WATER_CANISTER.get()), CanisterJei.TYPE);
     }
 
     @Override
@@ -300,6 +304,7 @@ public final class BettaCraftJeiPlugin implements IModPlugin {
                     .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList()); // M26 part b
         }
         registration.addRecipes(FertilizerMakerJei.TYPE, org.overengineer.bettacraft.compat.FertilizerMakerInfo.pages()); // M80.5
+        registration.addRecipes(CanisterJei.TYPE, org.overengineer.bettacraft.compat.CanisterBottleInfo.pages()); // M84.2 (F21 a)
         // M33 part b: no info pages with features.compat.jei off, none for the items of a feature that is off (at JEI's start)
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.COMPAT_JEI)) return;
         for (String path : ItemHints.ITEMS) {
