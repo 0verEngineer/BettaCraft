@@ -1522,6 +1522,40 @@ def m84_1(out_en: Path, out_de: Path) -> None:
         print("missing", src)
 
 
+# M84.2 (DevClientSmokeM842, -Psmoketestm842 -Pm842parts=items,furnace,paludarium,canister ...): the item tooltips of the bottle and the
+# bucket of salt and of the water canister (inventory at GUI scale 2), the water tab of a paludarium with its target and "Use level now"
+# (GUI scale 4, en and de), a paludarium and a terrarium after the aquarist's top-up, the canister set down and in the crafting grid
+M842_ITEMS = {"salt_bottle_item": "bettacraft_m842_items_salt_bottle", "salt_bucket_item": "bettacraft_m842_items_salt_bucket",
+              "water_canister_item": "bettacraft_m842_items_canister"}
+M842_ITEM_BOX = (450, 290, 1280, 730)
+M842_WORLD = {"paludarium_topped_up": ("bettacraft_m842_paludarium_front", (0, 120, 1280, 840)),
+              "canister_placed": ("bettacraft_m842_canister_placed", (445, 345, 885, 675))}
+M842_CRAFT = ("bettacraft_m842_crafting_canister_fill", (464, 300, 816, 480))
+M842_MENU = ("bettacraft_m842_menu_water_target_en_gui4", "bettacraft_m842_menu_water_target_de_gui4")
+
+
+def m84_2(out_en: Path, out_de: Path) -> None:
+    def crop(shot: str, box, names) -> None:
+        src = SHOTS / f"{shot}.png"
+        if not src.exists():
+            print("missing", src)
+            return
+        im = Image.open(src).convert("RGB")
+        for out in names:
+            save(im.crop(box), out)
+
+    for name, shot in M842_ITEMS.items():
+        box = M842_ITEM_BOX if name != "water_canister_item" else (450, 290, 1280, 830)  # its tooltip is longer
+        crop(shot, box, [out_en / f"{name}.png", out_de / f"{name}.png"])
+    for name, (shot, box) in M842_WORLD.items():
+        crop(shot, box, [out_en / f"{name}.png", out_de / f"{name}.png"])
+    shot, box = M842_CRAFT
+    crop(shot, box, [out_en / "canister_crafting.png", out_de / "canister_crafting.png"])
+    en, de = M842_MENU
+    crop(en, MENU_BOX, [out_en / "menu_water_target.png"])
+    crop(de, MENU_BOX, [out_de / "menu_water_target.png"])
+
+
 def main() -> int:
     if not SHOTS.is_dir():
         print("no screenshots in", SHOTS, "- run gradlew runClient -Psmoketestworld first")
@@ -1530,6 +1564,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m84.2"]:
+        m84_2(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m84.1"]:
         m84_1(out_en, out_de)
         return 0
