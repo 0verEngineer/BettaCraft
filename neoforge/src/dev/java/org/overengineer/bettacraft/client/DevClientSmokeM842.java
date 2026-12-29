@@ -425,7 +425,7 @@ final class DevClientSmokeM842 {
 
     private void paludarium() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             if (aquaristBase == null || !(level.getEntity(aquarist) instanceof AquaristEntity npc)) {
                 problem("paludarium: the aquarist part did not run");
                 return;
@@ -494,7 +494,7 @@ final class DevClientSmokeM842 {
                 mc.resizeDisplay();
             });
             then(1, () -> server(p -> {
-                TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.serverLevel(), base.offset(-10, 0, 10));
+                TankBlockEntity tank = org.overengineer.bettacraft.tank.TankMultiblock.getController(p.level(), base.offset(-10, 0, 10));
                 if (tank == null) return;
                 p.teleportTo(base.getX() - 8.0, base.getY(), base.getZ() + 7.0);
                 org.overengineer.bettacraft.platform.Platform.get().openMenu(p, new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new org.overengineer.bettacraft.tank.menu.TankMenu(id, inv, tank),
@@ -528,7 +528,7 @@ final class DevClientSmokeM842 {
 
     private void canister() {
         then(1, () -> server(p -> {
-            ServerLevel level = p.serverLevel();
+            ServerLevel level = p.level();
             base = new BlockPos(70, p.blockPosition().getY(), 100);
             clear(level, base.offset(-6, -1, -6), base.offset(8, 5, 8), base.getY());
             BlockPos at = base;
@@ -552,7 +552,7 @@ final class DevClientSmokeM842 {
         for (int k = 0; k < 2; k++) {
             final int kk = k;
             then(5, () -> server(p -> {
-                ServerLevel level = p.serverLevel();
+                ServerLevel level = p.level();
                 BlockPos table = base.offset(3, 0, 0);
                 level.setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
                 p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new net.minecraft.world.inventory.CraftingMenu(id, inv,
