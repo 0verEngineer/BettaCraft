@@ -54,7 +54,7 @@ speist er es (Einstellung <Setting key="features.liveFood.plainWater"/>).
   Inhalt, Schleichen hebt ihn auf; abgebaut behält er sein Wasser.
 * **Der [angestellte Aquarist](../getting_started/hired_aquarist.md)** füllt die Flaschen seiner Futterherstellung (Kulturen,
   Salzwasser für die Brutstation) aus Kanistern in seinen Kisten und aus abgestellten Kanistern nahe seinem Arbeitsplatz, bevor er
-  zum Wasser geht.
+  zum Wasser geht; ohne Wasser in der Nähe füllt er Becken mit ihrem klaren Wasser in ganzen Flaschen nach.
 
 Die Flasche bekommt immer das Wasser des Kanisters: klares Wasser, Sumpfwasser oder Salzwasser, nie gemischt
 (Einstellung <Setting key="features.liveFood.canisterBottles"/>).
