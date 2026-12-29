@@ -59,9 +59,9 @@ final class CanisterJei implements IRecipeCategory<CanisterBottleInfo> {
     }
 
     @Override
-    public void draw(CanisterBottleInfo recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots, net.minecraft.client.gui.GuiGraphics g, double mouseX, double mouseY) {
+    public void draw(CanisterBottleInfo recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots, net.minecraft.client.gui.GuiGraphicsExtractor g, double mouseX, double mouseY) {
         arrow.draw(g, 66, 2);
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        g.drawWordWrap(font, Component.translatable(recipe.noteKey()), 1, 22, 148, 0xFF404040);
+        g.text(font, Component.translatable(recipe.noteKey()), 1, 24, 0xFF404040, false);
     }
 }
