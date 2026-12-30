@@ -109,6 +109,7 @@ public final class AmanoLarvae {
             int n = 0;
             for (int i = 0; i < o.count; i++) if (rnd.nextDouble() < share) n++;
             n = Math.min(n, Math.max(0, TankCritters.maxPerTank() - TankCritters.alive(t))); // M76 (U13): the tank's critter cap, not a fixed 60
+            n = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, org.overengineer.bettacraft.tank.PopulationLimit.critterKey(o.species), n); // M85 (2)
             TankWaterVolume w = new TankWaterVolume(t);
             for (int i = 0; i < n; i++) {
                 CritterGenes g = o.mother != null && o.father != null ? CritterGenes.cross(o.mother, o.father, o.species.loci().length, rnd) : CritterGenes.WILD;
