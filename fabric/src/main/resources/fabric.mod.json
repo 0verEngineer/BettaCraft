@@ -29,10 +29,10 @@
       "org.overengineer.bettacraft.compat.jei.BettaCraftJeiPlugin"
     ],
     "emi": [
-      "org.overengineer.bettacraft.fabric.compat.BettaCraftEmiPlugin"
+      "org.overengineer.bettacraft.compat.emi.BettaCraftEmiPlugin"
     ],
     "rei_client": [
-      "org.overengineer.bettacraft.fabric.compat.BettaCraftReiPlugin"
+      "org.overengineer.bettacraft.compat.rei.BettaCraftReiPlugin"
     ],
     "theoneprobe": [
       "org.overengineer.bettacraft.fabric.compat.TopFabricPlugin"

@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.client;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import org.overengineer.bettacraft.BettaCraft;
@@ -11,7 +10,7 @@ import org.overengineer.bettacraft.tank.TankStyle;
 import org.slf4j.Logger;
 
 /**
- * M79.5 (dev, Fabric): the REI and EMI side of the subtype scene ({@code DevClientSmokeM795Jei} calls {@link #run} by
+ * M79.5 (dev, both loaders since M84.2): the REI and EMI side of the subtype scene ({@code DevClientSmokeM795Jei} calls {@link #run} by
  * reflection): a clear tank is not a textured one, a tank without style component is a textured one, the ingredient of
  * "textured to clean" matches the textured but not the clear tank. Each viewer in a class of its own. Returns the failures.
  */
@@ -20,8 +19,8 @@ final class RecipeViewerSubtypeChecks {
 
     static int run(Logger log) {
         int fails = 0;
-        if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) fails += Rei.run(log);
-        if (FabricLoader.getInstance().isModLoaded("emi")) fails += Emi.run(log);
+        if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("roughlyenoughitems")) fails += Rei.run(log);
+        if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("emi")) fails += Emi.run(log);
         return fails;
     }
 

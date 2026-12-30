@@ -4,7 +4,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * M80.5 (dev, Fabric): the REI and EMI side of {@code DevClientSmokeM805} (called by reflection): the page of a food maker or
+ * M80.5 (dev, both loaders since M84.2): the REI and EMI side of {@code DevClientSmokeM805} (called by reflection): the page of a food maker or
  * crucible recipe (or the fertilizer maker's page, {@code bettacraft:fertilizer_maker}) and the "+" through the viewer's own API: REI's
  * transfer handlers with a context like its button's, EMI's filler (what its "+" calls). {@code transfer} with {@code doIt} false only
  * checks. Each viewer in a class of its own (only the loaded one is touched).

@@ -8,7 +8,7 @@ import org.overengineer.bettacraft.compat.RecipeViewerSubtypes;
 import org.slf4j.Logger;
 
 /**
- * M80 (dev, Fabric): the REI and EMI side of the recipe part of {@code DevClientSmokeM80} (called by reflection): the cabinet or
+ * M80 (dev, both loaders since M84.2): the REI and EMI side of the recipe part of {@code DevClientSmokeM80} (called by reflection): the cabinet or
  * tank of one material has exactly one crafting recipe, with the slab of its own wood or stone; and the recipe page of it opened
  * for the screenshot. Each viewer in a class of its own. {@code check} returns the failures.
  */

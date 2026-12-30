@@ -257,6 +257,15 @@
     "sha256": "cbb814b1d7188ada37ec9236a38efabeba0c56a1a36ad750b6bc272049fabbb2"
    }
   ],
+  "emi-mods": [
+   {
+    "file": "emi-1.1.24+1.21.1+neoforge.jar",
+    "maven": "maven.modrinth:emi:5sIPA1To",
+    "size": 1111538,
+    "sha1": "3fd494b37027dfbc7f78414d7cbf251c9eb6738a",
+    "sha256": "b68691f94f0727fc517cac2ab55bd6658d1179cc8cc715fe610b60c37469bc4c"
+   }
+  ],
   "facade-mods": [
    {
     "file": "cable_facades-1.21.1-NeoForge-2.1.4.jar",
@@ -618,6 +627,29 @@
     "size": 302712,
     "sha1": "363376ae0fb22cb0527170fdf6a066d1da9b0225",
     "sha256": "a656f2aa0e11a933aab3ba697690aa0eb2041f65e6c5daa448897ee0a6d37a6c"
+   }
+  ],
+  "rei-mods": [
+   {
+    "file": "architectury-13.0.11-neoforge.jar",
+    "maven": "maven.modrinth:architectury-api:1IiqEQGl",
+    "size": 584734,
+    "sha1": "008656a0702801174b8ec245ed7aad1921d6e9f1",
+    "sha256": "9cc92f2c09533fc5482c60f993bd891c655a0e32b637037cdcb7c2b23adedeeb"
+   },
+   {
+    "file": "cloth-config-15.0.140-neoforge.jar",
+    "maven": "maven.modrinth:cloth-config:izKINKFg",
+    "size": 1163890,
+    "sha1": "c3e5733ba4503b102589a026000fd5ce0212f6f2",
+    "sha256": "65e722e0d98431a07c45f8bdd8d529a217cc8c175fde1740248bd5c1b4f3c0d4"
+   },
+   {
+    "file": "RoughlyEnoughItems-16.0.799-neoforge.jar",
+    "maven": "maven.modrinth:rei:b8gfS9Je",
+    "size": 2384445,
+    "sha1": "58e3de0cd7d559a6caf924c25992382677bc03f9",
+    "sha256": "dae9610fd6da7bbd55c7836fcce4bb25e86e7bd000d383c9caa54b506141e2ee"
    }
   ],
   "shader-mods": [

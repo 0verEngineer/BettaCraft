@@ -1,6 +1,5 @@
 package org.overengineer.bettacraft.client;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.LoggerFactory;
 
@@ -13,9 +12,9 @@ final class RecipeViewerShots {
 
     static void show(ItemStack stack) {
         try {
-            if (FabricLoader.getInstance().isModLoaded("jei")) Jei.show(stack);
-            else if (FabricLoader.getInstance().isModLoaded("emi")) Emi.show(stack);
-            else if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) Rei.show(stack);
+            if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("jei")) Jei.show(stack);
+            else if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("emi")) Emi.show(stack);
+            else if (org.overengineer.bettacraft.platform.Platform.get().isModLoaded("roughlyenoughitems")) Rei.show(stack);
         } catch (Throwable t) {
             LoggerFactory.getLogger("bettacraft/smoketest").warn("[smoketest] recipe viewer: {}", t.toString());
         }

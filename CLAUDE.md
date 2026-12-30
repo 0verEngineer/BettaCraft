@@ -14,7 +14,7 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 | `common/src/generated` | output of `gradlew runData` (recipes, tags, models, `en_us.json`, advancements), committed |
 | `common/src/test` | JUnit tests (genetics, chemistry, lang completeness, config labels, ids, handbook generator `guide/GuideGen` + `GuideGenTest`, `GuidePagesTest`); compiled in common, run by the neoforge module |
 | `common/accesstransformer.cfg` | the vanilla members NeoForge's AT opens and common uses (compile only) |
-| `neoforge/src/main` | the NeoForge mod: entry point `neoforge/BettaCraftNeoForge`, platform implementation, capabilities, NeoForge event glue (`*NeoForgeEvents`), datagen, baked models, JEI/Jade/WTHIT/TOP/GuideME/Create compat; jar = common + neoforge |
+| `neoforge/src/main` | the NeoForge mod: entry point `neoforge/BettaCraftNeoForge`, platform implementation, capabilities, NeoForge event glue (`*NeoForgeEvents`), datagen, baked models, JEI/REI/EMI/Jade/WTHIT/TOP/GuideME/Create compat (REI/EMI/JEI/Jade/WTHIT/TOP shared with Fabric); jar = common + neoforge |
 | `fabric/` | the Fabric mod (Loom): `fabric/BettaCraftFabric` (entry point), `FabricPlatform`, `FabricRegistration`, `FabricNetwork`, `FabricCapabilities`/`FabricTransfer` (transfer API, TR Energy), `FabricGameEvents` + `mixin/` (NeoForge events), `FabricWorld` (spawns, loot), `FabricConditions`, client `FabricClientPlatform`/`FabricDynamicModel`/`FabricModels`; dev: `fabric/src/dev` (smoke, GameTest runner, stubs in `src/devstubs`); handbook converter `tools/guide` |
 | `neoforge/src/dev` | development-only source set, merged into the mod in every `gradlew run*` task but never in the jar: smoke scenes `DevSmoke*` / `DevClientSmoke*`, the showcase world (`command/DevShowcase`), GameTests (`gametest/`) and their template |
 | `tools/assetgen` | procedural textures, models, sounds, logo, handbook image crops, README media (Python, `py` launcher with PIL + numpy); outputs are committed |
@@ -204,7 +204,9 @@ py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloa
   `sendBlockUpdated(pos, null, null, 0)` on the client, so client hooks must never read those states), `-Pfcb` (`run/fcb-mods`,
   M80.5: Fast Craft Book from CurseForge, client only, both loaders; its book takes a viewer category only with a transfer
   handler: `runClient -Pfcb -Psmoketestm805` (Fabric: `runFabricClient -Pfcb -Poverlays|-Prei|-Pemi -Psmoketestm805`) presses
-  the + of JEI / REI / EMI and clicks the book at the food maker and crucible; the transfer itself is `compat/RecipeTransfer`). The public
+  the + of JEI / REI / EMI and clicks the book at the food maker and crucible; the transfer itself is `compat/RecipeTransfer`). M84.2: `-Prei` (`run/rei-mods`: REI, Architectury,
+  Cloth Config) and `-Pemi` (`run/emi-mods`) for `runClient` put REI / EMI on NeoForge too (EMI exists only for 1.21.1); `-Psmoketestm842
+  -Pm842parts=viewers` checks the canister page of every loaded viewer (`RecipeViewerCanisterChecks`). The public
   events for scripts are in `api/event` (posted by `api/ApiEvents`). Leave runtime mods out
   with `-PnoJade`, `-PnoJei`, `-PnoGuideme`, `-PnoCompat`; add `-Ptop`, `-Pwthit`. `-Pbackground` makes a plain
   `runClient` a background window.
@@ -298,8 +300,8 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   converted at build time from the GuideME pages (`tools/guide`, single source: edit the GuideME pages only); recipe
   conditions and NeoForge ingredient types of our data are converted at build time (`fabricData`), biome / loot
   modifiers come from code (`fabric/FabricWorld`); NeoForge events by Fabric callbacks and mixins (`fabric/mixin`).
-  Jade/JEI/WTHIT/TOP plugins are shared (`neoforge/compat/{jade,jei,wthit,top}` compiled into both jars), REI and EMI
-  plugins live in `fabric/compat`. Integrations that exist only on NeoForge (Create, AE2, KubeJS, GuideME, Aquaculture,
+  Jade/JEI/WTHIT/TOP/REI/EMI plugins are shared (`neoforge/compat/{jade,jei,wthit,top,rei,emi}` compiled into both jars; M84.2: REI and
+  EMI find them on NeoForge through the annotated subclasses in `neoforge/compat`, on Fabric through the entry points). Integrations that exist only on NeoForge (Create, AE2, KubeJS, GuideME, Aquaculture,
   Fintastic, Cable Facades) stay NeoForge-only. Blocks whose behaviour depends on the block entity (stone cabinets,
   covered pipes) implement `platform/PositionalBlock`; Fabric has no light by position (a glowing pipe cover does not
   emit light there).
