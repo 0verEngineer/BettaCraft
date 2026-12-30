@@ -53,7 +53,7 @@ step() {
   while kill -0 $pid 2>/dev/null; do
     sleep 10
     if [ $(( $(date +%s) - t0 )) -gt $(( tmin * 60 )) ]; then log "TIMEOUT $name after ${tmin} min"; kill_games; kill $pid 2>/dev/null; rc=124; break; fi
-    if [ "$client" = 1 ] && grep -qiE "Mod loading has failed|ModLoadingException|Loading errors encountered|Crash report saved|---- Minecraft Crash Report|Incompatible mods found" "$lf"; then
+    if [ "$client" = 1 ] && grep -qiE "Mod loading has failed|ModLoadingException|Loading errors encountered|Crash report saved|---- Minecraft Crash Report|Incompatible mods found|stuck on the loading (warning|error) screen|loading warning screen could not" "$lf"; then
       log "LOADING ERROR/CRASH $name (client stopped)"; kill_games; kill $pid 2>/dev/null; rc=125; break
     fi
   done
