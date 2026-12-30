@@ -4574,7 +4574,7 @@
   "jade.bettacraft.water_feature.source.none": "nothing",
   "jade.bettacraft.water_feature.source.pump": "the pond pump",
   "jei.bettacraft.canister_bottles": "Water Canister and Bottles",
-  "jei.bettacraft.canister_bottles.fill": "The canister stays (up to 8 bottles)",
+  "jei.bettacraft.canister_bottles.fill": "The canister stays",
   "jei.bettacraft.canister_bottles.pour": "The empty bottle stays",
   "jei.bettacraft.fertilizer_maker.water": "%s mB water",
   "lb.bettacraft.albino.albino": "Albino (a)",

@@ -58,7 +58,8 @@ Right-click a tank to pour a bucket's worth in, a block to place it as water, a 
   fresh tank, salt water for the water change of a sea water tank.
 
 The bottle always gets the canister's water: plain water, swamp water or salt water, never mixed
-(setting <Setting key="features.liveFood.canisterBottles"/>).
+(setting <Setting key="features.liveFood.canisterBottles"/>). JEI, REI and EMI show all six ways on their page **Water Canister and
+Bottles**.
 
 ![A water canister set down](../images/canister_placed.png)
 
