@@ -195,7 +195,8 @@ public final class AquaristFood {
                 if (culture.ready() > 0) harvest = true; // a tubifex dish or daphnia barrel beside the bench
             } else if (be instanceof FoodMakerBlockEntity maker && lvl >= 2) {
                 if (!maker.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty()) harvest = true;
-                if (!AquaristCook.on(npc) && maker.current(level) == null && inputsEmpty(maker)) { // M84.1: else the food making chooses
+                if (leftovers(level, maker) && !inputsEmpty(maker) && leftoversFit(level, npc, maker)) harvest = true; // M85 (6): he empties it
+                if (!AquaristCook.on(npc) && maker.current(level) == null && (inputsEmpty(maker) || leftoversFit(level, npc, maker))) { // M84.1: else the food making chooses
                     FoodMakerRecipe r = recipeFor(level, maker, chests);
                     if (r != null) for (SizedIngredient si : r.ingredients()) fetch.add(new Want("ingredient", si.ingredient(), si.count()));
                 }
@@ -274,6 +275,59 @@ public final class AquaristFood {
         return true;
     }
 
+    /**
+     * M85 (6): an idle food maker (no recipe running) that still holds something he may take out: leftovers in the inputs (more than
+     * the empty bottles of {@link #inputsEmpty}) or food in the output.
+     */
+    static boolean leftovers(ServerLevel level, FoodMakerBlockEntity maker) {
+        return maker.current(level) == null && (!inputsEmpty(maker) || !maker.items().getStackInSlot(FoodMakerBlockEntity.OUTPUT).isEmpty());
+    }
+
+    /**
+     * M85 (6): whether everything in the maker (inputs and output) fits into his chests (where his bag goes at the end of the round);
+     * simulated on copies, nothing is moved. A maker whose things do not fit is left as it is ("chests full" in his food message).
+     */
+    static boolean leftoversFit(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
+        List<org.overengineer.bettacraft.platform.item.ItemStackHandler> copies = new ArrayList<>();
+        for (IItemHandler h : AquaristWork.chests(level, npc)) {
+            var c = new org.overengineer.bettacraft.platform.item.ItemStackHandler(h.getSlots());
+            for (int i = 0; i < h.getSlots(); i++) c.setStackInSlot(i, h.getStackInSlot(i).copy());
+            copies.add(c);
+        }
+        for (int i = 0; i <= FoodMakerBlockEntity.OUTPUT; i++) {
+            if (i >= FoodMakerBlockEntity.INPUTS && i != FoodMakerBlockEntity.OUTPUT) continue;
+            ItemStack rest = maker.items().getStackInSlot(i).copy();
+            for (var c : copies) {
+                if (rest.isEmpty()) break;
+                rest = ItemHandlerHelper.insertItemStacked(c, rest, false);
+            }
+            if (!rest.isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /**
+     * M85 (6): everything in the inputs of an idle maker into his bag (what suits the food he makes now he loads again at once, the rest
+     * goes into his chest with his bag): only when it all fits into his chests. 1 if he took anything.
+     */
+    static int takeLeftovers(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
+        if (maker.current(level) != null || inputsEmpty(maker)) return 0;
+        if (!leftoversFit(level, npc, maker)) {
+            npc.complain(level, "maker_full", null);
+            return 0;
+        }
+        int n = 0;
+        for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) {
+            ItemStack s = maker.items().extractItem(i, 64, false);
+            if (s.isEmpty()) continue;
+            npc.putInBag(level, s);
+            n++;
+        }
+        if (n > 0 && org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug(
+                "aquarist {} emptied the food maker at {}", npc.getUUID(), maker.getBlockPos());
+        return n > 0 ? 1 : 0;
+    }
+
     /** M84.2: the empty bottles in the inputs of a maker into his bag (before he loads it); 1 if he took any. */
     static int takeBottles(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker) {
         int n = 0;
@@ -338,6 +392,9 @@ public final class AquaristFood {
         int lvl = npc.taskLevel(AquaristTask.FOOD), done = 0;
         if (bench.isEmpty() || !(level.getBlockState(bench.getFirst()).getBlock() instanceof FoodBenchBlock)) return 0;
         bench = FoodBenchBlock.group(level, bench.getFirst());
+        // M85 (6): the leftovers of the idle makers at the bench first: the food making may use them in what it crafts now
+        if (lvl >= 2) for (BlockPos p : FoodBenchBlock.area(level, bench))
+            if (level.getBlockEntity(p) instanceof FoodMakerBlockEntity maker) done += takeLeftovers(level, npc, maker);
         if (plan != null && AquaristCook.on(npc)) done += AquaristCook.craft(level, npc, plan);
         for (BlockPos p : FoodBenchBlock.area(level, bench)) { // M84.2: the tubs and makers away from the bench are visits of their own
             var be = level.getBlockEntity(p);
@@ -415,7 +472,7 @@ public final class AquaristFood {
     }
 
     static int maker(ServerLevel level, AquaristEntity npc, FoodMakerBlockEntity maker, @Nullable FoodMakerRecipe chosen) {
-        int n = 0;
+        int n = takeLeftovers(level, npc, maker); // M85 (6): leftovers no longer block the maker for ever
         ItemStack out = maker.items().extractItem(FoodMakerBlockEntity.OUTPUT, 64, false);
         if (!out.isEmpty()) {
             npc.putInBag(level, out);

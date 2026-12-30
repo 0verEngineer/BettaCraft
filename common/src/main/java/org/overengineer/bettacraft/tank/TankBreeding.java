@@ -157,7 +157,8 @@ public final class TankBreeding {
             double plants = org.overengineer.bettacraft.tank.plants.TankPlants.breedingBonus(tank)
                     * org.overengineer.bettacraft.plants.InteriorPlants.breedingBonus(level.getServer(), tank); // M13: aquarium plants
             male.breeding().addReady(days * (live ? 2.0 : 1.0) * mirror * plants * TankNitrate.breedingFactor(tank)); // M24: much nitrate
-            if (male.breeding().ready() >= ServerConfig.getOr(ServerConfig.BREEDING_READY_DAYS, 0.25)) {
+            if (male.breeding().ready() >= ServerConfig.getOr(ServerConfig.BREEDING_READY_DAYS, 0.25)
+                    && !PopulationLimit.full(level, tank, "betta")) { // M85 (2): no new nest at the population limit
                 male.breeding().resetReady();
                 BubbleNest nest = new BubbleNest();
                 nest.male = male.getUUID();
@@ -364,6 +365,7 @@ public final class TankBreeding {
         int survivors = (int) Math.round(n.eggs.size() * survival);
         int room = Math.max(0, ServerConfig.getOr(ServerConfig.TANK_MAX_ENTITIES, 64) - liveCount);
         survivors = Math.min(survivors, room);
+        survivors = PopulationLimit.cut(level, controller, "betta", survivors); // M85 (2, F7 a)
         List<BubbleNest.Egg> eggs = new ArrayList<>(n.eggs);
         Collections.shuffle(eggs, new java.util.Random(r.nextLong()));
         TankWaterVolume water = new TankWaterVolume(tank);

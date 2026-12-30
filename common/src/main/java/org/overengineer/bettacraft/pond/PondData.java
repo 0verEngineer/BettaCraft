@@ -20,8 +20,8 @@ import org.overengineer.bettacraft.tank.TankData;
  * (a newer version keeps what it knows).
  */
 public final class PondData {
-    /** Version of the saved compound (1: M71; 2: M72, {@code ext_told}; 3: M74, the roles of the pump's sides). */
-    public static final int VERSION = 3;
+    /** Version of the saved compound (1: M71; 2: M72, {@code ext_told}; 3: M74, the roles of the pump's sides; 4: M85, population limits). */
+    public static final int VERSION = 4;
     public static final int MAX_LOG = TankData.MAX_LOG;
 
     UUID id = UUID.randomUUID();
@@ -57,6 +57,24 @@ public final class PondData {
      */
     boolean rolesPending;
     boolean legacyLines;
+    /** M85 (2, F8 b): the population limit per group of animals (key of {@link org.overengineer.bettacraft.tank.PopulationLimit}). */
+    final java.util.Map<String, Integer> groupLimits = new java.util.TreeMap<>();
+
+    /** M85: the limit of a group (-1: none). */
+    public int groupLimit(String key) {
+        return groupLimits.getOrDefault(key, -1);
+    }
+
+    /** M85: sets the limit of a group (below 0: none). */
+    public void setGroupLimit(String key, int limit) {
+        if (key == null || key.isEmpty()) return;
+        if (limit < 0) groupLimits.remove(key);
+        else groupLimits.put(key, Math.min(limit, org.overengineer.bettacraft.tank.PopulationLimit.MAX));
+    }
+
+    public java.util.Map<String, Integer> groupLimits() {
+        return java.util.Collections.unmodifiableMap(groupLimits);
+    }
 
     public UUID id() {
         return id;
@@ -165,6 +183,11 @@ public final class PondData {
         t.putByteArray("faces", faces.clone()); // M74
         if (rolesPending) t.putBoolean("roles_pending", true);
         if (legacyLines) t.putBoolean("legacy_lines", true);
+        if (!groupLimits.isEmpty()) { // M85 (v4)
+            CompoundTag gl = new CompoundTag();
+            groupLimits.forEach(gl::putInt);
+            t.put("group_limits", gl);
+        }
         ListTag lg = new ListTag();
         for (TankData.LogEntry e : log) {
             CompoundTag x = new CompoundTag();
@@ -202,6 +225,10 @@ public final class PondData {
         } else {
             d.rolesPending = true; // an M71 or M72 pump: roles from its lines, the M72 filter rule until the player sets one
             d.legacyLines = true;
+        }
+        if (t.getIntOr("v", 0) >= 4) { // M85: a pump before v4 has no limits
+            CompoundTag gl = t.getCompoundOrEmpty("group_limits");
+            for (String k : gl.keySet()) d.setGroupLimit(k, gl.getIntOr(k, 0));
         }
         ListTag lg = t.getListOrEmpty("log");
         for (int i = Math.max(0, lg.size() - MAX_LOG); i < lg.size(); i++) {

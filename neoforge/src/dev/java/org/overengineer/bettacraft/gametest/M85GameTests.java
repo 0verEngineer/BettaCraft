@@ -1,0 +1,411 @@
+package org.overengineer.bettacraft.gametest;
+
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.BettaCraft;
+import org.overengineer.bettacraft.aquarist.AquaristEntity;
+import org.overengineer.bettacraft.aquarist.AquaristTask;
+import org.overengineer.bettacraft.aquarist.AquaristWork;
+import org.overengineer.bettacraft.aquarist.CookRecipes;
+import org.overengineer.bettacraft.config.Feature;
+import org.overengineer.bettacraft.config.Features;
+import org.overengineer.bettacraft.entity.betta.BettaEntity;
+import org.overengineer.bettacraft.entity.betta.LifeStage;
+import org.overengineer.bettacraft.equipment.FeederBlockEntity;
+import org.overengineer.bettacraft.food.FoodMakerBlockEntity;
+import org.overengineer.bettacraft.platform.item.IItemHandler;
+import org.overengineer.bettacraft.pond.PondData;
+import org.overengineer.bettacraft.pond.plants.PondPlant;
+import org.overengineer.bettacraft.pond.plants.PondPlantLife;
+import org.overengineer.bettacraft.registry.ModBlocks;
+import org.overengineer.bettacraft.registry.ModItems;
+import org.overengineer.bettacraft.tank.PopulationLimit;
+import org.overengineer.bettacraft.tank.TankBlockEntity;
+import org.overengineer.bettacraft.tank.TankCare;
+import org.overengineer.bettacraft.tank.TankData;
+
+/**
+ * M85: the aquarist gets up in the morning (also after his chunk was loaded by day) and holds what he does, an empty feeder does not
+ * stop his feeding, the population limit per species (tanks, the rearing tank, ponds, the menu data, saving), floating plants come
+ * off when the water below freezes, the aquarist empties idle food makers and crafts the Minecraft recipes of his ingredients; every
+ * new switch off.
+ */
+@GameTestHolder(BettaCraft.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class M85GameTests {
+    private static final String EMPTY = "empty_32x10x32";
+
+    private M85GameTests() {}
+
+    private static void check(boolean ok, String what) {
+        if (!ok) throw new GameTestAssertException(what);
+    }
+
+    private static void switchOff(GameTestHelper h, Feature f) {
+        boolean was = Features.own(f);
+        Features.set(f, false);
+        TestGuards.atEnd(h, () -> Features.set(f, was));
+    }
+
+    private static void dayTime(GameTestHelper h, long t) {
+        long was = h.getLevel().getDayTime();
+        h.getLevel().setDayTime(t);
+        TestGuards.atEnd(h, () -> h.getLevel().setDayTime(was));
+    }
+
+    private static int count(IItemHandler h, net.minecraft.world.item.Item item) {
+        return HiredAquaristGameTests.count(h, item);
+    }
+
+    // ------------------------------------------------------------------ 4: he gets up in the morning
+
+    /**
+     * Point 4: asleep at night he stays in bed; by day he gets up, also as a new object loaded from his saved data (Vanilla restores
+     * the sleeping pose, his sleep goal does not run by day and never woke him); without his bed he gets up at night too.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_sleep", timeoutTicks = 200)
+    public static void aquaristGetsUpInTheMorning(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            npc.alwaysDay = false;
+            long day = h.getLevel().getDayTime() / 24000L * 24000L;
+            dayTime(h, day + 13000);
+            npc.startSleeping(npc.bed());
+            npc.wakeIfWrong(h.getLevel());
+            check(npc.isSleeping(), "at night he sleeps");
+            // saved and loaded again (a chunk unloaded at night): the copy lies in bed
+            CompoundTag tag = new CompoundTag();
+            check(npc.save(tag), "saved");
+            Entity copy = EntityType.loadEntityRecursive(tag, h.getLevel(), e -> e);
+            check(copy instanceof AquaristEntity a && a.isSleeping(), "the loaded copy sleeps: " + copy);
+            AquaristEntity loaded = (AquaristEntity) copy;
+            loaded.alwaysDay = false;
+            dayTime(h, day + 24000 + 1000);
+            loaded.wakeIfWrong(h.getLevel());
+            check(!loaded.isSleeping(), "the loaded copy got up by day");
+            npc.wakeIfWrong(h.getLevel());
+            check(!npc.isSleeping() && npc.canWork(), "by day he got up and works");
+            // at night without his bed
+            dayTime(h, day + 24000 + 13000);
+            npc.startSleeping(npc.bed());
+            check(npc.isSleeping(), "asleep again");
+            h.getLevel().removeBlock(npc.bed(), false);
+            npc.wakeIfWrong(h.getLevel());
+            check(!npc.isSleeping(), "the bed is gone: he got up");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    // ------------------------------------------------------------------ 1: the feeder, what he holds
+
+    /** F2 (a): an empty feeder on the tank does not count: he feeds; with food in it the feeder feeds and he does not. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_feeder", timeoutTicks = 200)
+    public static void emptyFeederDoesNotStopHisFeeding(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity c = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            BettaEntity b = HiredAquaristGameTests.betta(h, c, 8501);
+            b.health().feedPoorly(3);
+            BlockPos top = TankCare.aboveTop(c.getTank()).getFirst();
+            h.getLevel().setBlockAndUpdate(top, ModBlocks.FEEDER.get().defaultBlockState());
+            check(h.getLevel().getBlockEntity(top) instanceof FeederBlockEntity, "a feeder on the tank");
+            FeederBlockEntity f = (FeederBlockEntity) h.getLevel().getBlockEntity(top);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            check(!TankCare.feederFeeds(h.getLevel(), c), "the empty feeder feeds nothing");
+            check(AquaristWork.feedDue(h.getLevel(), npc, c), "so he feeds");
+            f.items().setStackInSlot(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 16));
+            check(TankCare.feederFeeds(h.getLevel(), c), "with pellets the feeder feeds");
+            check(!AquaristWork.feedDue(h.getLevel(), npc, c), "and he leaves the feeding to it");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** F3 (a): at a tank he holds the food he gives (live food first), nothing when only a look at the warnings is due. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_tool", timeoutTicks = 200)
+    public static void aquaristHoldsWhatHeDoes(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity c = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            BettaEntity b = HiredAquaristGameTests.betta(h, c, 8502);
+            b.health().feedPoorly(3);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            AquaristWork.Job tend = new AquaristWork.Job(AquaristWork.Kind.TEND, c.getTank().id());
+            npc.bag().setStackInSlot(0, new ItemStack(ModItems.BETTA_PELLETS.get(), 8));
+            check(AquaristWork.tendTool(h.getLevel(), npc, tend).is(ModItems.BETTA_PELLETS.get()), "pellets for the feeding");
+            npc.bag().setStackInSlot(1, new ItemStack(ModItems.DAPHNIA.get(), 2));
+            check(AquaristWork.tendTool(h.getLevel(), npc, tend).is(ModItems.DAPHNIA.get()), "live food first");
+            HiredAquaristGameTests.run(h, npc, AquaristWork.Kind.TEND, c);
+            check(!AquaristWork.feedDue(h.getLevel(), npc, c), "fed");
+            check(AquaristWork.tendTool(h.getLevel(), npc, tend).isEmpty(), "nothing in hand for a look only: " + AquaristWork.tendTool(h.getLevel(), npc, tend));
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    // ------------------------------------------------------------------ 2: the population limit
+
+    /** F6/F7: a brood is cut to the room below the limit (the rest said in the log), 0 lets nothing hatch; off: no limit. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_limit", timeoutTicks = 200)
+    public static void populationLimitCutsTheYoung(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity c = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            HiredAquaristGameTests.betta(h, c, 8503);
+            HiredAquaristGameTests.betta(h, c, 8504);
+            TankData t = c.getTank();
+            check(PopulationLimit.room(h.getLevel(), t, "betta") == Integer.MAX_VALUE, "no limit at first");
+            t.setGroupLimit("betta", 3);
+            check(PopulationLimit.count(h.getLevel(), t, "betta") == 2, "two bettas count");
+            check(PopulationLimit.cut(h.getLevel(), c, "betta", 5) == 1, "one more may hatch");
+            check(HiredAquaristGameTests.logged(t, "log.bettacraft.population_limit.lost"), "the lost young in the log");
+            t.setGroupLimit("betta", 2);
+            check(PopulationLimit.full(h.getLevel(), t, "betta"), "at the limit: no new brood");
+            t.setGroupLimit("betta", 0);
+            check(PopulationLimit.cut(h.getLevel(), c, "betta", 4) == 0, "0: no breeding");
+            check(t.groupLimit("guppy") == -1 && PopulationLimit.room(h.getLevel(), t, "guppy") == Integer.MAX_VALUE, "other species have no limit");
+            switchOff(h, Feature.POPULATION_LIMIT);
+            check(PopulationLimit.room(h.getLevel(), t, "betta") == Integer.MAX_VALUE && !PopulationLimit.full(h.getLevel(), t, "betta"), "off: no limit");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** The limits are saved with the tank (an old tank without them loads), go along when a tank is split or merged, and reach the menu. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_limit_save", timeoutTicks = 200)
+    public static void populationLimitIsSavedAndShown(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity c = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            HiredAquaristGameTests.betta(h, c, 8505);
+            TankData t = c.getTank();
+            CompoundTag old = t.save();
+            check(!old.contains("group_limits"), "no key without limits");
+            check(TankData.load(old).groupLimits().isEmpty(), "an old tank loads without limits");
+            t.setGroupLimit("betta", 7);
+            t.setGroupLimit(PopulationLimit.critterKey(org.overengineer.bettacraft.critters.CritterSpecies.values()[0]), 250);
+            t.setGroupLimit("guppy", 99999);
+            TankData back = TankData.load(t.save());
+            check(back.groupLimit("betta") == 7 && back.groupLimit("guppy") == PopulationLimit.MAX, "saved: " + back.groupLimits());
+            check(back.groupLimit(PopulationLimit.critterKey(org.overengineer.bettacraft.critters.CritterSpecies.values()[0])) == 250, "more than 99 for small animals");
+            TankData other = TankData.load(new TankData().save());
+            other.copySettingsFrom(t);
+            check(other.groupLimit("betta") == 7, "a split or merged tank keeps them");
+            CompoundTag view = org.overengineer.bettacraft.tank.menu.TankView.build(sp, c);
+            check(view.getCompound("limits").getInt("betta") == 7 && view.getBoolean("limit_on"), "the menu gets the limits");
+            check("betta".equals(view.getList("inhabitants", 10).getCompound(0).getString("pg")), "and the group of each animal");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** F8 (c): he takes young only into a rearing tank below the limit of their species. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_limit_rearing", timeoutTicks = 200)
+    public static void rearingTankRespectsTheLimit(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            TankBlockEntity from = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID()), rear = HiredAquaristGameTests.tank(h, 10, 12, sp.getUUID());
+            HiredAquaristGameTests.betta(h, from, 8506);
+            BettaEntity young = HiredAquaristGameTests.betta(h, from, 8507);
+            young.setBettaData(young.getBettaData().withStage(LifeStage.JUVENILE));
+            HiredAquaristGameTests.betta(h, rear, 8508);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            HiredAquaristGameTests.bags(npc);
+            npc.setRearingTank(rear.getTank().id());
+            check(AquaristWork.rearingFor(h.getLevel(), npc, young) == rear, "the rearing tank takes it");
+            rear.getTank().setGroupLimit("betta", 1);
+            check(AquaristWork.rearingFor(h.getLevel(), npc, young) == null, "at its limit it does not");
+            check(npc.planNow(h.getLevel()).stream().noneMatch(j -> j.kind() == AquaristWork.Kind.TAKE_YOUNG), "no trip");
+            rear.getTank().setGroupLimit("betta", 2);
+            HiredAquaristGameTests.run(h, npc, AquaristWork.Kind.TAKE_YOUNG, from);
+            check(npc.carriedAnimals().size() == 1, "one place: one young");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** F8 (b): a pond's limits are saved (version 4); a pump of version 3 loads without. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_limit_pond", timeoutTicks = 100)
+    public static void pondKeepsItsLimits(GameTestHelper h) {
+        PondData d = PondData.load(new CompoundTag());
+        d.setGroupLimit("betta", 4);
+        d.setGroupLimit("guppy", -1);
+        CompoundTag saved = d.save();
+        check(saved.getInt("v") == PondData.VERSION && PondData.VERSION >= 4, "version 4");
+        check(PondData.load(saved).groupLimit("betta") == 4 && PondData.load(saved).groupLimits().size() == 1, "saved");
+        saved.putInt("v", 3);
+        check(PondData.load(saved).groupLimits().isEmpty(), "a version 3 pump has none");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ 5: no floating plants on ice
+
+    private static void plantComesOffTheIce(GameTestHelper h, BlockState plant, net.minecraft.world.item.Item drop) {
+        BlockPos water = new BlockPos(4, 1, 4), at = water.above();
+        for (int x = 3; x <= 5; x++) for (int z = 3; z <= 5; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        h.setBlock(water, Blocks.WATER);
+        h.setBlock(at, plant);
+        check(h.getBlockState(at).is(plant.getBlock()), "the plant lies on the water");
+        check(h.getBlockState(at).canSurvive(h.getLevel(), h.absolutePos(at)), "it may lie there");
+        h.setBlock(water, Blocks.ICE);
+        h.succeedWhen(() -> {
+            h.assertBlockNotPresent(plant.getBlock(), at);
+            List<ItemEntity> items = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(at)).inflate(2));
+            check(items.stream().anyMatch(i -> i.getItem().is(drop)), "its item dropped: " + items);
+        });
+    }
+
+    /** F16 (a): the water under a pond lily freezes: the plant comes off as its item (no plant on ice). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_ice", timeoutTicks = 100)
+    public static void pondLilyComesOffWhenTheWaterFreezes(GameTestHelper h) {
+        var block = PondPlantLife.blockOf(PondPlant.YELLOW_POND_LILY);
+        plantComesOffTheIce(h, block.defaultBlockState(), block.asItem());
+    }
+
+    /** F16 (a): the same for a wild floating plant (duckweed). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_ice", timeoutTicks = 100)
+    public static void wildFloatingPlantComesOffWhenTheWaterFreezes(GameTestHelper h) {
+        BlockState s = ModBlocks.WILD_FLOATING_PLANT.get().defaultBlockState().setValue(org.overengineer.bettacraft.plants.wild.WildFloatingPlantBlock.TYPE,
+                org.overengineer.bettacraft.tank.plants.FloatingPlantType.DUCKWEED);
+        plantComesOffTheIce(h, s, org.overengineer.bettacraft.tank.plants.TankPlants.item(org.overengineer.bettacraft.tank.plants.FloatingPlantType.DUCKWEED).getItem());
+    }
+
+    /** A plant left on ice (an older world) takes no bone meal and cannot stay; worldgen keeps off water that freezes. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_ice", timeoutTicks = 100)
+    public static void noPondPlantOnIce(GameTestHelper h) {
+        BlockPos ice = new BlockPos(8, 1, 8), at = ice.above();
+        h.setBlock(ice, Blocks.ICE);
+        var block = PondPlantLife.blockOf(PondPlant.YELLOW_POND_LILY);
+        h.getLevel().setBlock(h.absolutePos(at), block.defaultBlockState(), 2 | 16); // as an older version left it (no updates)
+        BlockState s = h.getBlockState(at);
+        check(!s.canSurvive(h.getLevel(), h.absolutePos(at)), "it cannot stay on ice");
+        check(!((net.minecraft.world.level.block.BonemealableBlock) block).isValidBonemealTarget(h.getLevel(), h.absolutePos(at), s), "no bone meal on ice");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ 6: he empties idle food makers
+
+    private static FoodMakerBlockEntity benchAndMaker(GameTestHelper h) {
+        BlockPos b0 = new BlockPos(8, 1, 4);
+        h.setBlock(b0, ModBlocks.FOOD_BENCH.get().defaultBlockState());
+        BlockPos makerAt = b0.south();
+        h.setBlock(makerAt, ModBlocks.FOOD_MAKER.get().defaultBlockState());
+        return (FoodMakerBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(makerAt));
+    }
+
+    /**
+     * Point 6: an idle maker with leftovers in its inputs (and food in its output): he takes everything out (the bottles too) into his
+     * bag and chest; nothing is lost or made (ContainerBalance: the bottles).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_maker", timeoutTicks = 200)
+    public static void aquaristEmptiesAnIdleFoodMaker(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            HiredAquaristGameTests.tank(h, 20, 20, sp.getUUID());
+            FoodMakerBlockEntity maker = benchAndMaker(h);
+            maker.items().setStackInSlot(0, new ItemStack(Items.STICK, 3));
+            maker.items().setStackInSlot(1, new ItemStack(Items.GLASS_BOTTLE, 2));
+            maker.items().setStackInSlot(FoodMakerBlockEntity.OUTPUT, new ItemStack(ModItems.FISH_FLAKES.get(), 4));
+            check(maker.current(h.getLevel()) == null, "no recipe runs");
+            IItemHandler chest = HiredAquaristGameTests.chest(h);
+            HiredAquaristGameTests.put(chest, new ItemStack(Items.GLASS_BOTTLE, 5));
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            switchOff(h, Feature.AQUARIST_FOOD_MAKING);
+            npc.setTaskLevel(AquaristTask.FOOD, 2);
+            var need = org.overengineer.bettacraft.aquarist.AquaristFood.due(h.getLevel(), npc);
+            check(need != null, "a visit is due");
+            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.FOOD_WORK, null, null, need.bench().getFirst()));
+            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.DEPOSIT, null));
+            int sticksIn = 0, bottlesIn = 0;
+            for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) {
+                if (maker.items().getStackInSlot(i).is(Items.STICK)) sticksIn += maker.items().getStackInSlot(i).getCount();
+                if (maker.items().getStackInSlot(i).is(Items.GLASS_BOTTLE)) bottlesIn += maker.items().getStackInSlot(i).getCount();
+            }
+            check(sticksIn == 0 && count(chest, Items.STICK) + count(npc.bag(), Items.STICK) == 3, "the leftovers went to his chest");
+            check(count(chest, Items.GLASS_BOTTLE) + count(npc.bag(), Items.GLASS_BOTTLE) + bottlesIn == 7, "no bottle lost or made");
+            check(count(chest, ModItems.FISH_FLAKES.get()) + count(npc.bag(), ModItems.FISH_FLAKES.get()) == 4, "the flakes too");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** Point 6: his chests are full: he leaves the leftovers where they are (nothing dropped, nothing lost) and says so. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_maker_full", timeoutTicks = 200)
+    public static void aquaristLeavesTheMakerWhenHisChestIsFull(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            HiredAquaristGameTests.tank(h, 20, 20, sp.getUUID());
+            FoodMakerBlockEntity maker = benchAndMaker(h);
+            maker.items().setStackInSlot(0, new ItemStack(Items.STICK, 3));
+            IItemHandler chest = HiredAquaristGameTests.chest(h);
+            for (int i = 0; i < chest.getSlots(); i++) chest.insertItem(i, new ItemStack(Items.COBBLESTONE, 64), false);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            switchOff(h, Feature.AQUARIST_FOOD_MAKING);
+            npc.setTaskLevel(AquaristTask.FOOD, 2);
+            AquaristWork.perform(h.getLevel(), npc, new AquaristWork.Job(AquaristWork.Kind.FOOD_WORK, null, null, h.absolutePos(new BlockPos(8, 1, 4))));
+            check(maker.items().getStackInSlot(0).is(Items.STICK) && maker.items().getStackInSlot(0).getCount() == 3, "the leftovers stay");
+            check(count(npc.bag(), Items.STICK) == 0, "nothing in his bag");
+            check(h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).isEmpty(), "nothing dropped");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    // ------------------------------------------------------------------ F19 (e): Minecraft recipes of the ingredients
+
+    /** F19 (e): his crafting knows sugar of sugar cane (yeast needs sugar), never a storage block pair; off: only Bettacraft's recipes. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_vanilla", timeoutTicks = 100)
+    public static void aquaristKnowsTheVanillaRecipesOfHisIngredients(GameTestHelper h) {
+        List<CookRecipes.Craft> all = CookRecipes.crafts(h.getLevel(), s -> true);
+        check(all.stream().anyMatch(c -> c.id().toString().equals("minecraft:sugar_from_sugar_cane")), "sugar of sugar cane");
+        check(all.stream().noneMatch(c -> c.id().toString().equals("minecraft:bone_meal_from_bone_block") || c.id().toString().equals("minecraft:bone_block")),
+                "no storage block pair");
+        check(all.stream().allMatch(c -> c.id().getNamespace().equals("minecraft") || c.id().getNamespace().equals(BettaCraft.MOD_ID)), "no recipe of another mod");
+        switchOff(h, Feature.AQUARIST_VANILLA_RECIPES);
+        check(CookRecipes.crafts(h.getLevel(), s -> true).stream().noneMatch(c -> c.id().getNamespace().equals("minecraft")), "off: none of Minecraft");
+        h.succeed();
+    }
+}

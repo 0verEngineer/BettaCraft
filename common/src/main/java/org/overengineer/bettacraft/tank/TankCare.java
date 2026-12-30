@@ -312,6 +312,15 @@ public final class TankCare {
         return null;
     }
 
+    /**
+     * M85 (F2 a): whether a feeder on the tank really feeds it: one is there, it works (a clip-on feeder can be switched off) and it has
+     * food in its slots or the cabinets under the tank hold food. An empty feeder does not count (the aquarist feeds then).
+     */
+    public static boolean feederFeeds(Level level, TankBlockEntity tank) {
+        FeederBlockEntity f = findFeeder(level, tank.getTank());
+        return f != null && f.canFeed(level, tank);
+    }
+
     /** Number of lights on the tank and how many of them are lit: {total, lit}. */
     public static int[] lights(Level level, TankData tank) {
         int total = 0, lit = 0;
