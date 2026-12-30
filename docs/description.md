@@ -361,7 +361,7 @@ NeoForge 26.3 as soon as Sodium and Iris run there). The
 last three pictures under Compatibility were taken with Complementary Reimagined; every other picture on this page is
 without shaders.
 
-**Which Minecraft versions and loaders?** 1.21.1, 1.21.11, 26.1.2 (on Fabric also 26.1 and 26.1.1), 26.2 and 26.3, each
+**Which Minecraft versions and loaders?** 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, each
 on NeoForge and Fabric, see Versions and loaders. Every version gets every new feature and fix. A world stays on
 its Minecraft version: within one Minecraft version it is migrated between Bettacraft versions, but it does not move to
 another Minecraft version.
