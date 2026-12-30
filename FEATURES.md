@@ -472,7 +472,7 @@ feature is on every Minecraft version and loader unless the README's "What is mi
   Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI, REI and
   EMI (both loaders), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
   inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 130 quests for modpacks.
-- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 189 feature switches in all): off, it loses its recipes,
+- Every feature has its own switch (`features.<group>.enabled` and sub-switches, 191 feature switches in all): off, it loses its recipes,
   trades, loot and spawns, hides from the creative tab, JEI and the handbook, and its logic rests (nothing is deleted).
 - Presets for modpacks (`preset = SIMPLE | REALISTIC | DECOR`), a care mode without deaths (`care.mode`), optional death of
   old age (`health.oldAge.enabled`).

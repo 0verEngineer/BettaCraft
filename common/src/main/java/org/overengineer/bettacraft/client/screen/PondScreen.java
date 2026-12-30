@@ -52,6 +52,15 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private final List<ScrollBar> bars = List.of(textBar, listBar);
     @Nullable
     private UUID selected;
+    /** M85 (2, F8 b): the chosen group (species) of the animal list (null: an animal is chosen) and its limit widgets. */
+    @Nullable
+    private String selectedGroup;
+    private net.minecraft.client.gui.components.EditBox limitBox;
+    private Button limitMinus, limitPlus;
+    @Nullable
+    private String limitKey;
+    private boolean limitDirty, limitSetting;
+    private int limitRowY = -1;
     private final List<Button> tabs = new ArrayList<>();
     private Button targetDown, targetUp, bucketButton, bagButton;
     /** M74: the six side buttons of the devices tab (north, east, south, west, up, down): a click gives the side its next role. */
@@ -80,7 +89,11 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     }
 
     private void send(int action, int value, @Nullable UUID target) {
-        PacketDistributor.sendToServer(new TankActionPayload(menu.containerId, action, value, "", Optional.ofNullable(target)));
+        send(action, value, "", target);
+    }
+
+    private void send(int action, int value, String text, @Nullable UUID target) {
+        PacketDistributor.sendToServer(new TankActionPayload(menu.containerId, action, value, text, Optional.ofNullable(target)));
     }
 
     @Override
@@ -112,6 +125,20 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
                 b -> takeOut(true)));
         bucketButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
         bagButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.pond.take_tooltip")));
+        // M85 (2, F8 b): the population limit of the chosen group
+        limitBox = new net.minecraft.client.gui.components.EditBox(font, x, y, 36, 12, Component.translatable("gui.bettacraft.limit.box"));
+        limitBox.setMaxLength(4);
+        limitBox.setFilter(s -> s.chars().allMatch(Character::isDigit));
+        limitBox.setHint(Component.translatable("gui.bettacraft.limit.none_short").withStyle(ChatFormatting.DARK_GRAY));
+        limitBox.setResponder(s -> {
+            if (!limitSetting) limitDirty = true;
+        });
+        limitBox.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.limit.tooltip")));
+        addRenderableWidget(limitBox);
+        limitMinus = addRenderableWidget(Button.builder(Component.literal("-"), b -> stepLimit(-1)).bounds(x, y, 14, 12).build());
+        limitPlus = addRenderableWidget(Button.builder(Component.literal("+"), b -> stepLimit(1)).bounds(x, y, 14, 12).build());
+        limitMinus.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.limit.step_tooltip")));
+        limitPlus.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.limit.step_tooltip")));
         faceButtons.clear();
         int fw = (CW - 8 - 4) / 3;
         for (int i = 0; i < FACE_ORDER.length; i++) {
@@ -158,8 +185,113 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     private PondMenuView.Animal selectedAnimal() {
         PondMenuView v = view();
         if (v == null || v.inhabitants.isEmpty()) return null;
+        if (selectedGroup != null && selected == null) return null; // M85: a group is chosen
         for (PondMenuView.Animal a : v.inhabitants) if (a.id().equals(selected)) return a;
         return v.inhabitants.getFirst();
+    }
+
+    /** M85 (2, F8 b): a row of the animal list: a group header (animal null) or one animal under it. */
+    private record ARow(String group, @Nullable PondMenuView.Animal animal, int count) {}
+
+    private List<ARow> rows(PondMenuView v) {
+        java.util.LinkedHashMap<String, List<PondMenuView.Animal>> by = new java.util.LinkedHashMap<>();
+        for (PondMenuView.Animal a : v.inhabitants) by.computeIfAbsent(a.group().isEmpty() ? a.typeKey() : a.group(), k -> new ArrayList<>()).add(a);
+        List<ARow> out = new ArrayList<>();
+        for (var e : by.entrySet()) {
+            out.add(new ARow(e.getKey(), null, e.getValue().size()));
+            for (PondMenuView.Animal a : e.getValue()) out.add(new ARow(e.getKey(), a, 1));
+        }
+        return out;
+    }
+
+    private int groupCount(PondMenuView v, String key) {
+        int n = 0;
+        for (PondMenuView.Animal a : v.inhabitants) if (key.equals(a.group())) n++;
+        return n;
+    }
+
+    private void updateLimit(@Nullable PondMenuView v) {
+        if (limitBox == null) return;
+        String key = v != null && v.limitOn && tab == Tab.INHABITANTS && selected == null ? selectedGroup : null;
+        boolean show = key != null && limitRowY >= 0;
+        if (!java.util.Objects.equals(key, limitKey)) {
+            if (limitDirty) commitLimit();
+            limitKey = key;
+            limitDirty = false;
+            if (limitBox.isFocused()) limitBox.setFocused(false);
+        }
+        limitBox.visible = show;
+        limitMinus.visible = show;
+        limitPlus.visible = show;
+        if (!show) return;
+        int x = leftPos + CX + LIST_W + 9, y = topPos + limitRowY;
+        limitMinus.setX(x);
+        limitMinus.setY(y);
+        limitBox.setX(x + 16);
+        limitBox.setY(y);
+        limitPlus.setX(x + 54);
+        limitPlus.setY(y);
+        if (!limitDirty && !limitBox.isFocused()) {
+            int lim = v.limit(key);
+            String want = lim < 0 ? "" : String.valueOf(lim);
+            if (!want.equals(limitBox.getValue())) {
+                limitSetting = true;
+                limitBox.setValue(want);
+                limitSetting = false;
+            }
+        }
+    }
+
+    private int limitValue() {
+        String t = limitBox.getValue().trim();
+        if (t.isEmpty()) return -1;
+        try {
+            return Math.min(org.overengineer.bettacraft.tank.PopulationLimit.MAX, Integer.parseInt(t));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private void commitLimit() {
+        limitDirty = false;
+        PondMenuView v = view();
+        if (limitKey == null || v == null) return;
+        int lim = limitValue();
+        if (lim != v.limit(limitKey)) {
+            send(TankActions.SET_GROUP_LIMIT, lim, limitKey, null);
+            v.limits.remove(limitKey);
+            if (lim >= 0) v.limits.put(limitKey, lim);
+        }
+    }
+
+    private void stepLimit(int dir) {
+        PondMenuView v = view();
+        if (limitKey == null || v == null || dir == 0) return;
+        int step = net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 10 : 1;
+        int lim = limitValue();
+        int next = lim < 0 ? (dir > 0 ? groupCount(v, limitKey) : -1) : lim + dir * step;
+        if (next < 0) next = -1;
+        next = Math.min(next, org.overengineer.bettacraft.tank.PopulationLimit.MAX);
+        limitSetting = true;
+        limitBox.setValue(next < 0 ? "" : String.valueOf(next));
+        limitSetting = false;
+        limitDirty = true;
+        commitLimit();
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key();
+        if (limitBox != null && limitBox.isVisible() && limitBox.isFocused() && key != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) { // M85: typing stays in the field
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || key == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+                commitLimit();
+                limitBox.setFocused(false);
+                return true;
+            }
+            limitBox.keyPressed(event);
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     private void updateWidgets() {
@@ -187,7 +319,9 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
                     .append(Component.literal("\n")).append(Component.translatable("gui.bettacraft.pond.face_role." + r.key() + ".tooltip"))));
         }
         boolean animals = tab == Tab.INHABITANTS && pond && !v.inhabitants.isEmpty();
-        bucketButton.visible = bagButton.visible = animals;
+        if (selectedGroup != null && v != null && v.inhabitants.stream().noneMatch(an -> selectedGroup.equals(an.group()))) selectedGroup = null;
+        updateLimit(v);
+        bucketButton.visible = bagButton.visible = animals && selectedAnimal() != null;
         PondMenuView.Animal a = animals ? selectedAnimal() : null;
         if (a != null) {
             bucketButton.setMessage(Component.translatable(a.big() ? "gui.bettacraft.pond.take_tub" : "gui.bettacraft.pond.take_bucket"));
@@ -199,6 +333,7 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     @Override
     public void containerTick() {
         super.containerTick();
+        if (limitDirty && limitBox != null && !limitBox.isFocused()) commitLimit(); // M85
         updateWidgets();
     }
 
@@ -207,6 +342,11 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         int d = sy > 0 ? -1 : sy < 0 ? 1 : 0;
+        if (limitBox != null && limitBox.visible && mx >= limitMinus.getX() && mx < limitPlus.getX() + limitPlus.getWidth()
+                && my >= limitBox.getY() && my < limitBox.getY() + limitBox.getHeight()) { // M85: the wheel on the limit
+            stepLimit(-d);
+            return true;
+        }
         if (tab == Tab.INHABITANTS && mx < leftPos + CX + LIST_W + 4) listScroll = Math.max(0, listScroll + d);
         else scroll = Math.max(0, scroll + d);
         return true;
@@ -222,8 +362,16 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             int lx = (int) mx - leftPos - CX, ly = (int) my - topPos - CY;
             if (lx >= 2 && lx < LIST_W + 2 && ly >= 3) {
                 int row = (ly - 3) / ROW + listScroll;
-                if (row >= 0 && row < v.inhabitants.size() && (ly - 3) / ROW < listRows()) {
-                    selected = v.inhabitants.get(row).id();
+                List<ARow> rows = rows(v);
+                if (row >= 0 && row < rows.size() && (ly - 3) / ROW < listRows()) {
+                    ARow r = rows.get(row);
+                    if (r.animal() != null) {
+                        selected = r.animal().id();
+                        selectedGroup = null;
+                    } else { // M85 (F8 b): the group and its limit
+                        selected = null;
+                        selectedGroup = r.group();
+                    }
                     updateWidgets();
                     return true;
                 }
@@ -487,29 +635,66 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
             return;
         }
         int rows = listRows();
-        listScroll = Mth.clamp(listScroll, 0, Math.max(0, v.inhabitants.size() - rows));
+        List<ARow> list = rows(v);
+        listScroll = Mth.clamp(listScroll, 0, Math.max(0, list.size() - rows));
         PondMenuView.Animal sel = selectedAnimal();
         int x = CX + 3, y = CY + 3;
         GuiSkin.fill(g, CX + LIST_W + 4, CY + 2, CX + LIST_W + 5, CY + CH - 2, 0xFF505860);
-        for (int i = 0; i < rows && i + listScroll < v.inhabitants.size(); i++) {
-            PondMenuView.Animal a = v.inhabitants.get(i + listScroll);
+        for (int i = 0; i < rows && i + listScroll < list.size(); i++) {
+            ARow row = list.get(i + listScroll);
             int ry = y + i * ROW;
+            if (row.animal() == null) { // M85 (F8 b): the group header with its number and limit
+                if (row.group().equals(selectedGroup) && sel == null) g.fill(x - 1, ry - 1, x + LIST_W - 1, ry + 9, 0xFF44505C);
+                int lim = v.limitOn ? v.limit(row.group()) : -1;
+                String count = " " + row.count() + (lim >= 0 ? "/" + lim : "");
+                Component gname = Component.translatable(org.overengineer.bettacraft.tank.PopulationLimit.nameKey(row.group()));
+                String gcut = StatusMarkIcons.cut(font, gname.getString(), LIST_W - 4 - font.width(count));
+                g.drawString(font, gcut, x + 1, ry, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFE8A0), false);
+                g.drawString(font, count, x + LIST_W - 3 - font.width(count), ry, org.overengineer.bettacraft.client.ClientCompat.textColor(lim >= 0 && row.count() >= lim ? 0xFFC060 : DIM), false);
+                continue;
+            }
+            PondMenuView.Animal a = row.animal();
             if (sel != null && a.id().equals(sel.id())) g.fill(x - 1, ry - 1, x + LIST_W - 1, ry + 9, 0xFF44505C);
             MutableComponent name = Component.empty();
             if (!a.sex().isEmpty()) name.append(a.sex().equals("f") ? "♀ " : "♂ ");
             name.append(a.displayName());
             int color = a.sick() ? 0xFF7070 : a.health() < 0.5F ? 0xFFE080 : TEXT;
             // M82.1: the status marks right behind the name; a long name is cut shorter for them
-            int room = LIST_W - 3 - StatusMarkIcons.width(a.marks());
+            int room = LIST_W - 9 - StatusMarkIcons.width(a.marks());
             String full = name.getString(), cut = StatusMarkIcons.cut(font, full, room);
-            g.drawString(font, cut.equals(full) ? name : Component.literal(cut), x + 1, ry, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
+            g.drawString(font, cut.equals(full) ? name : Component.literal(cut), x + 7, ry, org.overengineer.bettacraft.client.ClientCompat.textColor(color), false);
             boolean hover = mx >= x && mx < x + LIST_W - 2 && my >= ry - 1 && my < ry + 9;
             if (hover && !cut.equals(full)) pendingTooltip = List.of(name);
-            List<Component> tip = StatusMarkIcons.draw(g, a.marks(), x + 1 + font.width(cut), ry, mx, my, null, 1);
+            List<Component> tip = StatusMarkIcons.draw(g, a.marks(), x + 7 + font.width(cut), ry, mx, my, null, 1);
             if (tip != null) pendingTooltip = tip;
         }
-        listBar.layoutAndDraw(g, leftPos, topPos, CX + LIST_W + 1, CY + 2, 2, CH - 4, v.inhabitants.size(), rows, false);
-        if (sel == null) return;
+        listBar.layoutAndDraw(g, leftPos, topPos, CX + LIST_W + 1, CY + 2, 2, CH - 4, list.size(), rows, false);
+        if (sel == null) {
+            limitRowY = -1;
+            if (selectedGroup == null) return;
+            // M85 (2, F8 b): the group: its name and number, the population limit and its widgets
+            int gx = CX + LIST_W + 9, gw = CW - LIST_W - 13, gy = CY + 4;
+            int n = groupCount(v, selectedGroup);
+            fitLine(g, Component.translatable(org.overengineer.bettacraft.tank.PopulationLimit.nameKey(selectedGroup)).withStyle(ChatFormatting.BOLD), gx, gy, TEXT, gw);
+            gy += ROW;
+            fitLine(g, Component.translatable("gui.bettacraft.limit.pond_count", n), gx, gy, TEXT, gw);
+            gy += ROW + 2;
+            if (v.limitOn) {
+                int lim = v.limit(selectedGroup);
+                fitLine(g, lim < 0 ? Component.translatable("gui.bettacraft.limit.line_none", n) : Component.translatable("gui.bettacraft.limit.line", lim, n), gx, gy,
+                        lim >= 0 && n >= lim ? 0xFFC060 : TEXT, gw);
+                gy += ROW;
+                limitRowY = gy;
+                gy += 16;
+                for (FormattedCharSequence s : font.split(Component.translatable("gui.bettacraft.limit.hint"), gw)) {
+                    if (gy > CY + CH - 12) break;
+                    g.drawString(font, s, gx, gy, org.overengineer.bettacraft.client.ClientCompat.textColor(DIM), false);
+                    gy += ROW;
+                }
+            }
+            return;
+        }
+        limitRowY = -1;
         int dx = CX + LIST_W + 9, dw = CW - LIST_W - 13;
         int dy = CY + 4;
         String k = "gui.bettacraft.pond.animal.";
@@ -592,6 +777,17 @@ public class PondScreen extends AbstractContainerScreen<PondMenu> {
     public void selectAnimalForTest(int index) {
         PondMenuView v = view();
         if (v != null && index < v.inhabitants.size()) selected = v.inhabitants.get(index).id();
+        selectedGroup = null;
         updateWidgets();
+    }
+
+    /** Dev smoke test only (M85): chooses the group of the first animal (its limit on the right). */
+    public boolean selectFirstGroupForTest() {
+        PondMenuView v = view();
+        if (v == null || v.inhabitants.isEmpty()) return false;
+        selected = null;
+        selectedGroup = v.inhabitants.getFirst().group();
+        updateWidgets();
+        return true;
     }
 }

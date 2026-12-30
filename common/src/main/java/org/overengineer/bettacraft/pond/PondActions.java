@@ -47,6 +47,17 @@ public final class PondActions {
             case TankActions.TAKE_OUT -> {
                 if (p.target().isPresent()) error = takeOut(player, be, p.target().get(), p.value() == 1);
             }
+            case TankActions.SET_GROUP_LIMIT -> { // M85 (2, F8 b)
+                if (org.overengineer.bettacraft.tank.PopulationLimit.on() && !p.text().isEmpty() && p.text().length() <= 128) {
+                    int lim = p.value() < 0 ? -1 : Math.min(p.value(), org.overengineer.bettacraft.tank.PopulationLimit.MAX);
+                    if (be.data.groupLimit(p.text()) != lim) {
+                        be.data.setGroupLimit(p.text(), lim);
+                        PondCare.log(player.level(), be, lim < 0 ? "log.bettacraft.population_limit.cleared" : "log.bettacraft.population_limit.set",
+                                org.overengineer.bettacraft.tank.TankCare.nameArg(player), "@" + org.overengineer.bettacraft.tank.PopulationLimit.nameKey(p.text()), String.valueOf(lim));
+                        be.setChanged();
+                    }
+                }
+            }
             default -> {
             }
         }

@@ -84,6 +84,8 @@ public final class PondBreeding {
         PondData d = be.data;
         double t = be.waterTemp();
         if (male == null || female == null || t < TankBreeding.minTemp() - 1e-4 || t > TankBreeding.maxTemp() + 1e-4) return 0;
+        int limitRoom = org.overengineer.bettacraft.tank.PopulationLimit.room(live, d.groupLimit("betta"), "betta"); // M85 (2, F8 b)
+        if (limitRoom <= 0) return 0;
         boolean conditioned = male.breeding().isConditioned() || female.breeding().isConditioned();
         d.bettaReady += days * (conditioned ? 2.0 : 1.0) * plantBonus(be);
         if (d.bettaReady < bettaDays()) return 0;
@@ -91,7 +93,7 @@ public final class PondBreeding {
         int min = ServerConfig.getOr(ServerConfig.BREEDING_MIN_EGGS, 8);
         int max = Math.max(min, ServerConfig.getOr(ServerConfig.BREEDING_MAX_EGGS, 20));
         int eggs = min + r.nextInt(max - min + 1);
-        int young = Mth.clamp((int) Math.round(eggs * survival(be)), 1, room);
+        int young = Mth.clamp((int) Math.round(eggs * survival(be)), 1, Math.min(room, limitRoom));
         double mutation = ServerConfig.getOr(ServerConfig.BREEDING_MUTATION_CHANCE, 0.01);
         BettaData md = female.getBettaData(), fd = male.getBettaData();
         int generation = Math.max(md.generation(), fd.generation()) + 1;
@@ -129,14 +131,17 @@ public final class PondBreeding {
                 break;
             }
             if (male == null) continue;
+            int bredHere = 0; // M85: the young of this step count for the limit too (they are not in live yet)
             for (TankmateEntity f : en.getValue()) {
                 if (room <= 0) return;
                 if (!f.isFemale() || !TankmateBreeding.fit(f) || f.breeding().cooldown() > 0) continue;
+                int limitRoom = org.overengineer.bettacraft.tank.PopulationLimit.room(live, be.data.groupLimit(s.id()), s.id()) - bredHere; // M85 (2, F8 b)
+                if (limitRoom <= 0) continue;
                 f.breeding().addReady(days * speed * plantBonus(be) * (f.breeding().isConditioned() ? 1.5 : 1.0));
                 if (f.breeding().ready() < TANKMATE_DAYS) continue;
                 f.breeding().resetReady();
                 int brood = s.broodMin() + r.nextInt(Math.max(1, s.broodMax() - s.broodMin() + 1));
-                int young = Mth.clamp((int) Math.round(brood * survival(be)), 1, Math.min(room, maxFry));
+                int young = Mth.clamp((int) Math.round(brood * survival(be)), 1, Math.min(Math.min(room, maxFry), limitRoom));
                 int made = 0;
                 for (int i = 0; i < young; i++) {
                     boolean female = r.nextBoolean();
@@ -144,6 +149,7 @@ public final class PondBreeding {
                     if (spawn(level, be, s, g, female, Math.max(f.generation(), male.generation()) + 1, spot(be, f, r)) != null) made++;
                 }
                 room -= made;
+                bredHere += made;
                 f.breeding().setCooldown(ServerConfig.getOr(ServerConfig.BREEDING_FEMALE_COOLDOWN_DAYS, 3.0));
                 PondCare.log(level, be, "log.bettacraft.pond.tm_young", "@" + s.translationKey(), String.valueOf(made));
                 notifyBreeding(level, be);

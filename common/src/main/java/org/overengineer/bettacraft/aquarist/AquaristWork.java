@@ -174,7 +174,7 @@ public final class AquaristWork {
     /** A feeding is due (and no feeder on the tank does it). */
     public static boolean feedDue(ServerLevel level, AquaristEntity npc, TankBlockEntity c) {
         int lvl = npc.taskLevel(AquaristTask.FEED);
-        if (lvl <= 0 || !npc.mayDo(c.getTank().id(), AquaristTask.FEED) || TankCare.findFeeder(level, c.getTank()) != null) return false;
+        if (lvl <= 0 || !npc.mayDo(c.getTank().id(), AquaristTask.FEED) || TankCare.feederFeeds(level, c)) return false;
         if (TankInhabitants.liveInhabitants(level, c.getTank()).isEmpty() && c.getTank().critters().isEmpty()) return false;
         return c.getTank().aquaristDone(AquaristTask.FEED.id()) < feedKey(level.getDayTime(), lvl);
     }
@@ -307,8 +307,14 @@ public final class AquaristWork {
         return out;
     }
 
-    /** Whether the rearing tank takes this animal (the salt suits it, the tank is not full). */
+    /** Whether the rearing tank takes this animal (the salt suits it, the tank is not full, M85 (F8 c): its species is below the limit). */
     static boolean rearingTakes(ServerLevel level, TankBlockEntity rearing, Entity e) {
+        return rearingRoom(level, rearing, e) && !org.overengineer.bettacraft.tank.PopulationLimit.full(level, rearing.getTank(),
+                org.overengineer.bettacraft.tank.PopulationLimit.key(e));
+    }
+
+    /** The rearing tank's salt and room suit the animal (without the population limit). */
+    static boolean rearingRoom(ServerLevel level, TankBlockEntity rearing, Entity e) {
         var salt = org.overengineer.bettacraft.reef.SaltTolerance.of(e.getType());
         if (org.overengineer.bettacraft.reef.SaltTolerance.refuse(salt, rearing.getTank())) return false;
         TankData t = rearing.getTank();
@@ -344,6 +350,17 @@ public final class AquaristWork {
             if (c != null && rearingTakes(level, c, e)) return c;
         }
         return null;
+    }
+
+    /** M85 (F8 c): a rearing tank of his for this animal has room but is at the population limit of its species. */
+    static boolean limitBlocks(ServerLevel level, AquaristEntity npc, Entity e) {
+        String key = speciesKey(e);
+        for (AquaristEntity.RearingTank r : npc.rearingTanks()) {
+            if (!r.takes(key)) continue;
+            TankBlockEntity c = tank(level, npc, r.tank());
+            if (c != null && rearingRoom(level, c, e) && !rearingTakes(level, c, e)) return true;
+        }
+        return false;
     }
 
     static boolean isRearing(AquaristEntity npc, TankBlockEntity c) {
@@ -434,7 +451,14 @@ public final class AquaristWork {
                     target = rearingFor(level, npc, e);
                     if (target != null) break;
                 }
-                if (target == null) continue;
+                if (target == null) {
+                    // M85 (F8 c): a rearing tank would take the young but is at its population limit for them: he says so
+                    for (Entity e : young(level, c, 64)) if (limitBlocks(level, npc, e)) {
+                        npc.complain(level, "rearing_limit", c);
+                        break;
+                    }
+                    continue;
+                }
                 // M84 (F3): empty fish bags (or buckets) from his chests; without any he says so and the young stay
                 if (bagsNeeded()) {
                     int have = containers(List.of(npc.bag())), inChests = containers(chests(level, npc));
@@ -658,6 +682,26 @@ public final class AquaristWork {
         if (!named) return net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.many_other", count, name, foods);
         return net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.wants.many", count, name, foods,
                 net.minecraft.network.chat.Component.translatable("bettacraft.wants_name." + id.getNamespace() + "." + id.getPath()));
+    }
+
+    /**
+     * M85 (F3 a): what he holds at a tank: the food he gives first when a feeding is due (live food first, like {@link #feed}), else the
+     * algae scraper for algae, the shears for plants, nothing for a look at the warnings.
+     */
+    public static ItemStack tendTool(ServerLevel level, AquaristEntity npc, Job job) {
+        TankBlockEntity c = tank(level, npc, job.tank());
+        if (c == null) return ItemStack.EMPTY;
+        if (feedDue(level, npc, c)) {
+            for (boolean live : new boolean[]{true, false}) {
+                for (int i = 0; i < npc.bag().getSlots(); i++) {
+                    ItemStack s = npc.bag().getStackInSlot(i);
+                    if (!s.isEmpty() && s.is(ModTags.BETTA_FOOD) && s.is(ModTags.LIVE_FOOD) == live) return s.copyWithCount(1);
+                }
+            }
+        }
+        if (algaeDue(npc, c)) return new ItemStack(org.overengineer.bettacraft.registry.ModItems.ALGAE_SCRAPER.get());
+        if (plantsDue(level, npc, c)) return new ItemStack(net.minecraft.world.item.Items.SHEARS);
+        return ItemStack.EMPTY;
     }
 
     /** At a tank: the feeding, the algae, the plants and the look for warnings that are due. */
@@ -1009,8 +1053,11 @@ public final class AquaristWork {
         if (lvl <= 0 || rearing == null) return;
         TankData t = c.getTank();
         int n = 0;
+        java.util.Map<String, Integer> taken = new java.util.HashMap<>(); // M85 (F8 c): the young he carries count for the limit
         for (Entity e : young(level, c, 64)) {
             if (n >= YOUNG_PER_TRIP[lvl - 1]) break;
+            String group = org.overengineer.bettacraft.tank.PopulationLimit.key(e);
+            if (org.overengineer.bettacraft.tank.PopulationLimit.room(level, rearing.getTank(), group) - taken.getOrDefault(group, 0) <= 0) continue;
             AquaristEntity.RearingTank r = null;
             for (AquaristEntity.RearingTank x : npc.rearingTanks()) if (x.tank().equals(rearing.getTank().id())) r = x;
             if ((r != null && !r.takes(speciesKey(e))) || !rearingTakes(level, rearing, e) || t.waterMb() < TankInhabitants.BAG_MB) continue;
@@ -1030,6 +1077,7 @@ public final class AquaristWork {
             e.discard();
             TankInteractions.changeWater(level, c, -TankInhabitants.BAG_MB);
             npc.carry(bag, t.id());
+            taken.merge(group, 1, Integer::sum);
             n++;
         }
         if (n > 0) {
@@ -1118,7 +1166,7 @@ public final class AquaristWork {
         TankData t = c.getTank();
         if (npc.cannotReach(level, t.id()) || !AquaristRules.mayWork(t, npc.employer())) return false;
         return switch (warning) {
-            case "hungry" -> npc.taskLevel(AquaristTask.FEED) > 0 && npc.mayDo(t.id(), AquaristTask.FEED) && TankCare.findFeeder(level, t) == null
+            case "hungry" -> npc.taskLevel(AquaristTask.FEED) > 0 && npc.mayDo(t.id(), AquaristTask.FEED) && !TankCare.feederFeeds(level, c)
                     && (npc.hasFood() || chestsHaveFood(level, npc));
             case "water_quality" -> npc.taskLevel(AquaristTask.WATER) > 0 && npc.mayDo(t.id(), AquaristTask.WATER) && t.waterMb() > 0
                     && (npc.waterMb() > 0 || sourceWater(level, npc, t, 1, false) > 0 || nearWater(level, npc, t) != null);

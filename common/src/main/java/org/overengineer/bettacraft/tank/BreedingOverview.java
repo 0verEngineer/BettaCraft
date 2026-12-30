@@ -57,6 +57,14 @@ public final class BreedingOverview {
         e.getListOrEmpty("cond").add(line(k, ok, args));
     }
 
+    /** M85 (2): the population limit of the group, when one is set: "population limit 12/12" (missing while it is reached). */
+    public static void limitCond(CompoundTag e, List<? extends Entity> live, TankData t, String key) {
+        int lim = PopulationLimit.limit(t, key);
+        if (lim < 0) return;
+        int n = PopulationLimit.count(live, t, key);
+        cond(e, "limit", n < lim, n, lim);
+    }
+
     public static void state(CompoundTag e, String k, Object... args) {
         e.getListOrEmpty("st").add(line(k, true, args));
     }
@@ -101,6 +109,7 @@ public final class BreedingOverview {
             }
             if (males + females + young + clutches + larvae == 0 || !s.breeds()) continue;
             CompoundTag e = entry(s.translationKey(), males, females, young);
+            limitCond(e, List.of(), t, PopulationLimit.critterKey(s)); // M85
             boolean one = s.breeding() == CritterSpecies.Breeding.SELF || s.breeding() == CritterSpecies.Breeding.PARTHENO;
             cond(e, one ? "pair_one" : "pair", one ? males + females > 0 : males > 0 && females > 0);
             cond(e, "temp", t.waterTemp() >= s.minTemp() + 1 && t.waterTemp() <= s.maxTemp() - 1, f1(s.minTemp() + 1), f1(s.maxTemp() - 1), f1(t.waterTemp()));
@@ -145,6 +154,7 @@ public final class BreedingOverview {
         int eggs = FrogBreeding.eggs(t), tadpoles = t.tadpoles().size();
         if (name == null && eggs + tadpoles == 0) return out;
         CompoundTag e = entry(name == null ? "entity.bettacraft.dwarf_frog" : name, males, females, young);
+        limitCond(e, live, t, "dwarf_frog"); // M85
         cond(e, "pair", males > 0 && females > 0);
         cond(e, "ready", readyM > 0 && readyF > 0);
         cond(e, "temp", FrogBreeding.breedingTemp(t), f1(FrogBreeding.MIN_TEMP), f1(FrogBreeding.MAX_TEMP), f1(t.waterTemp()));
@@ -191,6 +201,7 @@ public final class BreedingOverview {
             }
             if (males + females + young + clutches == 0) continue;
             CompoundTag e = entry(s.translationKey(), males, females, young);
+            if (s != HerpSpecies.DART_FROG) limitCond(e, live, t, PopulationLimit.herpKey(s, 0)); // M85 (dart frogs: per variety, in the list)
             if (!s.breeds()) {
                 cond(e, "never", false);
             } else if (!HerpBreeding.breedingOn(s)) {

@@ -107,6 +107,7 @@ final class LangEn {
         LangM84.addAll(a); // M84: larva tub, food sizes, the aquarist and food, the food bench, handbook settings
         LangM841.addAll(a); // M84.1: hay infusion, the aquarist makes food himself, plant chest
         LangM842.addAll(a); // M84.2: salt containers, protein food, plain water, top-up, food messages, doors
+        LangM85.addAll(a); // M85: the population limit, the aquarist's food maker and rearing tank messages
         a.accept("itemGroup.bettacraft", "Bettacraft");
         a.accept("block.bettacraft.tank", "Tank");
         a.accept("block.bettacraft.tank.with_glass", "%s Tank");
