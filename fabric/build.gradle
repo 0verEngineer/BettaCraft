@@ -723,10 +723,6 @@ dependencies {
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
 
-
-
-tasks.named('processResources').configure { dependsOn 'renderLayers' }
-
 // ---- our data with NeoForge's conditions and ingredient types, converted for Fabric (build/generated/fabricdata, which wins
 // over the common copies): neoforge:conditions -> fabric:load_conditions, neoforge:components / compound ingredients ->
 // fabric:components / fabric:any. The NeoForge jar keeps the data as it is.
