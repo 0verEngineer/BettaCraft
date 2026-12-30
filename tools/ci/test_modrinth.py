@@ -69,7 +69,7 @@ class VersionPayload(unittest.TestCase):
                 self.assertEqual(len(ids), len(p['dependencies']), 'no project twice')
                 for d in p['dependencies']:
                     self.assertRegex(d['project_id'], r'^[A-Za-z0-9]{8}$')
-                    self.assertIn(d['dependency_type'], ('required', 'optional'))
+                    self.assertIn(d['dependency_type'], ('required', 'optional', 'embedded'))  # M85: GuideME is embedded
                 required = {d['project_id'] for d in p['dependencies'] if d['dependency_type'] == 'required'}
                 if loader == 'fabric':
                     # Fabric API and Forge Config API Port, as on CurseForge
@@ -95,6 +95,11 @@ class VersionPayload(unittest.TestCase):
             modrinth.dependencies('unknown(optional)', ids)
         with self.assertRaises(modrinth.Fail):
             modrinth.dependencies('a', ids)
+        # M85: an embedded library (jar in jar) keeps its type; one that is not on Modrinth is left out
+        deps = modrinth.dependencies('c(embedded)' + chr(10) + 'b(embedded)' + chr(10), ids)
+        self.assertEqual([{'project_id': 'CCCCCCCC', 'dependency_type': 'embedded'}], deps)
+        with self.assertRaises(modrinth.Fail):
+            modrinth.dependencies('a(bundled)', ids)
 
     def test_channel_from_the_version(self):
         # release_tag.sh in a scratch copy of the branch facts, with a pushed tag of each kind

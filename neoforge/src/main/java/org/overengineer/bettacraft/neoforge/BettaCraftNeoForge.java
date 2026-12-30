@@ -32,23 +32,8 @@ public final class BettaCraftNeoForge {
     public BettaCraftNeoForge(IEventBus modBus, ModContainer container) {
         BettaCraft.init();
         org.overengineer.bettacraft.api.ApiEvents.sink = new org.overengineer.bettacraft.api.NeoForgeApiEvents();
-        // the handbook is a GuideME guide on NeoForge
-        org.overengineer.bettacraft.progression.GuideBook.backend = new org.overengineer.bettacraft.progression.GuideBook.Backend() {
-            @Override
-            public String modId() {
-                return "guideme";
-            }
-
-            @Override
-            public net.minecraft.world.item.ItemStack createBook(net.minecraft.resources.ResourceLocation guideId) {
-                return org.overengineer.bettacraft.compat.guideme.GuideMECompat.createBook(guideId);
-            }
-
-            @Override
-            public boolean isBook(net.minecraft.world.item.ItemStack stack, net.minecraft.resources.ResourceLocation guideId) {
-                return org.overengineer.bettacraft.compat.guideme.GuideMECompat.isBook(stack, guideId);
-            }
-        };
+        // the handbook is a GuideME guide (M85: on both loaders, embedded)
+        org.overengineer.bettacraft.progression.GuideBook.backend = new org.overengineer.bettacraft.compat.guideme.GuideMEBackend();
         NeoForgeRegistration.register(modBus);
         NeoForgeGameEvents.register();
         org.overengineer.bettacraft.foreign.ForeignBreeding.modEventHook = org.overengineer.bettacraft.foreign.ForeignBreedingNeoForge::hookModEvents;

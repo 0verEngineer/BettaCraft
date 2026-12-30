@@ -1,4 +1,4 @@
-package org.overengineer.bettacraft.neoforge.mixin;
+package org.overengineer.bettacraft.compat.guideme.mixin;
 
 import net.minecraft.resources.ResourceLocation;
 import org.overengineer.bettacraft.compat.guideme.DeepNavigation;
@@ -15,14 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "guideme.internal.screen.GuideScreen", remap = false)
 public abstract class GuideScreenMixin {
-    /** M33 part b: a page of a feature that is off starts with a notice (before the page is laid out). */
-    @Inject(method = "loadPage(Lnet/minecraft/resources/ResourceLocation;)V", at = @At(value = "INVOKE",
+    /** M33 part b: a page of a feature that is off starts with a notice (before the page is laid out). M85: by name only (the descriptor names a Minecraft class, intermediary on Fabric). */
+    @Inject(method = "loadPage", at = @At(value = "INVOKE",
             target = "Lguideme/internal/screen/GuideScreen;updateScreenLayout()V"), require = 0, remap = false)
     private void bettacraft$featureNotice(ResourceLocation pageId, CallbackInfo ci) {
         org.overengineer.bettacraft.compat.guideme.GuidePageFeatures.noticeOnScreen(this);
     }
 
-    @Inject(method = "loadPage(Lnet/minecraft/resources/ResourceLocation;)V", at = @At("TAIL"), require = 0, remap = false)
+    @Inject(method = "loadPage", at = @At("TAIL"), require = 0, remap = false)
     private void bettacraft$reveal(ResourceLocation pageId, CallbackInfo ci) {
         DeepNavigation.reveal(this);
     }

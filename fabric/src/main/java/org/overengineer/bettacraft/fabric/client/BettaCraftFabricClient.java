@@ -47,6 +47,8 @@ public final class BettaCraftFabricClient implements ClientModInitializer {
         for (FabricNetwork.ClientHandler<?> h : FabricNetwork.CLIENT_BOUND) register((FabricNetwork.ClientHandler) h);
 
         ClientSetup.init();
+        // M85 (M97): the handbook is the GuideME guide on Fabric too (GuideME-Fabric, embedded): our tags and the guide item settings
+        if (org.overengineer.bettacraft.progression.GuideBook.installed()) org.overengineer.bettacraft.compat.guideme.GuideMEClientCompat.register();
         // M53: the config screen in Mod Menu (Forge Config API Port's port of NeoForge's screen, like NeoForge's mod list)
         fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry.INSTANCE.register(org.overengineer.bettacraft.BettaCraft.MOD_ID,
                 net.neoforged.neoforge.client.gui.ConfigurationScreen::new);

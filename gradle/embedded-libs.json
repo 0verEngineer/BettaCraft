@@ -1,0 +1,35 @@
+{
+  "_comment": "M85 (M97): the libraries embedded in the release jars (jar in jar), each loader its own; version, official source and SHA-256 are pinned and checked by checkEmbeddedLibs (gradle/embedded-libs.gradle) before the jar is built. Unchanged LGPL-3.0 jars, never unpacked; licence and source notice in the jar (LICENSE-GuideME, LICENSE-GuideME-Fabric). source: maven (group:artifact on Maven Central), cursemaven (projectId/fileId), github (owner/repo release asset of tag).",
+  "neoforge": {
+    "guideme": {
+      "name": "GuideME",
+      "license": "LGPL-3.0",
+      "version": "21.1.22",
+      "min": "21.1.15",
+      "source": "maven",
+      "coordinate": "org.appliedenergistics:guideme",
+      "size": 4686011,
+      "sha256": "1ba697fc33e186728f1dbf7f2aebd202f66d4f54eb3dcc9ed816aee7c7ed6156",
+      "sourceUrl": "https://github.com/AppliedEnergistics/GuideME/tree/v21.1.22"
+    }
+  },
+  "fabric": {
+    "guideme": {
+      "name": "GuideME-Fabric",
+      "license": "LGPL-3.0",
+      "version": "21.1.22+fabric.2",
+      "min": "21.1.22",
+      "source": "github",
+      "repo": "0verEngineer/GuideME-Fabric",
+      "tag": "fabric-v21.1.22+fabric.2",
+      "asset": "guideme-fabric-21.1.22+fabric.2.jar",
+      "module": "guideme-fabric",
+      "ivyPattern": "fabric-v[revision]/[module]-[revision].[ext]",
+      "slug": "guideme-fabric",
+      "curseforgeProject": 1913639,
+      "size": 9582315,
+      "sha256": "f6f40de87529c55cc5751f39e3ed1c797665b5a2123e4e991cc4bd56daffaa99",
+      "sourceUrl": "https://github.com/0verEngineer/GuideME-Fabric/tree/fabric-v21.1.22+fabric.2"
+    }
+  }
+}

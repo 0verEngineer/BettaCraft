@@ -38,7 +38,7 @@ public final class BettaCraftFabric implements ModInitializer {
 
         BettaCraft.init();
         FabricConditions.register();
-        org.overengineer.bettacraft.progression.GuideBook.backend = new PatchouliBook();
+        org.overengineer.bettacraft.progression.GuideBook.backend = new org.overengineer.bettacraft.compat.guideme.GuideMEBackend(); // M85: GuideME-Fabric, embedded
         FabricRegistration.registerAll();
         ModEntities.attributes(FabricDefaultAttributeRegistry::register);
         ModEntities.spawnPlacements(SpawnPlacements::register);
