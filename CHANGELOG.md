@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.70.0] - 2026-12-30
 
 ### Added
 - **REI and EMI on NeoForge too**: the REI and EMI plugins (information pages, crucible, food maker, fertilizer maker and canister
