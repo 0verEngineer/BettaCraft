@@ -232,7 +232,12 @@ public final class GuideGen {
                 if (crucible.containsKey(id)) b.append("* ").append(t("Also in the metallurgic infuser (Mekanism), the alloy smelter (EnderIO), heated "
                         + "mixing (Create) and the induction smelter (Thermal), when installed", "Auch im metallurgischen Infusor (Mekanism), im Legierungsofen "
                         + "(EnderIO), beim beheizten Mischen (Create) und im Induktionsschmelzer (Thermal), wenn installiert")).append(".\n");
-                else if (recipesByResult.containsKey(id)) recipes.append("<RecipesFor id=\"").append(id).append("\" />\n");
+                else if (recipesByResult.containsKey(id)) {
+                    // M85: the item of an integration exists only with that mod (no red error without it)
+                    String mod = MOD_ITEMS.get(id.substring(id.indexOf(':') + 1));
+                    String r = "<RecipesFor id=\"" + id + "\" />\n";
+                    recipes.append(mod == null ? r : "<IfMod id=\"" + mod + "\">\n\n" + r + "\n</IfMod>\n");
+                }
             }
             if (!recipes.isEmpty()) {
                 if (!b.isEmpty()) b.append('\n');
@@ -582,11 +587,16 @@ public final class GuideGen {
         boolean recipe = item != null && recipesByResult.containsKey("bettacraft:" + item);
         if (recipe) {
             if (!b.isEmpty()) b.append('\n');
-            b.append(t("Crafting:", "Herstellung:")).append("\n\n<RecipesFor id=\"bettacraft:").append(item).append("\" />\n");
+            String mod = MOD_ITEMS.get(item); // M85: the item of an integration exists only with that mod (no red error without it)
+            String r = "<RecipesFor id=\"bettacraft:" + item + "\" />\n";
+            b.append(t("Crafting:", "Herstellung:")).append("\n\n").append(mod == null ? r : "<IfMod id=\"" + mod + "\">\n\n" + r + "\n</IfMod>\n");
         }
         if (b.isEmpty()) b.append(t("Not found in the world; only by breeding, or in creative mode.\n", "Nicht in der Welt zu finden; nur durch Zucht oder im Kreativmodus.\n"));
         return b.toString();
     }
+
+    /** M85: the items of integrations that exist only with that mod (registered by the NeoForge compat with Create). */
+    static final java.util.Map<String, String> MOD_ITEMS = java.util.Map.of("drive_adapter", "create");
 
     /** One line per wild source and trader offer of the target. */
     private List<String> sourceLines(String target, String page) {

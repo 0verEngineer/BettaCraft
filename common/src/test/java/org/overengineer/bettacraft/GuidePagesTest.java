@@ -324,6 +324,9 @@ class GuidePagesTest {
         if (p.equals("turtle_eggs")) return false; // M31 part b: eggs only in the interior, no item
         if (p.equals("pipe_anchor")) return false; // M40: the pipe dock is put in by the game, no item
         if (p.equals("filter_pipe_bundle")) return false; // M40 part b: made by putting a second line into a filter pipe, no item
+        // M85: blocks and entities without an item (GuideME warns about an item_ids entry that is no item): the litter blocks (the
+        // leaf and the cone are the items), the frog spawn, the culture jars on a bench (the cultures are the items), the aquarist
+        if (p.equals("alder_cones") || p.equals("almond_leaf_litter") || p.equals("frog_eggs") || p.equals("culture_jars") || p.equals("hired_aquarist")) return false;
         return !(p.equals("betta") || p.equals("dwarf_clawed_frog") || p.equals("wild_critter") || p.equals("guide") || p.startsWith("interior_") || p.endsWith("_segment"));
     }
 }

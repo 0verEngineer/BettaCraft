@@ -6,8 +6,6 @@ navigation:
   position: 60
 item_ids:
   - bettacraft:alder_cone
-  - bettacraft:alder_cones
-  - bettacraft:almond_leaf_litter
 ---
 
 # Laub

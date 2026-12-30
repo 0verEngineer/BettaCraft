@@ -67,6 +67,22 @@ fish bag or a bucket (the second button). **Clutches off** takes the apple snail
 
 ![The small animals page](../images/menu_critters.png)
 
+### Population limit
+
+The animal list is grouped by **species**: a row per species with its number (and its limit), click it to fold its animals
+open or shut; click an animal for its details as before. With a species chosen, the right side shows its grown and young
+animals and its **population limit** (switch <Setting key="features.breeding.populationLimit"/>): type a number into the field
+(Enter sets it) or use **-** and **+** (Shift: by 10, the mouse wheel on the field works too). The field empty is no limit,
+**0** is no breeding. While a species has as many animals as its limit (grown and young together), no new brood starts, and a
+brood that hatches anyway (eggs, a clutch, a pregnant female) gives at most the missing number; the rest is lost and the
+tank log says how many. Animals you put in by hand, net, bucket or trader are never refused or taken out. On the
+**Small animals** page the limit belongs to the whole species: all colour varieties together (the young can change the
+variety); it shows at every variety of the species. A [pond](../ponds.md) has the same limits in its menu, and the
+[hired aquarist](../getting_started/hired_aquarist.md) takes young only into rearing tanks below their limit. The breeding
+tab shows the limit of each species that has one.
+
+![The animal list by species with the population limit](../images/menu_population_limit.png)
+
 ### Status marks
 
 Small marks right behind a name tell at a glance what an animal needs (switch <Setting key="features.visuals.statusMarks"/>); hold the

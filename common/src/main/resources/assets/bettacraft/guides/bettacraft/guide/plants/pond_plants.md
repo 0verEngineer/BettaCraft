@@ -24,6 +24,11 @@ The plants of garden ponds and their banks. They are blocks in the world: the **
 ## In the wild
 
 Small groups grow wild in new chunks: at the banks and in the shallows of swamps (most of them), rivers (reed, cattail, iris, flowering rush, arrowhead, yellow pond lily, marsh marigold, mare's tail), cold waters (reed, mare's tail, marsh marigold, yellow pond lily), jungles (sacred lotus, pink and red water lilies, pickerelweed) and mangrove swamps (reed, lotus). The wandering trader brings them too. Config: <Setting key="features.ponds.pondPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
+Never where the water freezes (frozen rivers, snowy plains and taiga): the floating plants would lie on the ice.
+
+**Winter:** a floating plant needs open water under it. When the water below freezes (cold weather, the frost of a pond) it comes
+off: the block goes and the plant drops as its item, to plant again in spring. No floating plant lies on ice, and bone meal does
+not work on one there.
 
 ## Species
 
