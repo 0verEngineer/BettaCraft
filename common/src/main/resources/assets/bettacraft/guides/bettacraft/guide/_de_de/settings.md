@@ -264,8 +264,8 @@ setzt Feature-Schalter hier und Spielwerte in der Server-Config jeder Welt:
 Das Handbuch ist auf beiden Loadern ein **GuideME**-Handbuch: Bettacraft bringt GuideME mit (im Jar eingebettet, nichts zu
 installieren). Auf NeoForge ist es GuideME von AppliedEnergistics, auf Fabric **GuideME-Fabric**, eine inoffizielle Portierung von
 GuideME (github.com/0verEngineer/GuideME-Fabric, nicht mit AppliedEnergistics verbunden); beide stehen unter der LGPL-3.0, und das Jar
-enthält ihre Lizenz und den Link zu ihrem Quelltext (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). Ein neueres GuideME eines
-Modpacks wird stattdessen genommen (die Loader nehmen die höchste Version). Jeder Spieler bekommt das Handbuch einmal, je nach
+enthält ihre Lizenz und den Link zu ihrem Quelltext (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). Ein GuideME im Mods-Ordner
+des Modpacks wird stattdessen genommen (auf NeoForge auch ein älteres; Fabric nimmt die höhere Version). Jeder Spieler bekommt das Handbuch einmal, je nach
 `guide.giveBook`:
 
 * `ON_JOIN`: beim ersten Betreten der Welt,
