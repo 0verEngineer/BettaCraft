@@ -17,7 +17,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BushBlock;
-import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FluidState;
@@ -70,17 +69,33 @@ public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlo
         return s.getValue(AGE) == 0 ? YOUNG : SHAPE;
     }
 
-    /** On still water (or ice) with nothing fluid above, like the lily pad. */
+    /** On still water with nothing fluid above (M85 (5): not on ice, unlike the lily pad). */
     @Override
     protected boolean mayPlaceOn(BlockState below, BlockGetter level, BlockPos pos) {
         FluidState f = level.getFluidState(pos);
-        return (f.getType() == Fluids.WATER || below.getBlock() instanceof IceBlock) && level.getFluidState(pos.above()).getType() == Fluids.EMPTY;
+        return f.getType() == Fluids.WATER && level.getFluidState(pos.above()).getType() == Fluids.EMPTY;
     }
 
     @Override
     protected boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         return mayPlaceOn(level.getBlockState(below), level, below);
+    }
+
+    /**
+     * M85 (5, F16 a): when the water below freezes (weather, a pond's frost) or is gone, the plant comes off: the block goes and its item
+     * drops (one tick later; {@code updateShape} cannot drop items itself).
+     */
+    @Override
+    protected BlockState updateShape(BlockState s, net.minecraft.core.Direction dir, BlockState other, net.minecraft.world.level.LevelAccessor level,
+            BlockPos pos, BlockPos otherPos) {
+        if (!s.canSurvive(level, pos)) level.scheduleTick(pos, this, 1);
+        return s;
+    }
+
+    @Override
+    protected void tick(BlockState s, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!s.canSurvive(level, pos)) level.destroyBlock(pos, true);
     }
 
     @Nullable
@@ -108,6 +123,10 @@ public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlo
 
     @Override
     protected void randomTick(BlockState s, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!s.canSurvive(level, pos)) { // M85 (5): a plant left on ice by an older version comes off
+            level.destroyBlock(pos, true);
+            return;
+        }
         PondPlantLife.randomTick(level, pos, s, random);
     }
 
@@ -118,7 +137,7 @@ public class PondFloatingPlantBlock extends BushBlock implements BonemealableBlo
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return true;
+        return state.canSurvive(level, pos); // M85 (5): not on ice
     }
 
     @Override
