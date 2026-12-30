@@ -158,6 +158,8 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
     private Button targetButton;
     /** M84.2 follow-up (F21 d): the button's right edge (it keeps it) and its width, sized to its text in every language. */
     private int targetRight, targetWidth = 62;
+    /** Room between the button and the scroll bar (the button's right border lay under it). */
+    private static final int TARGET_INSET = 4;
     private static final int TARGET_Y = 41;
     /** M25: tooltip of the water chemistry line in the water tab and its y. */
     private List<Component> chemTip;
@@ -1484,7 +1486,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         if (v.waterTarget >= 0 && !(v.waterMb <= 0 && v.climate.hasLand())) {
             int tp = v.capacityMb <= 0 ? 0 : (int) (v.waterTarget * 100 / v.capacityMb);
             fitLine(g, Component.translatable("gui.bettacraft.water.target", v.waterTarget, tp,
-                    Component.translatable("gui.bettacraft.water.target." + (v.waterTargetSource.isEmpty() ? "auto" : v.waterTargetSource))), x, y, TEXT_LIGHT, 176 + 62 - targetWidth - 4 - x);
+                    Component.translatable("gui.bettacraft.water.target." + (v.waterTargetSource.isEmpty() ? "auto" : v.waterTargetSource))), x, y, TEXT_LIGHT, 176 + 62 - TARGET_INSET - targetWidth - 4 - x);
             y += 11;
         }
         // M31: a dry terrarium has no water values
@@ -1778,7 +1780,7 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         // F21 d: as wide as its text (German "Automatisch" touched the edge), the right edge stays
         targetWidth = Math.max(40, Math.min(110, font.width(targetButton.getMessage()) + 10));
         targetButton.setWidth(targetWidth);
-        targetButton.setX(targetRight - targetWidth);
+        targetButton.setX(targetRight - TARGET_INSET - targetWidth);
         targetButton.setTooltip(Tooltip.create(Component.translatable(menuSet ? "gui.bettacraft.water.target_auto.tooltip" : "gui.bettacraft.water.target_set.tooltip")));
     }
 
