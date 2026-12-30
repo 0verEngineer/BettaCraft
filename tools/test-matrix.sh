@@ -38,7 +38,8 @@ log() { echo "$(date +%H:%M:%S) $*" | tee -a "$SUM"; }
 kill_games() {
   if command -v powershell.exe > /dev/null; then
     local wt; wt=$(cygpath -w "$WT" 2>/dev/null || echo "$WT")
-    powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { \$_.CommandLine -like '*$(echo "$wt" | sed 's/\\/\\\\/g')*' -and (\$_.CommandLine -like '*fml.*' -or \$_.CommandLine -like '*net.fabricmc*' -or \$_.CommandLine -like '*KnotClient*' -or \$_.CommandLine -like '*KnotServer*') } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" 2>/dev/null
+    # the path appears with back or forward slashes on the command line; both are matched
+    WT_WIN="$wt" powershell.exe -NoProfile -Command '$a = $env:WT_WIN; $b = $a.Replace([char]92, [char]47); Get-CimInstance Win32_Process | Where-Object { $c = $_.CommandLine; $_.Name -eq "java.exe" -and $c -and ($c.Contains($a) -or $c.Contains($b)) -and ($c -like "*fml.*" -or $c -like "*net.fabricmc*" -or $c -like "*KnotClient*" -or $c -like "*KnotServer*") } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }' 2>/dev/null
   else
     pkill -f "java.*$WT.*(fml\.|net\.fabricmc|Knot)" 2>/dev/null || true
   fi
