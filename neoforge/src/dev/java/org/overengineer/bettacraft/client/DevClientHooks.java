@@ -9,6 +9,8 @@ public final class DevClientHooks {
 
     public static void init() {
         DevUpdateCheck.early(); // M73: no dev client asks GitHub (canned answers before the first tick)
+        // M84.2: background and smoke clients pass NeoForge's loading warning screen (foreign mods' warnings) by themselves
+        if (Boolean.getBoolean("bettacraft.background")) DevLoadingWarnings.register();
         // M56: a fresh run dir opens the accessibility onboarding (narrator) first and no hook below would ever see the title
         // screen: skip it like FabricClientSmoke does (the option is saved, the title screen opens and the hooks fire)
         org.overengineer.bettacraft.platform.client.ClientEvents.SCREEN_OPENING.add(screen -> {
