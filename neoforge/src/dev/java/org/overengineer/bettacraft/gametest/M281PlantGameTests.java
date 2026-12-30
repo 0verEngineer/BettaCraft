@@ -258,10 +258,14 @@ public final class M281PlantGameTests {
         check(WildFloatingPlantBlock.scoop(level, b, sp), "the net scooped nothing");
         check(level.getBlockState(b).isAir(), "the water lettuce is still there");
         check(sp.getInventory().countItem(ModItems.FLOATING_PLANTS.get(FloatingPlantType.WATER_LETTUCE).get()) == 1, "the water lettuce is not in the inventory");
-        // on land a floating plant cannot stay
+        // on land a floating plant cannot stay (M85: it comes off one tick later and drops as its item)
         level.setBlock(a.below(), Blocks.SAND.defaultBlockState(), 3);
-        check(!(level.getBlockState(a).getBlock() instanceof WildFloatingPlantBlock), "hornwort stays on sand");
-        clear(h, min, 4, 2);
-        h.succeed();
+        h.runAfterDelay(3, () -> {
+            check(!(level.getBlockState(a).getBlock() instanceof WildFloatingPlantBlock), "hornwort stays on sand");
+            check(!level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(a).inflate(1.5),
+                    e -> e.getItem().is(ModItems.FLOATING_PLANTS.get(FloatingPlantType.HORNWORT).get())).isEmpty(), "the hornwort did not drop as its item");
+            clear(h, min, 4, 2);
+            h.succeed();
+        });
     }
 }

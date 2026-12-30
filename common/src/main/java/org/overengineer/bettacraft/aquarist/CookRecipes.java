@@ -134,7 +134,7 @@ public final class CookRecipes {
     }
 
     /** The items an ingredient takes (each as a stack of one, with its components: a water bottle is a potion with water). */
-    static List<ItemStack> candidates(Ingredient i) {
+    public static List<ItemStack> candidates(Ingredient i) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : i.getItems()) out.add(s.copyWithCount(1));
         return out;

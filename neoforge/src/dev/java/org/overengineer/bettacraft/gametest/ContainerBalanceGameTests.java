@@ -516,4 +516,60 @@ public final class ContainerBalanceGameTests {
         check(of(new ItemStack(ModItems.CRICKET_CULTURE.get()))[0] == 0, "a cricket culture has no bottle");
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ M85: the aquarist's new ways with containers
+
+    /**
+     * M85 (F19 e): a Minecraft crafting recipe with a container in it (a bottle, a bucket), crafted by the aquarist's food making for
+     * an ingredient of ours: the container comes back, nothing is lost or made.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_containers", timeoutTicks = 200)
+    public static void m85VanillaRecipeKeepsItsContainer(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            var npc = HiredAquaristGameTests.npc(h, sp);
+            for (int i = 0; i < npc.bag().getSlots(); i++) npc.bag().setStackInSlot(i, ItemStack.EMPTY);
+            org.overengineer.bettacraft.aquarist.CookRecipes.Craft pick = null;
+            List<ItemStack> inputs = new ArrayList<>();
+            Map<Item, Integer> back = new LinkedHashMap<>();
+            for (String ns : new String[]{"minecraft", null}) {
+                for (var c : org.overengineer.bettacraft.aquarist.CookRecipes.crafts(h.getLevel(), s -> true)) {
+                    if (pick != null || (ns != null && !ns.equals(c.id().getNamespace()))) continue;
+                    List<ItemStack> in = new ArrayList<>();
+                    Map<Item, Integer> rem = new LinkedHashMap<>();
+                    for (Ingredient ing : c.ingredients()) {
+                        var cands = org.overengineer.bettacraft.aquarist.CookRecipes.candidates(ing);
+                        if (cands.isEmpty()) { in = null; break; }
+                        ItemStack s = cands.getFirst().copyWithCount(1);
+                        in.add(s);
+                        ItemStack r = Platform.get().craftingRemainder(s);
+                        if (!r.isEmpty()) rem.merge(r.getItem(), r.getCount(), Integer::sum);
+                    }
+                    if (in == null || rem.isEmpty() || rem.containsKey(c.result().getItem())) continue;
+                    pick = c; inputs = in; back = rem;
+                }
+            }
+            check(pick != null, "one of his recipes has a container in it");
+            for (int i = 0; i < inputs.size(); i++) npc.bag().setStackInSlot(i, inputs.get(i));
+            var plan = new org.overengineer.bettacraft.aquarist.AquaristCook.Plan();
+            plan.crafts.add(pick);
+            org.overengineer.bettacraft.aquarist.AquaristCook.craft(h.getLevel(), npc, plan);
+            for (var e : back.entrySet()) {
+                int n = HiredAquaristGameTests.count(npc.bag(), e.getKey()) + HiredAquaristGameTests.count(HiredAquaristGameTests.chest(h), e.getKey());
+                check(n == e.getValue(), pick.id() + ": " + e.getValue() + " x " + BuiltInRegistries.ITEM.getKey(e.getKey()) + " back, found " + n);
+            }
+            check(HiredAquaristGameTests.count(npc.bag(), pick.result().getItem()) >= pick.result().getCount(), pick.id() + ": crafted");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** M85 (point 6): an idle food maker emptied by the aquarist keeps its bottles (the test of M85GameTests, in this suite too). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_containers_maker", timeoutTicks = 200)
+    public static void m85EmptiedFoodMakerKeepsItsBottles(GameTestHelper h) {
+        M85GameTests.aquaristEmptiesAnIdleFoodMaker(h);
+    }
 }
