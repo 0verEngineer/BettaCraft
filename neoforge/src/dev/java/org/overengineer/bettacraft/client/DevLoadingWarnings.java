@@ -53,7 +53,7 @@ final class DevLoadingWarnings {
                 return;
             }
             mc.execute(() -> {
-                if (mc.screen instanceof net.neoforged.neoforge.client.gui.LoadingErrorScreen) fail(mc, "stuck on the loading warning screen");
+                if (mc.gui.screen() instanceof net.neoforged.neoforge.client.gui.LoadingErrorScreen) fail(mc, "stuck on the loading warning screen");
             });
         }, "bettacraft-loading-warnings-watchdog");
         t.setDaemon(true);
