@@ -642,6 +642,15 @@ take long to build their worlds).
 MIT, see [LICENSE](LICENSE). This covers the code, the asset generator and all assets, so modpacks may include the mod
 freely.
 
+### Embedded GuideME (LGPL-3.0)
+
+The handbook runs on GuideME, which the jars carry unchanged as a separate jar inside them (jar in jar): the NeoForge jar
+[GuideME](https://github.com/AppliedEnergistics/GuideME) by AppliedEnergistics, the Fabric jar
+[GuideME-Fabric](https://github.com/0verEngineer/GuideME-Fabric) (an unofficial Fabric port of GuideME, not affiliated with
+AppliedEnergistics; also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/guideme-fabric)). Both are licensed under
+the GNU Lesser General Public License 3.0; `LICENSE-GuideME` / `LICENSE-GuideME-Fabric` in the jar carry the licence and the link
+to the source of exactly the embedded version (`gradle/embedded-libs.json` pins version and SHA-256). Bettacraft itself stays MIT.
+
 ### AI disclosure
 
 Bettacraft is developed with the help of AI coding tools. No image or sound comes from an AI generator: textures,
