@@ -139,7 +139,7 @@ public final class CookRecipes {
     }
 
     /** The items an ingredient takes (each as a stack of one; a water bottle is a potion with water). */
-    static List<ItemStack> candidates(Ingredient i) {
+    public static List<ItemStack> candidates(Ingredient i) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : RecipeCompat.stacks(i)) {
             ItemStack one = s.copyWithCount(1);
