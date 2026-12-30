@@ -4,8 +4,6 @@ navigation:
   icon: minecraft:emerald
   parent: getting_started.md
   position: 40
-item_ids:
-  - bettacraft:hired_aquarist
 feature: aquaristNpc.enabled
 ---
 
@@ -55,7 +53,8 @@ wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 * **Lohn:** jeden Morgen **1 Smaragd**, oder **3 Stück Essen** (Brot, gebratener Fisch ...), wenn kein Smaragd da ist. Der
   erste Tag ist frei. Ohne Lohn arbeitet er **halb so schnell**; nach **3 Tagen** ohne Lohn (oder ohne Bett und
   Zuchtbecken) geht er.
-* Nachts schläft er in seinem Bett. Er kann nicht verletzt werden (nur `/kill` entfernt ihn), läuft vor Monstern weg, lässt
+* Nachts (von 18 bis 6 Uhr) schläft er in seinem Bett; morgens steht er auf, auch wenn seine Gegend der Welt entladen war,
+  während er schlief, und ohne sein Bett steht er sofort auf. Er kann nicht verletzt werden (nur `/kill` entfernt ihn), läuft vor Monstern weg, lässt
   sich nicht schieben, anleinen oder fangen, und nur du (oder ein Operator) kannst sein Menü benutzen. Ein Namensschild
   benennt ihn um (nur deines).
 
@@ -67,13 +66,17 @@ sieben Aufgaben: ein Klick auf den Namen einer Aufgabe schaltet sie an oder aus,
 
 | Aufgabe | Was er tut | Stufe 1 / 2 / 3 |
 |---|---|---|
-| Füttern | nimmt Futter aus den Kisten (Lebendfutter zuerst, mehrere Sorten im Wechsel) und füttert jedes Becken; nicht Becken mit eigenem Futterautomaten | einmal / zweimal / dreimal am Tag |
+| Füttern | nimmt Futter aus den Kisten (Lebendfutter zuerst, mehrere Sorten im Wechsel) und füttert jedes Becken; nicht Becken, deren eigener Futterautomat Futter hat (ein leerer oder ausgeschalteter Automat zählt nicht: dann füttert er) | einmal / zweimal / dreimal am Tag |
 | Wasserwechsel | trägt Wasser aus dem Reservoir am Zuchtbecken (oder einer Wasserquelle in der Nähe) heran und wechselt es, wenn der Abstand des [Wasserwechsel-Reglers](../equipment/water_change.md) um ist oder das Wasser schlecht; in einem kleinen Becken (weniger als ein Eimer) in ganzen **Flaschen** zu 250 mB, mindestens einer, nie unter die Mindestfüllung. Einmal am Tag **füllt** er außerdem bis zum Soll-Stand des Beckens **nach** (siehe unten) | 15 / 25 / 35 % |
 | Algen putzen | kratzt die Algen von der Scheibe | ab 50 / 30 / 15 % Algen |
 | Pflanzen schneiden | dünnt Schwimmpflanzen aus und schneidet ausgewachsene Aquarienpflanzen zurück; Pflanzen und Stecklinge kommen in die Kiste | ab 90 / 75 / 60 % Bedeckung, ausgewachsene / fast / halb gewachsene Pflanzen |
 | Jungtiere umsetzen | trägt junge Bettas, junge Beifische und Jungfrösche in eins seiner **Aufzuchtbecken** (Reiter Aufzuchtbecken)  2 / 4 / 8 je Gang |
 | Futter | züchtet Lebendfutter an den [Futtertischen](../food/food_bench.md) nahe seinem Zuchtbecken: erntet Gläser, Bottiche und Brüter, füllt sie nach, bedient die Futtermaschinen, stellt neue Gläser und Bottiche auf und stellt (Stufe 3, Standard) jedes Futter, das seine Becken brauchen, selbst her, bis zum **Futtervorrat** seines Menüs (16 von jedem) | ernten / auch nachfüllen und Futtermaschinen / auch aufstellen und Futter herstellen |
 | Warnungen | sagt dir im Chat, was nicht stimmt (mit einer Karten-Mod auch als Wegpunkt am Becken, wenn dein Wegpunkt-Schalter dort an ist) | kranke Tiere und zu wenig Wasser / auch Temperatur, Wasser, Hunger, Überbesatz / auch die Zuchtwarnungen |
+
+In der Hand hält er, was er tut: am Becken das Futter, das er gibt (Lebendfutter zuerst), den Algenschaber für die Algen, die
+Schere für die Pflanzen, nichts für einen Blick auf die Warnungen; Wasserflaschen oder einen Eimer für das Wasser, einen
+Fischbeutel für die Jungen. Nach der Arbeit ist seine Hand leer.
 
 Was er selbst behebt, verschweigt er: hungrige Tiere, solange sein Füttern für das Becken an ist und Futter in seiner Tasche
 oder Kiste ist, schlechtes Wasser, solange sein Wasserwechsel an ist und am Zuchtbecken Wasser ist. Er meldet sich nur, wenn er
@@ -124,13 +127,16 @@ solange er einen Weg dorthin findet:
 |---|---|
 | [Futtertisch](../food/food_bench.md) | craftet dort; Kulturgläser nur auf dem Tisch |
 | [Larvenbottich](../food/larva_tub.md), [Artemia-Zuchtbecken](../food/artemia_hatchery.md) | erntet, füllt nach (auch mit Pflanzenresten) |
-| [Futtermaschine](../food/food_maker.md) | nimmt das Futter heraus, nimmt die leeren Flaschen heraus, belädt eine Charge |
+| [Futtermaschine](../food/food_maker.md) | nimmt das Futter heraus, nimmt die leeren Flaschen heraus, belädt eine Charge; eine Maschine, die gerade nichts herstellt, aber noch Reste hat, leert er in seine Kiste (was er gleich brauchen kann, lädt er wieder ein), nur so viel, wie seine Kisten fassen (sonst „Kisten voll“ in seiner Futtermeldung) |
 | [Daphnien-Fass](../food/daphnia_barrel.md), [Tubifex-Zuchtschale](../food/tubifex_dish.md) | Wasser, Ansatz, Futter (Hefe craftet er, Grünwasser setzt er an), ernten |
 | Ofen, Räucherofen | getrockneter Seetang, Mückenlarven, Salz (Stufe 3) |
 | Komposter | Pflanzenreste hinein, Knochenmehl heraus (<Setting key="features.aquaristNpc.plantFood"/>) |
 | Wasserkanister (abgestellt oder in seinen Kisten) | füllt die Flaschen seiner Futterherstellung mit seinem Wasser, bevor er zum Wasser geht; ohne Wasser in der Nähe nimmt er sein passendes Wasser für Becken in ganzen Flaschen (klares oder Sumpfwasser für Süßwasserbecken und zum Nachfüllen, Salzwasser für den Wasserwechsel eines Meerwasserbeckens) (<Setting key="features.liveFood.canisterBottles"/>) |
 | Wasser | Flaschen und Eimer für das Futter, Wasser für die Becken |
 
+* **Minecraft-Rezepte:** Für die Zutaten seines Futters craftet er an der Futterbank auch die Minecraft-Rezepte, die dorthin führen,
+  bis zu den Rohstoffen (Zucker aus Zuckerrohr für Hefe, Knochenmehl aus Knochen, Glasflaschen aus Glas, Schüsseln aus Brettern);
+  nie ein Rezept eines anderen Mods und nur, was ein Futter braucht, das er herstellt (<Setting key="features.aquaristNpc.vanillaRecipes"/>).
 * **Pflanzenreste:** Was er schneidet, kommt in seine Pflanzenkiste. Bei der Futterherstellung nimmt er auch daraus (die Sorte,
   von der er am meisten hat, zuerst): organisches Material für den Larvenbottich, Tubifexfutter, Heu-Aufguss, Kompost.
 * **Filtermulm:** Ein Becken mit Innen-, Eck-, Schwamm- oder Außenfilter und ohne Filter mit eigenen Medien wäscht er höchstens

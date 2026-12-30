@@ -2,8 +2,8 @@ package org.overengineer.bettacraft.gametest;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import org.overengineer.bettacraft.gametest.framework.GameTest;
+import org.overengineer.bettacraft.gametest.framework.GameTestFailure;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,8 +15,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.overengineer.bettacraft.gametest.framework.GameTestHolder;
+import org.overengineer.bettacraft.gametest.framework.PrefixGameTestTemplate;
 import org.overengineer.bettacraft.BettaCraft;
 import org.overengineer.bettacraft.aquarist.AquaristEntity;
 import org.overengineer.bettacraft.aquarist.AquaristTask;
@@ -53,7 +53,7 @@ public final class M85GameTests {
     private M85GameTests() {}
 
     private static void check(boolean ok, String what) {
-        if (!ok) throw new GameTestAssertException(what);
+        if (!ok) throw new GameTestFailure(what);
     }
 
     private static void switchOff(GameTestHelper h, Feature f) {
@@ -63,9 +63,9 @@ public final class M85GameTests {
     }
 
     private static void dayTime(GameTestHelper h, long t) {
-        long was = h.getLevel().getDayTime();
-        h.getLevel().setDayTime(t);
-        TestGuards.atEnd(h, () -> h.getLevel().setDayTime(was));
+        long was = h.getLevel().getOverworldClockTime();
+        org.overengineer.bettacraft.gametest.framework.DevTime.set(h.getLevel(), t);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.gametest.framework.DevTime.set(h.getLevel(), was));
     }
 
     private static int count(IItemHandler h, net.minecraft.world.item.Item item) {
@@ -87,15 +87,16 @@ public final class M85GameTests {
             HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
             AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
             npc.alwaysDay = false;
-            long day = h.getLevel().getDayTime() / 24000L * 24000L;
+            long day = h.getLevel().getOverworldClockTime() / 24000L * 24000L;
             dayTime(h, day + 13000);
             npc.startSleeping(npc.bed());
             npc.wakeIfWrong(h.getLevel());
             check(npc.isSleeping(), "at night he sleeps");
             // saved and loaded again (a chunk unloaded at night): the copy lies in bed
-            CompoundTag tag = new CompoundTag();
-            check(npc.save(tag), "saved");
-            Entity copy = EntityType.loadEntityRecursive(tag, h.getLevel(), e -> e);
+            boolean[] saved = {false};
+            CompoundTag tag = org.overengineer.bettacraft.gametest.framework.DevNbt.save(h.getLevel().registryAccess(), out -> saved[0] = npc.save(out));
+            check(saved[0], "saved");
+            Entity copy = EntityType.loadEntityRecursive(npc.getType(), tag, h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD, e -> e);
             check(copy instanceof AquaristEntity a && a.isSleeping(), "the loaded copy sleeps: " + copy);
             AquaristEntity loaded = (AquaristEntity) copy;
             loaded.alwaysDay = false;
@@ -223,8 +224,8 @@ public final class M85GameTests {
             other.copySettingsFrom(t);
             check(other.groupLimit("betta") == 7, "a split or merged tank keeps them");
             CompoundTag view = org.overengineer.bettacraft.tank.menu.TankView.build(sp, c);
-            check(view.getCompound("limits").getInt("betta") == 7 && view.getBoolean("limit_on"), "the menu gets the limits");
-            check("betta".equals(view.getList("inhabitants", 10).getCompound(0).getString("pg")), "and the group of each animal");
+            check(view.getCompoundOrEmpty("limits").getIntOr("betta", 0) == 7 && view.getBooleanOr("limit_on", false), "the menu gets the limits");
+            check("betta".equals(view.getListOrEmpty("inhabitants").getCompoundOrEmpty(0).getStringOr("pg", "")), "and the group of each animal");
             h.succeed();
         } finally {
             HiredAquaristGameTests.cleanup(h, sp.getUUID());
@@ -266,7 +267,7 @@ public final class M85GameTests {
         d.setGroupLimit("betta", 4);
         d.setGroupLimit("guppy", -1);
         CompoundTag saved = d.save();
-        check(saved.getInt("v") == PondData.VERSION && PondData.VERSION >= 4, "version 4");
+        check(saved.getIntOr("v", 0) == PondData.VERSION && PondData.VERSION >= 4, "version 4");
         check(PondData.load(saved).groupLimit("betta") == 4 && PondData.load(saved).groupLimits().size() == 1, "saved");
         saved.putInt("v", 3);
         check(PondData.load(saved).groupLimits().isEmpty(), "a version 3 pump has none");

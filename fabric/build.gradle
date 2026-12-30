@@ -964,7 +964,7 @@ tasks.register('verifyFabricJar') {
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }
         ['fabric.mod.json', 'bettacraft.mixins.json', 'bettacraft.fabric.mixins.json', 'bettacraft.guideme.mixins.json', 'bettacraft.accesswidener',
-         'assets/bettacraft/guides/bettacraft/guide/index.md', 'assets/bettacraft/guides/bettacraft/guide/_de_de/index.md', 'bettacraft_render_layers.json',
+         'assets/bettacraft/guides/bettacraft/guide/index.md', 'assets/bettacraft/guides/bettacraft/guide/_de_de/index.md',
          'META-INF/services/org.overengineer.bettacraft.platform.Platform',
          'META-INF/services/org.overengineer.bettacraft.platform.client.ClientPlatform'].each { need ->
             if (!names.contains(need)) problems << "missing ${need}"
