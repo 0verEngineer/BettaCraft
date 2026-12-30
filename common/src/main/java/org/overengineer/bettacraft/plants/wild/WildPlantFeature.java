@@ -136,6 +136,7 @@ public class WildPlantFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int y = yHint + 6; y >= yHint - 6; y--) {
             m.set(x, y, z);
+            if (freezes(level, m)) continue; // M85 (5): no pond plant where the water will freeze
             if (org.overengineer.bettacraft.pond.plants.PondPlantLife.shapeProblem(level, m, p) == null) return m.immutable();
         }
         return null;
@@ -294,12 +295,20 @@ public class WildPlantFeature extends Feature<NoneFeatureConfiguration> {
     static BlockPos surface(WorldGenLevel level, int x, int z) {
         BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), z);
         BlockPos water = top.below();
-        if (!water(level, water) || !level.getBlockState(top).isAir()) return null;
+        if (!water(level, water) || !level.getBlockState(top).isAir() || freezes(level, water)) return null; // M85 (5): not on future ice
         for (Direction d : Direction.Plane.HORIZONTAL) {
             // still water: the sides are water sources or solid ground, never running water
             var f = level.getFluidState(water.relative(d));
             if (!f.isEmpty() && !f.isSource()) return null;
         }
         return top;
+    }
+
+    /**
+     * M85 (5, F17 a): whether water at {@code pos} freezes (snow and ice there: Vanilla's {@code freeze_top_layer} runs after this
+     * feature and the weather freezes it later). Floating and pond plants are not placed there: they would lie on the ice.
+     */
+    public static boolean freezes(net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        return !level.getBiome(pos).value().warmEnoughToRain(pos, level.getSeaLevel());
     }
 }
