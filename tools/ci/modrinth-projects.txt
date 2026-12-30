@@ -22,6 +22,7 @@ ftb-quests-forge=-                  # FTB Quests is not on Modrinth
 ftb-teams-fabric=-                  # FTB Teams is not on Modrinth
 ftb-teams-forge=-                   # FTB Teams is not on Modrinth
 guideme=Ck4E7v7R                    # guideme, GuideME
+guideme-fabric=-                    # M85: GuideME-Fabric (the Fabric port, CurseForge 1913639) is not on Modrinth
 irisshaders=YL57xq9U                # iris, Iris Shaders
 jade=nvQzSEkH                       # jade, Jade
 jei=u6dRKJwZ                        # jei, Just Enough Items

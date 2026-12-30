@@ -23,9 +23,13 @@ description='''${mod_description}'''
 [[mixins]]
 config="${mod_id}.mixins.json"
 
-# M52: the NeoForge-only mixins (model data of our block entities, the GuideME screens)
+# M52: the NeoForge-only mixins (model data of our block entities)
 [[mixins]]
 config="${mod_id}.neoforge.mixins.json"
+
+# M85: the GuideME screens (deep navigation, feature notices, search), the same classes on both loaders
+[[mixins]]
+config="${mod_id}.guideme.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -62,10 +66,11 @@ config="${mod_id}.neoforge.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# M85: GuideME is embedded (jar in jar); a newer copy of a pack wins
 [[dependencies.${mod_id}]]
     modId="guideme"
-    type="optional"
-    versionRange="[21.1.1,)"
+    type="required"
+    versionRange="[${guideme_min},)"
     ordering="NONE"
     side="BOTH"
 

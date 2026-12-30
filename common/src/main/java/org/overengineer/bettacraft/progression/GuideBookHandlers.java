@@ -26,7 +26,10 @@ public final class GuideBookHandlers {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) handle(sp, Trigger.JOIN);
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            GuideBook.replaceOldBooks(sp); // M85: the Patchouli / Modonomicon book of older Fabric versions becomes the GuideME handbook
+            handle(sp, Trigger.JOIN);
+        }
     }
 
     @SubscribeEvent
