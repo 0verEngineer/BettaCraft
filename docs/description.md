@@ -279,7 +279,7 @@ of their menus. In multiplayer every player has his own, and they only work at t
 ## Handbook and menus
 
 An in-game handbook in English and German with a page for every animal, plant, coral and device and where to get it
-(GuideME on NeoForge; on Fabric a Patchouli book on 1.21.1 and a Modonomicon book on 1.21.11 and 26.x, made from the same
+(GuideME, built into the jar on both loaders: GuideME on NeoForge, GuideME-Fabric on Fabric; the same
 pages), 79 advancements, information pages in JEI, REI and EMI and tooltips. Without a handbook mod every
 item explains itself in its tooltip.
 
@@ -295,18 +295,18 @@ Fabric API and Forge Config API Port (Mod Menu shows the config screen).
 
 | Minecraft | Java | NeoForge | Fabric | Handbook on Fabric |
 |---|---|---|---|---|
-| 1.21.1 | 21 | 21.1.200+ | Loader 0.16.1+, Fabric API 0.116+ | Patchouli |
-| 1.21.11 | 21 | 21.11.40+ | Loader 0.18+, Fabric API 0.141+ | Modonomicon |
-| 26.1.2 (Fabric also 26.1, 26.1.1) | 25 | 26.1.2.100+ | Loader 0.19.0+, Fabric API 0.155+ | Modonomicon |
-| 26.2 | 25 | 26.2.0.95+ | Loader 0.19.2+, Fabric API 0.161+ | Modonomicon |
-| 26.3 | 25 | 26.3.0.113+ | Loader 0.19.4+, Fabric API 0.166+ | Modonomicon |
+| 1.21.1 | 21 | 21.1.200+ | Loader 0.16.1+, Fabric API 0.116+ | built in |
+| 1.21.11 | 21 | 21.11.40+ | Loader 0.18+, Fabric API 0.141+ | built in |
+| 26.1.2 | 25 | 26.1.2.100+ | Loader 0.19.0+, Fabric API 0.155+ | built in |
+| 26.2 | 25 | 26.2.0.95+ | Loader 0.19.2+, Fabric API 0.161+ | built in |
+| 26.3 | 25 | 26.3.0.113+ | Loader 0.20.0+, Fabric API 0.166+ | built in |
 
 ## Compatibility
 
 The integrations below are those of 1.21.1. Each one works where the other mod exists for that loader and Minecraft
 version; what is missing where is listed after them.
 
-- **Handbook and info:** GuideME, Patchouli or Modonomicon (handbook), JEI, REI and EMI (information pages, crucible,
+- **Handbook and info:** GuideME (handbook, built in), JEI, REI and EMI (information pages, crucible,
   food maker and fertilizer maker recipes, the **+** into the food maker and crucible, also from Fast Craft Book), Jade, The One Probe and WTHIT (aquarium, betta, filter, cabinet and aquarist lines).
 - **Aquarium and animal mods:** Better Fish Tanks, Fintastic, Fish of Thieves, Aquaculture 2, Naturalist, Critters and
   Companions and Living Things: their animals get our care and breeding (their young inherit their colours), the giants go
@@ -410,8 +410,7 @@ changed config values, that tank with its animals and the end of the debug log, 
   (`tools/assetgen`), no third-party assets are used. Licence: MIT.
 - AI disclosure: developed with the help of AI coding tools. No image or sound comes from an AI generator; the pictures
   and animations on this page are real in-game captures of the mod, taken automatically in its showcase world.
-- Inspired by real betta and aquarium keeping. Thanks to the authors of NeoForge, Fabric, GuideME, Patchouli,
-  Modonomicon, JEI, REI, EMI, Jade, Sodium, Iris, Complementary Reimagined and the mods Bettacraft works with.
+- Inspired by real betta and aquarium keeping. Thanks to the authors of NeoForge, Fabric, GuideME, JEI, REI, EMI, Jade, Sodium, Iris, Complementary Reimagined and the mods Bettacraft works with.
 - Downloads: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bettacraft) and [Modrinth](https://modrinth.com/mod/bettacraft) (one file per loader and Minecraft version), also on the
   [GitHub releases](https://github.com/0verEngineer/BettaCraft/releases).
 - Source code, changelog and issues: [github.com/0verEngineer/BettaCraft](https://github.com/0verEngineer/BettaCraft).
