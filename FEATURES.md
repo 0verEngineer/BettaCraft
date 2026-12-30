@@ -1,7 +1,7 @@
 # Bettacraft features
 
 Everything Bettacraft does, in detail and with pictures. The short version is in the [README](README.md#features); the
-handbook in the game (GuideME, Patchouli or Modonomicon) has a page for every animal, plant, coral and device. Every
+handbook in the game (GuideME, built in on both loaders) has a page for every animal, plant, coral and device. Every
 picture and animation here is a real capture of the game, taken automatically in the showcase world (see "Building from
 source" in the README); the ones marked "shaders" use Complementary Reimagined, all others are without shaders. Every
 feature is on every Minecraft version and loader unless the README's "What is missing where" says otherwise.
@@ -468,8 +468,8 @@ feature is on every Minecraft version and loader unless the README's "What is mi
 - Every catcher (buckets, bags, terrarium boxes, transport tubs, mob jars) asks before it lets an animal go into the world,
   and none lets go for half a second after a catch, so a double click never releases what you just caught.
 - 412 handbook pages in English and German with a page for every animal, plant, coral and device and where to get it
-  (generated from the game data): GuideME on NeoForge; on Fabric the same pages as a Patchouli book (1.21.1) or a
-  Modonomicon book (1.21.11 and 26.x), converted at build time. 79 advancements, information pages in JEI, REI and
+  (generated from the game data): GuideME on both loaders, built into the jar (NeoForge: GuideME, Fabric: GuideME-Fabric, both
+  LGPL-3.0, jar in jar). 79 advancements, information pages in JEI, REI and
   EMI (both loaders), the **+** of their food maker and crucible recipes (the ingredients in the recipe's amounts from the
   inventory into the inputs, the food maker chooses that recipe; Fast Craft Book too), tooltips, and an FTB Quests chapter of 130 quests for modpacks.
 - Every feature has its own switch (`features.<group>.enabled` and sub-switches, 191 feature switches in all): off, it loses its recipes,
