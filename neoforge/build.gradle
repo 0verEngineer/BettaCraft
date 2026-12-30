@@ -1189,7 +1189,8 @@ dependencies {
     if (!project.hasProperty('noJade') && !gameTests && (overlayOnly.isEmpty() || overlayOnly == 'jade')) localRuntime "maven.modrinth:jade:${jade_version}"
     // GuideME (PLAN 9; M85: embedded): the handbook, from Maven Central (the jar-in-jar id is its real group:artifact), compiled
     // against, on every dev run (also the GameTests: the book tests need the guide item) and nested in the release jar with a wide
-    // range: FML picks the highest GuideME among all mods (a pack's own copy wins when it is newer)
+    // range: a GuideME in the mods folder wins over the nested one, also an older one (FML's JarSelector; tested on 1.21.1 with ATM10's
+    // 21.1.15 and AE2, M85), so the minimum is the oldest GuideME our handbook works with
     def guideme = embeddedLibs.lib('guideme')
     compileOnly embeddedLibs.notation('guideme')
     localRuntime embeddedLibs.notation('guideme')
