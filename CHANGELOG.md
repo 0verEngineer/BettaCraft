@@ -4,6 +4,51 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
+## [Unreleased]
+
+### Added
+- **The handbook is built in on both loaders**: GuideME is embedded in the jar (jar in jar), no separate download any more. NeoForge
+  embeds GuideME (Maven Central, LGPL-3.0, required range from 21.1.15: a newer GuideME of a modpack is used instead), Fabric embeds
+  **GuideME-Fabric**, the unofficial Fabric port of GuideME (github.com/0verEngineer/GuideME-Fabric, CurseForge `guideme-fabric`,
+  LGPL-3.0). Fabric shows the same GuideME handbook as NeoForge now (our tags, deep navigation, feature notices, search filter);
+  the Modonomicon book and the converter `tools/guide` are gone, an old Modonomicon book in a player's inventory becomes the
+  GuideME handbook at the next login. The jars carry `LICENSE-GuideME` / `LICENSE-GuideME-Fabric` with the source link; version
+  and SHA-256 of the embedded jars are pinned in `gradle/embedded-libs.json` and checked when the jar is built.
+- **Population limit per species** (`features.breeding.populationLimit`): the animal page of the tank menu lists the animals by
+  species (fold a species open for its animals); a species chosen shows its population limit: a number field (Enter sets it, 0 to
+  9999, empty: no limit, 0: no breeding) with **-** / **+** (Shift: 10, mouse wheel). No new brood while a species has as many
+  animals (grown and young) as its limit, and a brood that hatches gives at most the missing number (the rest is lost, the tank log
+  says how many): bettas, tankmates, small animals (per species, every colour variety together), dwarf clawed frogs and their
+  tadpoles, amphibians and reptiles (dart frogs per species), axolotls, the animals of other mods, mobs in glass, and ponds (their
+  menu too). Animals put in by hand are never refused. The hired aquarist takes young only into rearing tanks below the limit and
+  says so when a rearing tank is full by its limit. The breeding tab shows each limit.
+- **The hired aquarist crafts basic ingredients** (`features.aquaristNpc.vanillaRecipes`): his food making also crafts the
+  Minecraft recipes that lead to the ingredients of our recipes at the food bench, down to the raw materials (sugar of sugar cane,
+  bone meal of bones, glass bottles of glass, bowls of planks), only for a food he makes, never a recipe of another mod.
+
+### Changed
+- **Fabric 26.1.2 only** (F13): the embedded GuideME-Fabric needs Minecraft 26.1.2, so the Fabric jar of this branch runs on
+  26.1.2 only (26.1 and 26.1.1 are no longer listed).
+- The hired aquarist holds what he does: at a tank the food he gives (live food first), the algae scraper or the shears, nothing
+  for a look at the warnings; his hand is empty off work (he held betta pellets all the time, also in bed).
+- The hired aquarist empties a food maker that is not working but still holds leftovers (inputs and output) into his chest, only
+  as much as his chests take ("chests full" in his food message otherwise); what he can use at once he loads again.
+
+### Fixed
+- The hired aquarist stayed in bed by day for ever (and so never fed) when his chunk was loaded while he slept: he gets up by day,
+  without his bed or when he is not hired any more.
+- An empty or switched-off feeder on a tank stopped the hired aquarist's feeding; it counts only with food in it.
+- Floating pond plants and wild floating plants lay on ice: when the water below freezes they come off as their item, worldgen
+  places none on water that freezes (frozen rivers, snowy biomes), bone meal does not work on one there.
+- Handbook page errors: the drive adapter page (Create) no longer shows a red "Missing item" without Create, the frontmatter of
+  four pages names only items. A client smoke (`-Psmoketestm85 -Pm85parts=guide`, both loaders) compiles every page in English and
+  German at the title screen and in a world and fails on any page error.
+- Fabric: our recipe serializers are synchronized with the client (Fabric API's `RecipeSynchronization`), so the handbook's recipe
+  blocks find our recipes in a world ("Couldn't find recipe bettacraft:stone_cabinet" before).
+
+### Removed
+- Fabric no longer suggests Modonomicon; the build no longer converts the handbook (`convertGuide`, `tools/guide`).
+
 ## [1.70.0] - 2026-12-30
 
 ### Added
