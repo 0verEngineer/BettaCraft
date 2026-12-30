@@ -40,7 +40,8 @@
   },
   "mixins": [
     "${mod_id}.mixins.json",
-    "${mod_id}.fabric.mixins.json"
+    "${mod_id}.fabric.mixins.json",
+    "${mod_id}.guideme.mixins.json"
   ],
   "accessWidener": "${mod_id}.accesswidener",
   "depends": {
@@ -48,10 +49,10 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": ">=0.141.0",
-    "forgeconfigapiport": ">=${forgeconfigapiport_min}"
+    "forgeconfigapiport": ">=${forgeconfigapiport_min}",
+    "guideme": ">=${guideme_min}"
   },
   "suggests": {
-    "modonomicon": "*",
     "modmenu": "*",
     "jade": "*",
     "jei": "*",

@@ -1,4 +1,4 @@
-package org.overengineer.bettacraft.neoforge.mixin;
+package org.overengineer.bettacraft.compat.guideme.mixin;
 
 import guideme.document.LytRect;
 import org.overengineer.bettacraft.compat.guideme.DeepNavigation;

@@ -9,6 +9,8 @@ plugins {
 // M76: world-name guard and exit-code check of the dev run tasks (devWorlds, devExit)
 apply from: rootProject.file('gradle/dev-runs.gradle')
 apply from: rootProject.file('gradle/verify-jar.gradle')
+// M85 (M97): GuideME embedded (jar in jar), pinned with its hash in gradle/embedded-libs.json
+apply from: rootProject.file('gradle/embedded-libs.gradle')
 
 version = mod_version
 group = mod_group_id
@@ -805,6 +807,14 @@ neoForge {
                 systemProperty 'bettacraft.smoketest.m805only', 'true'
                 if (project.hasProperty('m805parts')) systemProperty 'bettacraft.smoketest.m805parts', project.property('m805parts').toString()
             }
+            if (project.hasProperty('smoketestm85')) {
+                // gradlew runClient -Psmoketestm85 [-Pm85parts=guide,limit,aquarist,ice]: M85 (every handbook page compiled at the title screen
+                // and in the world, English and German, a page error fails the run; the population limit in the tank menu; the aquarist
+                // awake in the morning; floating plants off the ice; run/screenshots/bettacraft_m85_*.png)
+                systemProperty 'bettacraft.smoketest.world', 'true'
+                systemProperty 'bettacraft.smoketest.m85only', 'true'
+                if (project.hasProperty('m85parts')) systemProperty 'bettacraft.smoketest.m85parts', project.property('m85parts').toString()
+            }
             if (project.hasProperty('smoketestm842')) {
                 // gradlew runClient -Psmoketestm842 [-Pm842parts=items,furnace,water,aquarist,paludarium,canister,doors,jei]: M84.2 (salt in its bottle and
                 // bucket, the furnace without bottles on top, plain water in a swamp and daphnia of a stack of bottles, the aquarist's
@@ -1176,10 +1186,19 @@ dependencies {
     // M69.5: -Poverlay=jade|wthit|top (the overlay smoke): that overlay mod alone
     def overlayOnly = (project.findProperty('overlay') ?: '').toString()
     if (!project.hasProperty('noJade') && !gameTests && (overlayOnly.isEmpty() || overlayOnly == 'jade')) localRuntime "maven.modrinth:jade:${jade_version}"
-    // GuideME (optional, PLAN 9): the handbook. On the run classpath in dev (also for GameTests: the book tests need the
-    // guide item) unless -PnoGuideme is given.
-    compileOnly "maven.modrinth:guideme:${guideme_version}"
-    if (!project.hasProperty('noGuideme')) localRuntime "maven.modrinth:guideme:${guideme_version}"
+    // GuideME (PLAN 9; M85: embedded): the handbook, from Maven Central (the jar-in-jar id is its real group:artifact), compiled
+    // against, on every dev run (also the GameTests: the book tests need the guide item) and nested in the release jar with a wide
+    // range: FML picks the highest GuideME among all mods (a pack's own copy wins when it is newer)
+    def guideme = embeddedLibs.lib('guideme')
+    compileOnly embeddedLibs.notation('guideme')
+    localRuntime embeddedLibs.notation('guideme')
+    jarJar(guideme.coordinate) {
+        transitive = false
+        version {
+            strictly "[${guideme.min},)"
+            prefer guideme.version
+        }
+    }
     // JEI (optional): information pages. Not for GameTests, not with -PnoJei.
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     // M84.2: REI and EMI (their plugins in compat/rei and compat/emi, shared with Fabric; registered on NeoForge by the annotated
@@ -1274,6 +1293,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_authors            : mod_authors,
             mod_description        : mod_description,
             mod_homepage           : mod_homepage,
+            guideme_min            : embeddedLibs.lib('guideme').min, // M85
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -2038,6 +2058,9 @@ def releaseJarRules = jarRules
 tasks.named('jar', Jar).configure { task ->
     destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${licenseModId}" } }
+    // M85 (M97): the licence and source notice of the embedded GuideME (LGPL-3.0), after its hash was checked
+    dependsOn 'checkEmbeddedLibs'
+    from(tasks.named('embeddedLicenses'))
     // M80.2: the other NeoForge versions of build/libs (and their .sha256) go first (gradle/verify-jar.gradle)
     def jarFile = task.archiveFile
     doFirst { releaseJarRules.dropOtherVersions(jarFile.get().asFile.parentFile, releaseJarPrefix, jarFile.get().asFile.name) }
@@ -2057,6 +2080,7 @@ def verifyExpected = providers.gradleProperty('expectedVersion')
 def verifyDevClasses = sourceSets.dev.output.classesDirs
 def verifyJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
 def verifyRules = jarRules // M76: gradle/verify-jar.gradle
+def verifyEmbedded = embeddedLibs.names().collect { n -> def l = embeddedLibs.lib(n); [name: l.name, file: "${l.coordinate.split(':')[1]}-${l.version}.jar".toString(), sha256: l.sha256] }
 tasks.register('verifyReleaseJar') {
     group = 'verification'
     description = 'Checks the release jar: no dev/smoke/GameTest classes, no foreign assets, version matches'
@@ -2071,16 +2095,21 @@ tasks.register('verifyReleaseJar') {
         def jarFile = verifyJar.get().asFile
         // M76: the rules shared with verifyFabricJar (gradle/verify-jar.gradle) plus the NeoForge entries
         def scan = verifyRules.scan(jarFile, [
-                allowed     : [~/^META-INF\/neoforge\.mods\.toml$/, ~/^(bettacraft\.neoforge\.mixins\.json|bettacraft\.mixins\.json|pack\.mcmeta)$/],
+                allowed     : [~/^META-INF\/neoforge\.mods\.toml$/, ~/^(bettacraft\.neoforge\.mixins\.json|bettacraft\.mixins\.json|bettacraft\.guideme\.mixins\.json|pack\.mcmeta)$/,
+                               // M85 (M97): the embedded GuideME, its jar-in-jar list and its licence notice (checked below)
+                               ~/^META-INF\/jarjar\/[^\/]+\.jar$/, ~/^META-INF\/jarjar\/metadata\.json$/, ~/^LICENSE-[A-Za-z-]+$/],
+                exempt      : [~/^META-INF\/jarjar\/[^\/]+\.jar$/],
                 devNames    : verifyRules.devClassNames(verifyDevClasses.files),
                 jarName     : "${verifyModId}-neoforge-${verifyMinecraft}-${verifyVersion}.jar".toString(),
-                mixinConfigs: ["${verifyModId}.mixins.json".toString(), "${verifyModId}.neoforge.mixins.json".toString()],
+                mixinConfigs: ["${verifyModId}.mixins.json".toString(), "${verifyModId}.neoforge.mixins.json".toString(), "${verifyModId}.guideme.mixins.json".toString()],
                 // M80.2: only the NeoForge descriptor; pack.mcmeta where there is one
                 foreign     : ['fabric.mod.json', "${verifyModId}.accesswidener".toString()],
                 expanded    : ['pack.mcmeta']])
         def problems = scan.problems
         def classes = scan.classes
         def count = scan.count
+        // M85 (M97): exactly the embedded jars of gradle/embedded-libs.json, by name and SHA-256, with the jar-in-jar list and licences
+        problems.addAll(verifyRules.embedded(jarFile, 'META-INF/jarjar/', verifyEmbedded, 'META-INF/jarjar/metadata.json'))
         def toml = null
         def buildJson = null // M73: the build constants of the update check
         new java.util.zip.ZipFile(jarFile).withCloseable { zip ->

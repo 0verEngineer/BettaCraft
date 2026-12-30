@@ -1,9 +1,9 @@
 # CurseForge dependencies of the Fabric file of this branch (read by tools/ci/release_tag.sh for release.yml, M69):
-# one slug(required|optional) per line. Every integrated mod that has a CurseForge file for this Minecraft version and
+# one slug(required|optional|embedded) per line (M85: embedded = in our jar as jar in jar). Every integrated mod that has a CurseForge file for this Minecraft version and
 # loader (slugs checked on their project pages; a wrong slug fails the upload).
 fabric-api(required)
 forge-config-api-port(required)
-modonomicon(optional)
+guideme-fabric(embedded)
 modmenu(optional)
 jade(optional)
 wthit(optional)
