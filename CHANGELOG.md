@@ -8,7 +8,8 @@ version as release notes.
 
 ### Added
 - **REI and EMI on NeoForge too**: the REI and EMI plugins (information pages, crucible, food maker, fertilizer maker and canister
-  pages, the material variants of cabinets and tanks, the **+** recipe transfer) are in both jars now, like the JEI plugin.
+  pages, the material variants of cabinets and tanks, the **+** recipe transfer) are in both jars now, like the JEI plugin. EMI has no
+  build for this Minecraft version (Modrinth and CurseForge checked 2026-12-30: its newest is 1.21.1), so here it is REI on both loaders.
 - **Food bench** and the hired aquarist's task **Food** (`features.aquaristNpc.food`): benches placed side by side join into one
   table (the top runs through, legs at the outer corners, up to 16 blocks); a right-click shows its size, the food devices on
   and beside it and its free places. Within 16 blocks of his breeding basin the aquarist works at it about once a minute when
