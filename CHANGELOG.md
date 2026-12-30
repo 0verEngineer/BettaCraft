@@ -8,7 +8,8 @@ version as release notes.
 
 ### Added
 - **The handbook is built in on both loaders**: GuideME is embedded in the jar (jar in jar), no separate download any more. NeoForge
-  embeds GuideME (Maven Central, LGPL-3.0, required range from 21.1.15: a newer GuideME of a modpack is used instead), Fabric embeds
+  embeds GuideME (Maven Central, LGPL-3.0, required range from 26.3.7-alpha: a GuideME in the modpack's mods folder is used instead, also an older one;
+  tested on 1.21.1 with ATM10's GuideME 21.1.15 and AE2), Fabric embeds
   **GuideME-Fabric**, the unofficial Fabric port of GuideME (github.com/0verEngineer/GuideME-Fabric, CurseForge `guideme-fabric`,
   LGPL-3.0). Fabric shows the same GuideME handbook as NeoForge now (our tags, deep navigation, feature notices, search filter);
   the Modonomicon book and the converter `tools/guide` are gone, an old Modonomicon book in a player's inventory becomes the
