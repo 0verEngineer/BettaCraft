@@ -4,8 +4,6 @@ navigation:
   icon: bettacraft:dart_frog_spawn_egg
   parent: terrarium.md
   position: 60
-item_ids:
-  - bettacraft:frog_eggs
 ---
 
 # Amphibians and reptiles

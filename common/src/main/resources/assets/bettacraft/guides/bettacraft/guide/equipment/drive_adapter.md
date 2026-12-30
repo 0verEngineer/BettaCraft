@@ -12,7 +12,11 @@ mod: create
 
 # Drive adapter (Create)
 
+<IfMod id="create">
+
 <ItemImage id="bettacraft:drive_adapter" scale="2" />
+
+</IfMod>
 
 ![An aquarium on Create: a drive adapter on its wall, a shaft into the cabinet under it](../images/drive_adapter.png)
 
@@ -75,4 +79,8 @@ and gives nothing. On a Create Aeronautics airship it works as on the ground, on
 
 Crafting:
 
+<IfMod id="create">
+
 <RecipesFor id="bettacraft:drive_adapter" />
+
+</IfMod>

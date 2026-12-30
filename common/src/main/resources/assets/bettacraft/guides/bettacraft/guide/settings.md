@@ -255,7 +255,11 @@ config of every world:
 
 ## This handbook
 
-The handbook needs the mod **GuideME**. Each player gets it once, depending on `guide.giveBook`:
+The handbook is a **GuideME** guide on both loaders: Bettacraft brings GuideME with it (embedded in the jar, nothing to
+install). On NeoForge it is GuideME by AppliedEnergistics, on Fabric **GuideME-Fabric**, an unofficial port of GuideME
+(github.com/0verEngineer/GuideME-Fabric, not affiliated with AppliedEnergistics); both are licensed under the LGPL-3.0, and the
+jar carries their licence and the link to their source (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). A newer GuideME of a modpack
+is used instead (the loaders take the highest version). Each player gets the handbook once, depending on `guide.giveBook`:
 
 * `ON_JOIN`: on the first join,
 * `ON_FIRST_CATCH_OR_CRAFT`: with the first caught betta or the first crafted Bettacraft item,
@@ -264,7 +268,8 @@ The handbook needs the mod **GuideME**. Each player gets it once, depending on `
 If the inventory is full, the book is dropped at your feet and for 60 seconds only you can pick it up. A new copy:
 craft a book with betta pellets, or ask an operator for `/guideme give <player> bettacraft:guide`.
 
-Without GuideME every Bettacraft item explains itself in its tooltip (hold Shift) and in JEI.
+With the handbook switched off (<Setting key="features.compat.guideme"/>) every Bettacraft item still explains itself in its
+tooltip (hold Shift) and in JEI.
 
 On **Fabric** the handbook is a book of another mod with the same pages: **Patchouli** on Minecraft 1.21.1,
 **Modonomicon** on 1.21.11 (Patchouli has no 1.21.11 version). There the scenes of this handbook (tank shapes, animals)

@@ -1477,6 +1477,20 @@ def m82_1(out_en: Path, out_de: Path) -> None:
             save(im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS), out / f"{name}.png")
 
 
+# M85 (DevClientSmokeM85, -Psmoketestm85 -Pm85parts=limit, 1280 x 960 at GUI scale 2): the animal list by species with the population
+# limit of the bettas (en and de)
+M85_BOX = (258, 192, 1022, 330)
+
+
+def m85(out_en: Path, out_de: Path) -> None:
+    for suffix, out in (("en_us", out_en), ("de_de", out_de)):
+        src = SHOTS / f"bettacraft_m85_limit_fish_{suffix}.png"
+        if not src.exists():
+            print("missing", src)
+            continue
+        save(Image.open(src).convert("RGB").crop(M85_BOX), out / "menu_population_limit.png")
+
+
 def save(im: Image.Image, path: Path) -> None:
     """256-colour PNG (screenshots of blocky scenes lose nothing visible, the jar stays small)."""
     im.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
@@ -1562,6 +1576,9 @@ def main() -> int:
     out_de = GUIDE / "_de_de" / "images"
     out_en.mkdir(parents=True, exist_ok=True)
     out_de.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["m85"]:
+        m85(out_en, out_de)
+        return 0
     if sys.argv[1:] == ["m84.2"]:
         m84_2(out_en, out_de)
         return 0

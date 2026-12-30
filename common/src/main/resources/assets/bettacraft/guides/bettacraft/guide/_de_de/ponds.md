@@ -55,7 +55,8 @@ Was die Pumpe finden kann:
   und Wärme lassen ihn verdunsten (was gelöst ist, bleibt zurück). Der Wasserstand ist ein Anteil des gegrabenen Wassers; es
   kommen keine Wasserblöcke dazu und keine weg. Unter <Setting key="ponds.lowLevelBelow"/> % ist das Wasser schlecht für die Tiere.
 * **Frost:** unter 0 °C **friert** die offene Oberfläche **zu** (echtes Eis auf dem Wasser); unter dem Eis bleibt das Wasser
-  flüssig, aber es kommt kein Sauerstoff hinein. Ein beheizter Teich taut wieder auf.
+  flüssig, aber es kommt kein Sauerstoff hinein. Ein beheizter Teich taut wieder auf. Schwimmende [Teichpflanzen](plants/pond_plants.md)
+  an der Oberfläche lösen sich beim Zufrieren als Items.
 * **Wasserqualität und Nitrat:** die Tiere verschmutzen das Wasser; die Pumpe selbst, ein Multiblock-Filter, die offene
   Oberfläche und die **Pflanzen** reinigen es. Ein kleiner Teich mit wenigen Fischen kommt eine Weile ohne Filter aus: ein Teich
   von 6 x 6 x 2 mit vier kleinen Fischen hält ohne Filter etwa sieben Wochen gutes Wasser (mit einem Multiblock-Filter aus zwei
@@ -86,7 +87,9 @@ Ertrunkener oder Räuber anderer Mods; Spawn-Eier, Eimer, Wannen, Beutel, Zucht 
 * **Füttern:** wirf Futter ins Wasser: die Fische, die es fressen, nehmen es, die hungrigsten zuerst. Ein Futterautomat auf
   einem Block direkt über dem offenen Wasser füttert den Teich zu seinen Futterzeiten.
 * **Zucht** (<Setting key="features.ponds.breeding"/>): ein fittes Paar bei seiner Zuchttemperatur wird über die Tage bereit (schneller
-  zwischen Pflanzen), und die Jungen schlüpfen sofort zwischen den Pflanzen; die Genetik ist die der Beckenzucht.
+  zwischen Pflanzen), und die Jungen schlüpfen sofort zwischen den Pflanzen; die Genetik ist die der Beckenzucht. Der Tierreiter
+  des Teichmenüs listet die Tiere nach Arten; ein Klick auf eine Art zeigt ihre **Bestandsgrenze**, wie im
+  [Beckenmenü](aquarium/menu.md) (<Setting key="features.breeding.populationLimit"/>).
 * Die Ansaugung der Pumpe saugt ab und zu Jungfische an; ein **Ansaugschutz** (Rechtsklick mit ihm auf die Pumpe) schützt sie.
 
 ## Aquarienpflanzen und Korallen im Teich

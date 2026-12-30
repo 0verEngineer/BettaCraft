@@ -70,6 +70,22 @@ nimmt die Gelege der Apfelschnecken vom Glas.
 
 ![Die Seite Kleintiere](../images/menu_critters.png)
 
+### Bestandsgrenze
+
+Die Tierliste ist nach **Arten** gruppiert: eine Zeile je Art mit ihrer Zahl (und ihrer Grenze), ein Klick klappt ihre Tiere
+auf oder zu; ein Klick auf ein Tier zeigt wie bisher seine Angaben. Ist eine Art gewählt, zeigt die rechte Seite ihre
+erwachsenen und jungen Tiere und ihre **Bestandsgrenze** (Schalter <Setting key="features.breeding.populationLimit"/>): eine Zahl in
+das Feld schreiben (Enter setzt sie) oder **-** und **+** (Umschalt: um 10, das Mausrad auf dem Feld geht auch). Ein leeres Feld
+ist keine Grenze, **0** ist keine Zucht. Solange eine Art so viele Tiere hat wie ihre Grenze (Erwachsene und Junge zusammen),
+beginnt keine neue Brut, und eine Brut, die trotzdem schlüpft (Eier, ein Gelege, ein trächtiges Weibchen), bringt höchstens
+die fehlende Zahl; der Rest geht verloren, und das Beckenprotokoll nennt, wie viele. Von Hand, mit Netz, Eimer oder vom
+Händler eingesetzte Tiere werden nie abgelehnt oder herausgenommen. Auf der Seite **Kleintiere** gilt die Grenze für die ganze
+Art: alle Farbsorten zusammen (die Jungen können die Sorte wechseln); sie steht bei jeder Sorte der Art. Ein
+[Teich](../ponds.md) hat dieselben Grenzen in seinem Menü, und der [angestellte Aquarist](../getting_started/hired_aquarist.md)
+bringt Junge nur in Aufzuchtbecken unter ihrer Grenze. Der Zuchtreiter zeigt die Grenze jeder Art, die eine hat.
+
+![Die Tierliste nach Arten mit der Bestandsgrenze](../images/menu_population_limit.png)
+
 ### Zustandszeichen
 
 Kleine Zeichen direkt hinter einem Namen zeigen auf einen Blick, was ein Tier braucht (Schalter

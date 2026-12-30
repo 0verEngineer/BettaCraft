@@ -24,6 +24,11 @@ Die Pflanzen von Gartenteichen und ihren Ufern. Sie sind Blöcke in der Welt: di
 ## In der Natur
 
 Kleine Gruppen wachsen wild in neuen Chunks: an den Ufern und im Flachwasser von Sümpfen (die meisten), Flüssen (Schilf, Rohrkolben, Schwertlilie, Schwanenblume, Pfeilkraut, Teichrose, Sumpfdotterblume, Tannenwedel), kalten Gewässern (Schilf, Tannenwedel, Sumpfdotterblume, Teichrose), Dschungeln (Lotosblume, rosa und rote Seerosen, Hechtkraut) und Mangrovensümpfen (Schilf, Lotosblume). Auch der fahrende Händler bringt sie. Config: <Setting key="features.ponds.pondPlants"/>, <Setting key="spawn.wildPlantFrequency"/>.
+Nie dort, wo das Wasser gefriert (gefrorene Flüsse, verschneite Ebenen und Taiga): die Schwimmpflanzen lägen auf dem Eis.
+
+**Winter:** Eine Schwimmpflanze braucht offenes Wasser unter sich. Gefriert das Wasser darunter (kaltes Wetter, der Frost eines
+Teichs), löst sie sich: der Block verschwindet, und die Pflanze fällt als ihr Item heraus, zum Wiedereinpflanzen im Frühling. Keine
+Schwimmpflanze liegt auf Eis, und Knochenmehl wirkt dort nicht.
 
 ## Arten
 

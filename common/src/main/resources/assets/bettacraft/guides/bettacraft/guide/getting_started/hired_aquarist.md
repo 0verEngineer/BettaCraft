@@ -4,8 +4,6 @@ navigation:
   icon: minecraft:emerald
   parent: getting_started.md
   position: 40
-item_ids:
-  - bettacraft:hired_aquarist
 feature: aquaristNpc.enabled
 ---
 
@@ -54,7 +52,8 @@ takes his wage every morning and **really walks to your tanks** to feed, change 
 * **Wage:** every morning **1 emerald**, or **3 pieces of food** (bread, cooked fish ...) when there is no emerald. The
   first day is free. Without his wage he works at **half speed**; after **3 days** without wage (or without a bed and a
   basin) he leaves.
-* At night he sleeps in his bed. He cannot be hurt (only `/kill` removes him), runs away from monsters, cannot be pushed,
+* At night (from 6 in the evening to 6 in the morning) he sleeps in his bed; in the morning he gets up, also when his part of the
+  world was unloaded while he slept, and without his bed he gets up at once. He cannot be hurt (only `/kill` removes him), runs away from monsters, cannot be pushed,
   leashed or caught, and only you (or an operator) can use his menu. A name tag renames him (only yours).
 
 ## His tasks
@@ -64,13 +63,17 @@ tasks: click a task's name to switch it on or off, the number to set its level 1
 
 | Task | What he does | Level 1 / 2 / 3 |
 |---|---|---|
-| Feeding | takes food from the chests (live food first, several kinds in turn) and feeds every tank; not tanks with their own feeder | once / twice / three times a day |
+| Feeding | takes food from the chests (live food first, several kinds in turn) and feeds every tank; not tanks whose own feeder has food (an empty or switched-off feeder does not count: then he feeds) | once / twice / three times a day |
 | Water change | carries water from the reservoir at the basin (or a water source nearby) and changes it, when the interval of the [water change controller](../equipment/water_change.md) has passed or the water is bad; in a small tank (less than a bucket) in whole **bottles** of 250 mB, at least one, never below the minimum fill. Once a day he also **tops the water up** to the tank's water target (see below) | 15 / 25 / 35 % |
 | Algae | scrapes the algae off the glass | from 50 / 30 / 15 % algae |
 | Plants | thins out floating plants and trims grown aquarium plants; plants and cuttings go into the chest | from 90 / 75 / 60 % cover, full-grown / nearly / half-grown plants |
 | Moving young | carries young bettas, young tankmates and froglets into one of his **rearing tanks** (tab Rearing tanks), in **empty fish bags** (or buckets) from his chests that he brings back empty; without any he tells you and the young stay (setting <Setting key="features.aquaristNpc.bags"/>) | 2 / 4 / 8 per trip |
 | Food | breeds live food at the [food benches](../food/food_bench.md) near his basin: harvests the jars, tubs and hatcheries, refills them, works the food makers, sets up new jars and tubs and (level 3, the default) makes every food his tanks need himself, keeping the **food stock** of his menu (16 of each) | harvest / also refill and food makers / also set up and make the food |
 | Warnings | tells you in the chat what is wrong (with a map mod also as a waypoint at the tank, when your waypoint switch is on there) | sick animals and too little water / also temperature, water, hunger, crowding / also the breeding warnings |
+
+In his hand he holds what he does: at a tank the food he gives (live food first), the algae scraper for the algae, the shears
+for the plants, nothing for a look at the warnings; water bottles or a bucket for the water, a fish bag for the young. Off work
+his hand is empty.
 
 He keeps quiet about what he puts right himself: hungry animals while his feeding is on for the tank and there is food in
 his bag or chest, bad water while his water change is on and there is water at the basin. He tells you only when he cannot
@@ -118,13 +121,16 @@ finds a way there:
 |---|---|
 | [Food bench](../food/food_bench.md) | crafts there; culture jars only on the bench |
 | [Larva tub](../food/larva_tub.md), [artemia hatchery](../food/artemia_hatchery.md) | harvests, refills (also with plant trimmings) |
-| [Food maker](../food/food_maker.md) | takes the food out, takes the empty bottles out, loads a batch |
+| [Food maker](../food/food_maker.md) | takes the food out, takes the empty bottles out, loads a batch; a maker that is not working but still holds leftovers he empties into his chest (what he can use at once he loads again), only as much as his chests take ("chests full" in his food message otherwise) |
 | [Daphnia barrel](../food/daphnia_barrel.md), [tubifex dish](../food/tubifex_dish.md) | water, starter, food (yeast he crafts, green water he sets up), harvest |
 | Furnace, smoker | dried kelp, mosquito larvae, salt (level 3) |
 | Composter | plant trimmings in, bone meal out (<Setting key="features.aquaristNpc.plantFood"/>) |
 | Water canister (set down, or in his chests) | fills the bottles of his food making with its water before he walks to the water; without water near him he takes its matching water for tanks in whole bottles (plain or swamp water for fresh tanks and top-ups, salt water for a sea water tank's water change) (<Setting key="features.liveFood.canisterBottles"/>) |
 | Water | bottles and buckets for the food, water for the tanks |
 
+* **Minecraft recipes:** for the ingredients of his food he also crafts the Minecraft recipes that lead to them at the food bench,
+  down to the raw materials (sugar of sugar cane for yeast, bone meal of bones, glass bottles of glass, bowls of planks); never a
+  recipe of another mod, and only what a food he makes needs (<Setting key="features.aquaristNpc.vanillaRecipes"/>).
 * **Plant trimmings:** what he trims goes into his plant chest. With his food making he takes ingredients from it too (the kind
   he has most of first): organic matter for the larva tub, tubifex food, hay infusion, compost.
 * **Filter mulm:** a tank with an internal, corner, sponge or external filter and no filter of its own media he washes out at
