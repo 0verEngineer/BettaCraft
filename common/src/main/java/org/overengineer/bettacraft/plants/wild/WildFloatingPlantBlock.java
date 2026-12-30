@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.VegetationBlock;
-import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -56,18 +55,45 @@ public class WildFloatingPlantBlock extends VegetationBlock {
         return SHAPE;
     }
 
-    /** On still water (or ice) with nothing fluid above, like the lily pad. */
+    /** On still water with nothing fluid above (M85 (5): not on ice, unlike the lily pad). */
     @Override
     protected boolean mayPlaceOn(BlockState below, BlockGetter level, BlockPos pos) {
         FluidState f = level.getFluidState(pos);
         FluidState above = level.getFluidState(pos.above());
-        return (f.getType() == Fluids.WATER || below.getBlock() instanceof IceBlock) && above.getType() == Fluids.EMPTY;
+        return f.getType() == Fluids.WATER && above.getType() == Fluids.EMPTY;
     }
 
     @Override
     protected boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         return mayPlaceOn(level.getBlockState(below), level, below);
+    }
+
+    /**
+     * M85 (5, F16 a): when the water below freezes (weather, a pond's frost) or is gone, the plant comes off: the block goes and its item
+     * drops (one tick later; {@code updateShape} cannot drop items itself).
+     */
+    @Override
+    protected BlockState updateShape(BlockState s, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
+            net.minecraft.core.Direction dir, BlockPos otherPos, BlockState other, net.minecraft.util.RandomSource random) {
+        if (!s.canSurvive(level, pos)) ticks.scheduleTick(pos, this, 1);
+        return s;
+    }
+
+    @Override
+    protected void tick(BlockState s, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!s.canSurvive(level, pos)) level.destroyBlock(pos, true);
+    }
+
+    /** M85 (5): patches made on ice by an older version come off at their next random tick. */
+    @Override
+    protected boolean isRandomlyTicking(BlockState s) {
+        return true;
+    }
+
+    @Override
+    protected void randomTick(BlockState s, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!s.canSurvive(level, pos)) level.destroyBlock(pos, true);
     }
 
     @Override
