@@ -38,8 +38,14 @@ public final class BettaCraftFabric implements ModInitializer {
 
         BettaCraft.init();
         FabricConditions.register();
-        org.overengineer.bettacraft.progression.GuideBook.backend = new ModonomiconBook();
+        org.overengineer.bettacraft.progression.GuideBook.backend = new org.overengineer.bettacraft.compat.guideme.GuideMEBackend(); // M85: GuideME-Fabric, embedded
         FabricRegistration.registerAll();
+        // M85 (point 7): Fabric API synchronizes recipes by serializer; GuideME-Fabric does the vanilla ones, ours go along here so the
+        // handbook's recipe blocks find them in a world (the stone cabinet's shaped recipe, the tank styles ...)
+        for (var e : net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.entrySet()) {
+            if (e.getKey().identifier().getNamespace().equals(BettaCraft.MOD_ID))
+                net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(e.getValue());
+        }
         ModEntities.attributes(FabricDefaultAttributeRegistry::register);
         ModEntities.spawnPlacements(SpawnPlacements::register);
         FabricNetwork.register();

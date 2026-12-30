@@ -1,4 +1,4 @@
-package org.overengineer.bettacraft.neoforge.mixin;
+package org.overengineer.bettacraft.compat.guideme.mixin;
 
 import java.util.List;
 import org.overengineer.bettacraft.compat.guideme.GuidePageFeatures;

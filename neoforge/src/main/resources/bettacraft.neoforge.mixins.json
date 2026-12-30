@@ -8,12 +8,6 @@
     "LevelNotifyMixin",
     "ModelDataSourceMixin"
   ],
-  "client": [
-    "GuideNavBarMixin",
-    "GuideScreenMixin",
-    "GuideNavBarRowMixin",
-    "GuideSearchMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.overengineer.bettacraft.compat.guideme.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GuideNavBarMixin",
+    "GuideScreenMixin",
+    "GuideNavBarRowMixin",
+    "GuideSearchMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -116,14 +116,15 @@ def project_ids(path=PROJECTS_FILE):
 
 
 def dependencies(curseforge_lines, ids):
-    """The CurseForge dependency lines slug(required|optional) as Modrinth dependencies, in their order."""
+    """The CurseForge dependency lines slug(required|optional|embedded) as Modrinth dependencies, in their order (M85: embedded, a
+    library inside our jar, is Modrinth's dependency type embedded too)."""
     deps = {}
     for raw in curseforge_lines.splitlines():
         line = raw.strip()
         if not line:
             continue
-        if not (line.endswith('(required)') or line.endswith('(optional)')):
-            raise Fail(f'CurseForge dependency {line} is not slug(required) or slug(optional)')
+        if not (line.endswith('(required)') or line.endswith('(optional)') or line.endswith('(embedded)')):
+            raise Fail(f'CurseForge dependency {line} is not slug(required), slug(optional) or slug(embedded)')
         slug, kind = line[:-1].split('(')
         if slug not in ids:
             raise Fail(f'CurseForge dependency {slug} has no line in {PROJECTS_FILE.relative_to(ROOT)} (its Modrinth id or -)')

@@ -1,0 +1,103 @@
+// M85 (M97): the libraries embedded in this loader's release jar (jar in jar), from gradle/embedded-libs.json (the section of this
+// project's name: neoforge or fabric). Applied by neoforge/build.gradle and fabric/build.gradle:
+//   embeddedLibs.notation('<name>')   the dependency notation of the pinned version and source (Maven Central, CurseMaven, a GitHub
+//                                     release as an Ivy repository registered here)
+//   embeddedLibs.lib('<name>')        its manifest entry (version, min, sha256, sourceUrl ...)
+//   checkEmbeddedLibs                 resolves every embedded jar and fails unless its size and SHA-256 are those of the manifest
+//   embeddedLicenses                  build/embedded-licenses/LICENSE-<Name>: the source notice and the LGPL-3.0 (+ GPL-3.0) text,
+//                                     packed into the jar next to LICENSE_bettacraft
+// The jars stay unchanged (never unpacked or relocated); our mod stays MIT.
+def embeddedManifest = new groovy.json.JsonSlurper().parse(rootProject.file('gradle/embedded-libs.json'))
+def embeddedOfLoader = (embeddedManifest[project.name] ?: [:]) as Map
+
+def notationOf = { Map l ->
+    switch (l.source) {
+        case 'maven': return "${l.coordinate}:${l.version}".toString()
+        case 'cursemaven': return "curse.maven:${l.slug}-${l.curseforgeProject}:${l.fileId}".toString()
+        case 'github': return "github.${l.repo.replace('/', '.')}:${l.module}:${l.version}".toString()
+        default: throw new GradleException("gradle/embedded-libs.json: unknown source ${l.source}")
+    }
+}
+
+repositories {
+    embeddedOfLoader.each { String n, Map l ->
+        if (l.source == 'github') {
+            exclusiveContent {
+                forRepository {
+                    ivy {
+                        name = "GitHub releases ${l.repo}"
+                        url = "https://github.com/${l.repo}/releases/download"
+                        patternLayout { artifact l.ivyPattern }
+                        metadataSources { artifact() }
+                    }
+                }
+                filter { includeGroup "github.${l.repo.replace('/', '.')}" }
+            }
+        }
+    }
+}
+
+configurations {
+    embeddedOfLoader.each { String n, Map l -> create("embeddedCheck_${n.replace('-', '_')}") { transitive = false } }
+}
+dependencies {
+    embeddedOfLoader.each { String n, Map l -> add("embeddedCheck_${n.replace('-', '_')}", notationOf(l)) }
+}
+
+ext.embeddedLibs = [
+        lib     : { String n -> embeddedOfLoader[n] as Map },
+        notation: { String n -> notationOf(embeddedOfLoader[n] as Map) },
+        names   : { -> embeddedOfLoader.keySet() as List },
+]
+
+tasks.register('checkEmbeddedLibs') {
+    group = 'verification'
+    description = 'Checks size and SHA-256 of every embedded library against gradle/embedded-libs.json'
+    def expected = embeddedOfLoader.collectEntries { String n, Map l -> [(n): [size: l.size as long, sha256: l.sha256 as String, version: l.version as String]] }
+    def files = embeddedOfLoader.collectEntries { String n, Map l -> [(n): configurations.named("embeddedCheck_${n.replace('-', '_')}")] }
+    files.each { n, c -> inputs.files(c) }
+    inputs.file(rootProject.file('gradle/embedded-libs.json'))
+    def report = layout.buildDirectory.file('checkEmbeddedLibs.txt')
+    outputs.file(report)
+    doLast {
+        def lines = []
+        def problems = []
+        files.each { String n, cfg ->
+            def got = cfg.get().files as List
+            if (got.size() != 1) { problems << "${n}: ${got.size()} files resolved"; return }
+            File f = got[0]
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { s -> byte[] b = new byte[65536]; int r; while ((r = s.read(b)) > 0) md.update(b, 0, r) }
+            def sha = new BigInteger(1, md.digest()).toString(16).padLeft(64, '0')
+            def e = expected[n]
+            if (f.length() != e.size) problems << "${n} ${e.version}: size ${f.length()}, expected ${e.size}"
+            if (sha != e.sha256) problems << "${n} ${e.version}: SHA-256 ${sha}, expected ${e.sha256}"
+            lines << "${n} ${e.version} ${f.name} ${f.length()} ${sha}"
+        }
+        report.get().asFile.text = (lines + problems.collect { "PROBLEM: ${it}" }).join('\n') + '\n'
+        if (problems) throw new GradleException("checkEmbeddedLibs: ${problems.join('; ')}")
+        logger.lifecycle("checkEmbeddedLibs: ${lines.size()} embedded librar${lines.size() == 1 ? 'y' : 'ies'} OK")
+    }
+}
+
+def licenseOut = layout.buildDirectory.dir('embedded-licenses')
+tasks.register('embeddedLicenses') {
+    def libs = embeddedOfLoader.collectEntries { String n, Map l -> [(n): [name: l.name as String, version: l.version as String, license: l.license as String, sourceUrl: l.sourceUrl as String, repo: (l.repo ?: '') as String]] }
+    def lgpl = rootProject.file('gradle/licenses/LGPL-3.0.md'), gpl = rootProject.file('gradle/licenses/GPL-3.0.txt')
+    inputs.files(lgpl, gpl, rootProject.file('gradle/embedded-libs.json'))
+    outputs.dir(licenseOut)
+    doLast {
+        def dir = licenseOut.get().asFile
+        dir.deleteDir()
+        dir.mkdirs()
+        libs.each { String n, Map l ->
+            def text = """${l.name} ${l.version} is embedded in this jar as an unchanged, separate jar (jar in jar, under META-INF).
+It is licensed under the GNU Lesser General Public License version 3 (${l.license}); its source code of exactly this version:
+${l.sourceUrl}
+Bettacraft itself is MIT licensed (LICENSE_bettacraft). You may replace the embedded jar by another build of ${l.name}.
+
+""" + lgpl.getText('UTF-8') + '\n\n' + gpl.getText('UTF-8')
+            new File(dir, "LICENSE-${l.name}").setText(text, 'UTF-8')
+        }
+    }
+}
