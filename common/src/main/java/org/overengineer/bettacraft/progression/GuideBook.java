@@ -107,6 +107,36 @@ public final class GuideBook {
 
 
 
+    /**
+     * M85 (M97): the handbook of older Fabric versions (a Patchouli book on 1.21.1, a Modonomicon book on the ports, both with the
+     * book id {@code bettacraft:handbook}) is swapped for the GuideME handbook in the player's inventory (while Patchouli or
+     * Modonomicon is still installed; without them the old item is gone anyway). Returns how many were swapped.
+     */
+    public static int replaceOldBooks(ServerPlayer player) {
+        if (!available()) return 0;
+        int n = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (!isOldBook(s)) continue;
+            inv.setItem(i, createBook());
+            n++;
+        }
+        return n;
+    }
+
+    /** M85: a Patchouli or Modonomicon book item whose book id is our old {@code bettacraft:handbook}. */
+    public static boolean isOldBook(ItemStack s) {
+        if (s.isEmpty()) return false;
+        String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace();
+        if (!ns.equals("patchouli") && !ns.equals("modonomicon")) return false;
+        String old = BettaCraft.id("handbook").toString();
+        for (var c : s.getComponents()) {
+            if (c.value() != null && old.equals(String.valueOf(c.value()))) return true;
+        }
+        return false;
+    }
+
     static void crafted(ServerPlayer player, ItemStack result) {
         if (result.isEmpty()) return;
         if (isBook(result)) {

@@ -1,7 +1,7 @@
 // M52: the Fabric mod (Fabric Loom). Compiles the common sources (common/src/main) together with
 // the Fabric platform layer and glue of this module (fabric/src/main) into one jar. M52c: Minecraft 26.1 is not obfuscated,
 // Loom runs without remapping (plugin net.fabricmc.fabric-loom, no mappings, no intermediary). The handbook is
-// a Modonomicon book converted from the GuideME pages at build time (tools/guide; M52b: Patchouli has no 1.21.11 build). Run tasks have names of their own
+// the GuideME guide (M85: GuideME-Fabric embedded, gradle/embedded-libs.json). Run tasks have names of their own
 // (runFabricClient, runFabricServer, runFabricGameTest) so that the plain run tasks stay the NeoForge ones.
 plugins {
     id 'net.fabricmc.fabric-loom'
@@ -10,6 +10,8 @@ plugins {
 // M76: world-name guard and exit-code check of the dev run tasks (devWorlds, devExit)
 apply from: rootProject.file('gradle/dev-runs.gradle')
 apply from: rootProject.file('gradle/verify-jar.gradle')
+// M85 (M97): GuideME-Fabric embedded (jar in jar), pinned with its hash in gradle/embedded-libs.json
+apply from: rootProject.file('gradle/embedded-libs.gradle')
 
 version = mod_version
 group = mod_group_id
@@ -32,6 +34,7 @@ tasks.register('integrationSources', Sync) {
         include 'org/overengineer/bettacraft/compat/wthit/**'
         include 'org/overengineer/bettacraft/compat/top/**' // M52c: The One Probe for Fabric 26.1.2
         include 'org/overengineer/bettacraft/compat/rei/**' // M84.2: REI on both loaders (no EMI for this version)
+        include 'org/overengineer/bettacraft/compat/guideme/**' // M85: the handbook (GuideME-Fabric), its tags and mixins
     }
     into integrationSrc
 }
@@ -46,7 +49,7 @@ def devSkip = [
     // need Create (no Create for Fabric 1.21.1 or 1.21.11)
     'CreateDriveGameTests', 'CreateTravelGameTests', 'CreateGameTests', 'CreateDeviceGameTests',
 ] as Set
-def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795Jei', 'DevClientSmokeM795', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevClientSmokeM799', 'DevClientSmokeM80', 'DevClientSmokeM801', 'DevClientSmokeM804', 'DevClientSmokeM805', 'DevClientSmokeM81', 'DevClientSmokeM821', 'DevClientSmokeM83', 'DevClientSmokeM84', 'DevClientSmokeM841', 'DevClientSmokeM842', 'RecipeViewerM805Checks', 'RecipeViewerM80Checks', 'RecipeViewerShots', 'RecipeViewerSubtypeChecks', 'RecipeViewerCanisterChecks', 'DevClientSmokeM831', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook', 'DevClientSmokeM808', 'DevClientSmokeM809'] as Set
+def devClient = ['SmokeFreeze', 'DevClientWorldTour', 'DevHud', 'DevClientSmokeM11', 'DevClientSmokeM13', 'DevClientSmokeM7', 'DevClientSmokeM53', 'DevClientSmokeM54', 'DevClientSmokeM55', 'DevClientSmokeM56', 'DevClientSmokeM61', 'DevClientSmokeM63', 'DevClientSmokeM64', 'DevClientSmokeM65', 'DevClientSmokeM66', 'DevClientSmokeM67', 'DevClientSmokeM675', 'DevClientSmokeM68', 'DevClientSmokeM62a', 'DevClientSmokeM62b', 'DevClientSmokeM62c', 'DevClientSmokeM62d', 'DevClientSmokeM69', 'DevClientSmokeM70', 'DevClientSmokeM71', 'DevClientSmokeM72', 'DevClientSmokeM73', 'DevClientSmokeM74', 'DevClientSmokeM75', 'DevClientSmokeM76', 'DevClientSmokeM77', 'DevClientSmokeM795Jei', 'DevClientSmokeM795', 'DevClientSmokeM795Seam', 'DevClientSmokeM796Misc', 'DevClientSmokeM796Epi', 'DevClientSmokeM796Cult', 'DevClientSmokeM796Perf', 'DevClientSmokeM799', 'DevClientSmokeM80', 'DevClientSmokeM801', 'DevClientSmokeM804', 'DevClientSmokeM805', 'DevClientSmokeM81', 'DevClientSmokeM821', 'DevClientSmokeM83', 'DevClientSmokeM84', 'DevClientSmokeM841', 'DevClientSmokeM842', 'RecipeViewerM805Checks', 'RecipeViewerM80Checks', 'RecipeViewerShots', 'RecipeViewerSubtypeChecks', 'RecipeViewerCanisterChecks', 'DevClientSmokeM831', 'DevWaterFrames', 'DevUpdateCheck', 'DevClientSmokeOverlays', 'OverlayReader', 'DevClientSmokePowerLook', 'DevClientSmokeM808', 'DevClientSmokeM809', 'DevClientSmokeM85'] as Set
 ext.fabricDevSkip = devSkip
 ext.fabricDevClient = devClient
 def neoDev = rootProject.file('neoforge/src/dev/java').canonicalPath
@@ -82,10 +85,6 @@ sourceSets {
             exclude('**/*.bbmodel')
             exclude('.cache')
         }
-    }
-    // the converter of the handbook (tools/guide), run by the build
-    guideTool {
-        java.srcDir(rootProject.file('tools/guide/src'))
     }
     // development only (GameTests, smoke scenes on Fabric), never in the jar
     // the dev source set: our Fabric dev code and every file of the NeoForge dev source set that needs nothing of NeoForge
@@ -132,10 +131,13 @@ loom {
             // M53: a mod resolution error of the Fabric Loader goes to the log, not into a dialog that keeps a background client open
             if (project.properties.keySet().any { it.startsWith('smoketest') }) vmArg '-Djava.awt.headless=true'
             if (project.hasProperty('smoketest')) property 'bettacraft.smoketest', 'true'
-            if (project.hasProperty('smoketestbook')) {
+            // M85: -Psmoketestm85 [-Pm85parts=guide,limit,aquarist,ice]: the handbook pages without page errors (GuideME-Fabric), the
+            // population limit, the aquarist, plants on ice (see neoforge/build.gradle)
+            if (project.hasProperty('smoketestm85')) {
                 property 'bettacraft.smoketest.world', 'true'
                 property 'bettacraft.smoketest.fabric', 'true'
-                property 'bettacraft.smoketest.book', 'true'
+                property 'bettacraft.smoketest.m85only', 'true'
+                if (project.hasProperty('m85parts')) property 'bettacraft.smoketest.m85parts', project.property('m85parts').toString()
             }
             if (project.hasProperty('smoketestfabric')) {
                 property 'bettacraft.smoketest.world', 'true'
@@ -555,6 +557,11 @@ repositories {
     // groups already have their exclusiveContent above (common/build.gradle has net.fabricmc for its Mixin annotations). The
     // others (Mojang, Maven Central, Loom's local folders) are the repositories Loom adds itself. A new group of one of these
     // repositories goes into its filter, or it will not resolve.
+    // M85 (F11 a): GuideME-Fabric from CurseForge once the embedded version is there (gradle/embedded-libs.json, source cursemaven)
+    exclusiveContent {
+        forRepository { maven { name = 'CurseMaven'; url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
+    }
     exclusiveContent {
         forRepository { maven { name = 'FabricMC'; url = 'https://maven.fabricmc.net/' } }
         filter { includeGroupAndSubgroups 'net.fabricmc'; includeGroup 'teamreborn' }
@@ -631,9 +638,6 @@ def nestedJars = { String dirName, Collection<File> sources, Closure<Boolean> ac
     return dir.listFiles().findAll { it.name.endsWith('.jar') }.sort { it.name }
 }
 
-configurations {
-    patchouliJar { transitive = false }
-}
 // M52.5: -PexactFabricVersions runs the dev and production tasks with exactly fabric_loader_version and the Fabric API modules
 // of fabric_api_version (the dependencies of other mods would pull newer ones), to test the declared minimums, e.g.
 // gradlew runFabricGameTest -Pfabric_loader_version=0.18.4 -Pfabric_api_version=0.161.0+26.2 -PexactFabricVersions
@@ -649,10 +653,6 @@ if (project.hasProperty('exactFabricVersions')) {
 }
 
 dependencies {
-    patchouliJar "maven.modrinth:modonomicon:${modonomicon_fabric_version}"
-}
-
-dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     // M52c: Minecraft 26.1 is not obfuscated (no mappings)
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
@@ -663,13 +663,8 @@ dependencies {
     localRuntime "com.terraformersmc:modmenu:${modmenu_version}"
     // Team Reborn Energy: the power of the devices on Fabric (1 E = 1 FE), bundled (jar in jar) like other Fabric mods do
     implementation include("teamreborn:energy:${teamreborn_energy_version}") { transitive = false }
-    // the handbook on Fabric (optional at runtime)
-    compileOnly "maven.modrinth:modonomicon:${modonomicon_fabric_version}"
-    if (!project.hasProperty('noPatchouli') && !project.hasProperty('noModonomicon')) {
-        localRuntime "maven.modrinth:modonomicon:${modonomicon_fabric_version}"
-        // its nested config library (Fiber; the dev runtime does not load the jars inside a mod jar): extracted, read only
-        localRuntime files(nestedJars('patchouli-libraries', configurations.patchouliJar.files, { n, outer -> true }))
-    }
+    // M85 (M97): the handbook: GuideME-Fabric, compiled against, on every dev run and nested in the release jar (jar in jar)
+    implementation include(embeddedLibs.notation('guideme'))
 
     // M52: the info overlays and the recipe viewer, the same plugin classes as on NeoForge (neoforge/compat/{jade,jei,wthit},
     // copied into the Fabric sources by integrationSources); -PfabricOverlays puts Jade and JEI into the dev runtime
@@ -725,36 +720,10 @@ dependencies {
         }))
     }
 
-    guideToolImplementation 'com.google.code.gson:gson:2.11.0'
-
     devCompileOnly 'org.jetbrains:annotations:24.1.0'
     // javax.annotation.Nullable of the common code (NeoForge brings it)
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }
-
-// ---- the handbook: the GuideME pages -> a Modonomicon book (build/generated/modonomicon: the book data, its textures and
-// multiblocks, and our two language files with the book's texts added; first in the resources, so these lang files win)
-def guideDir = commonProject.file('src/main/resources/assets/bettacraft/guides/bettacraft/guide')
-def bookOut = layout.buildDirectory.dir('generated/modonomicon')
-tasks.register('convertGuide', JavaExec) {
-    group = 'bettacraft'
-    description = 'Converts the GuideME handbook into the Modonomicon book of the Fabric jar (tools/guide)'
-    classpath = sourceSets.guideTool.runtimeClasspath
-    mainClass = 'org.overengineer.bettacraft.guidetool.ModonomiconConverter'
-    inputs.dir(guideDir)
-    inputs.files(commonProject.fileTree('src/generated/resources/data/bettacraft/recipe'), commonProject.fileTree('src/main/resources/data/bettacraft/recipe'))
-    inputs.files(commonProject.file('src/generated/resources/assets/bettacraft/lang/en_us.json'), commonProject.file('src/main/resources/assets/bettacraft/lang/de_de.json'))
-    outputs.dir(bookOut)
-    def out = bookOut.get().asFile
-    doFirst { out.deleteDir() }
-    args guideDir.absolutePath,
-            commonProject.file('src/generated/resources/assets/bettacraft/lang/en_us.json').absolutePath,
-            commonProject.file('src/main/resources/assets/bettacraft/lang/de_de.json').absolutePath,
-            out.absolutePath,
-            commonProject.file('src/generated/resources/data/bettacraft/recipe').absolutePath,
-            commonProject.file('src/main/resources/data/bettacraft/recipe').absolutePath
-}
-tasks.named('processResources').configure { dependsOn 'convertGuide' }
 
 // ---- our data with NeoForge's conditions and ingredient types, converted for Fabric (build/generated/fabricdata, which wins
 // over the common copies): neoforge:conditions -> fabric:load_conditions, neoforge:components / compound ingredients ->
@@ -831,7 +800,7 @@ tasks.register('fabricData') {
         logger.lifecycle("fabricData: ${n} files converted")
     }
 }
-sourceSets.main.resources.srcDirs = [fabricDataOut, bookOut] + sourceSets.main.resources.srcDirs
+sourceSets.main.resources.srcDirs = [fabricDataOut] + sourceSets.main.resources.srcDirs
 tasks.named('processResources', ProcessResources).configure {
     dependsOn 'fabricData'
     // the converted copies come first and win
@@ -898,12 +867,19 @@ def replaceProperties = [
         fabric_loader_version: fabric_loader_version,
         fabric_minecraft_dependency: fabric_minecraft_dependency,
         forgeconfigapiport_min: forgeconfigapiport_min,
+        guideme_min: embeddedLibs.lib('guideme').min, // M85
 ]
 tasks.named('processResources', ProcessResources).configure {
     inputs.properties replaceProperties
     filesMatching('fabric.mod.json') { expand replaceProperties }
-    // the GuideME pages are NeoForge's handbook; on Fabric the converted Modonomicon book replaces them
-    exclude('assets/bettacraft/guides/**', 'assets/bettacraft/guideme_guides/**')
+    // M85: the GuideME pages are the handbook on Fabric too; the pages of NeoForge-only integrations stay out (the Create drive
+    // adapter: its item exists only with Create on NeoForge)
+    exclude('assets/bettacraft/guides/bettacraft/guide/equipment/drive_adapter.md', 'assets/bettacraft/guides/bettacraft/guide/_de_de/equipment/drive_adapter.md')
+    // and the links to it become plain text (no broken link on Fabric)
+    filteringCharset = 'UTF-8'
+    filesMatching('assets/bettacraft/guides/**/*.md') {
+        filter { String line -> line.replaceAll(/\[([^\]]+)\]\((?:\.\.\/)?(?:equipment\/)?drive_adapter\.md\)/, '$1') }
+    }
 }
 
 // M73: the build constants of the update check (assets/bettacraft/build.json of common): the mod version, the Minecraft version
@@ -932,13 +908,16 @@ tasks.named('jar', Jar).configure { task ->
     // the workflows pick the release jars up from the root build/libs
     destinationDirectory = rootProject.layout.buildDirectory.dir('libs')
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${licenseModId}" } }
+    // M85 (M97): the licence and source notice of the embedded GuideME-Fabric (LGPL-3.0), after its hash was checked
+    dependsOn 'checkEmbeddedLibs'
+    from(tasks.named('embeddedLicenses'))
     // M80.2: the other Fabric versions of build/libs (and their .sha256) go first (gradle/verify-jar.gradle)
     def jarFile = task.archiveFile
     doFirst { releaseJarRules.dropOtherVersions(jarFile.get().asFile.parentFile, releaseJarPrefix, jarFile.get().asFile.name) }
 }
 
 // the released Fabric jar: our classes only (no dev, smoke or GameTest code, no NeoForge stubs), the right version, the
-// mixin configs, the converted data and the Modonomicon book, no foreign assets
+// mixin configs with their refmap, the converted data, the GuideME pages and the embedded GuideME-Fabric (M85), no foreign assets
 tasks.register('verifyFabricJar') {
     group = 'verification'
     def jarTask = tasks.named('jar')
@@ -956,6 +935,9 @@ tasks.register('verifyFabricJar') {
     // has to be compiled for the check)
     def devSources = [file('src/dev/java'), rootProject.file('neoforge/src/dev/java')] // 26.2: no src/devstubs
     def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
+    // M85 (M97): the embedded jars of gradle/embedded-libs.json (Loom's file name: <module>-<version>.jar under META-INF/jars)
+    def embedded = embeddedLibs.names().collect { n -> def l = embeddedLibs.lib(n); [name: l.name, file: "${l.module}-${l.version}.jar".toString(), sha256: l.sha256, version: l.version] }
+    inputs.file(rootProject.file('gradle/embedded-libs.json'))
     inputs.file(jarFile)
     devSources.each { inputs.dir(it) }
     inputs.file(rootProject.file('gradle/verify-jar.gradle'))
@@ -964,7 +946,8 @@ tasks.register('verifyFabricJar') {
     doLast {
         def f = jarFile.get().asFile
         def scan = rules.scan(f, [
-                allowed     : [~/^fabric\.mod\.json$/, ~/^bettacraft\.(fabric\.)?mixins\.json$/, ~/^bettacraft\.accesswidener$/,
+                allowed     : [~/^fabric\.mod\.json$/, ~/^bettacraft\.(fabric\.|guideme\.)?mixins\.json$/, ~/^bettacraft\.accesswidener$/,
+                               ~/^LICENSE-[A-Za-z-]+$/, // M85: the licence notice of the embedded GuideME-Fabric
                                ~/^bettacraft_render_layers\.json$/,
                                // nested libraries of fabric.mod.json "jars" (Team Reborn Energy)
                                ~/^META-INF\/jars\/[^\/]+\.jar$/],
@@ -973,20 +956,23 @@ tasks.register('verifyFabricJar') {
                 large       : [~/^assets\/bettacraft\/lang\/[a-z_]+\.json$/],
                 devSources  : rules.devSourceNames(devSources),
                 jarName     : jarName,
-                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json'],
+                mixinConfigs: ['bettacraft.mixins.json', 'bettacraft.fabric.mixins.json', 'bettacraft.guideme.mixins.json'],
                 // M80.2: only the Fabric descriptor; the expanded files where they are
                 foreign     : ['META-INF/neoforge.mods.toml', 'META-INF/mods.toml'],
                 expanded    : ['pack.mcmeta', 'fabric.mod.json']])
         def problems = new ArrayList(scan.problems)
         def zip = new java.util.zip.ZipFile(f)
         def names = zip.entries().collect { it.name }
-        ['fabric.mod.json', 'bettacraft.mixins.json', 'bettacraft.fabric.mixins.json', 'bettacraft.accesswidener',
-         'data/bettacraft/modonomicon/books/handbook/book.json',
+        ['fabric.mod.json', 'bettacraft.mixins.json', 'bettacraft.fabric.mixins.json', 'bettacraft.guideme.mixins.json', 'bettacraft.accesswidener',
+         'assets/bettacraft/guides/bettacraft/guide/index.md', 'assets/bettacraft/guides/bettacraft/guide/_de_de/index.md', 'bettacraft_render_layers.json',
          'META-INF/services/org.overengineer.bettacraft.platform.Platform',
          'META-INF/services/org.overengineer.bettacraft.platform.client.ClientPlatform'].each { need ->
             if (!names.contains(need)) problems << "missing ${need}"
         }
-        if (names.any { it.startsWith('assets/bettacraft/guides/') }) problems << 'GuideME pages in the Fabric jar'
+        // M85: the handbook pages of NeoForge-only integrations stay out; the embedded GuideME-Fabric is exactly the pinned jar
+        if (names.any { it.endsWith('/drive_adapter.md') }) problems << 'the NeoForge-only page drive_adapter.md in the Fabric jar'
+        if (names.any { it.startsWith('data/bettacraft/patchouli_books/') || it.startsWith('assets/bettacraft/patchouli_books/') }) problems << 'an old Patchouli book in the Fabric jar'
+        problems.addAll(rules.embedded(f, 'META-INF/jars/', embedded, null, [~/^energy-.*\.jar$/]))
         // M73: the build constants of the update check, expanded
         def buildEntry = zip.getEntry('assets/bettacraft/build.json')
         if (buildEntry == null) problems << 'missing assets/bettacraft/build.json (the update check)'
@@ -999,6 +985,9 @@ tasks.register('verifyFabricJar') {
         def modJson = modEntry == null ? [:] : new groovy.json.JsonSlurper().parse(zip.getInputStream(modEntry))
         if (modJson.version != version) problems << "fabric.mod.json version ${modJson.version}, expected ${version}"
         if (modJson.depends?.minecraft != mcDependency) problems << "fabric.mod.json minecraft ${modJson.depends?.minecraft}, expected ${mcDependency}"
+        // M85: Loom lists the nested jars in fabric.mod.json; GuideME is a dependency there
+        embedded.each { l -> if (!(modJson.jars ?: []).any { it.file == "META-INF/jars/${l.file}".toString() }) problems << "fabric.mod.json does not list the nested ${l.file}" }
+        if (!(modJson.depends ?: [:]).containsKey('guideme')) problems << 'fabric.mod.json does not depend on guideme'
         if (expected != null && modJson.version != expected) problems << "fabric.mod.json version ${modJson.version}, tag ${expected}"
         names.findAll { it.startsWith('data/bettacraft/') && it.endsWith('.json') }.each { n ->
             def t = zip.getInputStream(zip.getEntry(n)).getText('UTF-8')
@@ -1029,7 +1018,6 @@ configurations {
 dependencies {
     prodMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     prodMods "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"
-    prodMods "maven.modrinth:modonomicon:${modonomicon_fabric_version}"
     prodMods "maven.modrinth:jade:${jade_fabric_version}"
     prodMods "com.terraformersmc:modmenu:${modmenu_version}"
 }
@@ -1046,7 +1034,10 @@ def prodProps = { boolean client ->
         if (!project.hasProperty('sound')) l << '-Dbettacraft.silent=true'
         if (!project.hasProperty('vsync')) l << '-Dbettacraft.novsync=true'
         if (project.hasProperty('smoketestfabric')) l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true']
-        if (project.hasProperty('smoketestbook')) l << '-Dbettacraft.smoketest.book=true'
+        if (project.hasProperty('smoketestm85')) { // M85
+            l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m85only=true']
+            if (project.hasProperty('m85parts')) l += ["-Dbettacraft.smoketest.m85parts=${project.property('m85parts')}".toString()]
+        }
         // M68: the one pipe system in production
         if (project.hasProperty('smoketestm68')) {
             l += ['-Dbettacraft.smoketest.fabric=true', '-Dbettacraft.smoketest.world=true', '-Dbettacraft.smoketest.m68only=true']

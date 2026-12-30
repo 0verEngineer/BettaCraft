@@ -216,7 +216,7 @@ jobs:
           - name: Server smoke without optional mods
             id: smoke-none
             loader: neoforge
-            run: ./gradlew runServer -Psmoketest -PnoJade -PnoJei -PnoGuideme -PnoCompat
+            run: ./gradlew runServer -Psmoketest -PnoJade -PnoJei -PnoCompat
             check: smoke
           - name: Server smoke with The One Probe and WTHIT
             id: smoke-top-wthit
