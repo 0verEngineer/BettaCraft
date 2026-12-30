@@ -3119,6 +3119,16 @@ public class TankScreen extends AbstractContainerScreen<TankMenu> {
         return true;
     }
 
+    /** Dev smoke test only (M85): the first kind of the small animals chosen itself (not one of its animals): its limit row. */
+    public void selectFirstCritterGroupForTest() {
+        TankView v = view();
+        if (v == null || v.critters.groups.isEmpty()) return;
+        critterPage = true;
+        selectedGroup = v.critters.groups.getFirst().key();
+        selectedCritter = null;
+        updateWidgets();
+    }
+
     /** Dev smoke test only (M85): sets the limit of the chosen group as if typed into the field and left. */
     public void setLimitForTest(int limit) {
         if (limitBox == null || limitKey == null) return;

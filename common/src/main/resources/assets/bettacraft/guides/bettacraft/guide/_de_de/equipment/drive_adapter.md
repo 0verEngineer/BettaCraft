@@ -12,7 +12,11 @@ mod: create
 
 # Antriebsadapter (Create)
 
+<IfMod id="create">
+
 <ItemImage id="bettacraft:drive_adapter" scale="2" />
+
+</IfMod>
 
 ![Ein Aquarium an Create: ein Antriebsadapter an seiner Wand, eine Welle in den Schrank darunter](../images/drive_adapter.png)
 
@@ -84,4 +88,8 @@ Welle, die ein Generator des Schiffs dreht. Siehe [Becken mit Create bewegen](..
 
 Herstellung:
 
+<IfMod id="create">
+
 <RecipesFor id="bettacraft:drive_adapter" />
+
+</IfMod>

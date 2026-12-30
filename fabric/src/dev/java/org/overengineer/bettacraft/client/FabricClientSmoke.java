@@ -92,8 +92,8 @@ public final class FabricClientSmoke implements ClientModInitializer {
 
     private static void shot(String name) {
         Minecraft mc = Minecraft.getInstance();
-        mc.getToastManager().clear();
-        net.minecraft.client.Screenshot.grab(mc.gameDirectory, "bettacraft_fabric_" + name + ".png", mc.getMainRenderTarget(), 1,
+        mc.gui.toastManager().clear();
+        net.minecraft.client.Screenshot.grab(mc.gameDirectory, "bettacraft_fabric_" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                 c -> LOGGER.info("[smoketest] {}", c.getString()));
     }
 

@@ -261,7 +261,12 @@ setzt Feature-Schalter hier und Spielwerte in der Server-Config jeder Welt:
 
 ## Dieses Handbuch
 
-Das Handbuch braucht die Mod **GuideME**. Jeder Spieler bekommt es einmal, je nach `guide.giveBook`:
+Das Handbuch ist auf beiden Loadern ein **GuideME**-Handbuch: Bettacraft bringt GuideME mit (im Jar eingebettet, nichts zu
+installieren). Auf NeoForge ist es GuideME von AppliedEnergistics, auf Fabric **GuideME-Fabric**, eine inoffizielle Portierung von
+GuideME (github.com/0verEngineer/GuideME-Fabric, nicht mit AppliedEnergistics verbunden); beide stehen unter der LGPL-3.0, und das Jar
+enthält ihre Lizenz und den Link zu ihrem Quelltext (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). Ein neueres GuideME eines
+Modpacks wird stattdessen genommen (die Loader nehmen die höchste Version). Jeder Spieler bekommt das Handbuch einmal, je nach
+`guide.giveBook`:
 
 * `ON_JOIN`: beim ersten Betreten der Welt,
 * `ON_FIRST_CATCH_OR_CRAFT`: mit dem ersten gefangenen Betta oder dem ersten hergestellten Bettacraft-Item,
@@ -271,7 +276,8 @@ Ist das Inventar voll, landet das Buch vor deinen Füßen, und 60 Sekunden lang 
 Exemplar: Stelle es aus einem Buch und Betta-Pellets her, oder bitte einen Operator um
 `/guideme give <Spieler> bettacraft:guide`.
 
-Ohne GuideME erklärt sich jedes Bettacraft-Item im Tooltip (Umschalt halten) und in JEI.
+Mit ausgeschaltetem Handbuch (<Setting key="features.compat.guideme"/>) erklärt sich jedes Bettacraft-Item weiter im Tooltip
+(Umschalt halten) und in JEI.
 
 Auf **Fabric** ist das Handbuch ein Buch einer anderen Mod mit denselben Seiten: **Patchouli** auf Minecraft 1.21.1,
 **Modonomicon** auf 1.21.11, 26.1.2, 26.2 und 26.3 (Patchouli gibt es dafür nicht als Release). Dort erscheinen die Szenen dieses

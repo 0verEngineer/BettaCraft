@@ -10,3 +10,6 @@ runFabricClient -Psmoketestfabric
 runClient -Psmoketestm842 -Pm842parts=viewers -Prei
 runFabricClient -Psmoketestm842 -Pm842parts=viewers -Poverlays
 runFabricClient -Psmoketestm842 -Pm842parts=viewers -Prei
+# M85: every handbook page compiled at the title screen and in the world, English and German; a page error GuideME logs fails it
+runClient -Psmoketestm85 -Pm85parts=guide
+runFabricClient -Psmoketestm85 -Pm85parts=guide
