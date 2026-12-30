@@ -933,8 +933,9 @@ tasks.register('verifyFabricJar') {
     // has to be compiled for the check)
     def devSources = [file('src/dev/java'), rootProject.file('neoforge/src/dev/java')] // 26.x: no devstubs (own GameTest annotations)
     def jarName = "${mod_id}-fabric-${minecraft_version}-${project.mod_version}.jar".toString()
-    // M85 (M97): the embedded jars of gradle/embedded-libs.json (Loom's file name: <module>-<version>.jar under META-INF/jars)
-    def embedded = embeddedLibs.names().collect { n -> def l = embeddedLibs.lib(n); [name: l.name, file: "${l.module}-${l.version}.jar".toString(), sha256: l.sha256, version: l.version] }
+    // M85 (M97): the embedded jars of gradle/embedded-libs.json (Loom keeps the file name under META-INF/jars: CurseMaven
+    // <slug>-<project>-<file>.jar, a GitHub release <module>-<version>.jar)
+    def embedded = embeddedLibs.names().collect { n -> def l = embeddedLibs.lib(n); [name: l.name, file: (l.source == 'cursemaven' ? "${l.slug}-${l.curseforgeProject}-${l.fileId}.jar" : "${l.module}-${l.version}.jar").toString(), sha256: l.sha256, version: l.version] }
     inputs.file(rootProject.file('gradle/embedded-libs.json'))
     inputs.file(jarFile)
     devSources.each { inputs.dir(it) }
