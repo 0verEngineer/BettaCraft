@@ -55,7 +55,8 @@ What the pump can find:
   evaporate (what is dissolved stays behind). The level is a share of the dug water; no water blocks are added or removed.
   Below <Setting key="ponds.lowLevelBelow"/> % the water is bad for the animals.
 * **Frost:** below 0 °C the open surface **freezes over** (real ice on the water); under the ice the water stays liquid, but
-  no oxygen comes in. A heated pond thaws again.
+  no oxygen comes in. A heated pond thaws again. Floating [pond plants](plants/pond_plants.md) on the surface come off as items
+  when it freezes.
 * **Water quality and nitrate:** the animals foul the water; the pump itself, a multiblock filter, the open surface and the
   **plants** clean it. A small pond with few fish does without a filter for a while: a 6 x 6 x 2 pond with four small fish
   keeps good water for about seven weeks without one (with a two-chamber multiblock filter almost four times as long); rain and
@@ -83,7 +84,9 @@ predator; spawn eggs, buckets, tubs, bags, breeding and spawners still work; <Se
 * **Feeding:** throw food into the water: the fish that eat it take it, the hungriest first. A tank feeder on a block right
   above the open water feeds the pond at its feeding times.
 * **Breeding** (<Setting key="features.ponds.breeding"/>): a fit pair at its breeding temperature gets ready over the days (faster among
-  plants) and the young hatch right away among the plants; the genetics are those of the tank breeding.
+  plants) and the young hatch right away among the plants; the genetics are those of the tank breeding. The animals tab of the
+  pond menu lists the animals by species; click a species for its **population limit**, as in the
+  [tank menu](aquarium/menu.md) (<Setting key="features.breeding.populationLimit"/>).
 * The intake of the pump sucks in fry now and then; an **intake sponge** (right-click the pump with it) protects them.
 
 ## Aquarium plants and corals in a pond

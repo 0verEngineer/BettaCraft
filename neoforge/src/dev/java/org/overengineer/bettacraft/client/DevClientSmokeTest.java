@@ -235,6 +235,8 @@ final class DevClientSmokeTest {
     private static final boolean M84_ONLY = Boolean.getBoolean("bettacraft.smoketest.m84only"); // M84: windows, food maker, larva tub, work bench
     private static final boolean M841_ONLY = Boolean.getBoolean("bettacraft.smoketest.m841only"); // M84.1: bench shapes, aquarist food making, handbook, Create flange
     private static DevClientSmokeM841 m841;
+    private static final boolean M85_ONLY = Boolean.getBoolean("bettacraft.smoketest.m85only"); // M85: handbook page errors, population limit, aquarist, ice
+    private static DevClientSmokeM85 m85;
     private static final boolean M842_ONLY = Boolean.getBoolean("bettacraft.smoketest.m842only"); // M84.2: salt, plain water, top-up, food message, doors
     private static DevClientSmokeM842 m842;
     private static DevClientSmokeM84 m84;
@@ -396,6 +398,8 @@ final class DevClientSmokeTest {
             if (!created && screen instanceof TitleScreen) {
                 created = true;
                 Minecraft mc = Minecraft.getInstance();
+                // M85: the handbook pages compiled outside a world first (GuideME's datapack reload for the recipes)
+                if (M85_ONLY && DevClientSmokeM85.parts().contains("guide")) DevClientSmokeM85.titleCheck();
                 GameRules rules = new GameRules();
                 rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
                 rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -640,6 +644,16 @@ final class DevClientSmokeTest {
                     LOGGER.info("[smoketest] client world test finished (M80.5 only)");
                     LOGGER.info(m805.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M80.5 (" + m805.problems() + " problems)");
                     m805 = null;
+                    mc.stop();
+                }
+                return;
+            }
+            if (M85_ONLY) {
+                if (ticks == 60) m85 = new DevClientSmokeM85();
+                if (m85 != null && m85.tick()) {
+                    LOGGER.info("[smoketest] client world test finished (M85 only)");
+                    LOGGER.info(m85.problems() == 0 ? "[smoketest] PASSED" : "[smoketest] FAILED: M85 (" + m85.problems() + " problems)");
+                    m85 = null;
                     mc.stop();
                 }
                 return;

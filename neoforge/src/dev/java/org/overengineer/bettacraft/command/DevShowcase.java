@@ -240,6 +240,7 @@ public final class DevShowcase {
             TankBlockEntity c = tank(level, at, 2, 2, 2, 0F, true);
             betta(level, c, v.example(), false);
             betta(level, c, v.example(), true);
+            c.getTank().setGroupLimit("betta", 6); // M85: a population limit per species (the menu shows it at the species)
             name(level, at, de("variety.bettacraft." + v.id()));
             at = at.east(2 + GAP);
         }
