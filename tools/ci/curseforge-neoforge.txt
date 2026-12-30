@@ -4,6 +4,7 @@
 jade(optional)
 guideme(optional)
 jei(optional)
+roughly-enough-items(optional)
 the-one-probe(optional)
 wthit-forge(optional)
 fish-of-thieves(optional)

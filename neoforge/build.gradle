@@ -1139,6 +1139,9 @@ configurations {
     devRuntimeClasspath.extendsFrom localRuntime
 }
 
+// M84.2: no EMI for this Minecraft version: its plugin (shared with 1.21.1) is left out
+sourceSets.main.java { exclude 'org/overengineer/bettacraft/compat/emi/**', 'org/overengineer/bettacraft/neoforge/compat/EmiNeoForgePlugin.java' }
+
 repositories {
     // Optional integrations (compileOnly; only loaded at runtime in dev)
     exclusiveContent {
@@ -1148,6 +1151,11 @@ repositories {
     exclusiveContent {
         forRepository { maven { name = 'BlameJared (JEI)'; url = 'https://maven.blamejared.com' } }
         filter { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' }
+    }
+    // M84.2: Cloth's basic-math (the geometry types of REI's API) for the REI plugin
+    exclusiveContent {
+        forRepository { maven { name = 'shedaniel'; url = 'https://maven.shedaniel.me/' } }
+        filter { includeGroup 'me.shedaniel.cloth' }
     }
     // Better Fish Tanks is only published on CurseForge
     exclusiveContent {
@@ -1175,6 +1183,12 @@ dependencies {
     if (!project.hasProperty('noGuideme')) localRuntime "maven.modrinth:guideme:${guideme_version}"
     // JEI (optional): information pages. Not for GameTests, not with -PnoJei.
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    // M84.2: REI and EMI (their plugins in compat/rei and compat/emi, shared with Fabric; registered on NeoForge by the annotated
+    // subclasses in neoforge/compat). Only compileOnly; in dev from run/rei-mods (-Prei) and run/emi-mods (-Pemi)
+    compileOnly("maven.modrinth:rei:${rei_neoforge_version}") { transitive = false }
+    compileOnly("maven.modrinth:architectury-api:${architectury_neoforge_version}") { transitive = false }
+    if (project.findProperty("emi_neoforge_version")) compileOnly("maven.modrinth:emi:${project.property("emi_neoforge_version")}") { transitive = false }
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
     if (!project.hasProperty('noJei') && !gameTests) localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
     // The One Probe and WTHIT (M8, optional): same information as the Jade plugin. M21: no longer on the run classpath by
@@ -1335,6 +1349,8 @@ idea {
 //   -Pcompare : run/compare-mods (M36: DragN's Just Bettas + GeckoLib + TerraBlender of ATM10AA) for runClient and runServer:
 //               only to compare the size of our bettas with theirs (the M36 client smoke puts one of theirs next to ours);
 //               never in the jar, the repo or the README
+//   -Prei     : <runRoot>/rei-mods (REI with Architectury and Cloth Config) for runClient (M84.2: our REI plugin on NeoForge;
+//               no EMI for this Minecraft version; the viewer smokes, e.g. -Psmoketestm842 -Pm842parts=viewers)
 //   -Pfcb     : <runRoot>/fcb-mods (M80.5: Fast Craft Book from CurseForge) for runClient: its recipe book takes a JEI category only
 //               with a transfer handler; the client smoke -Psmoketestm805 checks the book's transfer into the food maker and crucible
 //   -Ppipes   : <runRoot>/pipe-mods (M61: Modern Dynamics from Modrinth, pinned in m59's list) for runClient, runServer and
@@ -1367,6 +1383,8 @@ def extraMods = [
         [dir: rootProject.file(runRoot + '/compare-mods'), on: project.hasProperty('compare'), tasks: ['runClient', 'runServer']],
         // M80.5: Fast Craft Book (CurseForge, the author's own mod): its book uses our JEI transfer handlers (client only)
         [dir: rootProject.file(runRoot + '/fcb-mods'), on: project.hasProperty('fcb'), tasks: ['runClient']],
+        // M84.2: REI (with Architectury and Cloth Config), the recipe viewer besides JEI (client only; no EMI for this version)
+        [dir: rootProject.file(runRoot + '/rei-mods'), on: project.hasProperty('rei'), tasks: ['runClient']],
         // M84: Dark Mode Everywhere (of ATM10AA): it darkens textured GUI draws; the M84 smoke photographs our windows with it
         [dir: rootProject.file(runRoot + '/darkmode-mods'), on: project.hasProperty('darkmode'), tasks: ['runClient']],
         [dir: rootProject.file(runRoot + '/integration-mods'), on: integration, tasks: ['runClient', 'runServer', 'runGameTestServer']],
@@ -1676,7 +1694,7 @@ tasks.register('runMultiplayerTest') {
         // Create, Create Aeronautics and Sable on the server and both clients (a tank turns on a bearing, DevSmokeMP)
         def mpCreate = project.hasProperty('create')
         // M52d: the groups of this branch's run root (run/<minecraft>/...; the list named the 1.21.1 folders under run/)
-        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'fcb-mods', 'darkmode-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
+        ['shader-mods', 'power-mods', 'aquatic-mods', 'biome-mods', 'storage-mods', 'create-mods', 'quest-mods', 'map-mods', 'perf-mods', 'kubejs-mods', 'facade-mods', 'pipe-mods', 'compare-mods', 'fcb-mods', 'rei-mods', 'darkmode-mods', 'integration-mods', 'zoo-mods', 'local-mods'].collect { runRoot + '/' + it }.each { d ->
             (rootProject.file(d).listFiles() ?: []).findAll { it.name.endsWith('.jar') }.each { j ->
                 ['mods', 'client1/mods', 'client2/mods'].each { m ->
                     def dst = new File(runDir, "${m}/${j.name}")

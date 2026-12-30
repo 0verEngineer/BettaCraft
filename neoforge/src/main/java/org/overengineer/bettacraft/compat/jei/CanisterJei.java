@@ -17,8 +17,8 @@ import org.overengineer.bettacraft.registry.ModItems;
  * M84.2 (F21 a): the water canister and bottles in JEI: for each water a full canister and an empty bottle give a bottle of it, an
  * empty canister and a bottle of it give the canister with 250 mB (the crafting recipe is a special one JEI does not list).
  */
-final class CanisterJei implements IRecipeCategory<CanisterBottleInfo> {
-    static final RecipeType<CanisterBottleInfo> TYPE = RecipeType.create(BettaCraft.MOD_ID, "canister_bottles", CanisterBottleInfo.class);
+public final class CanisterJei implements IRecipeCategory<CanisterBottleInfo> {
+    public static final RecipeType<CanisterBottleInfo> TYPE = RecipeType.create(BettaCraft.MOD_ID, "canister_bottles", CanisterBottleInfo.class);
     private final IDrawable icon;
     private final IDrawable arrow;
 

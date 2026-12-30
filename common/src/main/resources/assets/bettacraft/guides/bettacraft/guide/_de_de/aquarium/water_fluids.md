@@ -58,7 +58,8 @@ speist er es (Einstellung <Setting key="features.liveFood.plainWater"/>).
   Sumpfwasser zum Nachfüllen und für Süßwasserbecken, Salzwasser für den Wasserwechsel eines Meerwasserbeckens.
 
 Die Flasche bekommt immer das Wasser des Kanisters: klares Wasser, Sumpfwasser oder Salzwasser, nie gemischt
-(Einstellung <Setting key="features.liveFood.canisterBottles"/>).
+(Einstellung <Setting key="features.liveFood.canisterBottles"/>). JEI, REI und EMI zeigen alle sechs Wege auf ihrer Seite
+**Wasserkanister und Flaschen**.
 
 ![Ein abgestellter Wasserkanister](../images/canister_placed.png)
 
