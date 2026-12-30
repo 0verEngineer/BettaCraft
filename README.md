@@ -129,21 +129,21 @@ Install it on client and dedicated server. Every version has the same content, i
 every branch gets every new feature and fix. Worlds load within their Minecraft version (old Bettacraft versions are
 migrated); they do not move between Minecraft versions.
 
-| Minecraft | Java | NeoForge | Fabric | Handbook (NeoForge / Fabric) | Branch |
+| Minecraft | Java | NeoForge | Fabric | Handbook | Branch |
 |---|---|---|---|---|---|
-| 1.21.1 (main version, ATM10) | 21 | 21.1.200+ | Loader 0.16.1+, Fabric API 0.116+ | GuideME / Patchouli | `master` |
-| 1.21.11 | 21 | 21.11.40+ | Loader 0.18+, Fabric API 0.141+ | GuideME / Modonomicon | `1.21.11` |
-| 26.1.2 (Fabric also 26.1 and 26.1.1) | 25 | 26.1.2.100+ | Loader 0.19.0+, Fabric API 0.155+ | GuideME / Modonomicon | `26.1.2` |
-| 26.2 | 25 | 26.2.0.95+ | Loader 0.19.2+, Fabric API 0.161+ | GuideME (alpha) / Modonomicon | `26.2` |
-| 26.3 | 25 | 26.3.0.113+ | Loader 0.19.4+, Fabric API 0.166+ | GuideME (alpha) / Modonomicon | `26.3` |
+| 1.21.1 (main version, ATM10) | 21 | 21.1.200+ | Loader 0.16.1+, Fabric API 0.116+ | GuideME, built in | `master` |
+| 1.21.11 | 21 | 21.11.40+ | Loader 0.18+, Fabric API 0.141+ | GuideME, built in | `1.21.11` |
+| 26.1.2 | 25 | 26.1.2.100+ | Loader 0.19.0+, Fabric API 0.155+ | GuideME, built in | `26.1.2` |
+| 26.2 | 25 | 26.2.0.95+ | Loader 0.19.2+, Fabric API 0.161+ | GuideME (alpha), built in | `26.2` |
+| 26.3 | 25 | 26.3.0.113+ | Loader 0.20.0+, Fabric API 0.166+ | GuideME (alpha), built in | `26.3` |
 
 The Fabric minimums are tested: the GameTests, the server and client smoke tests and the production runs with the
 official jars pass with exactly that Fabric Loader and Fabric API (`-PexactFabricVersions`, see "Building from source").
 
 | Loader | Required mods | Optional |
 |---|---|---|
-| NeoForge | none | GuideME (handbook), JEI, REI, EMI, Jade, The One Probe, WTHIT, ... |
-| Fabric | Fabric API, Forge Config API Port | Patchouli or Modonomicon (handbook), Mod Menu (config screen), Jade, WTHIT, The One Probe, JEI, REI, EMI, FTB Quests, ... |
+| NeoForge | none (GuideME for the handbook is built in) | JEI, REI, EMI, Jade, The One Probe, WTHIT, ... |
+| Fabric | Fabric API, Forge Config API Port (GuideME-Fabric for the handbook is built in) | Mod Menu (config screen), Jade, WTHIT, The One Probe, JEI, REI, EMI, FTB Quests, ... |
 
 On Fabric, items and fluids go through Fabric's transfer API (pipes and tanks of Fabric tech mods) and energy through Team
 Reborn Energy; the configs are the same TOML files and keys (Forge Config API Port). Since 26.1, trades are data
@@ -159,7 +159,7 @@ CHANGELOG section):
   version. A glowing pipe cover gives no light on Fabric.
 - **1.21.11:** no 1.21.11 version of Create, AE2, Refined Storage, KubeJS, the power mods of ATM10, Cable Facades, Better
   Fish Tanks, Fintastic, Naturalist, Critters and Companions, Regions Unexplored, Twilight Forest and EMI; The One Probe is
-  NeoForge only. The Modonomicon book shows the tank shapes and the animals of the GuideME scenes as items.
+  NeoForge only.
 - **26.1.2:** no version of Create, Mekanism (and Mekanism Covers), Flux Networks, Industrial Foregoing, Farmer's Delight,
   Fintastic, Naturalist, Critters and Companions, Alex's Caves, Cataclysm, Deeper and Darker, Fish Eggs, Oh The Biomes
   We've Gone and EMI; AE2, KubeJS, Aquaculture and Cable Facades are NeoForge only.
@@ -175,7 +175,7 @@ CHANGELOG section):
 
 | Mod | What you get |
 |---|---|
-| [GuideME](https://modrinth.com/mod/guideme) (NeoForge), Patchouli (Fabric 1.21.1), Modonomicon (Fabric 1.21.11 and 26.x) | the in-game handbook (given once per player, see `guide.giveBook`) |
+| [GuideME](https://modrinth.com/mod/guideme) (NeoForge), [GuideME-Fabric](https://www.curseforge.com/minecraft/mc-mods/guideme-fabric) (Fabric) | the in-game handbook (given once per player, see `guide.giveBook`); **built into the jar** (jar in jar, LGPL-3.0, see "Licence"), a newer copy of a modpack is used instead |
 | [JEI](https://modrinth.com/mod/jei), [REI](https://modrinth.com/mod/rei), [EMI](https://modrinth.com/mod/emi) (both loaders) | information pages for every Bettacraft item; crucible, food maker and fertilizer maker recipes; the **+** fills the food maker and the crucible from your inventory (also from Fast Craft Book's book) |
 | [Jade](https://modrinth.com/mod/jade), [The One Probe](https://modrinth.com/mod/the-one-probe), [WTHIT](https://modrinth.com/mod/wthit) | aquarium (its name as the title; terrarium air and water quality, sneak for glass and style, temperature, water, animals, nest, filters, warnings), betta behind the glass (type, sex, health, hunger, stage, genes), filter and cabinet. The One Probe needs its probe for the extended view; with several overlay mods only the first shows them, see `compat.overlayProvider` |
 | Better Fish Tanks | its fish bag puts animals into and takes them out of Bettacraft aquariums (through the tank menu's bag button, not through the glass); bettas live in its tanks |
@@ -195,7 +195,7 @@ CHANGELOG section):
 | Biome mods (Regions Unexplored, Oh The Biomes We've Gone, Biomes O' Plenty, Twilight Forest, ...) | their swamps, rivers, mangroves, lush caves and warm oceans get the wild animals, net catches, fishing loot and corals of their vanilla counterparts (biome tags `#bettacraft:*_waters`, `#bettacraft:coral_reef_biomes`) |
 | Sodium, Iris | supported (water and miniatures render correctly, also with shaders; the tank water is lit smoothly, tested with Complementary Reimagined and Unbound, BSL and MakeUp) |
 
-Without a handbook mod every Bettacraft item explains itself in its tooltip (hold Shift). See "What is missing where"
+With the handbook switched off (`features.compat.guideme`) every Bettacraft item still explains itself in its tooltip (hold Shift). See "What is missing where"
 above for the integrations of each loader and Minecraft version.
 
 ## Getting started
@@ -208,7 +208,7 @@ above for the integrations of each loader and Minecraft version.
 5. Outside warm biomes add a heater (in the interior or in an external filter) and feed every day with betta pellets
    or mosquito larvae, or place a feeder on top.
 
-The handbook (GuideME, Patchouli or Modonomicon) and the JEI / REI / EMI pages explain everything else.
+The handbook (GuideME, built in) and the JEI / REI / EMI pages explain everything else.
 
 ## Configuration
 
@@ -457,7 +457,7 @@ branch (see Requirements); `master` is 1.21.1 with Java 21, the 26.x branches ne
 py tools/assetgen/readme_media.py       # run/screenshots -> docs/images (stills, GIF and WebP animations)
 # -PshowcaseWorld=<name> (buildShowcase), -PmediaSource=<world> -PmediaWorld=<copy> -Pmediaparts=room,extras,showcase,m58
 
-./gradlew :fabric:build         # the Fabric jar (+ the handbook book converted from the GuideME pages, verifyFabricJar)
+./gradlew :fabric:build         # the Fabric jar (with GuideME-Fabric embedded, verifyFabricJar)
 ./gradlew runFabricGameTest     # Fabric GameTests (the shared GameTest classes)
 ./gradlew runFabricServer -Psmoketest           # Fabric server smoke
 ./gradlew runFabricClient -Psmoketestfabric     # Fabric background client with smoke scenes (run-fabric/screenshots)
@@ -468,7 +468,7 @@ py tools/assetgen/readme_media.py       # run/screenshots -> docs/images (stills
 ./gradlew runFabricGameTest -Pfabric_loader_version=<min> -Pfabric_api_version=<min> -PexactFabricVersions
 ```
 
-Leave optional mods out of the NeoForge dev runtime with `-PnoJade`, `-PnoJei`, `-PnoGuideme` and `-PnoCompat`; add The One
+Leave optional mods out of the NeoForge dev runtime with `-PnoJade`, `-PnoJei` and `-PnoCompat` (GuideME is always there, it is embedded); add The One
 Probe and WTHIT with `-Ptop` and `-Pwthit` (config `compat.overlayProvider` picks which overlay shows the Bettacraft
 lines; AUTO = only the first of Jade, WTHIT, The One Probe). Fabric has its own dev mod groups in `run-fabric/<group>`:
 `-Poverlays` (Jade, JEI, WTHIT, The One Probe), `-Prei`, `-Pemi`, `-Pfabricintegration` (Refined Storage, JourneyMap,
@@ -478,7 +478,8 @@ Xaero's Minimap and World Map, FTB Chunks), `-Pshaders` (Sodium, Iris, Sodium Ex
 render mods of the ATM packs) put the map, shader and performance mods into the run; `-Psmoketestm53` checks the users tab,
 the waypoints in every map mod, the tank interior and every animal from six sides with them. Textures, models and the logo come
 from the procedural generator in `tools/assetgen` (Python, see its README); the generated files are committed, so the
-Gradle build does not need Python. The Fabric handbook is converted at build time from the GuideME pages (`tools/guide`).
+Gradle build does not need Python. The handbook is the GuideME guide on both loaders; the embedded GuideME jars are pinned with
+their SHA-256 in `gradle/embedded-libs.json` and checked by `checkEmbeddedLibs` and the jar checks.
 
 Development-only code (smoke tests, the showcase world, GameTests) lives in the source set `neoforge/src/dev` (Fabric:
 `fabric/src/dev`, which also compiles the shared GameTests): every `run*` task loads it, the jars do not contain it.

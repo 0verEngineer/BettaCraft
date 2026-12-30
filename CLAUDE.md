@@ -15,7 +15,7 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
 | `common/src/test` | JUnit tests (genetics, chemistry, lang completeness, config labels, ids, handbook generator `guide/GuideGen` + `GuideGenTest`, `GuidePagesTest`); compiled in common, run by the neoforge module |
 | `common/accesstransformer.cfg` | the vanilla members NeoForge's AT opens and common uses (compile only) |
 | `neoforge/src/main` | the NeoForge mod: entry point `neoforge/BettaCraftNeoForge`, platform implementation, capabilities, NeoForge event glue (`*NeoForgeEvents`), datagen, baked models, JEI/REI/EMI/Jade/WTHIT/TOP/GuideME/Create compat (REI/EMI/JEI/Jade/WTHIT/TOP shared with Fabric); jar = common + neoforge |
-| `fabric/` | the Fabric mod (Loom): `fabric/BettaCraftFabric` (entry point), `FabricPlatform`, `FabricRegistration`, `FabricNetwork`, `FabricCapabilities`/`FabricTransfer` (transfer API, TR Energy), `FabricGameEvents` + `mixin/` (NeoForge events), `FabricWorld` (spawns, loot), `FabricConditions`, client `FabricClientPlatform`/`FabricDynamicModel`/`FabricModels`; dev: `fabric/src/dev` (smoke, GameTest runner, stubs in `src/devstubs`); handbook converter `tools/guide` |
+| `fabric/` | the Fabric mod (Loom): `fabric/BettaCraftFabric` (entry point), `FabricPlatform`, `FabricRegistration`, `FabricNetwork`, `FabricCapabilities`/`FabricTransfer` (transfer API, TR Energy), `FabricGameEvents` + `mixin/` (NeoForge events), `FabricWorld` (spawns, loot), `FabricConditions`, client `FabricClientPlatform`/`FabricDynamicModel`/`FabricModels`; dev: `fabric/src/dev` (smoke, GameTest runner, stubs in `src/devstubs`) |
 | `neoforge/src/dev` | development-only source set, merged into the mod in every `gradlew run*` task but never in the jar: smoke scenes `DevSmoke*` / `DevClientSmoke*`, the showcase world (`command/DevShowcase`), GameTests (`gametest/`) and their template |
 | `tools/assetgen` | procedural textures, models, sounds, logo, handbook image crops, README media (Python, `py` launcher with PIL + numpy); outputs are committed |
 | `modpack/` | files for modpack makers, not in the jar: FTB Quests chapter (made by `tools/modpack/ftbquests_chapter.py`), KubeJS example; `gradlew modpackZip` |
@@ -79,7 +79,9 @@ writes in German; code, comments, commits, README and CHANGELOG are English, the
   targets to features; datagen gives every recipe a `bettacraft:feature` condition (`FeatureCondition`), loot modifiers a
   `bettacraft:feature` loot condition, the trader offers, net tables and spawn rules check `Features`. Old flat keys are
   moved once by `FeatureMigration` before the common config loads.
-- **Handbook** (GuideME): `assets/bettacraft/guides/bettacraft/guide/` (en) and `_de_de/` (de), images in
+- **Handbook** (GuideME, M85: embedded on both loaders, NeoForge GuideME from Maven Central, Fabric GuideME-Fabric; jar in jar,
+  version + SHA-256 in `gradle/embedded-libs.json`, `gradle/embedded-libs.gradle`: `checkEmbeddedLibs`, `LICENSE-<name>` notices;
+  our tags, deep navigation and mixins in `neoforge/compat/guideme` compiled into both jars): `assets/bettacraft/guides/bettacraft/guide/` (en) and `_de_de/` (de), images in
   `guide/images/` cropped from smoke screenshots by `tools/assetgen/guide_images.py`. Obtaining sections, profiles and
   species tables are generated from the game data: sources in `sources/` (`WildTables`, `TraderOffers`, `Sources`),
   page catalogue in `common/src/test/.../guide/GuideGen`, then `gradlew updateGuide`.
@@ -210,7 +212,7 @@ py -I tools/ci/test_modrinth.py                   # M74: Modrinth release payloa
   Cloth Config) and `-Pemi` (`run/emi-mods`) for `runClient` put REI / EMI on NeoForge too (EMI exists only for 1.21.1); `-Psmoketestm842
   -Pm842parts=viewers` checks the canister page of every loaded viewer (`RecipeViewerCanisterChecks`). The public
   events for scripts are in `api/event` (posted by `api/ApiEvents`). Leave runtime mods out
-  with `-PnoJade`, `-PnoJei`, `-PnoGuideme`, `-PnoCompat`; add `-Ptop`, `-Pwthit`. `-Pbackground` makes a plain
+  with `-PnoJade`, `-PnoJei`, `-PnoCompat` (GuideME is embedded, always there); add `-Ptop`, `-Pwthit`. `-Pbackground` makes a plain
   `runClient` a background window.
 - **Optional integration suite** (M42, never part of `build`/`check` or the normal `runGameTestServer`): `gradlew
   integrationTests --no-configuration-cache` (or any run task with `-Pintegration`) switches on every group above that we
@@ -280,11 +282,11 @@ Build: ModDevGradle (common in NeoForm mode, neoforge) + Fabric Loom (fabric), t
 Fabric on 1.21.1 (this branch). Gradle 9.9.1 with the daemon on JDK 25 (`gradle/gradle-daemon-jvm.properties`, needed by
 Fabric Loom 1.19.4; the game still targets Java 21):
 ```
-./gradlew :fabric:build                                    # Fabric jar (+ Patchouli book from the GuideME pages, verifyFabricJar)
+./gradlew :fabric:build                                    # Fabric jar (GuideME-Fabric embedded, verifyFabricJar)
 ./gradlew runFabricGameTest --no-configuration-cache       # Fabric GameTests (shared classes; -Pgametests=<prefix>; with mod groups below)
 ./gradlew runFabricServer -Psmoketest --no-configuration-cache
 ./gradlew runFabricClient -Psmoketestfabric --no-configuration-cache   # background client: M11 + M13 scenes, run-fabric/screenshots
-./gradlew runFabricClient -Psmoketestbook -Poverlays|-Prei|-Pemi --no-configuration-cache   # handbook (Patchouli) en+de + recipe viewer
+./gradlew runFabricClient -Psmoketestm85 -Pm85parts=guide --no-configuration-cache   # M85: every handbook page compiled (title screen + world, en+de); a page error fails (also runClient)
 ./gradlew prodFabricServer -Psmoketest / prodFabricClient -Psmoketestfabric   # production (intermediary) runs with official jars
 ./gradlew prodFabricClient -Pforeground                  # the production client as a normal window (not in the background), to play it with the mouse
 ./gradlew fabricMultiplayerTest --no-configuration-cache   # Fabric server + two background clients (Dev1, Dev2)
@@ -298,12 +300,13 @@ Fabric Loom 1.19.4; the game still targets Java 21):
   Lib, Naturalist, Fish of Thieves + YACL, Critters and Companions + GeckoLib, Architectury, MidnightLib, Cloth Config),
   `-Pquests` (FTB Quests, Library, Teams from FTB's maven; the chapter of `modpack/` is copied into the run).
 - Fabric differences: config by Forge Config API Port (same TOML files and keys), Mod Menu for the screen; transfer API
-  items/fluids (81 droplets = 1 mB) and Team Reborn Energy instead of capabilities; the handbook is a **Patchouli** book
-  converted at build time from the GuideME pages (`tools/guide`, single source: edit the GuideME pages only); recipe
+  items/fluids (81 droplets = 1 mB) and Team Reborn Energy instead of capabilities; the handbook is the same GuideME guide
+  (M85: GuideME-Fabric embedded; the NeoForge-only page `equipment/drive_adapter.md` is left out of the Fabric jar and the links
+  to it become text, `processResources`); recipe
   conditions and NeoForge ingredient types of our data are converted at build time (`fabricData`), biome / loot
   modifiers come from code (`fabric/FabricWorld`); NeoForge events by Fabric callbacks and mixins (`fabric/mixin`).
   Jade/JEI/WTHIT/TOP/REI/EMI plugins are shared (`neoforge/compat/{jade,jei,wthit,top,rei,emi}` compiled into both jars; M84.2: REI and
-  EMI find them on NeoForge through the annotated subclasses in `neoforge/compat`, on Fabric through the entry points). Integrations that exist only on NeoForge (Create, AE2, KubeJS, GuideME, Aquaculture,
+  EMI find them on NeoForge through the annotated subclasses in `neoforge/compat`, on Fabric through the entry points). Integrations that exist only on NeoForge (Create, AE2, KubeJS, Aquaculture,
   Fintastic, Cable Facades) stay NeoForge-only. Blocks whose behaviour depends on the block entity (stone cabinets,
   covered pipes) implement `platform/PositionalBlock`; Fabric has no light by position (a glowing pipe cover does not
   emit light there).
