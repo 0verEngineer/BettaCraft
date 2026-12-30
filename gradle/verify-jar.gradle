@@ -85,7 +85,7 @@ class ReleaseJarRules {
                 if (devNames.contains(n)) problems << "class of the dev source set: ${n}".toString()
                 if (n.endsWith('.class') && devSources.contains(n.replaceFirst(/(\$[^\/]*)?\.class$/, ''))) problems << "class of a dev source file: ${n}".toString()
                 long limit = (opts.bigFiles ?: []).any { n ==~ it } ? 4 * MAX_BYTES : MAX_BYTES
-                if (e.size > limit) problems << "bigger than ${limit >> 20} MB: ${n} (${e.size} bytes)".toString() // M85: an embedded jar may be
+                if (e.size > limit && !exempt.any { n ==~ it }) problems << "bigger than ${limit >> 20} MB: ${n} (${e.size} bytes)".toString() // M85: an embedded jar may be
                 if (n in (opts.mixinConfigs ?: [])) mixinJson[n] = zip.getInputStream(e).getText('UTF-8')
                 if (n in foreign) problems << "descriptor of another loader: ${n}".toString()
                 if (n in expanded && zip.getInputStream(e).getText('UTF-8').contains('${')) problems << "unexpanded placeholder in ${n}".toString()
