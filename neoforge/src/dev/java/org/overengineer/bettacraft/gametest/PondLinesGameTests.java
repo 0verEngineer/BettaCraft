@@ -448,7 +448,7 @@ public final class PondLinesGameTests {
                 "the roles from its lines: " + be.role(Direction.WEST) + " " + be.role(Direction.UP));
         h.assertTrue(d.filters().contains(head), "its filter works: " + d.filters());
         CompoundTag saved = be.saveCustomOnly(level.registryAccess());
-        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == 3 && saved.getCompoundOrEmpty("pond").getByteArray("faces").orElse(new byte[0]).length == 6, "saved as version 3: " + saved.getCompoundOrEmpty("pond"));
+        h.assertTrue(saved.getCompoundOrEmpty("pond").getIntOr("v", 0) == org.overengineer.bettacraft.pond.PondData.VERSION && saved.getCompoundOrEmpty("pond").getByteArray("faces").orElse(new byte[0]).length == 6, "saved as the current version: " + saved.getCompoundOrEmpty("pond"));
         // the return cut off: still counted by the M72 rule (the supply line touches the filter) until a role is set
         level.setBlock(h.absolutePos(new BlockPos(9, 4, 3)), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         settle(h);

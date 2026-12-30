@@ -70,7 +70,7 @@ public final class PondMenuView {
 
     /** One animal of the pond as the animals tab lists it. */
     public record Animal(UUID id, String typeKey, String name, boolean betta, String sex, String stage, float health, float satiation, float hp,
-                         boolean sick, int generation, boolean big, int marks) {
+                         boolean sick, int generation, boolean big, int marks, String group) {
         public Component displayName() {
             return name.isEmpty() ? Component.translatable(typeKey) : Component.literal(name);
         }
@@ -97,6 +97,13 @@ public final class PondMenuView {
     public int[] faces = new int[6], faceLanes = new int[6];
     /** M74: the M72 rule still holds for this pump (an older world, no role set yet). */
     public boolean legacyLines;
+    /** M85 (2, F8 b): the population limits of the pond by group and whether the switch is on. */
+    public final java.util.Map<String, Integer> limits = new java.util.HashMap<>();
+    public boolean limitOn;
+
+    public int limit(String key) {
+        return limits.getOrDefault(key, -1);
+    }
 
     // ------------------------------------------------------------------ server
 
@@ -174,9 +181,14 @@ public final class PondMenuView {
             CompoundTag a = animal(e);
             int m = org.overengineer.bettacraft.tank.menu.StatusMarks.of(e, live, level.getGameTime()); // M82.1
             if (m != 0) a.putByte("marks", (byte) m);
+            a.putString("pg", org.overengineer.bettacraft.tank.PopulationLimit.key(e)); // M85 (2)
             inh.add(a);
         }
         out.put("inhabitants", inh);
+        out.putBoolean("limit_on", org.overengineer.bettacraft.tank.PopulationLimit.on()); // M85 (2, F8 b)
+        CompoundTag lims = new CompoundTag();
+        d.groupLimits().forEach(lims::putInt);
+        out.put("limits", lims);
         out.put("breeding", lines(breedingLines(be, live)));
         out.put("devices", lines(deviceLines(be, dev)));
         int[] faces = new int[6], lanes = new int[6];
@@ -467,9 +479,12 @@ public final class PondMenuView {
             CompoundTag a = il.getCompoundOrEmpty(i);
             inh.add(new Animal(org.overengineer.bettacraft.util.NbtCompat.getUUID(a, "id"), a.getStringOr("type", ""), a.getStringOr("name", ""), a.getBooleanOr("betta", false), a.getStringOr("sex", ""), a.getStringOr("stage", ""),
                     a.getFloatOr("health", 0f), a.getFloatOr("sat", 0f), a.getFloatOr("hp", 0f), a.getBooleanOr("sick", false), a.getIntOr("gen", 0), a.getBooleanOr("big", false),
-                    a.getByteOr("marks", (byte) 0) & 0xFF));
+                    a.getByteOr("marks", (byte) 0) & 0xFF, a.getStringOr("pg", "")));
         }
         v.inhabitants = List.copyOf(inh);
+        v.limitOn = t.getBooleanOr("limit_on", false); // M85
+        CompoundTag lims = t.getCompoundOrEmpty("limits");
+        for (String k : lims.keySet()) v.limits.put(k, lims.getIntOr(k, 0));
         v.breeding = readLines(t.getListOrEmpty("breeding"));
         v.devices = readLines(t.getListOrEmpty("devices"));
         int[] faces = t.getIntArray("faces").orElse(new int[0]), lanes = t.getIntArray("face_lanes").orElse(new int[0]); // M74

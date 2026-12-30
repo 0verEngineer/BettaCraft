@@ -177,7 +177,9 @@ public final class ForeignNests {
         int made = 0;
         int females = 0;
         double chance = p.breeding().sex() == ForeignProfile.Sex.TEMPERATURE ? EggSex.femaleChance(p.breeding().nestPivot(), tsp) : 0.5;
-        for (int i = 0; i < Math.min(eggs, room); i++) {
+        int hatching = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, live, ForeignBreeding.youngKey(mother.getType(), p), Math.min(eggs, room)); // M85 (2)
+        int limited = Math.min(eggs, room) - hatching;
+        for (int i = 0; i < hatching; i++) {
             Vec3 spot = inTank(t, at.add((rnd.nextDouble() - 0.5) * 0.2, 0, (rnd.nextDouble() - 0.5) * 0.2), at);
             Entity y = ForeignBreeding.spawnYoung(level, c, mother.getType(), p, genes, genes, spot, rnd);
             if (y == null) continue;
@@ -194,7 +196,7 @@ public final class ForeignNests {
         } else {
             TankCare.log(level, c, "log.bettacraft.foreign.hatched", "@" + mother.getType().getDescriptionId(), String.valueOf(made));
         }
-        if (made < eggs) TankCare.log(level, c, "log.bettacraft.turtle.hatch_crowded", String.valueOf(eggs - made));
+        if (made + limited < eggs) TankCare.log(level, c, "log.bettacraft.turtle.hatch_crowded", String.valueOf(eggs - made - limited));
         org.overengineer.bettacraft.api.ApiEvents.born(level, c, org.overengineer.bettacraft.api.ApiEvents.id(mother.getType()), made, true, true, false); // M32 part d
         c.markTankChanged();
         return made;

@@ -52,7 +52,7 @@ import org.overengineer.bettacraft.tank.TankInhabitants;
  * chests hold fewer of than his stock ({@link AquaristEntity#foodStock}, 16 by default, 4 to 64 in his menu), counting what already
  * ripens on the bench, cooks in his furnaces or runs in a food maker;</li>
  * <li><b>how</b>, down to the raw materials: Bettacraft's crafting recipes for cultures, salt water and hay infusions (crafted at the
- * food bench; never any other recipe), the culture jars put on the bench, the food makers beside it, the furnace and smoker recipes
+ * food bench; M85 (F19 e): also the Minecraft recipes of their ingredients, never a recipe of another mod), the culture jars put on the bench, the food makers beside it, the furnace and smoker recipes
  * (empty furnaces and smokers within {@link #FURNACE_RADIUS} of his workplace, fuel from his chests), and bottles and buckets filled
  * at a water source near the bench (swamp or salt water by the biome, as a player gets it);</li>
  * <li><b>what is missing</b> (M84.1 point 12, {@link FoodMissing}): per food, what the closest way to make it lacks (two ways
@@ -293,12 +293,24 @@ public final class AquaristCook {
         List<Oven> ovens = ovens(level, npc);
         List<FoodMakerBlockEntity> makers = new ArrayList<>();
         int places = 0;
+        List<String> full = new ArrayList<>();
+        java.util.Set<BlockPos> local = new java.util.HashSet<>(FoodBenchBlock.area(level, FoodBenchBlock.group(level, bench.getFirst())));
         for (BlockPos p : AquaristFood.area(level, npc, bench)) { // M84.2: every food maker within range of his workplace
-            if (level.getBlockEntity(p) instanceof FoodMakerBlockEntity m && m.current(level) == null && makerEmpty(m)) makers.add(m);
+            if (!(level.getBlockEntity(p) instanceof FoodMakerBlockEntity m) || m.current(level) != null) continue;
+            if (makerEmpty(m)) makers.add(m);
+            else if (AquaristFood.leftoversFit(level, npc, m)) {
+                // M85 (6): he empties it first; the leftovers of a maker at the bench (taken out before he crafts) he may use at once
+                makers.add(m);
+                if (local.contains(p)) for (int i = 0; i < FoodMakerBlockEntity.INPUTS; i++) {
+                    ItemStack s = m.items().getStackInSlot(i);
+                    if (!s.isEmpty()) inv.entries.add(new Inv.Entry(s.copy(), false));
+                }
+            } else FoodMissing.add(full, FoodMissing.entry("item:" + CookRecipes.id(m.getBlockState().getBlock().asItem()), List.of(Set.of("key:chest_room"))));
         }
         if (Features.enabled(Feature.CULTURE_JARS)) for (BlockPos b : bench) if (AquaristFood.freePlace(level, b) && CultureJarsBlock.supports(level, b)) places += CultureJarsBlock.MAX_JARS;
         Ctx ctx = new Ctx(level, npc, inv, ovens, makers, water(level, npc, bench), places);
         ctx.canisters.putAll(canisterBottles(level, npc)); // M84.2 (F20 e)
+        for (String f : full) FoodMissing.add(ctx.plan.missing, f);
         for (BlockPos b : bench) if (level.getBlockEntity(b.above()) instanceof CultureJarsBlockEntity j && !j.jars().isEmpty()) ctx.jarsOnBench++;
         ctx.plan.water = ctx.water;
         for (Oven o : ovens) if (o.own() && o.ready()) ctx.plan.collect.add(o.pos());

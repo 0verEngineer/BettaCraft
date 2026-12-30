@@ -99,6 +99,7 @@ public final class HerpBreeding {
                 continue;
             }
             if (f.nestTarget() == null) {
+                if (org.overengineer.bettacraft.tank.PopulationLimit.full(live, t, org.overengineer.bettacraft.tank.PopulationLimit.herpKey(f.species(), f.variety()))) continue; // M85 (2)
                 if (!room(live, t, f.species(), f.species().eggsMax())) {
                     if (c.logDue("turtle_crowded:" + f.species().id(), now, 24000)) TankCare.log(level, c, "log.bettacraft.turtle.too_crowded", TankCare.nameArg(f));
                     continue;
@@ -272,6 +273,8 @@ public final class HerpBreeding {
             return 0;
         }
         int inCups = 0;
+        java.util.Map<String, Integer> limitRoom = new java.util.HashMap<>(); // M85 (2): what each group may still hatch
+        java.util.Map<String, Integer> limitLost = new java.util.LinkedHashMap<>();
         for (int i = 0; i < k.eggs; i++) {
             boolean isFemale = r.nextDouble() < female;
             int variety = s.pureVarieties() ? k.motherVariety : r.nextBoolean() ? k.motherVariety : k.fatherVariety;
@@ -279,6 +282,13 @@ public final class HerpBreeding {
             if (morph) variety = s.wildVarieties() + r.nextInt(s.varieties().size() - s.wildVarieties()); // part c: a new morph
             double weight = s.stock() * 0.1;
             if (live.size() + females + males >= maxEntities || stock + weight > cap + 1e-6) continue;
+            String group = org.overengineer.bettacraft.tank.PopulationLimit.herpKey(s, variety);
+            int left = limitRoom.computeIfAbsent(group, g -> org.overengineer.bettacraft.tank.PopulationLimit.room(live, t, g));
+            if (left <= 0) {
+                limitLost.merge(group, 1, Integer::sum);
+                continue;
+            }
+            limitRoom.put(group, left - 1);
             if (!water && inCups >= cups.size()) continue; // M56: no water and every cup taken: the rest dry up
             HerpEntity y = ModEntities.herp(s).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
             if (y == null) continue;
@@ -302,7 +312,12 @@ public final class HerpBreeding {
             if (isFemale) females++;
             else males++;
         }
-        int lost = k.eggs - females - males;
+        int limited = 0;
+        for (var e : limitLost.entrySet()) {
+            org.overengineer.bettacraft.tank.PopulationLimit.lost(level, c, e.getKey(), e.getValue());
+            limited += e.getValue();
+        }
+        int lost = k.eggs - females - males - limited;
         if (s.tadpoles()) TankCare.log(level, c, "log.bettacraft.herp.tadpoles", "@" + s.translationKey(), String.valueOf(females + males));
         if (inCups > 0) TankCare.log(level, c, "log.bettacraft.terrarium_plant.tadpoles_in_bromeliads", String.valueOf(inCups)); // M56
         else TankCare.log(level, c, "log.bettacraft.turtle.hatched", "@" + s.translationKey(), String.valueOf(females + males), String.valueOf(females),

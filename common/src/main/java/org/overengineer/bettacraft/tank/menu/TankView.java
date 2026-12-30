@@ -265,6 +265,22 @@ public final class TankView {
         return !v.climate.hasLand() && v.waterMb < v.minInsertMb && v.climate.maxWater < 0;
     }
     public final List<Inhabitant> inhabitants = new ArrayList<>();
+    /** M85 (2): the population group of each inhabitant (same order as {@link #inhabitants}). */
+    public final List<String> inhabitantGroups = new ArrayList<>();
+    /** M85 (2): the population limits of the tank by group, and whether the switch is on (the menu shows the limit only then). */
+    public final java.util.Map<String, Integer> limits = new java.util.HashMap<>();
+    public boolean limitOn;
+
+    /** M85 (2): the population group of an inhabitant ("" if not known). */
+    public String groupOf(java.util.UUID id) {
+        for (int i = 0; i < inhabitants.size() && i < inhabitantGroups.size(); i++) if (inhabitants.get(i).uuid().equals(id)) return inhabitantGroups.get(i);
+        return "";
+    }
+
+    /** M85 (2): the limit of a group (-1: none). */
+    public int limit(String key) {
+        return limits.getOrDefault(key, -1);
+    }
     public final List<LogLine> log = new ArrayList<>();
     public long gameTime;
     /** Breeding tab content ({@link org.overengineer.bettacraft.tank.TankBreeding#describe}). */
@@ -1383,9 +1399,15 @@ public final class TankView {
                         fv != null ? round(fv[0]) : 1F, fv != null ? round(fv[1]) : 1F, fv != null && fv[2] > 0, e instanceof Bucketable, BettaGenome.DEFAULT, BettaGenotype.homozygous(BettaGenome.DEFAULT), hp, 1F, 0,
                         false, 0F, false);
             }
-            inh.add(i.withMarks(StatusMarks.of(e, live, level.getGameTime())).save()); // M82.1
+            CompoundTag it = i.withMarks(StatusMarks.of(e, live, level.getGameTime())).save(); // M82.1
+            it.putString("pg", org.overengineer.bettacraft.tank.PopulationLimit.key(e)); // M85 (2)
+            inh.add(it);
         }
         out.put("inhabitants", inh);
+        out.putBoolean("limit_on", org.overengineer.bettacraft.tank.PopulationLimit.on()); // M85 (2)
+        CompoundTag lims = new CompoundTag();
+        t.groupLimits().forEach(lims::putInt);
+        out.put("limits", lims);
         out.putInt("adults", TankInhabitants.countAdults(live));
         out.putInt("hard_cap", TankInhabitants.hardCap(t.systemBlocks()));
         TankInhabitants.Stocking st = TankInhabitants.breakdown(live, t);
@@ -1652,7 +1674,13 @@ public final class TankView {
         v.bagMb = t.getLongOr("bag_mb", 0L);
         v.minInsertMb = t.getLongOr("min_insert", 0L);
         ListTag inh = t.getListOrEmpty("inhabitants");
-        for (int i = 0; i < inh.size(); i++) v.inhabitants.add(Inhabitant.load(inh.getCompoundOrEmpty(i)));
+        for (int i = 0; i < inh.size(); i++) {
+            v.inhabitants.add(Inhabitant.load(inh.getCompoundOrEmpty(i)));
+            v.inhabitantGroups.add(inh.getCompoundOrEmpty(i).getStringOr("pg", "")); // M85 (2)
+        }
+        v.limitOn = t.getBooleanOr("limit_on", false);
+        CompoundTag lims = t.getCompoundOrEmpty("limits");
+        for (String k : lims.keySet()) v.limits.put(k, lims.getIntOr(k, 0));
         v.adults = t.getIntOr("adults", 0);
         v.hardCap = t.getIntOr("hard_cap", 0);
         v.stock = t.getDoubleOr("stock", 0d);

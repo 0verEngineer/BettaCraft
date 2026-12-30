@@ -22,7 +22,8 @@ import org.overengineer.bettacraft.crafting.RecipeCompat;
 /**
  * M84.1 (point 5): the recipes the aquarist's food making ({@link AquaristCook}) knows, read from the game's recipes in a plain form
  * (the only place that touches the recipe API, which differs between Minecraft versions): crafting recipes of Bettacraft whose result
- * is a culture, a salt water bottle or food (never any other recipe), and the furnace and smoker recipes. This branch's API: the
+ * is a culture, a salt water bottle or food, M85 (F19 e) the Minecraft crafting recipes of their ingredients (never a recipe of another
+ * mod), and the furnace and smoker recipes. This branch's API: the
  * server's recipe manager, the placement info for the ingredients, the result by assembling.
  */
 public final class CookRecipes {
@@ -34,23 +35,91 @@ public final class CookRecipes {
     /** A furnace ({@code smoker = false}) or smoker recipe: one item in, its result out after {@code ticks}. */
     public record Cook(Identifier id, Ingredient input, ItemStack result, int ticks, boolean smoker) {}
 
-    static List<Craft> crafts(ServerLevel level, java.util.function.Predicate<ItemStack> wanted) {
+    private static final java.util.Map<Object, Object[]> CACHE = new java.util.WeakHashMap<>();
+
+    /**
+     * The crafting recipes of Bettacraft whose result {@code wanted} takes, and (M85, F19 e) every crafting recipe of Minecraft whose result
+     * one of them could need: an ingredient of those recipes, of the food maker recipes or of a furnace recipe that makes food or such
+     * an ingredient, again down to the raw materials (sugar of sugar cane, bone meal of bones, bottles of glass, bowls of planks).
+     * Recipes of other mods never. Two Minecraft recipes that undo each other (a storage block and its items) are left out.
+     */
+    /**
+     * The crafting recipes of Bettacraft whose result {@code wanted} takes, and (M85, F19 e) every crafting recipe of Minecraft whose result
+     * one of them could need: an ingredient of those recipes, of the food maker recipes or of a furnace recipe that makes food or such
+     * an ingredient, again down to the raw materials (sugar of sugar cane, bone meal of bones, bottles of glass, bowls of planks).
+     * Recipes of other mods never. Two Minecraft recipes that undo each other (a storage block and its items) are left out.
+     */
+    public static List<Craft> crafts(ServerLevel level, java.util.function.Predicate<ItemStack> wanted) {
+        boolean vanillaOn = org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.AQUARIST_VANILLA_RECIPES);
         List<Craft> out = new ArrayList<>();
+        List<Craft> vanilla = new ArrayList<>();
         for (RecipeHolder<CraftingRecipe> h : RecipeCompat.byType(RecipeCompat.manager(level), RecipeType.CRAFTING)) {
             Identifier id = h.id().identifier();
-            if (!id.getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID)) continue;
+            boolean ours = id.getNamespace().equals(org.overengineer.bettacraft.BettaCraft.MOD_ID);
+            if (!ours && !id.getNamespace().equals("minecraft")) continue;
             ItemStack result;
             try {
                 result = h.value().assemble(CraftingInput.EMPTY);
             } catch (RuntimeException e) {
                 continue; // a special recipe that needs its input
             }
-            if (result.isEmpty() || !wanted.test(result)) continue;
+            if (result.isEmpty() || ours && !wanted.test(result)) continue;
             List<Ingredient> ings = new ArrayList<>(h.value().placementInfo().ingredients());
-            if (!ings.isEmpty()) out.add(new Craft(id, ings, result.copy()));
+            if (ings.isEmpty()) continue;
+            (ours ? out : vanilla).add(new Craft(id, ings, result.copy()));
+        }
+        out.sort(java.util.Comparator.comparing(c -> c.id().toString()));
+        if (vanillaOn) out.addAll(vanillaFor(level, out, vanilla));
+        return out;
+    }
+
+    /** M85 (F19 e): the Minecraft recipes of {@code vanilla} that make something {@code ours}, the food makers or the furnaces could need. */
+    static List<Craft> vanillaFor(ServerLevel level, List<Craft> ours, List<Craft> vanilla) {
+        java.util.Set<Item> need = new java.util.HashSet<>();
+        for (Craft c : ours) for (Ingredient i : c.ingredients()) addItems(need, i);
+        for (var h : org.overengineer.bettacraft.food.FoodMakerBlockEntity.recipes(RecipeCompat.manager(level)))
+            for (var si : h.value().ingredients()) addItems(need, si.ingredient());
+        List<Cook> cooks = cooks(level);
+        List<Craft> picked = new ArrayList<>();
+        java.util.Set<Craft> left = new java.util.LinkedHashSet<>(vanilla);
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Cook c : cooks) {
+                if ((need.contains(c.result().getItem()) || AquaristWork.isTankFood(c.result())) && addItems(need, c.input())) changed = true;
+            }
+            for (java.util.Iterator<Craft> it = left.iterator(); it.hasNext(); ) {
+                Craft c = it.next();
+                if (!need.contains(c.result().getItem())) continue;
+                it.remove();
+                picked.add(c);
+                for (Ingredient i : c.ingredients()) addItems(need, i);
+                changed = true;
+            }
+        }
+        // a storage block and its items (bone block and bone meal, hay bale and wheat): neither way, they only undo each other
+        List<Craft> out = new ArrayList<>();
+        for (Craft r : picked) {
+            boolean undone = false;
+            for (Craft r2 : vanilla) {
+                if (r2 == r) continue;
+                boolean intoIngredient = false;
+                for (Ingredient i : r.ingredients()) if (i.test(r2.result())) intoIngredient = true;
+                if (!intoIngredient) continue;
+                boolean ofResult = true;
+                for (Ingredient i : r2.ingredients()) if (!i.test(r.result())) ofResult = false;
+                if (ofResult) undone = true;
+            }
+            if (!undone) out.add(r);
         }
         out.sort(java.util.Comparator.comparing(c -> c.id().toString()));
         return out;
+    }
+
+    private static boolean addItems(java.util.Set<Item> into, Ingredient i) {
+        boolean added = false;
+        for (ItemStack s : RecipeCompat.stacks(i)) added |= into.add(s.getItem());
+        return added;
     }
 
     static List<Cook> cooks(ServerLevel level) {

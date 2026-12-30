@@ -49,7 +49,28 @@ public final class CritterLife {
      */
     public record Env(float quality, boolean qualityEnabled, float temp, int bettas, double hiding, int cap,
                       Map<CritterSpecies.Group, Double> breed, boolean air, boolean hunting, double salinity, double saltSpeed, double oxygenShortage,
-                      double ph, double tds, double co2, org.overengineer.bettacraft.config.ServerConfig.CareMode care) {
+                      double ph, double tds, double co2, org.overengineer.bettacraft.config.ServerConfig.CareMode care, Map<CritterSpecies, Integer> limits) {
+        /** Without population limits. */
+        public Env(float quality, boolean qualityEnabled, float temp, int bettas, double hiding, int cap,
+                   Map<CritterSpecies.Group, Double> breed, boolean air, boolean hunting, double salinity, double saltSpeed, double oxygenShortage,
+                   double ph, double tds, double co2, org.overengineer.bettacraft.config.ServerConfig.CareMode care) {
+            this(quality, qualityEnabled, temp, bettas, hiding, cap, breed, air, hunting, salinity, saltSpeed, oxygenShortage, ph, tds, co2, care, Map.of());
+        }
+
+        /** M85 (2): the same conditions with population limits per species (absent: none). */
+        public Env withLimits(Map<CritterSpecies, Integer> l) {
+            return new Env(quality, qualityEnabled, temp, bettas, hiding, cap, breed, air, hunting, salinity, saltSpeed, oxygenShortage, ph, tds, co2, care, l);
+        }
+
+        /** M85 (2): how many more of the species may be bred (its limit minus the living ones; no limit: a large number). */
+        public int room(List<Critter> list, CritterSpecies s) {
+            Integer lim = limits.get(s);
+            if (lim == null) return Integer.MAX_VALUE / 2;
+            int n = 0;
+            for (Critter c : list) if (c.alive() && c.species == s) n++;
+            return Math.max(0, lim - n);
+        }
+
         /** M25 part b: with CO2 dosing, normal care. */
         public Env(float quality, boolean qualityEnabled, float temp, int bettas, double hiding, int cap,
                    Map<CritterSpecies.Group, Double> breed, boolean air, boolean hunting, double salinity, double saltSpeed, double oxygenShortage,
@@ -125,6 +146,15 @@ public final class CritterLife {
         public int berried;
         /** M49: Amano females that let their larvae out. */
         public int larvae;
+        /** M85 (2): the young that did not hatch because of a population limit, per species. */
+        public final Map<CritterSpecies, int[]> limitLost = new EnumMap<>(CritterSpecies.class);
+
+        int cutToLimit(int n, List<Critter> list, CritterSpecies s, Env env) {
+            int room = env.room(list, s);
+            if (n <= room) return n;
+            limitLost.computeIfAbsent(s, k -> new int[1])[0] += n - room;
+            return room;
+        }
 
         void born(Critter c) {
             born.add(c);
@@ -275,7 +305,7 @@ public final class CritterLife {
                 it.remove();
                 r.hatchedClutches.add(o);
                 int room = env.cap() - alive(list);
-                int n = Math.min(o.count, Math.max(0, room));
+                int n = r.cutToLimit(Math.min(o.count, Math.max(0, room)), list, CritterSpecies.APPLE_SNAIL, env); // M85 (2)
                 for (int i = 0; i < n; i++) {
                     CritterGenes g = o.mother != null && o.father != null
                             ? CritterGenes.cross(o.mother, o.father, CritterSpecies.APPLE_SNAIL.loci().length, rnd) : CritterGenes.WILD;
@@ -479,7 +509,7 @@ public final class CritterLife {
                             c.father = null;
                         } else if (s.breeding() == CritterSpecies.Breeding.PAIR_BERRIED && c.eggs >= s.eggDays()) {
                             int n = s.broodMin() + rnd.nextInt(s.broodMax() - s.broodMin() + 1);
-                            n = Math.min(n, Math.max(0, env.cap() - alive));
+                            n = r.cutToLimit(Math.min(n, Math.max(0, env.cap() - alive)), list, s, env); // M85 (2)
                             for (int i = 0; i < n; i++) {
                                 list.add(young(c, c.father != null ? c.father : c.genes, ids, rnd, r));
                                 alive++;
@@ -492,7 +522,7 @@ public final class CritterLife {
                         }
                         continue;
                     }
-                    if (alive >= env.cap() || rate <= 0) continue;
+                    if (alive >= env.cap() || rate <= 0 || env.room(list, s) <= 0) continue; // M85 (2): no brood at the population limit
                     if (s.breeding() == CritterSpecies.Breeding.PAIR_CLUTCH && !env.air()) continue;
                     if (AmanoLarvae.hasLarvae(s) && !AmanoLarvae.matesIn(env.salinity())) continue; // M49: the Amanos mate in fresh water
                     Critter male = mate(list, c, rnd);
@@ -510,7 +540,7 @@ public final class CritterLife {
                     if (c.berried()) {
                         if (c.eggs >= s.eggDays()) {
                             int n = s.broodMin() + rnd.nextInt(s.broodMax() - s.broodMin() + 1);
-                            n = Math.min(n, Math.max(0, env.cap() - alive));
+                            n = r.cutToLimit(Math.min(n, Math.max(0, env.cap() - alive)), list, s, env); // M85 (2)
                             for (int i = 0; i < n; i++) {
                                 list.add(young(c, c.genes, ids, rnd, r));
                                 alive++;
@@ -520,16 +550,16 @@ public final class CritterLife {
                         }
                         continue;
                     }
-                    if (alive >= env.cap() || rate <= 0 || rnd.nextDouble() >= 1 - Math.exp(-rate * days)) continue;
+                    if (alive >= env.cap() || rate <= 0 || env.room(list, s) <= 0 || rnd.nextDouble() >= 1 - Math.exp(-rate * days)) continue;
                     c.eggs = 0;
                     r.berried++;
                 }
                 case SELF -> {
-                    if (alive >= env.cap() || rate <= 0) continue;
+                    if (alive >= env.cap() || rate <= 0 || env.room(list, s) <= 0) continue;
                     if (rnd.nextDouble() >= 1 - Math.exp(-rate * days)) continue;
                     Critter other = mate(list, c, rnd);
                     int n = s.broodMin() + rnd.nextInt(s.broodMax() - s.broodMin() + 1);
-                    n = Math.min(n, Math.max(0, env.cap() - alive));
+                    n = r.cutToLimit(Math.min(n, Math.max(0, env.cap() - alive)), list, s, env); // M85 (2)
                     for (int i = 0; i < n; i++) {
                         list.add(young(c, other != null ? other.genes : c.genes, ids, rnd, r));
                         alive++;

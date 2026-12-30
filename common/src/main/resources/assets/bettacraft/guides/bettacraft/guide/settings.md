@@ -859,6 +859,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Beautiful wild colours | `features.breeding.wildColors` | true |
 | Magnifier | `features.breeding.magnifier` | true |
 | Filters suck in young animals | `features.breeding.fryIntake` | true |
+| Population limit per species | `features.breeding.populationLimit` | true |
 | Tank interior | `features.interior.enabled` | true |
 | Path finding in the interior | `features.interior.pathfinding` | true |
 | Clean up removed interiors | `features.interior.cleanup` | true |
@@ -1012,6 +1013,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Aquarist tops up the water | `features.aquaristNpc.topUp` | true |
 | Aquarist washes out filters | `features.aquaristNpc.filterMulm` | true |
 | Aquarist uses the plant trimmings | `features.aquaristNpc.plantFood` | true |
+| Aquarist crafts basic ingredients | `features.aquaristNpc.vanillaRecipes` | true |
 | Aquarist needs fish bags | `features.aquaristNpc.bags` | true |
 | Ponds | `features.ponds.enabled` | true |
 | Weather and seasons | `features.ponds.nature` | true |
