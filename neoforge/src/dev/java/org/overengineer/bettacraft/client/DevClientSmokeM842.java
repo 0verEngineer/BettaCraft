@@ -243,12 +243,14 @@ final class DevClientSmokeM842 {
             var cv = org.overengineer.bettacraft.config.ServerConfig.LIVE_FOOD_BOTTLE_DAPHNIA_CHANCE;
             double was = cv.get();
             cv.set(1.0);
+            // the plain water bottle of the click before may have brought daphnia too (2 %, F9): only these 8 fills count
+            int daphniaBefore = count(p, ModItems.DAPHNIA.get());
             p.setShiftKeyDown(true);
             for (int i = 0; i < 8; i++) org.overengineer.bettacraft.world.SwampWaterEventsHandlers.onRightClickItem(
                     new org.overengineer.bettacraft.platform.event.PlayerInteractEvent.RightClickItem(p, InteractionHand.MAIN_HAND));
             p.setShiftKeyDown(false);
             cv.set(was);
-            int swamp = count(p, ModItems.SWAMP_WATER_BOTTLE.get()), daphnia = count(p, ModItems.DAPHNIA.get());
+            int swamp = count(p, ModItems.SWAMP_WATER_BOTTLE.get()), daphnia = count(p, ModItems.DAPHNIA.get()) - daphniaBefore;
             LOGGER.info("[smoketest] M84.2 swamp: 8 sneaking fills -> {} swamp water, {} daphnia", swamp, daphnia);
             if (swamp != 8 || daphnia != 8) problem("8 fills from one stack: " + swamp + " swamp water, " + daphnia + " daphnia");
         }));
