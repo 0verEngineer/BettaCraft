@@ -223,6 +223,7 @@ public final class ForeignBreeding {
                 }
             }
             var entry = org.overengineer.bettacraft.tank.BreedingOverview.entry(en.getKey().getDescriptionId(), males, females, young);
+            org.overengineer.bettacraft.tank.BreedingOverview.limitCond(entry, live, c.getTank(), BuiltInRegistries.ENTITY_TYPE.getKey(en.getKey()).toString()); // M85
             org.overengineer.bettacraft.tank.BreedingOverview.cond(entry, p.breeding().sexed() ? "pair" : "pair_two",
                     p.breeding().sexed() ? males > 0 && females > 0 : adults >= 2);
             org.overengineer.bettacraft.tank.BreedingOverview.cond(entry, "ready_two", ready >= 2);
@@ -241,6 +242,9 @@ public final class ForeignBreeding {
         for (LivingEntity e : list) if (ready(e, p)) ready.add(e);
         if (ready.size() < 2) return;
         String why = blocked(level, c, p);
+        // M85 (2): no new brood at the population limit of the animal's group or of its young's
+        if (why == null && (org.overengineer.bettacraft.tank.PopulationLimit.full(level, c.getTank(), org.overengineer.bettacraft.tank.PopulationLimit.key(ready.get(0)))
+                || org.overengineer.bettacraft.tank.PopulationLimit.full(level, c.getTank(), youngKey(ready.get(0).getType(), p)))) why = "population_limit";
         long now = level.getGameTime();
         // M39: a sexed profile needs a female and a male among the ready ones
         List<LivingEntity> females = new ArrayList<>(), males = new ArrayList<>();
@@ -298,6 +302,7 @@ public final class ForeignBreeding {
         int live = TankInhabitants.liveInhabitants(level, t).size();
         int room = Math.max(0, ServerConfig.getOr(ServerConfig.TANK_MAX_ENTITIES, 64) - live);
         int n = Math.min(room, b.youngMin() + (b.youngMax() > b.youngMin() ? rnd.nextInt(b.youngMax() - b.youngMin() + 1) : 0));
+        n = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, youngKey(mother.getType(), p), n); // M85 (2, F7 a)
         CompoundTag motherGenes = inherited(mother, p), fatherGenes = brood.getCompound("father");
         int made = 0;
         for (int i = 0; i < n; i++) {
@@ -310,6 +315,13 @@ public final class ForeignBreeding {
         TankCare.log(level, c, "log.bettacraft.foreign.young", TankCare.nameArg(mother), String.valueOf(made));
         org.overengineer.bettacraft.api.ApiEvents.born(level, c, org.overengineer.bettacraft.api.ApiEvents.id(mother.getType()), made, b.type() != ForeignProfile.Type.LIVEBEARER, true, false); // M32 part d
         c.markTankChanged();
+    }
+
+    /** M85 (2): the population group of the young of this profile (its offspring type, else the parent's type). */
+    public static String youngKey(EntityType<?> parentType, ForeignProfile p) {
+        var off = p.breeding().offspring();
+        EntityType<?> type = off != null ? BuiltInRegistries.ENTITY_TYPE.getOptional(off).orElse(parentType) : parentType;
+        return BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
     }
 
     /** A young of this profile in the tank (hatching, GameTests): the inherited keys from either parent, the profile's NBT. */

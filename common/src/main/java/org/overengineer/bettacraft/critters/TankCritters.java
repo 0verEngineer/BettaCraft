@@ -234,7 +234,8 @@ public final class TankCritters {
         for (Critter k : t.critters()) CritterMovement.step(k, terrain, rnd);
         // apple snails above the water line lay their clutch there
         for (Critter k : t.critters()) {
-            if (k.alive() && !k.climbOut && CritterMovement.laying(k, terrain) && k.onGlass() && Double.isFinite(terrain.surface()) && k.y > terrain.surface() + 0.005) {
+            if (k.alive() && !k.climbOut && CritterMovement.laying(k, terrain) && k.onGlass() && Double.isFinite(terrain.surface()) && k.y > terrain.surface() + 0.005
+                    && !org.overengineer.bettacraft.tank.PopulationLimit.full(List.of(), t, org.overengineer.bettacraft.tank.PopulationLimit.critterKey(k.species))) { // M85 (2)
                 CritterObject o = CritterLife.layClutch(k, t.nextCritterId(), rnd);
                 t.critterObjects().add(o);
                 TankCare.log(level, c, "log.bettacraft.clutch_laid", "@" + k.species.translationKey());
@@ -261,15 +262,27 @@ public final class TankCritters {
         // breeding stops at the limit of the tank, and when the stocking (fish + small animals) is at the hard cap
         int cap = maxPerTank();
         if (TankInhabitants.stocking(level, t) >= TankInhabitants.hardCap(t.systemBlocks()) - 1e-6) cap = Math.min(cap, alive(t));
-        CritterLife.Env env = env(t, adults, hiding(level, t), cap, Double.isFinite(terrain.airTop()));
+        CritterLife.Env env = env(t, adults, hiding(level, t), cap, Double.isFinite(terrain.airTop())).withLimits(limits(t)); // M85 (2)
         double[] pool = {t.critterFood()};
         CritterLife.Result r = CritterLife.step(t.critters(), t.critterObjects(), env, days, pool, life, t::nextCritterId);
         t.setCritterFood(pool[0]);
+        for (var e : r.limitLost.entrySet()) org.overengineer.bettacraft.tank.PopulationLimit.lost(level, c, org.overengineer.bettacraft.tank.PopulationLimit.critterKey(e.getKey()), e.getValue()[0]);
         afterLife(level, c, terrain, r, bettas, rnd);
         CritterBehaviour.step(level, c, env, days, life); // M81: snails pull in, shrimp moult, crayfish threaten
         BigCrayfish.step(level, c, days, life); // M29 part d: plants and fish
         c.setChanged();
         sync(level, c);
+    }
+
+    /** M85 (2): the population limits of the tank's small animals per species (empty with the switch off). */
+    public static java.util.Map<CritterSpecies, Integer> limits(TankData t) {
+        if (!org.overengineer.bettacraft.tank.PopulationLimit.on() || t.groupLimits().isEmpty()) return java.util.Map.of();
+        java.util.Map<CritterSpecies, Integer> out = new java.util.EnumMap<>(CritterSpecies.class);
+        for (CritterSpecies s : CritterSpecies.values()) {
+            int lim = t.groupLimit(org.overengineer.bettacraft.tank.PopulationLimit.critterKey(s));
+            if (lim >= 0) out.put(s, lim);
+        }
+        return out;
     }
 
     /**

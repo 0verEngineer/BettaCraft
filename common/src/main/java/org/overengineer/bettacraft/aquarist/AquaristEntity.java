@@ -1125,6 +1125,7 @@ public class AquaristEntity extends PathfinderMob {
         if (!(level() instanceof ServerLevel level) || tickCount % 20 != 0) return;
         AquaristArrival.check(level, this);
         if (isRemoved()) return;
+        wakeIfWrong(level);
         if (phase() == Phase.LEAVING) {
             if (leaveAt < 0) leaveAt = level.getGameTime() + 200;
             if (level.getGameTime() >= leaveAt) {
@@ -1170,6 +1171,25 @@ public class AquaristEntity extends PathfinderMob {
         if (isSleeping()) return "sleeping";
         if (unpaidDays > 0) return "unpaid";
         return current != null ? "working" : "idle";
+    }
+
+    /**
+     * M85 (4): he wakes up when he should not lie in bed. Vanilla saves the sleeping place and restores the pose when the chunk loads;
+     * his {@link SleepGoal} does not run by day then, so its stop() never came and he slept for ever (no work, no feeding). Checked every
+     * second: by day, not hired, without his bed or away from it he gets up.
+     */
+    public void wakeIfWrong(ServerLevel level) {
+        if (!isSleeping()) return;
+        String why = null;
+        if (phase() != Phase.HIRED) why = "not hired";
+        else if (bed == null) why = "no bed";
+        else if (workTime()) why = "day";
+        else if (getSleepingPos().map(p -> !p.equals(bed)).orElse(true)) why = "not his bed";
+        else if (!level.isLoaded(bed) || !level.getBlockState(bed).is(net.minecraft.tags.BlockTags.BEDS)) why = "bed gone";
+        if (why == null) return;
+        stopSleeping();
+        if (org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug) org.overengineer.bettacraft.debug.LogArea.AQUARIST.debug(
+                "aquarist {} woke up: {}", getUUID(), why);
     }
 
     /** Day for his work: 0:00 to 12:00 of the day (6 to 18 o'clock). */
@@ -1287,7 +1307,8 @@ public class AquaristEntity extends PathfinderMob {
     /** What he holds while he does a job (looks only; never dropped). M80.3 (F11): a water bottle for a small water change. */
     ItemStack tool(ServerLevel level, AquaristWork.Job job) {
         return switch (job.kind()) {
-            case FETCH_FOOD, TEND -> new ItemStack(ModItems.BETTA_PELLETS.get());
+            case FETCH_FOOD -> new ItemStack(ModItems.BETTA_PELLETS.get());
+            case TEND -> AquaristWork.tendTool(level, this, job); // M85 (F3 a): the food he gives, the scraper, the shears, or nothing
             case FETCH_WATER, CHANGE_WATER -> AquaristWork.inBottles(level, this, job)
                     ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
                     : new ItemStack(Items.WATER_BUCKET);
@@ -1436,6 +1457,12 @@ public class AquaristEntity extends PathfinderMob {
         }
 
         @Override
+        public void start() {
+            // M85 (1): a job left at the end of the day goes on with its tool in hand
+            if (current != null && level() instanceof ServerLevel level) setItemSlot(EquipmentSlot.MAINHAND, tool(level, current));
+        }
+
+        @Override
         public void tick() {
             if (level() instanceof ServerLevel level) workTick(level);
         }
@@ -1443,7 +1470,7 @@ public class AquaristEntity extends PathfinderMob {
         @Override
         public void stop() {
             getNavigation().stop();
-            if (current == null && jobs.isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY); // M85 (1): never a tool in hand off work (in bed it showed pellets)
         }
     }
 

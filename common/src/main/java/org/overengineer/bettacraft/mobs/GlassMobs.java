@@ -361,6 +361,7 @@ public final class GlassMobs {
         TankData t = c.getTank();
         List<Entity> live = TankInhabitants.liveInhabitants(level, t);
         if (live.size() >= ServerConfig.getOr(ServerConfig.TANK_MAX_ENTITIES, 64)) return null;
+        if (org.overengineer.bettacraft.tank.PopulationLimit.full(live, t, org.overengineer.bettacraft.tank.PopulationLimit.key(a))) return null; // M85 (2)
         double cap = TankInhabitants.hardCap(t.waterBlocks() + TerrariumAnimals.landBlocks(t));
         Entity made = a.getType().create(level);
         if (!(made instanceof Mob m)) {

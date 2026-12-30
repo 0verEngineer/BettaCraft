@@ -155,10 +155,12 @@ public final class TankmateBreeding {
         fry(level, c, bettas, mates, days);
         // M33 part b: breeding off: no spawning, the clutches, broods and pregnancies wait; a species whose feature is off rests
         if (!org.overengineer.bettacraft.config.Features.enabled(org.overengineer.bettacraft.config.Feature.BREEDING)) return;
-        boolean full = full(level, c, live);
+        boolean tankFull = full(level, c, live);
         caves(level, c, mates, now);
         for (var e : by.entrySet()) {
             if (!org.overengineer.bettacraft.config.Features.enabled(e.getKey().feature())) continue;
+            // M85 (2): a species at its population limit starts no new brood (running ones go on)
+            boolean full = tankFull || org.overengineer.bettacraft.tank.PopulationLimit.full(live, t, e.getKey().id());
             switch (e.getKey().breeding()) {
                 case GLASS_EGGS -> glassEggs(level, c, e.getKey(), e.getValue(), days, full);
                 case CAVE, ANEMONE -> cave(level, c, e.getKey(), e.getValue(), days, now, full); // M20: clownfish at their anemone
@@ -1251,6 +1253,7 @@ public final class TankmateBreeding {
         int room = Math.max(0, ServerConfig.getOr(ServerConfig.TANK_MAX_ENTITIES, 64) - live);
         int n = Math.min(Math.min(k.count, maxFry()), room);
         if (k.kind == Clutch.Kind.EGG_CASE) n = Math.min(n, bigRoom(level, c, k.species)); // M30 part c
+        n = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, k.species.id(), n); // M85 (2, F7 a)
         LifeStage stage = k.kind == Clutch.Kind.BOX ? LifeStage.JUVENILE : LifeStage.FRY;
         TankWaterVolume w = new TankWaterVolume(t);
         int made = 0;
@@ -1304,6 +1307,7 @@ public final class TankmateBreeding {
             int boxed = 0;
             // M30 part b: the pups of a big livebearer are born large and free (no breeding box), only as many as the size rule allows
             if (s.isLarge()) n = Math.min(n, bigRoom(level, c, s));
+            n = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, s.id(), n); // M85 (2, F7 a)
             if (t.breedingBox() && !s.seahorse() && !s.mouthbrooder() && !s.isLarge()) {
                 int inBox = boxFry(t);
                 boxed = Math.min(n, Math.max(0, boxCapacity() - inBox));

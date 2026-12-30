@@ -124,6 +124,7 @@ public final class FrogBreeding {
         TankData t = c.getTank();
         if (!TankmateBreeding.coolChangeRecent(level, t) || !breedingTemp(t) || !TankFrogs.hasAir(t)) return false;
         if (t.tadpoles().size() + eggs(t) >= maxTadpoles()) return false;
+        if (org.overengineer.bettacraft.tank.PopulationLimit.full(level, t, "dwarf_frog")) return false; // M85 (2)
         RandomSource r = level.getRandom();
         List<DwarfFrogEntity> females = new ArrayList<>(), males = new ArrayList<>();
         for (DwarfFrogEntity f : frogs) if (ready(f)) (f.isFemale() ? females : males).add(f);
@@ -217,6 +218,7 @@ public final class FrogBreeding {
             // the tadpoles hatch (as many as there is room for)
             t.frogSpawn().remove(s);
             int n = Math.min(s.count, Math.max(0, maxTadpoles() - t.tadpoles().size()));
+            n = org.overengineer.bettacraft.tank.PopulationLimit.cut(level, c, "dwarf_frog", n); // M85 (2)
             TankWaterVolume w = new TankWaterVolume(t);
             for (int i = 0; i < n; i++) {
                 Vec3 p = w.clamp(new Vec3(s.x + r.nextGaussian() * 0.15, s.y - 0.1 - r.nextDouble() * 0.25, s.z + r.nextGaussian() * 0.15), 0.08, 0.1, 0.06);

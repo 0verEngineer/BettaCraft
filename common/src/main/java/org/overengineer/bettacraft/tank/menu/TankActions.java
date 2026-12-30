@@ -67,6 +67,8 @@ public final class TankActions {
     public static final int POND_FACE_ROLE = 26;
     /** M84.2 (F5 e): the water target of the tank: value 1 = the level now (whole bottles, rounded up), 0 = automatic again. */
     public static final int SET_WATER_TARGET = 27;
+    /** M85 (2): the population limit of a group of animals: text = group key, value = the limit (below 0: none); modify. */
+    public static final int SET_GROUP_LIMIT = 28;
     /**
      * M79.6: flag on a take-out action ({@link #TAKE_OUT}, {@link #TAKE_CRITTER}, {@link #TAKE_CRITTER_ONE}) the player
      * confirmed in the question of {@link org.overengineer.bettacraft.tank.LastWater} (the last water of the tank).
@@ -170,6 +172,18 @@ public final class TankActions {
                     TankCare.log(player.serverLevel(), controller, mb < 0 ? "log.bettacraft.water_target.auto" : "log.bettacraft.water_target.set",
                             TankCare.nameArg(player), String.valueOf(mb));
                     controller.setChanged();
+                }
+            }
+            case SET_GROUP_LIMIT -> {
+                if (!modify) error = locked();
+                else if (org.overengineer.bettacraft.tank.PopulationLimit.on() && !p.text().isEmpty() && p.text().length() <= 128) {
+                    int lim = p.value() < 0 ? -1 : Math.min(p.value(), org.overengineer.bettacraft.tank.PopulationLimit.MAX);
+                    if (tank.groupLimit(p.text()) != lim) {
+                        tank.setGroupLimit(p.text(), lim);
+                        TankCare.log(player.serverLevel(), controller, lim < 0 ? "log.bettacraft.population_limit.cleared" : "log.bettacraft.population_limit.set",
+                                TankCare.nameArg(player), "@" + org.overengineer.bettacraft.tank.PopulationLimit.nameKey(p.text()), String.valueOf(lim));
+                        controller.setChanged();
+                    }
                 }
             }
             case RENAME_FISH -> {

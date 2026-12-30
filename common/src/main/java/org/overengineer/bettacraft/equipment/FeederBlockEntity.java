@@ -101,6 +101,16 @@ public class FeederBlockEntity extends BlockEntity implements MenuProvider {
         return n;
     }
 
+    /** M85 (F2 a): whether it would feed {@code tank} now: switched on and food in its slots or in the cabinets under the tank. */
+    public boolean canFeed(net.minecraft.world.level.Level level, TankBlockEntity tank) {
+        if (!active()) return false;
+        for (int i = 0; i < slots; i++) if (items.getStackInSlot(i).is(ModTags.BETTA_FOOD)) return true;
+        for (CabinetBlockEntity cab : org.overengineer.bettacraft.tank.TankEquipment.cabinets(level, tank)) {
+            for (int i = 0; i < cab.storage().getSlots(); i++) if (cab.storage().getStackInSlot(i).is(ModTags.BETTA_FOOD)) return true;
+        }
+        return false;
+    }
+
     /** The tank this feeder feeds (the one below it; the clip-on feeder: the one it hangs on). */
     @Nullable
     public TankBlockEntity tankBelow() {

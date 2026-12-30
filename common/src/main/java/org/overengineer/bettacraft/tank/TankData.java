@@ -121,6 +121,8 @@ public final class TankData {
     private long fillMark = -1L;
     /** M84.2 (F5 e): the water target set in the menu (mB; -1: automatic). */
     private long waterTarget = -1L;
+    /** M85 (2): the population limit per group of animals (key of {@link PopulationLimit}, at most that many; absent: no limit). */
+    private final java.util.Map<String, Integer> groupLimits = new java.util.TreeMap<>();
     /** M37: liquid fertilizer in the water (1 = the right level, 100 %; from {@code fertilizer.overdoseAt} overdosed). */
     private float fertilizer;
     /** M23: light settings of the tank: dimmer 0..100 %, daylight timer with on/off time (minutes of the day, 6:00 = 360). */
@@ -419,6 +421,15 @@ public final class TankData {
     public void setFillMark(long mb) { this.fillMark = mb < 0 ? -1L : mb; }
     public long waterTarget() { return waterTarget; }
     public void setWaterTarget(long mb) { this.waterTarget = mb < 0 ? -1L : mb; }
+    /** M85 (2): the limit of a group (-1: none). */
+    public int groupLimit(String key) { return groupLimits.getOrDefault(key, -1); }
+    /** M85 (2): sets the limit of a group (below 0: none; at most {@link PopulationLimit#MAX}). */
+    public void setGroupLimit(String key, int limit) {
+        if (key == null || key.isEmpty()) return;
+        if (limit < 0) groupLimits.remove(key);
+        else groupLimits.put(key, Math.min(limit, PopulationLimit.MAX));
+    }
+    public java.util.Map<String, Integer> groupLimits() { return java.util.Collections.unmodifiableMap(groupLimits); }
     // M25
     public float tds() { return tds; }
     public void setTds(float ppm) { this.tds = org.overengineer.bettacraft.chem.WaterChemistry.clampTds(ppm); }
@@ -643,6 +654,8 @@ public final class TankData {
         breakProtected = o.breakProtected;
         users.copyFrom(o.users); // M53
         aquaristAccess = o.aquaristAccess; // M51
+        groupLimits.clear(); // M85 (2): the parts of a split tank and a merged tank keep the limits
+        groupLimits.putAll(o.groupLimits);
         for (String k : o.aquaristWork.getAllKeys()) aquaristWork.putLong(k, o.aquaristWork.getLong(k));
         tankMode = o.tankMode; // M33.1: the parts of a split tank and a merged tank keep the type
         waterQuality = o.waterQuality;
@@ -929,6 +942,11 @@ public final class TankData {
         t.putLong("last_water_change", lastWaterChange);
         if (fillMark >= 0) t.putLong("fill_mark", fillMark); // M84.2
         if (waterTarget >= 0) t.putLong("water_target", waterTarget);
+        if (!groupLimits.isEmpty()) { // M85 (2), optional key (no schema step: absent = no limits)
+            CompoundTag gl = new CompoundTag();
+            groupLimits.forEach(gl::putInt);
+            t.put("group_limits", gl);
+        }
         // M25 (no schema step: absent = tap water)
         t.putFloat("tds", tds);
         t.putFloat("ph", ph);
@@ -1090,6 +1108,10 @@ public final class TankData {
         d.lastWaterChange = t.contains("last_water_change", Tag.TAG_ANY_NUMERIC) ? t.getLong("last_water_change") : -1L;
         d.fillMark = t.contains("fill_mark", Tag.TAG_ANY_NUMERIC) ? t.getLong("fill_mark") : -1L; // M84.2
         d.waterTarget = t.contains("water_target", Tag.TAG_ANY_NUMERIC) ? t.getLong("water_target") : -1L;
+        if (t.contains("group_limits", Tag.TAG_COMPOUND)) { // M85 (2)
+            CompoundTag gl = t.getCompound("group_limits");
+            for (String k : gl.getAllKeys()) d.setGroupLimit(k, gl.getInt(k));
+        }
         if (t.contains("tds", Tag.TAG_ANY_NUMERIC)) d.setTds(t.getFloat("tds")); // M25
         d.setPh(t.contains("ph", Tag.TAG_ANY_NUMERIC) ? t.getFloat("ph") : org.overengineer.bettacraft.chem.WaterChemistry.startPh(d.salinity));
         d.setTannin(t.getFloat("tannin"));

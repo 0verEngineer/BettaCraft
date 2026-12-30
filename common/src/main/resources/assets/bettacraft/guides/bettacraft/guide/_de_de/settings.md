@@ -848,6 +848,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Schöne Wildfarben | `features.breeding.wildColors` | true |
 | Lupe | `features.breeding.magnifier` | true |
 | Filter saugen Jungtiere ein | `features.breeding.fryIntake` | true |
+| Bestandsgrenze je Art | `features.breeding.populationLimit` | true |
 | Becken-Innenraum | `features.interior.enabled` | true |
 | Wegfindung im Innenraum | `features.interior.pathfinding` | true |
 | Entfernte Innenräume aufräumen | `features.interior.cleanup` | true |
@@ -1001,6 +1002,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Aquarist füllt Wasser nach | `features.aquaristNpc.topUp` | true |
 | Aquarist wäscht Filter aus | `features.aquaristNpc.filterMulm` | true |
 | Aquarist nutzt die Pflanzenreste | `features.aquaristNpc.plantFood` | true |
+| Aquarist stellt Grundzutaten her | `features.aquaristNpc.vanillaRecipes` | true |
 | Aquarist braucht Fischbeutel | `features.aquaristNpc.bags` | true |
 | Teiche | `features.ponds.enabled` | true |
 | Wetter und Jahreszeiten | `features.ponds.nature` | true |

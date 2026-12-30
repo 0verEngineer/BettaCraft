@@ -236,6 +236,7 @@ public final class AxolotlCare {
         if (ready.size() < 2) return;
         TankData t = c.getTank();
         for (CritterObject o : t.critterObjects()) if (o.kind == CritterObject.Kind.AXOLOTL_EGGS) return; // one clutch at a time
+        if (PopulationLimit.full(level, t, "minecraft:axolotl")) return; // M85 (2)
         if (rnd.nextDouble() >= 1 - Math.exp(-LAY_RATE * speed * (ready.size() / 2) * days)) return;
         List<TankmateSpots.Spot> plants = new ArrayList<>(TankmateSpots.plants(level.getServer(), t, false));
         plants.addAll(TankmateSpots.plants(level.getServer(), t, true));
@@ -285,6 +286,7 @@ public final class AxolotlCare {
             int live = TankInhabitants.liveInhabitants(level, t).size();
             int room = Math.max(0, ServerConfig.getOr(ServerConfig.TANK_MAX_ENTITIES, 64) - live);
             int n = Math.min(o.count, room);
+            n = PopulationLimit.cut(level, c, "minecraft:axolotl", n); // M85 (2)
             int made = 0;
             TankWaterVolume w = new TankWaterVolume(t);
             for (int i = 0; i < n; i++) {
