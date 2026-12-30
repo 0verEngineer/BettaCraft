@@ -6,3 +6,7 @@
 runClient -Psmoketest
 # the M11 + M13 scenes on Fabric
 runFabricClient -Psmoketestfabric
+# M84.2: the canister page of every recipe viewer, read through its API and checked against the real recipe (JEI runs with REI)
+runClient -Psmoketestm842 -Pm842parts=viewers -Prei
+runFabricClient -Psmoketestm842 -Pm842parts=viewers -Poverlays
+runFabricClient -Psmoketestm842 -Pm842parts=viewers -Prei
