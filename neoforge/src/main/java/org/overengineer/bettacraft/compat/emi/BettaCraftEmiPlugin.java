@@ -1,4 +1,6 @@
-package org.overengineer.bettacraft.fabric.compat;
+package org.overengineer.bettacraft.compat.emi;
+
+import org.overengineer.bettacraft.compat.rei.RecipeLookup;
 
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -24,7 +26,7 @@ import org.overengineer.bettacraft.registry.ModRecipes;
 /**
  * M52: EMI (Fabric): the information pages and the recipes of the crucible and the food maker, like our JEI plugin.
  */
-public final class BettaCraftEmiPlugin implements EmiPlugin {
+public class BettaCraftEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         // M62: the tank menu grows with the screen beyond its slot frame: EMI keeps clear of the whole panel
@@ -168,8 +170,13 @@ public final class BettaCraftEmiPlugin implements EmiPlugin {
     }
 
     /** M84.2 (F21 a): a canister and a bottle and what they give, with what stays in the grid. */
-    private static final class CanisterPage extends BasicEmiRecipe {
+    public static final class CanisterPage extends BasicEmiRecipe {
         private final String note;
+
+        /** The line under it (what stays in the grid), for the viewer smoke. */
+        public String noteKey() {
+            return note;
+        }
 
         CanisterPage(EmiRecipeCategory cat, org.overengineer.bettacraft.compat.CanisterBottleInfo c, int n) {
             super(cat, BettaCraft.id("/canister_bottles/" + n), 140, 40);

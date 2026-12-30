@@ -6343,6 +6343,6 @@
   "quest.bettacraft.water_canister.title": "Zwei Eimer zum Mitnehmen",
   "quest.bettacraft.water_canister.desc": "Stelle einen Wasserkanister her: Er trägt zwei Eimer Wasser, klares Wasser auch im Sumpf und auf dem Meer (Schleichen für Sumpf- oder Salzwasser). Fülle im Handwerksraster Flaschen daraus, oder stelle ihn mit Schleichen + Rechtsklick ab und fülle dort Flaschen; dein angestellter Aquarist nutzt ihn auch.",
   "jei.bettacraft.canister_bottles": "Wasserkanister und Flaschen",
-  "jei.bettacraft.canister_bottles.fill": "Der Kanister bleibt (bis 8 Flaschen)",
+  "jei.bettacraft.canister_bottles.fill": "Der Kanister bleibt",
   "jei.bettacraft.canister_bottles.pour": "Die leere Flasche bleibt"
 }

@@ -142,7 +142,7 @@ official jars pass with exactly that Fabric Loader and Fabric API (`-PexactFabri
 
 | Loader | Required mods | Optional |
 |---|---|---|
-| NeoForge | none | GuideME (handbook), JEI, Jade, The One Probe, WTHIT, ... |
+| NeoForge | none | GuideME (handbook), JEI, REI, EMI, Jade, The One Probe, WTHIT, ... |
 | Fabric | Fabric API, Forge Config API Port | Patchouli or Modonomicon (handbook), Mod Menu (config screen), Jade, WTHIT, The One Probe, JEI, REI, EMI, FTB Quests, ... |
 
 On Fabric, items and fluids go through Fabric's transfer API (pipes and tanks of Fabric tech mods) and energy through Team
@@ -156,7 +156,7 @@ CHANGELOG section):
 
 - **Fabric, every version:** Create (with Create Aeronautics and Sable), AE2, KubeJS, Aquaculture, Fintastic and Cable
   Facades are NeoForge only, and so are the script events of `api/event`; Mekanism, EnderIO and Thermal have no Fabric
-  version. A glowing pipe cover gives no light on Fabric. The REI and EMI plugins are Fabric only.
+  version. A glowing pipe cover gives no light on Fabric.
 - **1.21.11:** no 1.21.11 version of Create, AE2, Refined Storage, KubeJS, the power mods of ATM10, Cable Facades, Better
   Fish Tanks, Fintastic, Naturalist, Critters and Companions, Regions Unexplored, Twilight Forest and EMI; The One Probe is
   NeoForge only. The Modonomicon book shows the tank shapes and the animals of the GuideME scenes as items.
@@ -176,7 +176,7 @@ CHANGELOG section):
 | Mod | What you get |
 |---|---|
 | [GuideME](https://modrinth.com/mod/guideme) (NeoForge), Patchouli (Fabric 1.21.1), Modonomicon (Fabric 1.21.11 and 26.x) | the in-game handbook (given once per player, see `guide.giveBook`) |
-| [JEI](https://modrinth.com/mod/jei); REI and EMI (Fabric) | information pages for every Bettacraft item; crucible, food maker and fertilizer maker recipes; the **+** fills the food maker and the crucible from your inventory (also from Fast Craft Book's book) |
+| [JEI](https://modrinth.com/mod/jei), [REI](https://modrinth.com/mod/rei), [EMI](https://modrinth.com/mod/emi) (both loaders) | information pages for every Bettacraft item; crucible, food maker and fertilizer maker recipes; the **+** fills the food maker and the crucible from your inventory (also from Fast Craft Book's book) |
 | [Jade](https://modrinth.com/mod/jade), [The One Probe](https://modrinth.com/mod/the-one-probe), [WTHIT](https://modrinth.com/mod/wthit) | aquarium (its name as the title; terrarium air and water quality, sneak for glass and style, temperature, water, animals, nest, filters, warnings), betta behind the glass (type, sex, health, hunger, stage, genes), filter and cabinet. The One Probe needs its probe for the extended view; with several overlay mods only the first shows them, see `compat.overlayProvider` |
 | Better Fish Tanks | its fish bag puts animals into and takes them out of Bettacraft aquariums (through the tank menu's bag button, not through the glass); bettas live in its tanks |
 | [Fintastic](https://modrinth.com/mod/fintastic) | fish and fishnet in both directions, live prey, fish food, water plants in the interior |

@@ -4,7 +4,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 
 /**
- * M80.5 (dev, Fabric): the REI side (ports: EMI has no build after Minecraft 1.21.1, a documented gap) of {@code DevClientSmokeM805}
+ * M80.5 (dev, both loaders since M84.2): the REI side (ports: EMI has no build after Minecraft 1.21.1, a documented gap) of {@code DevClientSmokeM805}
  * (called by reflection): the page of a food maker or crucible recipe (or the fertilizer maker's page, {@code bettacraft:fertilizer_maker})
  * and the "+" through REI's transfer handlers with a context like its button's. {@code transfer} with {@code doIt} false only checks.
  */
