@@ -287,6 +287,7 @@ Fabric Loom 1.19.4; the game still targets Java 21):
 ./gradlew runFabricServer -Psmoketest --no-configuration-cache
 ./gradlew runFabricClient -Psmoketestfabric --no-configuration-cache   # background client: M11 + M13 scenes, run-fabric/screenshots
 ./gradlew runFabricClient -Psmoketestm85 -Pm85parts=guide --no-configuration-cache   # M85: every handbook page compiled (title screen + world, en+de); a page error fails (also runClient)
+./gradlew runClient -Pstorage -PguidemeRuntime=21.1.15 -Psmoketestm85 -Pm85parts=guide --no-configuration-cache   # M85 (F12): the same on ATM10's GuideME 21.1.15 with AE2 (-PguidemeRuntime=<v>: that GuideME in the dev runs; a GuideME in a pack's mods folder wins over the embedded one, also an older one)
 ./gradlew prodFabricServer -Psmoketest / prodFabricClient -Psmoketestfabric   # production (intermediary) runs with official jars
 ./gradlew prodFabricClient -Pforeground                  # the production client as a normal window (not in the background), to play it with the mouse
 ./gradlew fabricMultiplayerTest --no-configuration-cache   # Fabric server + two background clients (Dev1, Dev2)

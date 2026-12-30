@@ -15,3 +15,5 @@ runFabricClient -Psmoketestm842 -Pm842parts=viewers -Pemi
 # M85: every handbook page compiled at the title screen and in the world, English and German; a page error GuideME logs fails it
 runClient -Psmoketestm85 -Pm85parts=guide
 runFabricClient -Psmoketestm85 -Pm85parts=guide
+# M85 (F12): the same with the oldest GuideME a pack may have (ATM10: 21.1.15) and AE2 (its handbook on the same GuideME)
+runClient -Pstorage -PguidemeRuntime=21.1.15 -Psmoketestm85 -Pm85parts=guide
