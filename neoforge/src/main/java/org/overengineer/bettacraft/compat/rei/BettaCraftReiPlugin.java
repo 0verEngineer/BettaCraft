@@ -1,4 +1,4 @@
-package org.overengineer.bettacraft.fabric.compat;
+package org.overengineer.bettacraft.compat.rei;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ import org.overengineer.bettacraft.registry.ModItems;
 import org.overengineer.bettacraft.registry.ModRecipes;
 
 /** M52: REI (Fabric): the information pages and the recipes of the crucible and the food maker, like our JEI plugin. */
-public final class BettaCraftReiPlugin implements REIClientPlugin {
+public class BettaCraftReiPlugin implements REIClientPlugin {
     static final CategoryIdentifier<Simple> CRUCIBLE = CategoryIdentifier.of("bettacraft", "crucible");
     static final CategoryIdentifier<Simple> FOOD_MAKER = CategoryIdentifier.of("bettacraft", "food_maker");
     static final CategoryIdentifier<Simple> FERTILIZER_MAKER = CategoryIdentifier.of("bettacraft", "fertilizer_maker"); // M80.5
@@ -141,6 +141,12 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
                 ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
     }
 
+    /** M84.2: the line under a canister display (what stays in the grid): an empty bottle as its second input fills, else it pours. */
+    public static String canisterNoteKey(List<EntryIngredient> inputs) {
+        boolean fill = inputs.size() > 1 && inputs.get(1).stream().anyMatch(e -> e.getValue() instanceof ItemStack st && st.is(net.minecraft.world.item.Items.GLASS_BOTTLE));
+        return fill ? "jei.bettacraft.canister_bottles.fill" : "jei.bettacraft.canister_bottles.pour";
+    }
+
     /** {@code id}: the recipe (M80.5, the transfer sends it), null for the fertilizer maker's page. */
     record Simple(CategoryIdentifier<Simple> category, @javax.annotation.Nullable net.minecraft.resources.Identifier id,
                   List<EntryIngredient> inputs, List<EntryIngredient> outputs) implements Display {
@@ -213,8 +219,7 @@ public final class BettaCraftReiPlugin implements REIClientPlugin {
                         org.overengineer.bettacraft.fertilizer.Fertilizer.BATCH_MB)).leftAligned().noShadow().color(0xFF404040, 0xFFBBBBBB));
             }
             if (id == CANISTER_BOTTLES) { // M84.2: what stays in the grid
-                boolean fill = d.inputs().size() > 1 && d.inputs().get(1).stream().anyMatch(e -> e.getValue() instanceof ItemStack st && st.is(net.minecraft.world.item.Items.GLASS_BOTTLE));
-                w.add(Widgets.createLabel(new Point(x, y + 38), Component.translatable(fill ? "jei.bettacraft.canister_bottles.fill" : "jei.bettacraft.canister_bottles.pour"))
+                w.add(Widgets.createLabel(new Point(x, y + 38), Component.translatable(canisterNoteKey(d.inputs())))
                         .leftAligned().noShadow().color(0xFF404040, 0xFFBBBBBB));
             }
             w.add(Widgets.createArrow(new Point(x + 64, y + 9)));

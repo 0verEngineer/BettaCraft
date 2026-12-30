@@ -47,6 +47,9 @@ import org.slf4j.LoggerFactory;
  * poured in).</li>
  * <li>{@code doors}: an open door on his way is shut behind him.</li>
  * <li>{@code jei} (NeoForge with JEI): the recipes of betta pellets (any protein) and of a bucket of salt.</li>
+ * <li>{@code viewers} (F21 a, both loaders): the page "Water Canister and Bottles" of every loaded recipe viewer (JEI; REI with
+ * {@code -Prei}, EMI with {@code -Pemi}): its six examples read through the viewer's API and compared with the real recipe
+ * ({@code RecipeViewerCanisterChecks}), a picture of the page.</li>
  * </ul>
  * Screenshots {@code run/screenshots/bettacraft_m842_*.png}.
  */
@@ -66,7 +69,7 @@ final class DevClientSmokeM842 {
     private volatile BlockPos aquaristBase;
 
     DevClientSmokeM842() {
-        parts = new LinkedHashSet<>(List.of(System.getProperty("bettacraft.smoketest.m842parts", "items,furnace,water,aquarist,paludarium,canister,doors,jei").split(",")));
+        parts = new LinkedHashSet<>(List.of(System.getProperty("bettacraft.smoketest.m842parts", "items,furnace,water,aquarist,paludarium,canister,doors,jei,viewers").split(",")));
         then(1, () -> {
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             mc.options.guiScale().set(2);
@@ -87,6 +90,7 @@ final class DevClientSmokeM842 {
         if (parts.contains("canister")) canister();
         if (parts.contains("doors")) doors();
         if (parts.contains("jei")) jei();
+        if (parts.contains("viewers")) viewers();
         then(1, () -> server(p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE)));
     }
 
@@ -671,6 +675,30 @@ final class DevClientSmokeM842 {
         then(5, () -> Jei.showOutput(new ItemStack(ModItems.SEA_SALT.get())));
         then(40, () -> shot("jei_sea_salt"));
         then(1, () -> mc.setScreen(null));
+    }
+
+    /** F21 a: the canister page of each loaded viewer, checked and photographed. */
+    private void viewers() {
+        int[] loaded = {0};
+        for (String v : new String[]{"jei", "rei", "emi"}) {
+            String mod = v.equals("rei") ? "roughlyenoughitems" : v;
+            if (!org.overengineer.bettacraft.platform.Platform.get().isModLoaded(mod)) continue;
+            // with EMI JEI starts no runtime of its own (EMI shows JEI's plugins): EMI's page is checked instead
+            if (v.equals("jei") && org.overengineer.bettacraft.platform.Platform.get().isModLoaded("emi")) {
+                then(1, () -> LOGGER.info("[smoketest] M84.2 viewer jei: skipped, EMI runs JEI's plugins"));
+                continue;
+            }
+            loaded[0]++;
+            then(20, () -> problems += RecipeViewerCanisterChecks.check(v, line -> LOGGER.info("[smoketest] M84.2 viewer {}", line)));
+            then(1, () -> RecipeViewerCanisterChecks.open(v));
+            then(40, () -> {
+                if (mc.screen == null) problem(v + ": the canister page did not open");
+                mouseTo(2, 2);
+            });
+            then(5, () -> shot("viewer_" + v + "_canister"));
+            then(1, () -> mc.setScreen(null));
+        }
+        if (loaded[0] == 0) then(1, () -> LOGGER.info("[smoketest] M84.2 viewers: no recipe viewer loaded, part skipped"));
     }
 
     private static final class Jei {

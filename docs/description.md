@@ -280,7 +280,7 @@ of their menus. In multiplayer every player has his own, and they only work at t
 
 An in-game handbook in English and German with a page for every animal, plant, coral and device and where to get it
 (GuideME on NeoForge; on Fabric a Patchouli book on 1.21.1 and a Modonomicon book on 1.21.11 and 26.x, made from the same
-pages), 79 advancements, information pages in JEI (and REI and EMI on Fabric) and tooltips. Without a handbook mod every
+pages), 79 advancements, information pages in JEI, REI and EMI and tooltips. Without a handbook mod every
 item explains itself in its tooltip.
 
 ![The tank menu with the genes of a betta and the water values, and the handbook page on genetics](images/bettacraft-menus.png)
@@ -333,7 +333,7 @@ What is missing where (the other mod has no version there):
 
 - **Fabric, every version:** Create and Create Aeronautics, AE2, KubeJS, Aquaculture, Fintastic and Cable Facades are
   NeoForge only; Mekanism, EnderIO and Thermal have no Fabric version (Fabric tech mods connect through the transfer
-  API). A glowing pipe cover gives no light on Fabric. REI and EMI pages are Fabric only.
+  API). A glowing pipe cover gives no light on Fabric.
 - **1.21.11:** no Create, AE2, Refined Storage, KubeJS, Mekanism and the other power mods, Cable Facades, Better Fish
   Tanks, Fintastic, Naturalist, Critters and Companions, Regions Unexplored, Twilight Forest or EMI; The One Probe on
   NeoForge only.

@@ -460,6 +460,29 @@
     "sha256": "7df9f8c3f38a7e307d8706514c1780bc7bee274097805c7e6de199d48db102eb"
    }
   ],
+  "rei-mods": [
+   {
+    "file": "architectury-neoforge-20.2.21.jar",
+    "maven": "maven.modrinth:architectury-api:x44X7Ymh",
+    "size": 650486,
+    "sha1": "ad024106fe1157fa2abb083f30ea1be536e4a094",
+    "sha256": "6e425e5ff37c9de9b80a93916f69416acafd4221e03382cfe5004a7c2418555b"
+   },
+   {
+    "file": "cloth-config-26.1.170.jar",
+    "maven": "maven.modrinth:cloth-config:EacS3VTc",
+    "size": 1136818,
+    "sha1": "fea2df5cd2b8377b66f1307f03811a0ec609192b",
+    "sha256": "de412e006560fb1bf69f0c66b1b48294fe809fe80132b305360ce6d37dc363b3"
+   },
+   {
+    "file": "RoughlyEnoughItems-26.1.819.jar",
+    "maven": "maven.modrinth:rei:isd1MxO2",
+    "size": 2417829,
+    "sha1": "cb0ec295bdd2071c62ad12c38da9e4aa9ce77296",
+    "sha256": "3744421b94005d9c14ed2949c4c6d6ae085f4e52ecfe19cd97b47cb1dce80d1a"
+   }
+  ],
   "shader-mods": [
    {
     "file": "iris-neoforge-1.11.4+mc26.1.2.jar",
