@@ -79,7 +79,7 @@ final class AquaristCommand {
         }
         if (med != null) {
             if (r.friendOffered) {
-                src.sendSuccess(() -> Component.translatable("message.bettacraft.aquarist.team.friend_offered", r.friendName).withStyle(ChatFormatting.GREEN), false);
+                src.sendSuccess(() -> org.overengineer.bettacraft.aquarist.AquaristWords.tr(Boolean.TRUE.equals(org.overengineer.bettacraft.aquarist.AquaristWords.femaleName(r.friendName)), "message.bettacraft.aquarist.team.friend_offered", r.friendName).withStyle(ChatFormatting.GREEN), false);
             } else {
                 for (AquaristTeam.Condition c : AquaristTeam.conditions(p.level().getServer(), p.getUUID(), r)) {
                     src.sendSuccess(() -> Component.literal(c.ok() ? "✔ " : "✘ ").withStyle(c.ok() ? ChatFormatting.GREEN : ChatFormatting.RED)
@@ -101,7 +101,7 @@ final class AquaristCommand {
             src.sendFailure(Component.translatable("message.bettacraft.aquarist.no_spot"));
             return 0;
         }
-        src.sendSuccess(() -> Component.translatable("message.bettacraft.aquarist.coming", npc.getName()), true);
+        src.sendSuccess(() -> org.overengineer.bettacraft.aquarist.AquaristWords.tr(npc, "message.bettacraft.aquarist.coming", npc.getName()), true);
         return 1;
     }
 
@@ -134,7 +134,7 @@ final class AquaristCommand {
             return 0;
         }
         if (!p.getUUID().equals(npc.employer()) && !org.overengineer.bettacraft.util.Perms.has(src, 2)) {
-            src.sendFailure(Component.translatable("message.bettacraft.aquarist.not_yours"));
+            src.sendFailure(org.overengineer.bettacraft.aquarist.AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours"));
             return 0;
         }
         if (!(npc.level() instanceof net.minecraft.server.level.ServerLevel level) || npc.level() != p.level()) {
@@ -175,7 +175,7 @@ final class AquaristCommand {
                 return 0;
             }
             String pos = m.workplace == null ? "?" : m.workplace.getX() + " " + m.workplace.getY() + " " + m.workplace.getZ();
-            src.sendSuccess(() -> Component.translatable("message.bettacraft.aquarist.team.go_to", m.name, pos).withStyle(ChatFormatting.YELLOW), false);
+            src.sendSuccess(() -> org.overengineer.bettacraft.aquarist.AquaristWords.tr(Boolean.TRUE.equals(org.overengineer.bettacraft.aquarist.AquaristWords.femaleName(m.name)), "message.bettacraft.aquarist.team.go_to", m.name, pos).withStyle(ChatFormatting.YELLOW), false);
             return 1;
         }
         AquaristMenu.open(p, med);

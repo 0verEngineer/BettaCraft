@@ -143,6 +143,13 @@ public final class AquaristTeam {
         }
     }
 
+    /** M85 (point 8): she or he, the mediator (the entity when loaded, else by name). */
+    private static boolean medFemale(MinecraftServer server, @Nullable AquaristRecords.Member med) {
+        if (med == null) return false;
+        AquaristEntity e = entity(server, med.id);
+        return e != null ? e.female() : Boolean.TRUE.equals(AquaristWords.femaleName(med.name));
+    }
+
     /** The mediator recommends his friend: the record, and the message with the button that opens his menu at the tab Friend. */
     public static void offer(MinecraftServer server, ServerPlayer p, AquaristRecords.PlayerRecord r) {
         r.friendOffered = true;
@@ -151,10 +158,10 @@ public final class AquaristTeam {
         AquaristRecords.Member med = r.mediator();
         Component who = Component.literal(med == null || med.name.isEmpty() ? "?" : med.name);
         p.sendSystemMessage(Component.translatable("message.bettacraft.aquarist.say", who,
-                Component.translatable("message.bettacraft.aquarist.friend.offer", r.friendName).withStyle(ChatFormatting.WHITE)));
-        MutableComponent talk = Component.translatable("message.bettacraft.aquarist.friend.talk_button").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
+                AquaristWords.tr(Boolean.TRUE.equals(AquaristWords.femaleName(r.friendName)), "message.bettacraft.aquarist.friend.offer", r.friendName).withStyle(ChatFormatting.WHITE)));
+        MutableComponent talk = AquaristWords.tr(medFemale(server, med), "message.bettacraft.aquarist.friend.talk_button").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent.RunCommand("/bettacraft aquarist friend show"))
-                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("message.bettacraft.aquarist.friend.talk_hover"))));
+                .withHoverEvent(new HoverEvent.ShowText(AquaristWords.tr(medFemale(server, med), "message.bettacraft.aquarist.friend.talk_hover"))));
         p.sendSystemMessage(talk);
     }
 
@@ -205,7 +212,7 @@ public final class AquaristTeam {
         note(level, npc);
         lastHired = npc;
         Progress.award(p, Progress.AQUARIST_TEAM);
-        npc.say(level, Component.translatable(npc.housed() ? "message.bettacraft.aquarist.friend.hired_home" : "message.bettacraft.aquarist.friend.hired_wait",
+        npc.say(level, AquaristWords.tr(med != null && med.female(), npc.housed() ? "message.bettacraft.aquarist.friend.hired_home" : "message.bettacraft.aquarist.friend.hired_wait",
                 med == null ? Component.literal("?") : med.getName()), ChatFormatting.GREEN);
         return null;
     }
@@ -223,6 +230,7 @@ public final class AquaristTeam {
         if (!r.friendOffered) return Component.translatable("message.bettacraft.aquarist.friend.none");
         int min = ServerConfig.getOr(ServerConfig.AQUARIST_RETURN_MIN, 5), maxDays = Math.max(min, ServerConfig.getOr(ServerConfig.AQUARIST_RETURN_MAX, 10));
         long days = min + (maxDays > min ? server.overworld().getRandom().nextInt(maxDays - min + 1) : 0);
+        boolean friendFemale = Boolean.TRUE.equals(AquaristWords.femaleName(r.friendName)); // M85 (point 8)
         r.friendOffered = false;
         r.friendName = "";
         r.friendsRefused++;
@@ -230,7 +238,7 @@ public final class AquaristTeam {
         r.breedingsAtHire = r.breedings;
         rec.setDirty();
         AquaristEntity med = mediatorEntity(server, r);
-        if (med != null) med.say((ServerLevel) med.level(), Component.translatable("message.bettacraft.aquarist.friend.declined"), ChatFormatting.GRAY);
+        if (med != null) med.say((ServerLevel) med.level(), AquaristWords.tr(friendFemale, "message.bettacraft.aquarist.friend.declined"), ChatFormatting.GRAY);
         return null;
     }
 

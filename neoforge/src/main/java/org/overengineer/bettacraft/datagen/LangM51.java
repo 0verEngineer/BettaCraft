@@ -134,7 +134,7 @@ final class LangM51 {
         a.accept("message.bettacraft.aquarist.decline_button", "[No, thanks]");
         a.accept("message.bettacraft.aquarist.offers_to", "%s offers his work to %s.");
         a.accept("message.bettacraft.aquarist.works_for", "%s works for %s.");
-        a.accept("message.bettacraft.aquarist.none_offering", "No aquarist offers his work to you.");
+        a.accept("message.bettacraft.aquarist.none_offering", "No aquarist is offering to work for you.");
         a.accept("message.bettacraft.aquarist.too_far", "Your aquarist is too far away: go to him.");
         a.accept("message.bettacraft.aquarist.hired_home", "Thank you! I found a bed and a breeding basin here. Put food for the tanks (and my wage) into a chest next to the basin.");
         a.accept("message.bettacraft.aquarist.hired_need_home", "Thank you! I need a free bed and a free breeding basin within %s blocks, and a chest with food (and my wage) next to the basin.");
@@ -174,14 +174,14 @@ final class LangM51 {
         a.accept("message.bettacraft.aquarist.why.off", "The hired aquarist is switched off.");
         a.accept("message.bettacraft.aquarist.why.spectator", "Not in spectator mode.");
         a.accept("message.bettacraft.aquarist.why.hired", "You already have an aquarist.");
-        a.accept("message.bettacraft.aquarist.why.offering", "An aquarist is already offering his work to you.");
+        a.accept("message.bettacraft.aquarist.why.offering", "An aquarist is already offering to work for you.");
         a.accept("message.bettacraft.aquarist.why.tanks", "You own %s of %s tanks needed.");
         a.accept("message.bettacraft.aquarist.why.breeding", "Breed something first.");
         a.accept("message.bettacraft.aquarist.why.wait", "The next aquarist comes in %3$s days at the earliest.");
         a.accept("message.bettacraft.aquarist.why.breed_again", "The next aquarist comes after another breeding.");
         a.accept("message.bettacraft.aquarist.why.place", "Not inside a tank interior.");
-        a.accept("message.bettacraft.aquarist.why.time", "He comes by day.");
-        a.accept("message.bettacraft.aquarist.why.far", "He comes only near one of your tanks (within %4$s blocks).");
+        a.accept("message.bettacraft.aquarist.why.time", "Aquarists come by day.");
+        a.accept("message.bettacraft.aquarist.why.far", "An aquarist comes only near one of your tanks (within %4$s blocks).");
         a.accept("log.bettacraft.aquarist.fed", "%s fed (%s items)");
         a.accept("log.bettacraft.aquarist.algae", "%s scraped the algae off %s glass faces");
         a.accept("log.bettacraft.aquarist.water", "%s changed %s %% of the water (%s mB)");

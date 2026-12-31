@@ -94,6 +94,16 @@ public class AquaristScreen extends Screen {
         mc.gui.setScreen(new AquaristScreen(view));
     }
 
+    /** M85 (point 8): a text about this aquarist, for her or for him. */
+    private net.minecraft.network.chat.MutableComponent tr(String key, Object... args) {
+        return org.overengineer.bettacraft.aquarist.AquaristWords.tr(view.getBooleanOr("female", false), key, args);
+    }
+
+    /** M85 (point 8): a text about the friend on offer, for her or for him. */
+    private net.minecraft.network.chat.MutableComponent trFriend(String key, Object... args) {
+        return org.overengineer.bettacraft.aquarist.AquaristWords.tr(view.getCompoundOrEmpty("friend").getBooleanOr("female", false), key, args);
+    }
+
     CompoundTag view() {
         return view;
     }
@@ -148,9 +158,9 @@ public class AquaristScreen extends Screen {
         rearingButtons.clear();
         tankButtons.clear();
         friendButtons.clear();
-        offerButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.aquarist.hire").withStyle(ChatFormatting.GREEN),
+        offerButtons.add(addRenderableWidget(Button.builder(tr("gui.bettacraft.aquarist.hire").withStyle(ChatFormatting.GREEN),
                 b -> send(AquaristMenu.HIRE, 0, "")).bounds(left + 40, top + H - 34, 100, 20).build()));
-        offerButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.aquarist.decline"), b -> {
+        offerButtons.add(addRenderableWidget(Button.builder(tr("gui.bettacraft.aquarist.decline"), b -> {
             send(AquaristMenu.DECLINE, 0, "");
             onClose();
         }).bounds(left + W - 140, top + H - 34, 100, 20).build()));
@@ -158,7 +168,7 @@ public class AquaristScreen extends Screen {
         // the tabs (placed in refresh: the tab Friend only for the one who recommends friends)
         for (Tab t : Tab.values()) {
             tabButtons[t.ordinal()] = addRenderableWidget(new TankScreen.FitButton(left + 8, top + 18, 60, 14,
-                    Component.translatable("gui.bettacraft.aquarist.tab." + t.name().toLowerCase(java.util.Locale.ROOT)), b -> {
+                    tr("gui.bettacraft.aquarist.tab." + t.name().toLowerCase(java.util.Locale.ROOT)), b -> {
                 tab = t;
                 scroll = 0;
                 refresh();
@@ -215,7 +225,7 @@ public class AquaristScreen extends Screen {
                 UUID id = rearingId(row);
                 if (id != null) send(AquaristMenu.REMOVE_REARING, 0, id.toString());
             }).bounds(left + W - 8 - 16, y - 1, 16, 14).build());
-            removeButtons[i].setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.rearing.remove")));
+            removeButtons[i].setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.rearing.remove")));
             rearingButtons.add(speciesButtons[i]);
             rearingButtons.add(removeButtons[i]);
         }
@@ -225,7 +235,7 @@ public class AquaristScreen extends Screen {
             CompoundTag c = candidateTank();
             if (c != null) send(AquaristMenu.ADD_REARING, 0, org.overengineer.bettacraft.util.NbtCompat.getUUID(c, "id").toString());
         }).bounds(left + W - 8 - 20, top + H - 56, 20, 14).build());
-        addButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.rearing.add_tooltip")));
+        addButton.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.rearing.add_tooltip")));
         rearingButtons.add(prevButton);
         rearingButtons.add(nextButton);
         rearingButtons.add(addButton);
@@ -245,35 +255,35 @@ public class AquaristScreen extends Screen {
         }
         // M69: who of the team looks after the selected tank (click: the next one, then back to the nearest workplace)
         whoButton = addRenderableWidget(new TankScreen.FitButton(left + W - 8 - 130, top + H - 88, 130, 13, Component.empty(), b -> cycleWho()));
-        whoButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.team.who.tooltip")));
+        whoButton.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.team.who.tooltip")));
 
         // ---- M69 friend tab: hire the friend or not
-        friendButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.aquarist.friend.hire").withStyle(ChatFormatting.GREEN),
+        friendButtons.add(addRenderableWidget(Button.builder(trFriend("gui.bettacraft.aquarist.friend.hire").withStyle(ChatFormatting.GREEN),
                 b -> send(AquaristMenu.FRIEND_HIRE, 0, "")).bounds(left + 40, top + H - 46, 110, 18).build()));
-        friendButtons.add(addRenderableWidget(Button.builder(Component.translatable("gui.bettacraft.aquarist.friend.decline"),
+        friendButtons.add(addRenderableWidget(Button.builder(tr("gui.bettacraft.aquarist.friend.decline"),
                 b -> send(AquaristMenu.FRIEND_DECLINE, 0, "")).bounds(left + W - 150, top + H - 46, 110, 18).build()));
 
         Button dismiss = addRenderableWidget(new TankScreen.FitButton(left + W - 88, top + H - 20, 80, 14,
-                Component.translatable("gui.bettacraft.aquarist.dismiss").withStyle(ChatFormatting.RED), b -> {
+                tr("gui.bettacraft.aquarist.dismiss").withStyle(ChatFormatting.RED), b -> {
             if (Minecraft.getInstance().hasShiftDown()) {
                 send(AquaristMenu.DISMISS, 0, "");
                 onClose();
             }
         }));
-        dismiss.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.dismiss.tooltip")));
+        dismiss.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.dismiss.tooltip")));
         hiredButtons.add(dismiss);
         refresh();
     }
 
     /** "Assign" (waits for the next click on a block) and "Auto" for the bed or the chest. */
     private void homeButton(int x, int y, String what, int assign, int auto) {
-        Button a = addRenderableWidget(new TankScreen.FitButton(x, y, 80, 14, Component.translatable("gui.bettacraft.aquarist.assign"), b -> {
+        Button a = addRenderableWidget(new TankScreen.FitButton(x, y, 80, 14, tr("gui.bettacraft.aquarist.assign"), b -> {
             send(assign, 0, "");
             onClose();
         }));
-        a.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.assign." + what + ".tooltip", view.getIntOr("home_radius", 0))));
-        Button u = addRenderableWidget(new TankScreen.FitButton(x + 82, y, 36, 14, Component.translatable("gui.bettacraft.aquarist.auto"), b -> send(auto, 0, "")));
-        u.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.auto." + what + ".tooltip")));
+        a.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.assign." + what + ".tooltip", view.getIntOr("home_radius", 0))));
+        Button u = addRenderableWidget(new TankScreen.FitButton(x + 82, y, 36, 14, tr("gui.bettacraft.aquarist.auto"), b -> send(auto, 0, "")));
+        u.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.auto." + what + ".tooltip")));
         workButtons.add(a);
         workButtons.add(u);
         if (what.equals("chest")) autoChest = u;
@@ -308,8 +318,8 @@ public class AquaristScreen extends Screen {
         // the tab Friend shines while a friend is on offer
         CompoundTag friend = view.getCompoundOrEmpty("friend");
         tabButtons[Tab.FRIEND.ordinal()].setMessage(friend.getBooleanOr("offered", false)
-                ? Component.literal("★ ").append(Component.translatable("gui.bettacraft.aquarist.tab.friend")).withStyle(ChatFormatting.GOLD)
-                : Component.translatable("gui.bettacraft.aquarist.tab.friend"));
+                ? Component.literal("★ ").append(tr("gui.bettacraft.aquarist.tab.friend")).withStyle(ChatFormatting.GOLD)
+                : tr("gui.bettacraft.aquarist.tab.friend"));
         boolean full = view.getIntOr("team_hired", 0) >= view.getIntOr("team_max", 0);
         for (Button b : friendButtons) {
             b.visible = !offer && tab == Tab.FRIEND && friend.getBooleanOr("offered", false) && !full;
@@ -330,14 +340,14 @@ public class AquaristScreen extends Screen {
         whoButton.active = boss;
         if (sel != null) {
             String who = NbtCompat.hasUUID(sel, "who") ? memberName(NbtCompat.getUUID(sel, "who")) : "";
-            Component w = who.isEmpty() ? Component.translatable("gui.bettacraft.aquarist.team.who_nobody")
+            Component w = who.isEmpty() ? tr("gui.bettacraft.aquarist.team.who_nobody")
                     : Component.translatable(sel.getBooleanOr("given", false) ? "gui.bettacraft.aquarist.team.who_given" : "gui.bettacraft.aquarist.team.who_auto", who);
             whoButton.setMessage(w);
         }
         autoChest.active = boss && view.contains("chest");
         autoPlantChest.active = boss && view.contains("plant_chest");
-        stockButton.setMessage(Component.translatable("gui.bettacraft.aquarist.food_stock", view.getIntOr("food_stock", 16)));
-        stockButton.setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.food_stock.tooltip")));
+        stockButton.setMessage(tr("gui.bettacraft.aquarist.food_stock", view.getIntOr("food_stock", 16)));
+        stockButton.setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.food_stock.tooltip")));
         int[] lv = levels();
         for (AquaristTask t : AquaristTask.ALL) {
             int i = t.ordinal();
@@ -347,7 +357,7 @@ public class AquaristScreen extends Screen {
             taskButtons[i].setTooltip(Tooltip.create(Component.translatable(t.translationKey() + ".tooltip")));
             levelButtons[i].setMessage(Component.literal(on ? String.valueOf(lv[i]) : "-"));
             levelButtons[i].active = boss && on;
-            levelButtons[i].setTooltip(Tooltip.create(on ? Component.translatable(t.translationKey() + ".level" + lv[i]) : Component.translatable("gui.bettacraft.aquarist.task_off")));
+            levelButtons[i].setTooltip(Tooltip.create(on ? Component.translatable(t.translationKey() + ".level" + lv[i]) : tr("gui.bettacraft.aquarist.task_off")));
         }
         // the rearing rows
         var rear = view.getListOrEmpty("rearing_tanks");
@@ -357,9 +367,9 @@ public class AquaristScreen extends Screen {
             removeButtons[i].visible = row;
             if (!row) continue;
             int n = rear.getCompoundOrEmpty(i).getListOrEmpty("species").size();
-            speciesButtons[i].setMessage(n == 0 ? Component.translatable("gui.bettacraft.aquarist.rearing.species_all")
-                    : Component.translatable("gui.bettacraft.aquarist.rearing.species_n", n));
-            speciesButtons[i].setTooltip(Tooltip.create(Component.translatable("gui.bettacraft.aquarist.rearing.species_tooltip")));
+            speciesButtons[i].setMessage(n == 0 ? tr("gui.bettacraft.aquarist.rearing.species_all")
+                    : tr("gui.bettacraft.aquarist.rearing.species_n", n));
+            speciesButtons[i].setTooltip(Tooltip.create(tr("gui.bettacraft.aquarist.rearing.species_tooltip")));
         }
         List<CompoundTag> cands = candidates();
         candidate = cands.isEmpty() ? 0 : Math.floorMod(candidate, cands.size());
@@ -569,7 +579,7 @@ public class AquaristScreen extends Screen {
 
     private void renderOffer(GuiGraphicsExtractor g) {
         int y = top + 26;
-        Component text = Component.translatable("gui.bettacraft.aquarist.offer_text", view.getStringOr("employer", ""));
+        Component text = tr("gui.bettacraft.aquarist.offer_text", view.getStringOr("employer", ""));
         for (FormattedCharSequence line : font.split(text, W - 20)) {
             g.text(font, line, left + 10, y, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT));
             y += 10;
@@ -582,17 +592,17 @@ public class AquaristScreen extends Screen {
             y += 10;
         }
         y += 6;
-        for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.offer_home").withStyle(ChatFormatting.GRAY), W - 20)) {
+        for (FormattedCharSequence line : font.split(tr("gui.bettacraft.aquarist.offer_home").withStyle(ChatFormatting.GRAY), W - 20)) {
             g.text(font, line, left + 10, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 10;
         }
         if (view.contains("offer_left")) {
             double days = view.getLongOr("offer_left", 0L) / 24000.0;
-            g.text(font, Component.translatable("gui.bettacraft.aquarist.offer_left", String.format(java.util.Locale.ROOT, "%.1f", days))
+            g.text(font, tr("gui.bettacraft.aquarist.offer_left", String.format(java.util.Locale.ROOT, "%.1f", days))
                     .withStyle(ChatFormatting.DARK_GRAY), left + 10, top + H - 48, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         }
         if (!boss()) {
-            g.centeredText(font, Component.translatable("message.bettacraft.aquarist.not_yours").withStyle(ChatFormatting.RED), left + W / 2, top + H - 10, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.centeredText(font, tr("message.bettacraft.aquarist.not_yours").withStyle(ChatFormatting.RED), left + W / 2, top + H - 10, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         }
     }
 
@@ -600,37 +610,37 @@ public class AquaristScreen extends Screen {
     private void renderStatusLine(GuiGraphicsExtractor g) {
         String status = view.getStringOr("status", "");
         boolean bad = status.equals("no_workplace") || status.equals("no_bed") || status.equals("unpaid") || status.equals("off") || status.equals("waiting_home");
-        Component st = Component.translatable("gui.bettacraft.aquarist.status", Component.translatable("gui.bettacraft.aquarist.status." + status)
+        Component st = tr("gui.bettacraft.aquarist.status", tr("gui.bettacraft.aquarist.status." + status)
                 .withStyle(bad ? ChatFormatting.RED : ChatFormatting.GREEN), view.getStringOr("employer", ""));
         fit(g, st, left + 8, top + H - 17, W - 108);
     }
 
     private void renderWork(GuiGraphicsExtractor g) {
         int room = W - 132 - 8;
-        Component wp = view.contains("workplace") ? Component.translatable("gui.bettacraft.aquarist.workplace", pos(view.getLongOr("workplace", 0L)))
-                : Component.translatable("gui.bettacraft.aquarist.no_workplace").withStyle(ChatFormatting.RED);
-        Component bed = view.contains("bed") ? Component.translatable("gui.bettacraft.aquarist.bed", pos(view.getLongOr("bed", 0L)))
-                : Component.translatable("gui.bettacraft.aquarist.no_bed").withStyle(ChatFormatting.RED);
-        Component chest = view.contains("chest") ? Component.translatable("gui.bettacraft.aquarist.chest_assigned", pos(view.getLongOr("chest", 0L)))
-                : Component.translatable("gui.bettacraft.aquarist.chest_auto");
+        Component wp = view.contains("workplace") ? tr("gui.bettacraft.aquarist.workplace", pos(view.getLongOr("workplace", 0L)))
+                : tr("gui.bettacraft.aquarist.no_workplace").withStyle(ChatFormatting.RED);
+        Component bed = view.contains("bed") ? tr("gui.bettacraft.aquarist.bed", pos(view.getLongOr("bed", 0L)))
+                : tr("gui.bettacraft.aquarist.no_bed").withStyle(ChatFormatting.RED);
+        Component chest = view.contains("chest") ? tr("gui.bettacraft.aquarist.chest_assigned", pos(view.getLongOr("chest", 0L)))
+                : tr("gui.bettacraft.aquarist.chest_auto");
         // M84.1 (F4): the plant chest
-        Component plants = !view.getBooleanOr("plant_chest_on", false) ? Component.translatable("gui.bettacraft.aquarist.plant_chest_off").withStyle(ChatFormatting.GRAY)
-                : view.contains("plant_chest") ? Component.translatable("gui.bettacraft.aquarist.plant_chest_assigned", pos(view.getLongOr("plant_chest", 0L)))
-                : Component.translatable("gui.bettacraft.aquarist.plant_chest_none").withStyle(ChatFormatting.GRAY);
+        Component plants = !view.getBooleanOr("plant_chest_on", false) ? tr("gui.bettacraft.aquarist.plant_chest_off").withStyle(ChatFormatting.GRAY)
+                : view.contains("plant_chest") ? tr("gui.bettacraft.aquarist.plant_chest_assigned", pos(view.getLongOr("plant_chest", 0L)))
+                : tr("gui.bettacraft.aquarist.plant_chest_none").withStyle(ChatFormatting.GRAY);
         fit(g, wp, left + 8, top + 38, room);
         fit(g, bed, left + 8, top + 53, room);
         fit(g, chest, left + 8, top + 68, room);
         fit(g, plants, left + 8, top + 83, room);
-        Component stock = view.getIntOr("chests", 0) == 0 ? Component.translatable("gui.bettacraft.aquarist.no_chest").withStyle(ChatFormatting.GOLD)
-                : view.getBooleanOr("food", false) ? Component.translatable("gui.bettacraft.aquarist.chest_food").withStyle(ChatFormatting.GRAY)
-                : Component.translatable("gui.bettacraft.aquarist.chest_no_food").withStyle(ChatFormatting.GOLD);
+        Component stock = view.getIntOr("chests", 0) == 0 ? tr("gui.bettacraft.aquarist.no_chest").withStyle(ChatFormatting.GOLD)
+                : view.getBooleanOr("food", false) ? tr("gui.bettacraft.aquarist.chest_food").withStyle(ChatFormatting.GRAY)
+                : tr("gui.bettacraft.aquarist.chest_no_food").withStyle(ChatFormatting.GOLD);
         fit(g, stock, left + 8, top + 96, W - 16);
         Component wage;
-        if (!view.getBooleanOr("wage", false)) wage = Component.translatable("gui.bettacraft.aquarist.wage_off").withStyle(ChatFormatting.GRAY);
-        else if (view.getIntOr("unpaid", 0) > 0) wage = Component.translatable("gui.bettacraft.aquarist.unpaid", view.getIntOr("unpaid", 0), view.getIntOr("leave_days", 0)).withStyle(ChatFormatting.RED);
-        else wage = Component.translatable("gui.bettacraft.aquarist.wage", view.getIntOr("wage_emeralds", 0), view.getIntOr("wage_food", 0)).withStyle(ChatFormatting.GOLD);
+        if (!view.getBooleanOr("wage", false)) wage = tr("gui.bettacraft.aquarist.wage_off").withStyle(ChatFormatting.GRAY);
+        else if (view.getIntOr("unpaid", 0) > 0) wage = tr("gui.bettacraft.aquarist.unpaid", view.getIntOr("unpaid", 0), view.getIntOr("leave_days", 0)).withStyle(ChatFormatting.RED);
+        else wage = tr("gui.bettacraft.aquarist.wage", view.getIntOr("wage_emeralds", 0), view.getIntOr("wage_food", 0)).withStyle(ChatFormatting.GOLD);
         fit(g, wage, left + 8, top + 106, W - 16);
-        g.text(font, Component.translatable("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 118, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+        g.text(font, tr("gui.bettacraft.aquarist.tasks").withStyle(ChatFormatting.YELLOW), left + 8, top + 118, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         // M84.1: what his food making lacks (or that level 1 and 2 make nothing themselves)
         var missing = view.getListOrEmpty("food_missing");
         missingTip = List.of();
@@ -639,10 +649,10 @@ public class AquaristScreen extends Screen {
         if (food > 0 && !missing.isEmpty()) {
             List<String> keys = new java.util.ArrayList<>();
             for (int i = 0; i < missing.size(); i++) keys.add(missing.getStringOr(i, ""));
-            line = Component.translatable("gui.bettacraft.aquarist.food_missing", org.overengineer.bettacraft.aquarist.AquaristCook.missingFoods(keys)).withStyle(ChatFormatting.GOLD);
+            line = tr("gui.bettacraft.aquarist.food_missing", org.overengineer.bettacraft.aquarist.AquaristCook.missingFoods(keys)).withStyle(ChatFormatting.GOLD);
             missingTip = org.overengineer.bettacraft.aquarist.AquaristCook.missingLines(keys); // M84.1 point 12: every food on hover
         } else if (food > 0 && !view.getBooleanOr("food_making", false)) {
-            line = Component.translatable("gui.bettacraft.aquarist.food_no_making", food).withStyle(ChatFormatting.GRAY);
+            line = tr("gui.bettacraft.aquarist.food_no_making", food).withStyle(ChatFormatting.GRAY);
         }
         if (line != null) fit(g, line, left + 8, top + 199, W - 16);
     }
@@ -653,37 +663,37 @@ public class AquaristScreen extends Screen {
     private void renderMissingTip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         if (tab != Tab.WORK || missingTip.isEmpty() || mouseX < left + 8 || mouseX > left + W - 8 || mouseY < top + 197 || mouseY > top + 208) return;
         List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>();
-        lines.add(Component.translatable("gui.bettacraft.aquarist.food_missing_title").withStyle(ChatFormatting.GOLD).getVisualOrderText());
+        lines.add(tr("gui.bettacraft.aquarist.food_missing_title").withStyle(ChatFormatting.GOLD).getVisualOrderText());
         for (Component c : missingTip) lines.addAll(font.split(Component.literal("- ").append(c), 240));
         g.setTooltipForNextFrame(font, lines, mouseX, mouseY);
     }
 
     private void renderRearing(GuiGraphicsExtractor g) {
         int y = top + 38;
-        for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.rearing.title").withStyle(ChatFormatting.GRAY), W - 16)) {
+        for (FormattedCharSequence line : font.split(tr("gui.bettacraft.aquarist.rearing.title").withStyle(ChatFormatting.GRAY), W - 16)) {
             g.text(font, line, left + 8, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 10;
         }
         var rear = view.getListOrEmpty("rearing_tanks");
         if (rear.isEmpty()) {
-            g.text(font, Component.translatable("gui.bettacraft.aquarist.rearing.none").withStyle(ChatFormatting.GRAY), left + 12, top + 64, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.text(font, tr("gui.bettacraft.aquarist.rearing.none").withStyle(ChatFormatting.GRAY), left + 12, top + 64, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         }
         for (int i = 0; i < Math.min(REARING_ROWS, rear.size()); i++) {
             CompoundTag c = rear.getCompoundOrEmpty(i);
             MutableComponent name = Component.literal((i + 1) + ". " + name(c));
-            if (!c.getBooleanOr("ok", false)) name.withStyle(ChatFormatting.RED).append(Component.literal(" ")).append(Component.translatable("gui.bettacraft.aquarist.rearing.not_his"));
+            if (!c.getBooleanOr("ok", false)) name.withStyle(ChatFormatting.RED).append(Component.literal(" ")).append(tr("gui.bettacraft.aquarist.rearing.not_his"));
             fit(g, name, left + 8, top + 62 + i * 16 + 2, W - 8 - 16 - 2 - 110 - 8 - 6);
         }
         // the choice of the next one
-        g.text(font, Component.translatable("gui.bettacraft.aquarist.rearing.add").withStyle(ChatFormatting.YELLOW), left + 8, top + H - 72, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+        g.text(font, tr("gui.bettacraft.aquarist.rearing.add").withStyle(ChatFormatting.YELLOW), left + 8, top + H - 72, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         CompoundTag c = candidateTank();
-        Component cand = c == null ? Component.translatable("gui.bettacraft.aquarist.rearing.no_candidate").withStyle(ChatFormatting.GRAY)
+        Component cand = c == null ? tr("gui.bettacraft.aquarist.rearing.no_candidate").withStyle(ChatFormatting.GRAY)
                 : Component.literal(name(c));
         fit(g, cand, left + 46, top + H - 53, W - 46 - 8 - 20 - 6);
     }
 
     private void renderTanks(GuiGraphicsExtractor g) {
-        fit(g, Component.translatable("gui.bettacraft.aquarist.tanks", view.getIntOr("cared", 0), view.getIntOr("max_tanks", 0), view.getIntOr("radius", 0))
+        fit(g, tr("gui.bettacraft.aquarist.tanks", view.getIntOr("cared", 0), view.getIntOr("max_tanks", 0), view.getIntOr("radius", 0))
                 .withStyle(ChatFormatting.AQUA), left + 8, top + 40, W - 16);
         var list = view.getListOrEmpty("tanks");
         GuiSkin.fill(g, left + 6, rowTop(0) - 1, left + W - 6, rowTop(TANK_ROWS), 0x30000000);
@@ -694,11 +704,11 @@ public class AquaristScreen extends Screen {
             if (c.read("id", net.minecraft.core.UUIDUtil.CODEC).orElse(null).equals(selectedTank)) g.fill(left + 7, y, left + W - 12, y + 12, 0x60FFFFFF);
             fit(g, Component.literal(name(c)), left + 10, y + 2, 170);
             int off = Integer.bitCount(c.getIntOr("off", 0));
-            Component verdict = Component.translatable("gui.bettacraft.aquarist.tank." + v).withStyle(verdictColor(v));
+            Component verdict = tr("gui.bettacraft.aquarist.tank." + v).withStyle(verdictColor(v));
             // M69: a tank another aquarist of the team looks after
             if (works(v) && NbtCompat.hasUUID(c, "who") && NbtCompat.hasUUID(view, "uuid") && !NbtCompat.getUUID(c, "who").equals(NbtCompat.getUUID(view, "uuid"))) {
-                verdict = Component.translatable("gui.bettacraft.aquarist.tank.other", memberName(NbtCompat.getUUID(c, "who"))).withStyle(ChatFormatting.DARK_AQUA);
-            } else if (works(v) && off > 0) verdict = Component.translatable("gui.bettacraft.aquarist.tanks.some_off", AquaristTask.ALL.length - 1 - off, AquaristTask.ALL.length - 1) /* M84: the food task is not per tank */.withStyle(ChatFormatting.YELLOW);
+                verdict = tr("gui.bettacraft.aquarist.tank.other", memberName(NbtCompat.getUUID(c, "who"))).withStyle(ChatFormatting.DARK_AQUA);
+            } else if (works(v) && off > 0) verdict = tr("gui.bettacraft.aquarist.tanks.some_off", AquaristTask.ALL.length - 1 - off, AquaristTask.ALL.length - 1) /* M84: the food task is not per tank */.withStyle(ChatFormatting.YELLOW);
             fit(g, verdict, left + 186, y + 2, W - 186 - 16);
         }
         if (list.isEmpty()) {
@@ -708,17 +718,17 @@ public class AquaristScreen extends Screen {
         tankBar.layoutAndDraw(g, 0, 0, left + W - 10, rowTop(0), 2, TANK_ROWS * 12, list.size(), TANK_ROWS, false);
         CompoundTag sel = selectedTankTag();
         if (sel == null) {
-            g.text(font, Component.translatable("gui.bettacraft.aquarist.tanks.select").withStyle(ChatFormatting.GRAY), left + 8, top + H - 76, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.text(font, tr("gui.bettacraft.aquarist.tanks.select").withStyle(ChatFormatting.GRAY), left + 8, top + H - 76, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         } else {
             int room = view.getListOrEmpty("team").size() > 1 ? W - 16 - 134 : W - 16;
-            fit(g, Component.translatable("gui.bettacraft.aquarist.tanks.at", name(sel)).withStyle(ChatFormatting.YELLOW), left + 8, top + H - 84, room);
+            fit(g, tr("gui.bettacraft.aquarist.tanks.at", name(sel)).withStyle(ChatFormatting.YELLOW), left + 8, top + H - 84, room);
         }
     }
 
     /** M69: every aquarist of the employer: name, status, tanks, workplace, days with him; ★ = the one who recommends friends. */
     private void renderTeam(GuiGraphicsExtractor g) {
         var team = view.getListOrEmpty("team");
-        fit(g, Component.translatable("gui.bettacraft.aquarist.team.title", view.getIntOr("team_hired", 0), view.getIntOr("team_max", 0)).withStyle(ChatFormatting.AQUA),
+        fit(g, tr("gui.bettacraft.aquarist.team.title", view.getIntOr("team_hired", 0), view.getIntOr("team_max", 0)).withStyle(ChatFormatting.AQUA),
                 left + 8, top + 40, W - 16);
         int y = top + 56;
         GuiSkin.fill(g, left + 6, y - 2, left + W - 6, y + 12 * Math.max(1, Math.min(team.size(), 10)) + 1, 0x30000000);
@@ -730,23 +740,23 @@ public class AquaristScreen extends Screen {
             fit(g, nm, left + 10, ry + 1, 78);
             String st = c.getStringOr("status", "");
             boolean bad = st.equals("no_workplace") || st.equals("no_bed") || st.equals("unpaid") || st.equals("off") || st.equals("waiting_home");
-            fit(g, Component.translatable("gui.bettacraft.aquarist.status." + st).withStyle(bad ? ChatFormatting.RED : st.equals("unloaded") ? ChatFormatting.DARK_GRAY : ChatFormatting.GREEN),
+            fit(g, tr("gui.bettacraft.aquarist.status." + st).withStyle(bad ? ChatFormatting.RED : st.equals("unloaded") ? ChatFormatting.DARK_GRAY : ChatFormatting.GREEN),
                     left + 92, ry + 1, 94);
-            fit(g, Component.translatable("gui.bettacraft.aquarist.team.cared", c.getIntOr("cared", 0)).withStyle(ChatFormatting.GRAY), left + 190, ry + 1, 56);
+            fit(g, tr("gui.bettacraft.aquarist.team.cared", c.getIntOr("cared", 0)).withStyle(ChatFormatting.GRAY), left + 190, ry + 1, 56);
             Component wp = c.contains("workplace") ? Component.literal(pos(c.getLongOr("workplace", 0L))).withStyle(ChatFormatting.GRAY)
-                    : Component.translatable("gui.bettacraft.aquarist.team.no_workplace").withStyle(ChatFormatting.RED);
+                    : tr("gui.bettacraft.aquarist.team.no_workplace").withStyle(ChatFormatting.RED);
             fit(g, wp, left + 250, ry + 1, W - 250 - 10);
         }
         int ty = y + 12 * Math.max(1, Math.min(team.size(), 10)) + 8;
-        Component note = view.getBooleanOr("mediator", false) ? Component.translatable("gui.bettacraft.aquarist.team.you_recommend")
-                : view.contains("mediator_name") ? Component.translatable("gui.bettacraft.aquarist.team.recommends", view.getStringOr("mediator_name", ""))
+        Component note = view.getBooleanOr("mediator", false) ? tr("gui.bettacraft.aquarist.team.you_recommend")
+                : view.contains("mediator_name") ? org.overengineer.bettacraft.aquarist.AquaristWords.tr(view.getBooleanOr("mediator_female", false), "gui.bettacraft.aquarist.team.recommends", view.getStringOr("mediator_name", ""))
                 : Component.empty();
-        if (!view.getBooleanOr("team_feature", false)) note = Component.translatable("gui.bettacraft.aquarist.team.feature_off");
+        if (!view.getBooleanOr("team_feature", false)) note = tr("gui.bettacraft.aquarist.team.feature_off");
         for (FormattedCharSequence line : font.split(note.copy().withStyle(ChatFormatting.GRAY), W - 16)) {
             g.text(font, line, left + 8, ty, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             ty += 10;
         }
-        for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.team.shared").withStyle(ChatFormatting.DARK_GRAY), W - 16)) {
+        for (FormattedCharSequence line : font.split(tr("gui.bettacraft.aquarist.team.shared").withStyle(ChatFormatting.DARK_GRAY), W - 16)) {
             g.text(font, line, left + 8, ty, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             ty += 10;
         }
@@ -758,36 +768,36 @@ public class AquaristScreen extends Screen {
         int hired = view.getIntOr("team_hired", 0), max = view.getIntOr("team_max", 0);
         int y = top + 40;
         if (hired >= max) {
-            g.centeredText(font, Component.translatable("gui.bettacraft.aquarist.friend.full", hired, max).withStyle(ChatFormatting.GOLD), left + W / 2, top + 80, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.centeredText(font, tr("gui.bettacraft.aquarist.friend.full", hired, max).withStyle(ChatFormatting.GOLD), left + W / 2, top + 80, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             int fy = top + 100;
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.friend.full_text").withStyle(ChatFormatting.GRAY), W - 40)) {
+            for (FormattedCharSequence line : font.split(tr("gui.bettacraft.aquarist.friend.full_text").withStyle(ChatFormatting.GRAY), W - 40)) {
                 g.centeredText(font, line, left + W / 2, fy, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 fy += 10;
             }
             return;
         }
         if (f.getBooleanOr("offered", false)) {
-            Component text = Component.translatable("gui.bettacraft.aquarist.friend.offer_text", f.getStringOr("name", ""));
+            Component text = trFriend("gui.bettacraft.aquarist.friend.offer_text", f.getStringOr("name", ""));
             for (FormattedCharSequence line : font.split(text, W - 20)) {
                 g.text(font, line, left + 10, y, org.overengineer.bettacraft.client.ClientCompat.textColor(TEXT));
                 y += 10;
             }
             y += 6;
-            Component pay = !view.getBooleanOr("wage", false) ? Component.translatable("gui.bettacraft.aquarist.friend.free")
-                    : Component.translatable("gui.bettacraft.aquarist.friend.wage", view.getIntOr("wage_emeralds", 0), view.getIntOr("wage_food", 0));
+            Component pay = !view.getBooleanOr("wage", false) ? trFriend("gui.bettacraft.aquarist.friend.free")
+                    : trFriend("gui.bettacraft.aquarist.friend.wage", view.getIntOr("wage_emeralds", 0), view.getIntOr("wage_food", 0));
             for (FormattedCharSequence line : font.split(pay.copy().withStyle(ChatFormatting.GOLD), W - 20)) {
                 g.text(font, line, left + 10, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 y += 10;
             }
             y += 6;
-            for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.friend.home_text").withStyle(ChatFormatting.GRAY), W - 20)) {
+            for (FormattedCharSequence line : font.split(trFriend("gui.bettacraft.aquarist.friend.home_text").withStyle(ChatFormatting.GRAY), W - 20)) {
                 g.text(font, line, left + 10, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
                 y += 10;
             }
-            g.text(font, Component.translatable("gui.bettacraft.aquarist.friend.team_after", hired + 1, max).withStyle(ChatFormatting.DARK_GRAY), left + 10, top + H - 62, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.text(font, trFriend("gui.bettacraft.aquarist.friend.team_after", hired + 1, max).withStyle(ChatFormatting.DARK_GRAY), left + 10, top + H - 62, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             return;
         }
-        for (FormattedCharSequence line : font.split(Component.translatable("gui.bettacraft.aquarist.friend.intro").withStyle(ChatFormatting.GRAY), W - 16)) {
+        for (FormattedCharSequence line : font.split(tr("gui.bettacraft.aquarist.friend.intro").withStyle(ChatFormatting.GRAY), W - 16)) {
             g.text(font, line, left + 8, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
             y += 10;
         }
@@ -798,7 +808,7 @@ public class AquaristScreen extends Screen {
             boolean ok = c.getBooleanOr("ok", false);
             String k = c.getStringOr("k", "");
             MutableComponent line = Component.literal(ok ? "✔ " : "✘ ").withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.RED)
-                    .append(Component.translatable("gui.bettacraft.aquarist.friend.cond." + k, c.getIntOr("have", 0), c.getIntOr("need", 0)).withStyle(ok ? ChatFormatting.WHITE : ChatFormatting.GRAY));
+                    .append(tr("gui.bettacraft.aquarist.friend.cond." + k, c.getIntOr("have", 0), c.getIntOr("need", 0)).withStyle(ok ? ChatFormatting.WHITE : ChatFormatting.GRAY));
             fit(g, line, left + 12, y, W - 24);
             y += 13;
             if (k.equals("days") && !ok) daysLeft = Math.max(daysLeft, c.getIntOr("need", 0) - c.getIntOr("have", 0));
@@ -806,7 +816,7 @@ public class AquaristScreen extends Screen {
         }
         y += 4;
         if (daysLeft > 0) {
-            g.text(font, Component.translatable("gui.bettacraft.aquarist.friend.in_days", daysLeft).withStyle(ChatFormatting.YELLOW), left + 8, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
+            g.text(font, tr("gui.bettacraft.aquarist.friend.in_days", daysLeft).withStyle(ChatFormatting.YELLOW), left + 8, y, org.overengineer.bettacraft.client.ClientCompat.textColor(0xFFFFFF));
         }
     }
 

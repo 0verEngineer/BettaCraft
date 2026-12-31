@@ -67,6 +67,7 @@ public final class AquaristMenu {
         v.putInt("id", npc.getId());
         NbtCompat.putUUID(v, "uuid", npc.getUUID()); // M69: to tell his tanks from those of the team
         v.putString("name", npc.getName().getString());
+        v.putBoolean("female", npc.female()); // M85 (point 8): she or he in the menu's texts
         v.putString("phase", npc.phase().name().toLowerCase(java.util.Locale.ROOT));
         v.putString("status", npc.computeStatus(level));
         v.putString("employer", npc.employerName());
@@ -183,12 +184,17 @@ public final class AquaristMenu {
         boolean mediator = med != null && med.id.equals(npc.getUUID());
         v.putBoolean("mediator", mediator);
         if (!mediator) {
-            if (med != null) v.putString("mediator_name", med.name);
+            if (med != null) {
+                v.putString("mediator_name", med.name);
+                AquaristEntity me = AquaristTeam.entity(level.getServer(), med.id);
+                v.putBoolean("mediator_female", me != null ? me.female() : Boolean.TRUE.equals(AquaristWords.femaleName(med.name))); // M85 (point 8)
+            }
             return;
         }
         CompoundTag f = new CompoundTag();
         f.putBoolean("offered", r.friendOffered);
         f.putString("name", r.friendName);
+        f.putBoolean("female", Boolean.TRUE.equals(AquaristWords.femaleName(r.friendName))); // M85 (point 8)
         ListTag conds = new ListTag();
         for (AquaristTeam.Condition c : AquaristTeam.conditions(level.getServer(), npc.employer(), r)) {
             CompoundTag t = new CompoundTag();
@@ -218,9 +224,9 @@ public final class AquaristMenu {
         ServerLevel level = (ServerLevel) npc.level();
         Component err = null;
         switch (a.action()) {
-            case HIRE -> err = employer ? AquaristArrival.hire(p) : Component.translatable("message.bettacraft.aquarist.not_yours");
+            case HIRE -> err = employer ? AquaristArrival.hire(p) : AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
             case DECLINE -> {
-                err = employer ? AquaristArrival.decline(p) : Component.translatable("message.bettacraft.aquarist.not_yours");
+                err = employer ? AquaristArrival.decline(p) : AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 if (err == null) {
                     p.closeContainer();
                     return;
@@ -228,53 +234,53 @@ public final class AquaristMenu {
             }
             case SET_LEVEL -> {
                 int task = a.value() / 10, lvl = a.value() % 10;
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (task >= 0 && task < AquaristTask.ALL.length) npc.setTaskLevel(AquaristTask.ALL[task], lvl);
             }
             case SET_REARING -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (a.text().isEmpty()) npc.setRearingTank(null);
                 else {
                     try {
                         UUID id = UUID.fromString(a.text());
-                        if (AquaristWork.tank(level, npc, id) == null) err = Component.translatable("message.bettacraft.aquarist.rearing_not_his");
+                        if (AquaristWork.tank(level, npc, id) == null) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.rearing_not_his");
                         else npc.setRearingTank(id);
                     } catch (IllegalArgumentException e) {
-                        err = Component.translatable("message.bettacraft.aquarist.rearing_not_his");
+                        err = AquaristWords.tr(npc, "message.bettacraft.aquarist.rearing_not_his");
                     }
                 }
             }
             case ADD_REARING -> {
                 UUID id = parse(a.text());
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
-                else if (id == null || AquaristWork.tank(level, npc, id) == null) err = Component.translatable("message.bettacraft.aquarist.rearing_not_his");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
+                else if (id == null || AquaristWork.tank(level, npc, id) == null) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.rearing_not_his");
                 else if (npc.rearingTanks().size() >= MAX_REARING) err = Component.translatable("message.bettacraft.aquarist.rearing_max", MAX_REARING);
                 else npc.addRearingTank(id);
             }
             case REMOVE_REARING -> {
                 UUID id = parse(a.text());
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (id != null) npc.removeRearingTank(id);
             }
             case TOGGLE_SPECIES -> {
                 int bar = a.text().indexOf("|");
                 UUID id = bar < 0 ? null : parse(a.text().substring(0, bar));
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (id != null) npc.toggleRearingSpecies(id, a.text().substring(bar + 1));
             }
             case CLEAR_SPECIES -> {
                 UUID id = parse(a.text());
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (id != null) npc.clearRearingSpecies(id);
             }
             case SET_TANK_TASK -> {
                 UUID id = parse(a.text());
                 int task = a.value() / 2;
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (id != null && task >= 0 && task < AquaristTask.ALL.length) npc.setMayDo(id, AquaristTask.ALL[task], a.value() % 2 == 1);
             }
             case ASSIGN_CHEST, ASSIGN_BED, ASSIGN_BASIN, ASSIGN_PLANT_CHEST -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else {
                     AquaristAssign.start(p, npc, a.action() == ASSIGN_BED ? AquaristAssign.Kind.BED : a.action() == ASSIGN_BASIN ? AquaristAssign.Kind.BASIN
                             : a.action() == ASSIGN_PLANT_CHEST ? AquaristAssign.Kind.PLANT_CHEST : AquaristAssign.Kind.CHEST);
@@ -282,23 +288,23 @@ public final class AquaristMenu {
                 }
             }
             case AUTO_BASIN -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else npc.autoBasin(level);
             }
             case AUTO_CHEST -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else npc.setChest(null);
             }
             case AUTO_PLANT_CHEST -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else npc.setPlantChest(null);
             }
             case SET_FOOD_STOCK -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else npc.setFoodStock(a.value());
             }
             case AUTO_BED -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else {
                     var poi = level.getPoiManager();
                     if (npc.bed() != null && poi.existsAtPosition(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME, npc.bed())) poi.release(npc.bed());
@@ -307,7 +313,7 @@ public final class AquaristMenu {
                 }
             }
             case FIND_HOME -> {
-                if (!boss) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else {
                     npc.releaseHome(level);
                     npc.findHome(level);
@@ -315,7 +321,7 @@ public final class AquaristMenu {
                 }
             }
             case FRIEND_HIRE, FRIEND_DECLINE -> {
-                if (!employer) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!employer) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (!AquaristTeam.isMediator(level.getServer(), npc)) err = Component.translatable("message.bettacraft.aquarist.friend.none");
                 else err = a.action() == FRIEND_HIRE ? AquaristTeam.hireFriend(p) : AquaristTeam.declineFriend(p);
             }
@@ -323,11 +329,11 @@ public final class AquaristMenu {
                 int bar = a.text().indexOf("|");
                 UUID id = bar < 0 ? null : parse(a.text().substring(0, bar));
                 UUID to = bar < 0 || bar + 1 >= a.text().length() ? null : parse(a.text().substring(bar + 1));
-                if (!boss || npc.employer() == null) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss || npc.employer() == null) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else if (id != null) err = AquaristTeam.assign(level.getServer(), npc.employer(), id, to);
             }
             case DISMISS -> {
-                if (!boss || npc.phase() != AquaristEntity.Phase.HIRED) err = Component.translatable("message.bettacraft.aquarist.not_yours");
+                if (!boss || npc.phase() != AquaristEntity.Phase.HIRED) err = AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
                 else {
                     AquaristArrival.dismiss(p, npc);
                     return;
