@@ -486,4 +486,138 @@ public final class M85GameTests {
             HiredAquaristGameTests.cleanup(h, sp.getUUID());
         }
     }
+
+    // ------------------------------------------------------------------ 10: the daily report
+
+    private static void reportMode(GameTestHelper h, org.overengineer.bettacraft.config.ServerConfig.ChatReports mode) {
+        var was = org.overengineer.bettacraft.config.ServerConfig.AQUARIST_CHAT_REPORTS.get();
+        org.overengineer.bettacraft.config.ServerConfig.AQUARIST_CHAT_REPORTS.set(mode);
+        TestGuards.atEnd(h, () -> org.overengineer.bettacraft.config.ServerConfig.AQUARIST_CHAT_REPORTS.set(was));
+    }
+
+    /** A food complaint of a tank (as AquaristWork makes it), for the report tests. */
+    private static void foodComplaint(GameTestHelper h, AquaristEntity npc, int tank, String wants) {
+        net.minecraft.network.chat.Component place = net.minecraft.network.chat.Component.literal("(" + tank + ", 64, 0)");
+        java.util.function.Function<net.minecraft.network.chat.Component, net.minecraft.network.chat.Component> rebuild = where ->
+                net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_unsuited", where, net.minecraft.network.chat.Component.literal(wants));
+        npc.complain(h.getLevel(), "food_unsuited", "food:t" + tank, rebuild.apply(place), null, place, rebuild);
+    }
+
+    private static String saidText(AquaristEntity npc) {
+        return npc.lastSaid == null ? "" : AquaristEntity.sig(npc.lastSaid);
+    }
+
+    /**
+     * Point 10 (F20 a, F21 a): many tanks with problems give ONE message at work start; the same problem of several tanks is said
+     * once ("3 tanks"), at most 3 points and "(and N more)".
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_report", timeoutTicks = 100)
+    public static void aquaristReportsOnceADayForAllTanks(GameTestHelper h) {
+        reportMode(h, org.overengineer.bettacraft.config.ServerConfig.ChatReports.DAILY);
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            int said0 = npc.said;
+            for (int t = 1; t <= 3; t++) foodComplaint(h, npc, t, "1 Betta wants Betta Pellets");
+            check(npc.said == said0, "nothing said at once: " + (npc.said - said0));
+            npc.sayReport(h.getLevel());
+            check(npc.said == said0 + 1 && npc.reportsSaid == 1, "one message for three tanks: " + (npc.said - said0));
+            String text = saidText(npc);
+            check(text.contains("message.bettacraft.aquarist.report.tanks(3,") && !text.contains("report.more"), "grouped: " + text);
+            // five different problems: three points and "(and 2 more)"
+            for (int t = 1; t <= 5; t++) foodComplaint(h, npc, 10 + t, t + " Bettas want Fish Flakes");
+            npc.sayReport(h.getLevel());
+            text = saidText(npc);
+            check(npc.reportsSaid == 2 && text.contains("message.bettacraft.aquarist.report.more(2,"), "3 points and 2 more: " + text);
+            check(npc.reportSize() == 0, "the report is said and empty");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** Point 10 (F23 a): CHANGES says the report only when its problems changed; OFF says none. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_report_modes", timeoutTicks = 100)
+    public static void aquaristReportModes(GameTestHelper h) {
+        reportMode(h, org.overengineer.bettacraft.config.ServerConfig.ChatReports.CHANGES);
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            foodComplaint(h, npc, 1, "1 Betta wants Betta Pellets");
+            npc.sayReport(h.getLevel());
+            check(npc.reportsSaid == 1, "CHANGES: the first report");
+            npc.forgetComplaints();
+            foodComplaint(h, npc, 1, "1 Betta wants Betta Pellets");
+            npc.sayReport(h.getLevel());
+            check(npc.reportsSaid == 1, "CHANGES: the same problems again: no report");
+            npc.forgetComplaints();
+            foodComplaint(h, npc, 1, "1 Betta wants Fish Flakes");
+            npc.sayReport(h.getLevel());
+            check(npc.reportsSaid == 2, "CHANGES: changed: a report");
+            org.overengineer.bettacraft.config.ServerConfig.AQUARIST_CHAT_REPORTS.set(org.overengineer.bettacraft.config.ServerConfig.ChatReports.OFF);
+            npc.forgetComplaints();
+            int said0 = npc.said;
+            foodComplaint(h, npc, 2, "1 Betta wants Shell Food");
+            npc.sayReport(h.getLevel());
+            npc.complain(h.getLevel(), "unreachable_furnace", "unreachable_furnace", net.minecraft.network.chat.Component.literal("no way"), null);
+            check(npc.said == said0 && npc.reportsSaid == 2, "OFF: nothing in the chat");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** Point 10 (F24 b): a missing way is said at once, but at most once a day in total (not per kind). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_report_path", timeoutTicks = 100)
+    public static void aquaristSaysAMissingWayOnceADay(GameTestHelper h) {
+        reportMode(h, org.overengineer.bettacraft.config.ServerConfig.ChatReports.DAILY);
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            int said0 = npc.said;
+            npc.complain(h.getLevel(), "unreachable_furnace", "unreachable_furnace", net.minecraft.network.chat.Component.literal("no way to the furnace"), null);
+            check(npc.said == said0 + 1, "said at once");
+            npc.complain(h.getLevel(), "unreachable_bench", "unreachable_bench", net.minecraft.network.chat.Component.literal("no way to the bench"), null);
+            npc.complain(h.getLevel(), "unreachable_tank", "unreachable_tank:x", net.minecraft.network.chat.Component.literal("no way to a tank"), null);
+            check(npc.said == said0 + 1, "another kind the same day: not said again: " + (npc.said - said0));
+            check(npc.reportSize() == 0, "and not in the report");
+            long was = h.getLevel().getOverworldClockTime();
+            org.overengineer.bettacraft.gametest.framework.DevTime.set(h.getLevel(), was + 24000);
+            TestGuards.atEnd(h, () -> org.overengineer.bettacraft.gametest.framework.DevTime.set(h.getLevel(), was));
+            npc.forgetComplaints();
+            npc.complain(h.getLevel(), "unreachable_bench", "unreachable_bench", net.minecraft.network.chat.Component.literal("no way to the bench"), null);
+            check(npc.said == said0 + 2, "the next day: said again");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
+
+    /** Point 10 (F25 b): the warnings of a tank stay single and immediate (also with the reports off). */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_report_warn", timeoutTicks = 200)
+    public static void aquaristWarningsStayImmediate(GameTestHelper h) {
+        reportMode(h, org.overengineer.bettacraft.config.ServerConfig.ChatReports.OFF);
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            org.overengineer.bettacraft.tank.TankBlockEntity c = HiredAquaristGameTests.tank(h, 10, 4, sp.getUUID());
+            HiredAquaristGameTests.betta(h, c, 5105);
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            org.overengineer.bettacraft.tank.TankInteractions.changeWater(h.getLevel(), c, -(long) (c.getTank().capacityMb() * 0.7));
+            int said0 = npc.said;
+            HiredAquaristGameTests.run(h, npc, AquaristWork.Kind.TEND, c);
+            check(npc.said == said0 + 1 && saidText(npc).contains("message.bettacraft.aquarist.warning("), "the warning at once: " + saidText(npc));
+            check(npc.reportsSaid == 0 && npc.reportSize() == 0, "not in a report");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
 }

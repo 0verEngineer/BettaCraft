@@ -25,6 +25,8 @@ public final class ServerConfig {
      * DECOR = no needs at all: never hungry, never sick, nothing dies (decoration tanks). Only a player or /kill kills.
      */
     public enum CareMode { NORMAL, NO_DEATH, DECOR }
+    /** M85 (point 10): what the hired aquarist reports in the chat: DAILY = one report a day at work start, CHANGES = that report only when its problems changed, OFF = none. */
+    public enum ChatReports { DAILY, CHANGES, OFF }
     /**
      * M67: what the devices cost in FE. OFF = no device needs power (the devices simply run); EASY = a third of the values
      * below (every consumer); HARD = the values below as they are (the consumption before M67).
@@ -35,6 +37,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.BooleanValue PROTECT_FROM_EXPLOSIONS_AND_PISTONS;
     // M33 part c
     public static final ModConfigSpec.EnumValue<CareMode> CARE_MODE;
+    public static final ModConfigSpec.EnumValue<ChatReports> AQUARIST_CHAT_REPORTS;
 
     // tank
     public static final ModConfigSpec.IntValue TANK_MAX_SIZE_X;
@@ -1303,6 +1306,11 @@ public final class ServerConfig {
         AQUARIST_LEAVE_DAYS = b.comment("In-game days without wage (or without a bed and a workplace) after which an aquarist leaves")
                 .defineInRange("unpaidDaysUntilLeave", 3, 1, 100);
         AQUARIST_UNPAID_SPEED = b.comment("How fast an aquarist works while his wage is missing (1 = as fast as when paid)").defineInRange("unpaidWorkSpeed", 0.5, 0.05, 1.0);
+        AQUARIST_CHAT_REPORTS = b.comment("M85: what the hired aquarist says in the chat about missing food, water, bags, full chests ...: DAILY = one",
+                "short report a day at work start for all of his tanks (the first 3 points, the same problem of several tanks once), CHANGES = that",
+                "report only when its problems changed since the last one, OFF = none (the menu, the food bench and the monitor still show them).",
+                "A way he does not find is said at once, at most once a day; the warnings of a tank stay single and immediate")
+                .defineEnum("chatReports", ChatReports.DAILY);
         AQUARIST_FTB_TEAMS = b.comment("With FTB Teams: the tanks of the members of the employer's team count as his own (off: only the employer's",
                 "tanks and the tanks released for every aquarist)").define("ftbTeams", true);
         AQUARIST_MAX_COUNT = b.comment("M69: aquarists one player can have at most (features.aquaristNpc.team): the first comes by himself, every",

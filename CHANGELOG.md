@@ -28,6 +28,11 @@ version as release notes.
   bone meal of bones, glass bottles of glass, bowls of planks), only for a food he makes, never a recipe of another mod.
 
 ### Changed
+- **The hired aquarist reports once a day** (`hiredAquarist.chatReports`: `DAILY`, `CHANGES`, `OFF`): no more one chat message per
+  tank ("Nothing in my chest suits the animals of ..." three times in a row); what he lacks comes in one short message at work
+  start for all of his tanks: the first 3 points, the same problem of several tanks once ("3 tanks (... and more)"), the rest as
+  "(and N more)"; details in his menu, at the food bench and on the monitor. `CHANGES` says the report only when its problems
+  changed, `OFF` none. A missing way is said at once, but at most once a day in all; the warnings of a tank stay single and immediate.
 - The hired aquarist holds what he does: at a tank the food he gives (live food first), the algae scraper or the shears, nothing
   for a look at the warnings; his hand is empty off work (he held betta pellets all the time, also in bed).
 - The hired aquarist empties a food maker that is not working but still holds leftovers (inputs and output) into his chest, only

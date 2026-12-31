@@ -88,6 +88,14 @@ es nach einem Tag noch nicht gelöst ist, und dieselbe Warnung eines Beckens hö
 Becken mit Namen und Koordinaten, ohne Namen nur mit den Koordinaten: `Becken "Team 3" (120, 64, -30): die Tiere hungern`,
 `Ich komme zu Becken (120, 64, -30) nicht hin.`
 
+**Sein Tagesbericht** (<Setting key="hiredAquarist.chatReports"/>, Standard `DAILY`): Was ihm für seine Becken fehlt (passendes Futter, Futter
+fürs Selbermachen, Wasser, Tüten, Platz in seinen Kisten ...), sagt er nicht Becken für Becken, sondern in **einer kurzen
+Nachricht bei Arbeitsbeginn** für alle seine Becken: die ersten 3 Punkte, dasselbe Problem mehrerer Becken einmal
+(`3 Becken (... und weitere)`), den Rest als `(und 2 weitere: siehe mein Menü und den Futtertisch)`; die Einzelheiten stehen in
+seinem Menü, am Futtertisch und am Monitor. `CHANGES` sagt diesen Bericht nur, wenn sich seine Probleme seit dem letzten geändert
+haben, `OFF` sagt keinen. Einen **fehlenden Weg** sagt er sofort, aber insgesamt höchstens **einmal am Tag**; die **Warnungen**
+eines Beckens (hungrige Tiere, zu wenig Wasser ...) bleiben einzeln und sofort.
+
 Er pflegt bis zu **16 Becken im Umkreis von 32 Blöcken** um sein Zuchtbecken (die nächsten zuerst), und nur Becken, die
 **geladen** sind. Jede Runde holt er am Zuchtbecken, was er braucht, geht von Becken zu Becken und bringt Stecklinge und
 übriges Futter zurück. Alles, was er trägt, legt er zurück, wenn er geht; Jungtiere kommen zurück in ihr Becken, wenn das
@@ -161,7 +169,7 @@ solange er einen Weg dorthin findet:
 * **Leitern:** Er klettert **Leitern, Ranken, Gerüste** (und Leitern anderer Mods) hoch und runter, auch durch eine Holzfalltür
   oben, die an der Leiter anliegt. Wo auch eine Treppe hinführt, nimmt er die Treppe.
 * **Kein Weg:** Findet er keinen Weg (auch nicht mit einer zweiten, längeren Suche für weite Umwege), läuft er nicht gegen die
-  Wand: Er sagt es sofort und wo er steht, z. B. `Ich komme zu Becken (120, 64, -30) nicht hin (kein Weg ab (100, 64, -20)).`,
+  Wand: Er sagt es sofort (höchstens einmal am Tag) und wo er steht, z. B. `Ich komme zu Becken (120, 64, -30) nicht hin (kein Weg ab (100, 64, -20)).`,
   und lässt den Ort eine Minute lang aus seinen Runden. Weist du ihm ein Zuchtbecken zu, sagt er sofort, wenn er keinen Weg
   dorthin findet.
 * Er behält seinen Weg, solange er vorankommt, und sucht nur einen neuen, wenn er stillsteht oder sich ein Block darauf ändert.
