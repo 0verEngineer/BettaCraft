@@ -792,6 +792,7 @@ Every option by its name in the config screen (Mods > Bettacraft > Config), its 
 | Wage in food | `hiredAquarist.wageFood` | 3 |
 | Leaves after (days without wage) | `hiredAquarist.unpaidDaysUntilLeave` | 3 |
 | Work speed without wage | `hiredAquarist.unpaidWorkSpeed` | 0.5 |
+| Chat reports | `hiredAquarist.chatReports` | DAILY |
 | FTB Teams: team tanks | `hiredAquarist.ftbTeams` | true |
 | Aquarists per player | `hiredAquarist.maxAquarists` | 3 |
 | Days before a friend | `hiredAquarist.friendAfterDays` | 7 |
