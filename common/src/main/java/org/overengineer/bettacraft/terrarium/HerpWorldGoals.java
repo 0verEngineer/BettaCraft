@@ -172,7 +172,10 @@ public final class HerpWorldGoals {
         public void tick() {
             ticks--;
             boolean there = cover == null || e.getNavigation().isDone();
-            if (there && cover != null && e.position().distanceToSqr(cover) > 0.3 * 0.3) {
+            // M85 (point 11): by the distance across (a cover a little above or below its feet is there when it stands under or over it;
+            // the 3D distance kept it "not there" and the move control spun it round towards a point straight above or below)
+            double cx = cover == null ? 0 : cover.x - e.getX(), cz = cover == null ? 0 : cover.z - e.getZ();
+            if (there && cover != null && cx * cx + cz * cz > 0.3 * 0.3) {
                 // the path ends a block short when the spot is next to it: the last bit straight into the cover
                 e.getMoveControl().setWantedPosition(cover.x, cover.y, cover.z, 1.0);
                 there = false;

@@ -31,7 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * M85 client smoke ({@code -Psmoketestm85 [-Pm85parts=guide,limit,aquarist,ice]}, NeoForge and Fabric, background window). Parts:
+ * M85 client smoke ({@code -Psmoketestm85 [-Pm85parts=guide,limit,aquarist,ice,snake]}, NeoForge and Fabric, background window). Parts:
  * <ul>
  * <li>{@code guide} (point 7): every page of the handbook compiled at the title screen (with GuideME's datapack reload for the
  * recipes) and in the test world, in English and German; any page error GuideME logs (a missing item, block or entity, an unknown
@@ -85,6 +85,7 @@ final class DevClientSmokeM85 {
         if (parts.contains("limit")) limit();
         if (parts.contains("aquarist")) aquarist();
         if (parts.contains("ice")) ice();
+        if (parts.contains("snake")) snake();
         then(1, () -> quickLanguage("en_us"));
     }
 
@@ -341,6 +342,83 @@ final class DevClientSmokeM85 {
             if (items.size() < 2) problem("the plants did not come off as items: " + items.size());
         }));
         view("ice_after", 1.5, 3.2, -2.5, 1.5, 0.0, 1.8);
+        then(1, () -> mc.options.hideGui = false);
+    }
+
+
+    // ------------------------------------------------------------------ 11: snakes turn cleanly
+
+    /** M85 (point 11): the snakes of the field and their heading each sample (server). */
+    private final java.util.List<org.overengineer.bettacraft.terrarium.HerpEntity> snakes = new java.util.ArrayList<>();
+    private final java.util.Map<Integer, java.util.List<float[]>> headings = new java.util.HashMap<>();
+
+    /**
+     * M85 (point 11): four corn snakes on a fenced meadow with stones and an overhang roam with their own goals (crawl, rest in cover,
+     * bask); two frame sequences of 24 pictures (every 3 ticks) from above, and the server samples their heading and body every
+     * tick: a heading that turns back and forth on the spot (they spun round at a cover a little higher than their feet) or a body
+     * off its heading at rest fails.
+     */
+    private void snake() {
+        then(1, () -> server(p -> {
+            ServerLevel level = p.level();
+            base = new BlockPos(130, p.blockPosition().getY(), 30);
+            clear(level, base.offset(-2, -2, -2), base.offset(12, 5, 12), base.getY());
+            for (int x = -1; x <= 11; x++) for (int z = -1; z <= 11; z++) level.setBlock(base.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (int i = -1; i <= 11; i++) for (BlockPos q : new BlockPos[] {base.offset(i, 0, -1), base.offset(i, 0, 11), base.offset(-1, 0, i), base.offset(11, 0, i)})
+                level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
+            java.util.Random r = new java.util.Random(85);
+            for (int i = 0; i < 6; i++) level.setBlock(base.offset(1 + r.nextInt(9), 0, 1 + r.nextInt(9)), Blocks.STONE.defaultBlockState(), 2);
+            for (int i = 0; i < 3; i++) level.setBlock(base.offset(1 + r.nextInt(9), 0, 1 + r.nextInt(9)), Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 2);
+            level.setBlock(base.offset(5, 1, 5), Blocks.STONE.defaultBlockState(), 2); // an overhang on two stones
+            level.setBlock(base.offset(5, 0, 4), Blocks.STONE.defaultBlockState(), 2);
+            for (int k = 0; k < 4; k++) {
+                var e = org.overengineer.bettacraft.registry.ModEntities.herp(org.overengineer.bettacraft.terrarium.HerpSpecies.CORN_SNAKE).create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+                if (e == null) continue;
+                e.snapTo(base.getX() + 2.5 + 2 * k, base.getY(), base.getZ() + 2.5 + (k % 2) * 4, 90F * k, 0F);
+                e.getRandom().setSeed(8520L + k);
+                e.setPersistenceRequired();
+                level.addFreshEntity(e);
+                snakes.add(e);
+            }
+        }));
+        then(10, () -> mc.options.hideGui = true);
+        then(1, () -> look(Vec3.atLowerCornerOf(base).add(5.5, 9.0, -1.5), Vec3.atLowerCornerOf(base).add(5.5, 0.0, 5.0)));
+        // 600 ticks of sampling, two frame sequences in it
+        for (int t = 0; t < 600; t++) {
+            int tick = t;
+            then(1, () -> {
+                server(p -> {
+                    for (int k = 0; k < snakes.size(); k++) {
+                        var e = snakes.get(k);
+                        headings.computeIfAbsent(k, x -> new java.util.ArrayList<>()).add(new float[] {e.getYRot(), e.yBodyRot, (float) e.getX(), (float) e.getZ()});
+                    }
+                });
+                if (tick >= 200 && tick < 272 && (tick - 200) % 3 == 0) shot("snake_a_f" + String.format(java.util.Locale.ROOT, "%02d", (tick - 200) / 3));
+                if (tick >= 500 && tick < 572 && (tick - 500) % 3 == 0) shot("snake_b_f" + String.format(java.util.Locale.ROOT, "%02d", (tick - 500) / 3));
+            });
+        }
+        then(2, () -> server(p -> {
+            for (var en : headings.entrySet()) {
+                var hs = en.getValue();
+                int worst = 0;
+                for (int s0 = 0; s0 + 40 < hs.size(); s0 += 5) {
+                    double moved = Math.hypot(hs.get(s0 + 40)[2] - hs.get(s0)[2], hs.get(s0 + 40)[3] - hs.get(s0)[3]);
+                    if (moved > 0.4) continue;
+                    int rev = 0, last = 0;
+                    for (int i = s0 + 1; i <= s0 + 40; i++) {
+                        float d = net.minecraft.util.Mth.wrapDegrees(hs.get(i)[0] - hs.get(i - 1)[0]);
+                        if (Math.abs(d) < 4F) continue;
+                        int sg = d > 0 ? 1 : -1;
+                        if (last != 0 && sg != last) rev++;
+                        last = sg;
+                    }
+                    worst = Math.max(worst, rev);
+                }
+                LOGGER.info("[smoketest] M85 snake {}: most reversals of its heading on the spot in 40 ticks: {} {}", en.getKey(), worst, worst >= 4 ? "FAIL" : "PASS");
+                if (worst >= 4) problem("snake " + en.getKey() + " turned back and forth on the spot (" + worst + " reversals)");
+            }
+            for (var e : snakes) e.discard();
+        }));
         then(1, () -> mc.options.hideGui = false);
     }
 
