@@ -36,6 +36,10 @@ version as release notes.
   as much as his chests take ("chests full" in his food message otherwise); what he can use at once he loads again.
 
 ### Fixed
+- Alarm waypoints switched off in the settings (`features.compat.journeymap`) stayed on the maps: the waypoints already shown now
+  leave every map mod at once (JourneyMap, Xaero's, FTB Chunks), also the hired aquarist's; switched on again, the alarms still open
+  come back. The M53 maps smoke (`-Pmaps -Psmoketestm53 -Pm53parts=maps`) switches every waypoint switch (own, all users, pack,
+  client config) off and on and checks each map mod.
 - The hired aquarist stayed in bed by day for ever (and so never fed) when his chunk was loaded while he slept: he gets up by day,
   without his bed or when he is not hired any more.
 - An empty or switched-off feeder on a tank stopped the hired aquarist's feeding; it counts only with food in it.
