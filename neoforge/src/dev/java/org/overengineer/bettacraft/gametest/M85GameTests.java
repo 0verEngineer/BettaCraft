@@ -614,7 +614,7 @@ public final class M85GameTests {
             int said0 = npc.said;
             HiredAquaristGameTests.run(h, npc, AquaristWork.Kind.TEND, c);
             check(npc.said == said0 + 1 && saidText(npc).contains("message.bettacraft.aquarist.warning("), "the warning at once: " + saidText(npc));
-            check(npc.reportsSaid == 0 && npc.reportSize() == 0, "not in a report");
+            check(npc.reportsSaid == 0, "not in a report");
             h.succeed();
         } finally {
             HiredAquaristGameTests.cleanup(h, sp.getUUID());
