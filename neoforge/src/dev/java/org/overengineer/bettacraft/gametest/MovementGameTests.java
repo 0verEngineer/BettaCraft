@@ -534,4 +534,25 @@ public final class MovementGameTests {
             Features.set(Feature.LIVELY_MOVEMENT, saved);
         }
     }
+
+    /** M85 (point 11): snakes in a terrarium (with a rock to rest by) turn cleanly: no body off its heading at rest, no turning back and forth on the spot. */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_snake_tank", timeoutTicks = 1000)
+    public static void snakesInATerrariumDoNotHangInATurn(GameTestHelper h) {
+        TankBlockEntity c = terrarium(h, 2, 2);
+        InteriorRegion r = region(h, c);
+        fill(h, r, 24, 39, 0, 7, 16, 31, Blocks.STONE.defaultBlockState());
+        java.util.List<SnakeTurnGameTests.Track> ts = new java.util.ArrayList<>();
+        for (int k = 0; k < 2; k++) ts.add(new SnakeTurnGameTests.Track(herp(h, c, HerpSpecies.CORN_SNAKE, 8510L + k)));
+        h.onEachTick(() -> ts.forEach(SnakeTurnGameTests.Track::tick));
+        h.runAtTickTime(900, () -> {
+            StringBuilder bad = new StringBuilder();
+            for (int k = 0; k < ts.size(); k++) {
+                String p = ts.get(k).problems();
+                com.mojang.logging.LogUtils.getLogger().info("[gametest] M85 snake {} in the terrarium: {}", k, p.isEmpty() ? "turns cleanly" : p);
+                if (!p.isEmpty()) bad.append(" snake ").append(k).append(": ").append(p);
+            }
+            check(bad.length() == 0, "a snake hangs in a turn:" + bad);
+            h.succeed();
+        });
+    }
 }

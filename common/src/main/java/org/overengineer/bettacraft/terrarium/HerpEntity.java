@@ -85,6 +85,47 @@ public class HerpEntity extends TerrariumAnimalEntity implements Bucketable {
         this.female = level.random.nextBoolean();
     }
 
+    /**
+     * M85 (point 11): a snake's body follows where it crawls (its heading) at most {@link #SNAKE_TURN} degrees a tick and never its
+     * head: the vanilla body control turned the long body towards where the head looked while it lay still (looking around, at a
+     * player) and snapped it back when it crawled on, so it seemed to hang in a turn and the turn back. Other herps as before.
+     */
+    @Override
+    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+            @Override
+            public void clientTick() {
+                if (snake()) {
+                    yBodyRot = Mth.approachDegrees(yBodyRot, getYRot(), SNAKE_TURN);
+                    // the head stays within its small reach of the body (no body turn after it)
+                    yHeadRot = yBodyRot + Mth.clamp(Mth.wrapDegrees(yHeadRot - yBodyRot), -SNAKE_HEAD, SNAKE_HEAD);
+                } else {
+                    super.clientTick();
+                }
+            }
+        };
+    }
+
+    /** M85 (point 11): degrees a snake's body turns at most per tick. */
+    public static final float SNAKE_TURN = 12F;
+    /** M85 (point 11): degrees a snake's head turns at most away from its body. */
+    public static final float SNAKE_HEAD = 20F;
+
+    /** The goals and whether they run (GameTests). */
+    public java.util.Set<net.minecraft.world.entity.ai.goal.WrappedGoal> goalSelectorForTest() {
+        return goalSelector.getAvailableGoals();
+    }
+
+    /** M85 (point 11): a snake (the body of the model). */
+    public boolean snake() {
+        return species != null && species.body() == HerpSpecies.Body.SNAKE;
+    }
+
+    @Override
+    public int getMaxHeadYRot() {
+        return snake() ? (int) SNAKE_HEAD : super.getMaxHeadYRot();
+    }
+
     public static AttributeSupplier.Builder createAttributes(HerpSpecies s) {
         double health = s.stock() >= 6 ? 16.0 : s.stock() >= 4 ? 12.0 : 8.0;
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, s.box() ? 0.08 : 0.12);
