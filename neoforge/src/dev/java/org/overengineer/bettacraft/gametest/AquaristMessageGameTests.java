@@ -159,7 +159,7 @@ public final class AquaristMessageGameTests {
             npc.complainUnreachable(h.getLevel(), a);
             check(npc.said == n, "once a day per tank");
             npc.complainUnreachable(h.getLevel(), b);
-            check(npc.said == n + 1, "another tank: said");
+            check(npc.said == n, "another tank the same day: not said again (M85 F24 b: a missing way once a day in total)");
             check(Places.coords(b.getBlockPos().getX(), b.getBlockPos().getY(), b.getBlockPos().getZ()).equals(lastSaid(npc)[1]),
                     "without a name the coordinates: " + lastSaid(npc)[1]);
             check(!AquaristWork.teamSolves(h.getLevel(), npc, a, "hungry"), "out of reach: he cannot solve it");

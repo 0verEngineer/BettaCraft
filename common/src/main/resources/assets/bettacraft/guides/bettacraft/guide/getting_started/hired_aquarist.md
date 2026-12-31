@@ -85,6 +85,13 @@ after a day, and the same warning of a tank at most once a day. Each message nam
 without a name by its coordinates only: `Tank "Team 3" (120, 64, -30): the animals are hungry`,
 `I can't get to the tank (120, 64, -30).`
 
+**His daily report** (<Setting key="hiredAquarist.chatReports"/>, default `DAILY`): what he lacks for his tanks (food that suits the animals, food
+for his food making, water, bags, room in his chests ...) he does not say tank by tank, but in **one short message at work start**
+for all of his tanks: the first 3 points, the same problem of several tanks once (`3 tanks (... and more)`), the rest as
+`(and 2 more: see my menu and the food bench)`; the details stay in his menu, at the food bench and on the monitor. `CHANGES`
+says that report only when its problems changed since the last one, `OFF` says none. A **missing way** he says at once, but at
+most **once a day** in all; the **warnings** of a tank (hungry animals, too little water ...) stay single and immediate.
+
 He looks after up to **16 tanks within 32 blocks** of his basin (the nearest first) and only tanks that are **loaded**.
 Each round he fetches what he needs at the basin, walks from tank to tank and brings the cuttings and the unused food back.
 After every feeding (yours by hand, a feeder's, his) and every second in the tank's care, the warnings still open at the
@@ -153,7 +160,7 @@ finds a way there:
 * **Ladders:** he climbs **ladders, vines, scaffolding** (and the ladders of other mods) up and down, also through a wooden
   trapdoor at the top that lies against the ladder. Where stairs lead there too, he takes the stairs.
 * **No way:** when he finds no way (also not with a second, longer search for long detours), he does not walk against the
-  wall: he says so at once and where he stands, e.g. `I can't get to the tank (120, 64, -30) (no way from (100, 64, -20)).`,
+  wall: he says so at once (at most once a day) and where he stands, e.g. `I can't get to the tank (120, 64, -30) (no way from (100, 64, -20)).`,
   and leaves that place out of his rounds for a minute. When you assign him a breeding basin he tells you at once if he finds
   no way to it.
 * He keeps his way while he gets on and only looks for a new one when he stands still or a block on it changed.
