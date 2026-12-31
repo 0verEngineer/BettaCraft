@@ -189,7 +189,13 @@ public final class ModDataGen {
 
         @Override
         protected void addTranslations() {
-            LangEn.addAll(this::add);
+            // M85 (point 8): every text about one aquarist also for her (<key>.she), made from the text about him
+            java.util.Map<String, String> gendered = new java.util.TreeMap<>();
+            LangEn.addAll((k, v) -> {
+                add(k, v);
+                if (org.overengineer.bettacraft.aquarist.AquaristWords.GENDERED.contains(k)) gendered.put(k, v);
+            });
+            gendered.forEach((k, v) -> add(k + ".she", org.overengineer.bettacraft.aquarist.AquaristWords.she(v)));
         }
     }
 

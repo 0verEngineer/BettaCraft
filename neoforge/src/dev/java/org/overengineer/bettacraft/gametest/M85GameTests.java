@@ -451,4 +451,37 @@ public final class M85GameTests {
             });
         });
     }
+
+    /**
+     * Point 8: an aquarist named Ana is a woman (she/her in the menu, the food bench and the overlay), a name tag with another name
+     * keeps it, Paul is a man; saved and loaded she stays a woman.
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_gender", timeoutTicks = 100)
+    public static void aquaristNamedAnaIsAWoman(GameTestHelper h) {
+        HiredAquaristGameTests.floor(h);
+        HiredAquaristGameTests.home(h);
+        ServerPlayer sp = HiredAquaristGameTests.player(h);
+        try {
+            AquaristEntity npc = HiredAquaristGameTests.npc(h, sp);
+            npc.setCustomName(net.minecraft.network.chat.Component.literal("Ana"));
+            check(npc.female(), "Ana is a woman");
+            var view = org.overengineer.bettacraft.aquarist.AquaristMenu.view(sp, npc);
+            check(view.getBoolean("female"), "the menu knows it");
+            check(org.overengineer.bettacraft.aquarist.AquaristWords.tr(npc, "gui.bettacraft.aquarist.chest_food").getContents()
+                    instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("gui.bettacraft.aquarist.chest_food.she"), "her text");
+            npc.setCustomName(net.minecraft.network.chat.Component.literal("Bubbles"));
+            check(npc.female(), "a name tag with another name keeps her a woman");
+            CompoundTag tag = new CompoundTag();
+            check(npc.save(tag), "saved");
+            Entity copy = EntityType.loadEntityRecursive(tag, h.getLevel(), e -> e);
+            check(copy instanceof AquaristEntity a && a.female(), "loaded, she is still a woman");
+            npc.setCustomName(net.minecraft.network.chat.Component.literal("Paul"));
+            check(!npc.female(), "Paul is a man");
+            check(org.overengineer.bettacraft.aquarist.AquaristWords.tr(npc, "gui.bettacraft.aquarist.chest_food").getContents()
+                    instanceof net.minecraft.network.chat.contents.TranslatableContents t2 && t2.getKey().equals("gui.bettacraft.aquarist.chest_food"), "his text");
+            h.succeed();
+        } finally {
+            HiredAquaristGameTests.cleanup(h, sp.getUUID());
+        }
+    }
 }

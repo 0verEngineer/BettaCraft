@@ -127,11 +127,11 @@ public final class AquaristFood {
             if (!his) continue;
             var name = npc.getName();
             int lvl = npc.taskLevel(AquaristTask.FOOD);
-            if (!on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_off", name).withStyle(net.minecraft.ChatFormatting.GRAY);
-            if (!AquaristCook.on(npc)) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_level", name, lvl).withStyle(net.minecraft.ChatFormatting.GRAY);
-            if (npc.foodMissing().isEmpty()) return net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_ok", name, npc.foodStock()).withStyle(net.minecraft.ChatFormatting.GREEN);
+            if (!on(npc)) return AquaristWords.tr(npc, "message.bettacraft.food_bench.aquarist_off", name).withStyle(net.minecraft.ChatFormatting.GRAY);
+            if (!AquaristCook.on(npc)) return AquaristWords.tr(npc, "message.bettacraft.food_bench.aquarist_level", name, lvl).withStyle(net.minecraft.ChatFormatting.GRAY);
+            if (npc.foodMissing().isEmpty()) return AquaristWords.tr(npc, "message.bettacraft.food_bench.aquarist_ok", name, npc.foodStock()).withStyle(net.minecraft.ChatFormatting.GREEN);
             // M84.1 point 12: a line per food and what the closest way to make it lacks
-            net.minecraft.network.chat.MutableComponent out = net.minecraft.network.chat.Component.translatable("message.bettacraft.food_bench.aquarist_missing", name)
+            net.minecraft.network.chat.MutableComponent out = AquaristWords.tr(npc, "message.bettacraft.food_bench.aquarist_missing", name)
                     .withStyle(net.minecraft.ChatFormatting.GOLD);
             for (net.minecraft.network.chat.Component line : AquaristCook.missingLines(npc.foodMissing()))
                 out.append(net.minecraft.network.chat.Component.literal("\n - ").append(line).withStyle(net.minecraft.ChatFormatting.GOLD));

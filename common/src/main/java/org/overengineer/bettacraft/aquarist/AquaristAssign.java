@@ -35,7 +35,7 @@ public final class AquaristAssign {
 
     public static void start(ServerPlayer p, AquaristEntity npc, Kind kind) {
         PENDING.put(p.getUUID(), new Pending(npc.getId(), kind, p.level().getGameTime() + WAIT));
-        p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assign_" + kind.name().toLowerCase(java.util.Locale.ROOT),
+        p.displayClientMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.assign_" + kind.name().toLowerCase(java.util.Locale.ROOT),
                 ServerConfig.getOr(ServerConfig.AQUARIST_HOME_RADIUS, 32)).withStyle(ChatFormatting.YELLOW), true);
     }
 
@@ -78,15 +78,15 @@ public final class AquaristAssign {
 
     /** Assigns the block at {@code pos}; returns the reason when it does not fit, null when done (the menu opens again). */
     public static Component assign(ServerLevel level, ServerPlayer p, AquaristEntity npc, BlockPos pos, Kind kind) {
-        if (!p.getUUID().equals(npc.employer()) && !p.hasPermissions(2)) return Component.translatable("message.bettacraft.aquarist.not_yours");
+        if (!p.getUUID().equals(npc.employer()) && !p.hasPermissions(2)) return AquaristWords.tr(npc, "message.bettacraft.aquarist.not_yours");
         BlockPos from = npc.workplace() != null ? npc.workplace() : npc.blockPosition();
         int r = ServerConfig.getOr(ServerConfig.AQUARIST_HOME_RADIUS, 32);
-        if (pos.distSqr(from) > (double) r * r) return Component.translatable("message.bettacraft.aquarist.assign_far", r);
-        if (!mayUse(p, pos)) return Component.translatable("message.bettacraft.aquarist.assign_no_access");
+        if (pos.distSqr(from) > (double) r * r) return AquaristWords.tr(npc, "message.bettacraft.aquarist.assign_far", r);
+        if (!mayUse(p, pos)) return AquaristWords.tr(npc, "message.bettacraft.aquarist.assign_no_access");
         if (kind == Kind.BASIN) {
             if (!level.getBlockState(pos).is(org.overengineer.bettacraft.registry.ModBlocks.BREEDING_BASIN.get())) return Component.translatable("message.bettacraft.aquarist.assign_no_basin");
             if (!npc.assignBasin(level, pos)) return Component.translatable("message.bettacraft.aquarist.assign_basin_taken");
-            p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_basin").withStyle(ChatFormatting.GREEN), true);
+            p.displayClientMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.assigned_basin").withStyle(ChatFormatting.GREEN), true);
             // M80.3 (F5): he says at once when he finds no way to it from where he stands
             if (npc.level() == level && !reachable(level, npc, pos)) {
                 BlockPos at = npc.blockPosition();
@@ -96,7 +96,7 @@ public final class AquaristAssign {
         } else if (kind == Kind.BED) {
             if (!(level.getBlockState(pos).getBlock() instanceof BedBlock)) return Component.translatable("message.bettacraft.aquarist.assign_no_bed");
             if (!npc.assignBed(level, pos)) return Component.translatable("message.bettacraft.aquarist.assign_bed_taken");
-            p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_bed").withStyle(ChatFormatting.GREEN), true);
+            p.displayClientMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.assigned_bed").withStyle(ChatFormatting.GREEN), true);
         } else {
             if (level.getBlockEntity(pos) instanceof TankBlockEntity
                     || org.overengineer.bettacraft.platform.Platform.get().itemHandler(level, pos, null) == null) {
@@ -104,10 +104,10 @@ public final class AquaristAssign {
             }
             if (kind == Kind.PLANT_CHEST) { // M84.1 (F4)
                 npc.setPlantChest(pos);
-                p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_plant_chest").withStyle(ChatFormatting.GREEN), true);
+                p.displayClientMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.assigned_plant_chest").withStyle(ChatFormatting.GREEN), true);
             } else {
                 npc.setChest(pos);
-                p.displayClientMessage(Component.translatable("message.bettacraft.aquarist.assigned_chest").withStyle(ChatFormatting.GREEN), true);
+                p.displayClientMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.assigned_chest").withStyle(ChatFormatting.GREEN), true);
             }
         }
         AquaristMenu.open(p, npc);
