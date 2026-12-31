@@ -86,13 +86,14 @@ public class AquaristEntity extends PathfinderMob {
 
     public static final int VARIANTS = 4;
     public static final int BAG_SLOTS = 18;
-    static final String[] NAMES = {"Lena", "Finn", "Mika", "Jonas", "Aiko", "Ravi", "Sofia", "Mateo", "Noor", "Emil", "Ida", "Kai", "Yuki",
-            "Tomas", "Marta", "Lars", "Ana", "Oskar", "Leni", "Paul", "Mila", "Theo", "Nora", "Jan", "Lea", "Hugo", "Ella", "Ben", "Zoe", "Anouk"};
+    static final String[] NAMES = AquaristWords.NAMES;
 
     private static final EntityDataAccessor<Byte> DATA_PHASE = SynchedEntityData.defineId(AquaristEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(AquaristEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DATA_EMPLOYER = SynchedEntityData.defineId(AquaristEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_STATUS = SynchedEntityData.defineId(AquaristEntity.class, EntityDataSerializers.STRING);
+    /** M85 (point 8): a woman (she/her) or a man (he/his), as the name says ({@link AquaristWords}). */
+    private static final EntityDataAccessor<Boolean> DATA_FEMALE = SynchedEntityData.defineId(AquaristEntity.class, EntityDataSerializers.BOOLEAN);
 
     @Nullable
     private UUID employer;
@@ -223,6 +224,16 @@ public class AquaristEntity extends PathfinderMob {
         b.define(DATA_VARIANT, 0);
         b.define(DATA_EMPLOYER, "");
         b.define(DATA_STATUS, "offering");
+        b.define(DATA_FEMALE, false);
+    }
+
+    /** M85 (point 8): she (true) or he (false). */
+    public boolean female() {
+        return entityData.get(DATA_FEMALE);
+    }
+
+    public void setFemale(boolean f) {
+        entityData.set(DATA_FEMALE, f);
     }
 
     @Override
@@ -1623,7 +1634,11 @@ public class AquaristEntity extends PathfinderMob {
 
     @Override
     public void setCustomName(@Nullable Component name) {
-        super.setCustomName(name == null || name.getString().isBlank() ? Component.literal(NAMES[Math.floorMod(getUUID().hashCode(), NAMES.length)]) : name);
+        Component n = name == null || name.getString().isBlank() ? Component.literal(NAMES[Math.floorMod(getUUID().hashCode(), NAMES.length)]) : name;
+        super.setCustomName(n);
+        // M85 (point 8): a name of the lists says she or he; any other name (a name tag) keeps what the aquarist was
+        Boolean f = AquaristWords.femaleName(n.getString());
+        if (f != null) setFemale(f);
     }
 
     // ------------------------------------------------------------------ save
@@ -1635,6 +1650,7 @@ public class AquaristEntity extends PathfinderMob {
         CompoundTag a = new CompoundTag();
         a.putString("phase", phase().name().toLowerCase(java.util.Locale.ROOT));
         a.putInt("variant", variant());
+        a.putBoolean("female", female()); // M85 (point 8)
         if (employer != null) NbtCompat.putUUID(a, "employer", employer);
         a.putString("employer_name", employerName());
         if (offerUntil != Long.MAX_VALUE) a.putLong("offer_until", offerUntil);
@@ -1729,6 +1745,11 @@ public class AquaristEntity extends PathfinderMob {
         for (Phase x : Phase.values()) if (x.name().toLowerCase(java.util.Locale.ROOT).equals(a.getStringOr("phase", ""))) p = x;
         setPhase(p);
         setVariant(a.getIntOr("variant", 0));
+        if (a.contains("female")) setFemale(a.getBooleanOr("female", false)); // M85 (point 8); older saves: from the name (setCustomName)
+        else {
+            Boolean f = AquaristWords.femaleName(getName().getString());
+            setFemale(f != null && f);
+        }
         employer = NbtCompat.hasUUID(a, "employer") ? NbtCompat.getUUID(a, "employer") : null;
         entityData.set(DATA_EMPLOYER, a.getStringOr("employer_name", ""));
         offerUntil = a.contains("offer_until") ? a.getLongOr("offer_until", 0L) : Long.MAX_VALUE;

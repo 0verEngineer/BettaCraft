@@ -433,10 +433,10 @@ public final class InfoLines {
         String status = a.status();
         boolean bad = status.equals("no_workplace") || status.equals("no_bed") || status.equals("unpaid") || status.equals("off");
         if (!a.employerName().isEmpty()) {
-            out.add(Component.translatable(a.phase() == org.overengineer.bettacraft.aquarist.AquaristEntity.Phase.OFFERING ? "message.bettacraft.aquarist.offers_to"
+            out.add(org.overengineer.bettacraft.aquarist.AquaristWords.tr(a, a.phase() == org.overengineer.bettacraft.aquarist.AquaristEntity.Phase.OFFERING ? "message.bettacraft.aquarist.offers_to"
                     : "message.bettacraft.aquarist.works_for", a.getName(), a.employerName()).withStyle(ChatFormatting.GRAY));
         }
-        out.add(Component.translatable("gui.bettacraft.aquarist.status." + status).withStyle(bad ? ChatFormatting.RED : ChatFormatting.GREEN));
+        out.add(org.overengineer.bettacraft.aquarist.AquaristWords.tr(a, "gui.bettacraft.aquarist.status." + status).withStyle(bad ? ChatFormatting.RED : ChatFormatting.GREEN));
         return out;
     }
 

@@ -133,7 +133,7 @@ public final class AquaristArrival {
         r.name = p.getGameProfile().name();
         rec.setDirty();
         arrivals++;
-        p.sendSystemMessage(Component.translatable("message.bettacraft.aquarist.coming", npc.getName()).withStyle(ChatFormatting.AQUA));
+        p.sendSystemMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.coming", npc.getName()).withStyle(ChatFormatting.AQUA));
         return npc;
     }
 
@@ -238,7 +238,7 @@ public final class AquaristArrival {
         AquaristRecords.PlayerRecord r = AquaristRecords.get(p.level().getServer()).player(p.getUUID());
         if (r.npc() == null || r.hired()) return Component.translatable("message.bettacraft.aquarist.none_offering");
         AquaristEntity npc = npcOf(p);
-        if (npc == null || npc.phase() != AquaristEntity.Phase.OFFERING) return Component.translatable("message.bettacraft.aquarist.too_far");
+        if (npc == null || npc.phase() != AquaristEntity.Phase.OFFERING) return AquaristWords.tr(npc, "message.bettacraft.aquarist.too_far");
         ServerLevel level = (ServerLevel) npc.level();
         r.offerUntil = Long.MAX_VALUE;
         AquaristTeam.join(p.level().getServer(), r, npc);

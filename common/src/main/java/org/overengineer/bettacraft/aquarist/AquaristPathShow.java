@@ -49,7 +49,7 @@ public final class AquaristPathShow {
             spots = AquaristPaths.spotsAt(level, npc, npc.workplace());
             where = Places.of(npc.workplace());
         } else {
-            viewer.sendSystemMessage(Component.translatable("message.bettacraft.aquarist.path.nowhere", npc.getName()).withStyle(ChatFormatting.GRAY));
+            viewer.sendSystemMessage(AquaristWords.tr(npc, "message.bettacraft.aquarist.path.nowhere", npc.getName()).withStyle(ChatFormatting.GRAY));
             return null;
         }
         AquaristPaths.Result r = AquaristPaths.find(level, npc, spots);

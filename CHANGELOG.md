@@ -36,6 +36,10 @@ version as release notes.
   as much as his chests take ("chests full" in his food message otherwise); what he can use at once he loads again.
 
 ### Fixed
+- The hired aquarist is a woman or a man, as the first name says (Ana, Lena, Sofia ... she; Paul, Finn, Jonas ... he): the menu,
+  the food bench, the chat, the overlays and the friend on offer say "she/her" (de: "sie/ihr", "Aquaristin", "Freundin") for a
+  woman; a name tag with another name keeps it. Texts about aquarists in general ("an aquarist comes by day", the villager) no
+  longer say "he"; the handbook says "he" for short and explains it.
 - Alarm waypoints switched off in the settings (`features.compat.journeymap`) stayed on the maps: the waypoints already shown now
   leave every map mod at once (JourneyMap, Xaero's, FTB Chunks), also the hired aquarist's; switched on again, the alarms still open
   come back. The M53 maps smoke (`-Pmaps -Psmoketestm53 -Pm53parts=maps`) switches every waypoint switch (own, all users, pack,
