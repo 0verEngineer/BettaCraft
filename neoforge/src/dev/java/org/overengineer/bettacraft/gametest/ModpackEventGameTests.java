@@ -197,7 +197,7 @@ public final class ModpackEventGameTests {
             Features.set(Feature.ALARM_WAYPOINTS, false);
             MonitorSync.cycle(level, c);
             h.assertTrue(caught(TankAlarmEvent.class).size() == 1, "the event still comes");
-            h.assertTrue(!MonitorAlarms.waypointOpen(t.getTank().id()), "but no waypoint");
+            h.assertTrue(MonitorAlarms.waypointHolders(t.getTank().id()).isEmpty(), "but nobody gets a waypoint"); // M85 (point 9): kept for nobody, back when switched on
             t.getTank().setWaterTemp(25F);
             MonitorSync.cycle(level, c);
             Features.set(Feature.MODPACK_EVENTS, false);
