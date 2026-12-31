@@ -39,6 +39,11 @@ version as release notes.
   as much as his chests take ("chests full" in his food message otherwise); what he can use at once he loads again.
 
 ### Fixed
+- Snakes (and the other terrarium animals) in the world sometimes spun round on the spot and turned back and forth: resting by a
+  cover a little higher or lower than their feet (a slab, the ground under an overhang) they never counted as there, and the move
+  control turned them 90 degrees a tick towards a point straight above or below. A snake's long body now also follows where it
+  crawls (at most 12 degrees a tick) and no longer turns after its head while it lies still. GameTests record the heading of
+  snakes in the world and in a terrarium and fail on turning back and forth on the spot or a body off its heading at rest.
 - The hired aquarist is a woman or a man, as the first name says (Ana, Lena, Sofia ... she; Paul, Finn, Jonas ... he): the menu,
   the food bench, the chat, the overlays and the friend on offer say "she/her" (de: "sie/ihr", "Aquaristin", "Freundin") for a
   woman; a name tag with another name keeps it. Texts about aquarists in general ("an aquarist comes by day", the villager) no
