@@ -408,4 +408,47 @@ public final class M85GameTests {
         check(CookRecipes.crafts(h.getLevel(), s -> true).stream().noneMatch(c -> c.id().getNamespace().equals("minecraft")), "off: none of Minecraft");
         h.succeed();
     }
+
+    /**
+     * Point 9: the alarm waypoints switched off in the settings (pack switch) leave at once, also the aquarist's; on again, the
+     * alarms still open come back (also one that went off while they were off).
+     */
+    @GameTest(template = EMPTY, batch = "bettacraft_m85_waypoints", timeoutTicks = 200)
+    public static void waypointsSwitchedOffLeaveAtOnce(GameTestHelper h) {
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        org.overengineer.bettacraft.tank.TankBlockEntity t = AerationGameTests.tank(h, 2, 1, 2, 2, 2, 2);
+        org.overengineer.bettacraft.tank.TankData d = t.getTank();
+        d.setWaterTemp(30F);
+        ServerPlayer owner = MockPlayers.serverPlayer(h);
+        d.setOwner(owner.getUUID());
+        BlockPos tl = new BlockPos(9, 2, 8);
+        h.setBlock(tl, ModBlocks.MONITOR.get().defaultBlockState().setValue(org.overengineer.bettacraft.monitor.MonitorBlock.FACING, net.minecraft.core.Direction.NORTH));
+        var m = (org.overengineer.bettacraft.monitor.MonitorBlockEntity) level.getBlockEntity(h.absolutePos(tl));
+        var l = new org.overengineer.bettacraft.monitor.DashboardLayout();
+        l.auto = false;
+        l.tiles.add(org.overengineer.bettacraft.monitor.DashboardTile.alarm(l.nextId++, 0, 0, 4, 2, d.id(), org.overengineer.bettacraft.monitor.MonitorValue.TEMPERATURE, false, 28F, false));
+        m.setLayout(l);
+        org.overengineer.bettacraft.monitor.MonitorSync.cycle(level, m);
+        check(org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()).equals(java.util.Set.of(owner.getUUID())), "the owner has the waypoint");
+        switchOff(h, Feature.ALARM_WAYPOINTS);
+        h.runAfterDelay(30, () -> {
+            check(org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()).isEmpty(),
+                    "switched off: gone at once, not " + org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()));
+            // an aquarist warning while they are off: opened for nobody
+            org.overengineer.bettacraft.monitor.MonitorAlarms.external(level, d.id(), "aquarist:test:water_low", t.getBlockPos(), "", "aquarist:warning.water_low", true, owner.getUUID());
+            check(org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()).isEmpty(), "a warning while off: nobody gets it");
+            check(String.valueOf(org.overengineer.bettacraft.monitor.MonitorAlarms.waypointValue(d.id())).contains("water_low"), "the warning is open (for nobody): "
+                    + org.overengineer.bettacraft.monitor.MonitorAlarms.openKeys(d.id(), "") + " " + org.overengineer.bettacraft.monitor.MonitorAlarms.waypointValue(d.id()));
+            Features.set(Feature.ALARM_WAYPOINTS, true);
+            h.runAfterDelay(30, () -> {
+                check(org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()).equals(java.util.Set.of(owner.getUUID())),
+                        "on again: back, not " + org.overengineer.bettacraft.monitor.MonitorAlarms.waypointHolders(d.id()));
+                org.overengineer.bettacraft.monitor.MonitorAlarms.external(level, d.id(), "aquarist:test:water_low", t.getBlockPos(), "", "aquarist:warning.water_low", false, owner.getUUID());
+                d.setWaterTemp(24F);
+                org.overengineer.bettacraft.monitor.MonitorSync.cycle(level, m);
+                check(!org.overengineer.bettacraft.monitor.MonitorAlarms.waypointOpen(d.id()), "cleared");
+                h.succeed();
+            });
+        });
+    }
 }

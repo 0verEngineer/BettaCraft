@@ -239,11 +239,51 @@ final class DevClientSmokeM53 {
             }
             shot("waypoint");
         });
+        // M85 (point 9): switched off in the tank's users tab (own switch, then all users) and in the client config, the waypoint
+        // leaves every map mod at once; switched on again, it comes back
+        waypointSwitch("own", org.overengineer.bettacraft.tank.menu.TankActions.WAYPOINT_OWN);
+        waypointSwitch("all", org.overengineer.bettacraft.tank.menu.TankActions.WAYPOINT_ALL);
+        // the pack switch of the settings (features.compat.journeymap): the waypoints already shown leave at once and come back
+        then(1, () -> server(p -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.ALARM_WAYPOINTS, false)));
+        then(60, () -> waypointCheck("pack", false));
+        then(1, () -> server(p -> org.overengineer.bettacraft.config.Features.set(org.overengineer.bettacraft.config.Feature.ALARM_WAYPOINTS, true)));
+        then(60, () -> waypointCheck("pack", true));
+        then(1, () -> org.overengineer.bettacraft.config.ClientConfig.ALARM_WAYPOINTS.set(false));
+        then(40, () -> waypointCheck("config", false));
+        then(1, () -> org.overengineer.bettacraft.config.ClientConfig.ALARM_WAYPOINTS.set(true));
+        then(40, () -> waypointCheck("config", true));
         then(1, () -> server(p -> {
             tank.getTank().setWaterTemp(24F);
             MonitorSync.cycle(p.serverLevel(), monitor);
         }));
         then(40, () -> LOGGER.info("[smoketest] M53 waypoint removed {}", AlarmWaypoints.shown().isEmpty() ? "PASS" : "FAIL " + AlarmWaypoints.shown()));
+    }
+
+    /** M85 (point 9): the switch {@code action} of the users tab off and on again, sent by the menu like its button. */
+    private void waypointSwitch(String name, int action) {
+        for (int value : new int[]{0, 1}) {
+            then(1, () -> look(base.getX() + 0.5, base.getY() + 1.2, base.getZ() - 3, 0F, 10F)); // the menu works within reach only
+            then(10, this::openMenu);
+            then(20, () -> {
+                if (mc.player != null) org.overengineer.bettacraft.platform.network.PacketDistributor.sendToServer(new org.overengineer.bettacraft.network.TankActionPayload(
+                        mc.player.containerMenu.containerId, action, value, "", java.util.Optional.empty()));
+            });
+            then(10, () -> { if (mc.player != null) mc.player.closeContainer(); });
+            then(1, () -> look(base.getX() + 0.5, base.getY() + 4, base.getZ() - 25, 0F, 6F));
+            then(40, () -> waypointCheck(name, value != 0));
+        }
+    }
+
+    private void waypointCheck(String name, boolean on) {
+        UUID id = tank.getTank().id();
+        for (String mod : new String[]{"journeymap", "xaero", "ftbchunks"}) {
+            boolean there = AlarmWaypoints.available(mod);
+            boolean ok = !there || AlarmWaypoints.shownIn(id).contains(mod) == on;
+            LOGGER.info("[smoketest] M85 waypoint switch {} {} in {} {} (installed {})", name, on ? "on" : "off", mod, ok ? "PASS" : "FAIL", there);
+        }
+        boolean ok = AlarmWaypoints.shown().containsKey(id) == on;
+        LOGGER.info("[smoketest] M85 waypoint switch {} {} {}", name, on ? "on" : "off", ok ? "PASS" : "FAIL " + AlarmWaypoints.shown());
+        shot("waypoint_" + name + (on ? "_on" : "_off"));
     }
 
     // ------------------------------------------------------------------ interior (26.x: black walls and fog)

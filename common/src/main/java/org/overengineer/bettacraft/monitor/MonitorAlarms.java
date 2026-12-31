@@ -96,9 +96,9 @@ public final class MonitorAlarms {
         ApiEvents.alarm(level, w.tankPos(), w.tank(), w.tankName(), c.getBlockPos(), w.value(), current, w.limit(), w.below(), on);
         String key = key(level, c, tile);
         if (on) {
-            if (!Features.enabled(Feature.ALARM_WAYPOINTS)) return;
+            // M85 (point 9): also while the waypoints are switched off (nobody gets it then): switched on again, it comes back
             TankData tank = tank(level, w.tankPos());
-            Set<UUID> members = tank == null ? Set.of() : TankAccess.waypointMembers(tank);
+            Set<UUID> members = tank == null || !Features.enabled(Feature.ALARM_WAYPOINTS) ? Set.of() : TankAccess.waypointMembers(tank);
             AlarmWaypointPayload add = new AlarmWaypointPayload(w.tank(), true, level.dimension().location(), w.tankPos(), w.tankName(), w.value());
             Set<UUID> to = BOOK.open(w.tank(), key, members, add, () -> online(level, members));
             for (UUID p : to) send(level, p, add);
@@ -185,13 +185,16 @@ public final class MonitorAlarms {
      */
     public static void external(ServerLevel level, UUID tank, String key, BlockPos pos, String tankName, String value, boolean on, @javax.annotation.Nullable UUID player) {
         if (on) {
-            if (!Features.enabled(Feature.ALARM_WAYPOINTS) || player == null) return;
+            if (player == null) return;
             TankData data = tank(level, pos);
-            if (data == null || !TankAccess.waypointMembers(data).contains(player)) return;
+            if (data == null) return;
+            // M85 (point 9): opened also for a player without the waypoint (switched off): nobody gets it then, the refresh after a
+            // switch hands it out
+            boolean member = Features.enabled(Feature.ALARM_WAYPOINTS) && TankAccess.waypointMembers(data).contains(player);
             AlarmWaypointPayload add = new AlarmWaypointPayload(tank, true, level.dimension().location(), pos, tankName, value);
-            Set<UUID> to = BOOK.open(tank, key, Set.of(player), add, () -> {
+            Set<UUID> to = BOOK.open(tank, key, member ? Set.of(player) : Set.of(), add, () -> {
                 Set<UUID> s = new LinkedHashSet<>();
-                if (level.getServer().getPlayerList().getPlayer(player) != null) s.add(player);
+                if (member && level.getServer().getPlayerList().getPlayer(player) != null) s.add(player);
                 return s;
             });
             for (UUID p : to) send(level, p, add);
@@ -206,6 +209,47 @@ public final class MonitorAlarms {
             BlockPos at = e != null && e.data instanceof AlarmWaypointPayload a ? a.pos() : pos;
             for (UUID p : to) send(level, p, new AlarmWaypointPayload(tank, false, level.dimension().location(), at, tankName, value));
         }
+    }
+
+    /** M85 (point 9): the pack switch of the waypoints as last seen by {@link #watchSwitch} (null: not yet). */
+    private static Boolean lastSwitch;
+
+    /**
+     * M85 (point 9): once a second, the waypoint switch of the pack ({@code features.compat.journeymap}): changed, every open waypoint
+     * follows it at once (off: taken from every player who has it; on: given to the members of its tank again).
+     */
+    static void watchSwitch(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) return;
+        boolean on = Features.enabled(Feature.ALARM_WAYPOINTS);
+        if (lastSwitch != null && lastSwitch == on) return;
+        boolean first = lastSwitch == null;
+        lastSwitch = on;
+        if (!first) refreshAll(server);
+    }
+
+    /** M85 (point 9): every open waypoint again for the members of its tank as the switches say now (also the pack switch). */
+    public static void refreshAll(net.minecraft.server.MinecraftServer server) {
+        boolean on = Features.enabled(Feature.ALARM_WAYPOINTS);
+        for (AlarmWaypointBook.Entry e : BOOK.entries()) {
+            if (!(e.data instanceof AlarmWaypointPayload add)) continue;
+            ServerLevel level = server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, add.dimension()));
+            if (level == null) continue;
+            Set<UUID> members;
+            if (!on) members = Set.of();
+            else {
+                TankData t = tank(level, add.pos());
+                if (t == null) continue; // not loaded: stays as it is until the tank is seen again
+                members = TankAccess.waypointMembers(t);
+            }
+            AlarmWaypointBook.Change c = BOOK.update(e.tank, members, online(level, members));
+            for (UUID p : c.added()) send(level, p, add);
+            for (UUID p : c.removed()) send(level, p, new AlarmWaypointPayload(add.tank(), false, add.dimension(), add.pos(), add.name(), add.value()));
+        }
+    }
+
+    /** Tests: forgets the last seen pack switch. */
+    public static void resetSwitchWatch() {
+        lastSwitch = null;
     }
 
     private static void send(ServerLevel level, UUID player, AlarmWaypointPayload p) {

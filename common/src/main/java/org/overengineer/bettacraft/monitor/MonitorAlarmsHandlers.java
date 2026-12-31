@@ -36,5 +36,12 @@ public final class MonitorAlarmsHandlers {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         BOOK.clear();
+        MonitorAlarms.resetSwitchWatch();
+    }
+
+    /** M85 (point 9): the waypoint switch of the pack changed: the open waypoints follow it at once. */
+    @SubscribeEvent
+    public static void onServerTick(org.overengineer.bettacraft.platform.event.ServerTickEvent.Post event) {
+        MonitorAlarms.watchSwitch(event.getServer());
     }
 }
