@@ -16,6 +16,9 @@ is a person of his own (not a villager, not the [aquarist villager](aquarist.md)
 teal rubber apron with blue gloves and rubber boots, with a first name. Hired, he lives in a bed near a breeding basin,
 takes his wage every morning and **really walks to your tanks** to feed, change water, clean, trim and move the young.
 
+The first name says whether the aquarist is a woman or a man, and the menus, the chat and the overlays say "she" or "he"
+accordingly (a name tag with another name keeps it). This page says "he" for short.
+
 ## When he comes
 
 * Each player gets his own aquarist. He comes when **you** own at least **3 tanks** and **bred something** (any breeding

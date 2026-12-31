@@ -17,6 +17,9 @@ Frau mit türkiser Gummischürze, blauen Handschuhen und Gummistiefeln, mit eine
 nahe einem Zuchtbecken, nimmt jeden Morgen seinen Lohn und **läuft wirklich zu deinen Becken**, um zu füttern, Wasser zu
 wechseln, zu putzen, zu schneiden und Jungtiere umzusetzen.
 
+Am Vornamen siehst du, ob es eine Aquaristin oder ein Aquarist ist, und die Menüs, der Chat und die Overlays sagen
+entsprechend „sie“ oder „er“ (ein Namensschild mit einem anderen Namen ändert das nicht). Diese Seite sagt kurz „er“.
+
 ## Wann er kommt
 
 * Jeder Spieler bekommt seinen eigenen Aquaristen. Er kommt, wenn **du** mindestens **3 Becken** besitzt und **etwas

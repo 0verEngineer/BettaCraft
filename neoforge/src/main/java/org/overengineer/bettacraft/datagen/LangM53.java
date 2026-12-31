@@ -37,7 +37,7 @@ final class LangM53 {
         a.accept("gui.bettacraft.users.new_role", "as %s");
         a.accept("gui.bettacraft.users.new_role_tooltip", "The role of the next player you add (caretaker or viewer)");
         a.accept("gui.bettacraft.users.add", "Add");
-        a.accept("gui.bettacraft.users.add_tooltip", "Adds the player with this name (he has to be online) as caretaker or viewer");
+        a.accept("gui.bettacraft.users.add_tooltip", "Adds the player with this name (the player has to be online) as caretaker or viewer");
         a.accept("gui.bettacraft.users.all_waypoints_on", "Waypoints for all: on");
         a.accept("gui.bettacraft.users.all_waypoints_off", "Waypoints for all: off");
         a.accept("gui.bettacraft.users.all_waypoints_tooltip", "The alarm waypoints of this tank for all of its users (owner and caretakers switch this; off: nobody gets one, whatever their own switch says)");

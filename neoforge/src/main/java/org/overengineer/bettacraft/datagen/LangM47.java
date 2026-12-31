@@ -15,8 +15,8 @@ final class LangM47 {
         a.accept("entity.minecraft.villager.bettacraft.aquarist", "Aquarist");
         a.accept("trade.bettacraft.aquarist.by_genes", "Price by the genes of the fish");
         a.accept("info.bettacraft.breeding_basin", "A small glass basin with gravel, water and plants on a wooden stand: the workplace of the aquarist villager.\n"
-                + "Place it in a village: an unemployed villager nearby becomes an aquarist. He sells food, floating and aquarium plants, shrimp, snails, test kits, substrate and live food cultures, and as a master a pair of a rare bred variety of a tankmate.\n"
-                + "He buys grown bettas (bucket or fish bag) and bred tankmates (fish bag): the more rare genes, the more emeralds (data/<ns>/bettacraft/aquarist_prices.json).\n"
+                + "Place it in a village: an unemployed villager nearby becomes an aquarist. Aquarist villagers sell food, floating and aquarium plants, shrimp, snails, test kits, substrate and live food cultures, and as a master a pair of a rare bred variety of a tankmate.\n"
+                + "They buy grown bettas (bucket or fish bag) and bred tankmates (fish bag): the more rare genes, the more emeralds (data/<ns>/bettacraft/aquarist_prices.json).\n"
                 + "Decoration only: nothing lives in it. Config features.sources.aquaristVillager.");
         // part c: frog breeding
         a.accept("log.bettacraft.frog.amplexus", "%s clasps %s (amplexus)");
@@ -44,7 +44,7 @@ final class LangM47 {
         a.accept("advancements.bettacraft.aquarist_trade.title", "An Aquarist in the Village");
         a.accept("advancements.bettacraft.aquarist_trade.description", "Trade with an aquarist villager");
         q(a, "aquarist", "An Aquarist in the Village",
-                "Place a breeding basin in a village: an unemployed villager becomes an aquarist. He sells plants, food and small animals and buys your bettas: the rarer the genes, the more emeralds.");
+                "Place a breeding basin in a village: an unemployed villager becomes an aquarist. Aquarist villagers sell plants, food and small animals and buy your bettas: the rarer the genes, the more emeralds.");
         q(a, "frog_tadpole", "Tadpoles",
                 "A cool water change at 24-28 °C sets a frog pair off. Floating plants hide the spawn; the tadpoles need infusoria and a tank without bettas.");
     }
