@@ -142,6 +142,14 @@ public class AquaristEntity extends PathfinderMob {
     private final Map<UUID, Set<String>> reported = new HashMap<>();
     /** Complaints said (key, game time), at most one of a kind per in-game day. */
     private final Map<String, Long> complained = new HashMap<>();
+    /** M85 (point 10): the problems of the day for his next report (by throttle key, in the order they came). */
+    private final Map<String, Report> report = new java.util.LinkedHashMap<>();
+    /** M85 (point 10): what the last report said (its groups), for the mode CHANGES. */
+    private Set<String> lastReport = Set.of();
+    /** M85 (point 10): the day a missing way was said last (at most once a day in total). */
+    private long pathSaidDay = Long.MIN_VALUE;
+    /** M85 (point 10): reports said (GameTests). */
+    public int reportsSaid;
     /** M69.5: when a warning ("tank|warning") was first seen while not yet said (the clock of a problem the team solves). */
     private final Map<String, Long> warnSeen = new HashMap<>();
     /** M69.5: when a warning ("tank|warning") was last said (said again at most once a day). */
@@ -799,15 +807,104 @@ public class AquaristEntity extends PathfinderMob {
         complain(level, key, key, Component.translatable("message.bettacraft.aquarist.complaint." + key), c);
     }
 
-    /** A complaint said at most once per {@code throttle} (a kind, or a kind and a tank) and in-game day. */
-    void complain(ServerLevel level, String key, String throttle, Component what, @Nullable TankBlockEntity c) {
+    /**
+     * A complaint, at most once per {@code throttle} (a kind, or a kind and a tank) and in-game day. M85 (point 10): it goes into his
+     * daily report ({@code hiredAquarist.chatReports}); a missing way is said at once, at most once a day in total.
+     */
+    public void complain(ServerLevel level, String key, String throttle, Component what, @Nullable TankBlockEntity c) {
+        complain(level, key, throttle, what, c, null, null);
+    }
+
+    /**
+     * M85 (point 10): as above; {@code place} is the tank's place in {@code what} and {@code rebuild} makes the same text for several
+     * tanks (the same problem of several tanks is said once: "3 tanks (... and 2 more)").
+     */
+    public void complain(ServerLevel level, String key, String throttle, Component what, @Nullable TankBlockEntity c, @Nullable Component place,
+            @Nullable java.util.function.Function<Component, Component> rebuild) {
         long now = level.getGameTime();
         Long last = complained.get(throttle);
         if (last != null && now - last < 24000L && now >= last) return;
         complained.put(throttle, now);
-        say(level, what, ChatFormatting.YELLOW);
         if (c != null) org.overengineer.bettacraft.tank.TankCare.log(level, c, "log.bettacraft.aquarist.complaint." + key, logName());
+        ServerConfig.ChatReports mode = ServerConfig.getOr(ServerConfig.AQUARIST_CHAT_REPORTS, ServerConfig.ChatReports.DAILY);
+        if (key.startsWith("unreachable")) { // F24 (b): at once, at most once a day in total
+            long day = day(level);
+            lastSaid = what;
+            if (mode == ServerConfig.ChatReports.OFF || pathSaidDay == day) return;
+            pathSaidDay = day;
+            say(level, what, ChatFormatting.YELLOW);
+            return;
+        }
+        lastSaid = what;
+        String group = key + "|" + sig(rebuild != null && place != null ? rebuild.apply(Component.empty()) : what);
+        report.put(throttle, new Report(group, what, place, rebuild));
     }
+
+    /** M85 (point 10): what a text says, also on a server without its translations (keys, arguments, literal parts). */
+    public static String sig(Object o) {
+        if (!(o instanceof Component c)) return String.valueOf(o);
+        StringBuilder b = new StringBuilder();
+        if (c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
+            b.append(t.getKey()).append('(');
+            for (Object arg : t.getArgs()) b.append(sig(arg)).append(',');
+            b.append(')');
+        } else {
+            b.append(c.getContents());
+        }
+        for (Component s : c.getSiblings()) b.append(sig(s));
+        return b.toString();
+    }
+
+    /** M85 (point 10): one problem for the report. */
+    record Report(String group, Component what, @Nullable Component place, @Nullable java.util.function.Function<Component, Component> rebuild) {}
+
+    /** M85 (point 10): forgets which complaints were said today (GameTests: the next day). */
+    public void forgetComplaints() {
+        complained.clear();
+    }
+
+    /** M85 (point 10): the problems waiting for his next report (GameTests). */
+    public int reportSize() {
+        return report.size();
+    }
+
+    /**
+     * M85 (point 10, F20 a, F21 a): his report at work start: one message for all of his tanks, the first 3 points, the same problem of
+     * several tanks once; CHANGES: only when the problems differ from the last report; OFF: nothing.
+     */
+    public void sayReport(ServerLevel level) {
+        ServerConfig.ChatReports mode = ServerConfig.getOr(ServerConfig.AQUARIST_CHAT_REPORTS, ServerConfig.ChatReports.DAILY);
+        Map<String, List<Report>> groups = new java.util.LinkedHashMap<>();
+        for (Report r : report.values()) groups.computeIfAbsent(r.group(), g -> new ArrayList<>()).add(r);
+        report.clear();
+        if (groups.isEmpty()) {
+            if (mode == ServerConfig.ChatReports.CHANGES) lastReport = Set.of();
+            return;
+        }
+        Set<String> now = new java.util.LinkedHashSet<>(groups.keySet());
+        if (mode == ServerConfig.ChatReports.OFF || mode == ServerConfig.ChatReports.CHANGES && now.equals(lastReport)) {
+            lastReport = now;
+            return;
+        }
+        lastReport = now;
+        List<Component> points = new ArrayList<>();
+        for (List<Report> g : groups.values()) {
+            Report first = g.get(0);
+            if (g.size() == 1 || first.rebuild() == null || first.place() == null) {
+                points.add(first.what());
+            } else {
+                points.add(first.rebuild().apply(Component.translatable("message.bettacraft.aquarist.report.tanks", g.size(), first.place())));
+            }
+        }
+        net.minecraft.network.chat.MutableComponent text = Component.translatable("message.bettacraft.aquarist.report");
+        for (int i = 0; i < Math.min(REPORT_POINTS, points.size()); i++) text.append(" ").append(points.get(i));
+        if (points.size() > REPORT_POINTS) text.append(" ").append(Component.translatable("message.bettacraft.aquarist.report.more", points.size() - REPORT_POINTS));
+        reportsSaid++;
+        say(level, text, ChatFormatting.YELLOW);
+    }
+
+    /** M85 (point 10, F21 a): the points one report names. */
+    public static final int REPORT_POINTS = 3;
 
     /**
      * M69.5: he does not get to this tank: says which one (name and coordinates), once a day per tank. M80.3 (F4): and from where he
@@ -984,6 +1081,7 @@ public class AquaristEntity extends PathfinderMob {
         boolean first = lastWageDay == Long.MIN_VALUE;
         lastWageDay = day;
         forgetOld(level.getGameTime());
+        sayReport(level); // M85 (point 10): at work start, what the day before lacked
         if (first) return; // the first day is free
         boolean waiting = waitingForHome(); // M69: a friend waiting for his home: no day without a home counts
         homelessDays = housed() || waiting ? 0 : homelessDays + 1;

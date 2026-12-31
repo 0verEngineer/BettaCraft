@@ -762,11 +762,17 @@ public final class AquaristWork {
             c.getTank().setAquaristDone(AquaristTask.FEED.id(), feedKey(level.getDayTime(), npc.taskLevel(AquaristTask.FEED)));
             List<ItemStack> has = new ArrayList<>();
             for (int i = 0; i < npc.bag().getSlots(); i++) if (!npc.bag().getStackInSlot(i).isEmpty()) has.add(npc.bag().getStackInSlot(i));
-            net.minecraft.network.chat.MutableComponent msg = net.minecraft.network.chat.Component.translatable(
-                    npc.hasFood() ? "message.bettacraft.aquarist.complaint.food_unsuited" : "message.bettacraft.aquarist.complaint.no_food_for",
-                    org.overengineer.bettacraft.util.Places.tank(c), wants(eaters(level, c), has));
-            if (AquaristCook.on(npc)) msg.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_making_hint"));
-            npc.complain(level, npc.hasFood() ? "food_unsuited" : "no_food", "food:" + c.getTank().id(), msg, c);
+            String msgKey = npc.hasFood() ? "message.bettacraft.aquarist.complaint.food_unsuited" : "message.bettacraft.aquarist.complaint.no_food_for";
+            net.minecraft.network.chat.Component want = wants(eaters(level, c), has);
+            boolean hint = AquaristCook.on(npc);
+            // M85 (point 10): the same text for several tanks (the report says it once)
+            java.util.function.Function<net.minecraft.network.chat.Component, net.minecraft.network.chat.Component> rebuild = where -> {
+                net.minecraft.network.chat.MutableComponent m = net.minecraft.network.chat.Component.translatable(msgKey, where, want);
+                if (hint) m.append(net.minecraft.network.chat.Component.translatable("message.bettacraft.aquarist.complaint.food_making_hint"));
+                return m;
+            };
+            net.minecraft.network.chat.Component place = org.overengineer.bettacraft.util.Places.tank(c);
+            npc.complain(level, npc.hasFood() ? "food_unsuited" : "no_food", "food:" + c.getTank().id(), rebuild.apply(place), c, place, rebuild);
         }
     }
 
