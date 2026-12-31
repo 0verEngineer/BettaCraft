@@ -265,7 +265,7 @@ Das Handbuch ist auf beiden Loadern ein **GuideME**-Handbuch: Bettacraft bringt 
 installieren). Auf NeoForge ist es GuideME von AppliedEnergistics, auf Fabric **GuideME-Fabric**, eine inoffizielle Portierung von
 GuideME (github.com/0verEngineer/GuideME-Fabric, nicht mit AppliedEnergistics verbunden); beide stehen unter der LGPL-3.0, und das Jar
 enthält ihre Lizenz und den Link zu ihrem Quelltext (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). Ein GuideME im Mods-Ordner
-des Modpacks wird stattdessen genommen (auf NeoForge auch ein älteres, wie in ATM10; Fabric nimmt die höhere Version). Jeder Spieler bekommt das Handbuch einmal, je nach
+des Modpacks wird stattdessen genommen (auch ein älteres, wie das von ATM10, auf beiden Loadern). Jeder Spieler bekommt das Handbuch einmal, je nach
 `guide.giveBook`:
 
 * `ON_JOIN`: beim ersten Betreten der Welt,
