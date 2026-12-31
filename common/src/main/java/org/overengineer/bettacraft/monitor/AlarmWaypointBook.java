@@ -131,6 +131,11 @@ public final class AlarmWaypointBook {
         return open.size();
     }
 
+    /** M85 (point 9): every open entry (a copy; the refresh after the waypoint switch of the pack changed). */
+    public java.util.List<Entry> entries() {
+        return java.util.List.copyOf(open.values());
+    }
+
     public void clear() {
         open.clear();
     }
