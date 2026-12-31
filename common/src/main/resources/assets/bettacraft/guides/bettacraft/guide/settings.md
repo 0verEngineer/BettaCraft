@@ -259,7 +259,7 @@ The handbook is a **GuideME** guide on both loaders: Bettacraft brings GuideME w
 install). On NeoForge it is GuideME by AppliedEnergistics, on Fabric **GuideME-Fabric**, an unofficial port of GuideME
 (github.com/0verEngineer/GuideME-Fabric, not affiliated with AppliedEnergistics); both are licensed under the LGPL-3.0, and the
 jar carries their licence and the link to their source (`LICENSE-GuideME`, `LICENSE-GuideME-Fabric`). A GuideME in the modpack's
-mods folder is used instead (on NeoForge also an older one; Fabric takes the higher version). Each player gets the handbook once, depending on `guide.giveBook`:
+mods folder is used instead (also an older one, on both loaders). Each player gets the handbook once, depending on `guide.giveBook`:
 
 * `ON_JOIN`: on the first join,
 * `ON_FIRST_CATCH_OR_CRAFT`: with the first caught betta or the first crafted Bettacraft item,
