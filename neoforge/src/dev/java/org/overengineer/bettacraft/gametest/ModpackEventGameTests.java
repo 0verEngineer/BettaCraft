@@ -201,7 +201,7 @@ public final class ModpackEventGameTests {
             // M52c: only this tank's events (tests of other batches run alongside in the integration suite)
             long ours = caught(TankAlarmEvent.class).stream().filter(e -> t.getTank().id().equals(e.getTankId())).count();
             h.assertTrue(ours == 1, "the event still comes (" + ours + " of " + caught(TankAlarmEvent.class).size() + ")");
-            h.assertTrue(!MonitorAlarms.waypointOpen(t.getTank().id()), "but no waypoint");
+            h.assertTrue(MonitorAlarms.waypointHolders(t.getTank().id()).isEmpty(), "but nobody gets a waypoint"); // M85 (point 9): kept for nobody, back when switched on
             t.getTank().setWaterTemp(25F);
             MonitorSync.cycle(level, c);
             Features.set(Feature.MODPACK_EVENTS, false);
