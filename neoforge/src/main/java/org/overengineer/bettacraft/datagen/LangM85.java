@@ -10,6 +10,15 @@ final class LangM85 {
     private LangM85() {}
 
     static void addAll(BiConsumer<String, String> a) {
+        // point 10: the aquarist's daily report
+        a.accept("message.bettacraft.aquarist.report", "What I lacked yesterday:");
+        a.accept("message.bettacraft.aquarist.report.tanks", "%s tanks (%s and more)");
+        a.accept("message.bettacraft.aquarist.report.more", "(and %s more: see my menu and the food bench)");
+        a.accept("bettacraft.configuration.chatReports", "Chat reports");
+        a.accept("bettacraft.configuration.chatReports.tooltip", "What the hired aquarist says in the chat about missing food, water, bags, full chests ...: "
+                + "DAILY = one short report a day at work start for all tanks (the first 3 points, the same problem of several tanks once), CHANGES = that "
+                + "report only when its problems changed, OFF = none (menu, food bench and monitor still show them). A missing way is said at once, at most "
+                + "once a day; the warnings of a tank stay single and immediate.");
         // the population limit
         a.accept("gui.bettacraft.limit.box", "Population limit");
         a.accept("gui.bettacraft.limit.none_short", "none");

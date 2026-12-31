@@ -830,6 +830,7 @@ Jede Einstellung mit ihrem Namen im Config-Menü (Mods > Bettacraft > Config), i
 | Lohn in Essen | `hiredAquarist.wageFood` | 3 |
 | Geht nach (Tagen ohne Lohn) | `hiredAquarist.unpaidDaysUntilLeave` | 3 |
 | Arbeitstempo ohne Lohn | `hiredAquarist.unpaidWorkSpeed` | 0.5 |
+| Chat-Berichte | `hiredAquarist.chatReports` | DAILY |
 | FTB Teams: Team-Becken | `hiredAquarist.ftbTeams` | true |
 | Aquaristen pro Spieler | `hiredAquarist.maxAquarists` | 3 |
 | Tage bis zum Freund | `hiredAquarist.friendAfterDays` | 7 |
