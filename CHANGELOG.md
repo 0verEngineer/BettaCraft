@@ -4,7 +4,7 @@ All notable changes to Bettacraft. The format follows [Keep a Changelog](https:/
 versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section of the tagged
 version as release notes.
 
-## [Unreleased]
+## [1.71.0] - 2027-01-01
 
 ### Added
 - **The handbook is built in on both loaders**: GuideME is embedded in the jar (jar in jar), no separate download any more. NeoForge
